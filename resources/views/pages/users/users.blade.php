@@ -204,6 +204,10 @@
         .dark .um-label { color: #cbd5e1; }
         .um-count { border-radius: 6px; background: #e3f3ff; color: #1c71ae; font-size: 11px; font-weight: 600; padding: 1px 7px; margin-left: 6px; }
         .dark .um-count { background: #124d79; color: #d1ecff; }
+        button.um-count { background: #e3f3ff; cursor: pointer; transition: background .15s, color .15s; }
+        button.um-count:disabled { cursor: default; opacity: .6; }
+        button.um-count:not(:disabled):hover { background: #d1ecff; }
+        button.um-count.on { background: #3193da; color: #fff; }
         #appModal input[type=text], #appModal input[type=email], #appModal select.h-11 { border-radius: 10px; background: #fff; height: 42px; transition: border-color .15s, box-shadow .15s; }
         #appModal input[type=text]:focus, #appModal input[type=email]:focus { border-color: #56b1f3; box-shadow: 0 0 0 3px rgba(86, 177, 243, .14); outline: none; }
         .dark #appModal input[type=text], .dark #appModal input[type=email], .dark #appModal select.h-11 { background: #1e293b; }
@@ -2285,7 +2289,7 @@
                 if (!$s.length) return;
                 const $field = $s.parent().addClass('um-scope');
                 const $label = $field.children('label').first();
-                const $b = $('<span class="um-count"></span>');
+                const $b = $('<button type="button" class="um-count"></button>');
                 const $clear = $('<button type="button" class="um-clear">Clear all</button>');
                 $label.addClass('flex items-center').append($b).append($clear);
                 // Checklist picker: the (hidden) select stays the source of truth for values.
@@ -2296,16 +2300,26 @@
                 $('<div class="um-pick-s"></div>').append($search).appendTo($pick);
                 const $list = $('<div class="um-pick-list"></div>').appendTo($pick);
 
+                // pinned: values listed first. Not refreshed on ticks inside the list, so rows don't jump.
+                let pinned = [], onlySelected = false, fromList = false;
+
                 const render = function () {
                     const vals = valsOf($s);
                     const q = $search.val().trim().toLowerCase();
                     const top = $list.scrollTop();
-                    $b.text(vals.length + ' selected');
+                    if (!vals.length) onlySelected = false;
+                    $b.text(vals.length + ' selected' + (onlySelected ? ' · show all' : (vals.length ? ' · view' : '')))
+                        .toggleClass('on', onlySelected)
+                        .prop('disabled', !vals.length)
+                        .attr('title', onlySelected ? 'Show all options' : 'Show only selected');
                     $clear.toggle(vals.length > 0);
                     $list.empty();
                     let shown = 0;
-                    $s.find('option').each(function () {
+                    const rank = function (o) { return pinned.indexOf(String(o.value)) === -1 ? 1 : 0; };
+                    const options = $s.find('option').get().sort(function (a, b) { return rank(a) - rank(b); });
+                    $.each(options, function () {
                         if (!this.value) return;
+                        if (onlySelected && vals.indexOf(String(this.value)) === -1) return;
                         const txt = $(this).text().trim();
                         if (q && txt.toLowerCase().indexOf(q) === -1) return;
                         shown++;
@@ -2325,16 +2339,34 @@
                     const v = String(this.value);
                     const cur = valsOf($s).filter(function (x) { return x !== v; });
                     if (this.checked) cur.push(v);
-                    $s.val(cur).trigger('change');
+                    setFromList(cur);
                 });
+                function setFromList(values) {
+                    fromList = true;
+                    $s.val(values).trigger('change');
+                    fromList = false;
+                }
                 $all.on('click', function () {
                     const cur = valsOf($s);
                     $list.find('input').each(function () { if (cur.indexOf(String(this.value)) === -1) cur.push(String(this.value)); });
-                    $s.val(cur).trigger('change');
+                    setFromList(cur);
+                });
+                $b.on('click', function () {
+                    onlySelected = !onlySelected;
+                    pinned = valsOf($s);
+                    $search.val('');
+                    render();
+                    $list.scrollTop(0);
                 });
                 $search.on('input', render);
                 $clear.on('click', function () { $s.val([]).trigger('change'); });
-                $s.on('change', render);
+                // Changes from outside the list (loading a user, Clear all, group switch) re-pin the selection on top.
+                $s.on('change', function () {
+                    if (!fromList) { pinned = valsOf($s); onlySelected = false; }
+                    render();
+                    if (!fromList) $list.scrollTop(0);
+                });
+                pinned = valsOf($s);
                 render();
             });
         });

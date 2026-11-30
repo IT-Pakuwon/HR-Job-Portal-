@@ -827,7 +827,10 @@
                 if (p.status === 'X') {
                     status = '❌ Cancelled';
                 } else if (!p.teams_url) {
-                    status = '⏳ Generating link...';
+                    // Only meetings booked with a Teams/Zoom accessory are waiting for a link.
+                    status = (p.accTeamsEnabled || p.accZoomEnabled) ?
+                        '⏳ Generating link...' :
+                        'No online link';
                 } else {
                     const isZoomMeeting = !p.accTeamsEnabled && p.accZoomEnabled;
                     status = isZoomMeeting ? '🎥 Zoom Ready' : '💬 Teams Ready';

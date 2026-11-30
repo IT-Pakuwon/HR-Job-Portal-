@@ -53,6 +53,7 @@ class DashboardLayout
         'DASHVPCOLL'    => ['Dashboard Collection', 'Approval • Expired Voucher • Settlement'],
         'DASHVPPRMTN'   => ['Dashboard Promotion', 'Approval • Expired Product • Settlement'],
         'DASHVPLOYALTY' => ['Dashboard Loyalty', 'Approval • Expired Voucher & Product'],
+        'DASHTR'        => ['Tenant Relation Dashboard', 'Approval • Complaint • Event • Request'],
     ];
 
     /**

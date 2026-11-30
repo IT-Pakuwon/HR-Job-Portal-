@@ -20,10 +20,13 @@ class TenantRelationScope
         'PBM' => ['PSA'],
     ];
 
-    /** @return string[]|null  null = unrestricted */
-    public static function siteIds(): ?array
+    /**
+     * @param \App\Models\User|null $user  defaults to the signed-in user (pass one outside a web request)
+     * @return string[]|null  null = unrestricted
+     */
+    public static function siteIds($user = null): ?array
     {
-        $user = Auth::user();
+        $user ??= Auth::user();
         if (! $user || $user->isPrimaryAdmin() || $user->hasRole('TRACCESS')
             || (! $user->hasRole('ACCESSTR') && ! $user->hasRole('ACCESSFINTS'))) {
             return null;

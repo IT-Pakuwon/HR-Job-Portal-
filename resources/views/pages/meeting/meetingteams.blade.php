@@ -537,12 +537,16 @@
                     let status = '';
                     let bg = '';
 
-                    if (!p.teams_url) {
+                    if (p.teams_url) {
+                        status = 'Link Ready';
+                        bg = 'bg-emerald-100 text-emerald-700';
+                    } else if (p.accTeamsEnabled || p.accZoomEnabled) {
                         status = 'Waiting';
                         bg = 'bg-yellow-100 text-yellow-700';
                     } else {
-                        status = 'Link Ready';
-                        bg = 'bg-emerald-100 text-emerald-700';
+                        // No Teams/Zoom accessory: nothing is pending.
+                        status = 'No online link';
+                        bg = 'bg-gray-100 text-gray-600';
                     }
 
                     return {

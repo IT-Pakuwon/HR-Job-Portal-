@@ -84,7 +84,7 @@
                 </div>
                 @if (\App\Http\Controllers\Tenancy\TsTenantBlastController::canBlast())
                 <button id="blastBtn" type="button"
-                    class="inline-flex h-10 items-center rounded-lg border border-emerald-200 bg-emerald-50 px-4 text-sm font-medium text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white">
+                    class="inline-flex h-10 items-center rounded-lg border border-blue-200 bg-blue-50 px-4 text-sm font-medium text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white">
                     <i class="fa-solid fa-paper-plane mr-2 text-xs"></i>Email Blast
                 </button>
                 @endif

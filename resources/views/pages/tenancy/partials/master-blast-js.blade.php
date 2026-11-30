@@ -38,9 +38,7 @@
 
             function blastRenderChips(field, emails) {
                 $(`#blastModal .blast-box[data-field="${field}"] .blastChips`).html(emails.map(email => `
-                    <span class="inline-flex max-w-full items-center gap-1.5 rounded-md border py-0.5 pl-2 pr-1 text-[13px] ${blast.added.has(email) || field === 'cc'
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-                        : 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300'}">
+                    <span class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 py-0.5 pl-2 pr-1 text-[13px] text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
                         <span class="min-w-0 truncate">${tntText(email)}</span>
                         <button type="button" class="blastChipRemove inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] opacity-60 hover:bg-red-500 hover:text-white hover:opacity-100" data-email="${tntText(email).replace(/"/g, '&quot;')}" aria-label="Remove ${tntText(email).replace(/"/g, '&quot;')}"><i class="fas fa-times"></i></button>
                     </span>`).join(''));
@@ -63,13 +61,26 @@
                 if (wrong.length) toastError(`Not an email address: ${wrong.join(', ')}`);
             }
 
+            // the tick drawn for a hidden checkbox; its label carries "group"
+            const blastTick = '<span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-[10px] text-transparent transition group-has-checked:border-blue-600 group-has-checked:bg-blue-600 group-has-checked:text-white group-has-focus-visible:ring-2 group-has-focus-visible:ring-blue-300 dark:border-white/20 dark:bg-white/5 dark:group-has-checked:border-blue-600 dark:group-has-checked:bg-blue-600"><i class="fas fa-check"></i></span>';
+            const blastContacts = n => `${n.toLocaleString('en-US')} contact${n === 1 ? '' : 's'}`;
+
             function blastRenderTypes() {
-                let chip = (value, label, checked) => `
-                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 has-checked:border-emerald-500 has-checked:bg-emerald-50 has-checked:text-emerald-700 dark:border-white/10 dark:text-gray-200 dark:has-checked:bg-emerald-500/10 dark:has-checked:text-emerald-300">
-                        <input type="checkbox" value="${value}" ${checked ? 'checked' : ''}> ${label}
+                let option = (value, icon, label, hint, checked) => `
+                    <label class="group relative flex cursor-pointer items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 transition hover:border-blue-300 hover:shadow-sm has-checked:border-blue-500 has-checked:bg-blue-50 dark:border-white/10 dark:bg-transparent dark:hover:border-blue-500/50 dark:has-checked:border-blue-500/60 dark:has-checked:bg-blue-500/10">
+                        <input type="checkbox" class="sr-only" value="${value}" ${checked ? 'checked' : ''}>
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-400 transition group-has-checked:bg-blue-600 group-has-checked:text-white dark:bg-white/5 dark:group-has-checked:bg-blue-600"><i class="fas ${icon}"></i></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block break-words text-sm font-semibold text-gray-800 dark:text-gray-100">${label}</span>
+                            <span class="block text-xs text-gray-400">${hint}</span>
+                        </span>
+                        ${blastTick}
                     </label>`;
-                $('#blastTypes').html(chip('all', 'All correspondents', blast.chosen.size === blast.types.length)
-                    + blast.types.map(t => chip(t.id, tntText(t.name), blast.chosen.has(t.id))).join(''));
+                let icon = name => /manager|operational/i.test(name) ? 'fa-user-tie' : (/market/i.test(name) ? 'fa-bullhorn' : 'fa-user');
+                $('#blastTypes').html(
+                    option('all', 'fa-users', 'All correspondents', `${blast.chosen.size} of ${blast.types.length} types selected · ${blastContacts(blast.rows.length)}`, blast.chosen.size === blast.types.length)
+                    + '<div class="my-1 border-t border-dashed border-gray-200 dark:border-white/10"></div>'
+                    + blast.types.map(t => option(t.id, icon(t.name), tntText(t.name), blastContacts(blast.rows.filter(r => r.categoryid === t.id).length), blast.chosen.has(t.id))).join(''));
             }
 
             // tenants that have a correspondent of a chosen type
@@ -84,14 +95,15 @@
                 let shown = [...tenants.values()].filter(t => !term || `${t.name} ${t.place}`.toLowerCase().includes(term));
 
                 $('#blastTenants').html(shown.length ? shown.map(t => `
-                    <label class="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5">
-                        <input type="checkbox" value="${t.id}" ${blast.picked.has(t.id) ? 'checked' : ''}>
+                    <label class="group relative flex cursor-pointer items-center gap-3 px-3 py-2.5 transition hover:bg-gray-50 has-checked:bg-blue-50 dark:hover:bg-white/5 dark:has-checked:bg-blue-500/10">
+                        <input type="checkbox" class="sr-only" value="${t.id}" ${blast.picked.has(t.id) ? 'checked' : ''}>
+                        ${blastTick}
                         <span class="min-w-0 flex-1">
                             <span class="block break-words text-sm font-semibold text-gray-800 dark:text-gray-100">${tntText(t.name)}</span>
                             <span class="block text-xs text-gray-400">${tntText(t.place)}</span>
                         </span>
-                        <span class="text-xs text-gray-400">${t.count} contact${t.count > 1 ? 's' : ''}</span>
-                    </label>`).join('') : '<p class="px-3 py-5 text-center text-sm text-gray-400">No tenant with a matching correspondent.</p>');
+                        <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-300">${blastContacts(t.count)}</span>
+                    </label>`).join('') : '<p class="px-3 py-6 text-center text-sm text-gray-400"><i class="fas fa-store-slash mb-2 block text-lg"></i>No tenant with a matching correspondent.</p>');
             }
 
             // the To and CC chips with the counts under them
@@ -103,6 +115,7 @@
                 let plural = (n, one, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 
                 $('#blastPicked').text(`${blast.picked.size.toLocaleString('en-US')} picked`);
+                $('#blastAllHint').text(blast.ready ? `${plural(blast.activeTenants, 'active tenant', 'active tenants')}` : 'Loading...');
                 $('#blastSendBtn, #blastTestBtn').prop('disabled', !blast.ready);
                 $('#blastReset').toggleClass('hidden', !blast.added.size && !blast.removed.size);
                 blastRenderChips('to', to);

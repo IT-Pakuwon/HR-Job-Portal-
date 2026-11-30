@@ -432,6 +432,9 @@ class WoController extends Controller
             $wo->location_id = $validated['location_id'];
             $wo->sub_location_id = $validated['sub_location_id'];
             $wo->keperluan = $validated['keperluan'] ?? null;
+            if ($request->filled('complaint_eid')) {
+                $wo->complaint_id = \App\Http\Controllers\TenantSupportComplaintController::numberForEid((string) $request->complaint_eid);
+            }
             $wo->wodate = $dt;
             $wo->status = 'P';
             $wo->created_by = $username;
@@ -1159,6 +1162,11 @@ class WoController extends Controller
 
         if (!$result['ok']) {
             return response()->json(['success' => false, 'message' => $result['message'] ?? 'Approve failed'], 403);
+        }
+
+        // Last approval: show it on the source complaint (WOs transferred from the Complaint Log only).
+        if (!empty($result['completed'])) {
+            \App\Http\Controllers\TenantSupportComplaintController::logWoEvent($wo->woid, 'WO Approved');
         }
 
         return response()->json(['success' => true, 'message' => 'Task approved successfully']);
@@ -2284,7 +2292,7 @@ class WoController extends Controller
     {
         $user = auth()->user();
 
-        return DB::transaction(function () use ($user, $woid) {
+        $response = DB::transaction(function () use ($user, $woid) {
             // lockForUpdate() so two users clicking Process at the same time
             // can't both pass the "no PIC yet" check before either one saves.
             $wo = TrWO::where('woid', $woid)->lockForUpdate()->firstOrFail();
@@ -2318,6 +2326,12 @@ class WoController extends Controller
                 'status_pekerjaan' => $wo->status_pekerjaan,
             ]);
         });
+
+        if ($response->isSuccessful()) {
+            \App\Http\Controllers\TenantSupportComplaintController::logWoEvent($woid, 'WO On Progress', $user->username);
+        }
+
+        return $response;
     }
 
     // POST /wo/{woid}/job-status
@@ -2348,6 +2362,7 @@ class WoController extends Controller
         // =========================
         // UPDATE JOB STATUS
         // =========================
+        $previousJobStatus = $wo->status_pekerjaan;
         $wo->status_pekerjaan = $req->status_pekerjaan;
         $wo->pic_wo_comment = $req->pic_wo_comment;
         $wo->pic_department = $req->pic_department;
@@ -2365,6 +2380,12 @@ class WoController extends Controller
         $wo->flag_sppbjkt = $req->has('flag_sppbjkt') && $req->flag_sppbjkt == 1 ? 'Y' : 'N';
 
         $wo->save();
+
+        // Only a real change is logged (saving the same status again, e.g. to edit the comment, adds nothing).
+        if ($previousJobStatus !== $wo->status_pekerjaan) {
+            $label = ['P' => 'WO On Progress', 'X' => 'WO Cancelled', 'C' => 'WO Completed'][$wo->status_pekerjaan];
+            \App\Http\Controllers\TenantSupportComplaintController::logWoEvent($wo->woid, $label, $wo->pic_wo);
+        }
 
         // =========================
         // ATTACHMENT UPLOAD

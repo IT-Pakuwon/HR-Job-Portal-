@@ -2005,6 +2005,8 @@ class MeetingController extends Controller
         $oldEnd = $meeting->end_meeting_time;
         $oldRoom = $meeting->room_id;
         $oldAccId = $meeting->acc_id;
+        $oldTitle = $meeting->meeting_title;
+        $oldDescr = $meeting->meeting_descr;
 
         try {
             $request->validate([
@@ -2190,6 +2192,20 @@ class MeetingController extends Controller
             ->values()
             ->implode(',');
 
+        $zoomConflict = $this->findZoomAccessoryConflict(
+            array_filter(explode(',', $accList)),
+            $startMeeting,
+            $endMeeting,
+            $meeting->id
+        );
+
+        if ($zoomConflict) {
+            return response()->json([
+                'success' => false,
+                'message' => $zoomConflict,
+            ], 422);
+        }
+
         DB::connection('pgsql5')->beginTransaction();
 
         try {
@@ -2363,9 +2379,29 @@ class MeetingController extends Controller
                 || (string) $oldEnd !== (string) $meeting->end_meeting_time
                 || (string) $oldRoom !== (string) $meeting->room_id;
 
+            // The accessory that owned the existing meeting is the OLD one —
+            // needed to find the Teams owner / Zoom host when it was swapped out.
+            $oldMeeting = clone $meeting;
+            $oldMeeting->acc_id = $oldAccId;
+
+            // Zoom account removed or swapped — drop the old Zoom meeting first,
+            // so a new Teams/Zoom link below can take its place.
+            if ($accessoryChanged && $meeting->zoom_id) {
+                $oldHost = $this->resolveZoomHost($oldAccId);
+
+                if (!$oldHost || $oldHost !== $this->resolveZoomHost($meeting->acc_id)) {
+                    $this->deleteZoomMeeting($meeting);
+                    $meeting->zoom_id = null;
+                    $meeting->zoom_account = null;
+                    $meeting->info_zoom = null;
+                    $meeting->msteams_join_url = null;
+                    $meeting->save();
+                }
+            }
+
             if ($accessoryChanged && empty($meeting->acc_id) && $meeting->msteams_event_id) {
                 // All accessories removed — cancel the orphaned Teams meeting
-                $this->deleteMicrosoftTeamsMeeting($meeting);
+                $this->deleteMicrosoftTeamsMeeting($oldMeeting);
                 $meeting->msteams_event_id = null;
                 $meeting->msteams_join_url = null;
                 $meeting->msteams_passcode = null;
@@ -2373,9 +2409,10 @@ class MeetingController extends Controller
                 $meeting->save();
             } elseif (($scheduleOrRoomChanged || $accessoryChanged) && !empty($meeting->acc_id)) {
                 if ($accessoryChanged && $meeting->msteams_event_id) {
-                    $this->deleteMicrosoftTeamsMeeting($meeting);
+                    $this->deleteMicrosoftTeamsMeeting($oldMeeting);
                     $meeting->msteams_event_id = null;
                     $meeting->msteams_join_url = null;
+                    $meeting->save();
                     $teamsResult = $this->createTeamsMeetingFromAccessory($meeting);
                 } else {
                     if ($meeting->msteams_event_id) {
@@ -2391,6 +2428,31 @@ class MeetingController extends Controller
                     $meeting->save();
                 }
             }
+
+            // ==========================
+            // ZOOM
+            // ==========================
+            if ($meeting->zoom_id) {
+                if ($scheduleOrRoomChanged
+                    || $oldTitle !== $meeting->meeting_title
+                    || $oldDescr !== $meeting->meeting_descr) {
+                    $this->updateZoomMeeting($meeting);
+                }
+            } elseif (!$meeting->msteams_join_url) {
+                $zoomResult = $this->createZoomMeetingFromAccessory($meeting);
+
+                if (!empty($zoomResult['success'])) {
+                    $meeting->zoom_id = $zoomResult['zoom_id'] ?? null;
+                    $meeting->zoom_account = $zoomResult['zoom_account'] ?? null;
+                    $meeting->msteams_join_url = $zoomResult['zoom_join_url'] ?? null;
+                    $meeting->info_zoom = json_encode([
+                        'password' => $zoomResult['zoom_password'] ?? null,
+                        'start_url' => $zoomResult['zoom_start_url'] ?? null,
+                    ]);
+                    $meeting->save();
+                }
+            }
+
             DB::connection('pgsql5')->commit();
             $this->sendMeetingEmail($meeting, 'update');
 
@@ -2811,6 +2873,29 @@ class MeetingController extends Controller
                 'message' => 'Failed to create Zoom meeting: '.$e->getMessage(),
             ];
         }
+    }
+
+    // "account|userid" of the Zoom host an accessory list books, or null.
+    protected function resolveZoomHost(?string $accList): ?string
+    {
+        $accIds = collect(explode(',', (string) $accList))
+            ->map(fn ($x) => trim($x))
+            ->filter()
+            ->values();
+
+        if ($accIds->isEmpty()) {
+            return null;
+        }
+
+        $accessory = MsMeetingAccessories::on('pgsql5')
+            ->whereIn('acc_id', $accIds)
+            ->whereNotNull('userid_zoom')
+            ->where('status_zoom', 'A')
+            ->first();
+
+        return $accessory
+            ? ($accessory->zoom_account ?: 'business').'|'.$accessory->userid_zoom
+            : null;
     }
 
     protected function updateZoomMeeting($meeting): array

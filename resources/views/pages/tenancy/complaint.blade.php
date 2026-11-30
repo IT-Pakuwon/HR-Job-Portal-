@@ -359,7 +359,11 @@
                         Complete: { circle: 'bg-emerald-500', icon: 'fa-check', title: 'Complaint Completed', tag: 'Complete', chip: 'bg-emerald-100 text-emerald-700', box: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
                         Cancel: { circle: 'bg-rose-500', icon: 'fa-ban', title: 'Complaint Cancelled', tag: 'Cancel', chip: 'bg-rose-100 text-rose-600', box: 'border-rose-200 bg-rose-50 text-rose-600' },
                         'Transfer to WO': { circle: 'bg-violet-500', icon: 'fa-share-from-square', title: 'Transfer to WO', tag: 'WO', chip: 'bg-violet-100 text-violet-700', box: 'border-violet-200 bg-violet-50 text-violet-700' },
-                        Message: { circle: 'bg-indigo-500', icon: 'fa-comment', title: 'Message', tag: 'Message', chip: 'bg-indigo-100 text-indigo-700', box: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
+                        'WO Approved': { circle: 'bg-violet-500', icon: 'fa-circle-check', title: 'WO Approved', tag: 'WO', chip: 'bg-violet-100 text-violet-700', box: 'border-violet-200 bg-violet-50 text-violet-700' },
+                        'WO On Progress': { circle: 'bg-amber-500', icon: 'fa-screwdriver-wrench', title: 'WO On Progress', tag: 'WO', chip: 'bg-amber-100 text-amber-700', box: 'border-amber-200 bg-amber-50 text-amber-700' },
+                        'WO Completed': { circle: 'bg-emerald-500', icon: 'fa-check', title: 'WO Completed', tag: 'WO', chip: 'bg-emerald-100 text-emerald-700', box: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+                        'WO Cancelled': { circle: 'bg-rose-500', icon: 'fa-ban', title: 'WO Cancelled', tag: 'WO', chip: 'bg-rose-100 text-rose-600', box: 'border-rose-200 bg-rose-50 text-rose-600' },
+                        Message: { circle: 'bg-indigo-500',icon: 'fa-comment', title: 'Message', tag: 'Message', chip: 'bg-indigo-100 text-indigo-700', box: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
                     };
                     return m[t] || { circle: 'bg-slate-400', icon: 'fa-circle-info', title: '', tag: 'Info', chip: 'bg-slate-100 text-slate-600', box: 'border-slate-200 bg-slate-50 text-slate-600' };
                 },
@@ -487,6 +491,14 @@
                         const r = dt.row(this).data();
                         if (r) self.open(r);
                     });
+                    // ?open={eid} (Dashboard Tenant Relation): show that complaint's popup right away
+                    const openEid = new URLSearchParams(location.search).get('open');
+                    if (openEid) {
+                        fetch('{{ url('/tenant-support/complaint') }}/' + encodeURIComponent(openEid), { headers: { Accept: 'application/json' } })
+                            .then(r => r.ok ? r.json() : null)
+                            .then(j => { if (j) self.open(j.data); })
+                            .catch(() => {});
+                    }
                 },
                 reload() { dt && dt.ajax.reload(null, true); },
                 // The Action (Process) column only matters for new jobs (status C).

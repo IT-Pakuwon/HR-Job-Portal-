@@ -58,6 +58,7 @@ class RetryFailedZoomLinks extends Command
                 }
 
                 $meeting->zoom_id = $result['zoom_id'] ?? null;
+                $meeting->zoom_account = $result['zoom_account'] ?? null;
                 $meeting->msteams_join_url = $result['zoom_join_url'] ?? null;
                 $meeting->info_zoom = json_encode([
                     'password' => $result['zoom_password'] ?? null,

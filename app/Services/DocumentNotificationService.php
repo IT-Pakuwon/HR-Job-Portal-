@@ -1226,6 +1226,15 @@ class DocumentNotificationService
             Log::warning('DocumentNotificationService: Legal Agreement documents reminder failed', ['err' => $e->getMessage()]);
         }
 
+        // ── Tenancy Support > Calendar Event: ongoing and upcoming events, for Tenant Relation ──
+        try {
+            if ($notificationUser && $notificationUser->hasRole('ACCESSTR')) {
+                $data = $data->concat(\App\Models\Tenancy\TsTenantEvent::remindersFor($notificationUser));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('DocumentNotificationService: tenancy calendar reminder failed', ['err' => $e->getMessage()]);
+        }
+
         return $data->sortByDesc(fn($r) => $r['updated_at'])->values()->all();
     }
 

@@ -1699,6 +1699,32 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::get('/tenant-support/master', [TenantSupportController::class, 'master'])->name('tenantsupport.master');
+        Route::controller(App\Http\Controllers\Tenancy\TsDailyChecklistController::class)->prefix('tenant-support/daily-checklist')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.dailychecklist');
+            Route::get('/data', 'data')->name('tenantsupport.dailychecklist.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.dailychecklist.tenants');
+            Route::post('/', 'store')->name('tenantsupport.dailychecklist.store');
+            Route::get('/{eid}', 'show')->name('tenantsupport.dailychecklist.show');
+            Route::put('/{eid}', 'update')->name('tenantsupport.dailychecklist.update');
+            Route::post('/{eid}/status', 'updateStatus')->name('tenantsupport.dailychecklist.status');
+            Route::post('/{eid}/cancel', 'cancel')->name('tenantsupport.dailychecklist.cancel');
+        });
+        Route::controller(App\Http\Controllers\Tenancy\TsTenantActivityController::class)->prefix('tenant-support/activity-log')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.activitylog');
+            Route::get('/data', 'data')->name('tenantsupport.activitylog.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.activitylog.tenants');
+            Route::post('/', 'store')->name('tenantsupport.activitylog.store');
+            Route::put('/{eid}', 'update')->name('tenantsupport.activitylog.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.activitylog.destroy');
+        });
+        Route::controller(App\Http\Controllers\Tenancy\TsTenantEventController::class)->prefix('tenant-support/calendar')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.calendar');
+            Route::get('/data', 'data')->name('tenantsupport.calendar.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.calendar.tenants');
+            Route::post('/', 'store')->name('tenantsupport.calendar.store');
+            Route::put('/{eid}', 'update')->name('tenantsupport.calendar.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.calendar.destroy');
+        });
         Route::get('/tenant-support/checker', [App\Http\Controllers\TenantSupportCheckerController::class, 'index'])->name('tenantsupport.checker');
         Route::get('/tenant-support/checker/list', [App\Http\Controllers\TenantSupportCheckerController::class, 'listing'])->name('tenantsupport.checker.list');
         Route::post('/tenant-support/checker/lookup', [App\Http\Controllers\TenantSupportCheckerController::class, 'lookup'])->name('tenantsupport.checker.lookup');
@@ -3040,6 +3066,14 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('legal-leasing-dashboard')->controller(App\Http\Controllers\LegalLeasingDashboardController::class)->name('legal-leasing.')->group(function () {
             Route::get('/incomplete-json', 'incompleteJson')->name('incomplete-json');
             Route::get('/follow-up-json', 'followUpJson')->name('follow-up-json');
+        });
+
+        // Dashboard Tenant Relation: Complaint Log / Upcoming Event / Request On Progress lists + KPI counts
+        Route::prefix('tr-dashboard')->controller(App\Http\Controllers\TenantRelationDashboardController::class)->name('tr-dashboard.')->group(function () {
+            Route::get('/summary-json', 'summaryJson')->name('summary-json');
+            Route::get('/complaint-json', 'complaintJson')->name('complaint-json');
+            Route::get('/event-json', 'eventJson')->name('event-json');
+            Route::get('/request-json', 'requestJson')->name('request-json');
         });
 
         Route::prefix('cost-control-dashboard')->controller(CostControlDashboardController::class)->group(function () {

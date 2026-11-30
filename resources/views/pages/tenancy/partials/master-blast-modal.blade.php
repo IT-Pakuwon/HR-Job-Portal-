@@ -81,24 +81,49 @@
                 {{-- who fills the To field --}}
                 <div class="min-w-0 space-y-4 lg:col-span-4 lg:min-h-0 lg:overflow-y-auto">
                     <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
-                        <p class="mb-3 flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100"><i class="fas fa-address-card text-xs text-emerald-500"></i>Correspondent type</p>
-                        <div id="blastTypes" class="flex flex-wrap gap-2"></div>
+                        <div class="mb-3 flex items-center gap-3">
+                            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fas fa-address-card"></i></span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-gray-800 dark:text-gray-100">Correspondent type</p>
+                                <p class="text-xs text-gray-400">Which contacts at each tenant get the email</p>
+                            </div>
+                        </div>
+                        <div id="blastTypes" class="grid gap-2"></div>
                     </div>
 
                     <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
-                        <p class="mb-3 flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100"><i class="fas fa-store text-xs text-blue-500"></i>Tenants</p>
+                        <div class="mb-3 flex items-center gap-3">
+                            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fas fa-store"></i></span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-gray-800 dark:text-gray-100">Tenants</p>
+                                <p class="text-xs text-gray-400">Which stores receive it</p>
+                            </div>
+                        </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 has-checked:border-blue-500 has-checked:bg-blue-50 dark:border-white/10 dark:text-gray-200 dark:has-checked:bg-blue-500/10">
-                                <input type="radio" name="blastScope" value="all" checked> All tenants
-                            </label>
-                            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 has-checked:border-blue-500 has-checked:bg-blue-50 dark:border-white/10 dark:text-gray-200 dark:has-checked:bg-blue-500/10">
-                                <input type="radio" name="blastScope" value="selected"> Pick tenants
-                            </label>
+                            @foreach ([
+                                ['all', 'fa-globe', 'All tenants', 'blastAllHint', ''],
+                                ['selected', 'fa-list-check', 'Pick tenants', 'blastPickHint', 'Choose from a list'],
+                            ] as [$value, $icon, $title, $hintId, $hint])
+                                <label class="group relative flex cursor-pointer flex-col gap-2.5 rounded-xl border border-gray-200 bg-white p-3 transition hover:border-blue-300 hover:shadow-sm has-checked:border-blue-500 has-checked:bg-blue-50 dark:border-white/10 dark:bg-transparent dark:hover:border-blue-500/50 dark:has-checked:border-blue-500/60 dark:has-checked:bg-blue-500/10">
+                                    <input type="radio" name="blastScope" value="{{ $value }}" class="sr-only" @checked($value === 'all')>
+                                    <span class="flex items-start justify-between gap-2">
+                                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-sm text-gray-400 transition group-has-checked:bg-blue-600 group-has-checked:text-white dark:bg-white/5 dark:group-has-checked:bg-blue-600"><i class="fas {{ $icon }}"></i></span>
+                                        <span class="h-5 w-5 shrink-0 rounded-full border-2 border-gray-300 bg-white transition-all group-has-checked:border-[6px] group-has-checked:border-blue-600 group-has-focus-visible:ring-2 group-has-focus-visible:ring-blue-300 dark:border-white/20 dark:group-has-checked:border-blue-600"></span>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $title }}</span>
+                                        <span id="{{ $hintId }}" class="block text-xs text-gray-400">{{ $hint }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
                         </div>
                         <div id="blastPicker" class="mt-3 hidden">
-                            <input type="search" id="blastSearch" placeholder="Search store, location or unit" class="w-full">
+                            <div class="relative">
+                                <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                                <input type="search" id="blastSearch" placeholder="Search store, location or unit" class="w-full pl-9!">
+                            </div>
                             <div class="mt-2 flex items-center justify-between gap-2 text-xs">
-                                <span id="blastPicked" class="text-gray-400"></span>
+                                <span id="blastPicked" class="rounded-full bg-blue-50 px-2.5 py-1 font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"></span>
                                 <span class="flex gap-3">
                                     <button type="button" id="blastPickShown" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">Select all shown</button>
                                     <button type="button" id="blastPickNone" class="font-semibold text-gray-500 hover:underline">Clear</button>
@@ -115,7 +140,7 @@
                 <div class="itm-card mx-auto max-w-xl border bg-white p-6 text-center dark:bg-white/[0.02]">
                     <p id="blastState" class="text-base font-bold text-gray-800 dark:text-gray-100"></p>
                     <div class="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-100 dark:bg-white/10">
-                        <div id="blastBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                        <div id="blastBar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
                     </div>
                     <p id="blastCounts" class="mt-3 text-sm text-gray-500 dark:text-gray-400"></p>
                     <ul id="blastErrors" class="mt-3 max-h-40 space-y-1 overflow-y-auto text-left text-xs text-red-500"></ul>
