@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\MsCompany;
 use App\Models\MsDepartment;
-use App\Models\SysUserUiPref;
 use App\Models\TrAttachment;
 use App\Models\User;
 use BaconQrCode\Renderer\GDLibRenderer;
@@ -26,7 +25,7 @@ class ProfileController extends Controller
         $talenta = User::where('username', $user->username)->first();
         [$originCpnyName, $originDepartmentName] = $this->resolveOriginNames($talenta);
 
-        $notifPanel = SysUserUiPref::notifPanelFor($user->username);
+        $notifPanel = $user->notifPanel();
 
         return view('profile.show', compact('talenta', 'originCpnyName', 'originDepartmentName', 'notifPanel'));
     }
@@ -156,18 +155,15 @@ class ProfileController extends Controller
     public function updateNotificationPanel(Request $request)
     {
         $data = $request->validate([
-            'notif_panel' => ['required', 'in:' . implode(',', SysUserUiPref::NOTIF_PANELS)],
+            'notif_panel' => ['required', 'in:' . implode(',', User::NOTIF_PANELS)],
         ]);
 
         try {
-            SysUserUiPref::updateOrCreate(
-                ['username' => strtolower(trim((string) $request->user()->username))],
-                $data
-            );
+            $request->user()->forceFill($data)->save();
         } catch (\Throwable $e) {
             report($e);
 
-            return response()->json(['message' => 'Could not save (is the sys_user_ui_pref table created on the server?)'], 500);
+            return response()->json(['message' => 'Could not save (is the ms_user.notif_panel column added on the server?)'], 500);
         }
 
         return response()->json(['message' => 'Notification preference saved']);

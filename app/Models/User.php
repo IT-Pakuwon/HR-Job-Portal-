@@ -68,6 +68,16 @@ class User extends Authenticatable
         'is_darkmode' => 'boolean',
     ];
 
+    // Where the header bell's list opens (ms_user.notif_panel, picked on the
+    // Profile page): 'default' = under the bell, 'right' = drawer from the right.
+    public const NOTIF_PANELS = ['default', 'right'];
+
+    public function notifPanel(): string
+    {
+        // Column not added yet = null, so the header still works with the default.
+        return in_array($this->notif_panel, self::NOTIF_PANELS, true) ? $this->notif_panel : 'default';
+    }
+
     public function originCompany()
     {
         return $this->belongsTo(MsCompany::class, 'origin_cpny_id', 'cpny_id');

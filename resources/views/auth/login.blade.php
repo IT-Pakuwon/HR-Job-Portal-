@@ -1,358 +1,271 @@
 <x-authentication-layout>
-<div class="w-full overflow-hidden rounded-2xl sm:rounded-[36px] sm:h-full bg-white dark:bg-[#0b1220] shadow-[0_30px_100px_rgba(0,0,0,.18)] dark:shadow-[0_30px_100px_rgba(0,0,0,.55)]">
 
-    <div class="grid lg:grid-cols-[58%_42%] sm:h-full">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&display=swap" rel="stylesheet">
 
-        {{-- LEFT HERO --}}
-        <div class="relative hidden p-6 lg:block bg-white dark:bg-[#0b1220]">
+{{-- Living Skyline: styles are plain CSS (prefix sl-) so this page does not depend on a Tailwind rebuild --}}
+<style>
+    .sl-root { --sl-mute:rgba(255,255,255,.7); --sl-line:rgba(255,255,255,.16); --sl-input:rgba(255,255,255,.08); --sl-focus:#8fc2ff; --sl-ring:rgba(143,194,255,.2); --sl-link:#a9d0ff;
+        position:fixed; inset:0; z-index:10; overflow-y:auto; overflow-x:hidden; background:#0b1330; color:#fff; }
 
-            <div
-                class="relative h-full overflow-hidden rounded-[30px] bg-[#2a1208] dark:bg-[#1a0c05]"
-                x-data="loginHero()">
+    .sl-sky { position:fixed; inset:0; width:100%; height:100%; display:block; }
+    .sl-ui { position:relative; min-height:100%; display:grid; grid-template-columns:1fr auto; gap:40px; padding:100px clamp(24px,4.5vw,72px) 36px; }
 
-                {{-- Background Image (both light and dark mode) --}}
-                <img
-                    src="{{ asset('images/login/Background 1.png') }}"
-                    class="absolute inset-0 h-full w-full object-cover"
-                    style="filter:hue-rotate(-40deg) saturate(1.15);"
-                    alt="">
+    /* Endless strip of modules */
+    .sl-marquee { position:absolute; top:0; left:0; right:0; z-index:2; height:66px; display:flex; overflow:hidden; background:rgba(5,9,22,.28); border-bottom:1px solid rgba(255,255,255,.1);
+        -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
+    .sl-track { display:flex; width:max-content; animation:sl-slide 110s linear infinite; }
+    .sl-marquee:hover .sl-track { animation-play-state:paused; }
+    .sl-group { display:flex; flex:none; align-items:center; justify-content:space-around; gap:30px; min-width:100vw; padding-right:30px; }
+    .sl-item { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:500; white-space:nowrap; color:rgba(255,255,255,.82); transition:color .2s; }
+    .sl-item:hover { color:#fff; }
+    .sl-item::after { content:''; width:4px; height:4px; border-radius:99px; background:#6fb4ff; margin-left:21px; } /* dot between items */
+    @keyframes sl-slide { to { transform:translateX(-50%); } }
 
-                {{-- Light mode: subtle vignette --}}
-                <div class="absolute inset-0 block dark:hidden" style="background:radial-gradient(ellipse at center,rgba(0,0,0,0.08) 0%,rgba(0,0,0,0.40) 100%);"></div>
+    .sl-left { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:24px; min-width:0; }
+    .sl-time { font-family:Sora,Inter,sans-serif; font-weight:300; font-size:clamp(64px,8vw,128px); letter-spacing:-.055em; line-height:1; margin-top:1vh;min-height:1em; text-shadow:0 4px 30px rgba(0,0,0,.2); font-variant-numeric:tabular-nums; }
+    .sl-greet { font-family:Sora,Inter,sans-serif; font-size:clamp(22px,2.2vw,34px); font-weight:500; margin-top:10px; text-shadow:0 2px 20px rgba(0,0,0,.35); }
+    /* Clock button on the left edge; opens the time slider */
+    .sl-dock { position:fixed; left:0; bottom:32px; z-index:3; display:flex; align-items:center; gap:10px; }
+    .sl-dock [x-cloak] { display:none !important; }
+    .sl-clock { width:52px; height:52px; display:grid; place-items:center; border-radius:0 16px 16px 0; background:rgba(5,9,22,.65); color:#fff; backdrop-filter:blur(10px); transition:width .25s, background .2s, color .2s; }
+    .sl-clock:hover { width:62px; }
+    .sl-clock[aria-expanded="true"] { background:#fff; color:#0b1020; }
+    .sl-scrub { display:flex; align-items:center; gap:14px; background:rgba(5,9,22,.65); border-radius:99px; padding:10px 10px 10px 20px; font-size:12px; font-weight:500; white-space:nowrap; backdrop-filter:blur(10px); }
+    .sl-scrub input { width:190px; accent-color:#ffd08a; cursor:pointer; }
+    .sl-scrub button { background:#fff; color:#0b1020; border-radius:99px; padding:6px 14px; font-weight:600; }
 
-                {{-- Dark mode: deeper vignette --}}
-                <div class="absolute inset-0 hidden dark:block" style="background:radial-gradient(ellipse at center,rgba(0,0,0,0.05) 0%,rgba(0,0,0,0.52) 100%);"></div>
+    .sl-right { display:flex; align-items:center; justify-content:center; }
+    /* Frosted glass card: dark tint keeps the white text readable against a bright daytime sky */
+    .sl-card { width:440px; max-width:100%; color:#fff; border-radius:30px; padding:42px 40px; background:rgba(12,18,42,.52); border:1px solid rgba(255,255,255,.16);
+        -webkit-backdrop-filter:blur(26px) saturate(1.4); backdrop-filter:blur(26px) saturate(1.4); box-shadow:0 40px 80px -30px rgba(2,6,20,.55); animation:sl-rise .9s cubic-bezier(.2,.7,.2,1) backwards; }
+    @keyframes sl-rise { from { opacity:0; transform:translateY(20px); } }
 
-                {{-- Wave canvas (transparent — sits over image) --}}
-                <canvas id="orbCanvas" class="absolute inset-0 w-full h-full"></canvas>
+    .sl-brand { display:flex; align-items:center; gap:12px; font-weight:600; }
+    .sl-brand img { height:42px; width:auto; }
 
-                {{-- Top Bar --}}
-                <div class="absolute inset-x-0 top-0 z-20 flex items-center justify-between p-8">
+    .sl-title { font-family:Sora,Inter,sans-serif; font-size:34px; font-weight:700; letter-spacing:-.03em; line-height:1.15; margin-top:30px; }
+    .sl-lead { margin-top:8px; font-size:15px; color:var(--sl-mute); }
+    .sl-status { margin-top:18px; border-radius:14px; border:1px solid rgba(74,222,128,.35); background:rgba(34,197,94,.16); color:#bbf7d0; padding:12px 16px; font-size:13px; }
 
-                    <img
-                        src="{{ asset('images/Logo Pakuwon.png') }}"
-                        alt="Logo"
-                        class="h-12 w-auto">
+    .sl-field + .sl-field { margin-top:14px; }
+    .sl-field > label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; }
+    .sl-in { display:flex; align-items:center; height:56px; border-radius:14px; border:1px solid var(--sl-line); background:var(--sl-input); transition:border-color .2s, box-shadow .2s; }
+    .sl-in:focus-within { border-color:var(--sl-focus); box-shadow:0 0 0 4px var(--sl-ring); }
+    .sl-in > svg { flex:none; margin-left:18px; color:var(--sl-mute); }
+    .sl-in input { flex:1; min-width:0; height:100%; padding:0 14px; border:0; background:transparent; color:#fff; font-size:15px; outline:0; }
+    .sl-in input:focus { border:0; box-shadow:none; outline:0; }
+    .sl-in input::placeholder { color:var(--sl-mute); }
+    /* Browser autofill: delaying its background change keeps the field see-through */
+    .sl-in input:-webkit-autofill { -webkit-text-fill-color:#fff; caret-color:#fff; transition:background-color 9999s ease-out; }
+    .sl-eye { flex:none; width:52px; height:100%; display:grid; place-items:center; color:var(--sl-mute); }
+    .sl-eye:hover { color:#fff; }
 
-                    {{-- Clock --}}
-                    <div class="rounded-2xl border border-white/20 bg-black/20 px-5 py-3 backdrop-blur-xl">
-                        <div class="flex items-center gap-2 text-white">
-                            <span x-text="time" class="text-lg font-semibold tracking-tight"></span>
-                            <span class="text-white/40">•</span>
-                            <span x-text="date" class="text-md text-white/65"></span>
-                        </div>
-                    </div>
+    .sl-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:18px; font-size:13.5px; }
+    .sl-row label { display:flex; gap:9px; align-items:center; cursor:pointer; color:var(--sl-mute); }
+    .sl-row input { width:16px; height:16px; border-radius:4px; background-color:rgba(255,255,255,.12); border-color:rgba(255,255,255,.4); color:#3b82f6; cursor:pointer; --tw-ring-offset-color:transparent; }
+    .sl-row a { color:var(--sl-link); font-weight:600; white-space:nowrap; }
+    .sl-row a:hover { text-decoration:underline; }
 
+    .sl-submit { width:100%; height:56px; margin-top:22px; border-radius:14px; background:#fff; color:#0d1430; font-weight:600; font-size:15px; display:flex; align-items:center; justify-content:center; gap:10px; transition:transform .15s, filter .2s; }
+    .sl-submit:hover { filter:brightness(.94); }
+    .sl-submit:active { transform:scale(.98); }
+    .sl-submit svg { transition:transform .2s; }
+    .sl-submit:hover svg { transform:translateX(5px); }
+    .sl-help { margin-top:22px; font-size:12.5px; line-height:1.6; color:var(--sl-mute); text-align:center; }
+
+    /* Larger screens: scale the whole card up (needs the height too, so it never gets cut off) */
+    @media (min-width:1440px) and (min-height:760px) { .sl-card { zoom:1.15; } }
+    @media (min-width:1800px) and (min-height:900px) { .sl-card { zoom:1.3; } }
+    @media (min-width:2400px) and (min-height:1200px) { .sl-card { zoom:1.5; } }
+
+    /* Small screens: the card over the skyline */
+    @media (max-width:980px) {
+        /* minmax(0,1fr) and width:100% stop the card pushing past the right edge; equal top and bottom padding centres it */
+        .sl-ui { grid-template-columns:minmax(0,1fr); padding:86px 16px; }
+        .sl-left { display:none; }
+        .sl-right { min-width:0; }
+        .sl-card { width:100%; max-width:420px; padding:28px 24px; }
+        .sl-dock { bottom:16px; }
+        .sl-scrub input { width:120px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+        .sl-card, .sl-track { animation:none; }
+        .sl-submit svg { transition:none; }
+    }
+</style>
+
+<div class="sl-root" id="slRoot">
+
+    {{-- A city that follows the time of day --}}
+    <canvas class="sl-sky" id="slSky" aria-hidden="true"></canvas>
+
+    {{-- Endless strip of modules --}}
+    @php
+        // Module name => icon (static SVG shapes)
+        $modules = [
+            'Purchase Requisition' => '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 12h11l2-8.5H6.4"/>',
+            'Item Request'         => '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v8"/>',
+            'Digital Approval'     => '<path d="M9 12.5l2.2 2.2L15.5 10"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>',
+            'IT Support'           => '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/>',
+            'GA Support'           => '<path d="M4 16v-4.5L6 6h12l2 5.5V16H4z"/><path d="M4 11.5h16M7 16v2.5M17 16v2.5"/>',
+            'Recruitment'          => '<circle cx="9" cy="8" r="3.5"/><path d="M2.8 20c.6-3.6 3-5.4 6.2-5.4s5.6 1.8 6.2 5.4M16 4.8a3.5 3.5 0 010 6.4M18 14.9c2 .7 3 2.4 3.3 5.1"/>',
+            'Operation'            => '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+            'Event & Voucher'      => '<path d="M3 7.5h18V11a2 2 0 000 4v1.5H3V15a2 2 0 000-4V7.5z"/><path d="M14.5 8v8" stroke-dasharray="2 2"/>',
+            'Tenancy Support'      => '<path d="M4.5 12.5V20h15v-7.5M3 9.5L5 4h14l2 5.5a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM10 20v-4.5h4V20"/>',
+            'Legal Lease'          => '<path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.5 6a2.6 2.6 0 005 0L5 7zM19 7l-2.5 6a2.6 2.6 0 005 0L19 7z"/>',
+            'Vendor Support'       => '<path d="M2.5 6h11v11.5h-2.7M5.2 17.5H2.5V6M13.5 10h4.5l3.5 3.8v3.7h-2.7M13.5 17.5h1.8"/><circle cx="8" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+        ];
+    @endphp
+
+    <div class="sl-marquee">
+        <div class="sl-track">
+            {{-- Two identical groups make the loop seamless --}}
+            @foreach ([false, true] as $isCopy)
+                <div class="sl-group" @if ($isCopy) aria-hidden="true" @endif>
+                    @foreach ([1, 2] as $repeat)
+                        @foreach ($modules as $name => $icon)
+                            <span class="sl-item">
+                                <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icon !!}</svg>
+                                {{ $name }}
+                            </span>
+                        @endforeach
+                    @endforeach
                 </div>
+            @endforeach
+        </div>
+    </div>
 
-                {{-- Greeting --}}
-                <div class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-10" style="padding-bottom:30%;">
-                    <p id="greetingText" class="text-2xl font-bold text-white drop-shadow-lg leading-snug min-h-8"></p>
-                    <p class="mt-2 text-xs tracking-widest uppercase text-white/50">Sign in to continue</p>
-                </div>
+    {{-- Time of day: clock button on the left edge --}}
+    <div
+        class="sl-dock"
+        x-data="{ open: false }"
+        @click.outside="open = false"
+        @keydown.escape.window="open = false">
 
-                {{-- Bottom: APP SYSTEM + Bubbles --}}
-                <div class="absolute bottom-9 inset-x-0 z-20 flex flex-col items-center text-white text-center px-10">
+        <button
+            type="button"
+            class="sl-clock"
+            @click="open = !open"
+            aria-expanded="false"
+            x-bind:aria-expanded="open.toString()"
+            aria-label="Adjust the time of day"
+            title="Adjust the time of day">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3.5 2"/>
+            </svg>
+        </button>
 
-                    <h2 class="text-4xl font-bold tracking-tight drop-shadow-lg">APP SYSTEM</h2>
+        <div class="sl-scrub" x-show="open" x-cloak x-transition.origin.left>
+            <label for="slHour">Time of day</label>
+            <input type="range" id="slHour" min="0" max="23.75" step="0.25">
+            <button type="button" id="slNow">Now</button>
+        </div>
+    </div>
 
-                    <p class="mt-1 text-xs font-medium tracking-widest uppercase text-white/55">
-                        Pakuwon Group
-                    </p>
+    <div class="sl-ui">
 
-                    <div class="mt-4 flex flex-wrap justify-center gap-2">
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            Purchase Requisition
-                        </span>
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            Item Request
-                        </span>
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            Digital Approval
-                        </span>
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            IT Support
-                        </span>
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            GA Support
-                        </span>
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            Recruitment
-                        </span>
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            Operation
-                        </span>
-
-                        <span class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-medium backdrop-blur-xl">
-                            Event & Voucher
-                        </span>
-                    </div>
-
-                </div>
-
+        {{-- Clock and greeting --}}
+        <div class="sl-left">
+            <div>
+                <div class="sl-time" id="slTime"></div>
+                <h2 class="sl-greet"><span id="slGreet">Welcome</span>. The city is at work.</h2>
             </div>
-
         </div>
 
-        {{-- RIGHT PANEL --}}
-        <div class="relative overflow-y-auto flex flex-col px-6 py-8 sm:px-8 sm:py-8 md:px-12 md:py-10 lg:px-10 lg:py-10 xl:px-20 bg-white dark:bg-[#0b1220] border-l border-indigo-100/80 dark:border-white/5 [&::-webkit-scrollbar]:hidden" style="scrollbar-width:none">
+        {{-- Sign-in card --}}
+        <div class="sl-right">
+            <div class="sl-card">
 
-            <div class="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-center">
-
-                {{-- Theme Toggle --}}
-                <div class="absolute right-5 top-5 sm:right-10 sm:top-10">
-
-                    <button
-                        x-data="{ dark: document.documentElement.classList.contains('dark') }"
-                        @click="
-                            dark = !dark;
-
-                            if(dark){
-                                document.documentElement.classList.add('dark');
-                                document.documentElement.style.colorScheme='dark';
-                                localStorage.setItem('dark-mode', true);
-                            }else{
-                                document.documentElement.classList.remove('dark');
-                                document.documentElement.style.colorScheme='light';
-                                localStorage.setItem('dark-mode', false);
-                            }
-                        "
-                        class="flex h-11 w-11 items-center justify-center rounded-full border border-indigo-200 bg-white dark:border-white/15 dark:bg-white/8 shadow-sm transition hover:scale-105 hover:bg-indigo-50 dark:hover:bg-white/12 backdrop-blur-sm">
-
-                        <svg
-                            x-show="!dark"
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-5 w-5 text-indigo-500"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M12 3v2.25M12 18.75V21M4.22 4.22l1.59 1.59M18.19 18.19l1.59 1.59M3 12h2.25M18.75 12H21M4.22 19.78l1.59-1.59M18.19 5.81l1.59-1.59M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
-
-                        </svg>
-
-                        <svg
-                            x-show="dark"
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-5 w-5 text-white/70"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M21.752 15.002A9.718 9.718 0 0112 22a10 10 0 010-20c.34 0 .678.017 1.01.05A8 8 0 0021.752 15z"/>
-
-                        </svg>
-
-                    </button>
-
+                <div class="sl-brand">
+                    <img src="{{ asset('images/Logo Pakuwon.png') }}" alt="Pakuwon Group">
+                    APP System
                 </div>
 
-                {{-- Mobile Logo --}}
-                <div class="mb-6 sm:mb-8 lg:hidden">
-                    <img
-                        src="{{ asset('images/Logo Pakuwon.png') }}"
-                        class="h-14">
-                </div>
-
-                {{-- Header --}}
-                <div>
-
-                    <h1 class="mt-3 text-3xl sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl font-bold tracking-tight text-gray-900 dark:text-white">
-                        Welcome Back
-                    </h1>
-
-                    <p class="mt-3 text-base lg:text-lg text-gray-500 dark:text-white/40">
-                        Sign in to continue accessing APP System.
-                    </p>
-
-                </div>
+                <h1 class="sl-title">Welcome back</h1>
+                <p class="sl-lead">Sign in with your company account.</p>
 
                 @if(session('status'))
-                    <div class="mt-8 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-md text-green-700 dark:border-green-900 dark:bg-green-900/20 dark:text-green-300">
-                        {{ session('status') }}
-                    </div>
+                    <div class="sl-status">{{ session('status') }}</div>
                 @endif
 
-                {{-- Login Form --}}
                 <form
                     method="POST"
                     action="{{ route('login') }}"
                     x-data="loginForm()"
                     @submit="onSubmit"
-                    class="mt-5 sm:mt-6 md:mt-8 lg:mt-8 space-y-4 sm:space-y-5 md:space-y-6">
+                    style="margin-top:24px">
 
                     @csrf
 
-                    <div>
-
-                        <label class="mb-2 block text-md font-semibold text-gray-600 dark:text-white/55">
-                            Email Address or Username
-                        </label>
-
-                        <input
-                            type="text"
-                            name="login"
-                            id="login_input"
-                            x-model="loginVal"
-                            value="{{ old('login') }}"
-                            required
-                            autofocus
-                            placeholder="john.doe@pakuwon.com"
-                            class="h-14 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-gray-900 placeholder:text-gray-400 outline-none transition-all focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/15 dark:border-white/12 dark:bg-white/8 dark:text-white dark:placeholder:text-white/25 dark:focus:border-indigo-400/70 dark:focus:ring-indigo-400/10">
-
+                    <div class="sl-field">
+                        <label for="login_input">Email or username</label>
+                        <div class="sl-in">
+                            <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5"/>
+                                <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/>
+                            </svg>
+                            <input
+                                type="text"
+                                name="login"
+                                id="login_input"
+                                x-model="loginVal"
+                                value="{{ old('login') }}"
+                                autocomplete="username"
+                                placeholder="Enter your email or username"
+                                required
+                                autofocus>
+                        </div>
                     </div>
 
-                    <div x-data="{ show:false }">
-
-                        <label class="mb-2 block text-md font-semibold text-gray-600 dark:text-white/55">
-                            Password
-                        </label>
-
-                        <div class="relative">
-
+                    <div class="sl-field" x-data="{ show: false }">
+                        <label for="password_input">Password</label>
+                        <div class="sl-in">
+                            <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5" y="11" width="14" height="9" rx="2"/>
+                                <path d="M8 11V8a4 4 0 018 0v3"/>
+                            </svg>
                             <input
+                                type="password"
                                 x-bind:type="show ? 'text' : 'password'"
                                 name="password"
-                                required
-                                placeholder="Enter password"
-                                class="h-14 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 pr-14 text-gray-900 placeholder:text-gray-400 outline-none transition-all focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/15 dark:border-white/12 dark:bg-white/8 dark:text-white dark:placeholder:text-white/25 dark:focus:border-indigo-400/70 dark:focus:ring-indigo-400/10">
+                                id="password_input"
+                                autocomplete="current-password"
+                                placeholder="Enter your password"
+                                required>
 
-                            <button
-                                type="button"
-                                @click="show = !show"
-                                class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-indigo-500 dark:text-white/30 dark:hover:text-white/70">
-
-                                <!-- Eye -->
-                                <svg
-                                    x-show="!show"
-                                    x-cloak
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke-width="1.5"
-                                    stroke="currentColor"
-                                    class="h-5 w-5">
-
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5
-                                        c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431
-                                        0 .639C20.577 16.49 16.64 19.5 12 19.5
-                                        c-4.638 0-8.573-3.007-9.964-7.178z" />
-
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-
+                            <button type="button" class="sl-eye" @click="show = !show" aria-label="Show or hide password">
+                                <svg x-show="!show" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                                    <circle cx="12" cy="12" r="3"/>
                                 </svg>
-
-                                <!-- Eye Off -->
-                                <svg
-                                    x-show="show"
-                                    x-cloak
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke-width="1.5"
-                                    stroke="currentColor"
-                                    class="h-5 w-5">
-
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M3 3l18 18" />
-
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M10.477 10.484a3 3 0 104.243 4.243" />
-
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M9.88 5.09A10.94 10.94 0 0112 4.5
-                                        c4.638 0 8.573 3.007 9.963 7.178
-                                        .07.207.07.431 0 .639a10.964 10.964 0 01-4.043 5.154M6.228
-                                        6.228A10.965 10.965 0 001.935 12.5
-                                        C3.227 16.838 7.244 19.5 12 19.5
-                                        a10.96 10.96 0 004.71-1.074" />
-
+                                <svg x-show="show" x-cloak width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.9 5.1A9.8 9.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.1 4.1M6.4 6.4A17 17 0 002 12s3.5 7 10 7a9.8 9.8 0 004.9-1.3"/>
                                 </svg>
-
                             </button>
                         </div>
-
                     </div>
 
-                    <div class="mt-3 flex items-center justify-between gap-2">
-
-                        <label class="flex cursor-pointer items-center gap-2 shrink-0">
-                            <input
-                                type="checkbox"
-                                name="remember"
-                                id="remember"
-                                x-model="remember"
-                                class="h-4 w-4 cursor-pointer rounded border-gray-300 text-indigo-600 focus:ring-indigo-500/50 dark:border-white/20">
-                            <span class="text-sm text-gray-500 dark:text-white/40">Keep me signed in</span>
+                    <div class="sl-row">
+                        <label>
+                            <input type="checkbox" name="remember" id="remember" x-model="remember">
+                            Keep me signed in
                         </label>
-
-                        <a
-                            href="{{ route('password.request') }}"
-                            class="text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 transition-colors whitespace-nowrap">
-                            Forgot password?
-                        </a>
-
+                        <a href="{{ route('password.request') }}">Forgot password?</a>
                     </div>
 
-                    <button
-                        type="submit"
-                        class="h-14 w-full rounded-2xl bg-indigo-700 hover:bg-indigo-800 active:scale-[.98] text-base font-bold text-white transition-all shadow-lg shadow-indigo-900/30 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:shadow-indigo-900/40">
-
-                        Sign In
-
+                    <button type="submit" class="sl-submit">
+                        Sign in
+                        <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16M14 6l6 6-6 6"/>
+                        </svg>
                     </button>
 
                 </form>
 
-                {{-- Footer Help --}}
-                <div class="mt-5 sm:mt-6 md:mt-8">
-
-                    <div class="flex items-center gap-4">
-
-                        <div class="h-px flex-1 bg-gray-200 dark:bg-white/8"></div>
-
-                        <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-white/25">
-                            Support
-                        </span>
-
-                        <div class="h-px flex-1 bg-gray-200 dark:bg-white/8"></div>
-
-                    </div>
-
-                    <div class="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-5 dark:border-white/8 dark:bg-white/5">
-
-                        <p class="text-center text-md text-indigo-900/65 dark:text-white/35">
-                            For account activation, or access requests,
-                            please contact the IT Department.
-                        </p>
-
-                    </div>
-
-                </div>
+                <p class="sl-help">For account activation or access requests, contact the IT Department.</p>
 
             </div>
-
         </div>
 
     </div>
@@ -361,145 +274,322 @@
 
 
 <script>
-(function initSiri() {
+(function livingSkyline() {
+    const root   = document.getElementById('slRoot');
+    const canvas = document.getElementById('slSky');
+    if (!root || !canvas) return;
 
-    function startTypewriter() {
-        const el = document.getElementById('greetingText');
-        if (!el) return;
+    const ctx    = canvas.getContext('2d');
+    const timeEl = document.getElementById('slTime');
+    const greet  = document.getElementById('slGreet');
+    const slider = document.getElementById('slHour');
+    const still  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const h = new Date().getHours();
-        const greeting = h >= 5 && h < 12 ? 'Good Morning'
-                       : h >= 12 && h < 17  ? 'Good Afternoon'
-                       : h >= 17 && h < 21  ? 'Good Evening'
-                       :                      'Good Night';
+    // [hour, sky top, sky bottom, far buildings, middle, near, night amount]
+    const KEYS = [
+        [0,     '#040816', '#1a2a55', '#18264c', '#101b38', '#070d1f', 1],
+        [5,     '#101a40', '#54447a', '#2c2e58', '#1b1e40', '#0c1027', .85],
+        [6.5,   '#34497f', '#f6ac7c', '#7d6486', '#4e446a', '#242240', .35],
+        [9,     '#2468b4', '#bfe3f7', '#7ba5c9', '#48749e', '#203f60', 0],
+        [15,    '#2566ae', '#d3e8f4', '#84a8c6', '#4d7297', '#233e5c', 0],
+        [17.75, '#2f3b78', '#f79a5e', '#87587a', '#533b63', '#261c38', .45],
+        [19.5,  '#0c1338', '#58407a', '#272b5a', '#181c40', '#0a0e25', .9],
+        [24,    '#040816', '#1a2a55', '#18264c', '#101b38', '#070d1f', 1],
+    ];
 
-        const msgs = [
-            greeting + '! Welcome back.',
-            "Don't forget to check your notifications for document status updates.",
-            "Check your dashboard — documents may be waiting for your approval.",
-            "Stay on top of your workflow. Review any pending requests today.",
-            "Have you reviewed your open purchase requisitions lately?",
-            "Timely approvals keep your team moving. Check your approval list now.",
-            "A quick dashboard check can save your team hours of waiting.",
-            "Pending items in your queue? Head to the dashboard after sign in.",
-            "New submissions may be waiting for your review in the system.",
-            "Your team is counting on you — check for any open documents today.",
-        ];
-        let idx = 0;
+    const mix = (a, b, t) => {
+        const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+        const from = rgb(a), to = rgb(b);
+        return 'rgb(' + from.map((v, i) => Math.round(v + (to[i] - v) * t)).join(',') + ')';
+    };
 
-        function typeIn(text, onDone) {
-            let i = 0;
-            el.textContent = '';
-            const iv = setInterval(() => {
-                if (i < text.length) {
-                    el.textContent = text.substring(0, ++i) + '|';
-                } else {
-                    clearInterval(iv);
-                    let blink = true;
-                    const blinkIv = setInterval(() => {
-                        blink = !blink;
-                        el.textContent = text + (blink ? '|' : ' ');
-                    }, 500);
-                    setTimeout(() => { clearInterval(blinkIv); onDone(text); }, 30000);
-                }
-            }, 55);
-        }
-
-        function eraseOut(text, onDone) {
-            let i = text.length;
-            const iv = setInterval(() => {
-                el.textContent = i > 0 ? text.substring(0, --i) + '|' : '';
-                if (i === 0) { clearInterval(iv); setTimeout(onDone, 350); }
-            }, 28);
-        }
-
-        function cycle() {
-            typeIn(msgs[idx], (typed) => {
-                eraseOut(typed, () => {
-                    idx = (idx + 1) % msgs.length;
-                    cycle();
-                });
-            });
-        }
-
-        setTimeout(cycle, 600);
+    function palette(hour) {
+        const i = KEYS.findIndex((k, n) => hour >= k[0] && hour <= KEYS[n + 1][0]);
+        const a = KEYS[i], b = KEYS[i + 1], t = (hour - a[0]) / (b[0] - a[0]);
+        return {
+            top:    mix(a[1], b[1], t),
+            bottom: mix(a[2], b[2], t),
+            layers: [3, 4, 5].map(c => mix(a[c], b[c], t)),
+            night:  a[6] + (b[6] - a[6]) * t,
+        };
     }
 
-    function start() {
-        const canvas = document.getElementById('orbCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        let W = 0, H = 0, t = 0;
+    // Seeded random, so the city keeps the same shape on every visit and resize
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-        function resize() {
-            W = canvas.width  = canvas.offsetWidth;
-            H = canvas.height = canvas.offsetHeight;
-        }
-        const ro = new ResizeObserver(resize);
-        ro.observe(canvas);
-        resize();
+    let W = 0, H = 0, layers = [], stars = [];
+    let manualHour = null, mouseX = .5, drift = .5, lastDraw = 0;
 
-        const NUM   = 7;
-        const waves = Array.from({length: NUM}, (_, i) => {
-            const sp = i - (NUM - 1) / 2;
-            return {
-                vertOff:  sp * 11,
-                ampScale: Math.exp(-sp * sp * 0.18),
-                phase:    sp * 0.44,
-                lw:       i === Math.floor(NUM / 2) ? 2.8 : Math.max(0.6, 1.8 - Math.abs(sp) * 0.3),
-            };
-        });
+    // Bird flocks. start = first position (share of width), y = height (share), dir = 1 right, -1 left
+    const flocks = [
+        { count: 7, size: 10, speed: 42, start: .30, y: .30, dir: 1 },
+        { count: 5, size: 6,  speed: 26, start: .62, y: .42, dir: 1 },
+        { count: 3, size: 13, speed: 55, start: .80, y: .17, dir: -1 },
+    ].map(f => ({ ...f, x: null, phases: Array.from({ length: f.count }, () => Math.random() * 6.28) }));
 
-        function frame() {
-            t += 0.012;
-            if (!W || !H) { requestAnimationFrame(frame); return; }
+    function drawBirds(time, step, night) {
+        // Full by day, fading out through dusk, gone at night
+        const visible = Math.max(0, Math.min(1, (.75 - night) / .5));
+        if (still || !visible) return;
 
-            ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalAlpha = visible * .75;
+        ctx.strokeStyle = '#141a33';
+        ctx.lineCap     = 'round';
+        ctx.lineJoin    = 'round';
 
-            const cy      = H * 0.53;
-            const baseAmp = Math.min(W, H) * 0.11 * (0.82 + 0.18 * Math.sin(t * 0.45));
+        flocks.forEach(f => {
+            if (f.x === null) f.x = f.start * W;
+            f.x += f.speed * f.dir * step;
 
-            for (const wv of waves) {
-                const amp = baseAmp * wv.ampScale;
-                const a   = 0.28 + 0.72 * wv.ampScale;
+            // Once the whole flock has left the screen, bring it back from the other side
+            const trail = f.count * f.size * 2 + 60;
+            if (f.dir > 0 && f.x > W + trail) { f.x = -60; f.y = .12 + Math.random() * .32; }
+            if (f.dir < 0 && f.x < -trail)    { f.x = W + 60; f.y = .12 + Math.random() * .32; }
 
-                // Warm white/cream — visible on the dark photo in both modes
-                const grd = ctx.createLinearGradient(0, 0, W, 0);
-                grd.addColorStop(0,    `rgba(255, 230, 180, ${a * 0.80})`);
-                grd.addColorStop(0.42, `rgba(255, 255, 248, ${a})`);
-                grd.addColorStop(0.58, `rgba(255, 255, 248, ${a})`);
-                grd.addColorStop(1,    `rgba(255, 220, 170, ${a * 0.80})`);
+            for (let k = 0; k < f.count; k++) {
+                // V formation: bird 0 leads, the others alternate on each side behind it
+                const rank  = Math.ceil(k / 2);
+                const side  = k % 2 ? 1 : -1;
+                const phase = f.phases[k];
+                const x     = f.x - f.dir * rank * f.size * 2.8 + Math.sin(time * .7 + phase) * 4;
+                const y     = f.y * H + side * rank * f.size * 1.3 + Math.sin(time * 1.3 + phase) * 5;
 
+                // Wing beat, softening now and then into a glide
+                const beat = Math.sin(time * (9 - f.size * .3) + phase) * (.6 + .4 * Math.sin(time * .5 + phase));
+                const lift = f.size * .75 * beat;
+
+                ctx.lineWidth = Math.max(1.2, f.size * .2);
                 ctx.beginPath();
-                for (let px = 0; px <= W; px += 2) {
-                    const xn = px / W;
-                    const y  = cy + wv.vertOff + amp * (
-                        0.68 * Math.sin(3.0 * Math.PI * xn + t * 1.6 + wv.phase) +
-                        0.32 * Math.sin(5.8 * Math.PI * xn - t * 0.9 + wv.phase * 0.65)
-                    );
-                    px === 0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
-                }
-
-                ctx.strokeStyle = grd;
-                ctx.lineWidth   = wv.lw;
-                ctx.shadowBlur  = wv.lw > 2 ? 14 : 5;
-                ctx.shadowColor = 'rgba(255, 240, 200, 0.55)';
+                ctx.moveTo(x - f.size, y - lift);
+                ctx.quadraticCurveTo(x - f.size * .45, y - lift * .5 - f.size * .35, x, y);
+                ctx.quadraticCurveTo(x + f.size * .45, y - lift * .5 - f.size * .35, x + f.size, y - lift);
                 ctx.stroke();
             }
-            ctx.shadowBlur = 0;
+        });
 
-            requestAnimationFrame(frame);
-        }
-
-        frame();
-        startTypewriter();
+        ctx.restore();
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', start);
-    } else {
-        start();
+    const currentHour = () => {
+        if (manualHour !== null) return manualHour;
+        const now = new Date();
+        return now.getHours() + now.getMinutes() / 60;
+    };
+
+    // Airplane. gap = longest extra distance flown off screen before coming back
+    const plane = { x: null, y: .11, start: .46, dir: 1, speed: 75, margin: 320, gap: 900, minY: .06, rangeY: .16 };
+
+    function fly(craft, step) {
+        if (craft.x === null) craft.x = craft.start * W;
+        craft.x += craft.speed * craft.dir * step;
+
+        const gone = craft.dir > 0 ? craft.x > W + craft.margin : craft.x < -craft.margin;
+        if (!gone) return;
+
+        // Next flight: random direction and height, after a short wait off screen
+        craft.dir = Math.random() > .5 ? 1 : -1;
+        const away = craft.margin + Math.random() * craft.gap;
+        craft.x = craft.dir > 0 ? -away : W + away;
+        craft.y = craft.minY + Math.random() * craft.rangeY;
     }
+
+    const shape = (color, points) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        points.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+        ctx.closePath();
+        ctx.fill();
+    };
+
+    const lamp = (x, y, color, radius = 2.2) => {
+        ctx.save();
+        ctx.fillStyle = ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 7);
+        ctx.fill();
+        ctx.restore();
+    };
+
+    function drawPlane(time, step, night) {
+        if (still) return;
+        fly(plane, step);
+
+        const body = mix('#f4f6fb', '#46557f', night);
+        const wing = mix('#cfd7e8', '#323f66', night);
+
+        ctx.save();
+        ctx.translate(plane.x, plane.y * H + Math.sin(time * .8) * 3);
+        ctx.scale(plane.dir, 1); // drawn facing right, mirrored when flying left
+
+        // Vapour trail, mostly seen in daylight
+        const trail = ctx.createLinearGradient(-300, 0, -42, 0);
+        trail.addColorStop(0, 'rgba(255,255,255,0)');
+        trail.addColorStop(1, 'rgba(255,255,255,' + (.55 - .4 * night) + ')');
+        ctx.fillStyle = trail;
+        ctx.fillRect(-300, 0, 258, 2.5);
+
+        shape(wing, [[2, -2], [-14, -17], [-8, -17], [14, -2]]);    // far wing
+        shape(body, [[-30, -3], [-41, -20], [-33, -20], [-18, -4]]); // tail fin
+
+        // Fuselage
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.moveTo(-40, -3);
+        ctx.lineTo(24, -6);
+        ctx.quadraticCurveTo(44, -4, 44, 0);
+        ctx.quadraticCurveTo(42, 5, 24, 6);
+        ctx.lineTo(-26, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        shape(wing, [[6, 2], [-18, 21], [-10, 21], [20, 2]]);       // near wing
+        shape(wing, [[-31, 1], [-43, 9], [-37, 9], [-23, 1]]);      // tail plane
+
+        // Cabin windows
+        ctx.fillStyle = night > .4 ? '#ffd28c' : '#35507a';
+        for (let wx = -20; wx <= 24; wx += 6) ctx.fillRect(wx, -2.5, 2.5, 2.5);
+
+        // Navigation lights
+        lamp(-14, 21, '#ff4b4b');
+        if (time % 1.4 < .12) lamp(-38, -20, '#ffffff', 3);
+
+        ctx.restore();
+    }
+
+    function build() {
+        const ratio = window.devicePixelRatio || 1;
+        W = canvas.clientWidth;
+        H = canvas.clientHeight;
+        if (!W || !H) return;
+
+        canvas.width  = W * ratio;
+        canvas.height = H * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        seed = 7;
+        stars = Array.from({ length: 130 }, () => ({ x: rand() * W, y: rand() * H * .6, r: rand() * 1.2 + .3, p: rand() * 6 }));
+
+        // [min height, extra height, min width, max width], far to near
+        layers = [[.24, .50, 46, 80], [.16, .42, 60, 104], [.07, .24, 80, 150]].map(([lo, hi, min, max]) => {
+            const list = [];
+            for (let x = -50; x < W + 50;) {
+                const w = min + rand() * (max - min);
+                const h = H * (lo + rand() * (hi - lo));
+                const windows = [];
+                for (let wy = 14; wy < h - 12; wy += 15) {
+                    for (let wx = 9; wx < w - 12; wx += 13) {
+                        windows.push({ x: wx, y: wy, r: rand(), warm: rand() > .28 });
+                    }
+                }
+                list.push({ x, w, h, windows, crown: rand() });
+                x += w + rand() * 14 - 4;
+            }
+            return list;
+        });
+    }
+
+    function draw(ms) {
+        requestAnimationFrame(draw);
+
+        const resized = canvas.clientWidth !== W || canvas.clientHeight !== H;
+        // About 30 frames per second is enough here and easier on laptops
+        if (!resized && ms - lastDraw < (still ? 500 : 32)) return;
+        // Seconds since the last frame, capped so nothing jumps after switching tabs
+        const step = Math.min((ms - lastDraw) / 1000, .1);
+        lastDraw = ms;
+        if (resized) build();
+        if (!W || !H) return;
+
+        const hour = currentHour();
+        const c    = palette(hour);
+        const time = still ? 0 : ms / 1000;
+        drift += (mouseX - drift) * (still ? 0 : .08);
+
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, c.top);
+        sky.addColorStop(.85, c.bottom);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Stars
+        ctx.fillStyle = '#fff';
+        stars.forEach(s => {
+            ctx.globalAlpha = c.night * (.45 + .45 * Math.sin(time * 1.3 + s.p));
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, 7);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Sun by day, moon by night
+        const day = hour >= 6 && hour < 18;
+        const p   = day ? (hour - 6) / 12 : ((hour + 6) % 24) / 12;
+        ctx.shadowBlur  = 60;
+        ctx.shadowColor = day ? '#ffd9a0' : '#bcd0ff';
+        ctx.fillStyle   = day ? '#ffe9c2' : '#eaf0ff';
+        ctx.beginPath();
+        ctx.arc(W * (.1 + .5 * p), H * (.62 - Math.sin(Math.PI * p) * .46), day ? 34 : 23, 0, 7);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Plane and birds are drawn before the buildings, so they pass behind the taller towers
+        drawPlane(time, step, c.night);
+        drawBirds(time, step, c.night);
+
+        // Buildings
+        layers.forEach((list, l) => {
+            const shift = (.5 - drift) * [10, 24, 44][l];
+            list.forEach((b, n) => {
+                const x = b.x + shift, y = H - b.h;
+
+                ctx.fillStyle = c.layers[l];
+                ctx.fillRect(x, y, b.w, b.h);
+                if (b.crown > .7) ctx.fillRect(x + b.w * .22, y - 16, b.w * .56, 16);
+
+                if (b.crown > .86) {
+                    ctx.fillRect(x + b.w / 2 - 1, y - 52, 2, 38);
+                    ctx.fillStyle = 'rgba(255,75,75,' + (.3 + .7 * Math.abs(Math.sin(time * 1.8 + n))) + ')';
+                    ctx.beginPath();
+                    ctx.arc(x + b.w / 2, y - 53, 2.5, 0, 7);
+                    ctx.fill();
+                }
+
+                b.windows.forEach(w => {
+                    const flicker = .5 + .5 * Math.sin(time * .12 + w.r * 400);
+                    const lit = w.r < c.night * (.34 + .22 * flicker);
+                    ctx.fillStyle   = lit ? (w.warm ? '#ffd28c' : '#9fd8ff') : 'rgba(255,255,255,.07)';
+                    ctx.globalAlpha = lit ? [.45, .7, .95][l] : 1;
+                    ctx.fillRect(x + w.x, y + w.y, 5, 7);
+                    ctx.globalAlpha = 1;
+                });
+            });
+        });
+    }
+
+    function updateClock() {
+        const hour = currentHour();
+        const h = Math.floor(hour);
+        const m = Math.floor((hour - h) * 60 + .01);
+
+        timeEl.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+        greet.textContent  = h >= 5 && h < 12 ? 'Good morning'
+                           : h >= 12 && h < 17 ? 'Good afternoon'
+                           : h >= 17 && h < 21 ? 'Good evening'
+                           : 'Good night';
+
+        if (manualHour === null) slider.value = Math.floor(hour * 4) / 4;
+    }
+
+    slider.addEventListener('input', () => { manualHour = Number(slider.value); updateClock(); });
+    document.getElementById('slNow').addEventListener('click', () => { manualHour = null; updateClock(); });
+    root.addEventListener('mousemove', e => { mouseX = e.clientX / window.innerWidth; });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    requestAnimationFrame(draw);
 })();
 </script>
 
@@ -509,7 +599,7 @@ function loginForm() {
     const saved     = localStorage.getItem(SAVED_KEY) || '';
 
     return {
-        loginVal: '{{ old('login') }}' || saved,
+        loginVal: @js(old('login')) || saved,
         remember: !!saved,
 
         onSubmit() {

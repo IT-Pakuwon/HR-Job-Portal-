@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use App\Models\SysUserUiPref;
 use App\Services\DocumentNotificationService;
 use App\Services\NotificationDetails;
 
@@ -34,7 +33,7 @@ class DocumentNotificationController extends Controller
         }
 
         // The right drawer has room to show what each document is about
-        if (SysUserUiPref::notifPanelFor($username) === 'right') {
+        if ($user->notifPanel() === 'right') {
             $data = NotificationDetails::attach($username, $data);
         }
 

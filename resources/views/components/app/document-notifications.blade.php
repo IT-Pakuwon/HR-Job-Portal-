@@ -11,8 +11,7 @@
         && strtoupper(trim((string) auth()->user()->group_cpny_id)) === 'JKT'
         && \App\Models\SysMenu::where('menu_id', 'MAILBOX')->where('status', 'A')->exists();
     // Profile setting: the bell list drops down under the bell, or slides in as a drawer from the right.
-    $notifFromRight = auth()->check()
-        && \App\Models\SysUserUiPref::notifPanelFor(auth()->user()->username) === 'right';
+    $notifFromRight = auth()->user()?->notifPanel() === 'right';
 @endphp
 <div x-data="docNotifications({{ \Illuminate\Support\Js::from($mailboxConnected) }})" x-init="init()" class="flex items-center gap-1 sm:gap-3">
 
