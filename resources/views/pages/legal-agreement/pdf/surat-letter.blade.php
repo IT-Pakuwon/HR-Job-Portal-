@@ -30,6 +30,7 @@
 
     {{-- Surat 1 / Surat 2 of a PSM (Mall), OLA (Office) or Addendum: one "Permohonan Pengembalian" letter. --}}
     @include('pages.legal-agreement.pdf.partials.surat1-psm-ola', [
+        'letterDate' => $letter->sent_at,
         'docLabel' => in_array($agreement->agreement_type, ['ADDENDUM', 'FU_ADDENDUM'], true)
             ? 'Addendum'
             : (\App\Services\AgreementLetterService::isOffice($agreement) ? 'OLA' : 'PSM'),

@@ -50,7 +50,8 @@ trait RendersAgreementLetters
             'profile' => $letters->profile($agreement),
             'docs' => $letters->documents($agreement),
             'unitText' => $kind === 'mall' ? $letters->mallUnitText($agreement) : $letters->unitText($agreement),
-            'company' => $this->resolveCompany($agreement),
+            'company' => $company = $this->resolveCompany($agreement),
+            'returnAddress' => $letters->returnAddress($agreement, $company->cpny_name ?? $agreement->cpny_id),
         ];
     }
 
@@ -112,7 +113,8 @@ trait RendersAgreementLetters
         return ['pages.legal-agreement.pdf.surat-letter', [
             'kind' => $kind,
             'agreement' => $agreement,
-            'company' => $this->resolveCompany($agreement),
+            'company' => $company = $this->resolveCompany($agreement),
+            'returnAddress' => $letters->returnAddress($agreement, $company->cpny_name ?? $agreement->cpny_id),
             'profile' => $letters->profile($agreement),
             'letter' => $letter,
             'surat1' => $surat1,

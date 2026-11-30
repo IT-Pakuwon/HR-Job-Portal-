@@ -60,6 +60,33 @@ class AgreementLetterService
     }
 
     /**
+     * The "dikirimkan kepada kami ke alamat" lines. A company with its own address in
+     * config/agreement_letters.php uses it; every other one gets the Legal Department at
+     * Gandaria 8, attention to the agreement's PIC Legal.
+     *
+     * @return array<int, array{text: string, bold?: bool}>
+     */
+    public function returnAddress(TrAgreement $agreement, string $companyName): array
+    {
+        if ($configured = $this->profile($agreement)['return_address'] ?? []) {
+            return $configured;
+        }
+
+        $attention = TrAgreement::picDisplayNames($agreement->picLegalList());
+
+        return [
+            ['text' => $companyName, 'bold' => true],
+            ['text' => 'Legal Department', 'bold' => true],
+            ['text' => 'Gandaria 8 Office Tower, 32nd Floor'],
+            ['text' => 'Jl. Sultan Iskandar Muda'],
+            ['text' => 'Kebayoran Lama'],
+            ['text' => 'Jakarta Selatan'],
+            ['text' => 'Tel. 021-2900 8000'],
+            ['text' => 'U.p.: '.($attention ?: '-')],
+        ];
+    }
+
+    /**
      * The letter issued for this agreement's current follow-up cycle, created
      * on first use. Idempotent: a retry, the Surat 2 email re-printing Surat 1,
      * and the escalation email re-printing Surat 2 all get the same number.
@@ -171,7 +198,7 @@ class AgreementLetterService
     }
 
     /**
-     * "Lantai 15 unit E, F, G, H" from floor_id 15 + unit_id OTBOAC150000E-H.
+     * "Lantai 15 Unit E, F, G, H" from floor_id 15 + unit_id OTBOAC150000E-H.
      * A unit id that doesn't end in a letter range is printed as-is.
      */
     public function unitText(TrAgreement $agreement): string
@@ -187,16 +214,16 @@ class AgreementLetterService
         $unit = trim((string) $agreement->unit_id);
 
         if (preg_match('/([A-Z])-([A-Z])$/', $unit, $m) && $m[1] <= $m[2]) {
-            $parts[] = 'unit '.implode(', ', range($m[1], $m[2]));
+            $parts[] = 'Unit '.implode(', ', range($m[1], $m[2]));
         } elseif ($unit !== '') {
-            $parts[] = 'unit '.$unit;
+            $parts[] = 'Unit '.$unit;
         }
 
         return implode(' ', $parts);
     }
 
     /**
-     * "Lantai 2, Unit 208" for a mall shop. The unit is only printed when it
+     * "Lantai 2 Unit 208" for a mall shop. The unit is only printed when it
      * looks like a real unit number; the raw lot codes the mall data carries
      * (e.g. MKK00001000001) mean nothing to a tenant, so they are left out.
      */
@@ -216,6 +243,6 @@ class AgreementLetterService
             $parts[] = 'Unit '.$unit;
         }
 
-        return implode(', ', $parts);
+        return implode(' ', $parts);
     }
 }

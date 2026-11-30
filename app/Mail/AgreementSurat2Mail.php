@@ -38,6 +38,9 @@ class AgreementSurat2Mail extends Mailable
         // PSM (Mall) / OLA (Office) / Addendum get the "Permohonan Pengembalian" wording; everything else keeps the reminder text.
         $data = $this->psmOlaEmailData($this->agreement, withAddendum: true) + [
             'systemLabel' => 'Legal Agreement',
+            'kind' => 2,
+            'letterDate' => $sentAt,
+            'letterPartial' => 'pages.legal-agreement.pdf.partials.surat1-psm-ola',
             // Same 7-day window the Surat 2 PDF prints as "Batas Pengembalian".
             'deadline' => $sentAt->copy()->addDays(7),
         ];
@@ -51,7 +54,7 @@ class AgreementSurat2Mail extends Mailable
                     ? ' - Permohonan Pengembalian '.($docLabel === 'Addendum' ? $docLabel : 'Perjanjian Sewa Menyewa (“'.$docLabel.'”)')
                     : ' - Pengingat Terakhir Pengembalian Dokumen PSM/Addendum')
             )
-            ->view('emails.agreement-surat2')
+            ->view($docLabel ? 'emails.agreement-letter' : 'emails.agreement-surat2')
             ->with($data);
 
         $mail->attachData(
