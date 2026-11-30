@@ -198,47 +198,42 @@ class AgreementLetterService
     }
 
     /**
-     * "Lantai 15 Unit E, F, G, H" from floor_id 15 + unit_id OTBOAC150000E-H.
-     * A unit id that doesn't end in a letter range is printed as-is.
+     * "Lantai 15 Unit E, F, G, H" from Floor LOI / Unit LOI, each falling back to floor_id / unit_id
+     * when blank. A fallback unit id ending in a letter range (OTBOAC150000E-H) prints just the letters.
      */
     public function unitText(TrAgreement $agreement): string
     {
-        $parts = [];
-
-        $floor = trim((string) $agreement->floor_id);
-
-        if ($floor !== '') {
-            $parts[] = 'Lantai '.$floor;
-        }
-
         $unit = trim((string) $agreement->unit_id);
 
         if (preg_match('/([A-Z])-([A-Z])$/', $unit, $m) && $m[1] <= $m[2]) {
-            $parts[] = 'Unit '.implode(', ', range($m[1], $m[2]));
-        } elseif ($unit !== '') {
-            $parts[] = 'Unit '.$unit;
+            $unit = implode(', ', range($m[1], $m[2]));
         }
 
-        return implode(' ', $parts);
+        return $this->floorUnitText($agreement, $unit);
     }
 
     /**
-     * "Lantai 00 Unit MKKMDP00NBX007" for a mall shop: floor and unit exactly as stored.
+     * "Lantai 3 Unit 208" from Floor LOI / Unit LOI, each falling back to floor_id / unit_id when blank.
      */
     public function mallUnitText(TrAgreement $agreement): string
     {
+        return $this->floorUnitText($agreement, trim((string) $agreement->unit_id));
+    }
+
+    protected function floorUnitText(TrAgreement $agreement, string $fallbackUnit): string
+    {
+        $floor = trim((string) $agreement->floor_loi) ?: trim((string) $agreement->floor_id);
+        $unit = trim((string) $agreement->unit_loi) ?: $fallbackUnit;
+
         $parts = [];
 
-        $floor = trim((string) $agreement->floor_id);
+        // Legal types these freely, so "LANTAI 3" must not come out as "Lantai LANTAI 3".
+        foreach (['Lantai' => $floor, 'Unit' => $unit] as $label => $value) {
+            $value = preg_replace('/^'.$label.'\b\s*/i', '', $value);
 
-        if ($floor !== '') {
-            $parts[] = 'Lantai '.$floor;
-        }
-
-        $unit = trim((string) $agreement->unit_id);
-
-        if ($unit !== '') {
-            $parts[] = 'Unit '.$unit;
+            if ($value !== '') {
+                $parts[] = $label.' '.$value;
+            }
         }
 
         return implode(' ', $parts);
