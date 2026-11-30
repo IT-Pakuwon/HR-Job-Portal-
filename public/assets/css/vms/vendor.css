@@ -15,3 +15,20 @@
 
 /* Group vendor activity by date with readable event cards. */
 .vms-activity-groups{padding:8px 0}.vms-activity-day{position:relative;padding-bottom:22px}.vms-activity-day:last-child{padding-bottom:0}.vms-activity-day-label{display:inline-block;position:relative;z-index:1;margin:0 0 18px;padding:7px 12px;border-radius:6px;background:#4e70b4;color:#fff;font-size:12px;font-weight:600;line-height:1.5}.vms-activity-day .vms-activity-timeline{margin:0;padding-left:42px}.vms-activity-day .vms-activity-timeline::before{left:14px;top:-20px;bottom:12px;background:#dce5f4;width:2px}.vms-activity-day .vms-activity-item{padding:0 0 18px 0}.vms-activity-day .vms-activity-item:last-child{padding-bottom:0}.vms-activity-day .vms-activity-item::before{left:-35px;top:16px;width:16px;height:16px}.vms-activity-event{padding:15px 18px;border:1px solid #e2e9f4;border-radius:9px;background:#fff;box-shadow:0 2px 5px #243c6405;min-width:0}.vms-activity-event-header{display:flex;align-items:baseline;justify-content:space-between;gap:16px}.vms-activity-event-header .vms-activity-date{margin:0;white-space:nowrap;font-size:11px}.vms-activity-event .vms-activity-notes{margin:12px 0 0;padding-top:12px;border-top:1px solid #eef2f8;white-space:pre-line;line-height:1.8}.dark .vms-activity-event{background:#1f2937;border-color:#354967}.dark .vms-activity-event .vms-activity-notes{border-color:#354967}@media(max-width:600px){.vms-activity-day .vms-activity-timeline{padding-left:30px}.vms-activity-day .vms-activity-timeline::before{left:8px}.vms-activity-day .vms-activity-item::before{left:-29px}.vms-activity-event{padding:12px}.vms-activity-event-header{flex-wrap:wrap;gap:4px}}
+
+#vms-profile-modal .vms-profile-document-table a.vms-profile-document-link{display:inline-flex;align-items:flex-start;gap:9px;background:#edf4ff;border-color:#bcd0f3;color:#285aa8;padding:9px 11px;text-decoration:none}
+#vms-profile-modal .vms-profile-document-link>i{margin-top:3px;color:#c74949;font-size:15px;flex:none}
+#vms-profile-modal .vms-profile-document-link>span{min-width:0}
+#vms-profile-modal .vms-profile-document-name{display:block;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#vms-profile-modal .vms-profile-document-link small{display:block;margin-top:3px;color:#496b9f;font-size:10px;font-weight:600}
+#vms-profile-modal .vms-profile-document-link:hover{background:#dfeaff;border-color:#80a6e3;color:#164487}
+#vms-profile-modal .vms-profile-document-link:focus-visible{outline:3px solid #8fb3ec;outline-offset:2px}
+
+#vms-profile-modal .vms-profile-company-file{display:flex;align-items:center;gap:12px;max-width:440px;margin-top:20px;padding:12px 14px;border:1px solid #d7e4f7;border-radius:9px;background:#f7faff}
+#vms-profile-modal .vms-profile-company-file-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:8px;background:#fdeaea;color:#bc4949;font-size:16px}
+#vms-profile-modal .vms-profile-company-file>div{min-width:0;flex:1}
+#vms-profile-modal .vms-profile-company-file strong,#vms-profile-modal .vms-profile-company-file>div span{display:block}
+#vms-profile-modal .vms-profile-company-file strong{font-size:12px;color:#334f75}
+#vms-profile-modal .vms-profile-company-file>div span{margin-top:3px;font-size:11px;color:#7b8ba4}
+#vms-profile-modal .vms-profile-company-file a{background:#eaf1ff;border-color:#c6d8f5;color:#285aa8;font-weight:600}
+#vms-profile-modal .vms-profile-company-file a:hover{background:#dbe9ff}

@@ -34,3 +34,8 @@ Schedule::command('datahub:om-snapshot-refresh')
 // Schedule::command('om:snapshot-refresh')
 //     ->everyFifteenMinutes()
 //     ->withoutOverlapping();
+
+Artisan::command('vms:sync-master-vendors', function (\App\Services\Vms\VendorMasterSync $sync) {
+    $this->info('Vendor tersinkronisasi: '.$sync->processPending());
+})->purpose('Memproses ulang antrean sinkronisasi vendor VMS');
+Schedule::command('vms:sync-master-vendors')->everyFiveMinutes()->withoutOverlapping();

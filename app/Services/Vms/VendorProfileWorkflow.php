@@ -212,6 +212,7 @@ class VendorProfileWorkflow
             $db->table('vms_setting')->where('id', 1)->update(['lastvendnbr' => str_pad((string) $number, 5, '0', STR_PAD_LEFT)]);
         }
         $db->table('vendor')->where('vendor_id', $id)->update($values);
+        app(VendorMasterSync::class)->enqueue($id, (string) (auth()->user()?->username ?? 'SYSTEM'));
     }
 
     public function chat(int $id, string $mode, string $message, $user, string $ip): void

@@ -98,6 +98,8 @@ class VendorController extends Controller
         $this->authorizeAccess($request);
         $data = $request->validate(['kind' => ['required', Rule::in(['basic', 'department', 'document', 'npwp', 'bank'])], 'decision' => ['required', Rule::in(['approve', 'reject', 'revise'])], 'record_id' => ['required_if:kind,document,npwp,bank', 'nullable', 'integer', 'min:1'], 'department' => ['required_if:kind,department', 'nullable', Rule::in(array_keys(VendorProfileWorkflow::DEPARTMENTS))], 'token' => ['required', 'string', 'size:64'], 'notes' => ['nullable', 'string', 'max:5000']]);
         $result = $workflow->decide($id, $data, $request->user());
+        $outboxId = DB::connection('mysql7')->table('vms_vendor_sync_outbox')->where('vendor_id', $id)->value('id');
+        if ($outboxId) app(\App\Services\Vms\VendorMasterSync::class)->process((int) $outboxId);
         $email->deliver($result['delivery_id']);
         $mode = $directory->query('master')->where('v.vendor_id', $id)->exists() ? 'master' : ($directory->query('review')->where('v.vendor_id', $id)->exists() ? 'review' : null);
 
