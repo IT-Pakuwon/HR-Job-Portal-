@@ -613,10 +613,6 @@
                 tsCloseModal($(this).data('modal'));
             });
 
-            $(document).on('click', '.tsModalBackdrop', function(e) {
-                if (e.target === this) tsCloseModal(this.id);
-            });
-
             /* =========================================================
              * COMPANY (loaded first — Site depends on its options)
              * ========================================================= */

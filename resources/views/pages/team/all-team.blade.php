@@ -8,7 +8,7 @@
                 <div>
                     <h2 class="text-base font-semibold tracking-tight text-gray-800 dark:text-gray-100">🚀 All Team</h2>
                     <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Teams can freely mix people from any
-                        company or department. Only a Captain (CAPTACCESS) can create one.</p>
+                        company or department. Only a Captain (CAPTACCESS) or a Project admin can create one.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     @if ($canCreate)

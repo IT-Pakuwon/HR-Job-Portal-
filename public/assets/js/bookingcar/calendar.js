@@ -16,6 +16,8 @@ const BookingCarCalendar = {
         initialLoaded:   false,
     },
 
+    ui: null, // shared cards, hover card and status chips (ga-calendar.js)
+
     // --------------------------------------------------------
     // INIT — initialize FullCalendar
     // --------------------------------------------------------
@@ -31,8 +33,15 @@ const BookingCarCalendar = {
         const calendarEl = document.getElementById('calendar');
         if (!calendarEl) return;
 
+        BookingCarCalendar.ui = GaCalendar.create({
+            legendId:  'calendarLegend',
+            statuses:  { P: 'Pending', C: 'Approved', F: 'Processed', D: 'Revise' },
+            getEvents: () => BookingCarCalendar.state.events,
+        });
+
         BookingCarCalendar.state.calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView:        'timeGridWeek',
+            ...BookingCarCalendar.ui.options,
+            initialView:        'dayGridMonth',
             headerToolbar:      {
                 left:   'prev,next today',
                 center: 'title',
@@ -47,23 +56,11 @@ const BookingCarCalendar = {
                 meridiem: 'short',
                 hour:     'numeric',
             },
-            eventDisplay:       'block',
-            eventTimeFormat:    {
-                hour:     '2-digit',
-                minute:   '2-digit',
-                meridiem: 'short',
-                hour12:   false,
-            },
-            dayCellDidMount: (info) => {
-                info.el.style.minHeight = '100px';
-            },
-            eventDidMount: (info) => {
-                info.el.title = BookingCarCalendar.getEventTooltip(info.event);
-            },
             dateClick: (info) => {
                 BookingCarCalendar.handleDateClick(info.dateStr);
             },
             eventClick: (info) => {
+                BookingCarCalendar.ui.hideTip();
                 BookingCarCalendar.handleEventClick(info.event);
             },
             select: (info) => {
@@ -79,6 +76,7 @@ const BookingCarCalendar = {
             },
         });
 
+        BookingCarCalendar.ui.attach(BookingCarCalendar.state.calendar);
         BookingCarCalendar.state.calendar.render();
     },
 
@@ -97,6 +95,7 @@ const BookingCarCalendar = {
 
             BookingCarCalendar.state.events = BookingCarCalendar.convertToEvents(items);
             BookingCarCalendar.state.calendar.refetchEvents();
+            BookingCarCalendar.ui.updateLegend();
 
             // On first load, navigate to the most recent event's date
             if (!BookingCarCalendar.state.initialLoaded && items.length > 0) {
@@ -117,8 +116,7 @@ const BookingCarCalendar = {
     // --------------------------------------------------------
     loadEventsCallback(start, end, successCallback, failureCallback) {
         try {
-            const events = BookingCarCalendar.state.events;
-            successCallback(events);
+            successCallback(BookingCarCalendar.ui.visible(BookingCarCalendar.state.events));
         } catch (err) {
             console.error('Load events callback error:', err);
             failureCallback(err);
@@ -132,7 +130,6 @@ const BookingCarCalendar = {
         if (!Array.isArray(bookings)) return [];
 
         return bookings.map((booking) => {
-            const colors = BookingCarCalendar.getEventColors(booking.status);
             const startDateTime = booking.start_time || `${booking.booking_date}T00:00:00`;
             const endDateTime = booking.end_time || `${booking.booking_date}T23:59:59`;
 
@@ -142,14 +139,13 @@ const BookingCarCalendar = {
                 start:           startDateTime,
                 end:             endDateTime,
                 allDay:          false,
-                backgroundColor: colors.bg,
-                borderColor:     colors.border,
-                textColor:       colors.text,
                 extendedProps:   {
                     docid:       booking.docid,
                     eid:         booking.eid,
                     status:      booking.status,
                     requester:   booking.user_peminta,
+                    requesterName: booking.requester_name,
+                    hasTime:     Boolean(booking.start_time),
                     date:        booking.booking_date,
                     route:       booking.route_summary,
                     purpose:     booking.purpose_descr,
@@ -158,46 +154,6 @@ const BookingCarCalendar = {
                 },
             };
         });
-    },
-
-    // --------------------------------------------------------
-    // GET EVENT COLORS BY STATUS
-    // --------------------------------------------------------
-    getEventColors(status) {
-        const colorMap = {
-            'P': {
-                bg:     '#3b82f6',
-                border: '#1d4ed8',
-                text:   '#ffffff',
-            },
-            'C': {
-                bg:     '#10b981',
-                border: '#059669',
-                text:   '#ffffff',
-            },
-            'F': {
-                bg:     '#56b1f3',
-                border: '#3193da',
-                text:   '#ffffff',
-            },
-            'D': {
-                bg:     '#f59e0b',
-                border: '#d97706',
-                text:   '#ffffff',
-            },
-            'R': {
-                bg:     '#ef4444',
-                border: '#dc2626',
-                text:   '#ffffff',
-            },
-            'X': {
-                bg:     '#9ca3af',
-                border: '#6b7280',
-                text:   '#ffffff',
-            },
-        };
-
-        return colorMap[status] || colorMap['P'];
     },
 
     // --------------------------------------------------------
@@ -265,12 +221,11 @@ const BookingCarCalendar = {
         // Open create modal
         BookingCarModal.openCreate();
 
-        // Pre-fill date and time
+        // Pre-fill date and time (a month-view selection has no time)
         setTimeout(() => {
             BookingCarForm.onOpen({
                 booking_date: bookingDate,
-                start_time:   startTime,
-                end_time:     endTime,
+                ...(selectInfo.allDay ? {} : { start_time: startTime, end_time: endTime }),
             });
         }, 300);
 
@@ -395,19 +350,6 @@ const BookingCarCalendar = {
             BookingCarCalendar.state.calendar.destroy();
             BookingCarCalendar.state.calendar = null;
         }
-    },
-
-    // --------------------------------------------------------
-    // GET EVENT TOOLTIP
-    // --------------------------------------------------------
-    getEventTooltip(event) {
-        const props = event.extendedProps;
-        return `
-${event.title}
-Date: ${props.date}
-Time: ${event.start ? BookingCar.formatTime(event.start) : '-'}
-Status: ${props.status}
-`.trim();
     },
 
     // --------------------------------------------------------

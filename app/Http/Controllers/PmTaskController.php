@@ -376,8 +376,16 @@ class PmTaskController extends Controller
         $canOpen = TrProjectTask::accessMap($tasks, Auth::user());
         $resolve = fn ($taskId) => $canOpen[$taskId];
         // A private task (or anything under one) the viewer can't open is left
-        // out of the board entirely — not even a masked card.
-        $tasks = $tasks->filter(fn ($t) => $canOpen[$t->task_id] ?? true);
+        // out of the board entirely, unless they can open something under it:
+        // then it stays as a masked card leading to their own task.
+        $byId = $tasks->keyBy('task_id');
+        $onBoard = [];
+        foreach ($tasks->filter(fn ($t) => $canOpen[$t->task_id]) as $openTask) {
+            for ($node = $openTask; $node && !isset($onBoard[$node->task_id]); $node = $byId->get($node->parent_task_id)) {
+                $onBoard[$node->task_id] = true;
+            }
+        }
+        $tasks = $tasks->filter(fn ($t) => isset($onBoard[$t->task_id]));
 
         // Chat and files are narrower than the card: see PmChatAccess.
         $audiences = PmChatAccess::audiences('TSK', $tasks, $effective);
@@ -785,6 +793,14 @@ class PmTaskController extends Controller
         $parents = $this->parentMap($projectId);
         $this->assertCanMoveUnder($parents, $taskId, $parentId);
         $oldParentId = $task->parent_task_id;
+
+        // Taking a task out from under a private parent would drop that privacy.
+        abort_if(
+            $oldParentId && $parentId !== $oldParentId
+                && TrProjectTask::where('task_id', $oldParentId)->first()?->isAccessibleBy(Auth::user()) === false,
+            403,
+            'This task is under a private task. Only someone who can open that task can move it out.'
+        );
 
         abort_if(
             PmChatAccess::moveWouldOpen('TSK',

@@ -2553,8 +2553,9 @@
                             tags: x.tags || [],
                             isLocked: !!x.is_locked,
                             // Locked TSK the viewer isn't assigned to — the
-                            // server already masked its description and
-                            // dropped its Subtasks (see PmTaskController).
+                            // server already masked its description and kept
+                            // only the Subtasks they can open (see
+                            // PmTaskController).
                             lockedOut: x.can_access === false,
                         };
                     }).filter(Boolean);
@@ -4904,10 +4905,30 @@
             // here, so this one check covers cards, calendar, spreadsheet and
             // subtask rows alike. The server enforces the same rule.
             if (task.can_access === false) {
+                // The user may still be assigned to a Subtask under it — the
+                // private card is then only the way into those.
+                const mine = (task.children || []).filter(c => c.can_access !== false);
+                if (!mine.length) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'This task is private',
+                        text: 'Only people assigned to this task can open it.',
+                    });
+                    return;
+                }
                 Swal.fire({
                     icon: 'info',
                     title: 'This task is private',
-                    text: 'Only people assigned to this task can open it.',
+                    text: 'You can open the subtasks assigned to you.',
+                    input: 'select',
+                    inputOptions: Object.fromEntries(mine.map(c => [c.task_id, c.task_name])),
+                    showCancelButton: true,
+                    confirmButtonText: 'Open',
+                }).then(result => {
+                    const child = result.isConfirmed && mine.find(c => c.task_id === result.value);
+                    if (!child) return;
+                    taskDetailStack = [...taskDetailStack, task.task_id];
+                    openTaskEntityDetail(child, historyMode);
                 });
                 return;
             }
@@ -6374,7 +6395,9 @@
                 const prevId = taskDetailStack.pop();
                 if (!prevId) return;
                 const prev = findTaskInTree(prevId, currentTasksCache);
-                if (prev) openTaskEntityDetail(prev);
+                // A private parent has no detail view to go back to.
+                if (prev && prev.can_access === false) closeProjectDetail();
+                else if (prev) openTaskEntityDetail(prev);
             });
 
             // A child row drills into its OWN detail view (kind becomes

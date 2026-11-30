@@ -125,7 +125,6 @@
             let cur = null, dt = null;
 
             $(document).on('click', '.tsModalClose', function() { tsCloseModal($(this).data('modal')); });
-            $(document).on('click', '.tsModalBackdrop', function(e) { if (e.target === this) tsCloseModal(this.id); });
 
             /* ---------- left navigation ---------- */
             function buildNav() {

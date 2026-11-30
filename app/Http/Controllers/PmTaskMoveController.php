@@ -214,6 +214,9 @@ class PmTaskMoveController extends Controller
             abort_unless($canOpen[$root->task_id] ?? false, 403, 'This task is private. Only its assignees can open it.');
             abort_if($ids->contains(fn ($id) => !($canOpen[$id] ?? false)), 403,
                 'This task has private subtasks you can\'t open, so it can\'t be moved.');
+            // Taking it out from under a private parent would drop that privacy.
+            abort_unless($canOpen[$root->parent_task_id] ?? true, 403,
+                'This task is under a private task. Only someone who can open that task can move it.');
         }
 
         // A move drops assignees who aren't on the destination board, which

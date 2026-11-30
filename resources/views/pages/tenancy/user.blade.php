@@ -625,10 +625,6 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
                 tsCloseModal($(this).data('modal'));
             });
 
-            $(document).on('click', '.tsModalBackdrop', function(e) {
-                if (e.target === this) tsCloseModal(this.id);
-            });
-
             // Reads the row's raw JSON (usertype/siteid) rather than rendered column text/index,
             // so it can't be thrown off by column order or the Actions column's HTML render.
             $.fn.dataTable.ext.search.push(function(settings, searchData, dataIndex) {

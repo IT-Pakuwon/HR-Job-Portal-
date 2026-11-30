@@ -280,7 +280,7 @@
                                             @if($isActive)
                                                 <span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Current</span>
                                             @elseif($step->status === 'R')
-                                                <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-600 dark:bg-red-500/20 dark:text-red-300">Rejected</span>
+                                                <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-600 dark:bg-red-500/20 dark:text-red-300">Rejected{{ !empty($rejectByLabel) ? ' by '.$rejectByLabel : '' }}</span>
                                             @endif
                                         </div>
 
@@ -441,11 +441,25 @@
     <!-- Reject Modal — same style as other show pages -->
     <div id="rejectTaskModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50">
         <div class="w-full max-w-md rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-            <h2 class="mb-4 text-base font-semibold text-gray-800 dark:text-white">Reject Task</h2>
-            <textarea id="rejectReason" class="w-full rounded-lg border border-gray-300 p-3 focus:border-red-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" placeholder="Enter rejection reason..." rows="4"></textarea>
+            <h2 class="mb-4 text-base font-semibold text-gray-800 dark:text-white">Reject Applicant</h2>
+            <p class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Rejected by</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                @foreach (\App\Models\Career::REJECT_BY as $value => $label)
+                    <label class="cursor-pointer">
+                        <input type="radio" name="rejectBy" value="{{ $value }}" class="peer sr-only">
+                        <span class="flex h-full items-center justify-center rounded-lg border border-gray-300 px-3 py-3 text-center text-sm font-semibold text-gray-600 transition hover:border-red-300 peer-checked:border-red-500 peer-checked:bg-red-50 peer-checked:text-red-700 peer-focus-visible:ring-2 peer-focus-visible:ring-red-300 dark:border-gray-600 dark:text-gray-300 dark:peer-checked:border-red-500 dark:peer-checked:bg-red-500/10 dark:peer-checked:text-red-300">
+                            Reject by {{ $label }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+            <div id="rejectReasonWrap" class="mt-4 hidden">
+                <label for="rejectReason" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Reason</label>
+                <textarea id="rejectReason" class="w-full rounded-lg border border-gray-300 p-3 focus:border-red-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" placeholder="Enter rejection reason..." rows="4"></textarea>
+            </div>
             <div class="mt-4 flex justify-end gap-3">
                 <button id="cancelRejectBtn" class="rounded-lg bg-gray-300 px-5 py-2 text-gray-700 hover:bg-gray-400 focus:outline-none dark:bg-gray-600 dark:text-gray-200">Cancel</button>
-                <button id="confirmRejectBtn" class="rounded-lg bg-red-600 px-5 py-2 text-white hover:bg-red-700 focus:outline-none">Reject</button>
+                <button id="confirmRejectBtn" class="rounded-lg bg-red-600 px-5 py-2 text-white hover:bg-red-700 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50" disabled>Reject</button>
             </div>
         </div>
     </div>
@@ -710,22 +724,33 @@
 
         // Reject
         $(document).on("click", "#rejectBtn", function() {
+            // Every reject starts clean: choose who rejects first, then the reason field appears.
             $("#rejectReason").val("");
+            $('input[name="rejectBy"]').prop("checked", false);
+            $("#rejectReasonWrap").addClass("hidden");
+            $("#confirmRejectBtn").prop("disabled", true);
             $.get(`/career/${docid}/check-reject-permission`, function(res) {
                 if (res.canReject) checkApproval(docid, "reject");
                 else toastr.warning("You are not allowed to reject at this step.");
             }).fail(function() { toastr.error("Failed to verify reject permission."); });
         });
         $(document).on("click", "#cancelRejectBtn", function() { $("#rejectTaskModal").addClass("hidden"); });
+        $(document).on("change", 'input[name="rejectBy"]', function() {
+            $("#rejectReasonWrap").removeClass("hidden");
+            $("#confirmRejectBtn").prop("disabled", false);
+            $("#rejectReason").trigger("focus");
+        });
         $(document).on("click", "#confirmRejectBtn", function() {
+            let rejectBy = $('input[name="rejectBy"]:checked').val();
+            if (!rejectBy) { toastr.error("Please choose Reject by Internal or Reject by External (Candidate)."); return; }
             let reason = $("#rejectReason").val().trim();
             if (!reason) { toastr.error("Please provide a reason for rejection."); return; }
             let $spinner = $("#loadingSpinnerContainer");
             $("#rejectTaskModal").addClass("hidden");
             $spinner.fadeIn();
-            $.post(`/career/${docid}/reject`, { _token: "{{ csrf_token() }}", docid, reason })
+            $.post(`/career/${docid}/reject`, { _token: "{{ csrf_token() }}", docid, reason, reject_by: rejectBy })
                 .done(function(r) { if (r.success) { location.reload(); } else { toastr.error("Failed to reject."); } })
-                .fail(function(xhr) { toastr.error(xhr.status === 403 ? "You can't reject!" : "Error rejecting."); })
+                .fail(function(xhr) { toastr.error(xhr.status === 403 ? "You can't reject!" : (xhr.status === 422 && xhr.responseJSON?.message) || "Error rejecting."); })
                 .always(function() { $spinner.fadeOut(); });
         });
 

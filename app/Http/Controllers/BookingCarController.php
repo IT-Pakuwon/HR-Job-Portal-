@@ -375,8 +375,12 @@ class BookingCarController extends Controller
 
         $data = $base->orderBy('bc.booking_date', 'desc')->get();
 
-        $data->transform(function ($row) {
+        $names = User::whereIn('username', $data->pluck('user_peminta')->filter()->unique()->values())
+            ->pluck('name', 'username');
+
+        $data->transform(function ($row) use ($names) {
             $row->eid = Hashids::encode($row->id);
+            $row->requester_name = $names[$row->user_peminta] ?? $row->user_peminta;
             $routes = TrBookingCarDetail::where('docid', $row->docid)
                 ->orderBy('booking_order')
                 ->get(['origin', 'destination']);

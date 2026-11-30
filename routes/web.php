@@ -1788,8 +1788,25 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/form-options', 'formOptions')->name('form-options');
                 Route::post('/', 'store')->name('store');
                 Route::get('/{id}/edit', 'edit')->name('edit');
+                Route::get('/{id}/history', 'history')->name('history');
                 Route::put('/{id}', 'update')->name('update');
                 Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status');
+            });
+
+            Route::controller(App\Http\Controllers\Tenancy\TsTenantCorrespondentController::class)->prefix('tenants/{id}/correspondents')->name('tenants.correspondents.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{correspondentId}', 'update')->name('update');
+                Route::delete('/{correspondentId}', 'destroy')->name('destroy');
+            });
+
+            Route::controller(App\Http\Controllers\Tenancy\TsTenantBlastController::class)->prefix('email-blasts')->name('email-blasts.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/recipients', 'recipients')->name('recipients');
+                Route::post('/', 'store')->name('store');
+                Route::post('/test', 'test')->middleware('throttle:10,1')->name('test');
+                Route::post('/{id}/send', 'send')->whereNumber('id')->name('send');
+                Route::post('/{id}/retry', 'retry')->whereNumber('id')->name('retry');
             });
 
             Route::controller(App\Http\Controllers\Tenancy\TsTenantWarningController::class)->prefix('tenant-warnings')->name('tenant-warnings.')->group(function () {

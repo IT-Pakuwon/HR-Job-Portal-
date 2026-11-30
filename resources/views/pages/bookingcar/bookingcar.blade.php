@@ -76,27 +76,12 @@
 
         <!-- CALENDAR WRAPPER (left side) -->
         <div id="calendarWrapper"
-            class="fc-skin overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f172a] lg:col-span-8">
+            class="fc-skin fc-modern overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f172a] lg:col-span-8">
 
             <div
                 class="flex flex-col gap-4 border-b border-gray-100 px-6 py-5 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between">
-                                {{-- Calendar Legend --}}
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-1">
-                    <span class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <span class="h-2.5 w-2.5 rounded-full bg-blue-500"></span> Pending
-                    </span>
-                    <span class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Approved
-                    </span>
-                    <span class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span> Processed
-                    </span>
-                    <span class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span> Revised
-                    </span>
-                </div>
-
-                <!-- ... existing header content ... -->
+                {{-- Status chips (click to show/hide), filled by ga-calendar.js --}}
+                <div id="calendarLegend" class="ga-cal-legend"></div>
             </div>
 
             <div class="flex-1 p-4">
@@ -1857,7 +1842,8 @@
 
     <script src="{{ asset('assets/js/bookingcar/process.js') }}"></script>
 
-    <script src="{{ asset('assets/js/bookingcar/calendar.js') }}"></script>
+    <script src="{{ asset('assets/js/ga-calendar.js') }}?v={{ filemtime(public_path('assets/js/ga-calendar.js')) }}"></script>
+    <script src="{{ asset('assets/js/bookingcar/calendar.js') }}?v={{ filemtime(public_path('assets/js/bookingcar/calendar.js')) }}"></script>
 
     <script src="{{ asset('assets/js/bookingcar/auto-open.js') }}"></script>
 

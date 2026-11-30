@@ -10,6 +10,16 @@ ALTER TABLE mstenant
   ADD COLUMN IF NOT EXISTS contractstatus varchar(30)   NULL AFTER brandtype,       -- Active / Pending / Expired
   ADD COLUMN IF NOT EXISTS perusahaan     varchar(255)  NULL AFTER contractstatus;
 
+-- Form rules (keep the Type names 'Fit Out', 'Occupied' and 'Vacant' as they are): Fit Out requires the
+-- first two, Occupied requires openingdate, Vacant requires pulloutdate, closedate is filled when
+-- "Close ?" is ticked.
+ALTER TABLE mstenant
+  ADD COLUMN IF NOT EXISTS fitoutdate        date NULL AFTER typestatus,
+  ADD COLUMN IF NOT EXISTS targetopeningdate date NULL AFTER fitoutdate,
+  ADD COLUMN IF NOT EXISTS openingdate       date NULL AFTER targetopeningdate,
+  ADD COLUMN IF NOT EXISTS pulloutdate       date NULL AFTER openingdate,
+  ADD COLUMN IF NOT EXISTS closedate         date NULL AFTER pulloutdate;
+
 -- "Type" choices are mscategory rows with type = 'Tenant Type'. mstenant.unittype stores the name.
 ALTER TABLE mstenant MODIFY COLUMN unittype varchar(100) NULL;
 
@@ -39,11 +49,20 @@ CREATE TABLE IF NOT EXISTS mstenantcategory (
 INSERT INTO mscategory (name, type, status, created_user, created_datetime, lastupdate_user, lastupdate_datetime)
 SELECT s.name, 'Tenant', 'A', 'system', NOW(), 'system', NOW()
 FROM (
-  SELECT 'Bag and Shoes' AS name
+  SELECT 'Automotive' AS name
+  UNION ALL SELECT 'Bag and Shoes'
+  UNION ALL SELECT 'Beauty, Wellness and Health'
+  UNION ALL SELECT 'Department Store'
   UNION ALL SELECT 'Electronics and Gadgets'
+  UNION ALL SELECT 'Entertainment'
   UNION ALL SELECT 'Fashion'
   UNION ALL SELECT 'Food & Beverages'
+  UNION ALL SELECT 'Hobbies, Stationary and Books'
   UNION ALL SELECT 'Home & Furnishing'
+  UNION ALL SELECT 'Jewelry, Watches, Optical and Accessories'
   UNION ALL SELECT 'Services'
+  UNION ALL SELECT 'Sport Fashion'
+  UNION ALL SELECT 'Supermarket'
+  UNION ALL SELECT 'Toys and Maternity'
 ) s
 WHERE NOT EXISTS (SELECT 1 FROM mscategory c WHERE c.type = 'Tenant' AND c.name = s.name);

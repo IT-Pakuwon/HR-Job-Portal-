@@ -18,7 +18,9 @@ class PmGroupController extends Controller
     // role has been retired).
     private function hasOrgAccess(): bool
     {
-        return (bool) Auth::user()?->isPrimaryAdmin();
+        $user = Auth::user();
+
+        return (bool) $user?->isPrimaryAdmin() || (bool) $user?->hasRole('PROADMINACCESS');
     }
 
     // PROJECTACCESS holders can browse the Groups list; only admins can

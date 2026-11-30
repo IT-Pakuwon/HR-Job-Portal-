@@ -252,10 +252,6 @@
                 tsCloseModal($(this).data('modal'));
             });
 
-            $(document).on('click', '.tsModalBackdrop', function(e) {
-                if (e.target === this) tsCloseModal(this.id);
-            });
-
             @include('pages.tenancy.partials.master-js')
 
             @if ($tenantRelation ?? false)

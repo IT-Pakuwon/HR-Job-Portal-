@@ -72,6 +72,22 @@
                         <option value="V">Vacant</option>
                     </select>
                 </x-ts-filter>
+                <div id="tntColumnPicker" class="relative">
+                    <button id="tntColumnBtn" type="button" aria-expanded="false"
+                        class="inline-flex h-10 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
+                        <i class="fa-solid fa-table-columns mr-2 text-xs"></i>Columns
+                    </button>
+                    <div id="tntColumnMenu" class="absolute right-0 z-30 mt-1 hidden w-60 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-white/10 dark:bg-gray-800">
+                        <div id="tntColumnList" class="max-h-72 overflow-y-auto"></div>
+                        <button id="tntColumnReset" type="button" class="mt-1 w-full border-t border-gray-100 px-2.5 pt-2 pb-1 text-left text-xs font-semibold text-blue-600 hover:underline dark:border-white/10 dark:text-blue-400">Reset to default</button>
+                    </div>
+                </div>
+                @if (\App\Http\Controllers\Tenancy\TsTenantBlastController::canBlast())
+                <button id="blastBtn" type="button"
+                    class="inline-flex h-10 items-center rounded-lg border border-emerald-200 bg-emerald-50 px-4 text-sm font-medium text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white">
+                    <i class="fa-solid fa-paper-plane mr-2 text-xs"></i>Email Blast
+                </button>
+                @endif
                 <button id="addTenantBtn" type="button"
                     class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
                     <i class="fa-solid fa-plus mr-2 text-xs"></i>Add Tenant
@@ -84,21 +100,26 @@
                                 class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                                 <th class="px-4 py-3 text-left font-medium">Type</th>
-                                <th class="px-4 py-3 text-left font-medium">Type Status</th>
                                 <th class="px-4 py-3 text-left font-medium">Store Name</th>
-                                <th class="px-4 py-3 text-left font-medium">Periode</th>
                                 <th class="px-4 py-3 text-left font-medium">Location</th>
                                 <th class="px-4 py-3 text-left font-medium">Floor</th>
                                 <th class="px-4 py-3 text-left font-medium">Unit</th>
-                                <th class="px-4 py-3 text-left font-medium">Size (m&sup2;)</th>
                                 <th class="px-4 py-3 text-left font-medium">Category</th>
-                                <th class="px-4 py-3 text-left font-medium">Brand Origin</th>
-                                <th class="px-4 py-3 text-left font-medium">Brand Type</th>
-                                <th class="px-4 py-3 text-left font-medium">Tenant Company</th>
+                                <th class="px-4 py-3 text-left font-medium">Type Status</th>
                                 <th class="px-4 py-3 text-left font-medium">Contract Status</th>
+                                <th class="px-4 py-3 text-left font-medium">Fit Out Date</th>
+                                <th class="px-4 py-3 text-left font-medium">Target Opening Date</th>
+                                <th class="px-4 py-3 text-left font-medium">Opening Date</th>
+                                <th class="px-4 py-3 text-left font-medium">Pullout Date</th>
+                                <th class="px-4 py-3 text-left font-medium">Close Date</th>
+                                <th class="px-4 py-3 text-left font-medium">Periode</th>
+                                <th class="px-4 py-3 text-left font-medium">Size (m&sup2;)</th>
+                                <th class="px-4 py-3 text-left font-medium">Brand Type</th>
+                                <th class="px-4 py-3 text-left font-medium">Brand Origin</th>
+                                <th class="px-4 py-3 text-left font-medium">Tenant Company</th>
                                 <th class="px-4 py-3 text-left font-medium">Perusahaan</th>
                                 <th class="px-4 py-3 text-left font-medium">PIC Name</th>
-                                <th class="px-4 py-3 text-left font-medium">PIC Phone</th>
+                                <th class="px-4 py-3 text-left font-medium">PIC WhatsApp</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
                             </tr>
                         </thead>
