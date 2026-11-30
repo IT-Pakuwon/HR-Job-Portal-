@@ -205,7 +205,7 @@ class AgreementLetterService
     {
         $parts = [];
 
-        $floor = ltrim((string) $agreement->floor_id, '0');
+        $floor = trim((string) $agreement->floor_id);
 
         if ($floor !== '') {
             $parts[] = 'Lantai '.$floor;
@@ -223,15 +223,13 @@ class AgreementLetterService
     }
 
     /**
-     * "Lantai 2 Unit 208" for a mall shop. The unit is only printed when it
-     * looks like a real unit number; the raw lot codes the mall data carries
-     * (e.g. MKK00001000001) mean nothing to a tenant, so they are left out.
+     * "Lantai 00 Unit MKKMDP00NBX007" for a mall shop: floor and unit exactly as stored.
      */
     public function mallUnitText(TrAgreement $agreement): string
     {
         $parts = [];
 
-        $floor = ltrim((string) $agreement->floor_id, '0');
+        $floor = trim((string) $agreement->floor_id);
 
         if ($floor !== '') {
             $parts[] = 'Lantai '.$floor;
@@ -239,7 +237,7 @@ class AgreementLetterService
 
         $unit = trim((string) $agreement->unit_id);
 
-        if (preg_match('/^\d{1,4}[A-Za-z]?$/', $unit)) {
+        if ($unit !== '') {
             $parts[] = 'Unit '.$unit;
         }
 
