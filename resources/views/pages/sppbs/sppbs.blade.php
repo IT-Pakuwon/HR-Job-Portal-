@@ -1,4 +1,7 @@
 <x-app-layout>
+    <x-popup-styles />
+    <x-spp-list-styles />
+    <x-spp-list-scripts />
     @php
         $currentPage = Route::currentRouteName() == 'sppbs' ? 'HR' : '';
     @endphp
@@ -17,211 +20,13 @@
             }
         @endphp
 
-        <div class="xl:grid-cols-{{ $xlCols }} grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <x-status-filter-cards prefix="SPPB"
+            :counts="['' => $all, 'P' => $onProgress, 'H' => $draft, 'R' => $reject, 'D' => $revise, 'C' => $completed]"
+            :all-list="(auth()->user()->hasRole('COSTCTRLACCESS') || auth()->user()->hasRole('WHSACCESS') || auth()->user()->hasRole('FAACCESS') || auth()->user()->hasRole('FINACCESS')) ? $allListCount : null"
+            :wo="auth()->user()->hasRole('WHSACCESS') ? ($woSppbCount ?? 0) : null" />
 
-
-            {{-- All Status --}}
-            <button type="button" class="text-left">
-                <a href="#" class="status-filter group block h-full" data-status="">
-                    <div
-                        class="status-card flex h-full items-center gap-3 rounded-lg border border-orange-700 bg-orange-200/20 p-3 text-orange-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-orange-100 hover:shadow-md active:scale-95">
-
-                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">📦</div>
-
-                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="break-words text-sm font-medium">All</p>
-                        </div>
-
-                        <p class="shrink-0 text-base font-bold">{{ $all }}</p>
-                    </div>
-                </a>
-            </button>
-
-            {{-- On Progress Status --}}
-            <button type="button" class="text-left">
-                <a href="#" class="status-filter group block h-full" data-status="P">
-                    <div
-                        class="status-card flex h-full items-center gap-3 rounded-lg border border-blue-700 bg-blue-200/20 p-3 text-blue-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-blue-100 hover:shadow-md active:scale-95">
-
-                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">⏳</div>
-
-                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="break-words text-sm font-medium">On Progress</p>
-                        </div>
-
-                        <p class="shrink-0 text-base font-bold">{{ $onProgress }}</p>
-                    </div>
-                </a>
-            </button>
-
-            {{-- Draft Status --}}
-            <button type="button" class="text-left">
-                <a href="#" class="status-filter group block h-full" data-status="H">
-                    <div
-                        class="status-card flex h-full items-center gap-3 rounded-lg border border-pink-700 bg-pink-200/20 p-3 text-pink-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-pink-100 hover:shadow-md active:scale-95">
-
-                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">📝</div>
-
-                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="break-words text-sm font-medium">Draft</p>
-                        </div>
-
-                        <p class="shrink-0 text-base font-bold">{{ $draft }}</p>
-                    </div>
-                </a>
-            </button>
-
-            {{-- Reject Status --}}
-            <button type="button" class="text-left">
-                <a href="#" class="status-filter group block h-full" data-status="R">
-                    <div
-                        class="status-card flex h-full items-center gap-3 rounded-lg border border-red-700 bg-red-200/20 p-3 text-red-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-red-100 hover:shadow-md active:scale-95">
-
-                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">⛔️</div>
-
-                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="break-words text-sm font-medium">Reject</p>
-                        </div>
-
-                        <p class="shrink-0 text-base font-bold">{{ $reject }}</p>
-                    </div>
-                </a>
-            </button>
-
-            {{-- Revise Status --}}
-            <button type="button" class="text-left">
-                <a href="#" class="status-filter group block h-full" data-status="D">
-                    <div
-                        class="status-card flex h-full items-center gap-3 rounded-lg border border-gray-700 bg-gray-200/20 p-3 text-gray-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-gray-100 hover:shadow-md active:scale-95 dark:border-white dark:text-white dark:hover:bg-gray-700">
-
-                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">✏️</div>
-
-                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="break-words text-sm font-medium">Revise</p>
-                        </div>
-
-                        <p class="shrink-0 text-base font-bold">{{ $revise }}</p>
-                    </div>
-                </a>
-            </button>
-
-            {{-- Completed Status --}}
-            <button type="button" class="text-left">
-                <a href="#" class="status-filter group block h-full" data-status="C">
-                    <div
-                        class="status-card flex h-full items-center gap-3 rounded-lg border border-green-700 bg-green-200/20 p-3 text-green-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-green-100 hover:shadow-md active:scale-95">
-
-                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">✅</div>
-
-                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="break-words text-sm font-medium">Completed</p>
-                        </div>
-
-                        <p class="shrink-0 text-base font-bold">{{ $completed }}</p>
-                    </div>
-                </a>
-            </button>
-            {{-- SPPB All List --}}
-            {{-- <button type="button" class="text-left">
-                <a href="#" class="status-filter group block h-full" data-mode="all">
-                    <div
-                        class="status-card flex h-full items-center gap-3 rounded-lg border border-purple-700 bg-purple-200/20 p-3 text-purple-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-purple-100 hover:shadow-md active:scale-95">
-
-                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">📊</div>
-
-                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="break-words text-sm font-medium">SPPB All List</p>
-                        </div>
-                        <p class="shrink-0 text-base font-bold">
-                            {{ $allListCount }}
-                        </p>
-
-                    </div>
-                </a>
-            </button> --}}
-            @if (auth()->user()->hasRole('COSTCTRLACCESS') || auth()->user()->hasRole('WHSACCESS') || auth()->user()->hasRole('FAACCESS') || auth()->user()->hasRole('FINACCESS'))
-                {{-- SPPB All List --}}
-                <button type="button" class="text-left">
-                    <a href="#" class="status-filter group block h-full" data-mode="all">
-                        <div
-                            class="status-card flex h-full items-center gap-3 rounded-lg border border-purple-700 bg-purple-200/20 p-3 text-purple-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-purple-100 hover:shadow-md active:scale-95">
-
-                            <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">📊</div>
-
-                            <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                                <p class="break-words text-sm font-medium">SPPB All List</p>
-                            </div>
-
-                            <p class="shrink-0 text-base font-bold">
-                                {{ $allListCount }}
-                            </p>
-                        </div>
-                    </a>
-                </button>
-            @endif
-
-            @if (auth()->user()->hasRole('WHSACCESS'))
-                <button type="button" class="text-left">
-                    <a href="#" class="status-filter group block h-full" data-mode="wo">
-                        <div
-                            class="status-card flex h-full items-center gap-3 rounded-lg border border-sky-700 bg-sky-200/20 p-3 text-sky-600 hover:-translate-y-1 hover:bg-sky-100 hover:shadow-md active:scale-95">
-
-                            <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">🛠️</div>
-
-                            <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                                <p class="break-words text-sm font-medium">WO → SPPB</p>
-                            </div>
-
-                            <p class="shrink-0 text-base font-bold">
-                                {{ $woSppbCount ?? 0 }}
-                            </p>
-                        </div>
-                    </a>
-                </button>
-            @endif
-        </div>
-
-        <div class="mt-2 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-
-            <div class="flex flex-col gap-4 border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                    <h2 id="pageTitle" class="text-base font-semibold tracking-tight text-gray-800 dark:text-gray-100">
-                        Request SPPB
-                    </h2>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    {{-- FILTER SECTION (ONLY FOR ALL MODE) --}}
-                    <div id="allFilters" class="hidden items-center gap-2 flex">
-
-                        {{-- Status Filter --}}
-                        <select id="filterStatus"
-                            class="h-9 rounded-lg border border-gray-200 px-3 text-sm dark:border-white/[0.06] dark:bg-[#0f172a] dark:text-gray-300">
-                            <option value="">All Status</option>
-                            <option value="P">On Progress</option>
-                            <option value="C">Completed</option>
-                        </select>
-
-                        {{-- Company Filter --}}
-                        <select id="filterCompany"
-                            class="h-9 rounded-lg border border-gray-200 px-3 text-sm dark:border-white/[0.06] dark:bg-[#0f172a] dark:text-gray-300">
-                            <option value="">All Company</option>
-                        </select>
-
-                        {{-- Department Filter --}}
-                        <select id="filterDepartment"
-                            class="h-9 rounded-lg border border-gray-200 px-3 text-sm dark:border-white/[0.06] dark:bg-[#0f172a] dark:text-gray-300">
-                            <option value="">All Department</option>
-                        </select>
-
-                    </div>
-
-                    <a id="createBtn" href="{{ url('/createsppbs') }}"
-                        class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
-                        <i class="fa-solid fa-plus mr-2 text-xs"></i>Create
-                    </a>
-                </div>
-            </div>
+        <div class="dt-pretty mt-2 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+            <x-spp-list-header title="Request SPPB" :create-url="url('/createsppbs')" />
 
             <div class="relative overflow-hidden">
                 <table id="sppbsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
@@ -231,8 +36,8 @@
                             <th class="px-4 py-3 text-left font-medium">Doc ID</th>
                             <th id="thWoId" class="hidden px-4 py-3 text-left font-medium">WO ID</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
-                            <th class="px-4 py-3 text-left font-medium">Company</th>
-                            <th class="px-4 py-3 text-left font-medium">Department</th>
+                            <th class="px-4 py-3 text-center! font-medium">Company</th>
+                            <th class="px-4 py-3 text-center! font-medium">Department</th>
                             <th class="px-4 py-3 text-left font-medium">Request Type</th>
                             <th class="px-4 py-3 text-left font-medium">Description</th>
                             <th class="px-4 py-3 text-left font-medium">Status</th>
@@ -245,25 +50,23 @@
 
         <!-- Tracking Modal -->
         <!-- ================== TRACKING DETAIL MODAL (TABS) ================== -->
-        <div id="trackingModal" class="fixed inset-0 z-50 hidden bg-black/50">
+        <div id="trackingModal" class="app-popup fixed inset-0 z-50 hidden">
             <div class="flex min-h-screen items-center justify-center p-4">
                 <div
-                    class="max-h-[90vh] w-full max-w-7xl overflow-hidden rounded-xl bg-white shadow-xl dark:bg-gray-800">
+                    class="app-dialog max-h-[90vh] w-full max-w-7xl overflow-hidden rounded-xl bg-white shadow-xl dark:bg-gray-800">
 
                     <!-- Header -->
                     <div
-                        class="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+                        class="app-head flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
                         <h3 class="text-sm font-semibold text-gray-800 dark:text-white">
                             Tracking Detail <span id="trackDoc" class="font-bold text-indigo-600"></span>
                         </h3>
-                        <button type="button" id="closeTracking"
-                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white">
-                            ✕
-                        </button>
+                        <button aria-label="Close" type="button" id="closeTracking"
+                            class="app-close"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
                     </div>
 
                     <!-- Tabs -->
-                    <div class="border-b border-gray-200 px-4 dark:border-gray-700">
+                    <div class="app-tabs border-b border-gray-200 px-4 dark:border-gray-700">
                         <div class="flex gap-2 overflow-x-auto py-2" id="trackTabs">
                             <button class="track-tab active" data-tab="tab-sppb">SPPB</button>
                             <button class="track-tab" data-tab="tab-cs">CS</button>
@@ -273,7 +76,7 @@
                     </div>
 
                     <!-- Body -->
-                    <div class="max-h-[calc(90vh-110px)] overflow-y-auto p-4">
+                    <div class="app-body max-h-[calc(90vh-110px)] overflow-y-auto p-4">
                         <div id="tlLoading"
                             class="hidden items-center gap-2 text-sm text-gray-500 dark:text-gray-300">
                             <span
@@ -1072,7 +875,7 @@
         var currentUser = "{{ auth()->user()->username }}";
         $(document).ready(function() {
             // simpan status filter global
-            let statusFilter = 'P';
+            let statusFilter = 'P'; // default = On Progress
             let mode = 'normal';
             let deptFilter = '';
             let cpnyFilter = '';
@@ -1108,7 +911,7 @@
                 dom: '<"dt-toolbar"l B f>rtip',
                 buttons: [{
                         extend: 'excelHtml5',
-                        text: '↓ Excel',
+                        text: '<i class="fa-solid fa-file-excel"></i> Excel',
                         title: 'List_SPPB',
                         className: 'bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700',
                         exportOptions: {
@@ -1121,7 +924,7 @@
                     },
                     {
                         extend: 'csvHtml5',
-                        text: '↓ CSV',
+                        text: '<i class="fa-solid fa-file-csv"></i> CSV',
                         title: 'List_SPPB',
                         className: 'bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700',
                         exportOptions: {
@@ -1174,6 +977,7 @@
                             if (cpnyFilter) {
                                 cpnySelect.val(cpnyFilter);
                             }
+                            cpnySelect.trigger('change.select2');
 
                             const deptSelect = $('#filterDepartment');
 
@@ -1190,6 +994,7 @@
                             if (deptFilter) {
                                 deptSelect.val(deptFilter);
                             }
+                            deptSelect.trigger('change.select2');
                         }
                     }
                 },
@@ -1204,71 +1009,8 @@
                     {
                         data: 'sppbid',
                         render: function(data, type, row) {
-                            let showUrl = `/showsppbs/${row.eid}`;
-                            let editUrl = `/editsppbs/${row.eid}`;
-
-                            let viewCls =
-                                'inline-flex items-center justify-center rounded-full p-2 ' +
-                                'text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50';
-
-                            let editCls =
-                                'inline-flex justify-center items-center w-[120px] px-3 py-1.5 ' +
-                                'text-sm font-semibold text-white rounded transition-colors ' +
-                                'bg-yellow-500 hover:bg-yellow-700';
-
-                            let defaultCls =
-                                'inline-flex justify-center items-center w-[120px] px-3 py-1.5 ' +
-                                'text-sm font-semibold text-white rounded transition-colors ' +
-                                ' bg-gray-600 hover:bg-gray-700 ';
-
-                            const text = data || row.id;
-
-                            // ===== DRAFT/REVISE & OWNER =====
-                            if ((row.status === 'D' || row.status === 'H') && row.created_by === currentUser) {
-                                return `
-                                    <div class="flex items-center gap-2 whitespace-nowrap">
-                                        <!-- EDIT -->
-                                        <a href="${editUrl}" class="${editCls}">
-                                            ${text}
-                                        </a>
-
-                                        <!-- VIEW (EYE ICON) -->
-                                        <a href="${showUrl}"  target="_blank" class="${viewCls}" title="View">
-                                            <i class="fa-solid fa-eye"></i>
-                                        </a>
-
-                                        <!-- TRACKING -->
-                                        <button type="button"
-                                            class="tracking-btn inline-flex items-center justify-center rounded-full p-2
-                                            text-red-600 hover:text-red-700 hover:bg-red-50"
-                                            data-id="${row.eid}"
-                                            data-doc="${text}"
-                                            aria-label="Tracking" title="Tracking">
-                                            <i class="fa-solid fa-paper-plane"></i>
-                                        </button>
-
-                                    </div>
-                                `;
-                            }
-
-                            // ===== DEFAULT (NON-DRAFT / BUKAN OWNER) =====
-                            return `
-                                <div class="flex items-center gap-2 whitespace-nowrap">
-                                    <a href="${showUrl}" class="${defaultCls}">
-                                        ${text}
-                                    </a>
-
-                                    <button type="button"
-                                        class="tracking-btn inline-flex items-center justify-center rounded-full p-2
-                                        text-red-600 hover:text-red-700 hover:bg-red-50"
-                                        data-id="${row.eid}"
-                                        data-doc="${text}"
-                                        aria-label="Tracking" title="Tracking">
-                                        <i class="fa-solid fa-paper-plane"></i>
-                                    </button>
-                                </div>
-                            `;
-                        }
+                            return sppDocCell(row, data || row.id, 'sppbs', currentUser);
+}
 
                     },
                     {
@@ -1302,61 +1044,20 @@
                     {
                         data: 'requesttype_name',
                         defaultContent: '-',
-                        className: 'text-left',
-                        render: function(data, type) {
-                            if (!data) return '-';
-                            const str = String(data);
-                            if (type === 'export' || str.length <= 40) return str;
-                            return `<span title="${str.replace(/"/g, '&quot;')}" class="cursor-help">${str.substring(0, 40)}…</span>`;
-                        }
+                        className: 'text-left'
                     },
                     {
                         data: 'keperluan',
-                        className: 'text-left',
-                        render: function(data, type) {
-                            if (!data) return '-';
-                            const str = String(data);
-                            if (type === 'export' || str.length <= 50) return str;
-                            return `<span title="${str.replace(/"/g, '&quot;')}" class="cursor-help">${str.substring(0, 50)}…</span>`;
-                        }
+                        defaultContent: '-',
+                        className: 'text-left'
                     },
 
                     {
                         data: 'status',
                         className: 'text-left',
                         render: function(data) {
-                            const map = {
-                                'D': {
-                                    t: 'Revise',
-                                    c: 'bg-amber-200/60 text-amber-800 border border-amber-600/40'
-                                },
-                                'P': {
-                                    t: 'On Progress',
-                                    c: 'bg-orange-200/60 text-orange-800 border border-orange-600/40'
-                                },
-                                'C': {
-                                    t: 'Completed',
-                                    c: 'bg-green-200/60 text-green-800 border border-green-600/40'
-                                },
-                                'X': {
-                                    t: 'Cancel',
-                                    c: 'bg-red-200/60 text-red-800 border border-red-600/40'
-                                },
-                                'R': {
-                                    t: 'Rejected',
-                                    c: 'bg-red-200/60 text-red-800 border border-red-600/40'
-                                },
-                                'H': {
-                                    t: 'Draft',
-                                    c: 'bg-pink-200/60 text-pink-800 border border-pink-600/40'
-                                },
-                            };
-                            const it = map[data] || {
-                                t: data || '-',
-                                c: 'bg-gray-200/60 text-gray-700 border border-gray-500/40'
-                            };
-                            return `<span class="w-32 inline-block ${it.c} font-semibold px-3 py-1.5 text-sm text-center rounded">${it.t}</span>`;
-                        }
+                            return sppStatusBadge(data);
+}
                     }
                 ],
 
@@ -1395,9 +1096,15 @@
             //     table.ajax.reload(null, true);
             // });
 
+            // default selected card = On Progress
+            $('.status-filter[data-status="P"]').first().addClass('active');
+
             $(document).off('click', '.status-filter').on('click', '.status-filter', function(e) {
 
                 e.preventDefault();
+
+                $('.status-filter').removeClass('active');
+                $(this).addClass('active');
 
                 const selectedMode = $(this).data('mode') || 'normal';
                 const selectedStatus = $(this).data('status');
@@ -1444,6 +1151,8 @@
 
                 table.ajax.reload(null, true);
             });
+            sppInitFilters();
+
             $('#filterCompany').on('change', function() {
                 cpnyFilter = this.value;
                 deptFilter = '';

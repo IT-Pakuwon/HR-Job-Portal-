@@ -65,15 +65,15 @@ NEW JOBS / REQUEST
     .scope-filter[data-scope="issuejobsnew"] .scope-card,
     .scope-filter[data-scope="issuejobs"] .scope-card {
 
-        background: rgba(168, 85, 247, .20);
+        background: rgba(86, 177, 243, .20);
         border-color: rgba(126, 34, 206, .45);
-        color: #7e22ce;
+        color: #1c71ae;
     }
 
     .scope-filter[data-scope="issuejobsnew"].active .scope-card,
     .scope-filter[data-scope="issuejobs"].active .scope-card {
 
-        background: #e9d5ff;
+        background: #b6e1ff;
     }
 
     /* =====================================================
@@ -200,7 +200,7 @@ WORKFLOW
 
     .scope-filter[data-scope="spbflow"] .scope-card {
 
-        background: rgba(59, 130, 246, .20);
+        background: rgba(86, 177, 243, .20);
         border-color: rgba(29, 78, 216, .45);
         color: #1d4ed8;
     }
@@ -216,7 +216,7 @@ FINANCE
 
     .scope-filter[data-scope="financereceived"] .scope-card {
 
-        background: rgba(59, 130, 246, .20);
+        background: rgba(86, 177, 243, .20);
         border-color: rgba(29, 78, 216, .45);
         color: #1d4ed8;
     }
@@ -228,14 +228,14 @@ FINANCE
 
     .scope-filter[data-scope="treasurypayment"] .scope-card {
 
-        background: rgba(99, 102, 241, .20);
-        border-color: rgba(67, 56, 202, .45);
-        color: #4338ca;
+        background: rgba(86, 177, 243, .20);
+        border-color: rgba(28, 113, 174, .45);
+        color: #1c71ae;
     }
 
     .scope-filter[data-scope="treasurypayment"].active .scope-card {
 
-        background: #c7d2fe;
+        background: #b6e1ff;
     }
 
     /* =====================================================
@@ -315,9 +315,9 @@ NEW JOBS
     .dark .scope-filter[data-scope="issuejobsnew"] .scope-card,
     .dark .scope-filter[data-scope="issuejobs"] .scope-card {
 
-        background: rgba(139, 92, 246, .12);
-        border-color: rgba(139, 92, 246, .35);
-        color: #c4b5fd;
+        background: rgba(86, 177, 243, .12);
+        border-color: rgba(86, 177, 243, .35);
+        color: #a0d7ff;
 
     }
 
@@ -432,8 +432,8 @@ WORKFLOW
 
     .dark .scope-filter[data-scope="spbflow"] .scope-card {
 
-        background: rgba(59, 130, 246, .10);
-        border-color: rgba(59, 130, 246, .35);
+        background: rgba(86, 177, 243, .10);
+        border-color: rgba(86, 177, 243, .35);
         color: #93c5fd;
 
     }
@@ -445,17 +445,17 @@ FINANCE
 
     .dark .scope-filter[data-scope="financereceived"] .scope-card {
 
-        background: rgba(59, 130, 246, .10);
-        border-color: rgba(59, 130, 246, .35);
+        background: rgba(86, 177, 243, .10);
+        border-color: rgba(86, 177, 243, .35);
         color: #93c5fd;
 
     }
 
     .dark .scope-filter[data-scope="treasurypayment"] .scope-card {
 
-        background: rgba(99, 102, 241, .10);
-        border-color: rgba(99, 102, 241, .35);
-        color: #a5b4fc;
+        background: rgba(86, 177, 243, .10);
+        border-color: rgba(86, 177, 243, .35);
+        color: #a0d7ff;
 
     }
 
@@ -618,18 +618,18 @@ TRACK
 
     .status-filter[data-status="TRACK"] .status-card {
 
-        background: rgba(168, 85, 247, .18);
+        background: rgba(86, 177, 243, .18);
         border-color: rgba(126, 34, 206, .35);
-        color: #7e22ce;
+        color: #1c71ae;
 
     }
 
     .status-filter[data-status="TRACK"]:hover .status-card {
-        background: rgba(168, 85, 247, .28);
+        background: rgba(86, 177, 243, .28);
     }
 
     .status-filter[data-status="TRACK"].active .status-card {
-        background: #e9d5ff;
+        background: #b6e1ff;
     }
 
 
@@ -660,14 +660,14 @@ UNREAD
 
     .status-filter[data-status="is_read_N"] .status-card {
 
-        background: rgba(59, 130, 246, .18);
+        background: rgba(86, 177, 243, .18);
         border-color: rgba(29, 78, 216, .35);
         color: #1d4ed8;
 
     }
 
     .status-filter[data-status="is_read_N"]:hover .status-card {
-        background: rgba(59, 130, 246, .28);
+        background: rgba(86, 177, 243, .28);
     }
 
     .status-filter[data-status="is_read_N"].active .status-card {
@@ -765,9 +765,9 @@ DARK MODE STATUS COLORS
     }
 
     .dark .status-filter[data-status="TRACK"] .status-card {
-        background: rgba(139, 92, 246, .10);
-        border-color: rgba(139, 92, 246, .35);
-        color: #c4b5fd;
+        background: rgba(86, 177, 243, .10);
+        border-color: rgba(86, 177, 243, .35);
+        color: #a0d7ff;
     }
 
     .dark .status-filter[data-status="X"] .status-card {
@@ -777,8 +777,8 @@ DARK MODE STATUS COLORS
     }
 
     .dark .status-filter[data-status="is_read_N"] .status-card {
-        background: rgba(59, 130, 246, .10);
-        border-color: rgba(59, 130, 246, .35);
+        background: rgba(86, 177, 243, .10);
+        border-color: rgba(86, 177, 243, .35);
         color: #93c5fd;
     }
 
@@ -799,7 +799,7 @@ GLOBAL UI BASE
         --ui-muted: #6b7280;
         --ui-bg: #ffffff;
         --ui-hover: #f3f4f6;
-        --ui-focus: #6366f1;
+        --ui-focus: #56b1f3;
     }
 
     .dark {
@@ -842,8 +842,8 @@ BUTTON ACTIVE STATES
 
     #btn-mine.active {
 
-        background: #c7d2fe;
-        border-color: #4338ca;
+        background: #b6e1ff;
+        border-color: #1c71ae;
 
     }
 
@@ -880,9 +880,9 @@ BUTTON ACTIVE STATES
 
     .dark #btn-mine.active {
 
-        background: rgba(99, 102, 241, .25);
-        border-color: #6366f1;
-        color: #c7d2fe;
+        background: rgba(86, 177, 243, .25);
+        border-color: #56b1f3;
+        color: #b6e1ff;
 
     }
 
@@ -1006,7 +1006,7 @@ LOADING SPINNER SYSTEM
         border-radius: 50%;
 
         border: 4px solid transparent;
-        border-top-color: #6366f1;
+        border-top-color: #56b1f3;
 
         animation: spin 1s linear infinite;
 
@@ -1022,7 +1022,7 @@ LOADING SPINNER SYSTEM
 
         border-radius: 50%;
         border: 4px solid transparent;
-        border-left-color: #a5b4fc;
+        border-left-color: #a0d7ff;
 
         animation: spinReverse .75s linear infinite;
 
@@ -1089,6 +1089,11 @@ SELECT2
         width: 100% !important;
     }
 
+    /* The open dropdown's wrapper is appended straight to <body> at the field's position; at 100% wide it overflows the page and adds scrollbars. */
+    body > .select2-container {
+        width: auto !important;
+    }
+
     .select2-selection--single {
 
         height: 42px;
@@ -1130,8 +1135,8 @@ SELECT2
 
     .select2-container--default.select2-container--focus .select2-selection--single {
 
-        border-color: #6366f1;
-        box-shadow: 0 0 0 2px rgba(99, 102, 241, .15);
+        border-color: #56b1f3;
+        box-shadow: 0 0 0 2px rgba(86, 177, 243, .15);
 
     }
 
@@ -1144,8 +1149,8 @@ SELECT2
 
     .select2-results__option--highlighted {
 
-        background: #eef2ff !important;
-        color: #4338ca !important;
+        background: #e3f3ff !important;
+        color: #1c71ae !important;
 
     }
 
@@ -1171,7 +1176,7 @@ SELECT2
 
     .dark .select2-results__option--highlighted {
 
-        background: #3730a3 !important;
+        background: #124d79 !important;
         color: #fff !important;
 
     }
@@ -1215,8 +1220,8 @@ TRACK TAB UI
     .track-tab.active,
     .track-tab-sppb.active {
 
-        background: rgba(79, 70, 229, .12);
-        color: #4338ca;
+        background: rgba(49, 147, 218, .12);
+        color: #1c71ae;
 
     }
 
@@ -1233,8 +1238,8 @@ TRACK TAB UI
     .dark .track-tab.active,
     .dark .track-tab-sppb.active {
 
-        background: rgba(99, 102, 241, .25);
-        color: #c7d2fe;
+        background: rgba(86, 177, 243, .25);
+        color: #b6e1ff;
 
     }
 
@@ -1577,7 +1582,7 @@ Overrides the per-status colours above so every module's cards match.
     .dark .status-filter[data-status="D"] .status-card,
     .dark .status-filter[data-status="H,D"] .status-card { border-color: #3b82f6 !important; color: #60a5fa !important; }
     .dark .status-filter[data-status="D"]:hover .status-card,
-    .dark .status-filter[data-status="H,D"]:hover .status-card { background: rgba(59, 130, 246, .20) !important; }
+    .dark .status-filter[data-status="H,D"]:hover .status-card { background: rgba(86, 177, 243, .20) !important; }
 
     .dark .status-filter[data-status="R"] .status-card { border-color: #ef4444 !important; color: #f87171 !important; }
     .dark .status-filter[data-status="R"]:hover .status-card { background: rgba(239, 68, 68, .20) !important; }
@@ -1602,7 +1607,7 @@ Overrides the per-status colours above so every module's cards match.
 
     .dark .status-filter[data-status="D"].active .status-card,
     .dark .status-filter[data-status="H,D"].active .status-card,
-    .dark .status-filter[data-status="D"].active-card .status-card { --g: 59,130,246; background: rgba(59, 130, 246, .20) !important; box-shadow: 0 4px 16px -4px rgba(var(--g), .5) !important; border-color: #60a5fa !important; color: #93c5fd !important; }
+    .dark .status-filter[data-status="D"].active-card .status-card { --g: 59,130,246; background: rgba(86, 177, 243, .20) !important; box-shadow: 0 4px 16px -4px rgba(var(--g), .5) !important; border-color: #60a5fa !important; color: #93c5fd !important; }
 
     .dark .status-filter[data-status="R"].active .status-card,
     .dark .status-filter[data-status="R"].active-card .status-card { --g: 239,68,68; background: rgba(239, 68, 68, .20) !important; box-shadow: 0 4px 16px -4px rgba(var(--g), .5) !important; border-color: #f87171 !important; color: #fca5a5 !important; }
@@ -1648,9 +1653,9 @@ Overrides the per-status colours above so every module's cards match.
         --dfg: #4ade80; --dbd: #22c55e; --dafg: #86efac; --dabd: #4ade80;
     }
     .scope-filter[data-scope="returnjobs"], .scope-filter[data-scope="reuse"] {
-        --bg: rgba(237, 233, 254, .30); --bd: #8b5cf6; --fg: #7c3aed; --hov: #ede9fe;
-        --abg: #ede9fe; --abd: #6d28d9; --afg: #6d28d9; --g: 139, 92, 246;
-        --dfg: #a78bfa; --dbd: #8b5cf6; --dafg: #c4b5fd; --dabd: #a78bfa;
+        --bg: rgba(209, 236, 255, .30); --bd: #56b1f3; --fg: #3193da; --hov: #d1ecff;
+        --abg: #d1ecff; --abd: #1c71ae; --afg: #1c71ae; --g: 139, 92, 246;
+        --dfg: #7bc8ff; --dbd: #56b1f3; --dafg: #a0d7ff; --dabd: #7bc8ff;
     }
 
     .scope-filter .scope-card {

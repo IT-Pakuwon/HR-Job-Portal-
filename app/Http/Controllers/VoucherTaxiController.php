@@ -289,7 +289,7 @@ class VoucherTaxiController extends Controller
         $base = TrVoucherTaxi::query()
             ->whereIn('status', ['P', 'C', 'F', 'D'])
             ->select([
-                'id', 'docid', 'date_used',
+                'id', 'docid', 'date_used', 'user_peminta',
                 'origin', 'destination',
                 'purpose_descr', 'status',
                 'cpny_id', 'cpny_id_expense', 'department_id', 'created_by',
@@ -311,8 +311,12 @@ class VoucherTaxiController extends Controller
 
         $data = $base->orderBy('date_used', 'desc')->get();
 
-        $data->transform(function ($row) {
+        $names = User::whereIn('username', $data->pluck('user_peminta')->filter()->unique()->values())
+            ->pluck('name', 'username');
+
+        $data->transform(function ($row) use ($names) {
             $row->eid = Hashids::encode($row->id);
+            $row->requester_name = $names[$row->user_peminta] ?? $row->user_peminta;
             $row->route_summary = $row->origin . ' → ' . $row->destination;
             unset($row->id);
             return $row;

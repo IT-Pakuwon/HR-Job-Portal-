@@ -1,4 +1,6 @@
 <x-app-layout>
+    <x-spp-list-styles />
+    <x-setting-skin />
     @php
         $currentPage = Route::currentRouteName() == 'grading' ? 'Grading' : '';
     @endphp
@@ -7,25 +9,25 @@
 
         {{-- ── TABS ────────────────────────────────────────────────────────────── --}}
         <div>
-            <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700 mb-0">
+            <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700 mb-0 set-tabs">
                 <button type="button" id="tab-grade"
                     class="gradingTabBtn px-5 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400"
                     onclick="switchGradingTab('grade')">
-                    🎖️ Grading
+                    Grading
                 </button>
                 <button type="button" id="tab-subgrade"
                     class="gradingTabBtn px-5 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                     onclick="switchGradingTab('subgrade')">
-                    🏷️ Sub Grading
+                    Sub Grading
                 </button>
             </div>
 
             {{-- ── TAB 1: Grading ──────────────────────────────────────────────── --}}
             <div id="panel-grade"
-                class="rounded-b-xl rounded-tr-xl border border-t-0 border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+                class="rounded-b-xl rounded-tr-xl border border-t-0 border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a] set-card dt-pretty">
                 <div
-                    class="flex items-center justify-between border-b border-gray-100 px-5 py-2 dark:border-white/[0.06]">
-                    <h2 class="text-base font-semibold tracking-tight text-gray-800 dark:text-gray-100">🎖️ Grading</h2>
+                    class="flex items-center justify-between border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] set-head">
+                    <h2 class="set-title"><span class="set-ico"><i class="fa-solid fa-medal"></i></span><span>Grading<span class="set-hint">Manage grades</span></span></h2>
                     <button id="addGradeBtn"
                         class="inline-flex h-9 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500">
                         + Add Grade
@@ -53,11 +55,10 @@
 
             {{-- ── TAB 2: Sub Grading ─────────────────────────────────────────── --}}
             <div id="panel-subgrade"
-                class="hidden rounded-b-xl rounded-tr-xl border border-t-0 border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+                class="hidden rounded-b-xl rounded-tr-xl border border-t-0 border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a] set-card dt-pretty">
                 <div
-                    class="flex items-center justify-between border-b border-gray-100 px-5 py-2 dark:border-white/[0.06]">
-                    <h2 class="text-base font-semibold tracking-tight text-gray-800 dark:text-gray-100">🏷️ Sub
-                        Grading</h2>
+                    class="flex items-center justify-between border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] set-head">
+                    <h2 class="set-title"><span class="set-ico"><i class="fa-solid fa-tag"></i></span><span>Sub Grading<span class="set-hint">Levels inside each grade</span></span></h2>
                     <button id="addSubGradeBtn"
                         class="inline-flex h-9 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500">
                         + Add Sub Grade
@@ -87,7 +88,7 @@
         </div>
 
         <!-- Modal: Grading -->
-        <div id="gradeModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50">
+        <div id="gradeModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50 set-pop">
             <div class="relative w-full max-w-md rounded-lg bg-white p-4 dark:bg-gray-700">
                 <h2 id="modalGradeTitle" class="mb-4 text-base font-bold text-gray-800 dark:text-white">Add Grade</h2>
                 <form id="gradeForm">
@@ -109,7 +110,7 @@
                     <div class="mb-3">
                         <label class="block text-gray-700 dark:text-white">Grade Color</label>
                         <input type="color" id="grade_color_code_field" name="grade_color_code"
-                            value="#6366f1" class="h-10 w-full rounded-lg border px-1 py-1 dark:bg-gray-700">
+                            value="#56b1f3" class="h-10 w-full rounded-lg border px-1 py-1 dark:bg-gray-700">
                     </div>
 
                     <div class="mb-3">
@@ -132,7 +133,7 @@
         </div>
 
         <!-- Modal: Sub Grading -->
-        <div id="subGradeModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50">
+        <div id="subGradeModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50 set-pop">
             <div class="relative w-full max-w-md rounded-lg bg-white p-4 dark:bg-gray-700">
                 <h2 id="modalSubGradeTitle" class="mb-4 text-base font-bold text-gray-800 dark:text-white">Add Sub
                     Grade</h2>
@@ -172,7 +173,7 @@
                     <div class="mb-3">
                         <label class="block text-gray-700 dark:text-white">Sub Grade Color</label>
                         <input type="color" id="subgrade_color_code_field" name="subgrade_color_code"
-                            value="#6366f1" class="h-10 w-full rounded-lg border px-1 py-1 dark:bg-gray-700">
+                            value="#56b1f3" class="h-10 w-full rounded-lg border px-1 py-1 dark:bg-gray-700">
                     </div>
 
                     <div class="mb-3">
@@ -388,7 +389,7 @@
                 $('#modalGradeTitle').text("Add Grade");
                 $('#gradeForm')[0].reset();
                 $('#grade_id_hidden').val('');
-                $('#grade_color_code_field').val('#6366f1');
+                $('#grade_color_code_field').val('#56b1f3');
                 $('#grade_group_cpny_id').val('').trigger('change');
                 $('#gradeModal').removeClass('hidden');
             });
@@ -405,7 +406,7 @@
                     $('#grade_id_hidden').val(c.id);
                     $('#grade_id_field').val(c.grade_id);
                     $('#grade_name_field').val(c.grade_name);
-                    $('#grade_color_code_field').val(c.grade_color_code || '#6366f1');
+                    $('#grade_color_code_field').val(c.grade_color_code || '#56b1f3');
                     $('#grade_group_cpny_id').val(c.group_cpny_id).trigger('change');
                     hideLoading();
                 }).fail(function(xhr) {
@@ -674,7 +675,7 @@
                 $('#modalSubGradeTitle').text("Add Sub Grade");
                 $('#subGradeForm')[0].reset();
                 $('#subgrade_id_hidden').val('');
-                $('#subgrade_color_code_field').val('#6366f1');
+                $('#subgrade_color_code_field').val('#56b1f3');
                 $('#subgrade_grade_id').val('').trigger('change');
                 $('#subgrade_group_cpny_id').val('').trigger('change');
                 $('#subGradeModal').removeClass('hidden');
@@ -694,7 +695,7 @@
                     $('#subgrade_name_field').val(c.subgrade_name);
                     $('#subgrade_grade_id').val(c.grade_id).trigger('change');
                     $('#subgrade_group_grade_field').val(c.group_grade);
-                    $('#subgrade_color_code_field').val(c.subgrade_color_code || '#6366f1');
+                    $('#subgrade_color_code_field').val(c.subgrade_color_code || '#56b1f3');
                     $('#subgrade_group_cpny_id').val(c.group_cpny_id).trigger('change');
                     hideLoading();
                 }).fail(function(xhr) {

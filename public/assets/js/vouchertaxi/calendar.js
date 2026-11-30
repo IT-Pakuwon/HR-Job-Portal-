@@ -16,6 +16,8 @@ const VoucherTaxiCalendar = {
         initialLoaded:   false,
     },
 
+    ui: null, // shared cards, hover card and status chips (ga-calendar.js)
+
     // --------------------------------------------------------
     // INIT — initialize FullCalendar
     // --------------------------------------------------------
@@ -36,7 +38,14 @@ const VoucherTaxiCalendar = {
             throw new Error('FullCalendar library not loaded');
         }
 
+        VoucherTaxiCalendar.ui = GaCalendar.create({
+            legendId:  'calendarLegend',
+            statuses:  { P: 'Pending', C: 'Completed', F: 'Processed', D: 'Revise' },
+            getEvents: () => VoucherTaxiCalendar.state.events,
+        });
+
         VoucherTaxiCalendar.state.calendar = new FullCalendar.Calendar(calendarEl, {
+            ...VoucherTaxiCalendar.ui.options,
             initialView:        'dayGridMonth',
             headerToolbar:      {
                 left:   'prev,next today',
@@ -47,23 +56,11 @@ const VoucherTaxiCalendar = {
             contentHeight:      'auto',
             editable:           false,
             selectable:         false,
-            eventDisplay:       'block',
-            eventTimeFormat:    {
-                hour:     '2-digit',
-                minute:   '2-digit',
-                meridiem: 'short',
-                hour12:   false,
-            },
-            dayCellDidMount: (info) => {
-                info.el.style.minHeight = '100px';
-            },
-            eventDidMount: (info) => {
-                info.el.title = VoucherTaxiCalendar.getEventTooltip(info.event);
-            },
             dateClick: (info) => {
                 VoucherTaxiCalendar.handleDateClick(info.dateStr);
             },
             eventClick: (info) => {
+                VoucherTaxiCalendar.ui.hideTip();
                 VoucherTaxiCalendar.handleEventClick(info.event);
             },
             events: (info, successCallback, failureCallback) => {
@@ -76,6 +73,7 @@ const VoucherTaxiCalendar = {
             },
         });
 
+        VoucherTaxiCalendar.ui.attach(VoucherTaxiCalendar.state.calendar);
         VoucherTaxiCalendar.state.calendar.render();
     },
 
@@ -94,6 +92,7 @@ const VoucherTaxiCalendar = {
 
             VoucherTaxiCalendar.state.events = VoucherTaxiCalendar.convertToEvents(items);
             VoucherTaxiCalendar.state.calendar.refetchEvents();
+            VoucherTaxiCalendar.ui.updateLegend();
 
             // On first load, navigate to the most recent event's date
             if (!VoucherTaxiCalendar.state.initialLoaded && items.length > 0) {
@@ -114,8 +113,7 @@ const VoucherTaxiCalendar = {
     // --------------------------------------------------------
     loadEventsCallback(start, end, successCallback, failureCallback) {
         try {
-            const events = VoucherTaxiCalendar.state.events;
-            successCallback(events);
+            successCallback(VoucherTaxiCalendar.ui.visible(VoucherTaxiCalendar.state.events));
         } catch (err) {
             console.error('Load events callback error:', err);
             failureCallback(err);
@@ -129,7 +127,6 @@ const VoucherTaxiCalendar = {
         if (!Array.isArray(vouchers)) return [];
 
         return vouchers.map((voucher) => {
-            const colors = VoucherTaxiCalendar.getEventColors(voucher.status);
             const eventDate = voucher.date_used || new Date().toISOString().split('T')[0];
 
             return {
@@ -137,14 +134,12 @@ const VoucherTaxiCalendar = {
                 title:           `${voucher.docid}`,
                 start:           eventDate,
                 allDay:          true,
-                backgroundColor: colors.bg,
-                borderColor:     colors.border,
-                textColor:       colors.text,
                 extendedProps:   {
                     docid:       voucher.docid,
                     eid:         voucher.eid,
                     status:      voucher.status,
                     requester:   voucher.user_peminta,
+                    requesterName: voucher.requester_name,
                     date:        voucher.date_used,
                     route:       voucher.route_summary,
                     purpose:     voucher.purpose_descr,
@@ -154,46 +149,6 @@ const VoucherTaxiCalendar = {
                 },
             };
         });
-    },
-
-    // --------------------------------------------------------
-    // GET EVENT COLORS BY STATUS
-    // --------------------------------------------------------
-    getEventColors(status) {
-        const colorMap = {
-            'P': {
-                bg:     '#3b82f6',
-                border: '#1d4ed8',
-                text:   '#ffffff',
-            },
-            'C': {
-                bg:     '#10b981',
-                border: '#059669',
-                text:   '#ffffff',
-            },
-            'F': {
-                bg:     '#6366f1',
-                border: '#4f46e5',
-                text:   '#ffffff',
-            },
-            'D': {
-                bg:     '#f59e0b',
-                border: '#d97706',
-                text:   '#ffffff',
-            },
-            'R': {
-                bg:     '#ef4444',
-                border: '#dc2626',
-                text:   '#ffffff',
-            },
-            'X': {
-                bg:     '#9ca3af',
-                border: '#6b7280',
-                text:   '#ffffff',
-            },
-        };
-
-        return colorMap[status] || colorMap['P'];
     },
 
     // --------------------------------------------------------
@@ -350,36 +305,6 @@ const VoucherTaxiCalendar = {
             VoucherTaxiCalendar.state.calendar.destroy();
             VoucherTaxiCalendar.state.calendar = null;
         }
-    },
-
-    // --------------------------------------------------------
-    // GET EVENT TOOLTIP
-    // --------------------------------------------------------
-    getEventTooltip(event) {
-        const props = event.extendedProps;
-        const statusLabel = VoucherTaxiCalendar.getStatusLabel(props.status);
-        return `
-${event.title}
-Date: ${props.date}
-Route: ${props.route || '-'}
-Status: ${statusLabel}
-`.trim();
-    },
-
-    // --------------------------------------------------------
-    // GET STATUS LABEL
-    // --------------------------------------------------------
-    getStatusLabel(status) {
-        const labels = {
-            'P': 'Pending',
-            'C': 'Completed',
-            'F': 'Processed',
-            'D': 'Needs Revision',
-            'R': 'Rejected',
-            'X': 'Cancelled',
-        };
-
-        return labels[status] ?? status;
     },
 
     // --------------------------------------------------------

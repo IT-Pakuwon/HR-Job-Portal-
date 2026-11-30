@@ -505,8 +505,10 @@ class CareerController extends Controller
             $jobapplystep, $agenda, $job_apply?->created_at, $remapCutoff
         );
 
+        $rejectByLabel = Career::REJECT_BY[$job_apply?->is_reject_by] ?? null;
+
         return view('pages.careers.showcareers', compact(
-            'remapCutoff', 'stepDurations',
+            'remapCutoff', 'stepDurations', 'rejectByLabel',
             'hash', 'career', 'applicant', 'applicant_family', 'applicant_marital', 'applicant_education', 'applicant_working',
             'applicant_reference', 'applicant_language', 'applicant_course', 'applicant_sw', 'applicant_skill', 'jobapplystep',
             'jobres', 'jobqua', 'jobposting', 'companyName', 'departmentName', 'superiorName', 'tr_checklist', 'prfPersonnel', 'prfHash', 'year', 'photo', 'cv', 'coverletter', 'transkip', 'ijazah', 'user', 'datenow',
@@ -1131,6 +1133,15 @@ class CareerController extends Controller
 
     public function rejectCareer(Request $request, $docid)
     {
+        $request->validate([
+            'reject_by' => 'required|in:'.implode(',', array_keys(Career::REJECT_BY)),
+            'reason' => 'required|string',
+        ], [
+            'reject_by.required' => 'Please choose Reject by Internal or Reject by External (Candidate).',
+            'reject_by.in' => 'Please choose Reject by Internal or Reject by External (Candidate).',
+            'reason.required' => 'Please provide a reason for rejection.',
+        ]);
+
         $datestamp = Carbon::now()->toDateTimeString();
         $user = request()->user(); // Ambil user yang login
 
@@ -1203,6 +1214,7 @@ class CareerController extends Controller
 
         // Set career jadi Rejected
         $career->status = 'R';
+        $career->is_reject_by = $request->reject_by;
         $career->updated_user = $user->username;
         $career->updated_at = $datestamp;
         $career->save();
@@ -1342,6 +1354,7 @@ class CareerController extends Controller
             $career->apply_step = $targetStep->step_id;
             $career->prev_apply_step = $prevStep ? $prevStep->step_id : $targetStep->step_id;
             $career->status = 'P';
+            $career->is_reject_by = null;
             $career->updated_user = $user->username;
             $career->updated_at = $now;
             $career->save();

@@ -32,7 +32,12 @@ class AgreementEscalationMail extends Mailable
     public function build()
     {
         // PSM (Mall) / OLA (Office) / Addendum get the "Tindak Lanjut" letter; everything else keeps the old notice.
-        $data = $this->psmOlaEmailData($this->agreement, withAddendum: true) + ['docUrl' => $this->docUrl(), 'systemLabel' => 'Legal Agreement'];
+        $data = $this->psmOlaEmailData($this->agreement, withAddendum: true) + [
+            'docUrl' => $this->docUrl(),
+            'systemLabel' => 'Legal Agreement',
+            'sentDate' => now(),
+            'letterPartial' => 'pages.legal-agreement.pdf.partials.escalation-psm-ola',
+        ];
         $docLabel = $data['docLabel'];
 
         $mail = $this
@@ -43,7 +48,7 @@ class AgreementEscalationMail extends Mailable
                     ? ' - Tindak Lanjut Permohonan Pengembalian '.$docLabel
                     : ' - Dokumen PSM/Addendum Belum Dikembalikan Setelah 2 Pengingat')
             )
-            ->view('emails.agreement-escalation')
+            ->view($docLabel ? 'emails.agreement-letter' : 'emails.agreement-escalation')
             ->with($data);
 
         if (! $docLabel) {

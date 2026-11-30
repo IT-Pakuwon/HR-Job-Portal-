@@ -24,6 +24,18 @@ class MailboxAccount extends Model
         'status',
     ];
 
+    /**
+     * The Mailbox menu entry only makes sense once the user has connected a mailbox
+     * (JKT group + an active account). Shared by the sidebar and the dashboard Menu tiles.
+     */
+    public static function isConnectedFor($user): bool
+    {
+        return $user
+            && $user->username
+            && strtoupper(trim((string) $user->group_cpny_id)) === 'JKT'
+            && static::where('username', $user->username)->where('status', true)->exists();
+    }
+
     protected $casts = [
         'imap_password' => 'encrypted',
         'imap_validate_cert' => 'boolean',
@@ -34,13 +46,4 @@ class MailboxAccount extends Model
         'imap_password',
     ];
 
-    /** True when the user has an active connected mailbox account. */
-    public static function isConnectedFor($user): bool
-    {
-        if (!$user || !$user->username) {
-            return false;
-        }
-
-        return static::where('username', $user->username)->where('status', true)->exists();
-    }
 }

@@ -8,8 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class Career extends Model
 {
     protected $connection = 'mysql3';
-    protected $table = "hr_trx_job_apply";   
-    protected $fillable = [  
+    protected $table = "hr_trx_job_apply";
+
+    /** Values of is_reject_by (varchar(1)): who rejected the application. */
+    public const REJECT_BY = [
+        'I' => 'Internal',
+        'E' => 'External (Candidate)',
+    ];
+
+    protected $fillable = [
         'docid',
         'cpnyid',
         'group_cpny_id',

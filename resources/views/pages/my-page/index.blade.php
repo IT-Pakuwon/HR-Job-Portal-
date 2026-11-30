@@ -44,19 +44,6 @@
     @include('components.multidashboard._dsh-theme')
 
     <style>
-:root {
-            --mp-g1: #06b6d4;
-            --mp-g2: #3b82f6;
-            --mp-g3: #6366f1;
-        }
-
-        .dark {
-            --mp-g1: #0e7490;
-            --mp-g2: #1d4ed8;
-            --mp-g3: #4338ca;
-        }
-
-
         .mp-hero {
             position: relative;
             overflow: hidden;
@@ -275,7 +262,7 @@
             bottom: -1px;
             height: 3px;
             border-radius: 3px 3px 0 0;
-            background: #6366f1;
+            background: #56b1f3;
             transform: scaleX(0);
             transition: transform .2s ease;
         }
@@ -312,7 +299,7 @@
         }
 
         .mp-np-tab.on .mp-np-n {
-            background: #6366f1;
+            background: #56b1f3;
             color: #fff;
         }
 
@@ -491,7 +478,7 @@
         .mp-ni-tone-orange { background: #ffedd5; color: #ea580c; }
         .mp-ni-tone-green { background: #dcfce7; color: #16a34a; }
         .mp-ni-tone-blue { background: #dbeafe; color: #2563eb; }
-        .mp-ni-tone-indigo { background: #e0e7ff; color: #4f46e5; }
+        .mp-ni-tone-indigo { background: #d1ecff; color: #3193da; }
         .mp-ni-tone-teal { background: #ccfbf1; color: #0d9488; }
         .mp-ni-tone-violet { background: #ede9fe; color: #7c3aed; }
         .mp-ni-tone-sky { background: #e0f2fe; color: #0284c7; }
@@ -502,7 +489,7 @@
         .dark .mp-ni-tone-orange { background: #7c2d1266; color: #fdba74; }
         .dark .mp-ni-tone-green { background: #14532d66; color: #86efac; }
         .dark .mp-ni-tone-blue { background: #1e3a8a66; color: #93c5fd; }
-        .dark .mp-ni-tone-indigo { background: #312e8166; color: #a5b4fc; }
+        .dark .mp-ni-tone-indigo { background: #124d7966; color: #a0d7ff; }
         .dark .mp-ni-tone-teal { background: #134e4a66; color: #5eead4; }
         .dark .mp-ni-tone-violet { background: #4c1d9566; color: #c4b5fd; }
         .dark .mp-ni-tone-sky { background: #0c4a6e66; color: #7dd3fc; }
@@ -855,8 +842,8 @@
         }
 
         .mp-t2 i {
-            background: linear-gradient(135deg, #a78bfa, #7c3aed);
-            box-shadow: 0 8px 14px -8px #7c3aed;
+            background: linear-gradient(135deg, #7bc8ff, #3193da);
+            box-shadow: 0 8px 14px -8px #3193da;
         }
 
         .mp-t3 i {
@@ -941,32 +928,6 @@
 
         .mp-wrap .dsh-kpis.mp-kpi-off {
             display: none !important;
-        }
-
-        /* app-like: every scroll area in My APP scrolls without a visible bar on phones / the installed app */
-        @media (max-width: 768px), (display-mode: standalone) {
-
-            .mp-scroll,
-            .mp-np-scroll,
-            .mp-prof,
-            .mp-sheet,
-            #mpProfileOverlay,
-            #mpDocOverlay,
-            #mpNoticePage,
-            .mp-wrap #approvalCardList {
-                scrollbar-width: none;
-                -ms-overflow-style: none;
-            }
-
-            .mp-scroll::-webkit-scrollbar,
-            .mp-np-scroll::-webkit-scrollbar,
-            .mp-prof::-webkit-scrollbar,
-            .mp-sheet::-webkit-scrollbar,
-            #mpProfileOverlay::-webkit-scrollbar,
-            #mpDocOverlay::-webkit-scrollbar,
-            #mpNoticePage::-webkit-scrollbar {
-                display: none;
-            }
         }
 
         @media (max-width: 768px) {
@@ -1092,13 +1053,13 @@
             }
 
             .dark #myActivityRoot tr.ma-r-doc td:nth-child(2) {
-                background: #312e81;
-                color: #c7d2fe;
+                background: #124d79;
+                color: #b6e1ff;
             }
 
             .dark #myActivityRoot tr.ma-r-msg td:nth-child(2) {
-                background: #4c1d95;
-                color: #ddd6fe;
+                background: #124d79;
+                color: #b6e1ff;
             }
 
             .dark #myActivityRoot tr.ma-r-file td:nth-child(3) {
@@ -1220,8 +1181,8 @@
 
             #myActivityRoot tr.ma-r-doc td:nth-child(2) {
                 order: 4;
-                background: #e0e7ff;
-                color: #3730a3;
+                background: #d1ecff;
+                color: #124d79;
             }
 
             #myActivityRoot tr.ma-r-doc td:nth-child(3),
@@ -1264,7 +1225,7 @@
 
             /* Messages: [id ........ date] / quoted message / chips */
             #myActivityRoot tr.ma-r-msg {
-                --acc: #8b5cf6;
+                --acc: #56b1f3;
             }
 
             #myActivityRoot tr.ma-r-msg td:nth-child(1) {
@@ -1284,7 +1245,7 @@
                 flex-basis: 100%;
                 padding: .5rem .75rem !important;
                 border-radius: .875rem;
-                background: #f5f3ff;
+                background: #e3f3ff;
                 color: #334155;
                 font-size: .78125rem;
                 line-height: 1.45;
@@ -1301,8 +1262,8 @@
 
             #myActivityRoot tr.ma-r-msg td:nth-child(2) {
                 order: 4;
-                background: #ede9fe;
-                color: #5b21b6;
+                background: #d1ecff;
+                color: #124d79;
             }
 
             #myActivityRoot tr.ma-r-msg td:nth-child(3),
@@ -1359,7 +1320,7 @@
                 font-weight: 600;
             }
 
-            /* Approval / History cards (rendered by dashapproval.js) */
+            /* Approval / History cards (rendered by Dashboard-Panel/approval.js) */
             .mp-wrap #approvalCardList>a {
                 --acc: #3b82f6;
                 position: relative;
@@ -1832,7 +1793,7 @@
             }
 
             .mp-wrap .mp-t2 {
-                --mp-tint: #ede9fe;
+                --mp-tint: #d1ecff;
             }
 
             .mp-wrap .mp-t3 {
@@ -4614,11 +4575,6 @@
             gap: .875rem;
         }
 
-        /* children keep their natural height so a short screen scrolls instead of squashing (and clipping) the list */
-        .mp-prof>* {
-            flex: none;
-        }
-
         .mp-pcard {
             display: flex;
             align-items: center;
@@ -5334,7 +5290,7 @@
             display: grid;
             place-items: center;
             border-radius: 9999px;
-            background: #eef2ff;
+            background: #e3f3ff;
         }
 
         .mp-st-t {
@@ -5376,8 +5332,8 @@
         }
 
         .mp-st-pill.fb {
-            background: #e0e7ff;
-            color: #4338ca;
+            background: #d1ecff;
+            color: #1c71ae;
         }
 
         .mp-st-n {
@@ -5397,7 +5353,7 @@
         }
 
         .dark .mp-st-ic {
-            background: #1e1b4b;
+            background: #0b324f;
         }
 
         @keyframes mpUp {

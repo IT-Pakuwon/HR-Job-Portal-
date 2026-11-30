@@ -19,13 +19,16 @@ class TeamController extends Controller
 {
     use HasAutonbr;
 
-    // Only Captains-to-be can create a Team.
+    // Only Captains-to-be and the Project admin can create a Team.
     private function hasCaptainAccess(): bool
     {
-        return (bool) Auth::user()?->hasRole('CAPTACCESS');
+        $user = Auth::user();
+
+        return (bool) $user?->hasRole('CAPTACCESS') || (bool) $user?->hasRole('PROADMINACCESS');
     }
 
-    // Anyone reaching the module (Captain or existing Project users) can browse.
+    // Anyone reaching the module (Captain, Project admin or existing Project
+    // users) can browse.
     private function canView(): bool
     {
         return $this->hasCaptainAccess() || (bool) Auth::user()?->hasRole('PROJECTACCESS');
@@ -35,7 +38,23 @@ class TeamController extends Controller
     {
         $user = Auth::user();
 
-        return $team->isCaptain($user->username) || $user->isPrimaryAdmin();
+        return $team->isCaptain($user->username) || $user->hasRole('PROADMINACCESS');
+    }
+
+    // The Teams listed on All Team: the ones the user is a Captain or Member
+    // of — every Team for the Project admin.
+    private function visibleTeams()
+    {
+        $user = Auth::user();
+        $query = MsTeam::where('status', 'A')->orderBy('team_name');
+
+        if (!$user->hasRole('PROADMINACCESS')) {
+            $query->whereIn('team_id', TrTeamMember::where('status', 'A')
+                ->whereRaw('lower(trim(username)) = ?', [strtolower(trim($user->username))])
+                ->select('team_id'));
+        }
+
+        return $query->get();
     }
 
     public function index()
@@ -58,6 +77,7 @@ class TeamController extends Controller
         abort_if(!$id, 404);
 
         $team = MsTeam::where('id', $id)->where('status', 'A')->firstOrFail();
+        abort_unless($team->isAccessibleBy(Auth::user()), 403);
 
         $canCreate = $this->hasCaptainAccess();
 
@@ -69,7 +89,7 @@ class TeamController extends Controller
     public function detail(string $teamId)
     {
         $team = MsTeam::where('team_id', $teamId)->where('status', 'A')->firstOrFail();
-        abort_unless($this->canView(), 403);
+        abort_unless($this->canView() && $team->isAccessibleBy(Auth::user()), 403);
 
         $memberRows = $team->members()->get();
         $usernames = $memberRows->pluck('username')->map(fn ($u) => strtolower(trim($u)));
@@ -108,7 +128,7 @@ class TeamController extends Controller
     {
         abort_unless($this->canView(), 403);
 
-        $teams = MsTeam::where('status', 'A')->orderBy('team_name')->get();
+        $teams = $this->visibleTeams();
 
         $data = $teams->map(function ($team) {
             $captain = $team->captain();
@@ -250,7 +270,7 @@ class TeamController extends Controller
     public function edit(string $teamId)
     {
         $team = MsTeam::where('team_id', $teamId)->firstOrFail();
-        abort_unless($this->canView(), 403);
+        abort_unless($this->canView() && $team->isAccessibleBy(Auth::user()), 403);
 
         return response()->json([
             'team_id' => $team->team_id,

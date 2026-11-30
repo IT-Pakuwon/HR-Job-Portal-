@@ -1785,10 +1785,28 @@ Route::middleware(['auth'])->group(function () {
             Route::controller(TsTenantController::class)->prefix('tenants')->name('tenants.')->group(function () {
                 Route::get('/json', 'json')->name('json');
                 Route::get('/options', 'options')->name('options');
+                Route::get('/form-options', 'formOptions')->name('form-options');
                 Route::post('/', 'store')->name('store');
                 Route::get('/{id}/edit', 'edit')->name('edit');
+                Route::get('/{id}/history', 'history')->name('history');
                 Route::put('/{id}', 'update')->name('update');
                 Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status');
+            });
+
+            Route::controller(App\Http\Controllers\Tenancy\TsTenantCorrespondentController::class)->prefix('tenants/{id}/correspondents')->name('tenants.correspondents.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{correspondentId}', 'update')->name('update');
+                Route::delete('/{correspondentId}', 'destroy')->name('destroy');
+            });
+
+            Route::controller(App\Http\Controllers\Tenancy\TsTenantBlastController::class)->prefix('email-blasts')->name('email-blasts.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/recipients', 'recipients')->name('recipients');
+                Route::post('/', 'store')->name('store');
+                Route::post('/test', 'test')->middleware('throttle:10,1')->name('test');
+                Route::post('/{id}/send', 'send')->whereNumber('id')->name('send');
+                Route::post('/{id}/retry', 'retry')->whereNumber('id')->name('retry');
             });
 
             Route::controller(App\Http\Controllers\Tenancy\TsTenantWarningController::class)->prefix('tenant-warnings')->name('tenant-warnings.')->group(function () {
@@ -1903,6 +1921,7 @@ Route::middleware(['auth'])->group(function () {
         Route::controller(TeamTaskController::class)->prefix('all-team/{teamId}/tasks')->name('all-team.tasks.')->group(function () {
             Route::get('/board-data', 'boardData')->name('board-data');
             Route::get('/history', 'history')->name('history');
+            Route::get('/chat-threads', 'chatThreads')->name('chat-threads');
             Route::get('/tags', 'tags')->name('tags');
             Route::post('/', 'store')->name('store');
             Route::put('/{taskId}', 'update')->name('update');
@@ -1950,6 +1969,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/tags', 'tags')->name('tags');
             Route::get('/pic-users', 'picUsers')->name('pic-users');
             Route::post('/favorites/toggle', 'toggleFavorite')->name('favorites.toggle');
+            // Unread chat badges (Task Management sidebar / Message tab).
+            Route::get('/chat-unread', 'chatUnread')->name('chat-unread');
+            Route::post('/chat-read', 'chatRead')->name('chat-read');
             Route::post('/', 'store')->name('store');
             Route::post('/statuses', 'storeStatus')->name('statuses.store');
             Route::get('/{projectId}/detail', 'detail')->name('detail');
@@ -1969,6 +1991,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::controller(PmTaskController::class)->prefix('projects/{projectId}/tasks')->name('projects.tasks.')->group(function () {
             Route::get('/board-data', 'boardData')->name('board-data');
+            Route::get('/chat-threads', 'chatThreads')->name('chat-threads');
             Route::get('/tags', 'tags')->name('tags');
             Route::post('/', 'store')->name('store');
             Route::put('/{taskId}', 'update')->name('update');
@@ -2930,6 +2953,38 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/{mall}/kaizen-main', 'kaizenMain')->name('kaizen-main');
             });
 
+        // Data Hub (rebuild) — runs beside the legacy /data-hub routes above until cut over.
+        Route::prefix('datahub-dashboard')->name('datahub-dashboard.')->group(function () {
+            Route::controller(App\Http\Controllers\DataHub\DataHubController::class)
+                ->middleware('access:DATAHUB,VIEW')
+                ->group(function () {
+                    Route::get('/', 'menu')->name('index');
+                    Route::get('/category/{category}', 'category')->name('category');
+                });
+        });
+
+        // OM Dashboard — one URL for everyone; the mall comes from the user's company scope
+        // (?mall= only when an all-company user switches). See App\Services\DataHub\Om\OmMalls.
+        Route::prefix('om-dashboard')
+            ->name('datahub-dashboard.om.')
+            ->middleware('access:OMDASHBOARD,VIEW')
+            ->controller(App\Http\Controllers\DataHub\OmDashboardController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/state', 'updateState')->name('state');
+                Route::get('/overview-traffic', 'overviewTraffic')->name('overview-traffic');
+                Route::get('/overview-chart', 'overviewChart')->name('overview-chart');
+                Route::get('/overview-issue', 'overviewIssue')->name('overview-issue');
+                Route::get('/overview-detail', 'overviewDetail')->name('overview-detail');
+                Route::get('/overview-budget', 'overviewBudget')->name('overview-budget');
+                Route::get('/overview-work-detail', 'overviewWorkDetail')->name('overview-work-detail');
+                Route::get('/department-all', 'departmentAll')->name('department-all');
+                Route::get('/department-main', 'departmentMain')->name('department-main');
+                Route::get('/department-equipment', 'departmentEquipment')->name('department-equipment');
+                Route::get('/department-inventory', 'departmentInventory')->name('department-inventory');
+                Route::get('/kaizen-main', 'kaizenMain')->name('kaizen-main');
+            });
+
         Route::get('/global-search', [GlobalSearchController::class, 'search'])->name('global-search');
 
         Route::prefix('my-activity')->controller(App\Http\Controllers\MyActivityController::class)->name('my-activity.')->group(function () {
@@ -3082,8 +3137,8 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/api/category-by-unit', 'categoryByUnitJson')->name('legal-lease-report.category-by-unit');
                 Route::get('/api/memo-loi', 'memoLoiJson')->name('legal-lease-report.memo-loi');
                 Route::get('/api/sent-letters', 'sentLettersJson')->name('legal-lease-report.sent-letters');
-                Route::get('/api/status-by-category', 'statusByCategoryJson')->name('legal-lease-report.status-by-category');
-                Route::get('/api/top-breakdown', 'topBreakdownJson')->name('legal-lease-report.top-breakdown');
+                Route::get('/api/delay', 'delayJson')->name('legal-lease-report.delay');
+                Route::get('/api/pic-workload', 'picWorkloadJson')->name('legal-lease-report.pic-workload');
                 Route::get('/api/table', 'tableJson')->name('legal-lease-report.table');
 
                 Route::get('/export/pdf', 'exportPdf')->name('legal-lease-report.export.pdf');
@@ -3396,6 +3451,41 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/approvals-groupbiaya/{id}/toggle-status', [MsApprovalGroupBiayaController::class, 'toggleStatus'])->name('approvalsgroupbiaya.toggle');
         Route::get('/approvals-groupbiaya/departments/list', [MsApprovalGroupBiayaController::class, 'departments'])->name('approvalsgroupbiaya.departments');
 
+        // VMS Setup: existing mysql7 master data, protected by auth + admin.
+        Route::get('/vms-setup/document', [\App\Http\Controllers\Vms\DocumentController::class, 'index'])->name('vms-setup.document');
+        Route::get('/vms-setup/document/{kind}/json', [\App\Http\Controllers\Vms\DocumentController::class, 'json'])->whereIn('kind', ['vendor', 'invoice'])->name('vms-setup.document.json');
+        Route::post('/vms-setup/document/{kind}', [\App\Http\Controllers\Vms\DocumentController::class, 'store'])->whereIn('kind', ['vendor', 'invoice'])->name('vms-setup.document.store');
+        Route::get('/vms-setup/document/{kind}/{id}/edit', [\App\Http\Controllers\Vms\DocumentController::class, 'edit'])->whereIn('kind', ['vendor', 'invoice'])->whereNumber('id')->name('vms-setup.document.edit');
+        Route::put('/vms-setup/document/{kind}/{id}', [\App\Http\Controllers\Vms\DocumentController::class, 'update'])->whereIn('kind', ['vendor', 'invoice'])->whereNumber('id')->name('vms-setup.document.update');
+        Route::put('/vms-setup/document/{kind}/{id}/toggle', [\App\Http\Controllers\Vms\DocumentController::class, 'toggle'])->whereIn('kind', ['vendor', 'invoice'])->whereNumber('id')->name('vms-setup.document.toggle');
+        Route::get('/vms-setup/vendor-category/{parent}/businesses', [\App\Http\Controllers\Vms\VendorCategoryController::class, 'businesses'])->whereNumber('parent')->name('vms-setup.vendor-category.businesses');
+        Route::get('/vms-setup/vendor-category/{parent}/businesses/{business}/documents', [\App\Http\Controllers\Vms\SetupDocumentController::class, 'index'])->whereNumber(['parent', 'business'])->name('vms-setup.vendor-category.documents.index');
+        Route::get('/vms-setup/vendor-category/{parent}/businesses/{business}/documents/json', [\App\Http\Controllers\Vms\SetupDocumentController::class, 'json'])->whereNumber(['parent', 'business'])->name('vms-setup.vendor-category.documents.json');
+        Route::post('/vms-setup/vendor-category/{parent}/businesses/{business}/documents', [\App\Http\Controllers\Vms\SetupDocumentController::class, 'store'])->whereNumber(['parent', 'business'])->name('vms-setup.vendor-category.documents.store');
+        Route::put('/vms-setup/vendor-category/{parent}/businesses/{business}/documents/{id}', [\App\Http\Controllers\Vms\SetupDocumentController::class, 'update'])->whereNumber(['parent', 'business', 'id'])->name('vms-setup.vendor-category.documents.update');
+        Route::get('/vms-setup/vendor-category', [\App\Http\Controllers\Vms\VendorCategoryController::class, 'index'])->name('vms-setup.vendor-category');
+        Route::get('/vms-setup/vendor-category/{kind}/json', [\App\Http\Controllers\Vms\VendorCategoryController::class, 'json'])->whereIn('kind', ['category', 'business'])->name('vms-setup.vendor-category.json');
+        Route::post('/vms-setup/vendor-category/{kind}', [\App\Http\Controllers\Vms\VendorCategoryController::class, 'store'])->whereIn('kind', ['category', 'business'])->name('vms-setup.vendor-category.store');
+        Route::get('/vms-setup/vendor-category/{kind}/{id}/edit', [\App\Http\Controllers\Vms\VendorCategoryController::class, 'edit'])->whereIn('kind', ['category', 'business'])->whereNumber('id')->name('vms-setup.vendor-category.edit');
+        Route::put('/vms-setup/vendor-category/{kind}/{id}', [\App\Http\Controllers\Vms\VendorCategoryController::class, 'update'])->whereIn('kind', ['category', 'business'])->whereNumber('id')->name('vms-setup.vendor-category.update');
+        Route::put('/vms-setup/vendor-category/{kind}/{id}/toggle', [\App\Http\Controllers\Vms\VendorCategoryController::class, 'toggle'])->whereIn('kind', ['category', 'business'])->whereNumber('id')->name('vms-setup.vendor-category.toggle');
+        Route::get('/vms-setup/company-department/{kind}/json', [\App\Http\Controllers\Vms\CompanyDepartmentController::class, 'json'])->whereIn('kind', ['company', 'department'])->name('vms-setup.company-department.json');
+        Route::post('/vms-setup/company-department/{kind}', [\App\Http\Controllers\Vms\CompanyDepartmentController::class, 'store'])->whereIn('kind', ['company', 'department'])->name('vms-setup.company-department.store');
+        Route::get('/vms-setup/company-department/{kind}/{id}/edit', [\App\Http\Controllers\Vms\CompanyDepartmentController::class, 'edit'])->whereIn('kind', ['company', 'department'])->name('vms-setup.company-department.edit');
+        Route::put('/vms-setup/company-department/{kind}/{id}', [\App\Http\Controllers\Vms\CompanyDepartmentController::class, 'update'])->whereIn('kind', ['company', 'department'])->name('vms-setup.company-department.update');
+        Route::get('/vms-setup/company-department', [\App\Http\Controllers\Vms\CompanyDepartmentController::class, 'index'])->name('vms-setup.company-department');
+        Route::get('/vms-setup/bank/json', [\App\Http\Controllers\Vms\BankController::class, 'json'])->name('vms-setup.bank.json');
+        Route::post('/vms-setup/bank', [\App\Http\Controllers\Vms\BankController::class, 'store'])->name('vms-setup.bank.store');
+        Route::get('/vms-setup/bank/{id}/edit', [\App\Http\Controllers\Vms\BankController::class, 'edit'])->name('vms-setup.bank.edit');
+        Route::put('/vms-setup/bank/{id}', [\App\Http\Controllers\Vms\BankController::class, 'update'])->name('vms-setup.bank.update');
+        Route::get('/vms-setup/bank', [\App\Http\Controllers\Vms\BankController::class, 'index'])->name('vms-setup.bank');
+        Route::get('/vms-setup/users/json', [\App\Http\Controllers\Vms\UserController::class, 'json'])->name('vms-setup.users.json');
+        Route::post('/vms-setup/users', [\App\Http\Controllers\Vms\UserController::class, 'store'])->name('vms-setup.users.store');
+        Route::get('/vms-setup/users/{id}/edit', [\App\Http\Controllers\Vms\UserController::class, 'edit'])->whereNumber('id')->name('vms-setup.users.edit');
+        Route::put('/vms-setup/users/{id}', [\App\Http\Controllers\Vms\UserController::class, 'update'])->whereNumber('id')->name('vms-setup.users.update');
+        Route::put('/vms-setup/users/{id}/toggle', [\App\Http\Controllers\Vms\UserController::class, 'toggle'])->whereNumber('id')->name('vms-setup.users.toggle');
+        Route::get('/vms-setup/users', [\App\Http\Controllers\Vms\UserController::class, 'index'])->name('vms-setup.users');
+
         // Dashboard Setup: arrange the blocks of each dashboard (table ms_dashboard_layout on pgsql2)
         Route::get('/dashboard-setup', [App\Http\Controllers\DashboardLayoutController::class, 'index'])->name('dashboard-setup');
         Route::put('/dashboard-setup/{dash}', [App\Http\Controllers\DashboardLayoutController::class, 'save'])->name('dashboard-setup.save');
@@ -3524,6 +3614,13 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/locations/{id}', [LocationController::class, 'updateLocation'])->name('locations.update');
         Route::put('/locations/{id}/toggle-status', [LocationController::class, 'toggleLocationStatus'])->name('locations.toggle-status');
 
+        // Sub Locations that exist in the tenancy tenant master but not yet here
+        Route::get('/sub-locations/from-tenant', [\App\Http\Controllers\TenantSubLocationController::class, 'index'])->name('sub_locations.from_tenant');
+        Route::get('/sub-locations/from-tenant/json', [\App\Http\Controllers\TenantSubLocationController::class, 'json'])->name('sub_locations.from_tenant.json');
+        Route::post('/sub-locations/from-tenant', [\App\Http\Controllers\TenantSubLocationController::class, 'store'])->name('sub_locations.from_tenant.store');
+        Route::post('/sub-locations/from-tenant/link', [\App\Http\Controllers\TenantSubLocationController::class, 'link'])->name('sub_locations.from_tenant.link');
+        Route::delete('/sub-locations/from-tenant/link', [\App\Http\Controllers\TenantSubLocationController::class, 'unlink'])->name('sub_locations.from_tenant.unlink');
+
         Route::get('/sub-locations/json', [LocationController::class, 'subLocationJson'])->name('sub_locations.json');
         Route::post('/sub-locations', [LocationController::class, 'storeSubLocation'])->name('sub_locations.store');
         Route::get('/sub-locations/{id}/edit', [LocationController::class, 'editSubLocation'])->name('sub_locations.edit');
@@ -3621,6 +3718,23 @@ Route::middleware(['auth'])->group(function () {
     }); // end admin middleware
 
     // ── Vendors: accessible to admin and PURCHACCESS (authorization enforced in VendorController) ──
+    Route::get('/vms/invoice-register', [\App\Http\Controllers\Vms\InvoiceRegisterController::class, 'index'])->name('vms.invoice-register.index');
+    Route::get('/vms/invoice-register/{kind}/{id}', [\App\Http\Controllers\Vms\InvoiceRegisterController::class, 'show'])->whereIn('kind', ['po', 'kontrak'])->whereNumber('id')->name('vms.invoice-register.show');
+    Route::post('/vms/invoice-register/{kind}/{id}/decision', [\App\Http\Controllers\Vms\InvoiceRegisterController::class, 'decide'])->whereIn('kind', ['po', 'kontrak'])->whereNumber('id')->name('vms.invoice-register.decide');
+    Route::get('/vms/purchase-orders', [\App\Http\Controllers\Vms\PurchaseOrderController::class, 'index'])->name('vms.purchase-orders.index');
+    Route::get('/vms/purchase-orders/{type}/{id}', [\App\Http\Controllers\Vms\PurchaseOrderController::class, 'show'])->whereIn('type', ['po', 'spk', 'kontrak'])->whereNumber('id')->name('vms.purchase-orders.show');
+    Route::get('/vms/vendors', [\App\Http\Controllers\Vms\VendorController::class, 'index'])->name('vms.vendors.index');
+    Route::get('/vms/vendors/tab/{tab}/json', [\App\Http\Controllers\Vms\VendorController::class, 'json'])->name('vms.vendors.json');
+    Route::get('/vms/vendors/{id}/company-profile', [\App\Http\Controllers\Vms\VendorController::class, 'companyProfile'])->whereNumber('id')->name('vms.vendors.company-profile');
+    Route::get('/vms/vendors/{id}/registration', [\App\Http\Controllers\Vms\VendorController::class, 'registration'])->whereNumber('id')->name('vms.vendors.registration');
+    Route::post('/vms/vendors/{id}/registration', [\App\Http\Controllers\Vms\VendorController::class, 'decideRegistration'])->whereNumber('id')->name('vms.vendors.registration.decide');
+    Route::get('/vms/vendors/{id}/incomplete', [\App\Http\Controllers\Vms\VendorController::class, 'incomplete'])->whereNumber('id')->name('vms.vendors.incomplete');
+    Route::get('/vms/vendors/{id}/profile/{mode}', [\App\Http\Controllers\Vms\VendorController::class, 'profile'])->whereNumber('id')->whereIn('mode', ['review', 'master'])->name('vms.vendors.profile');
+    Route::post('/vms/vendors/{id}/profile/review', [\App\Http\Controllers\Vms\VendorController::class, 'profileDecision'])->whereNumber('id')->name('vms.vendors.profile.decide');
+    Route::post('/vms/vendors/{id}/profile/{mode}/chat', [\App\Http\Controllers\Vms\VendorController::class, 'profileChat'])->whereNumber('id')->whereIn('mode', ['review', 'master'])->name('vms.vendors.profile.chat');
+    Route::put('/vms/vendors/{id}/profile/{mode}/password', [\App\Http\Controllers\Vms\VendorController::class, 'profilePassword'])->whereNumber('id')->whereIn('mode', ['review', 'master'])->name('vms.vendors.profile.password');
+    Route::get('/vms/vendors/{id}', [\App\Http\Controllers\Vms\VendorController::class, 'show'])->whereNumber('id')->name('vms.vendors.show');
+
     Route::get('/vendors', [VendorController::class, 'index'])->name('vendors');
     Route::get('/vendors/json', [VendorController::class, 'json'])->name('vendors.json');
     Route::post('/vendors', [VendorController::class, 'store'])->name('vendors.store');

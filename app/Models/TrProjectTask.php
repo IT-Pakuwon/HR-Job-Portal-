@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Services\PmChatAccess;
 use Illuminate\Database\Eloquent\Model;
 
 class TrProjectTask extends Model
 {
     protected $connection = 'pgsql5';
     protected $table = 'tr_project_task';
+
+    // Second number inside a Project Task's /task/{eid} hash. Team Task and
+    // Project Task ids overlap, and a Team Task's hash carries the id alone.
+    public const EID_TAG = 1;
 
     protected $fillable = [
         'task_id',
@@ -99,39 +104,72 @@ class TrProjectTask extends Model
             ->filter()->unique()->values()]);
     }
 
-    // Admins / PROADMINACCESS always get through a lock — the recovery path
-    // if a locked task ends up with nobody left assigned to it.
+    // Only PROADMINACCESS gets through a lock regardless of assignment — the
+    // recovery path if a locked task ends up with nobody left assigned to it.
+    // (The plain admin role does not.)
     public static function bypassesLock($user): bool
     {
-        return $user && ($user->isPrimaryAdmin() || $user->hasRole('PROADMINACCESS'));
+        return $user && $user->hasRole('PROADMINACCESS');
     }
 
-    // A lock covers the task's whole subtree: $user can open this task only
-    // if they're assigned to EVERY locked task on the path from the root
-    // down to (and including) this one.
+    // A lock covers the task's whole subtree, but being assigned always gets
+    // you into your own task: $user can open this task unless there is a lock
+    // on it or above it with no assignment of theirs at or below that lock (on
+    // the path down to this task). So a Subtask's assignee can open and update
+    // it, and everything under it, even when it or a parent is locked. Says
+    // nothing about Project membership — that's MsProject::isAccessibleBy().
     public function isAccessibleBy($user): bool
     {
-        if (self::bypassesLock($user)) {
-            return true;
+        return $this->usersWhoCanOpen(collect([$user]))->isNotEmpty();
+    }
+
+    // The subset of $users who get past this task's locks (all of them when
+    // nothing on the path is locked).
+    public function usersWhoCanOpen($users)
+    {
+        $path = $this->pathToRoot();
+
+        if (!$path->contains(fn ($node) => $node->is_locked)) {
+            return $users;
         }
 
-        $username = strtolower(trim((string) $user?->username));
-        $node = $this;
-        $seen = [];
+        $assigned = self::effectiveAssigneeMap($path->pluck('task_id'));
 
-        while ($node && !isset($seen[$node->task_id])) {
-            $seen[$node->task_id] = true;
-
-            if ($node->is_locked && !self::effectiveAssigneeMap([$node->task_id])->get($node->task_id)->contains($username)) {
-                return false;
+        return $users->filter(function ($user) use ($path, $assigned) {
+            if (self::bypassesLock($user)) {
+                return true;
             }
 
+            $username = strtolower(trim((string) $user?->username));
+
+            // From this task upwards: an assignment met first opens it, a
+            // lock met first shuts it.
+            foreach ($path as $node) {
+                if ($assigned->get($node->task_id)->contains($username)) {
+                    return true;
+                }
+                if ($node->is_locked) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
+    // This task and its parents, nearest first.
+    private function pathToRoot()
+    {
+        $path = collect();
+
+        for ($node = $this; $node && !$path->has($node->task_id);) {
+            $path->put($node->task_id, $node);
             $node = $node->parent_task_id
                 ? self::where('task_id', $node->parent_task_id)->first()
                 : null;
         }
 
-        return true;
+        return $path->values();
     }
 
     // Bulk isAccessibleBy() over one project's tasks: task_id => bool.
@@ -139,20 +177,25 @@ class TrProjectTask extends Model
     public static function accessMap($tasks, $user): array
     {
         $byId = collect($tasks)->keyBy('task_id');
-        $bypass = self::bypassesLock($user);
+        // Nothing locked (or an admin): no assignee lookups needed.
+        $open = self::bypassesLock($user) || !$byId->contains(fn ($t) => $t->is_locked);
         $me = strtolower(trim((string) $user?->username));
-        $effective = $bypass ? collect() : self::effectiveAssigneeMap($byId->where('is_locked', true)->keys());
+        $effective = $open ? collect() : self::effectiveAssigneeMap($byId->keys());
         $canOpen = [];
 
-        $resolve = function ($taskId) use (&$resolve, &$canOpen, $byId, $effective, $me, $bypass) {
+        $resolve = function ($taskId) use (&$resolve, &$canOpen, $byId, $effective, $me, $open) {
             if (array_key_exists($taskId, $canOpen)) {
                 return $canOpen[$taskId];
             }
             $canOpen[$taskId] = true; // cycle guard
             $t = $byId->get($taskId);
-            $ok = $bypass || !$t->is_locked || $effective->get($taskId)->contains($me);
-            if ($ok && $t->parent_task_id && $byId->has($t->parent_task_id)) {
-                $ok = $resolve($t->parent_task_id);
+
+            if ($open || $effective->get($taskId)->contains($me)) {
+                $ok = true;
+            } elseif ($t->is_locked) {
+                $ok = false;
+            } else {
+                $ok = !($t->parent_task_id && $byId->has($t->parent_task_id)) || $resolve($t->parent_task_id);
             }
 
             return $canOpen[$taskId] = $ok;
@@ -161,23 +204,74 @@ class TrProjectTask extends Model
         return $byId->keys()->mapWithKeys(fn ($id) => [$id => $resolve($id)])->all();
     }
 
-    // Used by the shared comment/attachment endpoints, which only know a
-    // doctype + refnbr — anything that isn't an existing TSK passes through.
-    // A Team's Message thread ('TEAM', refnbr = team_id) is gated here too,
-    // since every comment/attachment path already funnels through this.
-    public static function abortUnlessAccessible(string $doctype, $taskId): void
+    // Who may read or write a Project module thread (its messages and files),
+    // identified the way tr_project_message / tr_attachment do it: doctype + refnbr.
+    //   TEAM      — an active Team's members
+    //   PRJ       — whoever can open the Project
+    //   TSK       — whoever can open the Project, gets past the locks AND is in
+    //               the Task's chat audience (see PmChatAccess); a private
+    //               Task's chat is for its assignees only
+    //   TTK       — whoever can open the Team and is in the chat audience
+    //   TSKCOVER  — the card image: whoever can open the Task
+    //   TTKCOVER  — the card image: whoever can open the Team
+    // Other doctypes, and refnbrs that aren't Project module records (the
+    // legacy "Task" document also uses TSK), are not restricted here.
+    public static function canOpenThread(string $doctype, $refnbr, ?User $user): bool
     {
-        if (strtoupper($doctype) === 'TEAM') {
-            MsTeam::abortUnlessChatAccessible((string) $taskId);
-            return;
+        switch (strtoupper($doctype)) {
+            case 'TEAM':
+                $team = MsTeam::where('team_id', $refnbr)->where('status', 'A')->first();
+
+                return (bool) $team?->isAccessibleBy($user);
+
+            case 'PRJ':
+                $project = MsProject::where('project_id', $refnbr)->first();
+
+                return !$project || $project->isAccessibleBy($user);
+
+            case 'TSK':
+            case 'TSKCOVER':
+                $task = self::where('task_id', $refnbr)->first();
+
+                if (!$task) {
+                    return true;
+                }
+                if (!$task->project?->isAccessibleBy($user)) {
+                    return false;
+                }
+                if (strtoupper($doctype) === 'TSKCOVER') {
+                    return $task->isAccessibleBy($user);
+                }
+
+                return $task->isAccessibleBy($user)
+                    && PmChatAccess::includes(PmChatAccess::audience('TSK', $task), $user);
+
+            case 'TTK':
+            case 'TTKCOVER':
+                $task = TrTeamTask::where('task_id', $refnbr)->first();
+
+                if (!$task) {
+                    return true;
+                }
+                if (!MsTeam::where('team_id', $task->team_id)->where('status', 'A')->first()?->isAccessibleBy($user)) {
+                    return false;
+                }
+
+                return strtoupper($doctype) === 'TTKCOVER'
+                    || PmChatAccess::includes(PmChatAccess::audience('TTK', $task), $user);
+
+            default:
+                return true;
         }
+    }
 
-        if (!in_array(strtoupper($doctype), ['TSK', 'TSKCOVER'], true)) {
-            return;
-        }
-
-        $task = self::where('task_id', $taskId)->first();
-
-        abort_if($task && !$task->isAccessibleBy(auth()->user()), 403, 'This task is private.');
+    // The guard on the shared comment/attachment endpoints.
+    public static function abortUnlessAccessible(string $doctype, $refnbr): void
+    {
+        abort_unless(
+            self::canOpenThread($doctype, $refnbr, auth()->user()),
+            403,
+            'You do not have access to these messages and files.'
+        );
     }
 }

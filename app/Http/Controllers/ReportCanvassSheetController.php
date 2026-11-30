@@ -3,18 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Exports\ReportCsDetailExport;
-use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Facades\Log;
 use App\Models\MsDepartment;
 use App\Models\MsSPPBJKTCounting;
 use App\Models\User;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;   // ← ADD THIS
-use Illuminate\Http\Request;
+use Carbon\CarbonPeriod;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Request;   // ← ADD THIS
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\Auth;
 
 class ReportCanvassSheetController extends Controller
 {
@@ -1012,7 +1012,7 @@ class ReportCanvassSheetController extends Controller
             $vendor = '';
             $unitPrice = 0;
             $dpp = 0;
-            for ($i = 1; $i <= 6; $i++) {
+            for ($i = 1; $i <= 6; ++$i) {
                 if ($row->{"vendor{$i}selected"}) {
                     $vendor = $row->{"vendorname{$i}"};
                     $unitPrice = $row->{"vendorprice{$i}"};
@@ -1033,7 +1033,7 @@ class ReportCanvassSheetController extends Controller
                 'PO' => $row->ponbr ?? '',
                 'SPPBJKT' => $row->sppbjktid,
                 'BAST No' => collect(json_decode($row->bast_documents ?? '[]', true) ?: [])
-                    ->map(fn ($document) => $document['number'] . ' - ' . $this->bastStatusLabel($document['status'] ?? null))
+                    ->map(fn ($document) => $document['number'].' - '.$this->bastStatusLabel($document['status'] ?? null))
                     ->implode(', ') ?: ($row->bast_number ?? ''),
                 'Purchasing' => $users[$row->cs_created_by] ?? $row->cs_created_by,
                 'Department' => $departments[$row->department_id] ?? '',

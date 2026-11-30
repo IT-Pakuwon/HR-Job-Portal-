@@ -577,6 +577,8 @@ class DocumentNotificationService
                     'model' => $extCfg['model'],
                     'idCol' => $extCfg['idCol'],
                     'url'   => $extCfg['url'],
+                    'approvalDoctype' => $extCfg['approvalDoctype'] ?? null,
+                    'creatorFields'   => $extCfg['creatorFields'] ?? [],
                     // All extended doctypes reach 'C' on final approval via ApprovalController's
                     // onComplete closures and stop needing comment notifications after that, except:
                     // RC (TrRfca), which has no reliable header-status terminal value yet, and TRN
@@ -595,7 +597,7 @@ class DocumentNotificationService
             $commentHolidays = self::commentExpiryHolidays();
 
             foreach ($commentDocTypes as $commentDoctype => $cfg) {
-                $rows = TrMessage::where(function ($q) use ($commentDoctype) {
+                $rows = \App\Models\TrProjectMessage::modelFor($commentDoctype)::where(function ($q) use ($commentDoctype) {
                         $q->where('doctype', $commentDoctype);
                         if ($commentDoctype === 'JAP') {
                             $q->orWhere(fn ($legacy) => $legacy->where('doctype', 'PRF')->where('refnbr', 'like', 'JAP%'));
@@ -633,12 +635,43 @@ class DocumentNotificationService
                     ->get()
                     ->keyBy($cfg['idCol']);
 
+                // Revise/Reject reasons are saved as ordinary tr_message rows (no type), so they're
+                // recognised by matching the approver's own Revise ('D') / Reject ('R') action on the
+                // approval line: same user, within a couple of minutes of the comment.
+                $actionsByDoc = collect();
+                if (!empty($cfg['approvalDoctype'])) {
+                    $actionsByDoc = TrApproval::where('aprv_doctype', $cfg['approvalDoctype'])
+                        ->whereIn('refnbr', $rows->pluck('refnbr')->filter()->unique()->values()->all())
+                        ->whereIn('status', ['D', 'R'])
+                        ->whereNotNull('aprv_dateafter')
+                        ->get(['refnbr', 'status', 'aprv_username', 'aprv_dateafter'])
+                        ->groupBy('refnbr');
+                }
+
+                $canOpenThread = []; // refnbr => bool, Project module threads only
+
                 foreach ($rows as $row) {
                     $key = 'CMT_' . $commentDoctype . '_' . $row->id;
 
                     $doc = $docsByKey->get($row->refnbr);
                     if (!$doc) {
                         continue;
+                    }
+
+                    // The notification carries the message text, so a Project module
+                    // thread only notifies people who can open it — mentioned or not.
+                    if (in_array($commentDoctype, ['PRJ', 'TEAM', 'TSK', 'TTK'], true)
+                        && !($canOpenThread[$row->refnbr] ??= \App\Models\TrProjectTask::canOpenThread($commentDoctype, $row->refnbr, $notificationUser))) {
+                        continue;
+                    }
+
+                    $noteKind = null; // 'D' = Revised Note, 'R' = Rejected Note
+                    if ($actionsByDoc->has($row->refnbr)) {
+                        $commentAt = \Carbon\Carbon::parse($row->message_date);
+                        $action = $actionsByDoc->get($row->refnbr)->first(fn ($a) =>
+                            strtolower(trim((string) $a->aprv_username)) === strtolower(trim((string) $row->username))
+                            && abs($commentAt->diffInSeconds(\Carbon\Carbon::parse($a->aprv_dateafter), false)) <= 120);
+                        $noteKind = $action?->status;
                     }
                     if ($commentDoctype === 'JAP') {
                         // Match the career comment endpoint's legacy company/author-group scope.
@@ -653,7 +686,10 @@ class DocumentNotificationService
                     if (!empty($cfg['terminalStatuses'])) {
                         $statusCol = $cfg['statusCol'] ?? 'status';
                         $docStatus = strtoupper(trim((string) ($doc->{$statusCol} ?? '')));
-                        if (in_array($docStatus, $cfg['terminalStatuses'], true)) {
+                        // A Rejected Note is the whole point of a rejected doc being terminal, so it
+                        // must still reach the creator.
+                        $isRejectedNote = $noteKind === 'R' && $docStatus === 'R';
+                        if (in_array($docStatus, $cfg['terminalStatuses'], true) && !$isRejectedNote) {
                             continue;
                         }
                     }
@@ -728,6 +764,34 @@ class DocumentNotificationService
                             'status'     => 'MENTION',
                             'label'      => 'Mentioned',
                             'message'    => 'You are mentioned in this document, please check.',
+                            'comment'    => \Illuminate\Support\Str::limit(TrMessage::plainText($row->message), 500),
+                            'cpnyid'     => $row->cpny_id,
+                            'url'        => $cfg['url'],
+                            'by'         => $row->name,
+                            'updated_at' => $row->message_date,
+                        ]);
+                        continue;
+                    }
+
+                    // Revised / Rejected Note: only the document's creator is notified.
+                    if ($noteKind !== null) {
+                        $creators = collect($cfg['creatorFields'] ?? [])
+                            ->map(fn ($f) => strtolower(trim((string) ($doc->{$f} ?? ''))))
+                            ->filter();
+                        if (!$creators->contains($username)) {
+                            continue;
+                        }
+
+                        $isReject = $noteKind === 'R';
+                        $data->push([
+                            'key'        => $key,
+                            'hid'        => $hid,
+                            'docid'      => $row->refnbr,
+                            'status'     => $isReject ? 'COMMENT_REJECTED' : 'COMMENT_REVISED',
+                            'label'      => $isReject ? 'Rejected Note' : 'Revised Note',
+                            'message'    => $isReject
+                                ? 'Your document was rejected, please check the note.'
+                                : 'Your document needs revision, please check the note.',
                             'comment'    => \Illuminate\Support\Str::limit(TrMessage::plainText($row->message), 500),
                             'cpnyid'     => $row->cpny_id,
                             'url'        => $cfg['url'],
@@ -1364,28 +1428,27 @@ class DocumentNotificationService
                 ->unique();
         }
 
-        // A Task's chat: its creator, the Project's creator, and its
-        // effective assignees (PIC people + members of its PIC Teams).
+        // A Task's chat: its creator, the Project's creator, and its chat
+        // audience — the assignees, or a parent's when it has none (see
+        // PmChatAccess). Whoever can't open the chat is dropped by the caller.
         if ($doctype === 'TSK') {
             $project = \App\Models\MsProject::where('project_id', $doc->project_id)->first();
 
             return collect([$doc->created_by, $project?->created_by])
-                ->merge(\App\Models\TrProjectTask::effectiveAssigneeMap([$doc->task_id])->get($doc->task_id))
+                ->merge(PmChatAccess::audience('TSK', $doc) ?? [])
                 ->filter()
                 ->map(fn($u) => strtolower(trim($u)))
                 ->unique();
         }
 
-        // A Team Task's chat: its creator, the Team's Captain, and its PICs.
+        // A Team Task's chat: its creator, the Team's Captain, and its chat
+        // audience (PICs, or a parent's when it has none).
         if ($doctype === 'TTK') {
             $captain = \App\Models\TrTeamMember::where('team_id', $doc->team_id)
                 ->where('member_role', 'CAPTAIN')->where('status', 'A')->value('username');
 
             return collect([$doc->created_by, $captain])
-                ->merge(
-                    \App\Models\TrTeamTaskAssignee::where('task_id', $doc->task_id)
-                        ->where('status', 'A')->pluck('username')
-                )
+                ->merge(PmChatAccess::audience('TTK', $doc) ?? [])
                 ->filter()
                 ->map(fn($u) => strtolower(trim($u)))
                 ->unique();

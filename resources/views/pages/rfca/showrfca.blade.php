@@ -307,7 +307,7 @@
 
                             {{-- Render rows normally --}}
                             @foreach ($fields as $f)
-                                <div class="{{ $rowClass }}">
+                                <div class="{{ $rowClass }} {{ $f['label'] === 'Purpose' ? 'text-base' : '' }}">
                                     <div class="{{ $labelClass }} whitespace-nowrap break-words">
                                         <x-dynamic-component :component="'heroicon-o-' . $f['icon']" class="h-5 w-5 text-gray-400" />
                                         <span>{{ $f['label'] }}</span>
@@ -326,7 +326,7 @@
 
                                 <div class="grid grid-cols-2 gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
                                     @foreach ($prevRfcaFields as $f)
-                                        <div class="{{ $rowClass }}">
+                                        <div class="{{ $rowClass }} {{ $f['label'] === 'Purpose' ? 'text-base' : '' }}">
                                             <div class="{{ $labelClass }} whitespace-nowrap break-words">
                                                 <x-dynamic-component :component="'heroicon-o-' . $f['icon']" class="h-5 w-5 text-gray-400" />
                                                 <span>{{ $f['label'] }}</span>
@@ -396,7 +396,7 @@
                                 {{-- Attachment Tab --}}
                                 <div x-show="activeTab === 'attachment'"
                                     class="flex h-full flex-1 flex-col transition-all">
-                                    <div class="flex-1 overflow-auto rounded-lg">
+                                    <div class="flex flex-1 flex-col overflow-auto rounded-lg">
                                         <table class="w-full text-sm">
                                             <thead class="text-gray-600 dark:text-gray-300">
                                                 <tr class="border-b border-gray-200 dark:border-gray-700">
@@ -409,7 +409,7 @@
                                             <tbody id="rcpAttachmentTbody"></tbody>
                                         </table>
                                         @if (!empty($canSubmit) && $canSubmit)
-                                            <div class="border-t border-gray-200 p-4 dark:border-gray-700">
+                                            <div class="mt-auto border-t border-gray-200 p-4 dark:border-gray-700">
                                                 <form id="rcpAttachmentUploadForm" enctype="multipart/form-data">
                                                     @csrf
                                                     <div class="flex flex-col gap-3 md:flex-row md:items-center">
@@ -608,9 +608,9 @@
                 </div>
 
                 {{-- Modal Choose RFCA Type --}}
-                <div id="rfcaTypeModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40">
-                    <div class="w-full max-w-md rounded-xl bg-white p-4 shadow-xl dark:bg-gray-800">
-                        <h2 class="mb-4 text-sm font-semibold text-gray-800 dark:text-gray-100">
+                <div id="rfcaTypeModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm">
+                    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/10">
+                        <h2 class="mb-4 border-b border-gray-100 pb-3 text-base font-bold text-gray-800 dark:border-gray-700 dark:text-gray-100">
                             Purchasing - Choose RFCA Type
                         </h2>
 
@@ -666,17 +666,17 @@
                 </div>
 
                 <div id="matchingRfcaModal"
-                    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 px-4">
+                    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm px-4">
 
-                    <div class="w-full max-w-6xl rounded-lg bg-white shadow-xl dark:bg-gray-800">
+                    <div class="w-full max-w-6xl rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/10">
                         <div class="flex items-center justify-between border-b px-5 py-4 dark:border-gray-700">
-                            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                            <h3 class="text-base font-bold text-gray-800 dark:text-gray-100">
                                 Matching RFCA
                             </h3>
 
                             <button type="button"
                                 id="closeMatchingRfcaModal"
-                                class="rounded-md px-2 py-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:text-gray-400">
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-200">
                                 ✕
                             </button>
                         </div>
@@ -685,12 +685,12 @@
                             <div class="mb-4 flex items-center gap-3">
                                 <input type="text"
                                     id="searchMatchingRfca"
-                                    class="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
                                     placeholder="Search RFCA ID, PO Number, Vendor, Company, Department...">
 
                                 <button type="button"
                                     id="btnSearchMatchingRfca"
-                                    class="rounded-md bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700">
+                                    class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-500">
                                     Search
                                 </button>
                             </div>

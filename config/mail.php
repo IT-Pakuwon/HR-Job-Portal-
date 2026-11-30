@@ -46,6 +46,18 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
+        // Tenant Email Blast only (see blast_* below); everything else uses the default mailer
+        'blast' => [
+            'transport' => 'smtp',
+            'host' => env('BLAST_MAIL_HOST'),
+            'port' => env('BLAST_MAIL_PORT', 587),
+            'encryption' => env('BLAST_MAIL_ENCRYPTION', 'tls'),
+            'username' => env('BLAST_MAIL_USERNAME'),
+            'password' => env('BLAST_MAIL_PASSWORD'),
+            'timeout' => 30,
+            'local_domain' => env('MAIL_EHLO_DOMAIN'),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],
@@ -111,6 +123,13 @@ return [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
+
+    // Tenant Email Blast: the sender filled in by default, and the domains a sender may use
+    'blast_from' => [
+        'address' => env('BLAST_MAIL_FROM_ADDRESS', env('MAIL_FROM_ADDRESS')),
+        'name' => env('BLAST_MAIL_FROM_NAME', env('MAIL_FROM_NAME')),
+    ],
+    'blast_from_domains' => env('BLAST_MAIL_FROM_DOMAINS', 'pakuwon.com'),
 
     /*
     |--------------------------------------------------------------------------

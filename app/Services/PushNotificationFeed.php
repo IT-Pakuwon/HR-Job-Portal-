@@ -26,17 +26,19 @@ class PushNotificationFeed
     {
         try {
             $user = User::whereRaw('lower(username) = ?', [$username])->where('status', 'A')->first();
-            if (!$user) return collect();
+            if (!$user) {
+                return collect();
+            }
 
             return app(ApprovalDashboardController::class)->waitingForUser($user)->map(function ($r) {
                 $desc = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($r['infohd'] ?? ''))));
 
                 return [
-                    'key'     => 'WAITAPPR_' . $r['docid'],
-                    'docid'   => $r['docid'],
-                    'label'   => 'Waiting Approval',
+                    'key' => 'WAITAPPR_'.$r['docid'],
+                    'docid' => $r['docid'],
+                    'label' => 'Waiting Approval',
                     'message' => $desc !== '' ? $desc : 'This document is waiting for your approval.',
-                    'href'    => rtrim((string) $r['url'], '/') . '/' . $r['hid'] . ($r['query'] ?? ''),
+                    'href' => rtrim((string) $r['url'], '/').'/'.$r['hid'].($r['query'] ?? ''),
                 ];
             });
         } catch (\Throwable $e) {

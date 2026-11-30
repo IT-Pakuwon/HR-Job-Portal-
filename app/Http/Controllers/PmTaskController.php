@@ -19,6 +19,8 @@ use App\Models\TrProjectTaskTag;
 use App\Models\TrProjectTaskTeam;
 use App\Models\User;
 use App\Services\PmActivityLogger;
+use App\Services\PmChatAccess;
+use App\Services\PrivateChatAudience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -51,34 +53,9 @@ class PmTaskController extends Controller
     {
         $project = MsProject::where('project_id', $projectId)->firstOrFail();
 
-        abort_unless($this->canAccessProject($project), 403);
+        abort_unless($project->isAccessibleBy(Auth::user()), 403);
 
         return $project;
-    }
-
-    // Same rule as eligibleUsernames() (creator, a picked PIC person, or a
-    // member of a linked Team) but answered with at most two EXISTS queries
-    // instead of loading every Team and member just to test one username —
-    // this guard runs on every task endpoint. Admins skip the lookup.
-    private function canAccessProject(MsProject $project): bool
-    {
-        $user = Auth::user();
-        $me = strtolower(trim((string) $user->username));
-
-        if ($user->isPrimaryAdmin()
-            || strtolower(trim((string) $project->created_by)) === $me
-            || $user->hasRole('PROADMINACCESS')) {
-            return true;
-        }
-
-        return \App\Models\TrProjectPic::where('project_id', $project->project_id)
-                ->where('status', 'A')->where('pic_type', 'USER')
-                ->whereRaw('lower(trim(ref_id)) = ?', [$me])->exists()
-            || \App\Models\TrTeamMember::where('status', 'A')
-                ->whereRaw('lower(trim(username)) = ?', [$me])
-                ->whereIn('team_id', \App\Models\TrProjectTeam::where('project_id', $project->project_id)
-                    ->where('status', 'A')->select('team_id'))
-                ->exists();
     }
 
     // A Task of this Project that the current user is allowed into — a
@@ -311,9 +288,10 @@ class PmTaskController extends Controller
         return response()->json(['items' => PmActivityLogger::feed('PROJECT', $projectId, $tasks, 'TSK', false)]);
     }
 
-    // Deep link into a Project Task's detail modal — /project-task/{eid},
-    // same convention as TeamTaskController::show(): a Hashids-encoded
-    // tr_project_task.id, opening the modal on the Project's own Task board.
+    // Deep link into a Project Task's detail modal — /task/{eid} (reached via
+    // TeamTaskController::show()), or /project-task/{eid} from bell
+    // notifications: a Hashids-encoded tr_project_task.id, opening the modal
+    // on the Project's own Task board.
     public function show(string $eid)
     {
         $id = Hashids::decode($eid)[0] ?? null;
@@ -321,15 +299,16 @@ class PmTaskController extends Controller
 
         $task = TrProjectTask::where('status', 'A')->findOrFail($id);
         $this->project($task->project_id);
-        abort_unless($task->isAccessibleBy(Auth::user()), 403, 'This task is private. Only its assignees can open it.');
 
         $user = Auth::user();
+        abort_unless($task->isAccessibleBy($user), 403, 'This task is private. Only its assignees can open it.');
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
-            'canCreateProject' => $user->hasRole('PROADMINACCESS') || $user->isPrimaryAdmin(),
+            'canCreateProject' => $user->hasRole('PROADMINACCESS'),
             'openProjectBoardId' => $task->project_id,
-            'openTaskEid' => $eid,
+            // Re-encoded so it matches board-data even from an older link.
+            'openTaskEid' => Hashids::encode($task->id, TrProjectTask::EID_TAG),
         ]);
     }
 
@@ -386,10 +365,9 @@ class PmTaskController extends Controller
             })->values();
         };
 
-        // Lock visibility: a locked task stays on the board (name, status,
-        // dates, assignees — so people know who to ask) but is masked for
-        // non-assignees, and everything beneath it is dropped entirely.
-        // "Assigned" = direct PIC people + members of PIC Teams.
+        // Lock visibility: a locked task (and everything beneath it) is hidden
+        // from anyone who isn't assigned. "Assigned" = direct PIC people +
+        // members of PIC Teams; PROADMINACCESS always sees everything.
         $me = strtolower(trim(Auth::user()->username));
         // Assignee / Team rows are loaded once here and reused below and by
         // effectiveAssigneeMap() instead of being fetched a second time.
@@ -397,18 +375,38 @@ class PmTaskController extends Controller
         $effective = TrProjectTask::effectiveAssigneeMap($tasks->pluck('task_id'), $assignees, $allTaskTeams);
         $canOpen = TrProjectTask::accessMap($tasks, Auth::user());
         $resolve = fn ($taskId) => $canOpen[$taskId];
-        $tasks = $tasks->filter(fn ($t) => !$t->parent_task_id || !isset($canOpen[$t->parent_task_id]) || $canOpen[$t->parent_task_id]);
+        // A private task (or anything under one) the viewer can't open is left
+        // out of the board entirely, unless they can open something under it:
+        // then it stays as a masked card leading to their own task.
+        $byId = $tasks->keyBy('task_id');
+        $onBoard = [];
+        foreach ($tasks->filter(fn ($t) => $canOpen[$t->task_id]) as $openTask) {
+            for ($node = $openTask; $node && !isset($onBoard[$node->task_id]); $node = $byId->get($node->parent_task_id)) {
+                $onBoard[$node->task_id] = true;
+            }
+        }
+        $tasks = $tasks->filter(fn ($t) => isset($onBoard[$t->task_id]));
 
-        $taskTeams = $allTaskTeams->only($tasks->pluck('task_id')->all());
+        // Chat and files are narrower than the card: see PmChatAccess.
+        $audiences = PmChatAccess::audiences('TSK', $tasks, $effective);
+
+        // toBase(): these are groups keyed by task_id, and Eloquent's only()
+        // expects models — it failed as soon as any task had a PIC Team.
+        $taskTeams = $allTaskTeams->toBase()->only($tasks->pluck('task_id')->all());
         $teamIdsOnBoard = $taskTeams->flatten()->pluck('team_id')->unique();
         $teamNames = $teamIdsOnBoard->isEmpty() ? collect() : MsTeam::whereIn('team_id', $teamIdsOnBoard)->pluck('team_name', 'team_id');
 
         [$fileCounts, $commentCounts] = $this->taskCardCounts('TSK', $tasks->pluck('task_id'));
 
-        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $resolve, $effective, $me, $taskTeams, $teamNames, $fileCounts, $commentCounts) {
+        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $resolve, $effective, $me, $taskTeams, $teamNames, $fileCounts, $commentCounts, $audiences) {
             $canAccess = $resolve($t->task_id);
+            $canChat = $canAccess && PmChatAccess::includes($audiences->get($t->task_id), Auth::user());
 
             return [
+                'can_chat' => $canChat,
+                // A private Task's admins / creator manage it without its chat.
+                'can_assign' => $canAccess && PmChatAccess::canAssign($audiences->get($t->task_id), $t, Auth::user()),
+                'chat_private' => $audiences->get($t->task_id) instanceof PrivateChatAudience,
                 'is_locked' => (bool) $t->is_locked,
                 'locked_by' => $t->locked_by,
                 'can_access' => $canAccess,
@@ -417,7 +415,7 @@ class PmTaskController extends Controller
                 'teams' => ($taskTeams->get($t->task_id) ?? collect())
                     ->map(fn ($tt) => ['team_id' => $tt->team_id, 'team_name' => $teamNames->get($tt->team_id, $tt->team_id)])
                     ->values(),
-                'eid' => Hashids::encode($t->id),
+                'eid' => Hashids::encode($t->id, TrProjectTask::EID_TAG),
                 'task_id' => $t->task_id,
                 'parent_task_id' => $t->parent_task_id,
                 'task_name' => $t->task_name,
@@ -427,8 +425,8 @@ class PmTaskController extends Controller
                 'status_id' => $t->status_id,
                 'progress_percent' => (float) $t->progress_percent,
                 // Masked like description/tags for a locked task the viewer can't open.
-                'file_count' => $canAccess ? (int) ($fileCounts[$t->task_id] ?? 0) : null,
-                'comment_count' => $canAccess ? (int) ($commentCounts[$t->task_id] ?? 0) : null,
+                'file_count' => $canChat ? (int) ($fileCounts[$t->task_id] ?? 0) : null,
+                'comment_count' => $canChat ? (int) ($commentCounts[$t->task_id] ?? 0) : null,
                 'created_by' => $t->created_by,
                 'created_at' => optional($t->created_at)->toDateTimeString(),
                 'assignees' => ($assignees->get($t->task_id) ?? collect())->pluck('username'),
@@ -602,6 +600,21 @@ class PmTaskController extends Controller
             'A private task needs at least one PIC — make it public first.'
         );
 
+        // Same conditions as the two syncs below. Saving the form with the
+        // PICs untouched stays open to every task editor.
+        $picsChanged = (($request->has('assignees') || $request->boolean('pic_submitted'))
+                && PmChatAccess::listChanged(
+                    TrProjectTaskAssignee::where('task_id', $task->task_id)->where('status', 'A')->pluck('username'),
+                    $request->input('assignees', [])))
+            || (($request->has('team_ids') || $request->boolean('pic_submitted'))
+                && PmChatAccess::listChanged(
+                    TrProjectTaskTeam::where('task_id', $task->task_id)->where('status', 'A')->pluck('team_id'),
+                    $request->input('team_ids', [])));
+
+        if ($picsChanged) {
+            PmChatAccess::abortUnlessCanAssign('TSK', $task);
+        }
+
         $username = Auth::user()->username;
         $now = now();
         $before = $this->taskSnapshot($task);
@@ -644,7 +657,7 @@ class PmTaskController extends Controller
                 }
             }
 
-            if ($request->has('tags')) {
+            if ($request->has('tags') || $request->boolean('tags_submitted')) {
                 $this->syncTaskTags($task->task_id, $request->input('tags', []), $username, $now);
             }
         });
@@ -707,6 +720,7 @@ class PmTaskController extends Controller
         $task = $this->accessibleTask($projectId, $taskId);
 
         $this->abortIfChecklistItem($this->parentMap($projectId), $taskId, 'assignees');
+        PmChatAccess::abortUnlessCanAssign('TSK', $task);
         $request->validate(['usernames' => ['required', 'array', 'min:1'], 'usernames.*' => ['string']]);
 
         $eligible = $this->eligibleUsernames($project);
@@ -779,6 +793,22 @@ class PmTaskController extends Controller
         $parents = $this->parentMap($projectId);
         $this->assertCanMoveUnder($parents, $taskId, $parentId);
         $oldParentId = $task->parent_task_id;
+
+        // Taking a task out from under a private parent would drop that privacy.
+        abort_if(
+            $oldParentId && $parentId !== $oldParentId
+                && TrProjectTask::where('task_id', $oldParentId)->first()?->isAccessibleBy(Auth::user()) === false,
+            403,
+            'This task is under a private task. Only someone who can open that task can move it out.'
+        );
+
+        abort_if(
+            PmChatAccess::moveWouldOpen('TSK',
+                TrProjectTask::where('project_id', $projectId)->where('status', 'A')->get(['task_id', 'parent_task_id', 'created_by', 'is_locked']),
+                $taskId, $parentId, Auth::user()),
+            403,
+            'This move would open a task chat you are not part of. Ask an assignee, the creator or a project admin.'
+        );
 
         $values = ['parent_task_id' => $parentId];
         if (!$parentId && $request->filled('status_id')) {
@@ -855,7 +885,7 @@ class PmTaskController extends Controller
 
         // A custom status_id / sort_order is only honored for admins (the
         // Status Settings panel); everyone else gets one derived from the name.
-        $isAdmin = Auth::user()->isPrimaryAdmin();
+        $isAdmin = Auth::user()->hasRole('PROADMINACCESS');
         $statusName = trim($request->status_name);
         $statusId = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', ($isAdmin && $request->filled('status_id')) ? $request->status_id : $statusName));
         abort_if($statusId === '', 422, 'Status ID must contain at least one letter or number.');
@@ -910,7 +940,7 @@ class PmTaskController extends Controller
         $status->update([
             'status_name' => trim($request->status_name),
             'color' => $request->input('color', $status->color),
-            'sort_order' => (Auth::user()->isPrimaryAdmin() && $request->filled('sort_order')) ? (int) $request->sort_order : $status->sort_order,
+            'sort_order' => (Auth::user()->hasRole('PROADMINACCESS') && $request->filled('sort_order')) ? (int) $request->sort_order : $status->sort_order,
             'updated_by' => Auth::user()->username,
             'updated_at' => now(),
         ]);
@@ -946,16 +976,41 @@ class PmTaskController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // @mention autocomplete for a Task's chat — same eligible pool as the
-    // parent Project (union of members across every linked Team).
+    // Chat list of the Project board's Message tab.
+    public function chatThreads(string $projectId)
+    {
+        $this->project($projectId);
+
+        $all = TrProjectTask::where('project_id', $projectId)->where('status', 'A')
+            ->get(['task_id', 'parent_task_id', 'task_name', 'is_locked', 'created_by']);
+
+        return response()->json($this->buildChatThreads('PRJ', $projectId, 'TSK', $all,
+            TrProjectTask::accessMap($all, Auth::user())));
+    }
+
+    // @mention autocomplete for a Task's chat — the people of the parent
+    // Project (union of members across every linked Team) who take part in
+    // this chat.
     public function mentionableUsers(string $projectId, string $taskId)
     {
         $project = $this->project($projectId);
-        $this->accessibleTask($projectId, $taskId);
+        $task = TrProjectTask::where('project_id', $projectId)->where('task_id', $taskId)->firstOrFail();
+        TrProjectTask::abortUnlessAccessible('TSK', $taskId);
+
+        // ?people=1 asks for the chat's profile bubbles instead.
+        if (request()->boolean('people')) {
+            return response()->json(PmChatAccess::bubblePeople('TSK', $task));
+        }
+
         $usernames = $this->eligibleUsernames($project)
             ->reject(fn ($u) => $u === strtolower(Auth::user()->username));
+        $people = User::whereIn(DB::raw('lower(username)'), $usernames->all())->get(['username', 'name', 'user_role']);
 
-        $users = User::whereIn(DB::raw('lower(username)'), $usernames->all())->get(['username', 'name']);
+        // Same rule as the thread's own guard, answered in bulk.
+        $audience = PmChatAccess::audience('TSK', $task);
+        $openers = $task->usersWhoCanOpen($people)->pluck('username')->flip();
+        $users = $people->filter(fn ($u) => $openers->has($u->username)
+            && PmChatAccess::includes($audience, $u))->values();
 
         return response()->json($users->map(fn ($u) => ['username' => $u->username, 'name' => $u->name]));
     }

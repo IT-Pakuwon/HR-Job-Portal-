@@ -53,7 +53,7 @@
             height: 54px;
             border-radius: 50%;
             border: 4px solid transparent;
-            border-top-color: #6366f1;
+            border-top-color: #56b1f3;
             /* indigo-500 */
             animation: spin 1s linear infinite;
             position: relative;
@@ -65,7 +65,7 @@
             inset: 6px;
             border-radius: 50%;
             border: 4px solid transparent;
-            border-left-color: #a5b4fc;
+            border-left-color: #a0d7ff;
             /* indigo-200 */
             animation: spinReverse .75s linear infinite;
         }
@@ -612,7 +612,7 @@
                                             class="req mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Location</label>
                                         <select id="modal_location_id"
                                             class="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                                            <option value="">-- choose --</option>
+                                            <option value="">Select</option>
                                         </select>
                                         <small class="mt-1 block text-xs text-gray-500 dark:text-gray-400">Wajib
                                             memilih Location.</small>
@@ -625,7 +625,7 @@
                                             Location</label>
                                         <select id="modal_sub_location_id"
                                             class="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                                            <option value="">-- choose --</option>
+                                            <option value="">Select</option>
                                         </select>
                                         <small class="mt-1 block text-xs text-gray-500 dark:text-gray-400">Wajib
                                             memilih sub location.</small>
@@ -2242,8 +2242,8 @@
                     return;
                 }
 
-                $selLoc.empty().append('<option value="">-- choose --</option>');
-                $selSub.empty().append('<option value="">-- choose --</option>');
+                $selLoc.empty().append('<option value="">Select</option>');
+                $selSub.empty().append('<option value="">Select</option>');
 
                 $.getJSON(`/wos/ajax/locations/${encodeURIComponent(cpny)}`)
                     .done(function(list) {
@@ -2282,7 +2282,7 @@
             $selLoc.on('change', function() {
                 const cpny = $('select[name="cpnyid"]').val();
                 const loc = $(this).val();
-                $selSub.empty().append('<option value="">-- choose --</option>');
+                $selSub.empty().append('<option value="">Select</option>');
 
                 if (!loc) return;
 
@@ -2329,8 +2329,8 @@
             $('select[name="cpnyid"]').on('change', function() {
                 if ($lokasiModal.is(':visible')) {
                     // reset dan panggil open ulang dengan row yang sama
-                    $selLoc.empty().append('<option value="">-- choose --</option>');
-                    $selSub.empty().append('<option value="">-- choose --</option>');
+                    $selLoc.empty().append('<option value="">Select</option>');
+                    $selSub.empty().append('<option value="">Select</option>');
                     if (currentLocRow) openLokasiModal(currentLocRow);
                 }
             });

@@ -4,8 +4,11 @@
         $pmPortfolioOpts = [
             'tab' => $initialTab,
             'openTeamId' => $openTeamId ?? null,
+            'guessTeamId' => $guessTeamId ?? null,
+            'guessProjectId' => $guessProjectId ?? null,
             'openProjectBoardId' => $openProjectBoardId ?? null,
             'openTaskEid' => $openTaskEid ?? null,
+            'openChatTaskId' => $openChatTaskId ?? null,
         ];
     @endphp
     <div id="pmPortfolioRoot" class="mx-auto flex h-[calc(100dvh-72px)] w-full max-w-9xl gap-4 p-2" x-data='pmPortfolio(@json($pmPortfolioOpts))'>
@@ -44,6 +47,7 @@
                                         :class="teamId === f.id ? 'font-medium text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'">
                                         <i class="fas fa-user-group text-xs" :class="teamId === f.id ? 'text-indigo-500' : 'text-gray-400'"></i>
                                         <span class="truncate" x-text="f.name"></span>
+                                        <span x-show="unreadOf('TEAM', f.id)" x-text="unreadLabel(unreadOf('TEAM', f.id))" title="Unread messages" class="pm-unread ml-auto"></span>
                                     </button>
                                 </template>
                                 <template x-if="f.type === 'project'">
@@ -52,6 +56,7 @@
                                         :class="projectId === f.id ? 'font-medium text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'">
                                         <i class="fas shrink-0 text-xs" :class="projectId === f.id ? 'fa-folder-open' : 'fa-folder'" :style="`color:${statusColor(f.status_id)}`"></i>
                                         <span class="truncate" x-text="f.name"></span>
+                                        <span x-show="unreadOf('PRJ', f.id)" x-text="unreadLabel(unreadOf('PRJ', f.id))" title="Unread messages" class="pm-unread ml-auto"></span>
                                     </button>
                                 </template>
                                 <button @click.stop.prevent="toggleFavorite(f.type === 'team' ? 'TEAM' : 'PROJECT', f.id)" title="Unfavorite"
@@ -77,6 +82,7 @@
                                     :class="teamId === t.team_id ? 'font-medium text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'">
                                     <i class="fas fa-user-group text-xs" :class="teamId === t.team_id ? 'text-indigo-500' : 'text-gray-400'"></i>
                                     <span class="truncate" x-text="t.team_name"></span>
+                                    <span x-show="unreadOf('TEAM', t.team_id)" x-text="unreadLabel(unreadOf('TEAM', t.team_id))" title="Unread messages" class="pm-unread ml-auto"></span>
                                 </button>
                                 <button @click.stop="toggleFavorite('TEAM', t.team_id)" title="Favorite"
                                     class="shrink-0 px-2 py-2 text-xs transition"
@@ -102,6 +108,7 @@
                                     :class="projectId === p.project_id ? 'font-medium text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'">
                                     <i class="fas shrink-0 text-xs" :class="projectId === p.project_id ? 'fa-folder-open' : 'fa-folder'" :style="`color:${statusColor(p.status_id)}`"></i>
                                     <span class="truncate" x-text="p.project_name"></span>
+                                    <span x-show="unreadOf('PRJ', p.project_id)" x-text="unreadLabel(unreadOf('PRJ', p.project_id))" title="Unread messages" class="pm-unread ml-auto"></span>
                                 </button>
                                 <button @click.stop.prevent="toggleFavorite('PROJECT', p.project_id)" title="Favorite"
                                     class="shrink-0 px-2 py-2 text-xs transition"
@@ -125,16 +132,19 @@
                         <i class="fas fa-plus text-xs"></i>
                     </button>
                     <button @click="sidebarOpen = true" title="My Favorite"
-                        class="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-amber-400 dark:hover:bg-gray-800">
+                        class="relative flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-amber-400 dark:hover:bg-gray-800">
                         <i class="fas fa-star text-sm"></i>
+                        <span x-show="favoriteItems.some(f => unreadOf(f.type === 'team' ? 'TEAM' : 'PRJ', f.id))" class="pm-unread-dot"></span>
                     </button>
                     <button @click="sidebarOpen = true" title="Teams"
-                        class="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
+                        class="relative flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
                         <i class="fas fa-users text-sm"></i>
+                        <span x-show="teams.some(t => unreadOf('TEAM', t.team_id))" class="pm-unread-dot"></span>
                     </button>
                     <button @click="sidebarOpen = true" title="Projects"
-                        class="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
+                        class="relative flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
                         <i class="fas fa-folder text-sm"></i>
+                        <span x-show="projects.some(p => unreadOf('PRJ', p.project_id))" class="pm-unread-dot"></span>
                     </button>
                 </div>
             </div>
@@ -147,7 +157,7 @@
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
                 <div class="flex min-w-0 items-center gap-2">
                     <h2 class="truncate text-base font-semibold tracking-tight text-gray-800 dark:text-gray-100">📁 <span x-text="headerTitle"></span></h2>
-                    <button x-show="isPrimaryAdmin && (teamId || projectId)" x-cloak @click="openStatusPanel()" title="Status settings"
+                    <button x-show="isProjectAdmin && (teamId || projectId)" x-cloak @click="openStatusPanel()" title="Status settings"
                         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-indigo-600 dark:hover:bg-gray-800 dark:hover:text-indigo-400">
                         <i class="fas fa-gear text-sm"></i>
                     </button>
@@ -169,10 +179,11 @@
             </div>
 
             {{-- TABS --}}
-            <div x-show="teams.length || projects.length" class="flex shrink-0 items-center gap-1 border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06]">
+            {{-- Only a Team/Project board has views to switch between; the landing list has none. --}}
+            <div x-show="(teams.length || projects.length) && (teamId || projectId)" class="flex shrink-0 items-center gap-1 border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06]">
                 <button @click="tab = 'kanban'; renderTab()"
                     :class="tab === 'kanban' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
-                    class="rounded-t-lg px-4 py-2 text-sm font-medium">By Kanban</button>
+                    class="rounded-t-lg px-4 py-2 text-sm font-medium" x-text="(teamId || projectId) ? 'By Kanban' : 'List'">By Kanban</button>
                 <button @click="tab = 'calendar'; renderTab()"
                     :class="tab === 'calendar' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
                     class="rounded-t-lg px-4 py-2 text-sm font-medium">By Calendar</button>
@@ -185,28 +196,74 @@
                     :class="tab === 'message' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
                     class="inline-flex items-center gap-1.5 rounded-t-lg px-4 py-2 text-sm font-medium">
                     <i class="fas fa-comments text-xs"></i> Message
+                    <span x-show="unreadOf(teamId ? 'TEAM' : 'PRJ', teamId || projectId)" x-cloak x-text="unreadLabel(unreadOf(teamId ? 'TEAM' : 'PRJ', teamId || projectId))" class="pm-unread"></span>
                 </button>
+
+                {{-- Moves the Kanban one status column left / right, in place
+                     of a horizontal scrollbar. Only shown when the columns
+                     don't all fit — see updateKanbanArrows(). --}}
+                <div x-show="tab === 'kanban' && kanbanArrows.overflow" x-cloak class="ml-auto flex items-center gap-1.5 pb-1.5">
+                    <button type="button" @click="scrollKanban(-1)" :disabled="kanbanArrows.atStart" title="Previous status"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <button type="button" @click="scrollKanban(1)" :disabled="kanbanArrows.atEnd" title="Next status"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
             </div>
 
             <div x-show="teams.length || projects.length" class="flex-1 overflow-y-auto p-4">
-                <div id="kanbanPanel" class="overflow-x-auto"></div>
+                <div id="kanbanPanel" class="overflow-x-auto" @scroll="updateKanbanArrows()">
+                    {{-- Placeholder until the first board render replaces it. --}}
+                    <div class="flex gap-4 p-4 animate-pulse" aria-label="Loading board">
+                        @foreach (range(1, 4) as $i)
+                            <div class="w-72 shrink-0 space-y-3">
+                                <div class="h-5 w-24 rounded bg-slate-200 dark:bg-slate-700"></div>
+                                <div class="h-20 rounded-lg bg-slate-200/70 dark:bg-slate-700/60"></div>
+                                <div class="h-20 rounded-lg bg-slate-200/70 dark:bg-slate-700/60"></div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
                 <div id="calendarPanel" class="hidden h-full"></div>
                 <div id="spreadsheetPanel" class="hidden"></div>
 
-                {{-- MESSAGE — one thread per Team ('TEAM') / Project ('PRJ',
-                     same thread as the Project Detail modal's Chat tab).
+                {{-- MESSAGE — chat list on the left (the Team / Project thread,
+                     then one per Task), the open conversation on the right.
+                     The 'PRJ' thread is the same as the Project Detail modal's
+                     Chat tab; a Task's is the same as its detail popup's.
+                     Narrow screens show one of the two at a time.
                      Driven by openBoardChat() below. --}}
                 <div id="messagePanel" class="hidden h-full">
-                    <div class="relative flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.06] dark:bg-gray-900">
+                    <div class="flex h-full overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.06] dark:bg-gray-900">
+                    <aside id="boardThreadPane" class="flex w-full shrink-0 flex-col border-gray-100 dark:border-white/[0.06] md:flex md:w-80 md:border-r">
+                        <div class="shrink-0 border-b border-gray-100 p-3 dark:border-white/[0.06]">
+                            <div class="flex items-center gap-2 rounded-full bg-gray-50 px-3 dark:bg-white/[0.04]">
+                                <i class="fas fa-magnifying-glass text-xs text-gray-400"></i>
+                                <input type="search" id="boardThreadSearch" autocomplete="off" placeholder="Search tasks…"
+                                    class="w-full border-none bg-transparent py-2 text-sm text-gray-800 focus:outline-none focus:ring-0 dark:text-white">
+                            </div>
+                        </div>
+                        <div id="boardThreadList" class="custom-scrollbar flex-1 overflow-y-auto"></div>
+                    </aside>
+                    <div id="boardChatPane" class="relative hidden min-w-0 flex-1 flex-col md:flex">
                         <div class="flex shrink-0 items-center gap-3 border-b border-gray-100 px-4 py-3 dark:border-white/[0.06]">
+                            <button type="button" id="boardChatBackBtn" title="Back to chats" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-50 dark:hover:bg-white/10 md:hidden">
+                                <i class="fas fa-arrow-left text-xs"></i>
+                            </button>
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
-                                <i class="fas fa-comments text-sm"></i>
+                                <i id="boardChatIcon" class="fas fa-comments text-sm"></i>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="headerTitle"></p>
-                                <p class="text-xs text-gray-400" x-text="teamId ? 'Everyone in this Team can read and reply here' : 'Everyone on this Project can read and reply here'"></p>
+                                <p id="boardChatTitle" class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100"></p>
+                                <p id="boardChatSubtitle" class="truncate text-xs text-gray-400"></p>
                             </div>
-                            <div id="boardChatPeople" class="flex shrink-0 items-center"></div>
+                            <button type="button" id="boardChatOpenTaskBtn" class="hidden h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
+                                <i class="fas fa-up-right-from-square text-[11px]"></i><span class="hidden sm:inline">Open task</span>
+                            </button>
+                            <div id="boardChatPeople" class="hidden shrink-0 items-center sm:flex"></div>
                         </div>
 
                         <div id="boardChatList" class="custom-scrollbar flex-1 overflow-y-auto px-4 py-4"></div>
@@ -219,10 +276,10 @@
                         <div id="boardChatStagedFiles" class="hidden shrink-0 flex-wrap gap-1.5 px-4 pt-2"></div>
 
                         <div class="flex shrink-0 items-end gap-2.5 border-t border-gray-100 px-4 py-3 dark:border-white/[0.06]">
-                            <div class="flex flex-1 items-end gap-1 rounded-2xl border border-gray-200 bg-gray-50 pl-4 pr-1.5 dark:border-white/10 dark:bg-white/[0.04]">
+                            <div class="flex min-w-0 flex-1 items-end gap-1 rounded-2xl border border-gray-200 bg-gray-50 pl-4 pr-1.5 dark:border-white/10 dark:bg-white/[0.04]">
                                 <textarea id="boardChatInput" rows="1" maxlength="500"
                                     placeholder="Message everyone… use @ to mention, paste a link or a file. Shift+Enter for a new line"
-                                    class="max-h-32 flex-1 resize-none border-none bg-transparent py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-0 dark:text-white"></textarea>
+                                    class="max-h-32 min-w-0 flex-1 resize-none border-none bg-transparent py-2.5 text-sm text-gray-800 placeholder:truncate focus:outline-none focus:ring-0 dark:text-white"></textarea>
                                 <button type="button" id="boardChatMentionBtn" title="Mention someone" class="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-gray-400 transition hover:bg-white hover:text-indigo-600 dark:hover:bg-white/10 dark:hover:text-indigo-400">@</button>
                                 <button type="button" id="boardChatAttachBtn" title="Attach files (max 5MB each)" class="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-white hover:text-indigo-600 dark:hover:bg-white/10 dark:hover:text-indigo-400"><i class="fas fa-paperclip text-xs"></i></button>
                                 <input type="file" id="boardChatFileInput" multiple class="hidden">
@@ -230,6 +287,7 @@
                             <button type="button" id="boardChatSendBtn" title="Send"
                                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-60"><i class="fas fa-paper-plane text-xs"></i></button>
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -582,7 +640,7 @@
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-user text-[10px]"></i> PIC
+                                <i class="fas fa-user text-[10px]"></i> Assigned
                             </label>
                             <select id="qc_pic" class="select2 w-full" multiple data-placeholder="Select team(s) and/or person(s) in charge"></select>
                         </div>
@@ -619,7 +677,7 @@
     </div>
 
     {{-- PROJECT DETAIL MODAL — clicking a card opens this instead of
-         navigating away; URL becomes /projects/{eid} while it's open.
+         navigating away. The URL stays on the board behind it.
          No backdrop-click-to-close: only the X / Close buttons dismiss it.
          Broken into partials/project-detail-*.blade.php by section. --}}
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -698,37 +756,54 @@
     <div id="projectDetailModal" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
         <div class="relative flex h-full items-center justify-center p-4">
-            <div id="pmProjectShowRoot" x-data="pmProjectShow()" class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 dark:bg-[#0f172a] dark:ring-white/10">
+            <div id="pmProjectShowRoot" x-data="pmProjectShow()" class="flex w-full flex-col overflow-hidden bg-white shadow-2xl ring-1 ring-black/5 dark:bg-[#0f172a] dark:ring-white/10"
+                :class="fullscreen ? 'fixed inset-0 rounded-none' : 'max-h-[92vh] max-w-5xl rounded-2xl'">
 
                 @include('pages.projectmanagement.partials.project-detail-header')
 
-                {{-- TABS — a Subtask (kind 'subtask') shows Overview and Sub
-                     Task side-by-side instead (see the grid below), since
-                     Chat/File don't apply that deep, so the whole bar hides. --}}
-                <div x-show="kind !== 'subtask'" class="flex shrink-0 items-center gap-1 border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06]">
+                {{-- TABS — normal size only. Full screen shows everything in
+                     two columns instead (see below), and a Subtask (kind
+                     'subtask') shows Overview and Sub Task side-by-side, since
+                     Chat/File don't apply that deep. --}}
+                <div x-show="!fullscreen && kind !== 'subtask'" class="flex shrink-0 items-center gap-1 border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06]">
                     <button @click="tab = 'overview'" :class="tab === 'overview' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">Overview</button>
                     <button @click="tab = 'tasks'; renderTaskTab()" :class="tab === 'tasks' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">Sub Task</button>
-                    <button @click="tab = 'chat'" :class="tab === 'chat' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">Chat</button>
-                    <button @click="tab = 'attachments'" :class="tab === 'attachments' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">File</button>
+                    <button x-show="canChat" @click="tab = 'chat'" :class="tab === 'chat' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">Chat</button>
+                    <button x-show="canChat" @click="tab = 'attachments'" :class="tab === 'attachments' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">File</button>
                     <button x-show="kind === 'task'" @click="tab = 'activity'; loadTaskActivity()" :class="tab === 'activity' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">Activity List</button>
                 </div>
 
-                {{-- For kind 'subtask' the two panels below render together
-                     (see their own x-show: "kind === 'subtask' || tab === …")
-                     inside this grid; for 'project'/'task' the wrapping divs
-                     get no extra classes and the old tab-switched layout applies. --}}
-                <div class="min-h-0 flex-1 overflow-y-auto p-6">
-                    <div :class="kind === 'subtask' ? 'grid grid-cols-1 gap-8 lg:grid-cols-5 lg:items-start' : ''">
-                        <div :class="kind === 'subtask' ? 'lg:col-span-2 lg:border-r lg:border-gray-100 lg:pr-7 dark:lg:border-white/[0.06]' : ''">
-                            @include('pages.projectmanagement.partials.project-detail-tab-overview')
+                <p x-show="kind === 'task' && !canChat" x-cloak class="shrink-0 px-6 pt-3 text-xs text-gray-400">
+                    <i class="fas fa-user-lock mr-1 text-[10px]"></i>
+                    <span x-text="chatPrivate ? 'This task is private: chat and files are only for the people assigned to it.' : 'Chat and files are only for the people assigned to this task, its creator and project admins.'"></span>
+                </p>
+
+                {{-- Which panel is on screen is decided by shows() in
+                     pmProjectShow(). Full screen: Overview, Sub Task and File
+                     stacked on the left, Chat / Activity List tabbed on the
+                     right. Normal size: one tab at a time ('contents' makes
+                     the left wrapper disappear), except kind 'subtask', which
+                     lays its panels out on a grid. --}}
+                <div class="min-h-0 flex-1" :class="fullscreen ? 'overflow-hidden' : 'overflow-y-auto p-6'">
+                    <div :class="fullscreen ? 'flex h-full flex-col overflow-y-auto lg:flex-row lg:overflow-hidden' : (kind === 'subtask' ? 'grid grid-cols-1 gap-8 lg:grid-cols-5 lg:items-start' : '')">
+                        <div :class="fullscreen ? 'min-w-0 shrink-0 space-y-8 p-6 lg:flex-1 lg:overflow-y-auto lg:border-r lg:border-gray-100 dark:lg:border-white/[0.06]' : 'contents'">
+                            <div :class="!fullscreen && kind === 'subtask' ? 'lg:col-span-2 lg:border-r lg:border-gray-100 lg:pr-7 dark:lg:border-white/[0.06]' : ''">
+                                @include('pages.projectmanagement.partials.project-detail-tab-overview')
+                            </div>
+                            <div :class="fullscreen ? 'border-t border-gray-100 pt-8 dark:border-white/[0.06]' : (kind === 'subtask' ? 'lg:col-span-3' : '')">
+                                @include('pages.projectmanagement.partials.project-detail-tab-subtask')
+                            </div>
+                            @include('pages.projectmanagement.partials.project-detail-tab-file')
                         </div>
-                        <div :class="kind === 'subtask' ? 'lg:col-span-3' : ''">
-                            @include('pages.projectmanagement.partials.project-detail-tab-subtask')
-                        </div>
-                        @include('pages.projectmanagement.partials.project-detail-tab-file')
-                        @include('pages.projectmanagement.partials.project-detail-tab-chat')
-                        <div :class="kind === 'subtask' ? 'border-t border-gray-100 pt-6 lg:col-span-5 dark:border-white/[0.06]' : ''">
-                            @include('pages.projectmanagement.partials.project-detail-tab-activity')
+                        <div :class="fullscreen ? 'flex min-w-0 shrink-0 flex-col border-t border-gray-100 lg:min-h-0 lg:flex-1 lg:border-t-0 dark:border-white/[0.06]' : (kind === 'subtask' ? 'border-t border-gray-100 pt-6 lg:col-span-5 dark:border-white/[0.06]' : '')">
+                            <div x-show="fullscreen" class="flex shrink-0 items-center gap-1 border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06]">
+                                <button type="button" x-show="canChat && kind !== 'subtask'" @click="sideTab = 'chat'" :class="sidePanel === 'chat' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">Chat</button>
+                                <button type="button" x-show="kind !== 'project'" @click="sideTab = 'activity'; loadTaskActivity()" :class="sidePanel === 'activity' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5'" class="rounded-t-lg px-4 py-2 text-sm font-medium">Activity List</button>
+                            </div>
+                            <div :class="fullscreen ? 'flex min-h-0 flex-1 flex-col p-6' : ''">
+                                @include('pages.projectmanagement.partials.project-detail-tab-chat')
+                                @include('pages.projectmanagement.partials.project-detail-tab-activity')
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -770,7 +845,7 @@
                         </div>
                         <div>
                             <h2 id="taskModalTitle" class="text-lg font-semibold leading-tight text-gray-800 dark:text-gray-100">New Subtask</h2>
-                            <p class="text-xs text-gray-400">Break this task down into a smaller step</p>
+                            <p id="taskModalSubtitle" class="text-xs text-gray-400">Break this task down into a smaller step</p>
                         </div>
                     </div>
                     <button id="closeTaskModal" type="button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-gray-200"><i class="fas fa-times"></i></button>
@@ -781,7 +856,7 @@
 
                     <div class="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
                         <div>
-                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-pen-to-square text-[10px] text-gray-300 dark:text-gray-500"></i> Sub Task Name</label>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-pen-to-square text-[10px] text-gray-300 dark:text-gray-500"></i> <span id="taskNameLabel">Sub Task Name</span></label>
                             <input id="task_name" name="task_name" type="text" required placeholder="e.g. Draft Perjanjian Sewa Menyewa (PSM)"
                                 class="h-11 w-full rounded-lg border border-gray-200 px-3.5 text-sm text-gray-800 shadow-sm transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:ring-indigo-900/30">
                         </div>
@@ -803,11 +878,17 @@
                             </div>
                         </div>
                         <div>
-                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-user-group text-[10px] text-gray-300 dark:text-gray-500"></i> PIC</label>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-user-group text-[10px] text-gray-300 dark:text-gray-500"></i> Assigned</label>
                             {{-- No name attr — #taskForm's submit splits TEAM:/USER: values into assignees[]/team_ids[] (splitTaskPicValues()). --}}
                             <select id="task_assignees" class="select2 w-full" multiple data-placeholder="Assign team(s) and/or person(s) in charge"></select>
+                            <p id="taskAssigneesNote" class="mt-1.5 hidden text-xs text-gray-400"><i class="fas fa-user-lock mr-1 text-[10px]"></i> Only the people assigned to this task, its creator and project admins can change this.</p>
                         </div>
                         <div>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-tag text-[10px] text-gray-300 dark:text-gray-500"></i> Tags</label>
+                            {{-- No name attr — #taskForm's submit sends tags[] itself (plus tags_submitted, so clearing every tag is saved). --}}
+                            <select id="task_tags" class="select2-tags w-full" multiple data-placeholder="Pick or type a tag"></select>
+                        </div>
+                        <div id="taskAttachmentField">
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-paperclip text-[10px] text-gray-300 dark:text-gray-500"></i> Attachment</label>
                             <label for="task_attachments" class="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 px-4 py-6 text-center transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/[0.06]">
                                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-indigo-500 shadow-sm ring-1 ring-gray-100 transition group-hover:scale-105 group-hover:text-indigo-600 dark:bg-white/10 dark:text-indigo-300 dark:ring-white/10">
@@ -834,7 +915,7 @@
                         </div>
                         <div class="ml-auto flex gap-3">
                             <button type="button" id="cancelTaskBtn" class="h-10 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-600 transition hover:bg-gray-100 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5">Cancel</button>
-                            <button type="submit" class="flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-600/30"><i class="fas fa-check text-xs"></i> Save Subtask</button>
+                            <button type="submit" class="flex h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-600/30"><i class="fas fa-check text-xs"></i> <span id="taskSaveLabel">Save Subtask</span></button>
                         </div>
                     </div>
                 </form>
@@ -866,6 +947,24 @@
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
     <style>
+        /* The Kanban scrolls with the left / right buttons above it. Swipe,
+           Shift+wheel and dragging a card to the edge still scroll it too. */
+        #kanbanPanel { scrollbar-width: none; }
+        #kanbanPanel::-webkit-scrollbar { display: none; }
+
+        /* Unread chat count (sidebar, Message tab, chat list) and the
+           collapsed sidebar's dot. */
+        .pm-unread {
+            display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+            min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px;
+            background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; line-height: 1;
+        }
+        .pm-unread-dot {
+            position: absolute; top: 5px; right: 5px; width: 9px; height: 9px;
+            border-radius: 9999px; background: #ef4444; box-shadow: 0 0 0 2px #fff;
+        }
+        .dark .pm-unread-dot { box-shadow: 0 0 0 2px #0f172a; }
+
         /* Subtask/task description — Quill editor, styled to match the
            modal's inputs. Class-scoped (.task-quill) rather than tied to
            #task_description_editor's id, so any Quill container on this
@@ -890,7 +989,7 @@
             font-style: normal;
         }
         .task-quill:focus-within {
-            border-color: rgb(129 140 248) !important;
+            border-color: rgb(123 200 255) !important;
             box-shadow: 0 0 0 4px rgb(238 242 255);
         }
         .dark .task-quill .ql-toolbar.ql-snow {
@@ -905,7 +1004,7 @@
             color: rgb(100 116 139);
         }
         .dark .task-quill:focus-within {
-            box-shadow: 0 0 0 4px rgb(99 102 241 / .18);
+            box-shadow: 0 0 0 4px rgb(86 177 243 / .18);
         }
         .dark .task-quill .ql-snow .ql-stroke {
             stroke: rgb(148 163 184);
@@ -926,7 +1025,7 @@
         }
         .dark .task-quill .ql-snow button.ql-active .ql-stroke,
         .dark .task-quill .ql-snow .ql-picker-label.ql-active .ql-stroke {
-            stroke: rgb(129 140 248);
+            stroke: rgb(123 200 255);
         }
         .dark .task-quill .ql-picker-options {
             background: #0f172a;
@@ -966,7 +1065,7 @@
         .select2-container--default.select2-container--open .select2-selection--multiple,
         .select2-container--default.select2-container--focus .select2-selection--single,
         .select2-container--default.select2-container--open .select2-selection--single {
-            border-color: rgb(129 140 248) !important;
+            border-color: rgb(123 200 255) !important;
             box-shadow: 0 0 0 4px rgb(238 242 255);
         }
         .select2-selection--multiple .select2-selection__rendered {
@@ -990,7 +1089,7 @@
             order: 2;
             margin-left: 6px !important;
             margin-right: 0 !important;
-            color: rgb(129 140 248) !important;
+            color: rgb(123 200 255) !important;
             border: none !important;
         }
         .select2-selection__choice__remove:hover {
@@ -1043,10 +1142,10 @@
         .dark .select2-container--default.select2-container--open .select2-selection--multiple,
         .dark .select2-container--default.select2-container--focus .select2-selection--single,
         .dark .select2-container--default.select2-container--open .select2-selection--single {
-            box-shadow: 0 0 0 4px rgb(99 102 241 / .18);
+            box-shadow: 0 0 0 4px rgb(86 177 243 / .18);
         }
         .dark .select2-selection--multiple .select2-selection__choice {
-            background: rgb(99 102 241 / .18) !important;
+            background: rgb(86 177 243 / .18) !important;
             color: rgb(199 210 254) !important;
         }
         .dark .select2-search--inline .select2-search__field,
@@ -1062,7 +1161,7 @@
             color: rgb(226 232 240);
         }
         .dark .select2-container--default .select2-results__option--highlighted[aria-selected] {
-            background-color: rgb(99 102 241 / .18) !important;
+            background-color: rgb(86 177 243 / .18) !important;
             color: rgb(199 210 254) !important;
         }
         .dark .select2-container--default .select2-results__option[aria-selected=true] {
@@ -1072,39 +1171,88 @@
             color: rgb(100 116 139);
         }
 
+        /* "Assigned" picker (#task_assignees, #qc_pic) — avatar chips and a
+           richer dropdown (see pmAssignSelect2Opts()). */
+        #select2-task_assignees-container .select2-selection__choice,
+        #select2-project_team_pic-container .select2-selection__choice,
+        #select2-qc_pic-container .select2-selection__choice {
+            padding: 2px 8px 2px 3px !important;
+            background: #fff !important;
+            color: rgb(51 65 85) !important;
+            box-shadow: 0 0 0 1px rgb(226 232 240), 0 1px 2px rgb(0 0 0 / .04);
+            transition: box-shadow .15s ease, transform .15s ease;
+        }
+        #select2-task_assignees-container .select2-selection__choice:hover,
+        #select2-project_team_pic-container .select2-selection__choice:hover,
+        #select2-qc_pic-container .select2-selection__choice:hover {
+            box-shadow: 0 0 0 1px rgb(165 180 252), 0 2px 6px rgb(86 177 243 / .15);
+        }
+        .pm-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+        .pm-chip .pm-chip-team { display: inline-flex; height: 20px; width: 20px; align-items: center; justify-content: center; border-radius: 9999px; background: rgb(224 231 255); color: rgb(49 147 218); font-size: 9px; }
+        .pm-assign-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid rgb(241 245 249); font-size: .75rem; }
+        .pm-assign-bar button { border-radius: 6px; padding: 3px 8px; font-weight: 600; color: rgb(49 147 218); transition: background .15s ease; }
+        .pm-assign-bar button:hover { background: rgb(238 242 255); }
+        .pm-assign-bar .pm-assign-clear { color: rgb(100 116 139); }
+        .pm-assign-bar .pm-assign-count { color: rgb(148 163 184); }
+        .dark .pm-assign-bar { border-color: rgb(255 255 255 / .08); }
+        .dark .pm-assign-bar button:hover { background: rgb(86 177 243 / .18); }
+        .pm-assign-dd .select2-results__option { padding: 6px 10px !important; margin: 1px 6px; }
+        .pm-assign-dd .select2-results__group { display: flex; align-items: center; gap: 6px; }
+        .pm-opt { display: flex; align-items: center; gap: 10px; }
+        .pm-opt .pm-opt-name { font-weight: 600; line-height: 1.2; }
+        .pm-opt .pm-opt-sub { font-size: .7rem; opacity: .6; line-height: 1.2; }
+        .pm-opt .pm-opt-team { display: inline-flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; background: rgb(224 231 255); color: rgb(49 147 218); font-size: 12px; }
+        .pm-opt .pm-opt-box { display: inline-flex; height: 18px; width: 18px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 5px; border: 1.5px solid rgb(203 213 225); background: #fff; color: transparent; font-size: 9px; transition: background .12s ease, border-color .12s ease, color .12s ease; }
+        .pm-assign-dd .select2-results__option[aria-selected=true] .pm-opt-box { background: rgb(49 147 218); border-color: rgb(49 147 218); color: #fff; }
+        .pm-assign-dd .select2-results__option[aria-selected=true] { background-color: rgb(245 247 255) !important; }
+        .pm-assign-dd .select2-results__options { max-height: 280px !important; }
+        .select2-selection__rendered .pm-more { display: inline-flex; align-items: center; cursor: pointer; border-radius: 9999px; padding: 3px 10px; font-size: .75rem; font-weight: 600; color: rgb(49 147 218); background: rgb(238 242 255); }
+        .select2-selection__rendered .pm-more:hover { background: rgb(224 231 255); }
+        .dark .pm-opt .pm-opt-box { background: transparent; border-color: rgb(100 116 139); }
+        .dark .pm-assign-dd .select2-results__option[aria-selected=true] .pm-opt-box { background: rgb(86 177 243); border-color: rgb(86 177 243); }
+        .dark .pm-assign-dd .select2-results__option[aria-selected=true] { background-color: rgb(86 177 243 / .12) !important; }
+        .dark .select2-selection__rendered .pm-more { background: rgb(86 177 243 / .2); color: rgb(199 210 254); }
+        .dark #select2-task_assignees-container .select2-selection__choice,
+        .dark #select2-project_team_pic-container .select2-selection__choice,
+        .dark #select2-qc_pic-container .select2-selection__choice {
+            background: rgb(255 255 255 / .06) !important;
+            color: rgb(226 232 240) !important;
+            box-shadow: 0 0 0 1px rgb(255 255 255 / .1);
+        }
+        .dark .pm-chip .pm-chip-team, .dark .pm-opt .pm-opt-team { background: rgb(86 177 243 / .2); color: rgb(199 210 254); }
         /* Gantt chart theming (Frappe Gantt, Project Detail's hidden
            #taskGanttPanel only) — the library's built-in dark
            theme keys off html[data-theme="dark"], which this app never
            sets (dark mode toggles a `.dark` class on <html> instead), so
            its CSS custom properties are redefined here for both modes. */
         .gantt-container {
-            --g-bar-color: #E0E7FF;
-            --g-bar-border: #C7D2FE;
-            --g-progress-color: #6366F1;
-            --g-arrow-color: #A5B4FC;
+            --g-bar-color: #d1ecff;
+            --g-bar-border: #b6e1ff;
+            --g-progress-color: #56b1f3;
+            --g-arrow-color: #a0d7ff;
             --g-tick-color-thick: #E5E7EB;
             --g-tick-color: #F3F4F6;
-            --g-actions-background: #EEF2FF;
+            --g-actions-background: #e3f3ff;
             --g-border-color: #E5E7EB;
             --g-text-muted: #9CA3AF;
             --g-text-light: #fff;
             --g-text-dark: #374151;
-            --g-handle-color: #4338CA;
-            --g-weekend-label-color: #EEF2FF;
-            --g-expected-progress: #C7D2FE;
+            --g-handle-color: #1c71ae;
+            --g-weekend-label-color: #e3f3ff;
+            --g-expected-progress: #b6e1ff;
             --g-header-background: #fff;
             --g-row-color: #fff;
             --g-row-border-color: #F3F4F6;
-            --g-today-highlight: #6366F1;
-            --g-popup-actions: #EEF2FF;
+            --g-today-highlight: #56b1f3;
+            --g-popup-actions: #e3f3ff;
             --g-weekend-highlight-color: #FAFAFF;
             border: 1px solid #F3F4F6;
             height: 100% !important;
         }
         .dark .gantt-container {
-            --g-bar-color: #312E81;
-            --g-bar-border: #4338CA;
-            --g-progress-color: #818CF8;
+            --g-bar-color: #124d79;
+            --g-bar-border: #1c71ae;
+            --g-progress-color: #7bc8ff;
             --g-arrow-color: #4B5563;
             --g-tick-color-thick: rgb(255 255 255 / .08);
             --g-tick-color: rgb(255 255 255 / .04);
@@ -1113,13 +1261,13 @@
             --g-text-muted: #9CA3AF;
             --g-text-light: #fff;
             --g-text-dark: #E5E7EB;
-            --g-handle-color: #A5B4FC;
+            --g-handle-color: #a0d7ff;
             --g-weekend-label-color: rgb(255 255 255 / .06);
-            --g-expected-progress: #4338CA;
+            --g-expected-progress: #1c71ae;
             --g-header-background: #0f172a;
             --g-row-color: #0f172a;
             --g-row-border-color: rgb(255 255 255 / .06);
-            --g-today-highlight: #818CF8;
+            --g-today-highlight: #7bc8ff;
             --g-popup-actions: rgb(255 255 255 / .06);
             --g-weekend-highlight-color: rgb(255 255 255 / .02);
             border-color: rgb(255 255 255 / .06);
@@ -1179,15 +1327,16 @@
                 // above, sourced from PmTaskController instead of
                 // TeamTaskController. Mutually exclusive with teamId.
                 projectId: '',
-                // Set only by a /task/{eid} deep link (TeamTaskController::show())
-                // — the specific Task/Subtask to open once that Team's board
-                // finishes loading (see loadTeamTaskBoard()). Cleared after use.
+                // Set by a /task/{eid} deep link (or Back/Forward onto one)
+                // — the specific Task/Subtask to open once its board finishes
+                // loading (see load*TaskBoard()). Cleared after use.
                 pendingOpenTaskEid: opts.openTaskEid || null,
+                pendingOpenChatTaskId: opts.openChatTaskId || null,
                 teams: [],
                 statuses: [],
                 availableStatuses: [],
                 newStatusName: '',
-                newStatusColor: '#6366F1',
+                newStatusColor: '#56b1f3',
                 editingStatusId: null,
                 quickAddStatusId: null,
                 // Set when the quick-add modal creates a Subtask (spreadsheet
@@ -1195,10 +1344,10 @@
                 quickAddParentId: null,
                 quickAddParentName: '',
                 // Status Settings side panel — admin (not adminsby) only.
-                isPrimaryAdmin: @json(auth()->user()->isPrimaryAdmin()),
+                isProjectAdmin: @json(auth()->user()->hasRole('PROADMINACCESS')),
                 statusPanelOpen: false,
                 statusRows: [],
-                newStatusRow: { status_id: '', status_name: '', color: '#6366F1', sort_order: '' },
+                newStatusRow: { status_id: '', status_name: '', color: '#56b1f3', sort_order: '' },
                 projects: [],
                 teamTaskStatuses: [],
                 teamTasks: [],
@@ -1229,6 +1378,45 @@
                 ],
 
                 defaultApplied: false,
+                prefetch: null,
+
+                // Unread chat counts: boards 'TEAM/{id}' | 'PRJ/{id}' (Task
+                // chats included), threads '{doctype}/{id}'.
+                unread: { boards: {}, threads: {} },
+
+                unreadOf(type, id) {
+                    return this.unread.boards[`${type}/${id}`] || 0;
+                },
+
+                unreadLabel(n) {
+                    return n > 99 ? '99+' : n;
+                },
+
+                loadUnread() {
+                    $.get('{{ route('projects.chat-unread') }}', (res) => {
+                        this.unread = res;
+                        renderBoardThreads();
+                    });
+                },
+
+                // The Kanban's left / right buttons (in place of a scrollbar).
+                kanbanArrows: { overflow: false, atStart: true, atEnd: true },
+                kanbanBoardShown: null,
+
+                updateKanbanArrows() {
+                    const el = document.getElementById('kanbanPanel');
+                    const max = el.scrollWidth - el.clientWidth;
+                    this.kanbanArrows = {
+                        overflow: el.clientWidth > 0 && max > 1,
+                        atStart: el.scrollLeft <= 1,
+                        atEnd: el.scrollLeft >= max - 1,
+                    };
+                },
+
+                // direction: -1 left, 1 right — one column (w-72 + gap-4) a click.
+                scrollKanban(direction) {
+                    document.getElementById('kanbanPanel').scrollBy({ left: direction * 304, behavior: 'smooth' });
+                },
 
                 get headerTitle() {
                     if (this.teamId) {
@@ -1270,16 +1458,53 @@
                 },
 
                 init() {
+                    // Start the landing Team's board request now, in parallel
+                    // with the sidebar one, instead of after it. A wrong guess
+                    // is simply ignored (see takePrefetch()).
+                    let kind = '', id = '';
+                    if (opts.openProjectBoardId) { kind = 'project'; id = opts.openProjectBoardId; }
+                    else if (opts.openTeamId) { kind = 'team'; id = opts.openTeamId; }
+                    else if (opts.guessTeamId) { kind = 'team'; id = opts.guessTeamId; }
+                    else if (opts.guessProjectId) { kind = 'project'; id = opts.guessProjectId; }
+                    if (id) {
+                        const base = kind === 'team' ? `{{ url('all-team') }}/${id}` : `{{ url('projects') }}/${id}`;
+                        const noop = () => {};
+                        this.prefetch = {
+                            kind, id,
+                            board: $.get(`${base}/tasks/board-data`).fail(noop),
+                            detail: $.get(`${base}/detail`, kind === 'project' ? { lite: 1 } : {}).fail(noop),
+                        };
+                    }
                     this.loadSidebar();
+                    this.loadUnread();
+                    setInterval(() => {
+                        if (document.visibilityState === 'visible') this.loadUnread();
+                    }, 30000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState !== 'visible') return;
+                        markEntityChatRead();
+                        this.loadUnread();
+                    });
+                    // Window, sidebar or tab changes alter whether columns fit.
+                    new ResizeObserver(() => this.updateKanbanArrows())
+                        .observe(document.getElementById('kanbanPanel'));
                 },
 
-                // Default landing scope: a favorited Team, else the
-                // unscoped Projects portfolio — a favorited Project no
-                // longer implies landing on a Team's Task board, since
-                // Projects aren't Team-scoped anymore.
-                defaultTeamId() {
-                    const firstFavTeam = this.teams.find(t => t.is_favorite);
-                    return firstFavTeam ? firstFavTeam.team_id : '';
+                // Hand back the prefetched requests when they are for the
+                // Team/Project now being opened; otherwise null. One-shot.
+                takePrefetch(kind, id) {
+                    const p = this.prefetch;
+                    this.prefetch = null;
+                    return p && p.kind === kind && p.id === id ? p : null;
+                },
+
+                // Default landing scope: the first item under My Favorite
+                // (starred Teams are listed before starred Projects), else
+                // the unscoped Projects portfolio.
+                applyDefaultScope() {
+                    const first = this.favoriteItems[0];
+                    this.teamId = first && first.type === 'team' ? first.id : '';
+                    this.projectId = first && first.type === 'project' ? first.id : '';
                 },
 
                 selectTeam(teamId) {
@@ -1288,6 +1513,7 @@
                     this.teamId = this.teamId === teamId ? '' : teamId;
                     this.statusPanelOpen = false;
                     this.projectId = '';
+                    this.syncScopeUrl();
                     this.loadMainPanel();
                 },
 
@@ -1299,6 +1525,30 @@
                     this.projectId = this.projectId === projectId ? '' : projectId;
                     this.statusPanelOpen = false;
                     this.teamId = '';
+                    this.syncScopeUrl();
+                    this.loadMainPanel();
+                },
+
+                // Puts the selected board's own /projects/{eid} URL (or plain
+                // /projects for the landing list) in the address bar. `url`
+                // overrides it, for deep links that keep their own address.
+                syncScopeUrl(mode = 'push', url = null) {
+                    const item = this.teamId
+                        ? this.teams.find(t => t.team_id === this.teamId)
+                        : this.projects.find(p => p.project_id === this.projectId);
+                    // A board that isn't in the sidebar has no eid to show.
+                    const fallback = this.teamId || this.projectId ? location.href : '{{ route('projects.index') }}';
+                    const target = url || (item ? `{{ url('projects') }}/${item.eid}` : fallback);
+                    const state = { scope: { teamId: this.teamId, projectId: this.projectId } };
+                    history[mode === 'replace' ? 'replaceState' : 'pushState'](state, '', target);
+                },
+
+                // Browser Back/Forward onto another board.
+                showScope({ teamId, projectId }) {
+                    if (this.teamId === teamId && this.projectId === projectId) return;
+                    this.teamId = teamId;
+                    this.projectId = projectId;
+                    this.statusPanelOpen = false;
                     this.loadMainPanel();
                 },
 
@@ -1366,7 +1616,7 @@
                     Swal.fire({
                         icon: 'warning',
                         title: 'Archive this project?',
-                        html: `<b>${$('<div>').text(projectName || projectId).html()}</b> and all of its tasks and subtasks will be removed from the portfolio for everyone. An admin can restore it from Global Settings → Project Setup → Project Archive.`,
+                        html: `<b>${$('<div>').text(projectName || projectId).html()}</b> and all of its tasks and subtasks will be removed from the portfolio for everyone.`,
                         showCancelButton: true,
                         confirmButtonText: 'Archive',
                         confirmButtonColor: '#DC2626',
@@ -1378,7 +1628,10 @@
                             method: 'DELETE',
                             data: { _token: '{{ csrf_token() }}' },
                             success: (res) => {
-                                if (this.projectId === projectId) this.projectId = '';
+                                if (this.projectId === projectId) {
+                                    this.projectId = '';
+                                    this.syncScopeUrl('replace');
+                                }
                                 Swal.fire({ icon: 'success', title: res.message || 'Project archived', timer: 1500, showConfirmButton: false });
                                 this.loadSidebar();
                             },
@@ -1407,9 +1660,14 @@
                             if (opts.openProjectBoardId) {
                                 this.teamId = '';
                                 this.projectId = opts.openProjectBoardId;
+                            } else if (opts.openTeamId) {
+                                this.teamId = opts.openTeamId;
                             } else {
-                                this.teamId = opts.openTeamId || this.defaultTeamId();
+                                this.applyDefaultScope();
                             }
+                            // Task and chat deep links keep their own address.
+                            const isDeepLink = /\/(task|project-task|team-chat|project-chat)\//.test(location.pathname);
+                            this.syncScopeUrl('replace', isDeepLink ? location.href : null);
                         }
 
                         this.loaded = true;
@@ -1430,9 +1688,14 @@
                     currentTaskApiBase = `{{ url('all-team') }}/${this.teamId}/tasks`;
                     currentTaskDoctype = 'TTK';
                     currentTaskRefreshFn = (cb2) => this.loadTeamTaskBoard(cb2);
-                    PM_CURRENT_TEAM_ID = this.teamId;
 
-                    $.get(`${currentTaskApiBase}/board-data`, (res) => {
+                    const pre = this.takePrefetch('team', this.teamId);
+                    const teamId = this.teamId;
+                    // Ignore a response that lands after the user switched scope.
+                    const stale = () => this.teamId !== teamId;
+
+                    (pre ? pre.board : $.get(`${currentTaskApiBase}/board-data`)).done((res) => {
+                        if (stale()) return;
                         this.teamTaskStatuses = res.statuses;
                         this.teamTasks = res.tasks;
                         currentTasksCache = res.tasks;
@@ -1456,9 +1719,15 @@
                         if (typeof cb === 'function') cb();
                     });
 
-                    $.get(`{{ url('all-team') }}/${this.teamId}/detail`, (res) => {
-                        window.PM_CURRENT_TEAM_MEMBERS = res.members || [];
-                    });
+                    // Members only change when the Team does — skip refetching them
+                    // on every save/archive/move reload of the same Team.
+                    if (pre || !pmDetailFresh('team:' + teamId)) {
+                        (pre ? pre.detail : $.get(`{{ url('all-team') }}/${this.teamId}/detail`)).done((res) => {
+                            if (stale()) return;
+                            window.PM_CURRENT_TEAM_MEMBERS = res.members || [];
+                            pmDetailMark('team:' + teamId);
+                        });
+                    }
                 },
 
                 // A Project's own recursive Task board — same shape as
@@ -1468,15 +1737,26 @@
                     currentTaskDoctype = 'TSK';
                     currentTaskRefreshFn = (cb2) => this.loadProjectTaskBoard(cb2);
 
-                    $.get(`${currentTaskApiBase}/board-data`, (res) => {
+                    const pre = this.takePrefetch('project', this.projectId);
+                    const projectId = this.projectId;
+                    const stale = () => this.projectId !== projectId;
+
+                    (pre ? pre.board : $.get(`${currentTaskApiBase}/board-data`)).done((res) => {
+                        if (stale()) return;
                         this.teamTaskStatuses = res.statuses;
                         this.teamTasks = res.tasks;
                         currentTasksCache = res.tasks;
                         currentTaskStatuses = res.statuses;
                         this.renderTab();
 
-                        // A /project-task/{eid} deep link — same as the
-                        // Team board's handling in loadTeamTaskBoard().
+                        if (this.pendingOpenChatTaskId) {
+                            selectBoardThread('TSK', this.pendingOpenChatTaskId);
+                            showBoardChatPane();
+                            this.pendingOpenChatTaskId = null;
+                        }
+
+                        // A Project Task deep link — same as the Team
+                        // board's handling in loadTeamTaskBoard().
                         if (this.pendingOpenTaskEid) {
                             const eid = this.pendingOpenTaskEid;
                             this.pendingOpenTaskEid = null;
@@ -1494,7 +1774,9 @@
                     // Overview tab loads — needed here too so a Task's
                     // assignee/mention picker (openTaskEntityDetail()) has
                     // people to offer without going through that modal first.
-                    $.get(`{{ url('projects') }}/${this.projectId}/detail`, (res) => {
+                    if (pre || !pmDetailFresh('project:' + projectId)) (pre ? pre.detail : $.get(`{{ url('projects') }}/${this.projectId}/detail`, { lite: 1 })).done((res) => {
+                        if (stale()) return;
+                        pmDetailMark('project:' + projectId);
                         Alpine.$data(document.getElementById('pmProjectShowRoot')).eligibleUsers = res.eligible_users || [];
                         Alpine.$data(document.getElementById('pmProjectShowRoot')).projectTeams = res.teams || [];
                     });
@@ -1511,14 +1793,22 @@
                 renderTab() {
                     $('#kanbanPanel, #calendarPanel, #spreadsheetPanel, #messagePanel').addClass('hidden');
                     const scoped = this.teamId || this.projectId;
+                    // The landing list (nothing selected) is a single view.
+                    if (!scoped) this.tab = 'kanban';
                     // Message is Team/Project-only — the Projects portfolio
                     // falls back to Kanban.
                     if (this.tab === 'message' && !scoped) this.tab = 'kanban';
                     if (this.tab === 'message') {
                         $('#messagePanel').removeClass('hidden');
-                        openBoardChat(this.teamId ? 'TEAM' : 'PRJ', this.teamId || this.projectId);
+                        openBoardChat(this.teamId ? 'TEAM' : 'PRJ', this.teamId || this.projectId, this.headerTitle);
                     } else {
                         closeBoardChat();
+                        // Task messages sent from the Message tab change the
+                        // cards' comment counts — reload the board once.
+                        if (boardThreads.cardsStale) {
+                            boardThreads.cardsStale = false;
+                            this.loadMainPanel();
+                        }
                     }
                     if (this.tab === 'kanban') {
                         $('#kanbanPanel').removeClass('hidden');
@@ -1553,7 +1843,7 @@
                 openAddStatusModal() {
                     this.editingStatusId = null;
                     this.newStatusName = '';
-                    this.newStatusColor = '#6366F1';
+                    this.newStatusColor = '#56b1f3';
                     if (this.teamId || this.projectId) this.availableStatuses = [];
                     $('#addStatusModal').removeClass('hidden');
                     $('#new_status_name').focus();
@@ -1565,7 +1855,7 @@
                 openEditStatusModal(status) {
                     this.editingStatusId = status.status_id;
                     this.newStatusName = status.status_name;
-                    this.newStatusColor = status.color || '#6366F1';
+                    this.newStatusColor = status.color || '#56b1f3';
                     this.availableStatuses = [];
                     $('#addStatusModal').removeClass('hidden');
                     $('#new_status_name').focus();
@@ -1633,7 +1923,7 @@
                 openStatusPanel() {
                     if (!this.teamId && !this.projectId) return;
                     this.syncStatusRows();
-                    this.newStatusRow = { status_id: '', status_name: '', color: '#6366F1', sort_order: '' };
+                    this.newStatusRow = { status_id: '', status_name: '', color: '#56b1f3', sort_order: '' };
                     this.statusPanelOpen = true;
                 },
 
@@ -1643,7 +1933,7 @@
 
                 syncStatusRows() {
                     this.statusRows = this.teamTaskStatuses.map(s => {
-                        const row = { status_id: s.status_id, status_name: s.status_name, color: s.color || '#6366F1', sort_order: s.sort_order ?? 0 };
+                        const row = { status_id: s.status_id, status_name: s.status_name, color: s.color || '#56b1f3', sort_order: s.sort_order ?? 0 };
                         return { ...row, _orig: { ...row } };
                     });
                 },
@@ -1695,7 +1985,7 @@
                         sort_order: r.sort_order === '' ? '' : r.sort_order,
                         _token: '{{ csrf_token() }}',
                     }, () => {
-                        this.newStatusRow = { status_id: '', status_name: '', color: '#6366F1', sort_order: '' };
+                        this.newStatusRow = { status_id: '', status_name: '', color: '#56b1f3', sort_order: '' };
                         this.refreshTaskBoard(() => this.syncStatusRows());
                     }).fail((xhr) => this.statusPanelError(xhr));
                 },
@@ -1723,8 +2013,16 @@
                 // Trash icon on a Team/Project Task-board column header —
                 // blocked server-side (422) while a card still sits in it.
                 deleteStatusColumn(status) {
-                    if (!confirm(`Delete the "${status.status_name}" status?`)) return;
+                    pmConfirm({
+                        title: 'Delete this status?',
+                        name: status.status_name,
+                        text: 'The column is removed from this board. It is refused while a card is still in it.',
+                        confirmText: 'Delete',
+                        icon: 'fa-trash',
+                    }).then((ok) => { if (ok) this.doDeleteStatusColumn(status); });
+                },
 
+                doDeleteStatusColumn(status) {
                     $.ajax({
                         url: `${this.taskApiBase}/statuses/${status.status_id}`,
                         method: 'DELETE',
@@ -1808,69 +2106,75 @@
                     });
                 },
 
+                // Landing view (no Team/Project selected): a listing of Teams
+                // and Projects — each row opens that board. (Projects aren't
+                // tasks, so no status columns here; change a Project's status
+                // from its own edit form.)
                 renderKanban() {
                     const panel = $('#kanbanPanel').empty();
-                    const wrap = $('<div class="flex gap-4 min-w-max pb-2"></div>');
-
-                    this.statuses.forEach(status => {
-                        const items = this.projects.filter(p => p.status_id === status.status_id);
-                        const col = $(`
-                            <div class="w-72 shrink-0 rounded-lg" style="background:${hexToRgba(status.color, 0.08)}">
-                                <div class="flex items-center gap-2 px-3 py-2.5">
-                                    <span class="h-2.5 w-2.5 rounded-full" style="background:${status.color}"></span>
-                                    <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">${status.status_name}</span>
-                                    <span class="text-xs text-gray-400">${items.length}</span>
-                                </div>
-                                <div class="kanban-col space-y-2 px-2 pb-2 min-h-[40px]" data-status-id="${status.status_id}"></div>
-                                <div class="px-2 pb-2">
-                                    <button class="add-card-btn flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 px-2 py-2 text-xs font-medium text-gray-400 transition hover:border-indigo-300 hover:bg-white/60 hover:text-indigo-500 dark:border-gray-700 dark:hover:border-indigo-500/60 dark:hover:bg-gray-800 dark:hover:text-indigo-400">
-                                        <i class="fas fa-plus text-[10px]"></i> Add card
-                                    </button>
-                                </div>
+                    const esc = (s) => this.escapeHtml(s ?? '');
+                    const star = (on) => `<i class="${on ? 'fas text-amber-400' : 'far text-gray-300'} fa-star text-xs"></i>`;
+                    const section = (icon, title, count, body) => `
+                        <section class="mb-6">
+                            <div class="mb-2 flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                                <i class="fas ${icon}"></i> ${title} <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-500 dark:bg-white/10 dark:text-gray-300">${count}</span>
                             </div>
-                        `);
+                            ${body}
+                        </section>`;
 
-                        const list = col.find('.kanban-col');
-                        items.forEach(p => list.append(this.projectCard(p)));
+                    // ── Teams ──
+                    const teamRows = this.teams.map(t => {
+                        const linked = this.projects.filter(p => (p.teams || []).some(x => x.team_id === t.team_id)).length;
+                        const members = t.member_count ?? 0;
+                        return `
+                            <button type="button" data-team-id="${t.team_id}" class="landing-team-row flex w-full items-center gap-3 border-b border-gray-100 px-4 py-3 text-left transition last:border-0 hover:bg-indigo-50/50 dark:border-white/[0.06] dark:hover:bg-white/5">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-500 dark:bg-indigo-500/10"><i class="fas fa-users text-sm"></i></span>
+                                <span class="min-w-0 flex-1 truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${esc(t.team_name)}</span>
+                                <span class="hidden shrink-0 text-xs text-gray-400 sm:inline"><i class="fas fa-user text-[10px]"></i> ${members} member${members === 1 ? '' : 's'}</span>
+                                <span class="hidden shrink-0 text-xs text-gray-400 sm:inline"><i class="fas fa-folder text-[10px]"></i> ${linked} project${linked === 1 ? '' : 's'}</span>
+                                ${star(t.is_favorite)}
+                            </button>`;
+                    }).join('');
 
-                        // Creating/moving Projects and adding stages is
-                        // Project-admin (PROADMINACCESS) only.
-                        if (this.canCreateProject) {
-                            col.find('.add-card-btn').on('click', () => this.openQuickAddCard(status.status_id));
-                        } else {
-                            col.find('.add-card-btn').parent().remove();
-                        }
+                    // ── Projects ──
+                    const projectRows = this.projects.map(p => {
+                        const st = this.statuses.find(s => s.status_id === p.status_id);
+                        const color = st ? st.color : '#9CA3AF';
+                        const pics = (p.pics || []).slice(0, 4);
+                        const avatars = pics.map((pic, i) => pic.photo_url
+                            ? `<img src="${pic.photo_url}" title="${esc(pic.name)}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i ? '-8px' : '0'}">`
+                            : `<span title="${esc(pic.name)}" style="margin-left:${i ? '-8px' : '0'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(pic.name, 24)}</span>`).join('');
+                        const teamChips = (p.teams || []).map(x => `<span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><i class="fas fa-users text-[8px]"></i> ${esc(x.team_name)}</span>`).join('');
+                        const dates = (p.start_date || p.end_date) ? `${formatDate(p.start_date)} → ${formatDate(p.end_date)}` : 'No dates';
+                        const late = isLate(p.end_date, p.progress_percent, false);
+                        return `
+                            <button type="button" data-project-id="${p.project_id}" class="landing-project-row grid w-full grid-cols-12 items-center gap-3 border-b border-gray-100 px-4 py-3 text-left transition last:border-0 hover:bg-indigo-50/50 dark:border-white/[0.06] dark:hover:bg-white/5">
+                                <span class="col-span-12 flex min-w-0 items-center gap-3 md:col-span-4">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-500 dark:bg-amber-500/10"><i class="fas fa-folder text-sm"></i></span>
+                                    <span class="min-w-0">
+                                        <span class="flex items-center gap-1.5"><span class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${esc(p.project_name)}</span>${star(p.is_favorite)}${late ? '<span class="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-red-600 dark:bg-red-500/10 dark:text-red-400">Late</span>' : ''}</span>
+                                        ${teamChips ? `<span class="mt-1 flex flex-wrap gap-1">${teamChips}</span>` : ''}
+                                    </span>
+                                </span>
+                                <span class="col-span-6 md:col-span-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium" style="background:${hexToRgba(color, 0.12)};color:${color}"><span class="h-1.5 w-1.5 rounded-full" style="background:${color}"></span>${esc(st ? st.status_name : 'No status')}</span></span>
+                                <span class="col-span-6 flex items-center md:col-span-2">${avatars || '<span class="text-xs italic text-gray-300">Nobody assigned</span>'}</span>
+                                <span class="col-span-6 text-xs ${late ? 'font-semibold text-red-500' : 'text-gray-400'} md:col-span-2"><i class="far fa-calendar text-[10px]"></i> ${dates}</span>
+                                <span class="col-span-6 flex items-center gap-2 md:col-span-2">
+                                    <span class="h-1.5 flex-1 rounded-full bg-gray-100 dark:bg-gray-700"><span class="block h-1.5 rounded-full bg-indigo-500" style="width:${p.progress_percent}%"></span></span>
+                                    <span class="w-9 text-right text-xs font-semibold text-sky-600">${Math.round(p.progress_percent)}%</span>
+                                </span>
+                            </button>`;
+                    }).join('');
 
-                        wrap.append(col);
-                    });
+                    const box = (rows, empty) => `<div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-white/[0.03]">${rows || `<p class="px-4 py-6 text-center text-sm text-gray-400">${empty}</p>`}</div>`;
 
-                    if (this.canCreateProject) {
-                        const addStatusBtn = $(`
-                            <div class="w-72 shrink-0">
-                                <button class="w-full rounded-lg border-2 border-dashed border-gray-200 px-3 py-2.5 text-sm text-gray-400 hover:border-indigo-300 hover:text-indigo-500 dark:border-gray-700">
-                                    + Add status
-                                </button>
-                            </div>
-                        `);
-                        addStatusBtn.find('button').on('click', () => this.openAddStatusModal());
-                        wrap.append(addStatusBtn);
-                    }
+                    panel.append(
+                        section('fa-users', 'Teams', this.teams.length, box(teamRows, 'You are not in any Team yet.')) +
+                        section('fa-folder', 'Projects', this.projects.length, box(projectRows, 'No projects yet.'))
+                    );
 
-                    panel.append(wrap);
-
-                    if (!this.canCreateProject) return;
-
-                    panel.find('.kanban-col').each((i, el) => {
-                        Sortable.create(el, {
-                            group: 'projects-kanban',
-                            animation: 150,
-                            onEnd: (evt) => {
-                                const projectId = evt.item.dataset.projectId;
-                                const statusId = evt.to.dataset.statusId;
-                                $.post(`{{ url('projects') }}/${projectId}/status`, { status_id: statusId, _token: '{{ csrf_token() }}' });
-                            }
-                        });
-                    });
+                    panel.find('.landing-team-row').on('click', (e) => this.selectTeam($(e.currentTarget).data('team-id')));
+                    panel.find('.landing-project-row').on('click', (e) => this.selectProject($(e.currentTarget).data('project-id')));
                 },
 
                 // A Team's own Task board — same column/card shape as the
@@ -1878,11 +2182,17 @@
                 // Task tree instead. Cards are top-level Tasks only (their
                 // own children live inside the Task Detail drill-down).
                 renderTeamKanban() {
+                    const boardId = this.teamId || this.projectId;
+                    // A redraw stays where it was; another board starts at the left.
+                    const scrollLeft = this.kanbanBoardShown === boardId ? $('#kanbanPanel').scrollLeft() : 0;
+                    this.kanbanBoardShown = boardId;
                     const panel = $('#kanbanPanel').empty();
-                    const wrap = $('<div class="flex gap-4 min-w-max pb-2"></div>');
+                    // min-h leaves room for a column's sort menu on a near-empty board.
+                    const wrap = $('<div class="flex gap-4 min-w-max min-h-[18rem] pb-2"></div>');
 
                     this.teamTaskStatuses.forEach(status => {
-                        const items = this.teamTasks.filter(t => t.status_id === status.status_id);
+                        const sortKey = kanbanSortOf(boardId, status.status_id);
+                        const items = sortKanbanCards(this.teamTasks.filter(t => t.status_id === status.status_id), sortKey);
                         const col = $(`
                             <div class="w-72 shrink-0 rounded-lg" style="background:${hexToRgba(status.color, 0.08)}">
                                 <div class="group flex items-center gap-2 px-3 py-2.5">
@@ -1897,13 +2207,14 @@
                                             <i class="fas fa-trash text-[10px]"></i>
                                         </button>
                                     </div>
+                                    ${kanbanSortMenuHtml(sortKey)}
                                 </div>
-                                <div class="kanban-col space-y-2 px-2 pb-2 min-h-[40px]" data-status-id="${status.status_id}"></div>
                                 <div class="px-2 pb-2">
                                     <button class="add-card-btn flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 px-2 py-2 text-xs font-medium text-gray-400 transition hover:border-indigo-300 hover:bg-white/60 hover:text-indigo-500 dark:border-gray-700 dark:hover:border-indigo-500/60 dark:hover:bg-gray-800 dark:hover:text-indigo-400">
                                         <i class="fas fa-plus text-[10px]"></i> Add card
                                     </button>
                                 </div>
+                                <div class="kanban-col space-y-2 px-2 pb-2 min-h-[40px]" data-status-id="${status.status_id}"></div>
                             </div>
                         `);
 
@@ -1913,6 +2224,16 @@
                         col.find('.add-card-btn').on('click', () => this.openQuickAddCard(status.status_id));
                         col.find('.edit-status-btn').on('click', () => this.openEditStatusModal(status));
                         col.find('.delete-status-btn').on('click', () => this.deleteStatusColumn(status));
+                        col.find('.kanban-sort-btn').on('click', (e) => {
+                            e.stopPropagation();
+                            const $menu = col.find('.kanban-sort-menu');
+                            $('.kanban-sort-menu').not($menu).addClass('hidden');
+                            $menu.toggleClass('hidden');
+                        });
+                        col.find('.kanban-sort-option').on('click', (e) => {
+                            setKanbanSort(boardId, status.status_id, $(e.currentTarget).data('sort'));
+                            this.renderTeamKanban();
+                        });
 
                         wrap.append(col);
                     });
@@ -1928,16 +2249,27 @@
                     wrap.append(addStatusBtn);
 
                     panel.append(wrap);
+                    panel.scrollLeft(scrollLeft);
+                    this.updateKanbanArrows();
 
                     panel.find('.kanban-col').each((i, el) => {
                         Sortable.create(el, {
                             group: 'team-tasks-kanban',
                             animation: 150,
+                            // Columns are always sorted, so their order is
+                            // fixed; cards can still be dragged between them.
+                            sort: false,
                             onEnd: (evt) => {
+                                if (evt.from === evt.to) return;
                                 const taskId = evt.item.dataset.taskId;
                                 const statusId = evt.to.dataset.statusId;
                                 $.post(`${this.taskApiBase}/${taskId}/status`, { status_id: statusId, _token: '{{ csrf_token() }}' })
                                     .fail(xhr => { toastr.error(xhr.responseJSON?.message || 'Could not move this task.'); this.refreshTaskBoard(); });
+                                // Redraw so the column counts and its sort
+                                // apply to the moved card straight away.
+                                const task = this.teamTasks.find(t => String(t.task_id) === String(taskId));
+                                if (task) task.status_id = statusId;
+                                setTimeout(() => this.renderTeamKanban());
                             }
                         });
                     });
@@ -1998,12 +2330,12 @@
                     }
 
                     // Left accent stripe: the card's state in one glance.
-                    const accent = cancelled ? '#9CA3AF' : done ? '#10B981' : late ? '#EF4444' : '#6366F1';
+                    const accent = cancelled ? '#9CA3AF' : done ? '#10B981' : late ? '#EF4444' : '#56b1f3';
 
                     const tagChips = [
                         ...(t.teams || []).map(tm => `<span class="inline-flex max-w-[8rem] items-center gap-1 truncate rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300" title="Team: ${esc(tm.team_name)}"><i class="fas fa-users text-[8px]"></i> ${esc(tm.team_name)}</span>`),
                         ...(t.tags || []).map(tag => {
-                            const c = tag.color || '#6366F1';
+                            const c = tag.color || '#56b1f3';
                             return `<span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold" style="background:${hexToRgba(c, 0.12)};color:${c}">${tag.tag_id === 'COMPLETE' ? '<i class="fas fa-check text-[8px]"></i>' : `<span class="h-1.5 w-1.5 rounded-full" style="background:${c}"></span>`}${esc(tag.tag_name)}</span>`;
                         }),
                     ].join('');
@@ -2070,7 +2402,11 @@
                         </div>
                     `);
 
-                    $card.on('click', () => {
+                    $card.on('click', (e) => {
+                        // Cancel/Archive are handled by delegated listeners on
+                        // document, which run after this one — so the card
+                        // has to skip them itself or the modal opens too.
+                        if ($(e.target).closest('.team-card-cancel-btn, .team-card-archive-btn').length) return;
                         currentTaskApiBase = this.taskApiBase;
                         currentTaskDoctype = this.taskDoctype;
                         currentTaskRefreshFn = (cb) => this.refreshTaskBoard(cb);
@@ -2105,7 +2441,7 @@
 
                     const tags = p.tags || [];
                     const tagBadges = tags.map(tag => `
-                        <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style="border-color:${tag.color || '#6366F1'};color:${tag.color || '#6366F1'}">${this.escapeHtml(tag.tag_name)}</span>
+                        <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style="border-color:${tag.color || '#56b1f3'};color:${tag.color || '#56b1f3'}">${this.escapeHtml(tag.tag_name)}</span>
                     `).join('');
 
                     const tooltip = `
@@ -2217,8 +2553,9 @@
                             tags: x.tags || [],
                             isLocked: !!x.is_locked,
                             // Locked TSK the viewer isn't assigned to — the
-                            // server already masked its description and
-                            // dropped its Subtasks (see PmTaskController).
+                            // server already masked its description and kept
+                            // only the Subtasks they can open (see
+                            // PmTaskController).
                             lockedOut: x.can_access === false,
                         };
                     }).filter(Boolean);
@@ -2227,7 +2564,7 @@
                 },
 
                 openCalendarItem(ev) {
-                    if (!(this.teamId || this.projectId)) return openProjectDetail(ev.id, 'push');
+                    if (!(this.teamId || this.projectId)) return openProjectDetail(ev.id);
                     const t = findTaskInTree(ev.id, currentTasksCache);
                     if (!t) return;
                     currentTaskApiBase = this.taskApiBase;
@@ -2609,7 +2946,7 @@
                             </td>
                         </tr>
                     `);
-                    $row.on('click', () => openProjectDetail(p.project_id, 'push'));
+                    $row.on('click', () => openProjectDetail(p.project_id));
                     return $row;
                 },
 
@@ -2868,9 +3205,127 @@
 
         // Shared by the "Add Card" PIC picker (single Team context) — offers
         // that Team's actual members (all-team.detail), never an unrelated user.
+        // Rich "Assigned" picker: avatar + name chips, and a dropdown with
+        // avatar, name and @username (Teams get their own icon). Options keep
+        // the plain `Name (username)` text, so it is parsed back out here.
+        function pmAssignSelect2Opts($parent) {
+            const parse = (state) => {
+                const el = state.element;
+                const isTeam = !!state.id && String(state.id).startsWith('TEAM:');
+                const m = isTeam ? null : /^(.*?)\s*\(([^()]+)\)\s*$/.exec(state.text || '');
+                const idUser = String(state.id || '').startsWith('USER:') ? String(state.id).slice(5) : '';
+                return { isTeam, name: m ? m[1] : (state.text || ''), username: m ? m[2] : idUser };
+            };
+            return {
+                width: '100%',
+                closeOnSelect: false,
+                dropdownParent: $parent,
+                dropdownCssClass: 'pm-assign-dd',
+                placeholder: 'Search people or teams…',
+                templateResult: (state) => {
+                    if (!state.id) {
+                        const icon = /team/i.test(state.text) ? 'fa-users' : 'fa-user';
+                        return $('<span class="inline-flex items-center gap-1.5"></span>')
+                            .append($(`<i class="fas ${icon} text-[10px]"></i>`)).append(document.createTextNode(state.text));
+                    }
+                    const { isTeam, name, username } = parse(state);
+                    const $row = $('<div class="pm-opt"></div>');
+                    $row.append('<span class="pm-opt-box"><i class="fas fa-check"></i></span>');
+                    $row.append(isTeam
+                        ? '<span class="pm-opt-team"><i class="fas fa-users"></i></span>'
+                        : $(initialsAvatar(name || username, 28)));
+                    const $txt = $('<div class="min-w-0"></div>');
+                    $txt.append($('<div class="pm-opt-name"></div>').text(name));
+                    $txt.append($('<div class="pm-opt-sub"></div>').text(isTeam ? 'Team · all members' : (username ? '@' + username : '')));
+                    $row.append($txt);
+                    return $row;
+                },
+                templateSelection: (state) => {
+                    if (!state.id) return state.text;
+                    const { isTeam, name, username } = parse(state);
+                    const $chip = $('<span class="pm-chip"></span>');
+                    $chip.append(isTeam
+                        ? '<span class="pm-chip-team"><i class="fas fa-users"></i></span>'
+                        : $(initialsAvatar(name || username, 20)));
+                    $chip.append($('<span></span>').text(name));
+                    return $chip;
+                },
+            };
+        }
+        // Keep the field compact for long selections: show the first 3 chips
+        // and a "+N more" pill that expands/collapses the rest.
+        function pmCollapseChips($select) {
+            const container = $select.data('select2')?.$container;
+            if (!container) return;
+            const $ul = container.find('.select2-selection__rendered');
+            $ul.find('.pm-more').remove();
+            const $chips = $ul.children('.select2-selection__choice');
+            const limit = 3;
+            const expanded = !!$select.data('pmExpanded');
+            $chips.each(function (i) { $(this).toggle(expanded || i < limit); });
+            if ($chips.length > limit) {
+                const label = expanded ? 'Show less' : `+${$chips.length - limit} more`;
+                const $more = $(`<li class="pm-more">${label}</li>`);
+                $more.on('mousedown click', (e) => {
+                    e.stopPropagation();
+                    if (e.type === 'click') {
+                        $select.data('pmExpanded', !expanded);
+                        pmCollapseChips($select);
+                    }
+                });
+                $ul.children('.select2-search--inline').before($more);
+            } else {
+                $select.data('pmExpanded', false);
+            }
+        }
+        // Init the "Assigned" select2 and give its dropdown a Select all /
+        // Clear bar. Select all adds every option that matches the search box
+        // (so typing "app" then Select all picks just those).
+        function pmInitAssignSelect($select, $parent) {
+            $select.select2(pmAssignSelect2Opts($parent));
+
+            $select.on('select2:open', () => {
+                const $dd = $select.data('select2').$dropdown;
+                if ($dd.find('.pm-assign-bar').length) { $dd.find('.pm-assign-count').trigger('pm:refresh'); return; }
+
+                const $bar = $(`<div class="pm-assign-bar">
+                    <span class="pm-assign-count"></span>
+                    <span><button type="button" class="pm-assign-all"><i class="fas fa-check-double mr-1"></i>Select all</button><button type="button" class="pm-assign-clear">Clear</button></span>
+                </div>`);
+                const refresh = () => {
+                    const n = ($select.val() || []).length;
+                    $bar.find('.pm-assign-count').text(n ? `${n} selected` : '');
+                };
+                $bar.find('.pm-assign-count').on('pm:refresh', refresh);
+                $bar.on('mousedown', (e) => e.stopPropagation());
+
+                $bar.find('.pm-assign-all').on('click', () => {
+                    const term = ($dd.find('.select2-search__field').val() || '').trim().toLowerCase();
+                    const values = new Set($select.val() || []);
+                    $select.find('option').each(function () {
+                        if (!this.value || this.disabled) return;
+                        if (!term || this.text.toLowerCase().includes(term)) values.add(this.value);
+                    });
+                    $select.val([...values]).trigger('change');
+                    refresh();
+                });
+                $bar.find('.pm-assign-clear').on('click', () => {
+                    $select.val(null).trigger('change');
+                    refresh();
+                });
+
+                $dd.find('.select2-results').before($bar);
+                refresh();
+            });
+            $select.on('change select2:open select2:close', () => {
+                $select.data('select2')?.$dropdown?.find('.pm-assign-count').trigger('pm:refresh');
+                setTimeout(() => pmCollapseChips($select), 0);
+            });
+            setTimeout(() => pmCollapseChips($select), 0);
+        }
         function initPicSelect($select, $dropdownParent) {
             if (!$select.hasClass('select2-hidden-accessible')) {
-                $select.select2({ width: '100%', closeOnSelect: false, dropdownParent: $dropdownParent });
+                pmInitAssignSelect($select, $dropdownParent);
             }
         }
 
@@ -2940,7 +3395,7 @@
         // so the submit handler can split pic_type/ref_id back out.
         function initTeamPicMultiSelect($select, $dropdownParent) {
             if (!$select.hasClass('select2-hidden-accessible')) {
-                $select.select2({ width: '100%', closeOnSelect: false, dropdownParent: $dropdownParent });
+                pmInitAssignSelect($select, $dropdownParent);
             }
         }
 
@@ -2952,6 +3407,10 @@
         // Teams listed above it; picking one does NOT implicitly link a Team.
         function loadProjectTeamPicOptions($select, selectedTeamIds = [], selectedPicEntries = []) {
             $select.empty().trigger('change');
+            // A newer load supersedes an older one still in flight — otherwise
+            // both would append their own People group and list everyone twice.
+            const token = ($select.data('picLoad') || 0) + 1;
+            $select.data('picLoad', token);
             const allTeams = window.PM_ALL_TEAMS || [];
 
             const selectedKeys = selectedPicEntries.map(e => `${e.pic_type}:${e.pic_type === 'TEAM' ? e.team_id : e.username}`);
@@ -2969,6 +3428,8 @@
             }
 
             $.get('{{ route('projects.pic-users') }}', (users) => {
+                if ($select.data('picLoad') !== token) return;
+                $select.find('optgroup[label="People"]').remove();
                 const peopleGroup = $('<optgroup label="People"></optgroup>');
                 (users || []).forEach((u) => {
                     const key = `USER:${u.username}`;
@@ -3005,7 +3466,7 @@
             // from it (PM_PROJECT_ID matches) — editSelectedProject() (the
             // scoped board's own Edit button) opens this same form without
             // ever opening that modal, and cancelling shouldn't pop it open.
-            if (wasEditing && editedProjectId && PM_PROJECT_ID === editedProjectId) openProjectDetail(editedProjectId, 'none');
+            if (wasEditing && editedProjectId && PM_PROJECT_ID === editedProjectId) openProjectDetail(editedProjectId);
         });
 
         $(document).on('submit', '#projectForm', function (e) {
@@ -3048,11 +3509,14 @@
                 method: isEdit ? 'PUT' : 'POST',
                 data,
                 success: function (res) {
+                    // The project's people/Teams may have changed — drop the cached
+                    // assigned-people pool so the next board load refetches it.
+                    pmDetailLoaded = { key: '', at: 0 };
                     $('#projectModal').addClass('hidden');
                     Swal.fire({ icon: 'success', title: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => {
                             const portfolio = Alpine.$data(document.getElementById('pmPortfolioRoot'));
-                            if (isEdit && PM_PROJECT_ID === projectId) openProjectDetail(projectId, 'none');
+                            if (isEdit && PM_PROJECT_ID === projectId) openProjectDetail(projectId);
                             // Edited from the scoped board's own Edit button
                             // (editSelectedProject()) — refresh sidebar +
                             // board in place instead of a hard reload.
@@ -3067,26 +3531,60 @@
         });
 
         // ═══════════════════════════════════════════════════════════════
-        // PROJECT DETAIL MODAL — clicking a card opens this in place, URL
-        // becomes /projects/{eid}. Mirrors the all-team.blade.php detail
-        // modal's pushState/replaceState/popstate convention, except the
-        // backdrop deliberately does NOT close it (only X / Close do).
+        // PROJECT DETAIL MODAL — clicking a card opens this in place; the
+        // URL stays on the board behind it (/projects/{eid} is the board,
+        // see syncScopeUrl()). The backdrop deliberately does NOT close it
+        // (only X / Close do).
         // ═══════════════════════════════════════════════════════════════
         let PM_PROJECT_ID = null;
         let currentProjectDetail = null;
-        // Which Team's board is currently loaded — set by loadTeamTaskBoard(),
-        // stamped onto a Task/Subtask's history state so popstate/a bookmarked
-        // /task/{eid} link knows which Team's data to load before finding it.
-        let PM_CURRENT_TEAM_ID = null;
         const PM_CURRENT_USER = { name: @json(Auth::user()->name), username: @json(Auth::user()->username) };
 
         function pmProjectShow() {
             return {
                 tab: 'overview',
+                // Detail modal size — opens full screen; the header's toggle
+                // shrinks it, and that choice lasts until the page reloads.
+                fullscreen: true,
+                // The open Task is private (or under a private one).
+                chatPrivate: false,
+                // Full screen's right column: 'chat' | 'activity'.
+                sideTab: 'chat',
+
+                // The right column's panel actually on show — a Project has no
+                // Activity List, and a Subtask (or someone outside the chat)
+                // has no Chat.
+                get sidePanel() {
+                    if (this.kind === 'project') return 'chat';
+                    if (!this.canChat || this.kind === 'subtask') return 'activity';
+                    return this.sideTab;
+                },
+
+                // Is this panel on screen? Full screen has no main tab bar:
+                // Overview, Sub Task and File are all visible beside the
+                // right column. Normal size follows `tab`.
+                shows(panel) {
+                    const isSubtask = this.kind === 'subtask';
+                    switch (panel) {
+                        case 'overview':
+                        case 'tasks':
+                            return this.fullscreen || isSubtask || this.tab === panel;
+                        case 'attachments':
+                            return this.fullscreen ? this.canChat && !isSubtask : this.tab === panel;
+                        case 'chat':
+                            return this.fullscreen ? this.sidePanel === panel : this.tab === panel;
+                        case 'activity':
+                            return this.kind !== 'project'
+                                && (this.fullscreen ? this.sidePanel === panel : isSubtask || this.tab === panel);
+                    }
+                    return false;
+                },
                 // 'project': showing a Project (Overview's Team/Linked
                 // Projects sections apply). 'task': showing a Task/Team-Task
                 // (openTaskEntityDetail() below) — those sections hide.
                 kind: 'project',
+                // False on a Task whose chat and files the viewer isn't part of.
+                canChat: true,
                 // 'list' drives the Sub Task tab's default flat checklist (see
                 // renderTaskList()); renderKanban()/renderGantt() below are kept
                 // working but currently unreachable from the UI — set taskView
@@ -3100,7 +3598,10 @@
 
                 openNewTask() {
                     resetTaskForm();
+                    loadTagOptions($('#task_tags'));
                     if (this.kind !== 'project') pendingSubtaskParentId = currentDetailTaskId;
+                    $('#taskModalTitle').text('New ' + setTaskModalNoun(this.kind !== 'project'));
+                    $('#taskAttachmentField').toggleClass('hidden', !entityCanChat);
                     $('#taskModal').removeClass('hidden');
                 },
 
@@ -3113,7 +3614,7 @@
                         url: `{{ url('projects') }}/${PM_PROJECT_ID}/link/${linkedProjectId}`,
                         method: 'DELETE',
                         data: { _token: '{{ csrf_token() }}' },
-                        success: () => openProjectDetail(PM_PROJECT_ID, 'none'),
+                        success: () => openProjectDetail(PM_PROJECT_ID),
                     });
                 },
 
@@ -3249,7 +3750,7 @@
                     const subDone = subtasks.filter(s => s.progress_percent >= 100).length;
                     const tags = t.tags || [];
                     const badges = tags.map(tag => `
-                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white" style="background:${tag.color || '#6366F1'}">${tag.tag_name}</span>
+                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white" style="background:${tag.color || '#56b1f3'}">${tag.tag_name}</span>
                     `).join('');
 
                     const people = t.assignee_people || [];
@@ -3351,6 +3852,56 @@
             return null;
         }
 
+        // Remembers when a board's member/picker pool was last loaded so a
+        // plain reload of the same board (after a save, archive, move…) can
+        // skip that request. Only the most recent board is kept; 2 minutes.
+        let pmDetailLoaded = { key: '', at: 0 };
+        function pmDetailFresh(key) { return pmDetailLoaded.key === key && Date.now() - pmDetailLoaded.at < 120000; }
+        function pmDetailMark(key) { pmDetailLoaded = { key, at: Date.now() }; }
+
+        // Styled replacement for the browser's native confirm(). Resolves true
+        // only when the user presses the confirm button. `name` is escaped.
+        function pmConfirm({ title, name = '', text = '', confirmText = 'Confirm', icon = 'fa-box-archive', tone = 'red' }) {
+            const esc = (s) => $('<div>').text(s).html();
+            const tones = {
+                red: { bg: 'bg-red-50 text-red-500 dark:bg-red-500/10', btn: 'bg-red-600 hover:bg-red-700 focus:ring-red-500/40' },
+                amber: { bg: 'bg-amber-50 text-amber-500 dark:bg-amber-500/10', btn: 'bg-amber-500 hover:bg-amber-600 focus:ring-amber-500/40' },
+            }[tone] || {};
+            return Swal.fire({
+                width: 400,
+                buttonsStyling: false,
+                showCancelButton: true,
+                reverseButtons: true,
+                focusCancel: true,
+                confirmButtonText: confirmText,
+                cancelButtonText: 'Cancel',
+                html: `
+                    <div class="flex flex-col items-center gap-3 pt-1 text-center">
+                        <span class="flex h-14 w-14 items-center justify-center rounded-full ${tones.bg}"><i class="fas ${icon} text-xl"></i></span>
+                        <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100">${esc(title)}</h3>
+                        ${name ? `<div class="max-w-full truncate rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 dark:bg-white/5 dark:text-slate-200">${esc(name)}</div>` : ''}
+                        ${text ? `<p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">${esc(text)}</p>` : ''}
+                    </div>`,
+                customClass: {
+                    popup: '!rounded-2xl !p-6 dark:!bg-slate-800',
+                    actions: '!mt-5 !w-full !gap-3 !flex-nowrap',
+                    confirmButton: `!m-0 flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition focus:outline-none focus:ring-4 ${tones.btn}`,
+                    cancelButton: '!m-0 flex-1 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none dark:border-slate-600 dark:bg-transparent dark:text-slate-300 dark:hover:bg-white/5',
+                },
+            }).then((r) => r.isConfirmed);
+        }
+
+        // Shared by the card, the edit modal and the sub-task list.
+        function pmConfirmArchiveTask(taskId) {
+            const t = findTaskInTree(taskId, currentTasksCache);
+            return pmConfirm({
+                title: 'Archive this task?',
+                name: t?.task_name || '',
+                text: 'It will be removed from the board, along with any subtasks.',
+                confirmText: 'Archive',
+            });
+        }
+
         function refreshTaskDetailContext(cb) {
             if (typeof currentTaskRefreshFn === 'function') currentTaskRefreshFn(cb);
             else if (typeof cb === 'function') cb();
@@ -3366,7 +3917,7 @@
         };
 
         function hexToRgba(hex, alpha) {
-            hex = (hex || '#6366F1').replace('#', '');
+            hex = (hex || '#56b1f3').replace('#', '');
             if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
             const num = parseInt(hex, 16);
             const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
@@ -3378,7 +3929,7 @@
         function initialsAvatar(label, size = 28) {
             label = (label || '?').trim();
             const initials = label.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
-            const palette = ['#6366F1', '#0EA5A4', '#F59E0B', '#EF4444', '#8B5CF6', '#059669', '#EC4899', '#3B82F6'];
+            const palette = ['#56b1f3', '#0EA5A4', '#F59E0B', '#EF4444', '#56b1f3', '#059669', '#EC4899', '#3B82F6'];
             let hash = 0;
             for (let i = 0; i < label.length; i++) hash = label.charCodeAt(i) + ((hash << 5) - hash);
             const color = palette[Math.abs(hash) % palette.length];
@@ -3446,27 +3997,27 @@
         // task_name, is_subtask, changes[], message?, file?}.
         const ACTIVITY_ICONS = {
             created: ['fa-plus', '#059669'],
-            updated: ['fa-pen', '#6366F1'],
+            updated: ['fa-pen', '#56b1f3'],
             status: ['fa-arrow-right-arrow-left', '#3B82F6'],
             completed: ['fa-circle-check', '#059669'],
             reopened: ['fa-rotate-left', '#F59E0B'],
             locked: ['fa-lock', '#D97706'],
             unlocked: ['fa-lock-open', '#D97706'],
-            cover: ['fa-image', '#8B5CF6'],
+            cover: ['fa-image', '#56b1f3'],
             moved: ['fa-arrow-right-arrow-left', '#0EA5E9'],
             archived: ['fa-box-archive', '#DC2626'],
             cancelled: ['fa-ban', '#DC2626'],
             restored: ['fa-rotate-left', '#059669'],
             commented: ['fa-comment', '#0EA5E9'],
-            uploaded: ['fa-paperclip', '#8B5CF6'],
+            uploaded: ['fa-paperclip', '#56b1f3'],
             file_deleted: ['fa-trash', '#DC2626'],
-            file_renamed: ['fa-i-cursor', '#8B5CF6'],
-            linked: ['fa-link', '#6366F1'],
+            file_renamed: ['fa-i-cursor', '#56b1f3'],
+            linked: ['fa-link', '#56b1f3'],
             unlinked: ['fa-link-slash', '#6B7280'],
             status_column: ['fa-table-columns', '#6B7280'],
             meeting_room: ['fa-door-open', '#0284C7'],
-            meeting_zoom: ['fa-video', '#7C3AED'],
-            meeting_teams: ['fa-video', '#4F46E5'],
+            meeting_zoom: ['fa-video', '#3193da'],
+            meeting_teams: ['fa-video', '#3193da'],
         };
 
         function activityEsc(str) {
@@ -3599,6 +4150,85 @@
         // whichever value the caller displays (a parent task's own
         // progress_percent is overridden by its children's completion
         // everywhere else in this file, so late-ness follows the same rule).
+        // ── Kanban column sort (Team and Project boards) ─────────────────
+        // Each viewer's own choice per column, remembered in this browser.
+        // The first entry is the default.
+        const KANBAN_SORTS = [
+            { key: 'progress', label: 'Unfinished → Completed' },
+            { key: 'due', label: 'Due date (soonest)' },
+            { key: 'created_desc', label: 'Created date (newest)' },
+            { key: 'created_asc', label: 'Created date (oldest)' },
+        ];
+        const KANBAN_DEFAULT_SORT = KANBAN_SORTS[0].key;
+        const KANBAN_SORT_STORE = 'pmKanbanSort';
+        let kanbanSortChoices = null;
+
+        function kanbanSortStore() {
+            if (!kanbanSortChoices) {
+                try { kanbanSortChoices = JSON.parse(localStorage.getItem(KANBAN_SORT_STORE)) || {}; }
+                catch (e) { kanbanSortChoices = {}; }
+            }
+            return kanbanSortChoices;
+        }
+
+        function kanbanSortOf(boardId, statusId) {
+            return kanbanSortStore()[`${boardId}:${statusId}`] || KANBAN_DEFAULT_SORT;
+        }
+
+        function setKanbanSort(boardId, statusId, key) {
+            const store = kanbanSortStore();
+            if (key !== KANBAN_DEFAULT_SORT) store[`${boardId}:${statusId}`] = key;
+            else delete store[`${boardId}:${statusId}`];
+            // Storage can be blocked; the choice then lasts until reload.
+            try { localStorage.setItem(KANBAN_SORT_STORE, JSON.stringify(store)); } catch (e) {}
+        }
+
+        function sortKanbanCards(items, key) {
+            // Tasks without a due date go last.
+            const byDue = (a, b) => (a.end_date || '9999').localeCompare(b.end_date || '9999');
+            const byCreated = (a, b) => (a.created_at || '').localeCompare(b.created_at || '');
+            // Same completion figure as the card: its Subtasks' if it has
+            // any, else its own. Cancelled Tasks go after completed ones.
+            const progress = t => {
+                if (t.status === 'C') return 101;
+                const children = (t.children || []).filter(c => c.status !== 'C');
+                if (!children.length) return Math.round(t.progress_percent || 0);
+                return Math.round(children.filter(c => c.progress_percent >= 100).length / children.length * 100);
+            };
+            const compare = {
+                due: byDue,
+                created_desc: (a, b) => byCreated(b, a),
+                created_asc: byCreated,
+                progress: (a, b) => progress(a) - progress(b) || byDue(a, b),
+            }[key];
+            return compare ? [...items].sort(compare) : items;
+        }
+
+        function kanbanSortMenuHtml(activeKey) {
+            const active = KANBAN_SORTS.find(s => s.key === activeKey) || KANBAN_SORTS[0];
+            // Highlighted only when it differs from the default.
+            const tone = active.key !== KANBAN_DEFAULT_SORT
+                ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300'
+                : 'text-gray-400 hover:bg-gray-200 hover:text-indigo-600 dark:hover:bg-gray-700';
+            const options = KANBAN_SORTS.map(s => `
+                <button type="button" data-sort="${s.key}" class="kanban-sort-option flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition hover:bg-gray-50 dark:hover:bg-white/5 ${s === active ? 'font-semibold text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'}">
+                    ${s.label}
+                    ${s === active ? '<i class="fas fa-check text-[10px]"></i>' : ''}
+                </button>`).join('');
+            return `
+                <div class="relative shrink-0">
+                    <button type="button" class="kanban-sort-btn rounded p-1 transition ${tone}" title="Sort: ${active.label}">
+                        <i class="fas fa-arrow-down-wide-short text-[11px]"></i>
+                    </button>
+                    <div class="kanban-sort-menu absolute right-0 top-full z-20 mt-1 hidden w-52 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-white/10 dark:bg-[#1e293b]">
+                        <p class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">Sort cards by</p>
+                        ${options}
+                    </div>
+                </div>`;
+        }
+
+        $(document).on('click', () => $('.kanban-sort-menu').addClass('hidden'));
+
         function isLate(endDate, progressPct, cancelled) {
             if (!endDate || cancelled || progressPct >= 100) return false;
             return dayjs(endDate).isBefore(dayjs(), 'day');
@@ -3735,7 +4365,7 @@
         // detail view instead of an edit form.
         function taskListRowHtml(t) {
             const done = t.progress_percent >= 100;
-            const tags = (t.tags || []).map(tag => `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white" style="background:${tag.color || '#6366F1'}">${tag.tag_name}</span>`).join('');
+            const tags = (t.tags || []).map(tag => `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white" style="background:${tag.color || '#56b1f3'}">${tag.tag_name}</span>`).join('');
             return `
                 <div class="task-list-row group flex cursor-pointer items-start gap-3 rounded-xl border border-gray-100 bg-gray-50/60 px-3.5 py-3 transition hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-white/[0.06] dark:bg-white/[0.02] dark:hover:border-indigo-500/30 dark:hover:bg-indigo-900/10" data-task-id="${t.task_id}">
                     <button type="button" class="task-list-check mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400 dark:border-white/20'}" title="Mark ${done ? 'incomplete' : 'complete'}">
@@ -4025,9 +4655,12 @@
         let addPeoplePicked = new Set();
 
         function renderAddPeoplePicker(task, eligible) {
-            $('#detailAddPeopleWrap').toggleClass('hidden', !task);
+            // Assigning opens the task's chat, so not everyone may. Project
+            // Tasks send can_assign; Team Tasks follow can_chat.
+            const canAssign = !!task && (task.can_assign ?? task.can_chat) !== false;
+            $('#detailAddPeopleWrap').toggleClass('hidden', !canAssign);
             $('#detailAddPeopleMenu').addClass('hidden');
-            if (!task) return;
+            if (!canAssign) return;
 
             const onTask = new Set((task.assignees || []).map(u => (u || '').trim().toLowerCase()));
             addPeoplePool = (eligible || []).filter(u => !onTask.has((u.username || '').trim().toLowerCase()));
@@ -4135,7 +4768,7 @@
                 $wrap.append('<p class="text-sm text-gray-400">This board has no status columns yet.</p>');
             }
             statuses.forEach(s => {
-                const color = s.color || '#6366F1';
+                const color = s.color || '#56b1f3';
                 const active = s.status_id === taskMoveStatusId;
                 $wrap.append(`
                     <button type="button" class="task-move-status rounded-full border px-3 py-1.5 text-xs font-semibold transition" data-status-id="${esc(s.status_id)}"
@@ -4272,10 +4905,30 @@
             // here, so this one check covers cards, calendar, spreadsheet and
             // subtask rows alike. The server enforces the same rule.
             if (task.can_access === false) {
+                // The user may still be assigned to a Subtask under it — the
+                // private card is then only the way into those.
+                const mine = (task.children || []).filter(c => c.can_access !== false);
+                if (!mine.length) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'This task is private',
+                        text: 'Only people assigned to this task can open it.',
+                    });
+                    return;
+                }
                 Swal.fire({
                     icon: 'info',
                     title: 'This task is private',
-                    text: 'Only people assigned to this task can open it.',
+                    text: 'You can open the subtasks assigned to you.',
+                    input: 'select',
+                    inputOptions: Object.fromEntries(mine.map(c => [c.task_id, c.task_name])),
+                    showCancelButton: true,
+                    confirmButtonText: 'Open',
+                }).then(result => {
+                    const child = result.isConfirmed && mine.find(c => c.task_id === result.value);
+                    if (!child) return;
+                    taskDetailStack = [...taskDetailStack, task.task_id];
+                    openTaskEntityDetail(child, historyMode);
                 });
                 return;
             }
@@ -4291,6 +4944,9 @@
             // Overview + Sub Task make sense that deep.
             root.kind = taskDetailStack.length > 0 ? 'subtask' : 'task';
             root.tab = 'overview';
+            root.sideTab = 'chat';
+            root.canChat = entityCanChat = task.can_chat !== false;
+            root.chatPrivate = !!task.chat_private;
             // Sub Task panel used to only refresh when its tab was clicked
             // (@click="tab='tasks'; renderTaskTab()"); now that 'subtask'
             // kind shows it unconditionally (side-by-side with Overview),
@@ -4302,12 +4958,14 @@
             $('#detailBackBtn').toggleClass('hidden', taskDetailStack.length === 0);
 
             $('#detailProjectName').text(task.task_name);
-            $('#detailProjectDescription').html(task.task_description || '—');
+            // An emptied editor still saves '<p><br></p>'.
+            const hasDescr = stripHtml(task.task_description || '') !== '';
+            $('#detailProjectDescription').html(hasDescr ? task.task_description : '<span class="italic text-gray-400">No description.</span>');
             $('#detailProjectDates').text(`${formatDate(task.start_date)} → ${formatDate(task.end_date)}`);
             $('#detailProjectCancelledBadge').toggleClass('hidden', task.status !== 'C');
             renderTaskLockState(task);
             renderTaskCover(task);
-            $('#detailMoveBtn').removeClass('hidden').addClass('inline-flex');
+            $('#detailMoveBtn').toggleClass('hidden', !entityCanChat).toggleClass('inline-flex', entityCanChat);
 
             // Cancelled children are excluded from the completion math
             // entirely (not counted as done, not counted toward the total)
@@ -4324,13 +4982,12 @@
             const $statusPill = $('#detailProjectStatusPill');
             if (status) {
                 $statusPill.text(status.status_name)
-                    .css({ background: hexToRgba(status.color || '#6366F1', 0.15), color: status.color || '#6366F1' })
+                    .css({ background: hexToRgba(status.color || '#56b1f3', 0.15), color: status.color || '#56b1f3' })
                     .removeClass('hidden');
             } else {
                 $statusPill.addClass('hidden');
             }
-            $('#detailProjectStatusMeta').text(status?.status_name || '—');
-            $('#detailProjectDueDate').text(task.end_date || '—');
+            renderOverviewDue(task.end_date, task.progress_percent, task.status === 'C');
 
             const pics = task.assignee_people || [];
             const $picsHeader = $('#detailProjectPics').empty();
@@ -4346,42 +5003,20 @@
                 <span class="ml-2 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><i class="fas fa-users text-[9px]"></i> ${t.team_name}</span>
             `));
 
-            const $picList = $('#detailProjectPicList').empty();
-            picTeams.forEach(t => $picList.append(`
-                <div class="flex items-center gap-2.5">
-                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"><i class="fas fa-users text-[11px]"></i></span>
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200">${t.team_name}</span>
-                    <span class="text-[11px] text-gray-400">Team</span>
-                </div>
-            `));
-            if (pics.length) {
-                pics.forEach(p => $picList.append(`
-                    <div class="flex items-center gap-2.5">
-                        ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" class="h-7 w-7 rounded-full object-cover">` : initialsAvatar(p.name, 28)}
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">${p.name}</span>
-                    </div>
-                `));
-            } else if (!picTeams.length) {
-                $picList.append('<p class="text-sm text-gray-400">Unassigned.</p>');
-            }
+            renderOverviewPics([
+                ...picTeams.map(t => ({ name: t.team_name, isTeam: true })),
+                ...pics,
+            ]);
 
-            const $tags = $('#detailProjectTags').empty();
-            if (task.tags && task.tags.length) {
-                task.tags.forEach(tag => $tags.append(`<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium text-white" style="background:${tag.color || '#6366F1'}">${tag.tag_name}</span>`));
-            } else {
-                $tags.append('<span class="text-sm text-gray-400">No tags.</span>');
-            }
+            renderOverviewTags(task.tags);
 
             // Chat participants + assignee picker pool — same eligible-users
             // source pattern already used by openTaskModal()/openSubtaskModal().
             const eligible = currentTaskDoctype === 'TTK'
                 ? (window.PM_CURRENT_TEAM_MEMBERS || [])
                 : (root.eligibleUsers || []);
-            const $chatParticipants = $('#chatParticipants').empty();
-            eligible.slice(0, 6).forEach((u, i) => $chatParticipants.append(
-                `<span title="${u.name}" style="margin-left:${i === 0 ? '0' : '-8px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(u.name, 22)}</span>`
-            ));
-            $('#chatParticipantsLabel').text(eligible.length ? `${eligible.length} people in this chat` : '');
+            // This chat's own people, not the whole board's.
+            loadTaskChatParticipants(task.task_id);
             $('#chatSelfAvatar').html(initialsAvatar(PM_CURRENT_USER.name, 30));
 
             renderAddPeoplePicker(task, eligible);
@@ -4396,14 +5031,14 @@
             $('#taskActivityCount').text('');
             loadTaskActivity();
 
-            // A Team Task/Subtask gets its own shareable /task/{eid} URL
-            // (same convention as a Project's /projects/{eid}) — a Project's
-            // OWN tasks (doctype 'TSK', opened via window.pmOpenTask()) stay
-            // untracked, same as before, since they have no standalone page.
-            if (currentTaskDoctype === 'TTK' && task.eid) {
+            // Every Task/Subtask (Team or Project) has its own shareable
+            // /task/{eid} URL. The state names the board to load first when
+            // Back/Forward returns here.
+            if (task.eid) {
                 const url = `{{ url('task') }}/${task.eid}`;
-                if (historyMode === 'push') history.pushState({ taskEid: task.eid, teamId: PM_CURRENT_TEAM_ID }, '', url);
-                else if (historyMode === 'replace') history.replaceState({ taskEid: task.eid, teamId: PM_CURRENT_TEAM_ID }, '', url);
+                const state = { taskEid: task.eid, board: currentTaskBoard() };
+                if (historyMode === 'push') history.pushState(state, '', url);
+                else if (historyMode === 'replace') history.replaceState(state, '', url);
             }
         }
 
@@ -4481,12 +5116,28 @@
         // never sends it.
         let pendingSubtaskParentId = null;
 
+        // The edit/create modal serves both top-level Tasks and Subtasks —
+        // word it for whichever one is open.
+        function setTaskModalNoun(isSub) {
+            const noun = isSub ? 'Subtask' : 'Task';
+            $('#taskNameLabel').text(isSub ? 'Sub Task Name' : 'Task Name');
+            $('#taskSaveLabel').text('Save ' + noun);
+            $('#taskModalSubtitle').text(isSub ? 'Break this task down into a smaller step' : 'What needs to get done');
+            $('#task_description_editor .ql-editor').attr('data-placeholder', isSub
+                ? 'What needs to happen for this subtask to be done?'
+                : 'What needs to happen for this task to be done?');
+            return noun;
+        }
+
         function resetTaskForm() {
             $('#taskForm')[0].reset();
             $('#task_id').val('');
-            $('#task_assignees').val(null).trigger('change');
+            $('#task_assignees').prop('disabled', false).val(null).trigger('change');
+            $('#taskAssigneesNote').addClass('hidden');
+            $('#task_tags').empty().trigger('change');
             $('#deleteTaskBtn, #toggleCancelTaskBtn').addClass('hidden');
             $('#taskModalTitle').text('New Subtask');
+            setTaskModalNoun(true);
             stagedSubtaskFiles = [];
             renderStagedSubtaskFiles();
             initTaskDescrEditor();
@@ -4513,6 +5164,10 @@
             const root = Alpine.$data(document.getElementById('pmProjectShowRoot'));
             fillTaskPicSelect($('#task_assignees'), currentTaskDoctype, eligible, root.projectTeams || [],
                 task.assignees || [], (task.teams || []).map(t => t.team_id));
+            const picsLocked = (task.can_assign ?? task.can_chat) === false;
+            $('#task_assignees').prop('disabled', picsLocked);
+            $('#taskAssigneesNote').toggleClass('hidden', !picsLocked);
+            loadTagOptions($('#task_tags'), (task.tags || []).map(t => t.tag_name));
 
             $('#deleteTaskBtn').removeClass('hidden');
             // Cancel/Restore only exists on the Team Task route today (see
@@ -4524,8 +5179,93 @@
                     .data('cancelled', cancelled)
                     .html(`<i class="fas ${cancelled ? 'fa-rotate-left' : 'fa-ban'} text-xs"></i> ${cancelled ? 'Restore Task' : 'Cancel Task'}`);
             }
-            $('#taskModalTitle').text('Edit Subtask — ' + task.task_name);
+            $('#taskModalTitle').text('Edit ' + setTaskModalNoun(!!task.parent_task_id) + ' — ' + task.task_name);
+            $('#taskAttachmentField').toggleClass('hidden', !entityCanChat);
             $('#taskModal').removeClass('hidden');
+        }
+
+        // ── Overview facts card (Project and Task share it) ─────────────
+        // endDate is 'YYYY-MM-DD'. The hint says how close or late it is.
+        function renderOverviewDue(endDate, progressPct, cancelled) {
+            $('#detailProjectDueDate').text(formatDate(endDate));
+
+            const gray = 'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-300';
+            const yellow = 'bg-yellow-50 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-300';
+            let label = '', tone = gray;
+
+            if (endDate && !cancelled) {
+                const days = dayjs(endDate).startOf('day').diff(dayjs().startOf('day'), 'day');
+                const count = n => `${n} day${n === 1 ? '' : 's'}`;
+
+                if (progressPct >= 100) {
+                    [label, tone] = ['Done', 'bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-300'];
+                } else if (days < 0) {
+                    [label, tone] = [`${count(-days)} overdue`, 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300'];
+                } else if (days === 0) {
+                    [label, tone] = ['Due today', yellow];
+                } else {
+                    [label, tone] = [`${count(days)} left`, days <= 3 ? yellow : gray];
+                }
+            }
+
+            $('#detailProjectDueHint')
+                .attr('class', label ? `rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone}` : 'hidden')
+                .text(label);
+        }
+
+        function renderOverviewTags(tags) {
+            const $tags = $('#detailProjectTags').empty();
+            if (!tags || !tags.length) {
+                $tags.append('<span class="text-xs italic text-gray-400">None</span>');
+                return;
+            }
+            tags.forEach(tag => {
+                const color = tag.color || '#56b1f3';
+                $('<span class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold"></span>')
+                    .css({ background: hexToRgba(color, 0.12), color })
+                    .text(tag.tag_name)
+                    .prepend($('<span class="h-1.5 w-1.5 rounded-full"></span>').css('background', color))
+                    .appendTo($tags);
+            });
+        }
+
+        // people: [{ name, photo_url?, isTeam? }]
+        const OVERVIEW_PIC_LIMIT = 8;
+        function renderOverviewPics(people) {
+            const esc = s => $('<div>').text(s ?? '').html().replace(/"/g, '&quot;');
+            const $list = $('#detailProjectPicList').empty();
+            if (!people.length) {
+                $list.append('<span class="text-xs italic text-gray-400">Unassigned</span>');
+                return;
+            }
+            people.forEach(p => {
+                const avatar = p.isTeam
+                    ? '<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"><i class="fas fa-users text-[9px]"></i></span>'
+                    : p.photo_url
+                        ? `<img src="${esc(p.photo_url)}" alt="" class="h-5 w-5 shrink-0 rounded-full object-cover">`
+                        : initialsAvatar(esc(p.name), 20);
+                $list.append(`
+                    <span class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 py-0.5 pl-0.5 pr-2.5 dark:border-white/10 dark:bg-white/[0.04]">
+                        ${avatar}
+                        <span class="truncate text-xs font-medium text-gray-700 dark:text-gray-200">${esc(p.name)}</span>
+                        ${p.isTeam ? '<span class="text-[10px] text-gray-400">Team</span>' : ''}
+                    </span>
+                `);
+            });
+
+            // Folding away a single chip would save no room, hence the + 1.
+            if (people.length <= OVERVIEW_PIC_LIMIT + 1) return;
+            const $extra = $list.children().slice(OVERVIEW_PIC_LIMIT).hide();
+            const more = `+${$extra.length} more`;
+            let expanded = false;
+            $('<button type="button" class="h-6 rounded-full px-2 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-900/30"></button>')
+                .text(more)
+                .on('click', function () {
+                    expanded = !expanded;
+                    $extra.toggle(expanded);
+                    $(this).text(expanded ? 'Show less' : more);
+                })
+                .appendTo($list);
         }
 
         function renderLinkedProjects(links) {
@@ -4541,7 +5281,7 @@
                         <button type="button" class="linked-project-unlink text-gray-400 hover:text-red-500">&times;</button>
                     </span>
                 `);
-                $chip.find('.linked-project-open').on('click', () => openProjectDetail(lp.project_id, 'push'));
+                $chip.find('.linked-project-open').on('click', () => openProjectDetail(lp.project_id));
                 if (Alpine.$data(document.getElementById('pmProjectShowRoot')).canCreateProject) {
                     $chip.find('.linked-project-unlink').on('click', () => Alpine.$data(document.getElementById('pmProjectShowRoot')).unlinkProject(lp.project_id));
                 } else {
@@ -4551,9 +5291,7 @@
             });
         }
 
-        // historyMode: 'push' (user-initiated) | 'replace' (deep-link load) |
-        // 'none' (browser back/forward already moved, or a silent in-place refresh).
-        function openProjectDetail(projectId, historyMode = 'push') {
+        function openProjectDetail(projectId) {
             $.get(`{{ url('projects') }}/${projectId}/detail`, function (data) {
                 PM_PROJECT_ID = data.project_id;
                 PM_ENTITY_DOCTYPE = 'PRJ';
@@ -4564,7 +5302,7 @@
                 currentProjectDetail = data;
 
                 $('#detailProjectName').text(data.project_name);
-                $('#detailProjectDescription').text(data.project_description || '—');
+                $('#detailProjectDescription').text(data.project_description || 'No description.');
                 $('#detailProjectDates').text(`${formatDate(data.start_date)} → ${formatDate(data.end_date)}`);
                 $('#detailProjectCancelledBadge').addClass('hidden');
                 renderTaskLockState(null);
@@ -4583,14 +5321,13 @@
                 const $statusPill = $('#detailProjectStatusPill');
                 if (data.status) {
                     $statusPill.text(data.status.status_name)
-                        .css({ background: hexToRgba(data.status.color || '#6366F1', 0.15), color: data.status.color || '#6366F1' })
+                        .css({ background: hexToRgba(data.status.color || '#56b1f3', 0.15), color: data.status.color || '#56b1f3' })
                         .removeClass('hidden');
                 } else {
                     $statusPill.addClass('hidden');
                 }
-                $('#detailProjectStatusMeta').text(data.status?.status_name || '—');
                 $('#detailProjectTeam').text((data.teams || []).map(t => t.team_name).join(', ') || '—');
-                $('#detailProjectDueDate').text(data.end_date || '—');
+                renderOverviewDue(data.end_date_raw, data.progress_percent, false);
 
                 const pics = data.pics || [];
                 const $picsHeader = $('#detailProjectPics').empty();
@@ -4599,24 +5336,9 @@
                     : `<span title="${p.name}${p.pic_type === 'TEAM' ? ' (Team)' : ''}" style="margin-left:${i === 0 ? '0' : '-8px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(p.name, 24)}</span>`
                 ));
 
-                const $picList = $('#detailProjectPicList').empty();
-                if (pics.length) {
-                    pics.forEach(p => $picList.append(`
-                        <div class="flex items-center gap-2.5">
-                            ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" class="h-7 w-7 rounded-full object-cover">` : initialsAvatar(p.name, 28)}
-                            <span class="text-sm font-medium text-gray-700 dark:text-gray-200">${p.name}${p.pic_type === 'TEAM' ? ' <span class=\'text-xs text-gray-400\'>(Team)</span>' : ''}</span>
-                        </div>
-                    `));
-                } else {
-                    $picList.append('<p class="text-sm text-gray-400">Unassigned.</p>');
-                }
+                renderOverviewPics(pics.map(p => ({ ...p, isTeam: p.pic_type === 'TEAM' })));
 
-                const $tags = $('#detailProjectTags').empty();
-                if (data.tags && data.tags.length) {
-                    data.tags.forEach(tag => $tags.append(`<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium text-white" style="background:${tag.color || '#6366F1'}">${tag.tag_name}</span>`));
-                } else {
-                    $tags.append('<span class="text-sm text-gray-400">No tags.</span>');
-                }
+                renderOverviewTags(data.tags);
 
                 // Chat tab — everyone on the project's team can join in, not
                 // just the PICs, so the participant strip uses eligible_users.
@@ -4636,18 +5358,17 @@
                 const root = Alpine.$data(document.getElementById('pmProjectShowRoot'));
                 root.kind = 'project';
                 root.tab = 'overview';
+                root.canChat = entityCanChat = true;
                 root.eligibleUsers = data.eligible_users || [];
                 root.projectTeams = data.teams || [];
 
                 $('#projectDetailModal').removeClass('hidden');
+                // Full screen shows Sub Task straight away, not on a tab click.
+                root.renderTaskTab();
                 refreshEntityAttachments();
                 loadEntityComments();
-
-                const url = `{{ url('projects') }}/${data.eid}`;
-                if (historyMode === 'push') history.pushState({ projectId: data.project_id }, '', url);
-                else if (historyMode === 'replace') history.replaceState({ projectId: data.project_id }, '', url);
             }).fail(function () {
-                closeProjectDetail('replace');
+                closeProjectDetail();
                 Swal.fire({ icon: 'error', title: 'Project not found', text: 'This project may have been archived or removed.' });
             });
         }
@@ -4656,21 +5377,17 @@
             $('#projectDetailModal').addClass('hidden');
             const root = Alpine.$data(document.getElementById('pmProjectShowRoot'));
             const wasProject = root.kind === 'project';
-            // A Project's OWN tasks (doctype 'TSK') never got a URL of their
-            // own (unlike a Team Task's /task/{eid} — see openTaskEntityDetail())
-            // so only a Team Task/Subtask detail needs its URL cleaned up here too.
-            const wasTeamTask = !wasProject && currentTaskDoctype === 'TTK';
             root.kind = 'project';
             PM_PROJECT_ID = null;
             PM_ENTITY_DOCTYPE = 'PRJ';
             PM_ENTITY_ID = null;
             currentDetailTaskId = null;
             taskDetailStack = [];
+            entityCanChat = true;
 
-            if (!wasProject && !wasTeamTask) return;
-            const url = '{{ route('projects.index') }}';
-            if (historyMode === 'push') history.pushState({}, '', url);
-            else if (historyMode === 'replace') history.replaceState({}, '', url);
+            // Only a Task detail changes the URL (see openTaskEntityDetail()),
+            // so only it needs the board's URL back.
+            if (!wasProject) Alpine.$data(document.getElementById('pmPortfolioRoot')).syncScopeUrl(historyMode);
         }
 
         // Opens the same modal/form used by "New Project", pre-filled from
@@ -4713,9 +5430,9 @@
             const ext = (name.split('.').pop() || '').toUpperCase();
             const byExt = {
                 PDF: '#EF4444', DOC: '#3B82F6', DOCX: '#3B82F6', XLSX: '#059669', XLS: '#059669',
-                PNG: '#8B5CF6', JPG: '#8B5CF6', JPEG: '#8B5CF6',
+                PNG: '#56b1f3', JPG: '#56b1f3', JPEG: '#56b1f3',
             };
-            const color = byExt[ext] || '#6366F1';
+            const color = byExt[ext] || '#56b1f3';
             return { label: ext.slice(0, 4) || 'FILE', bg: hexToRgba(color, 0.15), color };
         }
 
@@ -4726,12 +5443,18 @@
             const badge = fileTypeBadge(fullName);
             const esc = s => $('<div>').text(s ?? '').html();
             const iconBtn = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 opacity-0 transition hover:bg-white group-hover:opacity-100 dark:hover:bg-white/10';
+            const isImage = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'].includes((at.extention || '').toLowerCase());
+            const thumb = isImage && at.url
+                ? `<img src="${esc(at.url)}" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded-lg bg-gray-100 object-cover dark:bg-white/5">`
+                : `<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold" style="background:${badge.bg};color:${badge.color}">${esc(badge.label)}</span>`;
+            const size = !at.size ? '' : at.size >= 1048576 ? (at.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(at.size / 1024)) + ' KB';
+            const meta = [size, at.created_by || '—', at.created_at || '—'].filter(Boolean).join(' · ');
             return `
-                <div class="attachment-row group flex items-center gap-3.5 rounded-xl bg-gray-50 px-4 py-3 transition dark:bg-white/[0.03] ${at.url ? 'cursor-pointer hover:bg-indigo-50/60 dark:hover:bg-indigo-900/10' : ''}" data-id="${at.id}" data-url="${esc(at.url)}" data-name="${esc(fullName)}" data-label="${esc(at.name)}">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold" style="background:${badge.bg};color:${badge.color}">${esc(badge.label)}</span>
+                <div class="attachment-row group flex min-w-0 items-center gap-3 rounded-xl border border-gray-200 bg-white p-2.5 transition dark:border-white/10 dark:bg-white/[0.03] ${at.url ? 'cursor-pointer hover:border-indigo-300 hover:shadow-sm dark:hover:border-indigo-500/50' : ''}" data-id="${at.id}" data-url="${esc(at.url)}" data-name="${esc(fullName)}" data-label="${esc(at.name)}">
+                    ${thumb}
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-medium text-gray-800 dark:text-gray-100">${esc(fullName)}</p>
-                        <p class="mt-0.5 text-xs text-gray-400">${esc(at.created_by || '—')} · ${esc(at.created_at || '—')}</p>
+                        <p class="truncate text-sm font-medium text-gray-800 dark:text-gray-100" title="${esc(fullName)}">${esc(fullName)}</p>
+                        <p class="mt-0.5 truncate text-xs text-gray-400" title="${esc(meta)}">${esc(meta)}</p>
                     </div>
                     ${at.url ? `<a href="${esc(at.url)}" target="_blank" onclick="event.stopPropagation()" title="Download" class="attachment-download ${iconBtn} hover:text-indigo-600 dark:hover:text-indigo-400"><i class="fas fa-arrow-down-to-bracket text-xs"></i></a>` : ''}
                     <button type="button" title="Rename" class="attachment-rename ${iconBtn} hover:text-amber-600 dark:hover:text-amber-400"><i class="fas fa-pen text-xs"></i></button>
@@ -4907,9 +5630,34 @@
         // the file's current (renamed) name, or "removed" once deleted.
         let entityAttachmentsById = {};
         let entityCommentsCache = [];
+        // False while the open Task's chat and files are closed to the viewer.
+        let entityCanChat = true;
         const currentEntityKey = () => `${PM_ENTITY_DOCTYPE}/${PM_ENTITY_ID}`;
 
+        // The File panel's picked-but-not-uploaded files.
+        function renderStagedAttachments() {
+            const files = Array.from($('#projectAttachFiles')[0].files);
+            $('#projectAttachStaged').toggleClass('hidden', !files.length).toggleClass('flex', !!files.length);
+            const $names = $('#projectAttachStagedNames').empty();
+            files.forEach(f => $('<span class="inline-flex max-w-full items-center gap-1.5 rounded-md bg-white px-2 py-1 text-xs text-gray-600 shadow-sm dark:bg-white/10 dark:text-gray-200"><i class="fas fa-paperclip text-[10px] text-gray-400"></i><span class="truncate"></span></span>')
+                .find('.truncate').text(f.name).end()
+                .appendTo($names));
+        }
+
+        function clearStagedAttachments() {
+            $('#projectAttachFiles').val('');
+            renderStagedAttachments();
+        }
+
+        let lastAttachmentsEntityKey = null;
         function refreshEntityAttachments() {
+            // Switched to a different Project/Task — drop files picked for the old one.
+            if (currentEntityKey() !== lastAttachmentsEntityKey) {
+                lastAttachmentsEntityKey = currentEntityKey();
+                clearStagedAttachments();
+                $('#projectAttachmentList').empty();
+            }
+            if (!entityCanChat) { entityAttachmentsById = {}; $('#projectAttachmentList').empty(); return; }
             const key = currentEntityKey();
             const listUrl = `{{ url('attachments') }}/${key}`;
             $.get(listUrl).done(res => {
@@ -4919,16 +5667,15 @@
                 renderEntityComments();
 
                 const $list = $('#projectAttachmentList').empty();
-                if (!res.success || !res.attachments || !res.attachments.length) {
-                    $list.append('<p class="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-400 dark:border-white/10">No attachments yet.</p>');
-                    return;
-                }
+                // No files: the list stays empty and only the drop zone shows.
+                if (!res.success || !res.attachments) return;
                 res.attachments.forEach(at => $list.append(attachmentRowHtml(at)));
             });
         }
 
         let lastCommentsEntityKey = null;
         function loadEntityComments() {
+            if (!entityCanChat) { lastCommentsEntityKey = null; entityCommentsCache = []; $('#projectCommentList').empty(); return; }
             const key = currentEntityKey();
             if (key !== lastCommentsEntityKey) {
                 // Switched to a different Project/Task — drop anything staged for the old one.
@@ -4942,7 +5689,49 @@
                 if (key !== currentEntityKey()) return;
                 entityCommentsCache = res.comments || [];
                 renderEntityComments();
+                markEntityChatRead();
             });
+        }
+
+        // The avatars and head count above a Task popup's Chat — the same
+        // list the Message tab shows.
+        function loadTaskChatParticipants(taskId) {
+            const $avatars = $('#chatParticipants').empty();
+            const $label = $('#chatParticipantsLabel').text('');
+            if (!entityCanChat) return;
+
+            $.get(`${currentTaskApiBase}/${taskId}/mentionable-users`, { people: 1 }).done(list => {
+                if (currentDetailTaskId !== taskId) return;
+                const people = Array.isArray(list) ? list : [];
+                $avatars.empty();
+                people.slice(0, 6).forEach((u, i) => $('<span class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]"></span>')
+                    .attr('title', u.name || u.username)
+                    .css('margin-left', i ? '-8px' : '0')
+                    .html(initialsAvatar(u.name || u.username, 22))
+                    .appendTo($avatars));
+                $label.text(people.length ? `${people.length} ${people.length === 1 ? 'person' : 'people'} assigned` : 'No one assigned yet');
+            });
+        }
+
+        // Tells the server a chat thread has been seen up to its newest
+        // message, which clears its unread badges.
+        const chatReadUpTo = {};
+        function markChatRead(doctype, id, messages) {
+            if (!['PRJ', 'TEAM', 'TSK', 'TTK'].includes(doctype) || !messages.length || document.visibilityState !== 'visible') return;
+            const key = `${doctype}/${id}`;
+            const lastId = Math.max(...messages.map(m => Number(m.id) || 0));
+            if (!lastId || chatReadUpTo[key] >= lastId) return;
+            chatReadUpTo[key] = lastId;
+
+            $.post('{{ route('projects.chat-read') }}', { doctype, refnbr: id, last_id: lastId, _token: '{{ csrf_token() }}' })
+                .done(() => Alpine.$data(document.getElementById('pmPortfolioRoot')).loadUnread())
+                .fail(() => delete chatReadUpTo[key]);
+        }
+
+        // The detail popup's Chat — only once it is actually on screen.
+        function markEntityChatRead() {
+            if (lastCommentsEntityKey !== currentEntityKey() || !$('#projectCommentList').is(':visible')) return;
+            markChatRead(PM_ENTITY_DOCTYPE, PM_ENTITY_ID, entityCommentsCache);
         }
 
         function renderEntityComments() {
@@ -5028,39 +5817,220 @@
             });
         }
 
-        // ── Team / Project "Message" tab (board-wide chat) ─────────────
-        // One thread per scope: doctype 'TEAM' (refnbr = team_id) or 'PRJ'
-        // (refnbr = project_id — the same thread as the Project Detail
-        // modal's Chat tab). Same /comments + /attachments endpoints as a
-        // Task's chat, so @mentions, links and shared files all work the
-        // same; bell notifications come from DocumentNotificationService.
-        // Polled every 10s while the tab is showing.
+        // ── Team / Project "Message" tab ───────────────────────────────
+        // A chat list (left) and the open conversation (right). The board's
+        // own thread is doctype 'TEAM' (refnbr = team_id) or 'PRJ' (refnbr =
+        // project_id — the same thread as the Project Detail modal's Chat
+        // tab); the others are its Tasks' chats ('TTK' / 'TSK', the same ones
+        // their detail popup shows). All use the same /comments +
+        // /attachments endpoints, so @mentions, links and shared files work
+        // alike; bell notifications come from DocumentNotificationService.
+        // Both sides are polled every 10s while the tab is showing.
+        const boardThreads = {
+            scopeDoctype: null, scopeId: null, title: '',
+            general: null, tasks: [], loaded: false, html: '',
+            drafts: {},          // thread key => unsent text + files
+            cardsStale: false,
+        };
+        // The open conversation.
         const boardChat = { doctype: null, id: null, messages: [], attachmentsById: {}, checkedFileIds: new Set(), staged: [], timer: null, sig: '' };
         const boardChatKey = () => boardChat.id ? `${boardChat.doctype}/${boardChat.id}` : null;
+        const isTaskThread = () => !!boardChat.id && boardChat.doctype !== boardThreads.scopeDoctype;
+        const boardTaskDoctype = () => boardThreads.scopeDoctype === 'TEAM' ? 'TTK' : 'TSK';
+        const boardTasksApi = () => boardThreads.scopeDoctype === 'TEAM'
+            ? `{{ url('all-team') }}/${boardThreads.scopeId}/tasks`
+            : `{{ url('projects') }}/${boardThreads.scopeId}/tasks`;
 
         function boardChatMentionUrl() {
             if (!boardChat.id) return null;
+            if (isTaskThread()) return `${boardTasksApi()}/${boardChat.id}/mentionable-users`;
             return boardChat.doctype === 'TEAM'
                 ? `{{ url('all-team') }}/${boardChat.id}/tasks/mentionable-users`
                 : `{{ url('projects') }}/${boardChat.id}/mentionable-users`;
         }
 
-        function openBoardChat(doctype, id) {
-            if (boardChat.doctype !== doctype || boardChat.id !== id) {
-                Object.assign(boardChat, { doctype, id, messages: [], attachmentsById: {}, checkedFileIds: new Set(), staged: [], sig: '' });
-                $('#boardChatInput').val('');
-                autosizeBoardChatInput();
-                renderBoardChatStaged();
-                $('#boardChatPeople').empty();
-                $('#boardChatList').html('<p class="py-10 text-center text-sm italic text-gray-400">Loading messages…</p>');
-                loadBoardChatPeople();
+        // Called on every render of the tab; the open conversation is kept
+        // unless the board itself changed.
+        function openBoardChat(scopeDoctype, scopeId, title) {
+            const newScope = boardThreads.scopeDoctype !== scopeDoctype || boardThreads.scopeId !== scopeId;
+            boardThreads.title = title;
+
+            if (newScope) {
+                Object.assign(boardThreads, { scopeDoctype, scopeId, general: null, tasks: [], loaded: false, html: '' });
+                $('#boardThreadSearch').val('');
+                showBoardThreadPane();
+                selectBoardThread(scopeDoctype, scopeId);
+            } else {
+                renderBoardChatHeader();
+                loadBoardChat(true);
             }
-            loadBoardChat(true);
+            renderBoardThreads();
+            loadBoardThreads();
 
             clearInterval(boardChat.timer);
             boardChat.timer = setInterval(() => {
-                if (document.visibilityState === 'visible') loadBoardChat(false);
+                if (document.visibilityState !== 'visible') return;
+                loadBoardChat(false);
+                loadBoardThreads();
             }, 10000);
+        }
+
+        function selectBoardThread(doctype, id) {
+            if (boardChat.doctype !== doctype || boardChat.id !== id) {
+                // Whatever is typed or attached stays with its own chat.
+                if (boardChatKey()) {
+                    boardThreads.drafts[boardChatKey()] = { text: $('#boardChatInput').val(), staged: boardChat.staged };
+                }
+                const draft = boardThreads.drafts[`${doctype}/${id}`] || { text: '', staged: [] };
+
+                Object.assign(boardChat, { doctype, id, messages: [], attachmentsById: {}, checkedFileIds: new Set(), staged: draft.staged, sig: '' });
+                $('#boardChatInput').val(draft.text);
+                autosizeBoardChatInput();
+                renderBoardChatStaged();
+                $('#boardChatPeople').empty();
+                $('#boardChatNewPill').addClass('hidden').removeClass('inline-flex');
+                $('#boardChatList').data('count', 0).html('<p class="py-10 text-center text-sm italic text-gray-400">Loading messages…</p>');
+                loadBoardChatPeople();
+            }
+            renderBoardChatHeader();
+            renderBoardThreads();
+            loadBoardChat(true);
+        }
+
+        function renderBoardChatHeader() {
+            const task = isTaskThread() ? boardThreads.tasks.find(t => t.task_id === boardChat.id) : null;
+            const isTeam = boardThreads.scopeDoctype === 'TEAM';
+
+            let title = boardThreads.title;
+            let subtitle = isTeam ? 'Everyone in this Team can read and reply here' : 'Everyone on this Project can read and reply here';
+            if (task) {
+                title = task.task_name;
+                subtitle = task.parent_name ? `Subtask of ${task.parent_name}` : 'Task chat';
+                if (task.locked) subtitle += ' · Private, assignees only';
+                else if (task.restricted) subtitle += ' · Assignees, creator and project admins only';
+            }
+
+            $('#boardChatTitle').text(title);
+            $('#boardChatSubtitle').text(subtitle);
+            $('#boardChatIcon').attr('class', `fas ${task ? 'fa-list-check' : 'fa-comments'} text-sm`);
+            const openable = !!task && task.can_open !== false;
+            $('#boardChatOpenTaskBtn').toggleClass('hidden', !openable).toggleClass('inline-flex', openable);
+        }
+
+        function loadBoardThreads() {
+            const { scopeDoctype, scopeId } = boardThreads;
+            if (!scopeId) return;
+            const stale = () => boardThreads.scopeDoctype !== scopeDoctype || boardThreads.scopeId !== scopeId;
+
+            $.get(`${boardTasksApi()}/chat-threads`).done(res => {
+                if (stale()) return;
+                Object.assign(boardThreads, { general: res.general, tasks: res.tasks || [], loaded: true });
+
+                // The open task was archived, moved or locked meanwhile.
+                if (isTaskThread() && !boardThreads.tasks.some(t => t.task_id === boardChat.id)) {
+                    selectBoardThread(scopeDoctype, scopeId);
+                    showBoardThreadPane();
+                    return;
+                }
+                renderBoardChatHeader();
+                renderBoardThreads();
+            }).fail(() => {
+                if (stale() || boardThreads.loaded) return;
+                $('#boardThreadList').append('<p class="px-4 py-3 text-center text-xs text-red-500">Could not load task chats.</p>');
+                boardThreads.html = '';
+            });
+        }
+
+        function boardThreadTime(date) {
+            const at = dayjs(date);
+            if (at.isSame(dayjs(), 'day')) return at.format('HH:mm');
+            if (at.isSame(dayjs().subtract(1, 'day'), 'day')) return 'Yesterday';
+            return at.format(at.year() === dayjs().year() ? 'DD MMM' : 'DD/MM/YY');
+        }
+
+        function boardThreadRowHtml({ doctype, id, title, avatar, last, parent, locked }) {
+            const esc = s => $('<div>').text(s ?? '').html();
+            const me = (PM_CURRENT_USER.username || '').trim().toLowerCase();
+            const active = boardChat.doctype === doctype && boardChat.id === id;
+            const preview = last
+                ? `${esc((last.username || '').trim().toLowerCase() === me ? 'You' : String(last.name || '').split(' ')[0])}: ${esc(last.text)}`
+                : '<span class="italic">No messages yet</span>';
+            const portfolio = Alpine.$data(document.getElementById('pmPortfolioRoot'));
+            const unread = portfolio.unread.threads[`${doctype}/${id}`] || 0;
+
+            return `
+                <button type="button" data-doctype="${doctype}" data-id="${esc(id)}"
+                    class="board-thread flex w-full items-center gap-3 border-b border-gray-50 px-3 py-2.5 text-left transition dark:border-white/[0.04] ${active ? 'bg-indigo-50 dark:bg-indigo-500/10' : 'hover:bg-gray-50 dark:hover:bg-white/[0.04]'}">
+                    ${avatar}
+                    <span class="min-w-0 flex-1">
+                        <span class="flex items-center gap-2">
+                            <span class="min-w-0 flex-1 truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${esc(title)}</span>
+                            ${locked ? '<i class="fas fa-lock shrink-0 text-[10px] text-amber-500"></i>' : ''}
+                            <span class="shrink-0 text-[11px] text-gray-400">${last ? boardThreadTime(last.date) : ''}</span>
+                        </span>
+                        ${parent ? `<span class="block truncate text-[11px] text-gray-400">↳ ${esc(parent)}</span>` : ''}
+                        <span class="flex items-center gap-2">
+                            <span class="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-gray-400">${preview}</span>
+                            ${unread ? `<span class="pm-unread">${portfolio.unreadLabel(unread)}</span>` : ''}
+                        </span>
+                    </span>
+                </button>`;
+        }
+
+        // The board thread, then every Task the user can open: those with
+        // messages first (newest on top), then the quiet ones.
+        function renderBoardThreads() {
+            if (!boardThreads.scopeId) return;
+            const q = ($('#boardThreadSearch').val() || '').trim().toLowerCase();
+            const matches = (...texts) => !q || texts.some(t => (t || '').toLowerCase().includes(q));
+            const label = text => `<p class="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-gray-400">${text}</p>`;
+            const hint = text => `<p class="px-4 py-4 text-center text-xs text-gray-400">${text}</p>`;
+            let html = '';
+
+            if (matches(boardThreads.title, 'general')) {
+                html += boardThreadRowHtml({
+                    doctype: boardThreads.scopeDoctype, id: boardThreads.scopeId, title: boardThreads.title, last: boardThreads.general,
+                    avatar: '<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white"><i class="fas fa-comments text-sm"></i></span>',
+                });
+            }
+
+            const rows = boardThreads.tasks.filter(t => matches(t.task_name, t.parent_name));
+
+            if (rows.length) {
+                html += label('Tasks') + rows.map(t => boardThreadRowHtml({
+                    doctype: boardTaskDoctype(), id: t.task_id, title: t.task_name, last: t.last,
+                    parent: t.parent_name, locked: t.locked,
+                    // Brackets and dashes don't make initials: "(SFT) Lift" → "SL".
+                    avatar: initialsAvatar(t.task_name.replace(/[^\p{L}\p{N}\s]/gu, ' '), 40),
+                })).join('');
+            }
+
+            if (!boardThreads.loaded) html += hint('Loading task chats…');
+            else if (q && !rows.length) html += hint('No task matches your search.');
+            else if (!rows.length) html += hint('No tasks on this board yet.');
+
+            // Skip the DOM work (and the scroll jump) when a poll changed nothing.
+            if (html === boardThreads.html) return;
+            boardThreads.html = html;
+            $('#boardThreadList').html(html);
+        }
+
+        // Narrow screens show the list or the conversation, not both.
+        function showBoardThreadPane() {
+            $('#boardThreadPane').removeClass('hidden');
+            $('#boardChatPane').addClass('hidden').removeClass('flex');
+        }
+
+        function showBoardChatPane() {
+            $('#boardThreadPane').addClass('hidden');
+            $('#boardChatPane').removeClass('hidden').addClass('flex');
+        }
+
+        function openBoardChatTask() {
+            const task = findTaskInTree(boardChat.id, currentTasksCache);
+            if (!task) { toastr.warning('This task is no longer on the board.'); return; }
+            taskDetailStack = findAncestorTaskIds(task.eid, currentTasksCache) || [];
+            openTaskEntityDetail(task);
         }
 
         function closeBoardChat() {
@@ -5079,6 +6049,7 @@
                 const messages = (res.comments || []).slice().reverse(); // oldest first
 
                 const finish = () => {
+                    if ($('#boardChatList').is(':visible')) markChatRead(boardChat.doctype, boardChat.id, messages);
                     const sig = messages.map(m => m.id).join(',');
                     if (sig === boardChat.sig && !scrollToEnd) return;
                     boardChat.sig = sig;
@@ -5107,15 +6078,21 @@
         function loadBoardChatPeople() {
             const url = boardChatMentionUrl(), key = boardChatKey();
             if (!url) return;
-            $.get(url).done(list => {
+            // A Task chat shows only its assigned people; the board's own
+            // thread shows everyone, the viewer added to the list.
+            const task = isTaskThread();
+            $.get(url, task ? { people: 1 } : {}).done(list => {
                 if (key !== boardChatKey()) return;
-                const people = [{ username: PM_CURRENT_USER.username, name: PM_CURRENT_USER.name }, ...(Array.isArray(list) ? list : [])];
+                const others = Array.isArray(list) ? list : [];
+                const people = task ? others : [{ username: PM_CURRENT_USER.username, name: PM_CURRENT_USER.name }, ...others];
                 const shown = people.slice(0, 5).map((p, i) =>
                     `<span class="inline-block rounded-full ring-2 ring-white dark:ring-gray-900" style="margin-left:${i ? '-8px' : '0'}">${initialsAvatar(p.name || p.username, 28)}</span>`).join('');
                 const more = people.length > 5 ? `<span class="-ml-2 flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-gray-100 px-1.5 text-[10px] font-semibold text-gray-500 ring-2 ring-white dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-900">+${people.length - 5}</span>` : '';
+                const noun = `${people.length === 1 ? 'person' : 'people'}${task ? ' assigned' : ''}`;
+                const count = people.length ? `${people.length} ${noun}` : 'No one assigned';
                 $('#boardChatPeople')
                     .attr('title', people.map(p => p.name || p.username).join(', '))
-                    .html(`<div class="flex items-center">${shown}${more}</div><span class="ml-2 hidden text-xs text-gray-400 sm:inline">${people.length} ${people.length === 1 ? 'person' : 'people'}</span>`);
+                    .html(`<div class="flex items-center">${shown}${more}</div><span class="ml-2 hidden text-xs text-gray-400 sm:inline">${count}</span>`);
             });
         }
 
@@ -5237,6 +6214,9 @@
                 if (!val && !attachmentIds.length) { $btn.prop('disabled', false); return; }
                 $.post(`/comments/${doctype}/${id}`, { comment: val, attachment_ids: attachmentIds, _token: '{{ csrf_token() }}' })
                     .done(() => {
+                        delete boardThreads.drafts[key];
+                        if (doctype === 'TSK' || doctype === 'TTK') boardThreads.cardsStale = true;
+                        loadBoardThreads(); // moves this chat to the top
                         if (key !== boardChatKey()) return;
                         $('#boardChatInput').val('');
                         autosizeBoardChatInput();
@@ -5270,6 +6250,14 @@
             $(document).on('input', '#boardChatInput', autosizeBoardChatInput);
 
             $('#boardChatSendBtn').on('click', sendBoardChat);
+
+            $('#boardThreadList').on('click', '.board-thread', function () {
+                selectBoardThread($(this).attr('data-doctype'), $(this).attr('data-id'));
+                showBoardChatPane();
+            });
+            $('#boardThreadSearch').on('input', renderBoardThreads);
+            $('#boardChatBackBtn').on('click', showBoardThreadPane);
+            $('#boardChatOpenTaskBtn').on('click', openBoardChatTask);
 
             $('#boardChatMentionBtn').on('click', function () {
                 const $input = $('#boardChatInput');
@@ -5319,7 +6307,8 @@
             // #qc_pic and #project_tags/#qc_tags share the .select2(-tags)
             // classes but live in other modals and get their own init (with the right
             // dropdownParent) via initPicSelect()/initTagsSelect().
-            $('#task_assignees').select2({ width: '100%', allowClear: true, closeOnSelect: false, dropdownParent: $('#taskModal') });
+            pmInitAssignSelect($('#task_assignees'), $('#taskModal'));
+            initTagsSelect($('#task_tags'), $('#taskModal'));
 
             $('#task_attachments').on('change', function () {
                 stagedSubtaskFiles = stagedSubtaskFiles.concat(Array.from(this.files));
@@ -5344,7 +6333,7 @@
             });
 
             // ── Project detail modal open/close — no backdrop-click-close ──
-            $('#closeProjectDetailModal, #closeProjectDetailModalBtn').on('click', () => closeProjectDetail('push'));
+            $('#closeProjectDetailModal, #closeProjectDetailModalBtn').on('click', () => closeProjectDetail());
 
             $('#projectDetailEditBtn').on('click', function () {
                 if (currentDetailTaskId) {
@@ -5358,32 +6347,33 @@
 
             $(document).on('click', '.project-card-open', function (e) {
                 e.preventDefault();
-                openProjectDetail($(this).data('project-id'), 'push');
+                openProjectDetail($(this).data('project-id'));
             });
 
             window.addEventListener('popstate', function (e) {
-                if (e.state && e.state.projectId) {
-                    openProjectDetail(e.state.projectId, 'none');
-                } else if (e.state && e.state.taskEid) {
+                if (e.state && e.state.taskEid) {
                     const portfolio = Alpine.$data(document.getElementById('pmPortfolioRoot'));
-                    if (PM_CURRENT_TEAM_ID === e.state.teamId) {
-                        // Already on the right Team's board — just find and
-                        // reopen (at whatever drill depth it was at).
+                    const teamId = e.state.board?.type === 'TEAM' ? e.state.board.id : '';
+                    const projectId = e.state.board?.type === 'PROJECT' ? e.state.board.id : '';
+                    if (portfolio.teamId === teamId && portfolio.projectId === projectId) {
+                        // Already on the right board — just find and reopen
+                        // (at whatever drill depth it was at).
                         const target = findTaskByEid(e.state.taskEid, currentTasksCache);
                         if (target) {
                             taskDetailStack = findAncestorTaskIds(e.state.taskEid, currentTasksCache) || [];
-                            currentTaskApiBase = `{{ url('all-team') }}/${e.state.teamId}/tasks`;
-                            currentTaskDoctype = 'TTK';
-                            currentTaskRefreshFn = (cb) => portfolio.loadTeamTaskBoard(cb);
+                            currentTaskApiBase = portfolio.taskApiBase;
+                            currentTaskDoctype = portfolio.taskDoctype;
+                            currentTaskRefreshFn = (cb) => portfolio.refreshTaskBoard(cb);
                             openTaskEntityDetail(target, 'none');
                         }
                     } else {
-                        // Navigated back/forward across two different Teams'
+                        // Navigated back/forward across two different boards'
                         // tasks — switch board first, same deep-link path a
                         // fresh /task/{eid} page load uses.
-                        portfolio.teamId = e.state.teamId;
+                        portfolio.teamId = teamId;
+                        portfolio.projectId = projectId;
                         portfolio.pendingOpenTaskEid = e.state.taskEid;
-                        portfolio.loadTeamTaskBoard();
+                        portfolio.loadMainPanel();
                     }
                 } else {
                     $('#projectDetailModal').addClass('hidden');
@@ -5392,13 +6382,11 @@
                     PM_ENTITY_ID = null;
                     currentDetailTaskId = null;
                     taskDetailStack = [];
+                    if (e.state && e.state.scope) {
+                        Alpine.$data(document.getElementById('pmPortfolioRoot')).showScope(e.state.scope);
+                    }
                 }
             });
-
-            const initialProjectId = @json($openProjectId ?? null);
-            if (initialProjectId) {
-                openProjectDetail(initialProjectId, 'replace');
-            }
 
             // ── Shared detail modal's Back button (drilling into a nested
             // Task/Team-Task's own subtasks — see the .subtask-row handler
@@ -5407,7 +6395,9 @@
                 const prevId = taskDetailStack.pop();
                 if (!prevId) return;
                 const prev = findTaskInTree(prevId, currentTasksCache);
-                if (prev) openTaskEntityDetail(prev);
+                // A private parent has no detail view to go back to.
+                if (prev && prev.can_access === false) closeProjectDetail();
+                else if (prev) openTaskEntityDetail(prev);
             });
 
             // A child row drills into its OWN detail view (kind becomes
@@ -5426,15 +6416,20 @@
             $(document).on('click', '.delete-detail-subtask-btn', function (e) {
                 e.stopPropagation();
                 const subtaskId = $(this).data('subtask-id');
-                $.ajax({
-                    url: `${currentTaskApiBase}/${subtaskId}`,
-                    method: 'DELETE',
-                    data: { _token: '{{ csrf_token() }}' },
-                    success: function () {
-                        refreshTaskDetailContext(() => {
-                            Alpine.$data(document.getElementById('pmProjectShowRoot')).renderTaskTab();
-                        });
-                    }
+                pmConfirmArchiveTask(subtaskId).then((ok) => {
+                    if (!ok) return;
+                    $.ajax({
+                        url: `${currentTaskApiBase}/${subtaskId}`,
+                        method: 'DELETE',
+                        data: { _token: '{{ csrf_token() }}' },
+                        success: function (res) {
+                            toastr.success(res?.message || 'Archived');
+                            refreshTaskDetailContext(() => {
+                                Alpine.$data(document.getElementById('pmProjectShowRoot')).renderTaskTab();
+                            });
+                        },
+                        error: function (xhr) { toastr.error(xhr.responseJSON?.message || 'Something went wrong.'); }
+                    });
                 });
             });
 
@@ -5477,18 +6472,30 @@
             $(document).on('click', '.team-card-archive-btn', function (e) {
                 e.stopPropagation();
                 const taskId = $(this).data('task-id');
-                if (!confirm('Archive this task?')) return;
-                $.ajax({
-                    url: `${currentTaskApiBase}/${taskId}`,
-                    method: 'DELETE',
-                    data: { _token: '{{ csrf_token() }}' },
-                    success: function () { refreshTaskDetailContext(); },
-                    error: function (xhr) { toastr.error(xhr.responseJSON?.message || 'Something went wrong.'); }
+                const $card = $(this).parent().closest('[data-task-id]');
+                pmConfirmArchiveTask(taskId).then((ok) => {
+                    if (!ok) return;
+                    // Dim the card straight away instead of waiting for the
+                    // request + board reload to make it vanish.
+                    $card.css({ opacity: '0.4', pointerEvents: 'none' });
+                    $.ajax({
+                        url: `${currentTaskApiBase}/${taskId}`,
+                        method: 'DELETE',
+                        data: { _token: '{{ csrf_token() }}' },
+                        success: function (res) {
+                            toastr.success(res?.message || 'Task archived');
+                            refreshTaskDetailContext();
+                        },
+                        error: function (xhr) {
+                            $card.css({ opacity: '', pointerEvents: '' });
+                            toastr.error(xhr.responseJSON?.message || 'Something went wrong.');
+                        }
+                    });
                 });
             });
 
             // ── Task edit form (#taskModal) open/close ──
-            $('#closeTaskModal, #cancelTaskBtn').on('click', () => $('#taskModal').addClass('hidden'));
+            $('#closeTaskModal, #cancelTaskBtn').on('click', () => { $('#taskModal').addClass('hidden'); entityCanChat = true; });
 
             $('#taskForm').on('submit', function (e) {
                 e.preventDefault();
@@ -5502,10 +6509,14 @@
                 const parentId = !taskId ? pendingSubtaskParentId : null;
                 let serialized = $(this).serialize();
                 if (parentId) serialized += `&parent_task_id=${encodeURIComponent(parentId)}`;
-                const pics = splitTaskPicValues($('#task_assignees').val());
-                serialized += '&' + $.param({ assignees: pics.assignees, team_ids: pics.team_ids });
+                // A locked picker sends no PIC fields at all, so the server keeps them.
+                const picsLocked = $('#task_assignees').prop('disabled');
+                const pics = picsLocked ? {} : splitTaskPicValues($('#task_assignees').val());
+                serialized += '&' + $.param({ ...pics, tags: $('#task_tags').val() || [] });
+                // Lets the server tell "cleared every tag" apart from "didn't send tags".
+                serialized += '&tags_submitted=1';
                 // Lets the server tell "cleared every PIC" apart from "didn't send PICs".
-                if (currentTaskDoctype === 'TSK') serialized += '&pic_submitted=1';
+                if (currentTaskDoctype === 'TSK' && !picsLocked) serialized += '&pic_submitted=1';
 
                 $.ajax({
                     url, method,
@@ -5534,16 +6545,21 @@
 
             $('#deleteTaskBtn').on('click', function () {
                 const taskId = $('#task_id').val();
-                if (!taskId || !confirm('Archive this task?')) return;
-                $.ajax({
-                    url: `${currentTaskApiBase}/${taskId}`,
-                    method: 'DELETE',
-                    data: { _token: '{{ csrf_token() }}' },
-                    success: function () {
-                        $('#taskModal').addClass('hidden');
-                        closeProjectDetail('none');
-                        refreshTaskDetailContext();
-                    }
+                if (!taskId) return;
+                pmConfirmArchiveTask(taskId).then((ok) => {
+                    if (!ok) return;
+                    $.ajax({
+                        url: `${currentTaskApiBase}/${taskId}`,
+                        method: 'DELETE',
+                        data: { _token: '{{ csrf_token() }}' },
+                        success: function (res) {
+                            $('#taskModal').addClass('hidden');
+                            closeProjectDetail('replace');
+                            toastr.success(res?.message || 'Task archived');
+                            refreshTaskDetailContext();
+                        },
+                        error: function (xhr) { toastr.error(xhr.responseJSON?.message || 'Something went wrong.'); }
+                    });
                 });
             });
 
@@ -5576,7 +6592,7 @@
                     title: 'Add status column',
                     html: `
                         <div class="flex gap-2">
-                            <input id="swal_status_color" type="color" value="#6366F1" title="Column color"
+                            <input id="swal_status_color" type="color" value="#56b1f3" title="Column color"
                                 class="h-10 w-10 shrink-0 cursor-pointer rounded-lg border border-slate-300 p-1">
                             <input id="swal_status_name" type="text" placeholder="e.g. Blocked"
                                 class="swal2-input !m-0 !h-10 !w-full" style="width:100%">
@@ -5711,7 +6727,7 @@
             $('#confirmLinkBtn').on('click', function () {
                 $.post(`{{ url('projects') }}/${PM_PROJECT_ID}/link`, { linked_project_id: $('#linkProjectSelect').val(), _token: '{{ csrf_token() }}' }, function () {
                     $('#linkProjectModal').addClass('hidden');
-                    openProjectDetail(PM_PROJECT_ID, 'none');
+                    openProjectDetail(PM_PROJECT_ID);
                 });
             });
 
@@ -5719,12 +6735,34 @@
             $('#btnUploadProjectAttachment').on('click', function () {
                 const files = Array.from($('#projectAttachFiles')[0].files);
                 if (!files.length) { toastr.warning('Choose at least one file.'); return; }
-                uploadFilesToProjectAttachments(files, PM_ENTITY_DOCTYPE, PM_ENTITY_ID, () => {
+                const $btn = $(this).prop('disabled', true);
+                uploadFilesToProjectAttachments(files, PM_ENTITY_DOCTYPE, PM_ENTITY_ID, (res) => {
+                    $btn.prop('disabled', false);
+                    // Failed or nothing accepted — keep the picked files.
+                    if (!res) return;
                     toastr.success('Uploaded.');
-                    $('#projectAttachFiles').val('');
+                    clearStagedAttachments();
                     refreshEntityAttachments();
                 });
             });
+            $('#projectAttachFiles').on('change', renderStagedAttachments);
+            $('#projectAttachClear').on('click', clearStagedAttachments);
+            $('#projectAttachDrop')
+                .on('dragover', function (e) {
+                    e.preventDefault();
+                    $(this).addClass('ring-2 ring-indigo-400');
+                })
+                .on('dragleave', function (e) {
+                    if (!this.contains(e.originalEvent.relatedTarget)) $(this).removeClass('ring-2 ring-indigo-400');
+                })
+                .on('drop', function (e) {
+                    e.preventDefault();
+                    $(this).removeClass('ring-2 ring-indigo-400');
+                    const files = e.originalEvent.dataTransfer?.files;
+                    if (!files?.length) return;
+                    $('#projectAttachFiles')[0].files = files;
+                    renderStagedAttachments();
+                });
 
             $(document).on('click', '.attachment-row', function () {
                 openFilePreview($(this).data('name'), $(this).data('url'), $(this).data('id'));
@@ -5739,7 +6777,7 @@
                     inputValue: String($row.data('label') ?? ''),
                     showCancelButton: true,
                     confirmButtonText: 'Save',
-                    confirmButtonColor: '#4F46E5',
+                    confirmButtonColor: '#3193da',
                     inputValidator: v => (!v || !v.trim()) ? 'Name cannot be empty.' : undefined,
                 }).then(result => {
                     if (!result.isConfirmed) return;

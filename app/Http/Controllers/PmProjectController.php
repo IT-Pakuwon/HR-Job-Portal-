@@ -17,7 +17,9 @@ use App\Models\TrProjectTask;
 use App\Models\TrProjectTeam;
 use App\Models\TrTeamMember;
 use App\Models\User;
+use App\Models\TrProjectMessage;
 use App\Services\PmActivityLogger;
+use App\Services\PmChatUnread;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +28,9 @@ use Vinkla\Hashids\Facades\Hashids;
 class PmProjectController extends Controller
 {
     use HasAutonbr;
+
+    // Second number inside a Team's /projects/{eid} hash — see show().
+    private const TEAM_EID_TAG = 1;
 
     private function hasProjectAccess(): bool
     {
@@ -41,7 +46,7 @@ class PmProjectController extends Controller
 
     private function canBrowse(): bool
     {
-        return $this->hasProjectAccess() || $this->hasAdminAccess() || (bool) Auth::user()?->isPrimaryAdmin();
+        return $this->hasProjectAccess() || $this->hasAdminAccess();
     }
 
     // Creating Projects and managing them (edit, stage, link, archive,
@@ -49,7 +54,7 @@ class PmProjectController extends Controller
     // on Tasks only (see RequiresTaskAccess).
     private function canManageProjects(): bool
     {
-        return $this->hasAdminAccess() || (bool) Auth::user()?->isPrimaryAdmin();
+        return $this->hasAdminAccess();
     }
 
     private function assertCanManageProjects(): void
@@ -96,7 +101,7 @@ class PmProjectController extends Controller
             $teamIds->intersect($projectTeamIds)->isNotEmpty()
                 || $project->picUsernames()->contains($me)
                 || strtolower(trim((string) $project->created_by)) === $me
-                || Auth::user()->isPrimaryAdmin(),
+                || $this->hasAdminAccess(),
             403
         );
     }
@@ -137,8 +142,12 @@ class PmProjectController extends Controller
     {
         $teamIds = $project->teams->pluck('team_id');
 
-        return MsTeam::whereIn('team_id', $teamIds)->get()
-            ->flatMap(fn ($t) => $t->memberUsers()->pluck('username'))
+        // One query for every linked Team's active members (callers match
+        // these against ms_user themselves, so no per-Team user join here).
+        $members = $teamIds->isEmpty() ? collect() : TrTeamMember::whereIn('team_id', $teamIds)
+            ->where('status', 'A')->pluck('username');
+
+        return $members
             ->map(fn ($u) => strtolower(trim($u)))
             ->merge($project->picUsernames())
             ->push(strtolower(trim((string) $project->created_by)))
@@ -150,14 +159,30 @@ class PmProjectController extends Controller
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects(), ...$this->guessLanding()]);
     }
 
     public function kanban()
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects(), ...$this->guessLanding()]);
+    }
+
+    // What the page will most likely land on: the user's first starred Team,
+    // else their first starred Project (the sidebar lists starred Teams first).
+    // Only a hint so the browser can start that board's request in parallel
+    // with the sidebar request instead of waiting for it — the client
+    // re-checks it against the real sidebar and discards a wrong guess.
+    private function guessLanding(): array
+    {
+        $favorites = $this->myFavorites();
+        $teamId = $favorites->where('fav_type', 'TEAM')->first()?->ref_id;
+
+        return [
+            'guessTeamId' => $teamId,
+            'guessProjectId' => $teamId ? null : $favorites->where('fav_type', 'PROJECT')->first()?->ref_id,
+        ];
     }
 
     // Kept at /projects/gantt for old bookmarks — the Gantt tab was
@@ -444,10 +469,10 @@ class PmProjectController extends Controller
 
         $teamId = $request->query('team_id');
 
-        // Narrowing to one Team is only for that Team's members (myTeams()),
-        // module admins (every active Team), and the primary admin.
+        // Narrowing to one Team is only for that Team's members and module
+        // admins — myTeams() covers both.
         abort_if(
-            $teamId && !$teamIds->contains($teamId) && !Auth::user()->isPrimaryAdmin(),
+            $teamId && !$teamIds->contains($teamId),
             403,
             'You are not a member of this Team.'
         );
@@ -508,14 +533,24 @@ class PmProjectController extends Controller
             ->get(['tag_id', 'tag_name', 'color'])
             ->keyBy('tag_id');
 
+        // Member counts for the landing list — one grouped query for all Teams.
+        $memberCounts = $teamIds->isEmpty() ? collect() : TrTeamMember::where('status', 'A')
+            ->whereIn('team_id', $teamIds)
+            ->selectRaw('team_id, count(*) as total')
+            ->groupBy('team_id')
+            ->pluck('total', 'team_id');
+
         $teamsOut = $teams->map(fn ($t) => [
             'team_id' => $t->team_id,
+            'eid' => Hashids::encode($t->id, self::TEAM_EID_TAG),
             'team_name' => $t->team_name,
+            'member_count' => (int) ($memberCounts[$t->team_id] ?? 0),
             'is_favorite' => $favoriteTeamIds->contains($t->team_id),
         ])->sortByDesc('is_favorite')->values();
 
         $projectsOut = $projects->map(fn ($p) => [
             'project_id' => $p->project_id,
+            'eid' => Hashids::encode($p->id),
             'teams' => ($projectTeams->get($p->project_id) ?? collect())->map(fn ($pt) => [
                 'team_id' => $pt->team_id,
                 'team_name' => $teamNames->get($pt->team_id)?->team_name,
@@ -542,6 +577,35 @@ class PmProjectController extends Controller
             'availableStatuses' => $availableStatuses,
             'projects' => $projectsOut,
         ]);
+    }
+
+    // Unread chat counts for the sidebar's Teams / Projects, the Message tab
+    // and its chat list. Polled by the board page.
+    public function chatUnread()
+    {
+        abort_unless($this->canBrowse(), 403);
+
+        $unread = PmChatUnread::forUser(Auth::user(), $this->myTeams()->pluck('team_id'), $this->myProjectIds()->values());
+
+        // Cast so an empty list still reaches the page as an object.
+        return response()->json(['boards' => (object) $unread['boards'], 'threads' => (object) $unread['threads']]);
+    }
+
+    // The user has seen a chat thread up to message {last_id}.
+    public function chatRead(Request $request)
+    {
+        abort_unless($this->canBrowse(), 403);
+
+        $request->validate([
+            'doctype' => ['required', 'string', 'in:' . implode(',', TrProjectMessage::DOCTYPES)],
+            'refnbr' => ['required', 'string', 'max:20'],
+            'last_id' => ['required', 'integer', 'min:1'],
+        ]);
+        TrProjectTask::abortUnlessAccessible($request->doctype, $request->refnbr);
+
+        PmChatUnread::markRead(Auth::user(), $request->doctype, $request->refnbr, (int) $request->last_id);
+
+        return response()->json(['success' => true]);
     }
 
     // Toggle a "My Favorite" star for a Team or Project in the sidebar.
@@ -605,7 +669,7 @@ class PmProjectController extends Controller
 
         $teamIds = collect($request->input('team_ids', []))->unique()->values();
         $myTeamIds = $this->myTeams()->pluck('team_id');
-        abort_unless($teamIds->every(fn ($t) => $myTeamIds->contains($t)) || Auth::user()->isPrimaryAdmin(), 403);
+        abort_unless($teamIds->every(fn ($t) => $myTeamIds->contains($t)) || $this->hasAdminAccess(), 403);
 
         $picEntries = $request->input('pics', []);
         $this->validatePicEntries($picEntries, $teamIds->all());
@@ -678,24 +742,32 @@ class PmProjectController extends Controller
         return response()->json(['success' => true, 'message' => 'Project created successfully', 'project_id' => $project->project_id]);
     }
 
-    // Deep-link into a specific Project's detail modal — mirrors this app's
-    // /showticket/{eid} convention: a Hashids-encoded numeric id in the URL
-    // (not the raw ms_project.project_id business key), pre-opening the
-    // modal on the same portfolio board page rather than a separate route.
+    // /projects/{eid} — a Team's or a Project's own board. Mirrors this app's
+    // /showticket/{eid} convention: a Hashids-encoded numeric id in the URL,
+    // not the business key. Team and Project ids overlap, so a Team's eid
+    // also encodes TEAM_EID_TAG (see boardData()).
     public function show(string $eid)
     {
         abort_unless($this->canBrowse(), 403);
 
-        $id = Hashids::decode($eid)[0] ?? null;
-        abort_if(!$id, 404);
+        $parts = Hashids::decode($eid);
+        $isTeam = count($parts) === 2 && $parts[1] === self::TEAM_EID_TAG;
+        abort_unless($isTeam || count($parts) === 1, 404);
 
-        $project = MsProject::where('id', $id)->where('status', 'A')->firstOrFail();
-        $this->assertTeamAccess($project);
+        if ($isTeam) {
+            $team = MsTeam::where('id', $parts[0])->where('status', 'A')->firstOrFail();
+            abort_unless($team->isAccessibleBy(Auth::user()), 403);
+            $scope = ['openTeamId' => $team->team_id];
+        } else {
+            $project = MsProject::where('id', $parts[0])->where('status', 'A')->firstOrFail();
+            $this->assertTeamAccess($project);
+            $scope = ['openProjectBoardId' => $project->project_id];
+        }
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
             'canCreateProject' => $this->canManageProjects(),
-            'openProjectId' => $project->project_id,
+            ...$scope,
         ]);
     }
 
@@ -725,6 +797,21 @@ class PmProjectController extends Controller
     {
         $project = MsProject::where('project_id', $projectId)->firstOrFail();
         $this->assertTeamAccess($project);
+
+        // The Task board only needs the PIC picker's pool (Teams + eligible
+        // people), not the rest of the Overview — skip the ~10 other
+        // lookups it would otherwise pay for on every board load.
+        if (request()->boolean('lite')) {
+            $teamIds = $project->teams->pluck('team_id');
+            $usernames = $this->eligibleUsernames($project);
+
+            return response()->json([
+                'teams' => $teamIds->isEmpty() ? [] : MsTeam::whereIn('team_id', $teamIds)->get(['team_id', 'team_name'])->values(),
+                'eligible_users' => $usernames->isEmpty() ? [] : User::whereIn(DB::raw('lower(username)'), $usernames->all())
+                    ->orderBy('name')->get(['username', 'name'])
+                    ->map(fn ($u) => ['username' => $u->username, 'name' => $u->name])->values(),
+            ]);
+        }
 
         $linkableProjectIds = $this->myProjectIds()
             ->reject(fn ($id) => $id === $project->project_id);
@@ -813,7 +900,7 @@ class PmProjectController extends Controller
 
         $teamIds = collect($request->input('team_ids', []))->unique()->values();
         $myTeamIds = $this->myTeams()->pluck('team_id');
-        abort_unless($teamIds->every(fn ($t) => $myTeamIds->contains($t)) || Auth::user()->isPrimaryAdmin(), 403);
+        abort_unless($teamIds->every(fn ($t) => $myTeamIds->contains($t)) || $this->hasAdminAccess(), 403);
 
         $picEntries = $request->input('pics', []);
         $this->validatePicEntries($picEntries, $teamIds->all());

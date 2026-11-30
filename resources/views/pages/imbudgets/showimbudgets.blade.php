@@ -272,7 +272,7 @@
                                 <div class="col-span-2">
                                     <div class="flex items-start gap-2 rounded-md bg-gray-50 p-3 dark:bg-gray-700">
                                         <x-heroicon-o-clipboard-document-check class="mt-0.5 h-5 w-5 text-gray-400" />
-                                        <div class="flex flex-col">
+                                        <div class="text-base flex flex-col">
                                             <span class="text-gray-500 dark:text-gray-400">Purpose</span>
                                             <span class="break-words font-medium text-gray-900 dark:text-gray-300">
                                                 {{ $imbudget->keperluan }}
@@ -285,7 +285,7 @@
                                 <div class="col-span-2">
                                     <div class="flex items-start gap-2 rounded-md bg-gray-50 p-3 dark:bg-gray-700">
                                         <x-heroicon-o-clipboard-document-check class="mt-0.5 h-5 w-5 text-gray-400" />
-                                        <div class="flex flex-col">
+                                        <div class="text-base flex flex-col">
                                             <span class="text-gray-500 dark:text-gray-400">Reason for unbudgeted/over budget</span>
                                             <span class="break-words font-medium text-gray-900 dark:text-gray-300">
                                                 {{ $imbudget->imbudgetnote }}
@@ -360,7 +360,7 @@
                                 </table>
                             </div>
                             {{-- Attachment tab --}}
-                            <div x-show="activeTab === 'attachment'" class="flex-1 overflow-y-auto px-4">
+                            <div x-show="activeTab === 'attachment'" class="flex flex-col flex-1 overflow-y-auto px-4">
                                 <table class="w-full text-sm">
                                     <thead class="text-gray-600 dark:text-gray-300">
                                         <tr class="border-b border-gray-200 dark:border-gray-700">
@@ -375,7 +375,7 @@
                                 </table>
                                 {{-- Upload attachment (multi) --}}
                                 @if ($canUpload)
-                                    <div class="border-t border-gray-200 p-4 dark:border-gray-700">
+                                    <div class="mt-auto border-t border-gray-200 p-4 dark:border-gray-700">
                                         <form id="imbudgetAttachmentUploadForm" enctype="multipart/form-data">
                                             @csrf
                                             <div class="flex flex-col gap-3 md:flex-row md:items-center">
@@ -467,7 +467,7 @@
                                     <td class="px-4 py-2 text-left">{{ number_format((float) $item->budget_remain, 2) }}</td>
                                     <td class="px-4 py-2 text-left">{{ number_format((float) $item->budget_needed, 2) }}</td>
                                     <td class="px-4 py-2 text-left">{{ number_format((float) $item->budget_requested, 2) }}</td>
-                                    <td class="px-4 py-2">{{ $item->note }}</td>
+                                    <td class="text-base px-4 py-2">{{ $item->note }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

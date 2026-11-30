@@ -60,6 +60,33 @@ class AgreementLetterService
     }
 
     /**
+     * The "dikirimkan kepada kami ke alamat" lines. A company with its own address in
+     * config/agreement_letters.php uses it; every other one gets the Legal Department at
+     * Gandaria 8, attention to the agreement's PIC Legal.
+     *
+     * @return array<int, array{text: string, bold?: bool}>
+     */
+    public function returnAddress(TrAgreement $agreement, string $companyName): array
+    {
+        if ($configured = $this->profile($agreement)['return_address'] ?? []) {
+            return $configured;
+        }
+
+        $attention = TrAgreement::picDisplayNames($agreement->picLegalList());
+
+        return [
+            ['text' => $companyName, 'bold' => true],
+            ['text' => 'Legal Department', 'bold' => true],
+            ['text' => 'Gandaria 8 Office Tower, 32nd Floor'],
+            ['text' => 'Jl. Sultan Iskandar Muda'],
+            ['text' => 'Kebayoran Lama'],
+            ['text' => 'Jakarta Selatan'],
+            ['text' => 'Tel. 021-2900 8000'],
+            ['text' => 'U.p.: '.($attention ?: '-')],
+        ];
+    }
+
+    /**
      * The letter issued for this agreement's current follow-up cycle, created
      * on first use. Idempotent: a retry, the Surat 2 email re-printing Surat 1,
      * and the escalation email re-printing Surat 2 all get the same number.
@@ -171,51 +198,44 @@ class AgreementLetterService
     }
 
     /**
-     * "Lantai 15 unit E, F, G, H" from floor_id 15 + unit_id OTBOAC150000E-H.
-     * A unit id that doesn't end in a letter range is printed as-is.
+     * "Lantai 15 Unit E, F, G, H" from Floor LOI / Unit LOI, each falling back to floor_id / unit_id
+     * when blank. A fallback unit id ending in a letter range (OTBOAC150000E-H) prints just the letters.
      */
     public function unitText(TrAgreement $agreement): string
     {
-        $parts = [];
-
-        $floor = ltrim((string) $agreement->floor_id, '0');
-
-        if ($floor !== '') {
-            $parts[] = 'Lantai '.$floor;
-        }
-
         $unit = trim((string) $agreement->unit_id);
 
         if (preg_match('/([A-Z])-([A-Z])$/', $unit, $m) && $m[1] <= $m[2]) {
-            $parts[] = 'unit '.implode(', ', range($m[1], $m[2]));
-        } elseif ($unit !== '') {
-            $parts[] = 'unit '.$unit;
+            $unit = implode(', ', range($m[1], $m[2]));
         }
 
-        return implode(' ', $parts);
+        return $this->floorUnitText($agreement, $unit);
     }
 
     /**
-     * "Lantai 2, Unit 208" for a mall shop. The unit is only printed when it
-     * looks like a real unit number; the raw lot codes the mall data carries
-     * (e.g. MKK00001000001) mean nothing to a tenant, so they are left out.
+     * "Lantai 3 Unit 208" from Floor LOI / Unit LOI, each falling back to floor_id / unit_id when blank.
      */
     public function mallUnitText(TrAgreement $agreement): string
     {
+        return $this->floorUnitText($agreement, trim((string) $agreement->unit_id));
+    }
+
+    protected function floorUnitText(TrAgreement $agreement, string $fallbackUnit): string
+    {
+        $floor = trim((string) $agreement->floor_loi) ?: trim((string) $agreement->floor_id);
+        $unit = trim((string) $agreement->unit_loi) ?: $fallbackUnit;
+
         $parts = [];
 
-        $floor = ltrim((string) $agreement->floor_id, '0');
+        // Legal types these freely, so "LANTAI 3" must not come out as "Lantai LANTAI 3".
+        foreach (['Lantai' => $floor, 'Unit' => $unit] as $label => $value) {
+            $value = preg_replace('/^'.$label.'\b\s*/i', '', $value);
 
-        if ($floor !== '') {
-            $parts[] = 'Lantai '.$floor;
+            if ($value !== '') {
+                $parts[] = $label.' '.$value;
+            }
         }
 
-        $unit = trim((string) $agreement->unit_id);
-
-        if (preg_match('/^\d{1,4}[A-Za-z]?$/', $unit)) {
-            $parts[] = 'Unit '.$unit;
-        }
-
-        return implode(', ', $parts);
+        return implode(' ', $parts);
     }
 }
