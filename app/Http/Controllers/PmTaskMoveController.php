@@ -23,6 +23,7 @@ use App\Models\TrTeamTaskAssignee;
 use App\Models\TrTeamTaskTag;
 use App\Services\PmActivityLogger;
 use App\Services\PmChatAccess;
+use App\Services\PmChatNotify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -390,6 +391,9 @@ class PmTaskMoveController extends Controller
                     ->update(['doctype' => $to['doctype'] . 'COVER', 'refnbr' => $new]);
             }
         });
+
+        // Outside the transaction: a missing table must not undo the move.
+        PmChatNotify::moveThreads($from['doctype'], $to['doctype'], $idMap);
 
         return ['root_id' => $idMap[$root->task_id], 'people' => $dropped];
     }

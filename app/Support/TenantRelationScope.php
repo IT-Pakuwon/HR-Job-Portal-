@@ -32,6 +32,22 @@ class TenantRelationScope
             return null;
         }
 
+        return self::companySiteIds($user);
+    }
+
+    /**
+     * The sites of the companies the user has access to, whatever the user's roles (admins included).
+     *
+     * @param \App\Models\User|null $user  defaults to the signed-in user
+     * @return string[]
+     */
+    public static function companySiteIds($user = null): array
+    {
+        $user ??= Auth::user();
+        if (! $user) {
+            return [];
+        }
+
         $companies = Usercpny::where('username', $user->username)
             ->where('status', 'A')
             ->pluck('cpny_id')

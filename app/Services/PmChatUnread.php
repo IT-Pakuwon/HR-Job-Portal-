@@ -25,14 +25,18 @@ class PmChatUnread
      * Unread counts for the given boards, limited to the Task chats the user
      * takes part in (same rule as the Message tab's chat list).
      *
-     * @return array{boards: array<string,int>, threads: array<string,int>}
+     * @return array{boards: array<string,int>, threads: array<string,int>, quiet: list<string>}
      *         boards:  'TEAM/{team_id}' | 'PRJ/{project_id}' => total, Task chats included
      *         threads: '{doctype}/{refnbr}' => count
+     *         quiet:   threads left out of the totals by the user's settings
      */
     public static function forUser(User $user, Collection $teamIds, Collection $projectIds): array
     {
         $boards = [];
         $threads = [];
+        $quiet = [];
+
+        $settings = PmChatNotify::forUser(self::username($user));
 
         try {
             $counts = self::unreadCounts(self::username($user));
@@ -43,18 +47,29 @@ class PmChatUnread
                 Log::warning('PmChatUnread: could not read unread counts', ['err' => $e->getMessage()]);
             }
 
-            return compact('boards', 'threads');
+            return compact('boards', 'threads', 'quiet');
         }
 
-        $add = function (string $board, string $thread, int $total) use (&$boards, &$threads) {
-            $boards[$board] = ($boards[$board] ?? 0) + $total;
-            $threads[$thread] = $total;
+        // A quiet chat keeps its own count, but adds to its board's total only
+        // what the user still wants to hear about.
+        $add = function (string $board, string $thread, object $row) use (&$boards, &$threads, &$quiet, $settings) {
+            $threads[$thread] = (int) $row->total;
+            $counted = match ($settings->get($thread)->level ?? 'all') {
+                'mute' => 0,
+                'mentions' => (int) $row->mentions,
+                default => (int) $row->total,
+            };
+            if ($counted) {
+                $boards[$board] = ($boards[$board] ?? 0) + $counted;
+            } else {
+                $quiet[] = $thread;
+            }
         };
 
         foreach (['TEAM' => $teamIds, 'PRJ' => $projectIds] as $doctype => $ids) {
             foreach ($counts->get($doctype, collect()) as $row) {
                 if ($ids->contains($row->refnbr)) {
-                    $add("$doctype/$row->refnbr", "$doctype/$row->refnbr", (int) $row->total);
+                    $add("$doctype/$row->refnbr", "$doctype/$row->refnbr", $row);
                 }
             }
         }
@@ -91,13 +106,13 @@ class PmChatUnread
                     }
                     if (($canOpen === null || ($canOpen[$task->task_id] ?? false))
                         && PmChatAccess::includes($audiences->get($task->task_id), $user)) {
-                        $add("$boardType/$boardId", "$doctype/$task->task_id", (int) $row->total);
+                        $add("$boardType/$boardId", "$doctype/$task->task_id", $row);
                     }
                 }
             }
         }
 
-        return compact('boards', 'threads');
+        return compact('boards', 'threads', 'quiet');
     }
 
     // Moves the user's read position in a thread forward, never back.
@@ -113,7 +128,7 @@ class PmChatUnread
         );
     }
 
-    // doctype => rows of (doctype, refnbr, total) newer than what was read.
+    // doctype => rows of (doctype, refnbr, total, mentions) newer than what was read.
     private static function unreadCounts(string $username): Collection
     {
         $db = DB::connection('pgsql5');
@@ -142,7 +157,11 @@ class PmChatUnread
             ->whereRaw("lower(trim(coalesce(m.username, ''))) <> ?", [$username])
             ->where(fn ($q) => $q->whereNull('m.message_type')->orWhere('m.message_type', '!=', 'Private'))
             ->groupBy('m.doctype', 'm.refnbr')
-            ->selectRaw('m.doctype, m.refnbr, count(*) as total')
+            // Same rule as PmChatNotify::mentions().
+            ->selectRaw(
+                'm.doctype, m.refnbr, count(*) as total, count(*) filter (where m.message ~* ?) as mentions',
+                ['@' . preg_quote($username) . '(?![[:alnum:]_]|\.[[:alnum:]_])']
+            )
             ->get()
             ->groupBy('doctype');
     }

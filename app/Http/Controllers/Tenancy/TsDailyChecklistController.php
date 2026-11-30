@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Tenancy;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\PicksTenants;
+use App\Http\Controllers\Traits\TenantAttachmentRules;
+use App\Http\Controllers\Traits\UploadsToGcs;
 use App\Models\Tenancy\TsDailyChecklist;
 use App\Models\Tenancy\TsFloor;
 use App\Models\Tenancy\TsTenant;
@@ -11,6 +13,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Vinkla\Hashids\Facades\Hashids;
 
 /**
@@ -20,6 +24,11 @@ use Vinkla\Hashids\Facades\Hashids;
 class TsDailyChecklistController extends Controller
 {
     use PicksTenants;
+    use UploadsToGcs;
+    use TenantAttachmentRules;
+
+    /** msattachment.doctype of the checklist files. */
+    private const DOCTYPE = 'DCL';
 
     private function authorizeChecklist(): void
     {
@@ -180,7 +189,108 @@ class TsDailyChecklistController extends Controller
                 'time'  => substr((string) $a->created_datetime, 0, 16),
             ])->values();
 
-        return $this->shape($row, $this->userNames(collect([$row]))) + ['activities' => $activities];
+        return $this->shape($row, $this->userNames(collect([$row]))) + ['activities' => $activities, 'attachments' => $this->attachments($row)];
+    }
+
+    // ---- attachments (msattachment, doctype DCL; images or video, max 5 MB: TenantAttachmentRules) ----
+
+    /** msattachment.refnbr (13 characters): the checklist has no document number of its own. */
+    private function refNbr(int $id): string
+    {
+        return self::DOCTYPE . str_pad((string) $id, 10, '0', STR_PAD_LEFT);
+    }
+
+    private function attachments(TsDailyChecklist $row)
+    {
+        $files = DB::connection('mysql5')->table('msattachment')
+            ->where('doctype', self::DOCTYPE)->where('refnbr', $this->refNbr($row->id))->where('status', 'A')
+            ->orderBy('id')->get(['id', 'name', 'fileextension', 'created_user', 'created_datetime']);
+        $names = User::query()->whereIn('username', $files->pluck('created_user')->filter()->unique()->values())->pluck('name', 'username');
+        $me = (string) Auth::user()->username;
+
+        return $files->map(fn ($f) => [
+            'eid'        => Hashids::encode($f->id),
+            'name'       => $f->name . '.' . $f->fileextension,
+            'is_image'   => in_array(strtolower($f->fileextension), ['jpg', 'jpeg', 'png'], true),
+            'url'        => route('tenantsupport.dailychecklist.attachment', Hashids::encode($f->id)),
+            'user'       => $names[$f->created_user] ?? $f->created_user,
+            'time'       => substr((string) $f->created_datetime, 0, 16),
+            // whoever uploaded a file may remove it
+            'can_delete' => $row->status !== 'X' && strcasecmp((string) $f->created_user, $me) === 0,
+        ])->values();
+    }
+
+    /** att-wps/<site>/DCL/<year>/<refnbr>/<random>.<ext> */
+    public function upload(Request $request, string $eid)
+    {
+        $this->authorizeChecklist();
+        $request->validate(['file' => 'required|file']);
+        $row = $this->find($eid);
+        abort_if($row->status === 'X', 409, 'Daily checklist ini sudah dibatalkan.');
+
+        $file = $request->file('file');
+        if ($error = $this->tenantUploadError($file)) {
+            return response()->json(['message' => $file->getClientOriginalName() . ': ' . $error], 422);
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension());
+        $site = explode(',', (string) $row->siteids)[0] ?: 'GEN';
+        $period = substr((string) $row->checklist_date, 0, 4);
+        $refnbr = $this->refNbr($row->id);
+        $stored = Str::random(32) . '.' . $ext;
+
+        try {
+            $this->gcsClient()->bucket(config('filesystems.disks.gcs.bucket'))
+                ->upload(fopen($file->getRealPath(), 'r'), ['name' => $this->tenantObjectPath($site, self::DOCTYPE, $period, $refnbr, $stored)]);
+        } catch (\Throwable $e) {
+            Log::warning('Daily checklist upload failed: ' . $e->getMessage());
+
+            return response()->json(['message' => 'File gagal diunggah, coba lagi.'], 500);
+        }
+
+        $user = Auth::user()->username;
+        DB::connection('mysql5')->table('msattachment')->insert([
+            'refnbr' => $refnbr, 'doctype' => self::DOCTYPE, 'siteid' => $site, 'period' => $period,
+            'name' => mb_substr(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 0, 255), 'filename' => $stored, 'fileextension' => $ext, 'status' => 'A',
+            'created_user' => $user, 'created_datetime' => now(), 'lastupdate_user' => $user, 'lastupdate_datetime' => now(),
+        ]);
+
+        return response()->json(['attachments' => $this->attachments($row)]);
+    }
+
+    /** The stored file and its checklist, only when the user may see that checklist. */
+    private function findAttachment(string $aeid): array
+    {
+        $file = DB::connection('mysql5')->table('msattachment')
+            ->where('id', Hashids::decode($aeid)[0] ?? 0)->where('doctype', self::DOCTYPE)->where('status', 'A')->first();
+        abort_unless($file, 404);
+        $row = $this->base()->where('tr_dailychecklist.id', (int) substr($file->refnbr, strlen(self::DOCTYPE)))->firstOrFail();
+
+        return [$file, $row];
+    }
+
+    public function attachment(string $aeid)
+    {
+        $this->authorizeChecklist();
+        [$file] = $this->findAttachment($aeid);
+
+        $url = $this->gcsSignedUrl($this->tenantObjectPath($file->siteid, self::DOCTYPE, $file->period, $file->refnbr, $file->filename), 15);
+        abort_unless($url, 404);
+
+        return redirect()->away($url);
+    }
+
+    public function removeAttachment(string $aeid)
+    {
+        $this->authorizeChecklist();
+        [$file, $row] = $this->findAttachment($aeid);
+        abort_if($row->status === 'X', 409, 'Daily checklist ini sudah dibatalkan.');
+        abort_unless(strcasecmp((string) $file->created_user, (string) Auth::user()->username) === 0, 403, 'Hanya pengunggah yang dapat menghapus file ini.');
+
+        DB::connection('mysql5')->table('msattachment')->where('id', $file->id)
+            ->update(['status' => 'X', 'lastupdate_user' => Auth::user()->username, 'lastupdate_datetime' => now()]);
+
+        return response()->json(['attachments' => $this->attachments($row)]);
     }
 
     public function show(string $eid)
@@ -194,14 +304,13 @@ class TsDailyChecklistController extends Controller
     {
         $data = $request->validate([
             'date'        => 'required|date_format:Y-m-d',
-            'pic'         => 'required|string|max:100',
             'tenantid'    => 'nullable|integer',
             'floorid'     => 'nullable|integer',
             'subject'     => 'required|string|max:200',
             'description' => 'nullable|string|max:5000',
             'remarks'     => 'nullable|string|max:5000',
         ], [], [
-            'date' => 'Date', 'pic' => 'PIC Checklist', 'tenantid' => 'Tenant Name', 'floorid' => 'Floor',
+            'date' => 'Date', 'tenantid' => 'Tenant Name', 'floorid' => 'Floor',
             'subject' => 'Subject', 'description' => 'Deskripsi', 'remarks' => 'Remarks',
         ]);
 
@@ -220,7 +329,6 @@ class TsDailyChecklistController extends Controller
 
         $columns = [
             'checklist_date' => $data['date'],
-            'pic'            => $data['pic'],
             'tenantid'       => $tenantId,
             'floorid'        => $floorId,
             'subject'        => $data['subject'],
@@ -258,6 +366,8 @@ class TsDailyChecklistController extends Controller
 
         $id = DB::connection('mysql5')->transaction(function () use ($columns, $status) {
             $row = TsDailyChecklist::create($columns + [
+                // PIC Checklist is whoever creates the entry; editing keeps it
+                'pic'              => mb_substr(Auth::user()->name ?: Auth::user()->username, 0, 100),
                 'status'           => $status,
                 'created_user'     => Auth::user()->username,
                 'created_datetime' => now(),

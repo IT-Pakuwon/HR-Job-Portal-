@@ -94,6 +94,34 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- The My Page app has its own notification screen, so this only applies to the web header bell --}}
+                @if (!request()->boolean('embed'))
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-6 py-4 dark:border-gray-700">
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+                                <i class="fa-solid fa-bell text-xs"></i>
+                            </span>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-100">Notification panel</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Where the list opens when you click the
+                                    bell</p>
+                            </div>
+                        </div>
+                        <div id="notifPanelChoice" role="radiogroup" aria-label="Notification panel"
+                            class="flex w-full rounded-full bg-gray-100 p-1 sm:inline-flex sm:w-auto dark:bg-gray-700">
+                            @foreach (['default' => ['Default', 'fa-window-maximize'], 'right' => ['Open from right', 'fa-arrow-left']] as $val => [$label, $icon])
+                                <button type="button" role="radio" data-panel="{{ $val }}"
+                                    aria-checked="{{ $notifPanel === $val ? 'true' : 'false' }}"
+                                    class="theme-opt {{ $notifPanel === $val ? 'on' : '' }} inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-gray-500 transition sm:flex-none dark:text-gray-300">
+                                    <i class="fa-solid {{ $icon }} text-[10px]"></i> {{ $label }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <!-- My Trainings & Stars -->
@@ -522,10 +550,26 @@
 
         (function () {
             const s = document.createElement('style');
-            s.textContent = '#themeChoice .theme-opt.on{background:#fff;color:#3193da;box-shadow:0 1px 3px #0f172a26}'
-                + '.dark #themeChoice .theme-opt.on{background:#0f172a;color:#67e8f9}';
+            s.textContent = '#themeChoice .theme-opt.on,#notifPanelChoice .theme-opt.on{background:#fff;color:#3193da;box-shadow:0 1px 3px #0f172a26}'
+                + '.dark #themeChoice .theme-opt.on,.dark #notifPanelChoice .theme-opt.on{background:#0f172a;color:#67e8f9}';
             document.head.appendChild(s);
         })();
+
+        $('#notifPanelChoice').on('click', '.theme-opt', function () {
+            if (this.classList.contains('on')) return;
+
+            $.ajax({
+                url: '{{ route('profile.notif-panel.update') }}',
+                type: 'POST',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                data: { notif_panel: this.dataset.panel },
+                // the header bell is rendered by the server, so reload to apply the new position
+                success: function () { window.location.reload(); },
+                error: function (xhr) {
+                    toastr.error(xhr.responseJSON?.message || 'Failed to save notification preference');
+                }
+            });
+        });
 
         $('#changePasswordForm').submit(function(e) {
             e.preventDefault();

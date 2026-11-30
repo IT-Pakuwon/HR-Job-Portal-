@@ -115,18 +115,75 @@ class ApprovalDashboardController extends Controller
         return $this->getApprovalCollection($request, 'P');
     }
 
-    // A user's approval lines for one status (the cheap first step of building the list).
-    private function approvalRowsFor(string $conn, string $table, string $username, string $status): Collection
+    /**
+     * Doctype prefixes (CS, PB, SIK ...) of the documents this user has approval lines for, with the company of the
+     * line: all the doctype dropdowns need. Read from the document numbers, so no document list is built.
+     */
+    public function approvalDoctypes(Request $request, array $statuses = ['P', 'A']): Collection
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return collect();
+        }
+
+        $aprM = new TrApproval();
+
+        $rows = $this->approvalLines(
+            $aprM->getConnectionName() ?: config('database.default'),
+            $aprM->getTable(),
+            strtolower(trim((string) $user->username))
+        )
+            ->selectRaw("substring(upper(trim(refnbr)) from '^[A-Z]+') as doctype, aprv_cpnyid as cpnyid")
+            ->distinct()
+            ->whereIn('status', $statuses)
+            ->get()
+            ->map(fn ($r) => ['doctype' => $r->doctype, 'cpnyid' => $r->cpnyid]);
+
+        foreach ($statuses as $status) {
+            $rows = $rows->concat($this->getTenancyApprovals($request, $status)->map(fn ($r) => [
+                'doctype' => preg_match('/^[A-Z]+/', (string) $r['docid'], $m) ? $m[0] : null,
+                'cpnyid' => $r['cpnyid'],
+            ]));
+        }
+
+        return $rows->filter(fn ($r) => !empty($r['doctype']))->values();
+    }
+
+    /** Changes only when the user's approved lines change: a cache key for numbers taken from Approval History. */
+    public function historyFingerprint(Request $request): string
+    {
+        $username = strtolower(trim((string) $request->user()?->username));
+        $aprM = new TrApproval();
+
+        $lines = $this->approvalRowsFor($aprM->getConnectionName() ?: config('database.default'), $aprM->getTable(), $username, 'A')
+            ->map(fn ($r) => json_encode($r))
+            ->sort()
+            ->implode('|');
+
+        $tenancy = $this->getTenancyApprovals($request, 'A')->pluck('docid')->sort()->implode('|');
+
+        return md5($username.'|'.$lines.'|'.$tenancy);
+    }
+
+    // The approval lines naming this user (the username column can hold a comma-separated list).
+    private function approvalLines(string $conn, string $table, string $username): \Illuminate\Database\Query\Builder
     {
         return DB::connection($conn)
             ->table($table)
-            ->select('refnbr', 'aprv_datebefore', 'aprv_cpnyid', 'aprv_departementid')
             ->whereRaw(
                 "(',' || lower(regexp_replace(coalesce(aprv_username,''), '\s+', '', 'g')) || ',') like ?",
                 ['%,'.$username.',%']
             )
+            ->whereNotNull('aprv_datebefore');
+    }
+
+    // A user's approval lines for one status (the cheap first step of building the list).
+    private function approvalRowsFor(string $conn, string $table, string $username, string $status): Collection
+    {
+        return $this->approvalLines($conn, $table, $username)
+            ->select('refnbr', 'aprv_datebefore', 'aprv_cpnyid', 'aprv_departementid')
             ->where('status', $status)
-            ->whereNotNull('aprv_datebefore')
             ->get();
     }
 

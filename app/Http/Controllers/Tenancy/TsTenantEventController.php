@@ -165,7 +165,11 @@ class TsTenantEventController extends Controller
             abort_if($allSites === '', 422, 'Akun Anda belum punya akses ke site mana pun.');
             $tenantId = null;
         }
-        abort_if($tenantId && ! $this->tenants()->where('id', $tenantId)->exists(), 422, 'Tenant tersebut di luar akses Anda.');
+        abort_if(
+            $tenantId && (int) $event?->tenantid !== (int) $tenantId && ! $this->tenants()->where('id', $tenantId)->exists(),
+            422,
+            'Tenant tersebut di luar akses Anda.'
+        );
 
         $dates = [];
         if ($data['date_mode'] === 'S') {

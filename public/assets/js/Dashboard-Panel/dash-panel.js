@@ -587,7 +587,7 @@
             el.next.disabled = page >= pages - 1;
         }
 
-        function load(resetPage = true) {
+        function load(resetPage = true, force = false) {
             if (ctrl) ctrl.abort();
             ctrl = new AbortController();
             fetch(root.dataset.dpUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' }, signal: ctrl.signal })
@@ -595,7 +595,7 @@
                 .then((res) => {
                     const data = res.data || [];
                     // Don't swap the list while the pointer is on it: it would pull a link out from under a click.
-                    if (hovering) { pending = data; return; }
+                    if (hovering && !force) { pending = data; return; }
                     rows = data;
                     if (resetPage) page = 0;
                     draw();
@@ -626,6 +626,17 @@
             if (el.countdown) el.countdown.textContent = fmt(Math.max(remaining, 0));
             if (remaining <= 0) { remaining = REFRESH_SECONDS; load(false); }
         }, 1000);
+
+        // Back on this tab: reload at once (search, status filter and page are kept).
+        const onReturn = () => {
+            if (!root.isConnected) { document.removeEventListener('visibilitychange', onReturn); return; }
+            if (document.hidden) return;
+            hovering = false;
+            pending = null;
+            remaining = REFRESH_SECONDS;
+            load(false, true);
+        };
+        document.addEventListener('visibilitychange', onReturn);
 
         if (el.countdown) el.countdown.textContent = fmt(remaining);
         load();

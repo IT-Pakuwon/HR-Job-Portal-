@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use App\Models\SysUserUiPref;
 use App\Services\DocumentNotificationService;
+use App\Services\NotificationDetails;
 
 class DocumentNotificationController extends Controller
 {
@@ -25,13 +27,16 @@ class DocumentNotificationController extends Controller
         }
 
         // Serve from cache if available (scheduler refreshes every minute)
-        if (($cached = Cache::get($cacheKey)) !== null) {
-            return response()->json(['data' => $cached]);
+        if (($data = Cache::get($cacheKey)) === null) {
+            // Cache miss (first load) — build live and cache for 90 seconds
+            $data = DocumentNotificationService::buildForUser($username);
+            Cache::put($cacheKey, $data, now()->addSeconds(90));
         }
 
-        // Cache miss (first load) — build live and cache for 90 seconds
-        $data = DocumentNotificationService::buildForUser($username);
-        Cache::put($cacheKey, $data, now()->addSeconds(90));
+        // The right drawer has room to show what each document is about
+        if (SysUserUiPref::notifPanelFor($username) === 'right') {
+            $data = NotificationDetails::attach($username, $data);
+        }
 
         return response()->json(['data' => $data]);
     }

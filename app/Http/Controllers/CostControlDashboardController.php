@@ -351,31 +351,10 @@ class CostControlDashboardController extends Controller
     {
         abort_unless($request->ajax(), 404);
 
-        $tab = $request->query('tab', 'approval');
+        $statuses = $request->query('tab') === 'approval-history' ? ['A'] : ['P'];
 
-        if ($tab === 'approval-history') {
-            $data = collect(
-                $this->approvalController
-                    ->approveJson($request)
-                    ->getData(true)['data'] ?? []
-            );
-        } else {
-            $data = collect(
-                $this->approvalController
-                    ->waitingJson($request)
-                    ->getData(true)['data'] ?? []
-            );
-        }
-
-        $docids = $data
-            ->pluck('docid')
-            ->map(function ($docid) {
-                preg_match('/^[A-Z]+/', $docid, $match);
-                return $match[0] ?? null;
-            })
-            ->filter()
-            ->unique()
-            ->values();
+        // from the document numbers of the user's approval lines: no document list has to be built
+        $docids = $this->approvalController->approvalDoctypes($request, $statuses)->pluck('doctype')->unique()->values();
 
         $rows = Autonbr::query()
             ->select('doctype', 'doctype_descr')

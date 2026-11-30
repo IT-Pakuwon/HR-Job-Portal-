@@ -157,6 +157,13 @@
             el(x.sec, 'next').addEventListener('click', () => { state[x.key].page++; load(x.key); });
         });
 
+        // back on this tab: reload the open list (its search, filter and page are kept)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) return;
+            const shown = mine.find((x) => !x.sec.hidden);
+            if (shown) load(shown.key);
+        });
+
         // Delegated + capture, so it runs before the approval panel's own click handler (which then reloads its list as usual).
         bar.addEventListener('click', (e) => {
             // my-tab-*: the My Activity tab added by my-activity.blade.php
@@ -182,4 +189,5 @@
     setup();
     loadSummary();
     setInterval(() => { if (!document.hidden) loadSummary(); }, refreshMs());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadSummary(); });
 })();

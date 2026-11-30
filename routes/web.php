@@ -1703,6 +1703,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', 'index')->name('tenantsupport.dailychecklist');
             Route::get('/data', 'data')->name('tenantsupport.dailychecklist.data');
             Route::get('/tenants', 'tenantSearch')->name('tenantsupport.dailychecklist.tenants');
+            Route::get('/attachment/{aeid}', 'attachment')->name('tenantsupport.dailychecklist.attachment');
+            Route::delete('/attachment/{aeid}', 'removeAttachment')->name('tenantsupport.dailychecklist.attachment.remove');
+            Route::post('/{eid}/upload', 'upload')->name('tenantsupport.dailychecklist.upload');
             Route::post('/', 'store')->name('tenantsupport.dailychecklist.store');
             Route::get('/{eid}', 'show')->name('tenantsupport.dailychecklist.show');
             Route::put('/{eid}', 'update')->name('tenantsupport.dailychecklist.update');
@@ -1716,6 +1719,15 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/', 'store')->name('tenantsupport.activitylog.store');
             Route::put('/{eid}', 'update')->name('tenantsupport.activitylog.update');
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.activitylog.destroy');
+        });
+        Route::controller(App\Http\Controllers\Tenancy\TsViolationLogController::class)->prefix('tenant-support/violation-log')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.violationlog');
+            Route::get('/data', 'data')->name('tenantsupport.violationlog.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.violationlog.tenants');
+            Route::get('/photo/{aeid}', 'photo')->name('tenantsupport.violationlog.photo');
+            Route::post('/', 'store')->name('tenantsupport.violationlog.store');
+            Route::put('/{eid}', 'update')->name('tenantsupport.violationlog.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.violationlog.destroy');
         });
         Route::controller(App\Http\Controllers\Tenancy\TsTenantEventController::class)->prefix('tenant-support/calendar')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.calendar');
@@ -1998,6 +2010,7 @@ Route::middleware(['auth'])->group(function () {
             // Unread chat badges (Task Management sidebar / Message tab).
             Route::get('/chat-unread', 'chatUnread')->name('chat-unread');
             Route::post('/chat-read', 'chatRead')->name('chat-read');
+            Route::post('/chat-notify', 'chatNotify')->name('chat-notify');
             Route::post('/', 'store')->name('store');
             Route::post('/statuses', 'storeStatus')->name('statuses.store');
             Route::get('/{projectId}/detail', 'detail')->name('detail');
@@ -2914,6 +2927,7 @@ Route::middleware(['auth'])->group(function () {
         // so these stay outside the 'admin' middleware group below.
         Route::post('/settings/darkmode', [UsersController::class, 'updateDarkmode'])->name('darkmode.update.custom');
         Route::post('/settings/profile-photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+        Route::post('/settings/notification-panel', [ProfileController::class, 'updateNotificationPanel'])->name('profile.notif-panel.update');
         Route::get('/settings/account/barcode-image', [ProfileController::class, 'barcodeImage'])->name('profile.barcode.image');
         Route::get('/settings/account/qr-image', [ProfileController::class, 'qrImage'])->name('profile.qr.image');
         Route::get('/settings/account/qr-checkin-image', [ProfileController::class, 'qrCheckinImage'])->name('profile.qr.checkin.image');

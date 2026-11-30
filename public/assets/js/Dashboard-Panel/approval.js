@@ -62,7 +62,7 @@
 
         $sel.empty();
         allDoctypeOptions.forEach(opt => {
-            if (opt.value === "ALL" || present.has(opt.value)) {
+            if (opt.value === "ALL" || opt.value === current || present.has(opt.value)) {
                 $sel.append(new Option(opt.text, opt.value));
             }
         });
@@ -71,7 +71,8 @@
         // A plain "change" here would also fire bindDoctype's handler below
         // and reload the tab with resetPage defaulting to true, yanking the
         // user back to page 1 on every background refresh. ──
-        $sel.val(present.has(current) ? current : "ALL").trigger("change.select2");
+        // the chosen doctype stays chosen, also when its last document has just been approved
+        $sel.val(current || "ALL").trigger("change.select2");
     }
 
     function updateCountdown() {
@@ -94,12 +95,18 @@
     // ── Rebuilds the card list on a timer; pausing this while the user's
     // mouse is over the list keeps a mid-click refresh from yanking the
     // Doc ID link out from under them (the "blinking, needs several clicks" bug). ──
-    function performRefresh(manual) {
+    // release = draw the new list even if the mouse was left over it (manual refresh, or back on this tab).
+    function performRefresh(manual, release = manual === true) {
+        if (release) {
+            isHovering = false;
+            refreshPending = false;
+            pendingRows = null;
+        }
         forceFresh = manual === true;
         resetCountdown();
         // Preserve the user's current page — this refresh fires on a timer,
         // not from a user action, so it shouldn't yank them back to page 1.
-        const listDone = loadTab(activeTab, false);
+        const listDone = loadTab(activeTab, false, release);
         listDone.finally(() => { forceFresh = false; loadSummary(); });
         return listDone;
     }
@@ -622,7 +629,7 @@
         draw();
     }
 
-    function loadTab(tab, resetPage = true) {
+    function loadTab(tab, resetPage = true, force = false) {
 
         if (dataRequest) {
             dataRequest.abort();
@@ -671,7 +678,7 @@
                 // ── Never swap the table out from under a hovering cursor,
                 // even if this fetch was already in flight before the mouse
                 // arrived — hold the result and apply it on mouseleave. ──
-                if (isHovering) {
+                if (isHovering && !force) {
                     pendingRows = rows;
                     return;
                 }
@@ -881,7 +888,7 @@
                 return;
             }
 
-            performRefresh();
+            performRefresh(false, true);
 
         });
     }

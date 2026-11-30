@@ -595,6 +595,8 @@ class DocumentNotificationService
             // Widest possible calendar-day span a 5-business-day window could cover (long
             // holiday clusters e.g. Lebaran) — exact cutoff is enforced per-row below.
             $commentHolidays = self::commentExpiryHolidays();
+            // Project module chats the user set to "mentions only" or muted.
+            $pmNotify = PmChatNotify::forUser($username);
 
             foreach ($commentDocTypes as $commentDoctype => $cfg) {
                 $rows = \App\Models\TrProjectMessage::modelFor($commentDoctype)::where(function ($q) use ($commentDoctype) {
@@ -614,7 +616,9 @@ class DocumentNotificationService
                     ->filter(fn($row) => str_starts_with((string) $row->message_type, 'S_') || in_array($commentDoctype, ['PRJ', 'TEAM', 'TSK', 'TTK'], true)
                         ? \Carbon\Carbon::parse($row->message_date)->addDay()->isFuture()
                         : !self::isCommentExpired($row->message_date, $commentHolidays))
-                    ->reject(fn($row) => $readKeys->contains('CMT_' . $commentDoctype . '_' . $row->id));
+                    ->reject(fn($row) => $readKeys->contains('CMT_' . $commentDoctype . '_' . $row->id))
+                    ->when(in_array($commentDoctype, \App\Models\TrProjectMessage::DOCTYPES, true), fn ($c) => $c->filter(
+                        fn($row) => PmChatNotify::allows($pmNotify->get("$commentDoctype/$row->refnbr"), $row, $username)));
 
                 if ($rows->isEmpty()) {
                     continue;
@@ -741,7 +745,8 @@ class DocumentNotificationService
 
                     // Strip chat file markers first so a file named "a@b.pdf" isn't read as a mention.
                     preg_match_all('/@([\w.]+)/', preg_replace(TrMessage::FILE_MARKER_PATTERN, '', (string) $row->message), $m);
-                    $tokens = collect($m[1] ?? [])->map(fn($t) => strtolower($t))->unique();
+                    // A trailing full stop ("thanks @john.") ends the sentence, not the name.
+                    $tokens = collect($m[1] ?? [])->map(fn($t) => strtolower(rtrim($t, '.')))->unique();
 
                     $mentionedUsernames = collect();
                     if ($tokens->isNotEmpty()) {

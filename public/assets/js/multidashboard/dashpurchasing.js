@@ -108,12 +108,16 @@
             headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" },
             signal: summaryRequest.signal,
         })
-            .then((r) => r.json())
+            .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
             .then((res) => {
                 renderSummary(res.data || {});
                 startCountdown(window.dashRefreshSeconds || 20);
             })
-            .catch((err) => { if (err.name !== "AbortError") console.error(err); });
+            .catch((err) => {
+                if (err.name === "AbortError") return;
+                console.error(err);
+                startCountdown(window.dashRefreshSeconds || 20); // a failed refresh must not stop auto-refresh
+            });
     }
 
     // ── Badges ──
@@ -460,7 +464,7 @@
     }
 
     // ── Load tab data ──
-    function loadTab(tab, resetPage = true) {
+    function loadTab(tab, resetPage = true, force = false) {
         if (dataRequest) dataRequest.abort();
         dataRequest = new AbortController();
 
@@ -499,7 +503,7 @@
                     rows = applyPoFilter(rows);
                 }
 
-                if (isHovering) {
+                if (isHovering && !force) {
                     pendingRows = rows;
                     pendingTab = tab;
                     return;
@@ -624,6 +628,20 @@
     }
 
     // ── Init ──
+    // Back on this tab (e.g. after approving a document opened in another one): reload the counts and the open list
+    // at once, even if the mouse was left over the list. Tab, filters, search, sort and page stay as they are.
+    function refreshOnReturn() {
+        if (document.hidden) return;
+
+        isHovering = false;
+        refreshPending = false;
+        pendingRows = null;
+        pendingTab = null;
+
+        loadSummary();
+        loadTab(activeTab, false, true);
+    }
+
     function init() {
         if (!$("#dashboardCardList").length) return;
 
@@ -639,6 +657,7 @@
         });
 
         bindEvents();
+        document.addEventListener("visibilitychange", refreshOnReturn);
         loadSummary();
 
         activateTab("approval");

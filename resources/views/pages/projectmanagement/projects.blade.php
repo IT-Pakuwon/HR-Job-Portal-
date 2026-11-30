@@ -264,6 +264,9 @@
                                 <i class="fas fa-up-right-from-square text-[11px]"></i><span class="hidden sm:inline">Open task</span>
                             </button>
                             <div id="boardChatPeople" class="hidden shrink-0 items-center sm:flex"></div>
+                            <button type="button" data-chat="board" aria-haspopup="menu" class="chat-notify-btn flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
+                                <i class="fas fa-bell text-[11px]"></i><span class="hidden sm:inline">All</span>
+                            </button>
                         </div>
 
                         <div id="boardChatList" class="custom-scrollbar flex-1 overflow-y-auto px-4 py-4"></div>
@@ -943,6 +946,26 @@
     </div>
     </div>
 
+    {{-- A chat's notification setting, opened by its bell button
+         (.chat-notify-btn) in the Message tab and the detail popup. --}}
+    <div id="chatNotifyMenu" role="menu" class="fixed z-[75] hidden w-64 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-slate-800">
+        <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Notifications for this chat</p>
+        @foreach ([
+            ['all', 'fa-bell', 'All messages', 'New messages and mentions'],
+            ['mentions', 'fa-at', 'Mentions only', 'Muted, except when someone mentions you'],
+            ['mute', 'fa-bell-slash', 'Mute', 'No notifications, even when mentioned'],
+        ] as [$level, $icon, $label, $hint])
+            <button type="button" role="menuitemradio" data-level="{{ $level }}" class="chat-notify-option flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition hover:bg-gray-50 dark:hover:bg-white/5">
+                <i class="fas {{ $icon }} w-4 shrink-0 text-center text-xs text-gray-400"></i>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">{{ $label }}</span>
+                    <span class="block text-[11px] text-gray-400">{{ $hint }}</span>
+                </span>
+                <i class="chat-notify-check fas fa-check invisible text-xs text-indigo-600 dark:text-indigo-400"></i>
+            </button>
+        @endforeach
+    </div>
+
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
@@ -964,6 +987,8 @@
             border-radius: 9999px; background: #ef4444; box-shadow: 0 0 0 2px #fff;
         }
         .dark .pm-unread-dot { box-shadow: 0 0 0 2px #0f172a; }
+        /* A chat the user turned down. */
+        .pm-unread.pm-unread-quiet { background: #9ca3af; }
 
         /* Subtask/task description — Quill editor, styled to match the
            modal's inputs. Class-scoped (.task-quill) rather than tied to
@@ -1382,7 +1407,9 @@
 
                 // Unread chat counts: boards 'TEAM/{id}' | 'PRJ/{id}' (Task
                 // chats included), threads '{doctype}/{id}'.
-                unread: { boards: {}, threads: {} },
+                // levels: threads set to 'mentions' | 'mute'; quiet: unread
+                // threads those settings leave out of the board totals.
+                unread: { boards: {}, threads: {}, quiet: [], levels: {} },
 
                 unreadOf(type, id) {
                     return this.unread.boards[`${type}/${id}`] || 0;
@@ -1396,6 +1423,7 @@
                     $.get('{{ route('projects.chat-unread') }}', (res) => {
                         this.unread = res;
                         renderBoardThreads();
+                        renderChatNotifyButtons();
                     });
                 },
 
@@ -5675,6 +5703,7 @@
 
         let lastCommentsEntityKey = null;
         function loadEntityComments() {
+            renderChatNotifyButtons();
             if (!entityCanChat) { lastCommentsEntityKey = null; entityCommentsCache = []; $('#projectCommentList').empty(); return; }
             const key = currentEntityKey();
             if (key !== lastCommentsEntityKey) {
@@ -5727,6 +5756,79 @@
                 .done(() => Alpine.$data(document.getElementById('pmPortfolioRoot')).loadUnread())
                 .fail(() => delete chatReadUpTo[key]);
         }
+
+        // ── Notification setting per chat ──────────────────────────────
+        const CHAT_NOTIFY_LEVELS = {
+            all: { icon: 'fa-bell', label: 'All', title: 'Notifications: all messages' },
+            mentions: { icon: 'fa-at', label: 'Mentions', title: 'Notifications: only when someone mentions you' },
+            mute: { icon: 'fa-bell-slash', label: 'Muted', title: 'Notifications: muted' },
+        };
+        // The chat a bell button belongs to: the Message tab's or the popup's.
+        const chatNotifyThread = (chat) => chat === 'board'
+            ? { doctype: boardChat.doctype, id: boardChat.id }
+            : { doctype: PM_ENTITY_DOCTYPE, id: PM_ENTITY_ID };
+        const chatNotifyLevel = (key) =>
+            Alpine.$data(document.getElementById('pmPortfolioRoot')).unread.levels?.[key] || 'all';
+
+        function renderChatNotifyButtons() {
+            $('.chat-notify-btn').each(function () {
+                const { doctype, id } = chatNotifyThread($(this).attr('data-chat'));
+                const level = CHAT_NOTIFY_LEVELS[chatNotifyLevel(`${doctype}/${id}`)];
+                $(this).attr('title', level.title);
+                $(this).find('i').attr('class', `fas ${level.icon} text-[11px]`);
+                $(this).find('span').text(level.label);
+            });
+        }
+
+        function closeChatNotifyMenu() {
+            $('#chatNotifyMenu').addClass('hidden');
+        }
+
+        function openChatNotifyMenu(button) {
+            const { doctype, id } = chatNotifyThread($(button).attr('data-chat'));
+            if (!id) return;
+            const level = chatNotifyLevel(`${doctype}/${id}`);
+            const $menu = $('#chatNotifyMenu').data('thread', { doctype, id }).removeClass('hidden');
+            $menu.find('.chat-notify-option').each(function () {
+                const on = $(this).attr('data-level') === level;
+                $(this).attr('aria-checked', on).find('.chat-notify-check').toggleClass('invisible', !on);
+            });
+            // Right-aligned under the button; above it when there's no room.
+            const at = button.getBoundingClientRect();
+            const width = $menu.outerWidth(), height = $menu.outerHeight();
+            const top = at.bottom + 6 + height > window.innerHeight ? at.top - height - 6 : at.bottom + 6;
+            $menu.css({ top: Math.max(8, top), left: Math.max(8, at.right - width) });
+        }
+
+        function saveChatNotify(doctype, id, level) {
+            $.post('{{ route('projects.chat-notify') }}', { doctype, refnbr: id, level, _token: '{{ csrf_token() }}' })
+                .done(() => {
+                    const portfolio = Alpine.$data(document.getElementById('pmPortfolioRoot'));
+                    portfolio.unread.levels = { ...portfolio.unread.levels, [`${doctype}/${id}`]: level };
+                    renderChatNotifyButtons();
+                    renderBoardThreads();
+                    portfolio.loadUnread();
+                    toastr.success({ all: 'You\'ll be notified of all messages.', mentions: 'Muted. You\'ll still be notified when someone mentions you.', mute: 'Chat muted.' }[level]);
+                })
+                .fail(xhr => toastr.error(xhr.responseJSON?.message || 'Could not save the notification setting.'));
+        }
+
+        $(document).on('click', '.chat-notify-btn', function (e) {
+            e.stopPropagation();
+            const open = !$('#chatNotifyMenu').hasClass('hidden');
+            closeChatNotifyMenu();
+            if (!open) openChatNotifyMenu(this);
+        });
+        $(document).on('click', '.chat-notify-option', function () {
+            const { doctype, id } = $('#chatNotifyMenu').data('thread');
+            closeChatNotifyMenu();
+            saveChatNotify(doctype, id, $(this).attr('data-level'));
+        });
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('#chatNotifyMenu').length) closeChatNotifyMenu();
+        });
+        $(document).on('keydown', (e) => { if (e.key === 'Escape') closeChatNotifyMenu(); });
+        $(window).on('resize', closeChatNotifyMenu);
 
         // The detail popup's Chat — only once it is actually on screen.
         function markEntityChatRead() {
@@ -5913,6 +6015,7 @@
             $('#boardChatTitle').text(title);
             $('#boardChatSubtitle').text(subtitle);
             $('#boardChatIcon').attr('class', `fas ${task ? 'fa-list-check' : 'fa-comments'} text-sm`);
+            renderChatNotifyButtons();
             const openable = !!task && task.can_open !== false;
             $('#boardChatOpenTaskBtn').toggleClass('hidden', !openable).toggleClass('inline-flex', openable);
         }
@@ -5957,6 +6060,8 @@
                 : '<span class="italic">No messages yet</span>';
             const portfolio = Alpine.$data(document.getElementById('pmPortfolioRoot'));
             const unread = portfolio.unread.threads[`${doctype}/${id}`] || 0;
+            const level = chatNotifyLevel(`${doctype}/${id}`);
+            const quiet = portfolio.unread.quiet?.includes(`${doctype}/${id}`);
 
             return `
                 <button type="button" data-doctype="${doctype}" data-id="${esc(id)}"
@@ -5971,7 +6076,8 @@
                         ${parent ? `<span class="block truncate text-[11px] text-gray-400">↳ ${esc(parent)}</span>` : ''}
                         <span class="flex items-center gap-2">
                             <span class="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-gray-400">${preview}</span>
-                            ${unread ? `<span class="pm-unread">${portfolio.unreadLabel(unread)}</span>` : ''}
+                            ${level !== 'all' ? `<i class="fas ${CHAT_NOTIFY_LEVELS[level].icon} shrink-0 text-[11px] text-gray-400" title="${CHAT_NOTIFY_LEVELS[level].title}"></i>` : ''}
+                            ${unread ? `<span class="pm-unread${quiet ? ' pm-unread-quiet' : ''}">${portfolio.unreadLabel(unread)}</span>` : ''}
                         </span>
                     </span>
                 </button>`;

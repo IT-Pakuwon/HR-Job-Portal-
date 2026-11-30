@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\PicksTenants;
 use App\Models\Tenancy\TsCategory;
 use App\Models\Tenancy\TsFloor;
+use App\Models\Tenancy\TsSite;
 use App\Models\Tenancy\TsTenant;
 use App\Models\Tenancy\TsTenantActivity;
 use App\Models\User;
@@ -76,6 +77,7 @@ class TsTenantActivityController extends Controller
     private function shapeAll($rows)
     {
         $dates = TsTenantActivity::specificDates($rows);
+        $sites = TsSite::query()->pluck('sitename', 'siteid');
         $names = User::query()
             ->whereIn('username', $rows->pluck('created_user')->merge($rows->pluck('lastupdate_user'))->filter()->unique()->values())
             ->pluck('name', 'username');
@@ -88,6 +90,8 @@ class TsTenantActivityController extends Controller
             'dates'            => $dates[$r->id] ?? [],
             'tenantid'         => (int) $r->tenantid,
             'tenant'           => $r->storename !== null ? $this->tenantLabel((new TsTenant())->forceFill(['storename' => $r->storename, 'unit' => $r->unit, 'siteid' => $r->tenant_siteid])) : '',
+            'tenant_name'      => (string) $r->storename,
+            'tenant_info'      => implode(' · ', array_filter([$r->unit ? 'Unit ' . $r->unit : null, $sites[$r->tenant_siteid] ?? $r->tenant_siteid])),
             'floorid'          => $r->floorid ? (int) $r->floorid : null,
             'floor'            => $r->floor_name ?? '',
             'activitytypeid'   => (int) $r->activitytypeid,

@@ -7,14 +7,12 @@ use App\Models\Tenancy\TsTenant;
 use App\Models\Tenancy\TsTenantCompany;
 use App\Support\TenantRelationScope;
 
-/** The "Tenant Name" dropdown of the Tenancy Support forms: only tenants of the sites the user has access to. */
+/** The "Tenant Name" dropdown of the Tenancy Support forms: only tenants of the user's own companies, for every role. */
 trait PicksTenants
 {
     private function tenants()
     {
-        $sites = TenantRelationScope::siteIds();
-
-        return TsTenant::query()->when($sites !== null, fn ($q) => $q->whereIn('siteid', $sites));
+        return TsTenant::query()->whereIn('siteid', $this->ownSiteIds());
     }
 
     private function tenantLabel(TsTenant $t): string
@@ -22,10 +20,10 @@ trait PicksTenants
         return $t->storename . ($t->unit ? ' - ' . $t->unit : '') . ($t->siteid ? ' (' . $t->siteid . ')' : '');
     }
 
-    /** The site ids of the signed-in user; every site for admins. */
+    /** The sites of the signed-in user's companies. */
     private function ownSiteIds(): array
     {
-        return TenantRelationScope::siteIds() ?? TsSite::query()->orderBy('siteid')->pluck('siteid')->all();
+        return TenantRelationScope::companySiteIds();
     }
 
     /**

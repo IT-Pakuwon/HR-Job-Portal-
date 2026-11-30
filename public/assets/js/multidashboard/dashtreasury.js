@@ -118,7 +118,11 @@
                 renderSummary(res.data || {});
                 startCountdown(window.dashRefreshSeconds || 20);
             })
-            .catch((err) => { if (err.name !== "AbortError") console.error(err); });
+            .catch((err) => {
+                if (err.name === "AbortError") return;
+                console.error(err);
+                startCountdown(window.dashRefreshSeconds || 20); // a failed refresh must not stop auto-refresh
+            });
     }
 
     function approvalStatusBadge(row) {
@@ -450,7 +454,7 @@
             .catch(console.error);
     }
 
-    function loadTab(tab, resetPage = true) {
+    function loadTab(tab, resetPage = true, force = false) {
         if (dataRequest) dataRequest.abort();
         dataRequest = new AbortController();
 
@@ -483,7 +487,7 @@
                     }
                 }
 
-                if (isHovering) {
+                if (isHovering && !force) {
                     pendingRows = rows;
                     pendingTab = tab;
                     return;
@@ -606,6 +610,20 @@
         bindHoverPause();
     }
 
+    // Back on this tab (e.g. after approving a document opened in another one): reload the counts and the open list
+    // at once, even if the mouse was left over the list. Tab, filters, search, sort and page stay as they are.
+    function refreshOnReturn() {
+        if (document.hidden) return;
+
+        isHovering = false;
+        refreshPending = false;
+        pendingRows = null;
+        pendingTab = null;
+
+        loadSummary();
+        loadTab(activeTab, false, true);
+    }
+
     function init() {
         if (!$("#dashboardCardList").length) return;
 
@@ -616,6 +634,7 @@
         });
 
         bindEvents();
+        document.addEventListener("visibilitychange", refreshOnReturn);
         loadSummary();
         loadDocTypes();
 
