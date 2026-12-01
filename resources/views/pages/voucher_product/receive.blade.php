@@ -697,6 +697,7 @@
 {{-- SCRIPTS --}}
 {{-- ======================================================== --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+@include('pages.voucher_product._attachment-guard')
 
 {{-- Pass Laravel route URLs to external JS --}}
 <x-spp-list-scripts />

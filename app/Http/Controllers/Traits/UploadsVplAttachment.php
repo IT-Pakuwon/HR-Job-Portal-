@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Traits;
 use App\Models\Attachment;
 use Google\Cloud\Storage\StorageClient;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -29,6 +30,30 @@ trait UploadsVplAttachment
         ]);
 
         return $storage->bucket($config['bucket']);
+    }
+
+    /**
+     * Explains why PHP rejected an uploaded file, or null when every file arrived.
+     * Without this a rejected file is skipped and looks like it was never attached.
+     */
+    private function vplAttachmentUploadError(Request $request): ?string
+    {
+        foreach (Arr::wrap($request->file('attachment')) as $file) {
+            if (!$file || $file->isValid()) {
+                continue;
+            }
+
+            $name = $file->getClientOriginalName();
+            $limit = round($file::getMaxFilesize() / 1048576, 1).' MB';
+
+            return match ($file->getError()) {
+                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "\"{$name}\" is larger than the {$limit} upload limit.",
+                UPLOAD_ERR_PARTIAL => "\"{$name}\" was only partly uploaded. Please try again.",
+                default => "\"{$name}\" could not be uploaded (upload error {$file->getError()}). Please contact IT!",
+            };
+        }
+
+        return null;
     }
 
     /**

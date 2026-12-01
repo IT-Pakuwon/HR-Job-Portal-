@@ -629,6 +629,7 @@
 {{-- SCRIPTS --}}
 {{-- ======================================================== --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+@include('pages.voucher_product._attachment-guard')
 
 <x-spp-list-scripts />
 <x-vpl-list-scripts />

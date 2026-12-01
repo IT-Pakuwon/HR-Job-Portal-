@@ -4,7 +4,7 @@
 -- PROJECTACCESS (menu Project > All Team / All Project).
 -- RUN ONLY AFTER THE CODE IS DEPLOYED (User::PROJECT_ACCESS_ROLES),
 -- otherwise users see the menu and get "403 Forbidden".
--- Safe to re-run.
+-- Safe to re-run. Run on db_iamsystem 2026-12-01.
 -- To undo: set status 'X' on the rows created here (role USERACCESS,
 -- menus PROJECT/ALLTEAM/ALLPROJECT, application PROJECTAPP).
 -- =====================================================================

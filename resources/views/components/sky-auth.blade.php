@@ -26,8 +26,9 @@
     .sl-left { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:24px; min-width:0; }
     .sl-time { font-family:Sora,Inter,sans-serif; font-weight:300; font-size:clamp(64px,8vw,128px); letter-spacing:-.055em; line-height:1; margin-top:1vh;min-height:1em; text-shadow:0 4px 30px rgba(0,0,0,.2); font-variant-numeric:tabular-nums; }
     .sl-greet { font-family:Sora,Inter,sans-serif; font-size:clamp(22px,2.2vw,34px); font-weight:500; margin-top:10px; text-shadow:0 2px 20px rgba(0,0,0,.35); }
+    .sl-greet-sub { display:block; margin-top:4px; }
     /* Clock button on the left edge; opens the time slider */
-    .sl-dock { position:fixed; left:0; bottom:32px; z-index:3; display:flex; align-items:center; gap:10px; }
+    .sl-dock { position:fixed; left:0; bottom:52px; z-index:3; display:flex; align-items:center; gap:10px; }
     .sl-dock [x-cloak] { display:none !important; }
     .sl-clock { width:52px; height:52px; display:grid; place-items:center; border-radius:0 16px 16px 0; background:rgba(5,9,22,.65); color:#fff; backdrop-filter:blur(10px); transition:width .25s, background .2s, color .2s; }
     .sl-clock:hover { width:62px; }
@@ -83,6 +84,10 @@
     .sl-back { display:block; margin-top:18px; text-align:center; font-size:13.5px; font-weight:600; color:var(--sl-link); }
     .sl-back:hover { text-decoration:underline; }
 
+    /* Copyright strip along the bottom, over the skyline */
+    .sl-foot { position:absolute; left:0; right:0; bottom:0; height:36px; display:flex; align-items:center; justify-content:center; padding:0 16px; font-size:12px; text-align:center;
+        color:var(--sl-mute); background:rgba(5,9,22,.35); border-top:1px solid rgba(255,255,255,.1); text-shadow:0 1px 4px rgba(0,0,0,.6); }
+
     /* Larger screens: scale the whole card up (needs the height too, so it never gets cut off) */
     @media (min-width:1440px) and (min-height:760px) { .sl-card { zoom:1.15; } }
     @media (min-width:1800px) and (min-height:900px) { .sl-card { zoom:1.3; } }
@@ -96,7 +101,6 @@
         .sl-appr { display:block; }
         .sl-right { min-width:0; }
         .sl-card { width:100%; max-width:420px; padding:28px 24px; }
-        .sl-dock { bottom:16px; }
         .sl-scrub input { width:120px; }
     }
     @media (prefers-reduced-motion:reduce) {
@@ -180,7 +184,7 @@
         <div class="sl-left">
             <div>
                 <div class="sl-time" id="slTime"></div>
-                <h2 class="sl-greet"><span id="slGreet">Welcome</span>. {{ $greeting ?? '' }}</h2>
+                <h2 class="sl-greet"><span id="slGreet">Welcome</span>.<span class="sl-greet-sub">{{ $greeting ?? '' }}</span></h2>
             </div>
         </div>
 
@@ -197,6 +201,8 @@
 
             </div>
         </div>
+
+        <footer class="sl-foot">&copy; {{ now()->year }} Pakuwon Group. All rights reserved.</footer>
 
     </div>
 

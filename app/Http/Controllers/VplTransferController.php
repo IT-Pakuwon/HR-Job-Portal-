@@ -368,6 +368,10 @@ class VplTransferController extends Controller
             return response()->json(['error' => 'You do not have access to create a Transfer document for this company/department.'], 403);
         }
 
+        if ($uploadError = $this->vplAttachmentUploadError($request)) {
+            return response()->json(['error' => $uploadError], 422);
+        }
+
         // Read ms_category to validate the approval condition exists
         $conditionName = $this->resolveConditionName($vp_type, $transfertype);
         $category = MsCategory::where('doctype', self::DOCTYPE)
@@ -527,6 +531,9 @@ class VplTransferController extends Controller
         }
         if ($transfer->status !== 'D') {
             return response()->json(['error' => 'This document cannot be edited in its current status.'], 422);
+        }
+        if ($uploadError = $this->vplAttachmentUploadError($request)) {
+            return response()->json(['error' => $uploadError], 422);
         }
 
         $refTransferId = trim((string) ($request->ref_transfer_id ?? ''));
@@ -1038,6 +1045,10 @@ class VplTransferController extends Controller
         }
         if ($transfer->created_user !== $user->name || in_array($transfer->status, ['X', 'R', 'D'], true)) {
             return response()->json(['error' => 'You are not allowed to modify this document.'], 403);
+        }
+
+        if ($uploadError = $this->vplAttachmentUploadError($request)) {
+            return response()->json(['error' => $uploadError], 422);
         }
 
         $hasValidAttachment = collect($request->file('attachment', []))->filter(fn ($f) => $f && $f->isValid())->isNotEmpty();
