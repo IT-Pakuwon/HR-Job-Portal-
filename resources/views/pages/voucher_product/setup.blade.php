@@ -45,12 +45,12 @@
                     <table id="tableWarehouse" class="w-full border-separate border-spacing-0 text-sm" style="width:100%">
                         <thead>
                             <tr class="bg-gray-50/70 dark:bg-white/[0.02]">
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">No</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Company</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Warehouse ID</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">VP Type</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Status</th>
-                                <th class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">No</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Company</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Warehouse ID</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">VP Type</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Status</th>
+                                <th class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
                             </tr>
                         </thead>
                     </table>
@@ -71,7 +71,7 @@
 
                 <div class="grid grid-cols-1 gap-3 border-b border-gray-100 bg-gray-50/60 px-5 py-4 dark:border-white/[0.06] dark:bg-white/[0.02] sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                        <label for="filter_dept_whs_id" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID</label>
+                        <label for="filter_dept_whs_id" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID</label>
                         <div class="sppb-f relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-gray-400"><i class="fa-solid fa-warehouse text-xs"></i></span>
                             <select id="filter_dept_whs_id" class="dept-filter-select2" style="width:100%">
@@ -83,7 +83,7 @@
                         </div>
                     </div>
                     <div>
-                        <label for="filter_dept_activity_type" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Activity Type</label>
+                        <label for="filter_dept_activity_type" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Activity Type</label>
                         <div class="sppb-f relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-gray-400"><i class="fa-solid fa-list-check text-xs"></i></span>
                             <select id="filter_dept_activity_type" class="dept-filter-select2" style="width:100%">
@@ -96,7 +96,7 @@
                         </div>
                     </div>
                     <div>
-                        <label for="filter_dept_department_id" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                        <label for="filter_dept_department_id" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                         <div class="sppb-f relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-gray-400"><i class="fa-solid fa-users text-xs"></i></span>
                             <select id="filter_dept_department_id" class="dept-filter-select2" style="width:100%">
@@ -108,7 +108,7 @@
                         </div>
                     </div>
                     <div>
-                        <label for="filter_dept_vp_type" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
+                        <label for="filter_dept_vp_type" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
                         <div class="sppb-f relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-gray-400"><i class="fa-solid fa-tags text-xs"></i></span>
                             <select id="filter_dept_vp_type" class="dept-filter-select2" style="width:100%">
@@ -124,14 +124,14 @@
                     <table id="tableDept" class="w-full border-separate border-spacing-0 text-sm" style="width:100%">
                         <thead>
                             <tr class="bg-gray-50/70 dark:bg-white/[0.02]">
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">No</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Company</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Warehouse ID</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity Type</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Department</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">VP Type</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Status</th>
-                                <th class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">No</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Company</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Warehouse ID</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity Type</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Department</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">VP Type</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Status</th>
+                                <th class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
                             </tr>
                         </thead>
                     </table>
@@ -164,7 +164,7 @@
                 <div class="grid grid-cols-1 gap-4 bg-gray-50 p-5 dark:bg-gray-900/60 md:grid-cols-2">
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
                         <select name="cpnyid" required class="whs-select2">
                             <option value="">Select Company</option>
                             @foreach ($usercpny as $c)
@@ -174,14 +174,14 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID <span class="text-red-500">*</span></label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID <span class="text-red-500">*</span></label>
                         <input type="text" name="whs_id" required
                             class="h-10 px-3 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 uppercase"
                             placeholder="e.g. WH001">
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
                         <select name="vp_type" class="whs-select2">
                             <option value="">All</option>
                             <option value="V">Voucher</option>
@@ -224,7 +224,7 @@
                 <div class="grid grid-cols-1 gap-4 bg-gray-50 p-5 dark:bg-gray-900/60 md:grid-cols-2">
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
                         <select name="cpnyid" id="edit_whs_cpnyid" required class="whs-select2">
                             <option value="">Select Company</option>
                             @foreach ($usercpny as $c)
@@ -234,13 +234,13 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID</label>
                         <input type="text" name="whs_id" id="edit_whs_id" readonly
                             class="h-10 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 text-sm text-gray-600 shadow-sm dark:border-gray-700 dark:bg-white/[0.04] dark:text-gray-300 uppercase">
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
                         <select name="vp_type" id="edit_whs_vp_type" class="whs-select2">
                             <option value="">All</option>
                             <option value="V">Voucher</option>
@@ -283,7 +283,7 @@
                 <div class="grid grid-cols-1 gap-4 bg-gray-50 p-5 dark:bg-gray-900/60 md:grid-cols-2">
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
                         <select name="cpnyid" required class="dept-select2">
                             <option value="">Select Company</option>
                             @foreach ($usercpny as $c)
@@ -293,14 +293,14 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID <span class="text-red-500">*</span></label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID <span class="text-red-500">*</span></label>
                         <select name="whs_id" id="create_dept_whs_id" required class="dept-select2">
                             <option value="">Select Warehouse</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Activity Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Activity Type</label>
                         <select name="activity_type" class="dept-select2">
                             <option value="">All</option>
                             <option value="RECEIVE">Receive</option>
@@ -311,7 +311,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
                         <select name="vp_type" class="dept-select2">
                             <option value="">All</option>
                             <option value="V">Voucher</option>
@@ -321,7 +321,7 @@
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                         <select name="department_id" class="dept-select2">
                             <option value="">— select department —</option>
                             @foreach ($departments as $dept)
@@ -365,7 +365,7 @@
                 <div class="grid grid-cols-1 gap-4 bg-gray-50 p-5 dark:bg-gray-900/60 md:grid-cols-2">
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
                         <select name="cpnyid" id="edit_dept_cpnyid" required class="dept-select2">
                             <option value="">Select Company</option>
                             @foreach ($usercpny as $c)
@@ -375,14 +375,14 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID <span class="text-red-500">*</span></label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse ID <span class="text-red-500">*</span></label>
                         <select name="whs_id" id="edit_dept_whs_id" required class="dept-select2">
                             <option value="">Select Warehouse</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Activity Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Activity Type</label>
                         <select name="activity_type" id="edit_dept_activity_type" class="dept-select2">
                             <option value="">All</option>
                             <option value="RECEIVE">Receive</option>
@@ -393,7 +393,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">VP Type</label>
                         <select name="vp_type" id="edit_dept_vp_type" class="dept-select2">
                             <option value="">All</option>
                             <option value="V">Voucher</option>
@@ -403,7 +403,7 @@
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                         <select name="department_id" id="edit_dept_department_id" class="dept-select2">
                             <option value="">— select department —</option>
                             @foreach ($departments as $dept)

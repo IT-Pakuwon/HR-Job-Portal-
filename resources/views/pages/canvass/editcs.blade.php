@@ -20,8 +20,8 @@
                         <div class="-mx-8 -mt-6 flex items-center gap-3 border-b border-gray-100 px-8 py-4 dark:border-gray-700"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg></span><div><h2 class="text-base font-bold text-gray-800 dark:text-white"><span class="text-indigo-500">🆔</span> {{ $cs->csid }}</h2><p class="text-xs text-gray-500 dark:text-gray-400">Pick the vendors, add a note and review the request details.</p></div></div>
 
                         @php
-                            $labelClass = 'text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
-                            $valueClass = 'text-[13px] font-medium text-gray-800 dark:text-gray-200';
+                            $labelClass = 'text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
+                            $valueClass = 'text-[0.8125rem] font-medium text-gray-800 dark:text-gray-200';
                             $csidForBQ = $eid ?? null;
                         @endphp
 
@@ -103,7 +103,7 @@
 
                                 <div class="flex w-full flex-col gap-2">
                                     <span class="{{ $labelClass }}">Purpose:</span>
-                                    <div class="whitespace-pre-line break-words rounded-xl border border-gray-100 bg-gray-50/70 px-4 py-3 text-[13px] leading-relaxed text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">{{ trim($header->keperluan ?? '') !== '' ? trim($header->keperluan) : '-' }}</div>
+                                    <div class="whitespace-pre-line break-words rounded-xl border border-gray-100 bg-gray-50/70 px-4 py-3 text-[0.8125rem] leading-relaxed text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">{{ trim($header->keperluan ?? '') !== '' ? trim($header->keperluan) : '-' }}</div>
                                 </div>
                             </div>
 
@@ -151,7 +151,7 @@
                                                         </span>
 
                                                         @if (!empty($row->inventory_sub_type) || !empty($row->inventory_category))
-                                                            <div class="w-fit rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-400">
+                                                            <div class="w-fit rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-400">
                                                                 {{ $row->inventory_sub_type ?? '-' }}
                                                                 @if (!empty($row->inventory_sub_type) && !empty($row->inventory_category))
                                                                     -
@@ -211,7 +211,7 @@
                                 <div class="mt-4 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
                                     <table class="w-full text-xs">
                                         <thead>
-                                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                                 <th class="px-4 py-3 text-left font-medium">Filename</th>
                                                 <th class="px-4 py-3 text-left font-medium">Created By</th>
                                                 <th class="px-4 py-3 text-left font-medium">Date</th>
@@ -230,7 +230,7 @@
                                                             <span class="inline-flex items-center gap-3 text-gray-500 dark:text-gray-300" title="Signed URL tidak tersedia/expired">
                                                                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-white/5"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg></span>
                                                                 <span class="truncate">{{ $at->display_name }}</span>
-                                                                <em class="text-[11px] text-red-500">(link unavailable)</em>
+                                                                <em class="text-[0.6875rem] text-red-500">(link unavailable)</em>
                                                             </span>
                                                         @endif
                                                     </td>
@@ -753,7 +753,7 @@
                             <span>${displayName}</span>
 
                             <div class="relative group inline-block cursor-default">
-                                <div class="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-gray-700 text-[10px] dark:bg-gray-700 dark:text-gray-200 cursor-default">
+                                <div class="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-gray-700 text-[0.625rem] dark:bg-gray-700 dark:text-gray-200 cursor-default">
                                     i
                                 </div>
 

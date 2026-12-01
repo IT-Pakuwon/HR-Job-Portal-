@@ -379,14 +379,14 @@
                                     padding:15px;
                                     overflow:visible;
                                 ">
-                                    <div style="font-size:18px;color:#08011E;margin-bottom:5px">${d.data.name}</div>                           
-                                    <div style="font-size:12px;color:#333">
+                                    <div style="font-size:1.125rem;color:#08011E;margin-bottom:5px">${d.data.name}</div>                           
+                                    <div style="font-size:0.75rem;color:#333">
                                         <strong>Employee:</strong>
                                         <div style="margin-top:10px;">
                                             ${members.map(m => `
                                                                                                                                                                                     <div style="display:flex;align-items:center;margin-bottom:6px;">
                                                                                                                                                                                         <img src="${m.image}" style="width:20px;height:20px;border-radius:50%;margin-right:8px;" />
-                                                                                                                                                                                        <span style="font-size:12px;">${m.name} (${m.company} - ${m.position})</span>
+                                                                                                                                                                                        <span style="font-size:0.75rem;">${m.name} (${m.company} - ${m.position})</span>
                                                                                                                                                                                     </div>
                                                                                                                                                                                 `).join('')}
                                         </div>

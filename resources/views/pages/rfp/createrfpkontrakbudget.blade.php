@@ -104,7 +104,7 @@
                     <div class="p-4">
                         @php
                             $rowClass = 'flex flex-col gap-1 p-2 sm:flex-row sm:items-center sm:gap-3';
-                            $labelClass = 'text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 sm:min-w-36';
+                            $labelClass = 'text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 sm:min-w-36';
                             $valueClass = 'break-words text-sm font-medium text-gray-800 dark:text-gray-100 sm:flex-1';
                         @endphp
 
@@ -195,17 +195,17 @@
                         <table class="min-w-[1300px] w-full text-left text-sm">
                             <thead class="border-b border-gray-100 bg-gray-50/70 dark:border-white/[0.06] dark:bg-white/[0.02]">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">No</th>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Perpost</th>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Budget Company</th>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Business Unit</th>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Department Fin</th>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Account</th>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity</th>
-                                    <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity Description</th>
-                                    <th class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Amount</th>
-                                    <th class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Remaining Budget</th>
-                                    <th class="px-4 py-3 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">No</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Perpost</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Budget Company</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Business Unit</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Department Fin</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Account</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity</th>
+                                    <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity Description</th>
+                                    <th class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Amount</th>
+                                    <th class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Remaining Budget</th>
+                                    <th class="px-4 py-3 text-center text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="kontrakBudgetTableBody" class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -334,12 +334,12 @@
                     <table class="w-full text-left text-sm">
                         <thead class="sticky top-0 bg-gray-50 dark:bg-gray-900">
                             <tr>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Account ID</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Account Descr</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Budget Descr</th>
-                                <th class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Remaining Budget</th>
-                                <th class="w-24 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Account ID</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Account Descr</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Activity</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Budget Descr</th>
+                                <th class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Remaining Budget</th>
+                                <th class="w-24 px-4 py-3 text-center text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">Action</th>
                             </tr>
                         </thead>
                         <tbody id="kontrakBudgetLookupBody"></tbody>

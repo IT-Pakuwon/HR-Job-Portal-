@@ -26,9 +26,9 @@
                 {{-- Date range group --}}
                 <div class="flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-slate-50 px-3 transition focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-200 dark:border-gray-600 dark:bg-white/5">
                     <svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <input type="date" id="filterDateFrom" class="w-32 border-0 bg-transparent p-0 text-[13px] text-gray-700 focus:outline-none focus:ring-0 dark:text-white" />
+                    <input type="date" id="filterDateFrom" class="w-32 border-0 bg-transparent p-0 text-[0.8125rem] text-gray-700 focus:outline-none focus:ring-0 dark:text-white" />
                     <span class="text-xs text-gray-400">&ndash;</span>
-                    <input type="date" id="filterDateTo" class="w-32 border-0 bg-transparent p-0 text-[13px] text-gray-700 focus:outline-none focus:ring-0 dark:text-white" />
+                    <input type="date" id="filterDateTo" class="w-32 border-0 bg-transparent p-0 text-[0.8125rem] text-gray-700 focus:outline-none focus:ring-0 dark:text-white" />
                 </div>
 
                 {{-- Business Unit (Select2) --}}
@@ -51,7 +51,7 @@
                 <table id="wosTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th class="w-32 px-4 py-3 text-left font-medium">
                                 DocID</th>

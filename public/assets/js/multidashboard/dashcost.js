@@ -153,7 +153,7 @@
         const isDark = document.documentElement.classList.contains("dark");
 
         const badge = (text, bg, color) =>
-            `<span style="background:${bg};color:${color};border:1px solid ${color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[11px] font-semibold whitespace-nowrap">${text}</span>`;
+            `<span style="background:${bg};color:${color};border:1px solid ${color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap">${text}</span>`;
 
         const doctype = (row.docid || "").match(/^[A-Z]+/)?.[0];
 
@@ -196,7 +196,7 @@
         st.textContent = `
             @keyframes dshPulse { 0% { box-shadow: 0 0 0 0 currentColor; opacity: 1 } 70% { box-shadow: 0 0 0 5px transparent; opacity: .6 } 100% { box-shadow: 0 0 0 0 transparent; opacity: 1 } }
             .dsh-wait-dot { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; animation: dshPulse 1.8s ease-out infinite; }
-            .dsh-av { width: 20px; height: 20px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; margin-left: -6px; border: 2px solid var(--dsh-av-ring, #fff); transition: transform .15s ease; }
+            .dsh-av { width: 20px; height: 20px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.5rem; font-weight: 700; margin-left: -6px; border: 2px solid var(--dsh-av-ring, #fff); transition: transform .15s ease; }
             .dsh-av:first-child { margin-left: 0; }
             .dsh-wait:hover .dsh-av { transform: translateY(-2px); }
             .dsh-av-me { box-shadow: 0 0 0 1.5px var(--color-sky-600, #56b1f3); }
@@ -237,12 +237,12 @@
 
         return `
             <div class="dsh-wait flex flex-col items-start gap-1" title="Waiting for: ${escHtml(full)}">
-                <span style="background:${s.bg};color:${s.color};border:1px solid ${s.color}60" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap">
+                <span style="background:${s.bg};color:${s.color};border:1px solid ${s.color}60" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap">
                     <span class="dsh-wait-dot"></span>Waiting Approval
                 </span>
                 <span class="flex items-center gap-1.5">
                     <span class="flex items-center pl-0.5">${avatars}${moreHtml}</span>
-                    <span class="max-w-[190px] truncate text-[11px]" style="color:${cap}">${escHtml(caption)}</span>
+                    <span class="max-w-[190px] truncate text-[0.6875rem]" style="color:${cap}">${escHtml(caption)}</span>
                 </span>
             </div>`;
     }
@@ -253,7 +253,7 @@
         const style = urgent
             ? (isDark ? { bg: "rgba(239,68,68,0.15)", color: "#fca5a5" } : { bg: "rgba(239,68,68,0.1)", color: "#dc2626" })
             : (isDark ? { bg: "rgba(245,158,11,0.15)", color: "#fbbf24" } : { bg: "rgba(245,158,11,0.1)", color: "#b45309" });
-        return `<span style="background:${style.bg};color:${style.color};border:1px solid ${style.color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[11px] font-semibold whitespace-nowrap">${row.bucket} · ${row.days_left}d</span>`;
+        return `<span style="background:${style.bg};color:${style.color};border:1px solid ${style.color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap">${row.bucket} · ${row.days_left}d</span>`;
     }
 
     function imBudgetStatusBadge(status) {
@@ -263,7 +263,7 @@
             C: ["Completed",   "bg-emerald-100 text-emerald-700 border-emerald-200"],
         };
         const [label, cls] = map[status] ?? [status, "bg-slate-100 text-slate-600 border-slate-200"];
-        return `<span class="inline-block shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[11px] font-semibold whitespace-nowrap ${cls}">${label}</span>`;
+        return `<span class="inline-block shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap ${cls}">${label}</span>`;
     }
 
     // ─── Private note (approval tab only) ───────────────────────────────────────
@@ -278,7 +278,7 @@
             <button type="button" class="private-note-btn relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-600 text-white shadow transition hover:bg-gray-700"
                 data-doctype="${doctype}" data-refnbr="${row.docid}" title="Private Note">
                 🗒️
-                <span class="note-count-badge absolute -top-1 -right-1 hidden min-w-4 rounded-full bg-red-500 px-1 text-[10px] font-bold leading-4 text-white" data-refnbr="${row.docid}"></span>
+                <span class="note-count-badge absolute -top-1 -right-1 hidden min-w-4 rounded-full bg-red-500 px-1 text-[0.625rem] font-bold leading-4 text-white" data-refnbr="${row.docid}"></span>
             </button>`;
     }
 
@@ -525,7 +525,7 @@
         const active = sortColumn === col;
         const icon = active ? (sortDirection === "asc" ? "▲" : "▼") : "⇅";
         const iconClass = active ? "text-slate-700 dark:text-slate-200" : "text-slate-300 dark:text-slate-600";
-        return `<th class="cursor-pointer select-none px-3 py-2 font-semibold transition-colors hover:text-slate-700 dark:hover:text-slate-300" data-sort="${col}">${label}<span class="ml-1 inline-block text-[10px] ${iconClass}">${icon}</span></th>`;
+        return `<th class="cursor-pointer select-none px-3 py-2 font-semibold transition-colors hover:text-slate-700 dark:hover:text-slate-300" data-sort="${col}">${label}<span class="ml-1 inline-block text-[0.625rem] ${iconClass}">${icon}</span></th>`;
     }
 
     function compareSortValues(a, b) {
@@ -562,7 +562,7 @@
         return `
             <div class="desc-cell">
                 <div class="desc-collapsed line-clamp-2">${raw}</div>
-                <button type="button" class="desc-toggle mt-1 hidden text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">See more detail</button>
+                <button type="button" class="desc-toggle mt-1 hidden text-[0.6875rem] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">See more detail</button>
             </div>
         `;
     }
@@ -585,8 +585,8 @@
             const get = label => (fields.find(f => f.label === label) || {}).value || "-";
 
             const titleCell = href
-                ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${title}</a>`
-                : `<span class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white dark:bg-blue-700">${title}</span>`;
+                ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${title}</a>`
+                : `<span class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white dark:bg-blue-700">${title}</span>`;
 
             return `
                 <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30">

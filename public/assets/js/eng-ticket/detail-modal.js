@@ -208,7 +208,7 @@ function renderTicketInformation(ticket) {
                 items-center
                 rounded-lg
                 px-2.5 py-1
-                text-[11px]
+                text-[0.6875rem]
                 font-semibold
                 ${priorityBadgeClass(ticket.priority_name)}
             ">
@@ -408,7 +408,7 @@ function renderTicketActions(ticket) {
                     <i class="
                         ${action.icon}
 
-                        text-[15px]
+                        text-[0.9375rem]
                     "></i>
 
                 </div>
@@ -421,7 +421,7 @@ function renderTicketActions(ticket) {
                     <div class="
                         truncate
 
-                        text-[13px]
+                        text-[0.8125rem]
                         font-medium
                     ">
 
@@ -435,7 +435,7 @@ function renderTicketActions(ticket) {
                     ti
                     ti-chevron-right
 
-                    text-[14px]
+                    text-[0.875rem]
 
                     text-gray-300
                     dark:text-gray-600
@@ -830,7 +830,7 @@ function renderTicketTimeline(timelines = []) {
         //                 fa-solid
         //                 fa-check
 
-        //                 text-[9px]
+        //                 text-[0.5625rem]
         //             "></i>
 
         //         </div>
@@ -903,7 +903,7 @@ function renderTicketTimeline(timelines = []) {
         //                         <div class="
         //                             truncate
 
-        //                             text-[12px]
+        //                             text-[0.75rem]
         //                             font-semibold
 
         //                             text-gray-800
@@ -933,7 +933,7 @@ function renderTicketTimeline(timelines = []) {
 
         //                         gap-1.5
 
-        //                         text-[10px]
+        //                         text-[0.625rem]
 
         //                         text-gray-400
         //                         dark:text-gray-500
@@ -973,7 +973,7 @@ function renderTicketTimeline(timelines = []) {
 
         //                                     px-2.5 py-2
 
-        //                                     text-[11px]
+        //                                     text-[0.6875rem]
         //                                     leading-5
 
         //                                     text-gray-600
@@ -1057,7 +1057,7 @@ container.append(`
             <i class="
                 ${iconStyle.icon}
 
-                text-[11px]
+                text-[0.6875rem]
             "></i>
 
         </div>
@@ -1139,7 +1139,7 @@ container.append(`
                             <div class="
                                 truncate
 
-                                text-[13px]
+                                text-[0.8125rem]
                                 font-semibold
 
                                 text-gray-800
@@ -1159,7 +1159,7 @@ container.append(`
 
                                 gap-1.5
 
-                                text-[10px]
+                                text-[0.625rem]
 
                                 text-gray-400
                                 dark:text-gray-500
@@ -1170,7 +1170,7 @@ container.append(`
                                 </span>
 
                                 ${assignedTo ? `
-                                    <i class="fa-solid fa-arrow-right text-[8px] opacity-50"></i>
+                                    <i class="fa-solid fa-arrow-right text-[0.5rem] opacity-50"></i>
                                     <span class="truncate max-w-[130px] text-blue-500 dark:text-blue-400 font-medium">
                                         ${assignedTo}
                                     </span>
@@ -1230,7 +1230,7 @@ container.append(`
                                         </div>
 
                                         <button type="button"
-                                            class="ticket-expand-btn mt-1.5 hidden text-[11px] font-medium text-gray-500 transition hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                                            class="ticket-expand-btn mt-1.5 hidden text-[0.6875rem] font-medium text-gray-500 transition hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
                                             data-target="#${descId}">
 
                                             Show more
@@ -1466,7 +1466,7 @@ function renderTicketApproval(rows = []) {
                 }
 
                 <div class="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-2xl ring-[1px] shadow-md ${iconStyle.wrap}">
-                    <i class="${iconStyle.icon} text-[11px]"></i>
+                    <i class="${iconStyle.icon} text-[0.6875rem]"></i>
                 </div>
 
                 <div class="rounded-lg border border-gray-200/80 bg-gray-50/20 px-4 py-2.5 dark:border-white/[0.05] dark:bg-[#111827]/90">
@@ -1474,11 +1474,11 @@ function renderTicketApproval(rows = []) {
                     <div class="flex items-start justify-between gap-3">
 
                         <div class="min-w-0 flex-1">
-                            <div class="text-[13px] font-semibold text-gray-800 dark:text-white">
+                            <div class="text-[0.8125rem] font-semibold text-gray-800 dark:text-white">
                                 Level ${level} &mdash; ${row.aprv_name || 'Unassigned'}
                             </div>
 
-                            <div class="mt-0.5 text-[10px] text-gray-400 dark:text-gray-500">
+                            <div class="mt-0.5 text-[0.625rem] text-gray-400 dark:text-gray-500">
                                 ${
                                     actedDate
                                         ? `Acted on ${actedDate}`
@@ -1541,7 +1541,7 @@ function approvalStatusBadge(status) {
 
     const entry = map[(status || '').toUpperCase()] || { label: status || '-', cls: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' };
 
-    return `<span class="inline-flex items-center rounded-lg px-2.5 py-1 text-[11px] font-semibold ${entry.cls}">${entry.label}</span>`;
+    return `<span class="inline-flex items-center rounded-lg px-2.5 py-1 text-[0.6875rem] font-semibold ${entry.cls}">${entry.label}</span>`;
 }
 
 function renderTicketComments(comments = []) {
@@ -1709,7 +1709,7 @@ function renderTicketComments(comments = []) {
                             </div>
 
                             <div class="
-                                text-[11px]
+                                text-[0.6875rem]
                                 text-gray-400
                             ">
 

@@ -31,7 +31,7 @@
     {{ $attributes->merge(['class' => 'flex flex-col']) }}>
 
     @if($description)
-        <p class="px-5 pt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{{ $description }}</p>
+        <p class="px-5 pt-0.5 text-[0.6875rem] text-slate-400 dark:text-slate-500">{{ $description }}</p>
     @endif
 
     @if($summaryId)

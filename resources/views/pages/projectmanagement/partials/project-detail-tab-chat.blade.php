@@ -5,7 +5,7 @@
         <div id="chatParticipants" class="flex items-center"></div>
         <span id="chatParticipantsLabel" class="text-xs text-gray-400"></span>
         <button type="button" data-chat="entity" aria-haspopup="menu" class="chat-notify-btn ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
-            <i class="fas fa-bell text-[11px]"></i><span class="hidden sm:inline">All</span>
+            <i class="fas fa-bell text-[0.6875rem]"></i><span class="hidden sm:inline">All</span>
         </button>
     </div>
 

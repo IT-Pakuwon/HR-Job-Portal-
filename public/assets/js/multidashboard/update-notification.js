@@ -142,7 +142,7 @@
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold text-slate-900 dark:text-white">${n.title}</p>
                             <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">${formatDescription(n.description)}</p>
-                            <p class="mt-2 text-[10px] text-slate-400">${timeAgo(n.created_at)}</p>
+                            <p class="mt-2 text-[0.625rem] text-slate-400">${timeAgo(n.created_at)}</p>
                         </div>
                     </div>
                 </div>

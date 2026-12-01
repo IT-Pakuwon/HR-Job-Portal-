@@ -75,7 +75,7 @@
     <div id="settlementTableWrap" class="relative overflow-hidden">
         <table id="settlementTable" class="w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
             <thead>
-                <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                     <th class="px-4 py-3 text-left font-medium">Doc No</th>
                     <th class="px-4 py-3 text-left font-medium">Date</th>
                     <th class="px-4 py-3 text-left font-medium">Event Date</th>
@@ -94,7 +94,7 @@
     <div id="jobListTableWrap" class="relative hidden overflow-hidden">
         <table id="jobListTable" class="w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
             <thead>
-                <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                     <th class="px-4 py-3 text-left font-medium" style="width:100px">Action</th>
                     <th class="px-4 py-3 text-left font-medium">Usage Doc</th>
                     <th class="px-4 py-3 text-left font-medium">Date</th>
@@ -142,11 +142,11 @@
                 {{-- Header Info --}}
                 <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="border-b border-gray-100 px-5 py-3 dark:border-gray-700">
-                        <h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-circle-info"></i></span><span>Settlement Information <span class="text-[11px] font-normal text-gray-400">(locked to selected Job List row)</span></span></h3>
+                        <h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-circle-info"></i></span><span>Settlement Information <span class="text-[0.6875rem] font-normal text-gray-400">(locked to selected Job List row)</span></span></h3>
                     </div>
                     <div class="grid grid-cols-1 gap-4 p-5 md:grid-cols-4">
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
                             <select name="cpnyid" id="c_cpnyid" class="w-full select2-create" required disabled>
                                 @foreach($usercpny as $p)
                                     <option value="{{ $p->cpny_id }}" {{ $p->cpny_id == $usercpny2?->cpny_id ? 'selected' : '' }}>{{ $p->cpny_id }}</option>
@@ -154,7 +154,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department <span class="text-red-500">*</span></label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department <span class="text-red-500">*</span></label>
                             <select name="department" id="c_department" class="w-full select2-create" required disabled>
                                 @foreach($userdept as $p)
                                     <option value="{{ $p->department_id }}" {{ $p->department_id == $userdept2?->department_id ? 'selected' : '' }}>{{ $p->department_id }}</option>
@@ -162,7 +162,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">V/P Type <span class="text-red-500">*</span></label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">V/P Type <span class="text-red-500">*</span></label>
                             <select name="vp_type" id="c_vp_type" class="w-full select2-create" required disabled>
                                 <option value=""></option>
                                 <option value="V" selected>Voucher</option>
@@ -170,14 +170,14 @@
                             </select>
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Usage Doc <span class="text-red-500">*</span></label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Usage Doc <span class="text-red-500">*</span></label>
                             <select id="c_usage_id" class="w-full select2-create" required disabled>
                                 <option value="">Select company, department &amp; type first...</option>
                             </select>
                             <input type="hidden" name="usage_id" id="c_usage_id_hidden">
                         </div>
                         <div class="md:col-span-4">
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Remark <span class="text-red-500">*</span></label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Remark <span class="text-red-500">*</span></label>
                             <textarea name="settlement_remark" id="c_remark" rows="2" placeholder="Enter remarks..." required
                                 class="min-h-[4.5rem] px-3 py-2 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"></textarea>
                         </div>
@@ -198,12 +198,12 @@
                         <table class="min-w-full text-sm" id="c_detailTable">
                             <thead class="bg-gray-50 dark:bg-white/[0.03]">
                                 <tr>
-                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:18%">Product</th>
-                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:20%">Remark</th>
-                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Usage</th>
-                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Return</th>
-                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:14%">Qty Settlement <span class="text-red-500">*</span></th>
-                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Sisa</th>
+                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:18%">Product</th>
+                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:20%">Remark</th>
+                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Usage</th>
+                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Return</th>
+                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:14%">Qty Settlement <span class="text-red-500">*</span></th>
+                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Sisa</th>
                                 </tr>
                             </thead>
                             <tbody id="c_detailBody">
@@ -219,7 +219,7 @@
                         <h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-paperclip"></i></span><span>Attachments <span class="text-red-500">*</span></span></h3>
                         <button type="button" id="c_addAttach"
                             class="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-blue-300 bg-blue-50/60 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:border-blue-500 hover:bg-blue-50 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300">
-                            <i class="fa-solid fa-plus text-[10px]"></i> Add File
+                            <i class="fa-solid fa-plus text-[0.625rem]"></i> Add File
                         </button>
                     </div>
                     <div class="p-4">
@@ -257,11 +257,11 @@
                         <table class="min-w-full text-sm">
                             <thead class="bg-gray-50 dark:bg-white/[0.03]">
                                 <tr>
-                                    <th class="px-4 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Usage</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Return</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Settlement</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sisa</th>
+                                    <th class="px-4 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Usage</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Return</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Settlement</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sisa</th>
                                 </tr>
                             </thead>
                             <tbody id="c_previewDetailBody"></tbody>
@@ -342,22 +342,22 @@
                 <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-3 dark:border-gray-700">
                         <div>
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Requested By</div>
+                            <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Requested By</div>
                             <div id="v_user" class="mt-1 text-base font-bold text-gray-900 dark:text-white"></div>
                         </div>
                         <div id="v_status_badge"></div>
                     </div>
                     <div class="grid grid-cols-2 gap-4 p-5 md:grid-cols-3">
-                        <div><div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Doc No</div><div id="v_doc_no" class="mt-1 break-words text-sm font-bold text-blue-600 dark:text-blue-400"></div></div>
-                        <div><div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Date</div><div id="v_date" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
-                        <div><div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Event Date</div><div id="v_event_date" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
-                        <div><div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Company</div><div id="v_cpnyid" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
-                        <div><div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Department</div><div id="v_dept" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
-                        <div><div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">V/P Type</div><div id="v_vp_type" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
-                        <div><div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Usage Doc</div><a id="v_usage_id" href="#" class="mt-1 block text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"></a></div>
+                        <div><div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Doc No</div><div id="v_doc_no" class="mt-1 break-words text-sm font-bold text-blue-600 dark:text-blue-400"></div></div>
+                        <div><div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Date</div><div id="v_date" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
+                        <div><div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Event Date</div><div id="v_event_date" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
+                        <div><div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Company</div><div id="v_cpnyid" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
+                        <div><div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Department</div><div id="v_dept" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
+                        <div><div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">V/P Type</div><div id="v_vp_type" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100"></div></div>
+                        <div><div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Usage Doc</div><a id="v_usage_id" href="#" class="mt-1 block text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"></a></div>
                     </div>
                     <div class="border-t border-gray-100 px-5 py-3 dark:border-gray-700">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Remark</div>
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Remark</div>
                         <div id="v_remark" class="mt-1 whitespace-pre-line break-words text-sm text-gray-700 dark:text-gray-200"></div>
                     </div>
                 </div>
@@ -371,11 +371,11 @@
                         <table class="min-w-full text-sm">
                             <thead class="border-b border-gray-100 bg-gray-50 dark:border-gray-700 dark:bg-white/[0.03]">
                                 <tr>
-                                    <th class="px-4 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Usage</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Return</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Settlement</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sisa</th>
+                                    <th class="px-4 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Usage</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Return</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Settlement</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sisa</th>
                                 </tr>
                             </thead>
                             <tbody id="v_detailBody" class="divide-y divide-gray-100 dark:divide-gray-700"></tbody>
@@ -389,7 +389,7 @@
                         <h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-paperclip"></i></span><span>Attachments</span></h3>
                         <button type="button" id="v_addAttachBtn"
                             class="hidden inline-flex items-center gap-1.5 rounded-lg border border-dashed border-blue-300 bg-blue-50/60 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:border-blue-500 hover:bg-blue-50 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300">
-                            <i class="fa-solid fa-plus text-[10px]"></i> Add File
+                            <i class="fa-solid fa-plus text-[0.625rem]"></i> Add File
                         </button>
                         <input type="file" id="v_addAttachInput" name="attachment[]" multiple class="hidden">
                     </div>
@@ -504,23 +504,23 @@
                 {{-- Read-only header --}}
                 <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="border-b border-gray-100 px-5 py-3 dark:border-gray-700">
-                        <h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-circle-info"></i></span><span>Settlement Information <span class="text-[11px] font-normal text-gray-400">(read-only)</span></span></h3>
+                        <h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-circle-info"></i></span><span>Settlement Information <span class="text-[0.6875rem] font-normal text-gray-400">(read-only)</span></span></h3>
                     </div>
                     <div class="grid grid-cols-1 gap-4 p-5 md:grid-cols-3">
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                             <input type="text" id="e_cpnyid_display" readonly class="h-10 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 text-sm text-gray-600 shadow-sm dark:border-gray-700 dark:bg-white/[0.04] dark:text-gray-300">
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                             <input type="text" id="e_dept_display" readonly class="h-10 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 text-sm text-gray-600 shadow-sm dark:border-gray-700 dark:bg-white/[0.04] dark:text-gray-300">
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Usage Doc</label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Usage Doc</label>
                             <input type="text" id="e_usage_id_display" readonly class="h-10 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 text-sm text-gray-600 shadow-sm dark:border-gray-700 dark:bg-white/[0.04] dark:text-gray-300">
                         </div>
                         <div class="md:col-span-3">
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Remark <span class="text-red-500">*</span></label>
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Remark <span class="text-red-500">*</span></label>
                             <textarea name="settlement_remark" id="e_remark" rows="2" required
                                 class="min-h-[4.5rem] px-3 py-2 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"></textarea>
                         </div>
@@ -536,12 +536,12 @@
                         <table class="min-w-full text-sm" id="e_detailTable">
                             <thead class="bg-gray-50 dark:bg-white/[0.03]">
                                 <tr>
-                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:18%">Product</th>
-                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:20%">Remark</th>
-                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Usage</th>
-                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Return</th>
-                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:14%">Qty Settlement <span class="text-red-500">*</span></th>
-                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Sisa</th>
+                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:18%">Product</th>
+                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:20%">Remark</th>
+                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Usage</th>
+                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Qty Return</th>
+                                    <th class="px-3 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:14%">Qty Settlement <span class="text-red-500">*</span></th>
+                                    <th class="px-3 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400" style="width:12%">Sisa</th>
                                 </tr>
                             </thead>
                             <tbody id="e_detailBody"></tbody>
@@ -563,7 +563,7 @@
                         <h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-paperclip"></i></span><span>Add Attachments <span class="text-red-500">*</span></span></h3>
                         <button type="button" id="e_addAttach"
                             class="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-blue-300 bg-blue-50/60 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:border-blue-500 hover:bg-blue-50 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300">
-                            <i class="fa-solid fa-plus text-[10px]"></i> Add File
+                            <i class="fa-solid fa-plus text-[0.625rem]"></i> Add File
                         </button>
                     </div>
                     <div class="p-4">
@@ -601,11 +601,11 @@
                         <table class="min-w-full text-sm">
                             <thead class="bg-gray-50 dark:bg-white/[0.03]">
                                 <tr>
-                                    <th class="px-4 py-2.5 text-left whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Usage</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Return</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Settlement</th>
-                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sisa</th>
+                                    <th class="px-4 py-2.5 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Usage</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Return</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty Settlement</th>
+                                    <th class="px-4 py-2.5 text-right whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sisa</th>
                                 </tr>
                             </thead>
                             <tbody id="e_previewDetailBody"></tbody>

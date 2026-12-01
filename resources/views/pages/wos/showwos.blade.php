@@ -262,11 +262,11 @@
                                     class="flex-1 px-4 py-2 text-center text-sm font-medium transition-colors duration-200">
                                     Comments
                                     <span id="commentCountBadge"
-                                        class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-indigo-500">0</span>
+                                        class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-white dark:bg-indigo-500">0</span>
                                 </button>
                             </nav>
                             <button type="button" @click="tabsOpen = !tabsOpen"
-                                class="ml-3 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-indigo-300 via-indigo-400 to-indigo-500 text-[10px] font-bold leading-none text-indigo-950 shadow-[0_1px_2px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_1px_rgba(0,0,0,0.15)] transition hover:brightness-110 dark:from-indigo-400 dark:via-indigo-500 dark:to-indigo-600 dark:text-indigo-50 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_1px_rgba(0,0,0,0.25)]"
+                                class="ml-3 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-indigo-300 via-indigo-400 to-indigo-500 text-[0.625rem] font-bold leading-none text-indigo-950 shadow-[0_1px_2px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_1px_rgba(0,0,0,0.15)] transition hover:brightness-110 dark:from-indigo-400 dark:via-indigo-500 dark:to-indigo-600 dark:text-indigo-50 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_1px_rgba(0,0,0,0.25)]"
                                 x-text="tabsOpen ? '−' : '+'" :title="tabsOpen ? 'Minimize' : 'Restore'">
                             </button>
                         </header>
@@ -478,7 +478,7 @@
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                         {{-- STATUS --}}
                         <div class="sf-field">
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Status Pekerjaan
                             </label>
 
@@ -495,7 +495,7 @@
 
                         {{-- DEPARTMENT --}}
                         <div class="sf-field">
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Department
                             </label>
 
@@ -534,7 +534,7 @@
 
                         {{-- COMMENT --}}
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Comment
                             </label>
 
@@ -546,7 +546,7 @@
                         {{-- ATTACHMENT (JOB PROCESS) --}}
                         <div id="jobAttachmentBox" class="space-y-2">
 
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Attachment
                             </label>
 
@@ -597,10 +597,10 @@
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
 
                             <div>
-                                <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Status
                                 </label>
-                                <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[13px] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
+                                <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[0.8125rem] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
                                     @switch($wo->status_pekerjaan)
                                         @case('P')
                                             🟡 On Progress
@@ -621,16 +621,16 @@
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Department
                                 </label>
-                                <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[13px] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
+                                <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[0.8125rem] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
                                     {{ $wo->pic_department ?? '-' }}
                                 </div>
                             </div>
 
                             <div class="flex items-end">
-                                <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[13px] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
+                                <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[0.8125rem] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
                                     <input type="checkbox" disabled
                                         class="mr-2 h-4 w-4 rounded border-gray-300 text-blue-600 dark:border-gray-500"
                                         @checked(in_array(Str::upper((string) $wo->flag_sppbjkt), ['1', 'Y', 'TRUE'])) />
@@ -640,10 +640,10 @@
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Comment
                             </label>
-                            <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[13px] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
+                            <div class="rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2.5 text-[0.8125rem] font-medium text-gray-800 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-200">
                                 {{ $wo->pic_wo_comment ?: '-' }}
                             </div>
                         </div>

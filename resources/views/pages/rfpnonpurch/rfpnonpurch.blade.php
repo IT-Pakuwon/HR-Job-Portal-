@@ -81,7 +81,7 @@
                 <table id="rfpTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th class="min-w-[130px] whitespace-nowrap px-4 py-3 text-left font-medium">RFP ID</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
@@ -106,7 +106,7 @@
                             <h2 id="rfpActionTitle" class="text-base font-bold text-gray-800 dark:text-white">Action</h2>
                         </div>
 
-                        <div class="space-y-2 rounded-xl border border-gray-100 bg-gray-50/60 p-4 text-sm text-gray-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-200 [&_strong]:mr-1 [&_strong]:text-[11px] [&_strong]:font-semibold [&_strong]:uppercase [&_strong]:tracking-wider [&_strong]:text-gray-500">
+                        <div class="space-y-2 rounded-xl border border-gray-100 bg-gray-50/60 p-4 text-sm text-gray-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-200 [&_strong]:mr-1 [&_strong]:text-[0.6875rem] [&_strong]:font-semibold [&_strong]:uppercase [&_strong]:tracking-wider [&_strong]:text-gray-500">
                             <div><strong>RFP ID:</strong> <span id="modalRfpId">-</span></div>
                             <div><strong>Keperluan:</strong> <span id="modalKeperluan">-</span></div>
                             <div><strong>Amount:</strong> <span id="modalAmount">-</span></div>
@@ -114,7 +114,7 @@
                             <div><strong id="modalDateLabel">Date Receive:</strong> <span id="modalDateValue">-</span></div>
 
                             <div id="modalMessageWrapper" class="hidden">
-                                <label id="modalMessageLabel" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label id="modalMessageLabel" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Message
                                 </label>
 

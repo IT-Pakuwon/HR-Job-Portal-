@@ -19,7 +19,7 @@
         // Doc ID as a button: icon + number; blue for view, amber (pencil) for editable drafts
         const btnBase =
             'group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border px-3 py-1 ' +
-            'text-[13px] font-semibold leading-6 tracking-wide tabular-nums transition-all duration-200 ' +
+            'text-[0.8125rem] font-semibold leading-6 tracking-wide tabular-nums transition-all duration-200 ' +
             'hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95 ';
 
         const editCls = btnBase +
@@ -48,7 +48,7 @@
             return `
                 <div class="flex items-center gap-3 whitespace-nowrap">
                     <a href="${editUrl}" class="${editCls}" title="Edit draft">
-                        <span class="${tileEdit}"><i class="fa-solid fa-pen text-[10px]"></i></span>
+                        <span class="${tileEdit}"><i class="fa-solid fa-pen text-[0.625rem]"></i></span>
                         <span>${text}</span>
                     </a>
                     <a href="${showUrl}" target="_blank" class="${viewCls}" title="View">
@@ -90,7 +90,7 @@
     // ---- Building blocks for lists with their own row buttons (Ticket, IT Recommendation, Access Request) ----
     // class lists: add the page's own hook class (e.g. "cancel-btn ") in front
     window.listCls = (function() {
-        const doc = 'group/doc inline-flex min-w-[140px] items-center gap-2 whitespace-nowrap rounded-md border px-3 py-1 text-[13px] font-semibold leading-6 tracking-wide tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95 ';
+        const doc = 'group/doc inline-flex min-w-[140px] items-center gap-2 whitespace-nowrap rounded-md border px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95 ';
         const icon = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-xs transition-all duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-md active:translate-y-0 active:scale-90 dark:hover:text-white [&>i]:transition-transform [&>i]:duration-300 hover:[&>i]:scale-125 ';
         const action = 'inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:hover:text-white ';
         const blue = 'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-600 hover:bg-blue-600 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600';
@@ -108,7 +108,7 @@
     })();
 
     window.listDocText = function(text, edit) {
-        return `<span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 ${edit ? 'group-hover/doc:rotate-12' : 'group-hover/doc:-rotate-6'}"><i class="${edit ? 'fa-solid fa-pen text-[10px]' : 'fa-regular fa-file-lines'}"></i></span><span>${text}</span>`;
+        return `<span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 ${edit ? 'group-hover/doc:rotate-12' : 'group-hover/doc:-rotate-6'}"><i class="${edit ? 'fa-solid fa-pen text-[0.625rem]' : 'fa-regular fa-file-lines'}"></i></span><span>${text}</span>`;
     };
 
     // soft pill + dot; tones match the status filter cards

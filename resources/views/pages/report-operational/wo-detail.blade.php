@@ -70,7 +70,7 @@
 
             <table id="opTable" class="min-w-full text-sm text-gray-700 dark:text-gray-300">
 
-                <thead class="bg-gray-50 text-[11px] uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                <thead class="bg-gray-50 text-[0.6875rem] uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
                     <tr>
                         <th></th>
                         <th>Date</th>
@@ -279,7 +279,7 @@
                             👤 ${row.budget_user}
                         </div>
                     ` : ''}
-                    <div class="text-[11px] text-gray-400 italic">
+                    <div class="text-[0.6875rem] text-gray-400 italic">
                         No budget assigned
                     </div>
                 </div>
@@ -296,19 +296,19 @@
                 ` : ''}
 
                 ${row.budget_user ? `
-                    <div class="text-[11px] text-green-600">
+                    <div class="text-[0.6875rem] text-green-600">
                         👤 ${row.budget_user}
                     </div>
                 ` : ''}
 
                 ${account ? `
-                    <div class="text-[11px] text-gray-500 dark:text-gray-400">
+                    <div class="text-[0.6875rem] text-gray-500 dark:text-gray-400">
                         <span class="font-medium">Acc:</span> ${account}
                     </div>
                 ` : ''}
 
                 ${activity ? `
-                    <div class="text-[11px] text-indigo-600 break-words whitespace-normal">
+                    <div class="text-[0.6875rem] text-indigo-600 break-words whitespace-normal">
                         ${activity}
                     </div>
                 ` : ''}

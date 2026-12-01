@@ -43,12 +43,12 @@
                     @if($user->originCompany || $user->originDepartment)
                         <div class="mt-1 flex flex-wrap items-center gap-1">
                             @if($user->originCompany)
-                                <span class="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[10.5px] font-medium text-violet-600 dark:bg-violet-500/10 dark:text-violet-400">
+                                <span class="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[0.65625rem] font-medium text-violet-600 dark:bg-violet-500/10 dark:text-violet-400">
                                     {{ $user->originCompany->cpny_name }}
                                 </span>
                             @endif
                             @if($user->originDepartment)
-                                <span class="inline-flex items-center rounded-full bg-gray-200/70 px-2 py-0.5 text-[10.5px] font-medium text-gray-600 dark:bg-gray-700/60 dark:text-gray-400">
+                                <span class="inline-flex items-center rounded-full bg-gray-200/70 px-2 py-0.5 text-[0.65625rem] font-medium text-gray-600 dark:bg-gray-700/60 dark:text-gray-400">
                                     {{ $user->originDepartment->department_name }}
                                 </span>
                             @endif

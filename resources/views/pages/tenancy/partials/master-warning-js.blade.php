@@ -17,7 +17,7 @@ let warningTable = $('#tenantWarningsTable').DataTable({
     dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
     columns: [
         { data: 'id', orderable: false, searchable: false,
-          render: id => `<div class="flex justify-center"><button type="button" class="manageWarningBtn ${window.listCls.action.amber}" data-id="${id}" title="Warning & documents"><i class="fas fa-exclamation-triangle text-[10px]"></i> Manage</button></div>` },
+          render: id => `<div class="flex justify-center"><button type="button" class="manageWarningBtn ${window.listCls.action.amber}" data-id="${id}" title="Warning & documents"><i class="fas fa-exclamation-triangle text-[0.625rem]"></i> Manage</button></div>` },
         { data: 'location.locationname', defaultContent: '-' },
         { data: 'floor.floor', defaultContent: '-' },
         { data: 'tenant_company.tenantcompanyname', defaultContent: '-' },

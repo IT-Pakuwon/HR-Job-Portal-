@@ -19,7 +19,7 @@
         allBtn.type         = 'button';
         allBtn.textContent  = 'All';
         allBtn.dataset.site = '';
-        allBtn.className    = 'rounded-lg px-2 py-1 text-[10px] font-semibold transition '
+        allBtn.className    = 'rounded-lg px-2 py-1 text-[0.625rem] font-semibold transition '
                             + (activeSite === null ? 'pgcard-tab-active' : 'pgcard-tab-idle');
         allBtn.addEventListener('click', function () { setActiveSite(null); });
         container.appendChild(allBtn);
@@ -29,7 +29,7 @@
             btn.type         = 'button';
             btn.textContent  = siteId;
             btn.dataset.site = siteId;
-            btn.className    = 'rounded-lg px-2 py-1 text-[10px] font-semibold transition '
+            btn.className    = 'rounded-lg px-2 py-1 text-[0.625rem] font-semibold transition '
                              + (activeSite === siteId ? 'pgcard-tab-active' : 'pgcard-tab-idle');
             btn.addEventListener('click', function () { setActiveSite(siteId); });
             container.appendChild(btn);
@@ -65,7 +65,7 @@
 
     function loadSites() {
         var container = document.getElementById('parkingSiteTabsContainer');
-        if (container) container.innerHTML = '<span class="text-[10px] text-slate-400">Loading…</span>';
+        if (container) container.innerHTML = '<span class="text-[0.625rem] text-slate-400">Loading…</span>';
 
         fetch(routes.parkingSites + utils.buildParams(), {
             headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
@@ -78,7 +78,7 @@
         })
         .catch(function () {
             var c = document.getElementById('parkingSiteTabsContainer');
-            if (c) c.innerHTML = '<span class="text-[10px] text-red-400">Failed to load sites</span>';
+            if (c) c.innerHTML = '<span class="text-[0.625rem] text-red-400">Failed to load sites</span>';
         });
     }
 

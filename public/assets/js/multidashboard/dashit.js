@@ -145,7 +145,7 @@
         const s   = (status || "").toUpperCase();
         const def = map[s] ?? { label: s || "-", cls: "bg-slate-100 text-slate-700 border-slate-200" };
 
-        return `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${def.cls}">${def.label}</span>`;
+        return `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap ${def.cls}">${def.label}</span>`;
     }
 
     function accessStatusBadge(status) {
@@ -157,7 +157,7 @@
         const s   = (status || "").toUpperCase();
         const def = map[s] ?? { label: s || "-", cls: "bg-slate-100 text-slate-700 border-slate-200" };
 
-        return `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${def.cls}">${def.label}</span>`;
+        return `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap ${def.cls}">${def.label}</span>`;
     }
 
     function statusBadge(status) {
@@ -199,7 +199,7 @@
             styles[status] ??
             "bg-slate-100 text-slate-700 border-slate-200";
 
-        return `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${badgeClass}">${status}</span>`;
+        return `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap ${badgeClass}">${status}</span>`;
     }
 
     function approvalStatusBadge(row) {
@@ -207,7 +207,7 @@
         const isDark = document.documentElement.classList.contains("dark");
 
         const badge = (text, bg, color) =>
-            `<span style="background:${bg};color:${color};border:1px solid ${color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[11px] font-semibold whitespace-nowrap">${text}</span>`;
+            `<span style="background:${bg};color:${color};border:1px solid ${color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap">${text}</span>`;
 
         const doctype = (row.docid || "").match(/^[A-Z]+/)?.[0];
 
@@ -338,7 +338,7 @@
         const active = sortColumn === col;
         const icon = active ? (sortDirection === "asc" ? "▲" : "▼") : "⇅";
         const iconClass = active ? "text-slate-700 dark:text-slate-200" : "text-slate-300 dark:text-slate-600";
-        return `<th class="cursor-pointer select-none px-3 py-2 font-semibold transition-colors hover:text-slate-700 dark:hover:text-slate-300" data-sort="${col}">${label}<span class="ml-1 inline-block text-[10px] ${iconClass}">${icon}</span></th>`;
+        return `<th class="cursor-pointer select-none px-3 py-2 font-semibold transition-colors hover:text-slate-700 dark:hover:text-slate-300" data-sort="${col}">${label}<span class="ml-1 inline-block text-[0.625rem] ${iconClass}">${icon}</span></th>`;
     }
 
     function compareSortValues(a, b) {
@@ -372,7 +372,7 @@
         return `
             <div class="desc-cell">
                 <div class="desc-collapsed line-clamp-2">${raw}</div>
-                <button type="button" class="desc-toggle mt-1 hidden text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">See more detail</button>
+                <button type="button" class="desc-toggle mt-1 hidden text-[0.6875rem] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">See more detail</button>
             </div>
         `;
     }

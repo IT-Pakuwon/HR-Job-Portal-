@@ -38,7 +38,7 @@ function renderDepartmentInventory(data){
   if(consumableBody){
     if(consumables.length === 0){
       consumableBody.innerHTML = `
-        <div style="font-size:12px;color:var(--ink-3);padding:12px;">
+        <div style="font-size:0.75rem;color:var(--ink-3);padding:12px;">
           No consumable usage data
         </div>
       `;

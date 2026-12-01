@@ -120,7 +120,7 @@
 
             <div class="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500" id="corpTableSubtitle">Support Ticket</p>
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500" id="corpTableSubtitle">Support Ticket</p>
                     <h3 class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">Ticket List</h3>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -150,12 +150,12 @@
                 <table id="corpTableBody-tbl" class="w-full min-w-[820px] text-xs">
                     <thead>
                         <tr class="border-t border-slate-100 dark:border-slate-700/60">
-                            <th data-sort-key="date" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Date <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th data-sort-key="unit" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Unit <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th data-sort-key="category" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Category <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Issue</th>
-                            <th data-sort-key="status" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Status <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th class="whitespace-nowrap bg-slate-50 px-5 py-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Operation</th>
+                            <th data-sort-key="date" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-5 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Date <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th data-sort-key="unit" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Unit <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th data-sort-key="category" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Category <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Issue</th>
+                            <th data-sort-key="status" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Status <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th class="whitespace-nowrap bg-slate-50 px-5 py-2.5 text-center text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Operation</th>
                         </tr>
                     </thead>
                     <tbody id="corpTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60">

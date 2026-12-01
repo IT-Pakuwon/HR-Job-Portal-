@@ -39,7 +39,7 @@
             <div class="min-w-0 flex-1">
 
                 @if($subtitle)
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                         {{ $subtitle }}
                     </p>
                 @endif

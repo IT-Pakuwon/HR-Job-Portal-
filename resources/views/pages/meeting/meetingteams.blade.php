@@ -551,7 +551,7 @@
 
                     return {
                         html: `
-                        <div class="rounded-lg px-2 py-1 text-[11px] space-y-1">
+                        <div class="rounded-lg px-2 py-1 text-[0.6875rem] space-y-1">
 
                             <div class="font-semibold truncate">
                                 ${p.user || ''}
@@ -563,11 +563,11 @@
 
                             <div class="flex items-center justify-between">
 
-                                <span class="text-[10px] px-1.5 py-0.5 rounded ${bg}">
+                                <span class="text-[0.625rem] px-1.5 py-0.5 rounded ${bg}">
                                     ${status}
                                 </span>
 
-                                <span class="text-[10px] text-gray-400">
+                                <span class="text-[0.625rem] text-gray-400">
                                     ${moment(arg.event.start).format('HH:mm')}
                                 </span>
 
@@ -895,13 +895,13 @@
                                 <div class="grid grid-cols-2 gap-3">
                                     ${props.zoom_id ? `
                                         <div class="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900">
-                                            <div class="text-[10px] font-medium uppercase tracking-wide text-gray-400">Meeting ID</div>
+                                            <div class="text-[0.625rem] font-medium uppercase tracking-wide text-gray-400">Meeting ID</div>
                                             <div class="mt-0.5 font-mono text-sm font-semibold text-gray-800 dark:text-gray-100">${escapeHtml(String(props.zoom_id))}</div>
                                         </div>
                                     ` : ''}
                                     ${props.zoom_password ? `
                                         <div class="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900">
-                                            <div class="text-[10px] font-medium uppercase tracking-wide text-gray-400">Passcode</div>
+                                            <div class="text-[0.625rem] font-medium uppercase tracking-wide text-gray-400">Passcode</div>
                                             <div class="mt-0.5 font-mono text-sm font-semibold text-gray-800 dark:text-gray-100">${escapeHtml(String(props.zoom_password))}</div>
                                         </div>
                                     ` : ''}

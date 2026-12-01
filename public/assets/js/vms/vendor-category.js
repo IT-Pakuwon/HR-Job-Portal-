@@ -109,7 +109,7 @@
         if (!input || input.disabled) return;
         input.disabled = true; const checked = input.checked;
         try {
-            const confirmation = await window.Swal.fire({icon: 'question', title: 'Ubah status?', text: checked ? 'Data akan diaktifkan.' : 'Data akan dinonaktifkan. Data dan riwayat yang sudah tersimpan tetap dipertahankan.', showCancelButton: true, confirmButtonText: 'Ya, Ubah', cancelButtonText: 'Batal', confirmButtonColor: '#2563eb', focusCancel: true});
+            const confirmation = await window.Swal.fire({icon: 'question', title: 'Ubah status?', text: checked ? 'Data akan diaktifkan.' : 'Data akan dinonaktifkan. Data dan riwayat yang sudah tersimpan tetap dipertahankan.', showCancelButton: true, confirmButtonText: 'Ya, Ubah', cancelButtonText: 'Batal', confirmButtonColor: 'var(--color-sky-700, #2563eb)', focusCancel: true});
             if (!confirmation.isConfirmed) { input.checked = !checked; return; }
             await request(`${base}/${input.dataset.kind}/${input.dataset.id}/toggle`, 'PUT', {status: checked ? 1 : 0, expected: checked ? 0 : 1});
             reload(input.dataset.kind);

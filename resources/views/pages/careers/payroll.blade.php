@@ -39,7 +39,7 @@
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $docIcon }}"/></svg>
                     </span>
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Phase 1</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Phase 1</p>
                         <p class="text-sm font-bold text-gray-900 dark:text-gray-100">Documents Generated</p>
                     </div>
                 </div>
@@ -69,7 +69,7 @@
                             </span>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $docName }}</p>
-                                <p class="inline-flex items-center gap-1 text-[11px] text-gray-400">
+                                <p class="inline-flex items-center gap-1 text-[0.6875rem] text-gray-400">
                                     <svg class="h-3 w-3 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                                     PDF · password required
                                 </p>
@@ -99,7 +99,7 @@
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z"/></svg>
                     </span>
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Phase 2</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Phase 2</p>
                         <div class="flex items-center gap-2">
                             <p class="text-sm font-bold text-gray-900 dark:text-gray-100">Payroll Confirmation Data</p>
                             <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">{{ $payrolls->count() }} Record{{ $payrolls->count() === 1 ? '' : 's' }}</span>
@@ -141,7 +141,7 @@
                         <input type="hidden" name="id" id="payroll_id">
 
                         <section class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700/60 dark:bg-gray-800">
-                            <p class="mb-3 text-[11px] font-bold uppercase tracking-widest text-gray-400">Tax &amp; Bank Details</p>
+                            <p class="mb-3 text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">Tax &amp; Bank Details</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div class="flex flex-col">
                                     <label for="tax_liability" class="{{ $labelCls }}">Dependants</label>
@@ -173,7 +173,7 @@
                         </section>
 
                         <section class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700/60 dark:bg-gray-800">
-                            <p class="mb-3 text-[11px] font-bold uppercase tracking-widest text-gray-400">Compensation &amp; Facilities</p>
+                            <p class="mb-3 text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">Compensation &amp; Facilities</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div class="flex flex-col">
                                     <label for="net_salary" class="{{ $labelCls }} flex items-center gap-1.5">
@@ -190,7 +190,7 @@
                         </section>
 
                         <section class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700/60 dark:bg-gray-800">
-                            <p class="mb-3 text-[11px] font-bold uppercase tracking-widest text-gray-400">Employment Period &amp; Status</p>
+                            <p class="mb-3 text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">Employment Period &amp; Status</p>
                             <div class="flex flex-col">
                                 <label for="employment_status" class="{{ $labelCls }}">Status Kepegawaian</label>
                                 <select name="employment_status" id="employment_status" class="{{ $fieldCls }}" required>
@@ -249,20 +249,20 @@
 
                         <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                             <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-3 dark:border-gray-700/60 dark:bg-gray-700/20">
-                                <dt class="text-[10px] font-bold uppercase tracking-widest text-gray-400">NPWP</dt>
+                                <dt class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">NPWP</dt>
                                 <dd class="mt-1 break-all text-sm font-medium text-gray-800 dark:text-gray-100">{{ $p->npwp_id ?: '—' }}</dd>
                             </div>
                             <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-3 dark:border-gray-700/60 dark:bg-gray-700/20">
-                                <dt class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Rekening</dt>
+                                <dt class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Rekening</dt>
                                 <dd class="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-medium text-gray-800 dark:text-gray-100">
                                     {{ $p->bank_account ?: '—' }}
                                     @if ($p->bank_name)
-                                        <span class="rounded-md bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">{{ $p->bank_name }}</span>
+                                        <span class="rounded-md bg-sky-100 px-1.5 py-0.5 text-[0.625rem] font-bold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">{{ $p->bank_name }}</span>
                                     @endif
                                 </dd>
                             </div>
                             <div class="col-span-2 rounded-xl border border-amber-100 bg-amber-50/70 p-3 dark:border-amber-500/20 dark:bg-amber-500/10">
-                                <dt class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">
+                                <dt class="flex items-center gap-1 text-[0.625rem] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">
                                     <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                                     Gaji
                                 </dt>
@@ -276,7 +276,7 @@
                                 </dd>
                             </div>
                             <div class="col-span-2 rounded-xl border border-gray-100 bg-gray-50/70 p-3 dark:border-gray-700/60 dark:bg-gray-700/20">
-                                <dt class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Fasilitas</dt>
+                                <dt class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Fasilitas</dt>
                                 <dd class="mt-1 text-sm font-medium text-gray-800 dark:text-gray-100">{{ $p->other_facility ?: '—' }}</dd>
                             </div>
                             <div class="col-span-2 flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/70 p-3 dark:border-gray-700/60 dark:bg-gray-700/20">
@@ -284,7 +284,7 @@
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/></svg>
                                 </span>
                                 <div>
-                                    <dt class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Tgl Masuk</dt>
+                                    <dt class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Tgl Masuk</dt>
                                     <dd class="text-sm font-medium text-gray-800 dark:text-gray-100">{{ $p->work_start_date ? \Carbon\Carbon::parse($p->work_start_date)->translatedFormat('d F Y') : '—' }}</dd>
                                 </div>
                             </div>
@@ -293,7 +293,7 @@
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5"/></svg>
                                 </span>
                                 <div>
-                                    <dt class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Tgl Selesai</dt>
+                                    <dt class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Tgl Selesai</dt>
                                     <dd class="text-sm font-medium text-gray-800 dark:text-gray-100">{{ $p->availability_date ? \Carbon\Carbon::parse($p->availability_date)->translatedFormat('d F Y') : '—' }}</dd>
                                 </div>
                             </div>
@@ -323,7 +323,7 @@
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 18.55 2.8a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/></svg>
                     </span>
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Phase 3</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Phase 3</p>
                         <div class="flex items-center gap-2">
                             <p class="text-sm font-bold text-gray-900 dark:text-gray-100">Approval Chain</p>
                             <span class="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-600 dark:bg-violet-900/20 dark:text-violet-300">{{ $sign->count() }} Signer{{ $sign->count() === 1 ? '' : 's' }}</span>

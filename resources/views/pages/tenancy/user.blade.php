@@ -21,7 +21,7 @@
                             class="h-10 w-55 appearance-none rounded-full border border-gray-200 bg-gray-50 pl-8 pr-9 text-sm font-medium text-gray-700 shadow-sm transition hover:border-indigo-200 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:border-indigo-400/40 dark:hover:bg-white/10 dark:focus:bg-white/10">
                             <option value="ALL">All Sites</option>
                         </select>
-                        <i class="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[10px] text-indigo-400"></i>
+                        <i class="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[0.625rem] text-indigo-400"></i>
                     </div>
                     <button id="copyMsUserBtn" type="button"
                         class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-600/30 active:bg-indigo-700">
@@ -65,7 +65,7 @@
             <div class="relative overflow-hidden p-2">
                 <table id="usersTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
@@ -95,7 +95,7 @@
 
                 <div class="space-y-3 border-b border-gray-100 px-6 py-4 dark:border-white/[0.06]">
                     <div>
-                        <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Create as <span class="text-red-500">*</span></p>
+                        <p class="mb-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Create as <span class="text-red-500">*</span></p>
                         <input type="hidden" id="copyMsUserType" value="">
                         <div class="grid grid-cols-4 gap-2">
                             <button type="button" data-type="USER" class="copyTypeBtn rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-500/10">User</button>
@@ -116,7 +116,7 @@
                     </div>
                 </div>
 
-                <p class="border-b border-gray-100 bg-amber-50/60 px-6 py-2 text-[11px] leading-relaxed text-amber-800 dark:border-white/[0.06] dark:bg-amber-500/10 dark:text-amber-300">
+                <p class="border-b border-gray-100 bg-amber-50/60 px-6 py-2 text-[0.6875rem] leading-relaxed text-amber-800 dark:border-white/[0.06] dark:bg-amber-500/10 dark:text-amber-300">
                     <b>Auto-filled:</b> Site &amp; Company from origin company (AW&rarr;GC, EP&rarr;KK, GPS&rarr;PMB, PSA&rarr;PBM). Superadmin gets all sites. <b>Department is left empty</b> &mdash; fill it in the User List (marked &ldquo;Fill department&rdquo;).
                 </p>
                 <div id="copyMsUserList" class="flex-1 space-y-1.5 overflow-y-auto bg-gray-50/50 px-4 py-3 text-sm dark:bg-transparent"></div>
@@ -232,7 +232,7 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
                                     </div>
                                     <div id="usr_site_multi_wrap" class="hidden">
                                         <select id="usr_siteids" name="siteids[]" multiple class="ts-select2 w-full"></select>
-                                        <p class="mt-1 text-[11px] text-gray-400">Superadmin can access multiple sites. The first one is the default.</p>
+                                        <p class="mt-1 text-[0.6875rem] text-gray-400">Superadmin can access multiple sites. The first one is the default.</p>
                                     </div>
                                 </div>
                                 <div id="usr_departmentid_wrap">
@@ -294,7 +294,7 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
             background: var(--color-sky-50, #eef2ff);
             border: 1px solid var(--color-sky-200, #c7d2fe);
             color: var(--color-sky-800, #4338ca);
-            font-size: 12px;
+            font-size: 0.75rem;
             padding: 1px 8px;
         }
         .ts-select2-container.select2-container--default .select2-selection--multiple .select2-selection__choice__remove { color: var(--color-sky-400, #7bc8ff); margin-right: 4px; }
@@ -518,7 +518,7 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
                             <span class="block truncate font-medium text-gray-800 dark:text-gray-100">${escHtml(r.name)}</span>
                             <span class="block truncate text-xs text-gray-500 dark:text-gray-400">${escHtml(r.username)} &middot; ${escHtml(r.email)}</span>
                         </span>
-                        ${r.problem ? `<span class="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600 dark:bg-red-500/10 dark:text-red-400">${escHtml(r.problem)}</span>` : ''}
+                        ${r.problem ? `<span class="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[0.6875rem] font-medium text-red-600 dark:bg-red-500/10 dark:text-red-400">${escHtml(r.problem)}</span>` : ''}
                     </label>`).join(''));
                 $('#copyMsUserList').scrollTop(0);
 
@@ -534,11 +534,11 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
                 $('#copyMsUserPager').removeClass('hidden').addClass('flex').html(`
                     <span class="text-xs text-gray-500 dark:text-gray-400">${start + 1}&ndash;${Math.min(start + MS_PER_PAGE, msRows.length)} of ${msRows.length}</span>
                     <div class="flex items-center gap-1">
-                        <button type="button" class="${btn} ${idle} disabled:opacity-40" data-page="${msPage - 1}" ${msPage === 1 ? 'disabled' : ''}><i class="fas fa-chevron-left text-[10px]"></i></button>
+                        <button type="button" class="${btn} ${idle} disabled:opacity-40" data-page="${msPage - 1}" ${msPage === 1 ? 'disabled' : ''}><i class="fas fa-chevron-left text-[0.625rem]"></i></button>
                         ${pages.map(p => p === '...'
                             ? '<span class="px-1 text-xs text-gray-400">&hellip;</span>'
                             : `<button type="button" class="${btn} ${p === msPage ? on : idle}" data-page="${p}">${p}</button>`).join('')}
-                        <button type="button" class="${btn} ${idle} disabled:opacity-40" data-page="${msPage + 1}" ${msPage === totalPages ? 'disabled' : ''}><i class="fas fa-chevron-right text-[10px]"></i></button>
+                        <button type="button" class="${btn} ${idle} disabled:opacity-40" data-page="${msPage + 1}" ${msPage === totalPages ? 'disabled' : ''}><i class="fas fa-chevron-right text-[0.625rem]"></i></button>
                     </div>`);
                 updateCopyCount();
             }
@@ -675,7 +675,7 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
                     },
                     { data: 'name', render: function(d, t, row) {
                         if (t !== 'display' || row.departmentid) return d;
-                        return `${escHtml(d)} <span class="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-400" title="Department is empty - edit this user and fill it in"><i class="fas fa-exclamation-circle text-[10px]"></i>Fill department</span>`;
+                        return `${escHtml(d)} <span class="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[0.6875rem] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-400" title="Department is empty - edit this user and fill it in"><i class="fas fa-exclamation-circle text-[0.625rem]"></i>Fill department</span>`;
                     } },
                     { data: 'username' },
                     { data: 'email' },

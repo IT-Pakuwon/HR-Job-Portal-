@@ -8,11 +8,11 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
 /**
- * The PSM / OLA and Addendum Active / Completed lists, as shown (same filters).
+ * The New Agreement lists (Process, Routing, Completed ...), as shown (same filters).
  */
 class PsmOlaAgreementsExport implements FromCollection, ShouldAutoSize, WithHeadings
 {
-    public function __construct(protected Collection $rows)
+    public function __construct(protected Collection $rows, protected bool $routing = false)
     {
     }
 
@@ -43,6 +43,7 @@ class PsmOlaAgreementsExport implements FromCollection, ShouldAutoSize, WithHead
             'Created By',
             'Status',
             'Created From',
+            ...($this->routing ? ['Routing In'] : []),
         ];
     }
 }

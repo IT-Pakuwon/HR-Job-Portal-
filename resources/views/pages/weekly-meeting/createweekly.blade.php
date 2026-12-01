@@ -10,7 +10,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h1 class="text-2xl font-extrabold">Add Weekly Meeting</h1>
-                            <span class="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ring-white/20">New Meeting</span>
+                            <span class="rounded-full bg-white/15 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wide ring-1 ring-white/20">New Meeting</span>
                         </div>
                         <p class="mt-1 text-sm text-indigo-100">Complete meeting information and attendance, then continue to findings.</p>
                     </div>

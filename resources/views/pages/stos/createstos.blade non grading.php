@@ -523,13 +523,13 @@
                                 padding:15px;
                                 overflow:visible;
                             ">
-                                <div style="font-size:18px;color:#08011E;margin-bottom:5px">${d.data.name}</div>
-                                <div style="font-size:12px;color:#333">
+                                <div style="font-size:1.125rem;color:#08011E;margin-bottom:5px">${d.data.name}</div>
+                                <div style="font-size:0.75rem;color:#333">
                                     <div style="margin-top:10px;">
                                         ${members.map(m => `
                                             <div style="display:flex;align-items:center;margin-bottom:6px;">
                                                 <img src="${m.image}" style="width:30px;height:30px;border-radius:50%;margin-right:8px;" />
-                                                <span style="font-size:12px; color:${m.name.toUpperCase() === 'VACANT' ? 'red' : '#000'};">
+                                                <span style="font-size:0.75rem; color:${m.name.toUpperCase() === 'VACANT' ? 'red' : '#000'};">
                                                     ${m.name} (${m.company} - ${m.position})
                                                 </span>
                                             </div>

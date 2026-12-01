@@ -35,7 +35,7 @@
         };
 
         $row = 'flex flex-col gap-1 p-2 sm:flex-row sm:items-center sm:gap-3';
-        $label = 'flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 sm:min-w-40';
+        $label = 'flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 sm:min-w-40';
         $value = 'break-words text-sm font-medium text-gray-800 dark:text-gray-100 sm:flex-1';
 
         $sppbDisplay = e($kontrak->sppbjktid);
@@ -232,7 +232,7 @@
                                 {{-- Kontrak Category --}}
                                 {{-- No SK --}}
                                 <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         No SK
                                     </label>
 
@@ -248,7 +248,7 @@
                                     @endif
                                 </div>
                                 <div class="sf-field">
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Kontrak Category
                                     </label>
 
@@ -305,7 +305,7 @@
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 {{-- Kontrak Date --}}
                                 {{-- <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Kontrak Date
                                     </label>
 
@@ -326,7 +326,7 @@
                             {{-- ROW 3: Start Date + End Date --}}
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Start
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Start
                                         Date</label>
                                     @if ($isHold)
                                         <input type="date" id="startdate" name="startdate"
@@ -341,7 +341,7 @@
                                 </div>
 
                                 <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">End
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">End
                                         Date</label>
                                     @if ($isHold)
                                         <input type="date" id="enddate" name="enddate"
@@ -359,7 +359,7 @@
 
                             {{-- Note --}}
                             <div>
-                                <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Kontrak
+                                <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Kontrak
                                     Note</label>
                                 @if ($isHold)
                                     <textarea id="kontraknote" name="kontraknote" rows="4"
@@ -393,14 +393,14 @@
                 <table class="min-w-full text-sm">
                     <thead class="sticky top-0 z-10 bg-gray-50 dark:bg-gray-900">
                             <tr class="border-b border-gray-100 dark:border-gray-700">
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">BQ No</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Line</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Description</th>
-                            <th class="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">UOM</th>
+                            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">BQ No</th>
+                            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Line</th>
+                            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Description</th>
+                            <th class="text-right px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
+                            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">UOM</th>
                             {{-- <th class="p-3 text-left font-semibold">Kontrak Category</th> --}}
-                            <th class="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Duration Qty</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Price</th>
+                            <th class="text-right px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Duration Qty</th>
+                            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Price</th>
                         </tr>
                     </thead>
 

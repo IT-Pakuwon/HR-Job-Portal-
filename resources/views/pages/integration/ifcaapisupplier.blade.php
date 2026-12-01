@@ -21,19 +21,19 @@
 
 <div class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-6">
     <div>
-        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Start Date</label>
+        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Start Date</label>
         <input type="date" id="sp_from"
                class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
     </div>
 
     <div>
-        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">End Date</label>
+        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">End Date</label>
         <input type="date" id="sp_to"
                class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
     </div>
 
     <div>
-        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status</label>
+        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status</label>
         <select id="sp_status"
                 class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
             <option value="">All Status</option>
@@ -44,7 +44,7 @@
     </div>
 
     <div>
-        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Show</label>
+        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Show</label>
         <select id="sp_per_page"
                 class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
             <option value="25" selected>25</option>
@@ -83,15 +83,15 @@
         <table class="min-w-full table-fixed text-sm">
             <thead class="bg-gray-50 dark:bg-white/[0.03]">
             <tr class="border-b border-gray-200 text-left text-gray-600 dark:text-gray-400 dark:border-gray-700">
-                <th class="w-10 px-3 py-2 align-middle whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <th class="w-10 px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     <input type="checkbox" id="spChkAll" class="rounded border-gray-300 dark:border-gray-700">
                 </th>
-                <th class="w-44 px-3 py-2 align-middle whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Supplier Code</th>
-                <th class="w-72 px-3 py-2 align-middle whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Supplier Name</th>
-                <th class="w-56 px-3 py-2 align-middle whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">NPWP</th>
-                <th class="w-24 px-3 py-2 align-middle whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status</th>
-                <th class="w-[420px] px-3 py-2 align-middle whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Response</th>
-                <th class="w-40 px-3 py-2 align-middle whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Last Update</th>
+                <th class="w-44 px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Supplier Code</th>
+                <th class="w-72 px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Supplier Name</th>
+                <th class="w-56 px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">NPWP</th>
+                <th class="w-24 px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status</th>
+                <th class="w-[420px] px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Response</th>
+                <th class="w-40 px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Last Update</th>
             </tr>
             </thead>
             <tbody id="spTbody" class="divide-y divide-gray-100">

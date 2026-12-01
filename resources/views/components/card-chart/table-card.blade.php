@@ -63,7 +63,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
         <div>
-            @if($subtitle)<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
+            @if($subtitle)<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
             <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
         </div>
         <div class="flex shrink-0 items-center gap-2">
@@ -94,7 +94,7 @@
                             @foreach($normalizedCols as $col)
                                 @php $isNumeric = !empty($col['numeric']) && (($col['type'] ?? null) !== 'bar'); @endphp
                                 <th @if($sortable && !empty($col['key'])) @click="toggleSort({{ json_encode($col) }})" @endif
-                                    class="bg-slate-50 px-5 py-2.5 {{ $isNumeric ? 'text-right' : 'text-left' }} text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500 {{ ($sortable && !empty($col['key'])) ? 'select-none cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors' : '' }}">
+                                    class="bg-slate-50 px-5 py-2.5 {{ $isNumeric ? 'text-right' : 'text-left' }} text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500 {{ ($sortable && !empty($col['key'])) ? 'select-none cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors' : '' }}">
                                     {{ $col['label'] }}
                                     @if($sortable && !empty($col['key']))
                                         <span class="ml-0.5 opacity-30" x-text="sortKey === '{{ $col['key'] }}' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
@@ -138,7 +138,7 @@
                     <thead>
                         <tr class="border-t border-slate-100 dark:border-slate-700/60">
                             @foreach($cols as $col)
-                                <th class="px-5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/50">
+                                <th class="px-5 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/50">
                                     {{ $col }}
                                 </th>
                             @endforeach

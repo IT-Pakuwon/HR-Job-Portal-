@@ -3,7 +3,7 @@
         #kontrakReportTable {
             --kr-bg: #fff; --kr-head: #f8fafc; --kr-stripe: #fafbfd; --kr-hover: var(--color-sky-50, #e3f3ff);
             --kr-border: #eef0f4; --kr-muted: #64748b;
-            border-collapse: separate; border-spacing: 0; font-size: 12.5px;
+            border-collapse: separate; border-spacing: 0; font-size: 0.78125rem;
         }
         .dark #kontrakReportTable {
             --kr-bg: #1f2937; --kr-head: #111827; --kr-stripe: #222d3d; --kr-hover: #2b3548;
@@ -11,7 +11,7 @@
         }
         #kontrakReportTable thead th {
             background: var(--kr-head); color: var(--kr-muted);
-            font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+            font-size: 0.6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
             padding: 12px 14px; text-align: left; white-space: nowrap;
             border-bottom: 2px solid var(--kr-border);
         }
@@ -48,7 +48,7 @@
         #kontrakReportTable .contract-payment + .contract-payment { margin-top: 12px; }
         #kontrakReportTable .kr-badge {
             display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px;
-            font-size: 11px; font-weight: 500; background: #f1f5f9; color: #475569;
+            font-size: 0.6875rem; font-weight: 500; background: #f1f5f9; color: #475569;
         }
         #kontrakReportTable .kr-badge.ok { background: #dcfce7; color: #15803d; }
         #kontrakReportTable .kr-badge.hold { background: #fef3c7; color: #b45309; }
@@ -58,7 +58,7 @@
         .dark #kontrakReportTable .kr-badge.hold { background: rgba(245,158,11,.18); color: #fcd34d; }
         .dark #kontrakReportTable .kr-badge.bad { background: rgba(239,68,68,.18); color: #fca5a5; }
         #kontrakReportTable .kr-cpny {
-            display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 600; font-size: 11px;
+            display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 600; font-size: 0.6875rem;
             background: var(--color-sky-50, #e3f3ff); color: var(--color-sky-800, #1c71ae);
         }
         .dark #kontrakReportTable .kr-cpny { background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 20%, transparent); color: var(--color-sky-300, #a0d7ff); }
@@ -84,7 +84,7 @@
             display: block; width: 100% !important; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px;
         }
         #kontrakReportCard .dataTables_wrapper::after { content: ""; display: block; clear: both; }
-        #kontrakReportCard .dataTables_wrapper { font-size: 13px; }
+        #kontrakReportCard .dataTables_wrapper { font-size: 0.8125rem; }
         #kontrakReportCard .dataTables_info {
             float: left; color: #64748b; padding: 16px 4px 4px; margin-top: 8px; width: 40%;
         }
@@ -97,7 +97,7 @@
             min-width: 34px; height: 34px; padding: 0 10px !important; margin: 0 !important;
             display: inline-flex; align-items: center; justify-content: center;
             border: 1px solid #e5e7eb !important; border-radius: 8px !important;
-            background: transparent !important; color: #475569 !important; cursor: pointer; font-size: 13px;
+            background: transparent !important; color: #475569 !important; cursor: pointer; font-size: 0.8125rem;
         }
         #kontrakReportCard .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
             background: var(--color-sky-50, #e3f3ff) !important; color: var(--color-sky-800, #1c71ae) !important; border-color: var(--color-sky-200, #b6e1ff) !important;
@@ -141,7 +141,7 @@
                             <x-heroicon-o-building-office-2 class="h-4 w-4 shrink-0 text-gray-400" />
                             <template x-if="label">
                                 <span class="flex min-w-0 items-center gap-2">
-                                    <span class="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300" x-text="label.id"></span>
+                                    <span class="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300" x-text="label.id"></span>
                                     <span class="truncate" x-text="label.name"></span>
                                 </span>
                             </template>
@@ -217,7 +217,7 @@
                                 class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition"
                                 :class="active === i ? 'bg-indigo-50 text-indigo-700 dark:bg-gray-700 dark:text-indigo-300' : 'text-gray-700 dark:text-gray-300'">
                                 <span class="truncate"><span x-text="parts(item.vendorname)[0]"></span><mark class="rounded bg-indigo-100 px-0.5 text-indigo-800 dark:bg-indigo-500/30 dark:text-indigo-200" x-show="parts(item.vendorname)[1]" x-text="parts(item.vendorname)[1]"></mark><span x-text="parts(item.vendorname)[2]"></span></span>
-                                <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500 dark:bg-gray-700 dark:text-gray-400" x-text="item.total + ' kontrak'"></span>
+                                <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] text-gray-500 dark:bg-gray-700 dark:text-gray-400" x-text="item.total + ' kontrak'"></span>
                             </button>
                         </template>
                         <p x-show="!items.length" class="px-3 py-4 text-center text-xs text-gray-400">Vendor tidak ditemukan</p>

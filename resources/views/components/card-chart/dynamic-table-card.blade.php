@@ -36,7 +36,7 @@
     <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-5 {{ $description ? 'pb-1' : 'pb-3' }} pt-5 sm:flex-nowrap">
         <div class="min-w-0">
             @if($subtitle)
-                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
+                <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
             @endif
             <h3 class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
         </div>
@@ -54,7 +54,7 @@
     </div>
 
     @if($description)
-        <p class="px-5 pb-3 text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">{{ $description }}</p>
+        <p class="px-5 pb-3 text-[0.6875rem] leading-relaxed text-slate-400 dark:text-slate-500">{{ $description }}</p>
     @endif
 
     {{-- Table --}}
@@ -75,7 +75,7 @@
                                     : ($isFirst ? 'left' : ($isLast ? 'center' : 'right'));
                                 $px         = $isFirst ? 'px-5' : 'px-4';
                             @endphp
-                            <th class="whitespace-nowrap bg-slate-50 {{ $px }} py-2.5 text-{{ $align }} text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500 {{ $sortKey ? 'select-none cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors' : '' }}"
+                            <th class="whitespace-nowrap bg-slate-50 {{ $px }} py-2.5 text-{{ $align }} text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500 {{ $sortKey ? 'select-none cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors' : '' }}"
                                 @if($sortKey) data-sort-key="{{ $sortKey }}" data-sort-numeric="{{ $sortNum }}" @endif>
                                 {{ $label }}
                                 @if($sortKey)

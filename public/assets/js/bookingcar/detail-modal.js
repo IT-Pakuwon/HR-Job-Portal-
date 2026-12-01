@@ -468,7 +468,7 @@ const BookingCarDetailModal = {
             title:             'Change Company Expense',
             html: `
                 <p class="mb-3 text-sm text-slate-500">Select the new company expense for <strong>${booking.docid}</strong>.</p>
-                <select id="swal-cpny-select" class="swal2-input" style="width:100%;margin:0;height:42px;font-size:14px;">
+                <select id="swal-cpny-select" class="swal2-input" style="width:100%;margin:0;height:42px;font-size:0.875rem;">
                     ${options}
                 </select>`,
             showCancelButton:   true,

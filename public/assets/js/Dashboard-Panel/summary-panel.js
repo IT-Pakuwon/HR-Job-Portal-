@@ -15,7 +15,7 @@
     };
     var DOT = { red: 'bg-rose-500', amber: 'bg-amber-500', indigo: 'bg-indigo-500' };
     var INSIGHT = { positive: '#10B981', warning: '#F59E0B', critical: '#EF4444', info: '#56b1f3' };
-    var LABEL = 'text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500';
+    var LABEL = 'text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500';
     var BIG = 'font-extrabold tabular-nums text-slate-900 dark:text-white';
 
     var DRAW = {
@@ -25,7 +25,7 @@
                   '<svg class="h-3 w-3 ' + (d.trend === 'down' ? 'rotate-180' : '') + '" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>' + esc(d.delta) + '</span>'
                 : '';
             el.innerHTML = '<div class="flex items-end justify-between gap-2"><span class="text-3xl ' + BIG + '">' + esc(d.value) + '</span>' + arrow + '</div>' +
-                (d.hint ? '<p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">' + esc(d.hint) + '</p>' : '');
+                (d.hint ? '<p class="mt-1 text-[0.6875rem] text-slate-500 dark:text-slate-400">' + esc(d.hint) + '</p>' : '');
         },
 
         split: function (el, d) {
@@ -40,8 +40,8 @@
                 ? '<div class="mt-3 border-t border-slate-100 pt-2.5 dark:border-slate-700/60"><p class="mb-1.5 ' + LABEL + '">' + esc(d.topTitle || 'Biggest spend') + '</p>' +
                   '<ul class="divide-y divide-slate-100 dark:divide-slate-700/60">' + d.top.map(function (t, i) {
                       return '<li class="flex items-center gap-2 py-1.5">' +
-                          '<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-500 dark:bg-slate-700 dark:text-slate-300">' + (i + 1) + '</span>' +
-                          (t.tag ? '<span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-200">' + esc(t.tag) + '</span>' : '') +
+                          '<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[0.625rem] font-bold text-slate-500 dark:bg-slate-700 dark:text-slate-300">' + (i + 1) + '</span>' +
+                          (t.tag ? '<span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[0.625rem] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-200">' + esc(t.tag) + '</span>' : '') +
                           '<span class="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200" title="' + esc(t.name) + '">' + esc(t.name) + '</span>' +
                           '<span class="shrink-0 text-xs font-extrabold tabular-nums text-slate-900 dark:text-white">' + esc(t.value) + '</span></li>';
                   }).join('') + '</ul></div>'
@@ -50,7 +50,7 @@
             el.innerHTML = '<div class="flex flex-1 flex-col justify-between gap-3"><div>' +
                 '<div class="flex flex-col items-stretch gap-3 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-4">' +
                   '<div class="min-w-0"><p class="' + LABEL + '">' + esc(l.label) + '</p><p class="mt-1 bg-clip-text text-2xl font-extrabold tabular-nums text-transparent" style="background-image:linear-gradient(to right,' + el.dataset.spFrom + ',' + el.dataset.spTo + ')">' + esc(l.value) + '</p>' +
-                  (l.hint ? '<p class="mt-0.5 text-[10px] text-slate-400">' + esc(l.hint) + '</p>' : '') + '</div>' +
+                  (l.hint ? '<p class="mt-0.5 text-[0.625rem] text-slate-400">' + esc(l.hint) + '</p>' : '') + '</div>' +
                   '<div class="hidden h-10 w-px self-center @sm:block bg-slate-100 dark:bg-slate-700/60"></div>' +
                   '<div class="min-w-0 @sm:text-right"><p class="' + LABEL + '">' + esc(r.label) + '</p><p class="mt-1 text-xl ' + BIG + '">' + esc(r.value) + '</p></div>' +
                 '</div>' + bar + '</div>' + top + '</div>';
@@ -63,7 +63,7 @@
             if (!rows.length) return empty(el);
             function al(c, i) { return (c && c.align) || (i === 0 ? 'left' : 'right'); }
             var head = cols.map(function (c, i) {
-                return '<th class="' + hide(i, cols.length) + ' whitespace-nowrap bg-slate-50 px-4 py-2.5 text-' + al(c, i) + ' text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">' + esc(c.label) + '</th>';
+                return '<th class="' + hide(i, cols.length) + ' whitespace-nowrap bg-slate-50 px-4 py-2.5 text-' + al(c, i) + ' text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">' + esc(c.label) + '</th>';
             }).join('');
             var body = rows.length ? rows.map(function (row) {
                 return '<tr class="text-slate-700 transition-colors hover:bg-slate-50/80 dark:text-slate-200 dark:hover:bg-slate-800/60">' + row.map(function (cell, i) {
@@ -72,8 +72,8 @@
                         // usage badge → value + a mini meter, so heavy rows stand out at a glance
                         var pct = Math.max(0, Math.min(100, parseFloat(String(cell.text).replace(',', '.')) || 0));
                         var tone = { good: '#10B981', warn: '#F59E0B', bad: '#EF4444' }[cell.badge] || '#F59E0B';
-                        if (pct <= 0) inner = '<span class="text-[11px] font-semibold text-slate-300 dark:text-slate-600">—</span>';
-                        else inner = '<span class="inline-flex min-w-20 flex-col items-end gap-1"><span class="text-[11px] font-bold" style="color:' + tone + '">' + esc(cell.text) + '</span>' +
+                        if (pct <= 0) inner = '<span class="text-[0.6875rem] font-semibold text-slate-300 dark:text-slate-600">—</span>';
+                        else inner = '<span class="inline-flex min-w-20 flex-col items-end gap-1"><span class="text-[0.6875rem] font-bold" style="color:' + tone + '">' + esc(cell.text) + '</span>' +
                             '<span class="block h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700/60"><span class="block h-full rounded-full" style="width:' + Math.max(pct, 4) + '%;background:' + tone + '"></span></span></span>';
                     } else inner = esc(cell);
                     return '<td class="' + hide(i, cols.length) + ' px-4 py-2.5 text-' + al(cols[i], i) + (i === 0 ? ' font-semibold' : ' tabular-nums') + '">' + inner + '</td>';
@@ -83,7 +83,7 @@
             el.className = el.className.replace('px-5 pb-4 pt-3', 'pb-1 pt-2');
             el.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="border-t border-slate-100 dark:border-slate-700/60">' + head +
                 '</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">' + body + '</tbody></table></div>' +
-                (d.note ? '<p class="px-4 pb-2 pt-1 text-right text-[10px] font-medium text-slate-400 dark:text-slate-500">' + esc(d.note) + '</p>' : '');
+                (d.note ? '<p class="px-4 pb-2 pt-1 text-right text-[0.625rem] font-medium text-slate-400 dark:text-slate-500">' + esc(d.note) + '</p>' : '');
         },
 
         list: function (el, d) {
@@ -92,7 +92,7 @@
                 ? '<ul class="divide-y divide-slate-100 dark:divide-slate-700/60">' + items.map(function (i) {
                     return '<li class="flex items-center gap-3 py-2.5"><span class="h-2 w-2 shrink-0 rounded-full ' + (DOT[i.tone] || DOT.indigo) + '"></span>' +
                         '<span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-slate-700 dark:text-slate-100">' + esc(i.title) + '</span>' +
-                        '<span class="block truncate text-[11px] text-slate-500 dark:text-slate-400">' + esc(i.meta) + '</span></span></li>';
+                        '<span class="block truncate text-[0.6875rem] text-slate-500 dark:text-slate-400">' + esc(i.meta) + '</span></span></li>';
                 }).join('') + '</ul>'
                 : '<p class="py-6 text-center text-slate-400">Nothing to show</p>';
         },
@@ -120,7 +120,7 @@
                     '<span class="absolute inset-y-0 left-0 w-1" style="background:' + c + '"></span>' +
                     '<p class="' + LABEL + '">' + esc(i.label) + '</p>' +
                     '<p class="mt-1 whitespace-nowrap text-2xl ' + BIG + '">' + esc(i.value) + '</p>' +
-                    '<p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">' + esc(i.hint || '') + '</p>' +
+                    '<p class="mt-0.5 text-[0.6875rem] text-slate-500 dark:text-slate-400">' + esc(i.hint || '') + '</p>' +
                     (i.pct == null ? '' : '<div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700/60"><div class="h-full rounded-full transition-all duration-700" style="width:' + Math.max(0, Math.min(100, i.pct)) + '%;background:' + c + '"></div></div>') +
                     '</div>';
             }).join('') + '</div>';

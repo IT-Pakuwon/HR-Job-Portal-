@@ -184,7 +184,7 @@
                                 class="flex-1 whitespace-nowrap px-4 py-2 text-center text-sm font-medium transition-colors duration-200 focus:outline-none">
                                 Comments
                                 <span id="commentCountBadge"
-                                    class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-indigo-500">0</span>
+                                    class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-white dark:bg-indigo-500">0</span>
                             </button>
                         </nav>
                     </header>
@@ -909,15 +909,15 @@
                                 overflow:visible;
                             ">
                                 ${d.data.position
-                                    ? `<div style="font-size:18px;color:#08011E;margin-bottom:5px;"><strong>${d.data.name} ${d.data.position}</strong></div>`
-                                    : `<div style="font-size:18px;color:#08011E;text-align:center;margin-top:10px;">${d.data.name}</div>`
+                                    ? `<div style="font-size:1.125rem;color:#08011E;margin-bottom:5px;"><strong>${d.data.name} ${d.data.position}</strong></div>`
+                                    : `<div style="font-size:1.125rem;color:#08011E;text-align:center;margin-top:10px;">${d.data.name}</div>`
                                 }
-                                <div style="font-size:12px;color:#333">
+                                <div style="font-size:0.75rem;color:#333">
                                     <div style="margin-top:10px;">
                                         ${members.map(m => `
                                                                                                                                                                                                 <div style="display:flex;align-items:center;margin-bottom:6px;">
                                                                                                                                                                                                     <img src="${m.image}" style="width:30px;height:30px;border-radius:50%;margin-right:8px;" />
-                                                                                                                                                                                                    <span style="font-size:12px; color:${m.name.toUpperCase() === 'VACANT' ? 'red' : '#000'};">
+                                                                                                                                                                                                    <span style="font-size:0.75rem; color:${m.name.toUpperCase() === 'VACANT' ? 'red' : '#000'};">
                                                                                                                                                                                                         ${m.name} (${m.company})
                                                                                                                                                                                                     </span>
                                                                                                                                                                                                 </div>

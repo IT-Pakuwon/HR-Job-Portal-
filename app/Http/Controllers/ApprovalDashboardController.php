@@ -28,6 +28,14 @@ use Vinkla\Hashids\Facades\Hashids;
 
 class ApprovalDashboardController extends Controller
 {
+    // doctype => [document table, number column, screen url, requester column, description column]
+    // SIA has no requestname / workdescription: the PIC and the event type fill those two slots
+    private const TENANCY_SOURCES = [
+        'SIK' => ['trsik', 'siknbr', '/tenant-support/sik', 'requestname', 'workdescription'],
+        'SIMKB' => ['trsimkb', 'simkbnbr', '/tenant-support/simkb', 'requestname', 'workdescription'],
+        'SIA' => ['trsia', 'sianbr', '/tenant-support/sia', 'requestpenanggungjawab', 'eventtype'],
+    ];
+
     public function summaryJson(Request $request)
     {
         abort_unless($request->ajax(), 404);
@@ -208,6 +216,10 @@ class ApprovalDashboardController extends Controller
      * Same rules the Tenant Support screens use: a pending step is accesstype=Approve, progressapproval=1,
      * aprvresult=P on an active (status A) line; an approved step is progressapproval=2, aprvresult=A.
      * The username column can hold a comma-separated list, hence FIND_IN_SET.
+     *
+     * The user's lines are read first, on their own: joining them straight to the document tables is slow, and most
+     * users have no line at all. Documents are looked up only for the lines found, and the finished list is kept for
+     * a minute under a fingerprint of those lines (same idea as the tr_approval list).
      */
     private function getTenancyApprovals(Request $request, string $status): Collection
     {
@@ -224,80 +236,132 @@ class ApprovalDashboardController extends Controller
         }
 
         $username = strtolower(trim((string) $user->username));
-        $out = collect();
+        $types = array_keys(self::TENANCY_SOURCES);
 
-        $sources = [
-            'SIK' => ['trsik', 'siknbr', '/tenant-support/sik'],
-            'SIMKB' => ['trsimkb', 'simkbnbr', '/tenant-support/simkb'],
-            'SIA' => ['trsia', 'sianbr', '/tenant-support/sia'],
-        ];
-        // SIA has no requestname / workdescription: the PIC and the event type fill those two slots
-        $infoCols = ['SIA' => ['requestpenanggungjawab', 'eventtype']];
+        if ($doctype !== '') {
+            $types = array_values(array_intersect($types, [$doctype]));
+        }
+
+        if (!$types) {
+            return collect();
+        }
+
+        try {
+            $lines = $this->tenancyApprovalLines($username, $types, $status);
+        } catch (\Throwable $e) {
+            Log::warning('approvalDashboard tenancy lines failed', ['err' => $e->getMessage()]);
+
+            return collect();
+        }
+
+        if ($lines->isEmpty()) {
+            return collect();
+        }
+
+        $key = 'apprten:'.md5($username.'|'.$status.'|'.$doctype.'|'.json_encode($lines));
+
+        if (!$request->boolean('fresh') && ($cached = Cache::get($key)) !== null) {
+            return $cached;
+        }
+
+        [$built, $complete] = $this->buildTenancyApprovals($lines, $status);
+
+        // a list with a failed lookup is shown once but not kept, so the next request tries again
+        if ($complete) {
+            Cache::put($key, $built, 60);
+        }
+
+        return $built;
+    }
+
+    // The tenancy approval lines naming this user for one status (the cheap first step).
+    private function tenancyApprovalLines(string $username, array $types, string $status): Collection
+    {
+        return DB::connection('mysql5')
+            ->table('trapproval')
+            ->whereIn('doctype', $types)
+            ->where('accesstype', 'Approve')
+            ->where('status', 'A')
+            ->where('progressapproval', $status === 'P' ? 1 : 2)
+            ->where('aprvresult', $status === 'P' ? 'P' : 'A')
+            ->whereRaw("FIND_IN_SET(?, REPLACE(username, ' ', '')) > 0", [$username])
+            ->orderBy('id')
+            ->get(['doctype', 'refnbr', 'siteid', 'aprvdatebefore', 'aprvdateafter']);
+    }
+
+    /** @return array{0: Collection, 1: bool} the list rows, and false when a document lookup failed */
+    private function buildTenancyApprovals(Collection $lines, string $status): array
+    {
+        $out = collect();
+        $complete = true;
 
         // msdepartment has one row per doctype/site; collapse to one name per department+site
         $deptNames = DB::connection('mysql5')->table('msdepartment')
             ->selectRaw('departmentid, siteid, min(departmentname) as departmentname')
             ->groupBy('departmentid', 'siteid');
 
-        foreach ($sources as $type => [$docTable, $nbrCol, $url]) {
-            if ($doctype !== '' && $doctype !== $type) {
+        // the database compares these codes ignoring case and trailing spaces, so the PHP match must too
+        $docKey = fn ($nbr, $site) => strtoupper(rtrim((string) $nbr)).'|'.strtoupper(rtrim((string) $site));
+        $linesByType = $lines->groupBy(fn ($l) => strtoupper(rtrim((string) $l->doctype)));
+
+        foreach (self::TENANCY_SOURCES as $type => [$docTable, $nbrCol, $url, $nameCol, $descCol]) {
+            $typeLines = $linesByType->get($type);
+
+            if (!$typeLines) {
                 continue;
             }
-
-            [$nameCol, $descCol] = $infoCols[$type] ?? ['requestname', 'workdescription'];
 
             try {
-                $q = DB::connection('mysql5')
-                    ->table('trapproval as t')
-                    ->join("{$docTable} as d", function ($j) use ($nbrCol) {
-                        $j->on("d.{$nbrCol}", '=', 't.refnbr')->on('d.siteid', '=', 't.siteid');
-                    })
-                    ->leftJoin('mscompany as c', 'c.id', '=', 'd.companyid')
-                    ->leftJoin('mstenant as tn', 'tn.id', '=', 'd.tenantid')
-                    ->leftJoinSub($deptNames, 'dp', function ($j) {
-                        $j->on('dp.departmentid', '=', 'd.departmentid')->on('dp.siteid', '=', 'd.siteid');
-                    })
-                    ->where('t.doctype', $type)
-                    ->where('t.accesstype', 'Approve')
-                    ->where('t.status', 'A')
-                    ->whereRaw("FIND_IN_SET(?, REPLACE(t.username, ' ', '')) > 0", [$username]);
+                $docs = collect();
 
-                if ($status === 'P') {
-                    $q->where('t.progressapproval', 1)->where('t.aprvresult', 'P');
-                } else {
-                    $q->where('t.progressapproval', 2)->where('t.aprvresult', 'A');
+                foreach ($typeLines->pluck('refnbr')->unique()->chunk(900) as $chunk) {
+                    $docs = $docs->concat(
+                        DB::connection('mysql5')
+                            ->table("{$docTable} as d")
+                            ->leftJoin('mscompany as c', 'c.id', '=', 'd.companyid')
+                            ->leftJoin('mstenant as tn', 'tn.id', '=', 'd.tenantid')
+                            ->leftJoinSub($deptNames, 'dp', function ($j) {
+                                $j->on('dp.departmentid', '=', 'd.departmentid')->on('dp.siteid', '=', 'd.siteid');
+                            })
+                            ->whereIn("d.{$nbrCol}", $chunk->values()->all())
+                            ->select([
+                                'd.id', "d.{$nbrCol} as docid", 'd.siteid', 'd.companyid', 'c.companyname', 'd.departmentid', 'dp.departmentname', 'tn.storename',
+                                "d.{$nameCol} as requestname", "d.{$descCol} as workdescription",
+                            ])
+                            ->get()
+                    );
                 }
-
-                $rows = $q->select([
-                    'd.id', "d.{$nbrCol} as docid", 'd.companyid', 'c.companyname', 'd.departmentid', 'dp.departmentname', 'tn.storename',
-                    "d.{$nameCol} as requestname", "d.{$descCol} as workdescription", 't.aprvdatebefore', 't.aprvdateafter',
-                ])->get();
             } catch (\Throwable $e) {
                 Log::warning('approvalDashboard tenancy fetch failed', ['type' => $type, 'err' => $e->getMessage()]);
+                $complete = false;
 
                 continue;
             }
 
-            foreach ($rows as $r) {
-                $info = trim((string) $r->requestname);
-                $desc = trim(preg_replace('/\s+/', ' ', (string) $r->workdescription));
+            $docsByKey = $docs->groupBy(fn ($d) => $docKey($d->docid, $d->siteid));
 
-                $out->push([
-                    'hid' => Hashids::encode($r->id),
-                    'docid' => $r->docid,
-                    'docdate' => $status === 'P' ? $r->aprvdatebefore : $r->aprvdateafter,
-                    'cpnyid' => trim((string) ($r->companyname ?: $r->companyid)),
-                    'departementid' => trim((($r->departmentname ?: $r->departmentid).' - '.trim((string) $r->storename)), ' -'),
-                    'infohd' => trim($info.($desc !== '' ? ' - '.mb_strimwidth($desc, 0, 120, '…') : ''), ' -'),
-                    'url' => $url,
-                    'query' => null,
-                    'status' => $status,
-                ]);
+            foreach ($typeLines as $line) {
+                foreach ($docsByKey->get($docKey($line->refnbr, $line->siteid), []) as $r) {
+                    $info = trim((string) $r->requestname);
+                    $desc = trim(preg_replace('/\s+/', ' ', (string) $r->workdescription));
+
+                    $out->push([
+                        'hid' => Hashids::encode($r->id),
+                        'docid' => $r->docid,
+                        'docdate' => $status === 'P' ? $line->aprvdatebefore : $line->aprvdateafter,
+                        'cpnyid' => trim((string) ($r->companyname ?: $r->companyid)),
+                        'departementid' => trim((($r->departmentname ?: $r->departmentid).' - '.trim((string) $r->storename)), ' -'),
+                        'infohd' => trim($info.($desc !== '' ? ' - '.mb_strimwidth($desc, 0, 120, '…') : ''), ' -'),
+                        'url' => $url,
+                        'query' => null,
+                        'status' => $status,
+                    ]);
+                }
             }
         }
 
         // one document may match several lines of the same user (e.g. extra approver levels)
-        return $out->unique(fn ($r) => $r['docid'])->values();
+        return [$out->unique(fn ($r) => $r['docid'])->values(), $complete];
     }
 
     private function getPgApprovalCollection(Request $request, string $status): Collection

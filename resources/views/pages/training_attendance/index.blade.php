@@ -52,7 +52,7 @@
                                 📷
                             </button>
                         </div>
-                        <p class="mt-1 text-[11px] text-gray-400">Didn't pop up after scanning? Click Check In. No scanner? Click 📷 to use the camera — reads QR codes and barcodes.</p>
+                        <p class="mt-1 text-[0.6875rem] text-gray-400">Didn't pop up after scanning? Click Check In. No scanner? Click 📷 to use the camera — reads QR codes and barcodes.</p>
                     </div>
 
                     {{-- Camera QR/Barcode Scanner Modal --}}
@@ -69,7 +69,7 @@
                             </div>
                             <div class="p-4">
                                 <div id="qrReader" class="overflow-hidden rounded-lg bg-black"></div>
-                                <p class="mt-2 text-center text-[11px] text-gray-400">Point the camera at a QR code or barcode.</p>
+                                <p class="mt-2 text-center text-[0.6875rem] text-gray-400">Point the camera at a QR code or barcode.</p>
                             </div>
                         </div>
                     </div>
@@ -80,7 +80,7 @@
                         <div class="overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                                 <thead class="bg-gray-50/70 dark:bg-white/[0.02]">
-                                    <tr class="text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                    <tr class="text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                         <th class="px-4 py-3">Doc ID</th>
                                         <th class="px-4 py-3">Name</th>
                                         <th class="px-4 py-3">Company</th>
@@ -178,7 +178,7 @@
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                             <thead class="bg-gray-50/70 dark:bg-white/[0.02]">
-                                <tr class="text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                <tr class="text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                     <th class="px-4 py-3">NPK</th>
                                     <th class="px-4 py-3">Name</th>
                                     <th class="px-4 py-3">Company</th>
@@ -252,7 +252,7 @@
             background: #dcfce7;
             color: #15803d;
             padding: 3px 9px;
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 600;
         }
         .dark .attendedBadge {
@@ -267,7 +267,7 @@
             background: #f3f4f6;
             color: #9ca3af;
             padding: 3px 9px;
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 600;
         }
         .dark .notAttendedText {
@@ -292,7 +292,7 @@
             background: #ffffff;
             color: #374151;
             padding: 3px 10px;
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 600;
         }
         .statCard {
@@ -306,7 +306,7 @@
             background: rgba(17, 24, 39, 0.4);
         }
         .statCard .statValue {
-            font-size: 20px;
+            font-size: 1.25rem;
             font-weight: 700;
             color: #111827;
         }
@@ -314,7 +314,7 @@
             color: #ffffff;
         }
         .statCard .statLabel {
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.03em;
@@ -342,14 +342,14 @@
         }
         .eventStatIcon {
             display: flex; align-items: center; justify-content: center;
-            width: 46px; height: 46px; flex: none; border-radius: 14px; font-size: 21px;
+            width: 46px; height: 46px; flex: none; border-radius: 14px; font-size: 1.3125rem;
             background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.07);
         }
-        .eventStatValue { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
-        .eventStatLabel { margin-top: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+        .eventStatValue { font-size: 1.875rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+        .eventStatLabel { margin-top: 5px; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
         .eventStatPct {
             margin-left: auto; align-self: flex-start; padding: 2px 8px; border-radius: 9999px;
-            font-size: 11px; font-weight: 700; background: rgba(255,255,255,.75); z-index: 1;
+            font-size: 0.6875rem; font-weight: 700; background: rgba(255,255,255,.75); z-index: 1;
         }
         .eventStat--blue { background: linear-gradient(135deg, var(--color-sky-50, #eff6ff), var(--color-sky-100, #dbeafe)); border-color: var(--color-sky-200, #bfdbfe); color: var(--color-sky-800, #1d4ed8); }
         .eventStat--green { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #a7f3d0; color: #047857; }
@@ -360,7 +360,7 @@
         .dark .eventStatIcon { background: rgba(17,24,39,.7); }
         .dark .eventStatPct { background: rgba(17,24,39,.55); }
         .eventProgressWrap { width: 100%; margin-top: 14px; }
-        .eventProgressHead { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; font-weight: 600; color: #6b7280; }
+        .eventProgressHead { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.6875rem; font-weight: 600; color: #6b7280; }
         .dark .eventProgressHead { color: #9ca3af; }
         .eventProgress { width: 100%; height: 8px; border-radius: 9999px; background: #e5e7eb; overflow: hidden; }
         .dark .eventProgress { background: #374151; }
@@ -610,7 +610,7 @@
 
                 $body.append(`
                     <tr class="rosterRow cursor-pointer transition-colors hover:bg-gray-50/70 dark:hover:bg-white/[0.03]" data-id="${r.id}">
-                        <td class="px-4 py-3"><span class="group/doc inline-flex min-w-[130px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span>${r.docid}</span></td>
+                        <td class="px-4 py-3"><span class="group/doc inline-flex min-w-[130px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span>${r.docid}</span></td>
                         <td class="px-4 py-3 font-medium text-gray-800 dark:text-gray-100">${r.name}</td>
                         <td class="px-4 py-3 text-gray-600 dark:text-gray-300">${r.cpny_name ?? '-'}</td>
                         <td class="px-4 py-3 text-gray-600 dark:text-gray-300">${r.department_name ?? '-'}</td>
@@ -672,7 +672,7 @@
                         </div>
                         <div class="min-w-0">
                             <p class="truncate text-lg font-bold text-gray-900 dark:text-white">${row.name}</p>
-                            <span class="inline-block rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] text-gray-500 dark:bg-gray-700 dark:text-gray-400">${row.docid}</span>
+                            <span class="inline-block rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[0.6875rem] text-gray-500 dark:bg-gray-700 dark:text-gray-400">${row.docid}</span>
                         </div>
                     </div>
                     <div class="mt-4 divide-y divide-gray-100 border-y border-gray-100 dark:divide-gray-700 dark:border-gray-700">
@@ -901,7 +901,7 @@
                 <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:shadow-lg dark:border-slate-700/60 dark:bg-slate-900">
                     <div class="absolute inset-x-0 top-0 h-0.75" style="background:linear-gradient(to right,${gradient[0]},${gradient[1]})"></div>
                     <div class="px-5 pt-5 pb-1">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Question ${q.question_order}</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Question ${q.question_order}</p>
                         <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">${escAttr(q.question_text)}</h3>
                         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${q.question_type === 'Rating' ? `Average: <strong>${q.average ?? '-'}</strong> · ` : ''}${q.response_count} response${q.response_count === 1 ? '' : 's'}</p>
                     </div>
@@ -917,7 +917,7 @@
                 <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-900">
                     <div class="absolute inset-x-0 top-0 h-0.75" style="background:linear-gradient(to right,${gradient[0]},${gradient[1]})"></div>
                     <div class="px-5 py-5">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Question ${q.question_order}</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Question ${q.question_order}</p>
                         <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">${escAttr(q.question_text)}</h3>
                         <p class="mt-3 text-xs text-slate-400 dark:text-slate-500">No responses yet.</p>
                     </div>
@@ -967,7 +967,7 @@
                 <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-900" x-data="${escAttr(alpineData)}">
                     <div class="absolute inset-x-0 top-0 h-0.75" style="background:linear-gradient(to right,#F59E0B,#D97706)"></div>
                     <div class="px-5 pt-5 pb-1">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Question ${q.question_order}</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Question ${q.question_order}</p>
                         <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">${escAttr(q.question_text)}</h3>
                         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${q.response_count} response${q.response_count === 1 ? '' : 's'}</p>
                     </div>
@@ -1257,8 +1257,8 @@
                         <div class="min-w-0">
                             <p class="truncate text-lg font-bold text-gray-900 dark:text-white">${row.name}</p>
                             <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                                <span class="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-400">${trainings.length} training${trainings.length === 1 ? '' : 's'} attended</span>
-                                <span class="inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">⭐ ${row.total_stars} total</span>
+                                <span class="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-gray-500 dark:bg-gray-700 dark:text-gray-400">${trainings.length} training${trainings.length === 1 ? '' : 's'} attended</span>
+                                <span class="inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">⭐ ${row.total_stars} total</span>
                             </div>
                         </div>
                     </div>

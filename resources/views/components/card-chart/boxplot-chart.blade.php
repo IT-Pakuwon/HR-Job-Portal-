@@ -18,10 +18,10 @@
 
     <div class="flex items-start justify-between px-5 pt-5 pb-1">
         <div>
-            @if($subtitle)<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
+            @if($subtitle)<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
             <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
         </div>
-        <span class="mt-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-700 dark:text-slate-300">
+        <span class="mt-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[0.625rem] font-semibold text-slate-500 dark:bg-slate-700 dark:text-slate-300">
             Min · Q1 · Median · Q3 · Max
         </span>
     </div>

@@ -30,7 +30,7 @@
 
                             {{-- Company --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <select name="cpnyid" id="cpnyid"
                                     class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                     required>
@@ -45,7 +45,7 @@
 
                             {{-- Business Unit --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Business Unit
                                 </label>
 
@@ -73,7 +73,7 @@
 
                             {{-- Department --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                                 <select name="departementid"
                                     class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                     required>
@@ -88,7 +88,7 @@
 
                             {{-- Request Type --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Request
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Request
                                     Type</label>
 
                                 <div class="flex w-full">
@@ -120,7 +120,7 @@
 
                             {{-- Perpost --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Perpost</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Perpost</label>
                                 @php $year = \Carbon\Carbon::now()->year; @endphp
                                 <select id="perpost" name="perpost"
                                     class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
@@ -140,7 +140,7 @@
                         {{-- Description --}}
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-1.5">
-                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPJ Emergency</span>
+                                <span class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPJ Emergency</span>
                                 <label for="is_urgent"
                                     class="flex h-10 cursor-pointer items-center gap-3 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 shadow-sm transition hover:border-red-300 has-[:checked]:border-red-400 has-[:checked]:bg-red-50 has-[:checked]:text-red-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:has-[:checked]:bg-red-500/10 dark:has-[:checked]:text-red-300">
                                     <input type="checkbox" id="is_urgent" name="is_urgent" value="1"
@@ -150,7 +150,7 @@
                                 </label>
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     WO ID
                                 </label>
                                 <div class="flex">
@@ -167,7 +167,7 @@
                             </div>
                             {{-- ITR ID --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     ITR ID
                                 </label>
 
@@ -187,7 +187,7 @@
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">BQ
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">BQ
                                     Type</label>
                                 <select name="bqtype" id="bqtype" required
                                     class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
@@ -204,7 +204,7 @@
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label for="keperluan" class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label for="keperluan" class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Description
                                 </label>
                                 <textarea name="keperluan" id="keperluan" required
@@ -237,15 +237,15 @@
                                         <table class="mb-4 w-full border-separate border-spacing-0 text-sm">
                                             <thead class="bg-gray-50 dark:bg-gray-900/40">
                                                 <tr>
-                                                    <th class="w-12 border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
-                                                    <th class="req w-[25%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Product Name</th>
-                                                    <th class="req w-28 w-[6%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Qty</th>
-                                                    <th class="req w-28 w-[8%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">UoM</th>
-                                                    <th class="w-[15%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Note</th>
-                                                    <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Location</th>
-                                                    {{-- <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Sub Location</th> --}}
-                                                    <th class="req w-[10%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget</th>
-                                                    <th class="w-16 border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
+                                                    <th class="w-12 border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
+                                                    <th class="req w-[25%] border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Product Name</th>
+                                                    <th class="req w-28 w-[6%] border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Qty</th>
+                                                    <th class="req w-28 w-[8%] border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">UoM</th>
+                                                    <th class="w-[15%] border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Note</th>
+                                                    <th class="req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Location</th>
+                                                    {{-- <th class="req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Sub Location</th> --}}
+                                                    <th class="req w-[10%] border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget</th>
+                                                    <th class="w-16 border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
                                                 </tr>
                                             </thead>
 
@@ -591,11 +591,11 @@
                                 <table class="w-full text-left text-sm">
                                     <thead class="sticky top-0 bg-gray-50 text-sm dark:bg-gray-900">
                                         <tr>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Inventory ID</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">UoM</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Category</th>
-                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Inventory ID</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">UoM</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Category</th>
+                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="invTableBody" class="text-sm"></tbody>
@@ -640,9 +640,9 @@
                                 <table class="w-full text-left text-sm">
                                     <thead class="sticky top-0 bg-gray-50 dark:bg-gray-900">
                                         <tr>
-                                            {{-- <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Request Type ID</th> --}}
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Name</th>
-                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
+                                            {{-- <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Request Type ID</th> --}}
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Name</th>
+                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="rtTableBody" class="text-sm"></tbody>
@@ -682,7 +682,7 @@
                                     <!-- Location -->
                                     <div>
                                         <label
-                                            class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location</label>
+                                            class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location</label>
                                         <select id="modal_location_id"
                                             class="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
                                             <option value="">Select</option>
@@ -694,7 +694,7 @@
                                     <!-- Sub Location -->
                                     <div>
                                         <label
-                                            class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sub
+                                            class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sub
                                             Location</label>
                                         <select id="modal_sub_location_id"
                                             class="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
@@ -747,12 +747,12 @@
                                 <table class="w-full text-left text-sm">
                                     <thead class="sticky top-0 bg-gray-50 text-sm dark:bg-gray-900">
                                         <tr>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account ID</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account Descr</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Activity</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Descr</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Remaining Budget</th>
-                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account ID</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account Descr</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Activity</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Descr</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Remaining Budget</th>
+                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="coaTableBody" class="text-sm"></tbody>
@@ -795,11 +795,11 @@
                                 <table class="w-full text-left text-sm">
                                     <thead class="sticky top-0 bg-gray-50 text-sm dark:bg-gray-900">
                                         <tr>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">From</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">To</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Mult/Div</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Rate</th>
-                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">From</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">To</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Mult/Div</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Rate</th>
+                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="uomTableBody" class="text-sm"></tbody>
@@ -844,12 +844,12 @@
                                 <table class="w-full text-left text-sm">
                                     <thead class="sticky top-0 bg-gray-50 dark:bg-gray-900">
                                         <tr>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">WO ID</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">WO Date</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Department</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Use</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Created By</th>
-                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">WO ID</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">WO Date</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Department</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Use</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Created By</th>
+                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="woTableBody" class="text-sm"></tbody>
@@ -898,13 +898,13 @@
                                 <table class="w-full text-left text-sm">
                                     <thead class="sticky top-0 bg-gray-50 dark:bg-gray-900">
                                         <tr>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">ITR ID</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">ITR Date</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Ticket Nbr</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Department</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Keperluan</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Created By</th>
-                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">ITR ID</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">ITR Date</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Ticket Nbr</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Department</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Keperluan</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Created By</th>
+                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="itrTableBody" class="text-sm"></tbody>

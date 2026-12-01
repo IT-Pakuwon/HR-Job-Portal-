@@ -113,7 +113,7 @@
 
         var total = BUCKET_ROWS.reduce(function (sum, b) { return sum + (cell[b[0]] || 0); }, 0);
 
-        return '<div style="background:' + bg + ';border:1px solid ' + border + ';border-radius:8px;padding:8px 10px;font-size:11px;min-width:160px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
+        return '<div style="background:' + bg + ';border:1px solid ' + border + ';border-radius:8px;padding:8px 10px;font-size:0.6875rem;min-width:160px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
             + '<div style="font-weight:700;color:' + text + ';margin-bottom:4px;white-space:nowrap">' + utils.escHtml(category) + ' — ' + utils.escHtml(unit) + '</div>'
             + (rowsHtml || '<div style="color:' + muted + '">No data</div>')
             + '<div style="border-top:1px solid ' + border + ';margin-top:4px;padding-top:4px;display:flex;justify-content:space-between;font-weight:700;color:' + text + '">'
@@ -181,7 +181,7 @@
                             + '<span style="display:flex;align-items:center;gap:5px;color:' + muted + '"><span style="width:7px;height:7px;border-radius:2px;background:' + o.w.globals.colors[i] + ';display:inline-block"></span>' + utils.escHtml(sr.name) + '</span>'
                             + '<span style="font-weight:700;color:' + text + '">' + v + '</span></div>';
                     });
-                    return '<div style="background:' + (dark2 ? '#0F172A' : '#FFFFFF') + ';border:1px solid ' + (dark2 ? '#334155' : '#E2E8F0') + ';border-radius:8px;padding:8px 10px;font-size:11px;min-width:170px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
+                    return '<div style="background:' + (dark2 ? '#0F172A' : '#FFFFFF') + ';border:1px solid ' + (dark2 ? '#334155' : '#E2E8F0') + ';border-radius:8px;padding:8px 10px;font-size:0.6875rem;min-width:170px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
                         + '<div style="font-weight:700;color:' + text + ';margin-bottom:4px">' + utils.escHtml(type) + ' — ' + utils.escHtml(cur.group) + '</div>'
                         + (rowsHtml || '<div style="color:' + muted + '">None</div>')
                         + '<div style="border-top:1px solid ' + (dark2 ? '#334155' : '#E2E8F0') + ';margin-top:4px;padding-top:4px;display:flex;justify-content:space-between;font-weight:700;color:' + text + '"><span>Total</span><span>' + total + '</span></div></div>';
@@ -459,11 +459,11 @@
             var ageCls = r.age_days >= 30 ? 'text-rose-600 dark:text-rose-400' : (r.age_days >= 14 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-600 dark:text-slate-300');
             return '<tr class="align-top transition hover:bg-slate-50/50 dark:hover:bg-slate-800/30">'
                 + '<td class="whitespace-nowrap px-5 py-2.5"><a href="' + r.view_url + '" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 hover:underline dark:text-slate-200">' + utils.escHtml(r.docid) + '</a>'
-                + '<div class="text-[10px] text-slate-400">' + utils.escHtml(r.type || '') + (r.company ? ' · ' + utils.escHtml(r.company) : '') + '</div></td>'
+                + '<div class="text-[0.625rem] text-slate-400">' + utils.escHtml(r.type || '') + (r.company ? ' · ' + utils.escHtml(r.company) : '') + '</div></td>'
                 + '<td class="px-4 py-2.5 text-slate-700 dark:text-slate-200">' + utils.escHtml(r.tenant_name) + '</td>'
                 + '<td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">' + utils.escHtml(r.pic || '-') + '</td>'
                 + '<td class="whitespace-nowrap px-4 py-2.5 text-center font-bold ' + ageCls + '">' + r.age_days + 'd</td>'
-                + '<td class="whitespace-nowrap px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ' + (DELAY_CAUSE_STYLES[r.cause] || DELAY_CAUSE_STYLES.open) + '">' + utils.escHtml(r.cause_label) + '</span></td>'
+                + '<td class="whitespace-nowrap px-4 py-2.5"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[0.625rem] font-semibold ' + (DELAY_CAUSE_STYLES[r.cause] || DELAY_CAUSE_STYLES.open) + '">' + utils.escHtml(r.cause_label) + '</span></td>'
                 + '<td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">' + delayDetail(r) + '</td>'
                 + '</tr>';
         }).join('');
@@ -492,7 +492,7 @@
             CANCELLED: 'bg-slate-200 text-slate-700 border-slate-300',
         };
         var cls = styles[status] || 'bg-slate-100 text-slate-700 border-slate-200';
-        return '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ' + cls + '">' + utils.escHtml(status || '-') + '</span>';
+        return '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[0.625rem] font-semibold whitespace-nowrap ' + cls + '">' + utils.escHtml(status || '-') + '</span>';
     }
 
     function docsCell(r) {
@@ -527,7 +527,7 @@
                 return '<tr class="transition hover:bg-slate-50/50 dark:hover:bg-slate-800/30">'
                     + '<td class="whitespace-nowrap px-5 py-2.5 text-slate-600 dark:text-slate-300">' + utils.escHtml(r.date || '-') + '</td>'
                     + '<td class="whitespace-nowrap px-4 py-2.5 text-slate-700 dark:text-slate-200"><div class="font-semibold">' + utils.escHtml(r.docid || '-') + '</div>'
-                    + (r.no_psm ? '<div class="text-[10px] text-slate-400">' + utils.escHtml(r.no_psm) + '</div>' : '') + '</td>'
+                    + (r.no_psm ? '<div class="text-[0.625rem] text-slate-400">' + utils.escHtml(r.no_psm) + '</div>' : '') + '</td>'
                     + '<td class="whitespace-nowrap px-4 py-2.5 text-slate-600 dark:text-slate-300">' + utils.escHtml(r.category || '-') + '</td>'
                     + '<td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">' + utils.escHtml(r.company || '-') + '</td>'
                     + '<td class="px-4 py-2.5 text-slate-700 dark:text-slate-200">' + utils.escHtml(r.tenant || '-') + '</td>'
@@ -536,7 +536,7 @@
                     + '<td class="whitespace-nowrap px-4 py-2.5">' + docsCell(r) + '</td>'
                     + '<td class="whitespace-nowrap px-4 py-2.5">' + statusBadge(r.status) + '</td>'
                     + '<td class="whitespace-nowrap px-5 py-2.5 text-center">'
-                    + '<a href="' + r.view_url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">View</a>'
+                    + '<a href="' + r.view_url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">View</a>'
                     + '</td>'
                     + '</tr>';
             }).join('');

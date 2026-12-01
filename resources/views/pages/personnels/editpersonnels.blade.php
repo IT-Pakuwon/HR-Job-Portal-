@@ -50,7 +50,7 @@
                                 {{ $personnel->status === 'D' ? 'Revision Requested' : 'Rejection Reason' }}
                             </div>
                             <div class="mt-1 text-sm text-red-700/90 dark:text-red-200/90">{{ $rejectionMessage->message }}</div>
-                            <div class="mt-1.5 text-[11px] text-red-600/70 dark:text-red-300/70">
+                            <div class="mt-1.5 text-[0.6875rem] text-red-600/70 dark:text-red-300/70">
                                 {{ $rejectionMessage->name ?? $rejectionMessage->username }}
                                 @if ($rejectionMessage->message_date)
                                     &middot; {{ \Illuminate\Support\Carbon::parse($rejectionMessage->message_date)->format('M d, Y') }}
@@ -80,7 +80,7 @@
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2 {{ !empty($isSby) ? 'lg:grid-cols-5' : 'lg:grid-cols-4' }}">
                                 {{-- Company --}}
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="cpnyid" id="cpnyid" required>
@@ -95,7 +95,7 @@
 
                                 @if (!empty($isSby))
                                     <div class="flex flex-col gap-2">
-                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Budget Company <span class="text-red-500">*</span></label>
+                                        <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Budget Company <span class="text-red-500">*</span></label>
                                         <select
                                             class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                             name="budget_entity_id" id="budget_entity_id" required>
@@ -106,7 +106,7 @@
 
                                 {{-- Division --}}
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Division <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Division <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="division_id" id="division_id" required>
@@ -122,7 +122,7 @@
 
                                 {{-- Department (AJAX loaded like create) --}}
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="departementid" id="departementid" required>
@@ -140,7 +140,7 @@
 
                                 {{-- Site (AJAX loaded like create) --}}
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Placement Location <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Placement Location <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="siteid" id="siteid" required>
@@ -168,7 +168,7 @@
 
                             <div id="jobTypeRow" class="mb-6 grid grid-cols-1 gap-6 @if(old('job_type', $personnel->job_type) === 'Replacement') md:grid-cols-2 @endif">
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Type <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Type <span class="text-red-500">*</span></label>
                                     <select name="job_type" id="job_type"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         required>
@@ -178,7 +178,7 @@
                                     </select>
                                 </div>
                                 <div id="replacementField" class="@if(old('job_type', $personnel->job_type) === 'Replacement') flex @else hidden @endif flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Replacement Name</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Replacement Name</label>
                                     <input type="text" name="immediate_replacement" id="immediate_replacement"
                                         value="{{ old('immediate_replacement', $personnel->immediate_replacement ?? '') }}"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
@@ -188,14 +188,14 @@
 
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Title <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Title <span class="text-red-500">*</span></label>
                                     <input type="text" name="job_title" id="job_title"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         value="{{ old('job_title', $personnel->job_title) }}" required>
                                 </div>
 
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Level <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Level <span class="text-red-500">*</span></label>
                                     <input type="hidden" name="group_grade" id="group_grade"
                                         value="{{ old('group_grade', $personnel->group_grade ?? '') }}">
                                     <select
@@ -212,7 +212,7 @@
                                 </div>
 
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Immediate Superior</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Immediate Superior</label>
                                     <select name="immediate_superior" id="immediate_superior"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                         <option value="">Select User</option>
@@ -226,14 +226,14 @@
                                 </div>
 
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Superior Position</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Superior Position</label>
                                     <input type="text" name="state_position" id="state_position"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         value="{{ old('state_position', $personnel->state_position) }}">
                                 </div>
 
                                 <div class="flex flex-col gap-2 md:col-span-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Reason for Vacancy <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Reason for Vacancy <span class="text-red-500">*</span></label>
                                     <textarea name="reason_vacancy" id="reason_vacancy"
                                         class="min-h-[80px] w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         required>{{ old('reason_vacancy', $personnel->reason_vacancy) }}</textarea>
@@ -242,28 +242,28 @@
 
                             <div class="mt-6 grid grid-cols-1 gap-4 border-t border-dashed border-gray-200 pt-6 dark:border-gray-700 sm:grid-cols-3">
                                 <div class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/30">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Actual</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Actual</label>
                                     <input type="number" name="actual" id="actual" min="0"
                                         class="number-only h-10 w-full px-3 font-bold rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         value="{{ old('actual', $personnel->actual) }}">
-                                    <span class="text-[11px] text-gray-400 dark:text-gray-500">Current headcount</span>
+                                    <span class="text-[0.6875rem] text-gray-400 dark:text-gray-500">Current headcount</span>
                                 </div>
                                 <div class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/30">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Number Required</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Number Required</label>
                                     <input type="number" name="required" id="required" min="0"
                                         class="number-only h-10 w-full px-3 font-bold rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         value="{{ old('required', $personnel->required) }}">
-                                    <span class="text-[11px] text-gray-400 dark:text-gray-500">Positions being requested</span>
+                                    <span class="text-[0.6875rem] text-gray-400 dark:text-gray-500">Positions being requested</span>
                                 </div>
                                 <div class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-500/30 dark:bg-blue-500/10">
-                                    <label class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                                    <label class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                         <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
                                         Total Actual Number
                                     </label>
                                     <input type="number" name="total_actual" id="total_actual" min="0"
                                         class="number-only h-10 w-full rounded-lg border border-blue-200 bg-white px-3 text-sm font-bold text-blue-700 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-blue-500/30 dark:bg-gray-800 dark:text-blue-300"
                                         value="{{ old('total_actual', $personnel->total_actual) }}" readonly>
-                                    <span class="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-300">
+                                    <span class="flex items-center gap-1 text-[0.6875rem] text-blue-600 dark:text-blue-300">
                                         <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="9" rx="1.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
                                         Auto-calculated
                                     </span>
@@ -344,12 +344,12 @@
                         </summary>
                         <div class="p-6">
 
-                            <div class="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <div class="mb-3 flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> Education &amp; Experience <span class="text-red-500">*</span>
                             </div>
                             <div class="mb-6 grid grid-cols-1 gap-4 {{ !empty($isSby) ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3' }}">
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Education <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Education <span class="text-red-500">*</span></label>
                                     <select name="education" id="education" required
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                         <option value="" disabled
@@ -363,14 +363,14 @@
                                 </div>
                                 @if (!empty($isSby))
                                     <div class="flex flex-col gap-2">
-                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jurusan <span class="text-red-500">*</span></label>
+                                        <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jurusan <span class="text-red-500">*</span></label>
                                         <select name="education_jurusan[]" id="jurusan" multiple required
                                             class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                         </select>
                                     </div>
                                 @endif
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — Start <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — Start <span class="text-red-500">*</span></label>
                                     <input type="number" name="experience_start" id="experience_start" required
                                         min="0"
                                         value="{{ old('experience_start', $personnel->experience_start) }}"
@@ -378,7 +378,7 @@
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — End <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — End <span class="text-red-500">*</span></label>
                                     <input type="number" name="experience_end" id="experience_end" required
                                         min="0"
                                         value="{{ old('experience_end', $personnel->experience_end) }}"
@@ -387,7 +387,7 @@
                                 </div>
                             </div>
 
-                            <div class="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <div class="mb-3 flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> Skills <span class="text-red-500">*</span>
                             </div>
                             <div id="qualificationTable" class="flex flex-col gap-2">
@@ -430,7 +430,7 @@
                                 </svg> Add Skill
                             </button>
 
-                            <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <div class="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> Tags
                             </div>
                             <div class="mt-2 w-full min-w-0">

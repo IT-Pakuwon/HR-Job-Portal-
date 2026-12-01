@@ -401,15 +401,15 @@
                                 ? `<button class="setStatusBtn inline-flex items-center gap-1 rounded-full bg-rose-500 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-rose-600"
                                     data-id="${row.id}" data-refnbr="${row.refnbr}" data-doctype="${row.doctype_label}"
                                     data-level="${row.aprv_leveling}" data-status="${row.status}" data-username="${row.aprv_username ?? ''}">
-                                    <i class="fa-solid fa-sliders text-[10px]"></i>Set Status
+                                    <i class="fa-solid fa-sliders text-[0.625rem]"></i>Set Status
                                 </button>`
-                                : `<button class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-400 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500" disabled><i class="fa-solid fa-sliders text-[10px]"></i>Set Status</button>`;
+                                : `<button class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-400 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500" disabled><i class="fa-solid fa-sliders text-[0.625rem]"></i>Set Status</button>`;
                             return `<div class="flex justify-center gap-1.5">
                                 ${setStatusBtn}
                                 <button class="editLineBtn inline-flex items-center gap-1 rounded-full bg-indigo-500 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-600"
                                     data-id="${row.id}" data-refnbr="${row.refnbr}" data-doctype="${row.doctype_label}"
                                     data-level="${row.aprv_leveling}" data-username="${row.aprv_username ?? ''}" data-name="${row.aprv_name ?? ''}">
-                                    <i class="fa-solid fa-pen text-[10px]"></i>Edit
+                                    <i class="fa-solid fa-pen text-[0.625rem]"></i>Edit
                                 </button>
                             </div>`;
                         }

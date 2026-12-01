@@ -604,7 +604,7 @@ function renderTicketStatusBadge(status, statusPekerjaan) {
                 items-center
                 rounded-full
                 px-2.5 py-1
-                text-[11px]
+                text-[0.6875rem]
                 font-semibold
 
                 bg-amber-100
@@ -628,7 +628,7 @@ function renderTicketStatusBadge(status, statusPekerjaan) {
                     items-center
                     rounded-full
                     px-2.5 py-1
-                    text-[11px]
+                    text-[0.6875rem]
                     font-semibold
 
                     bg-blue-100
@@ -649,7 +649,7 @@ function renderTicketStatusBadge(status, statusPekerjaan) {
                     items-center
                     rounded-full
                     px-2.5 py-1
-                    text-[11px]
+                    text-[0.6875rem]
                     font-semibold
 
                     bg-green-100
@@ -670,7 +670,7 @@ function renderTicketStatusBadge(status, statusPekerjaan) {
                     items-center
                     rounded-full
                     px-2.5 py-1
-                    text-[11px]
+                    text-[0.6875rem]
                     font-semibold
 
                     bg-rose-100
@@ -691,7 +691,7 @@ function renderTicketStatusBadge(status, statusPekerjaan) {
                     items-center
                     rounded-full
                     px-2.5 py-1
-                    text-[11px]
+                    text-[0.6875rem]
                     font-semibold
 
                     bg-red-100
@@ -712,7 +712,7 @@ function renderTicketStatusBadge(status, statusPekerjaan) {
                     items-center
                     rounded-full
                     px-2.5 py-1
-                    text-[11px]
+                    text-[0.6875rem]
                     font-semibold
 
                     bg-gray-100
@@ -737,7 +737,7 @@ function renderWorkflowBadge(status) {
             items-center
             rounded-full
             px-2.5 py-1
-            text-[11px]
+            text-[0.6875rem]
             font-semibold
             ${workflowBadgeClass(status)}
         ">

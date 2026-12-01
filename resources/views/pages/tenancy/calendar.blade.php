@@ -15,9 +15,9 @@
 
         /* yearly: twelve small months */
         .tse-cal.fc-modern .fc .fc-multimonth .fc-daygrid-day-frame { min-height: 3.25rem; padding: 2px; }
-        .tse-cal.fc-modern .fc .fc-multimonth .fc-daygrid-day-number { min-width: 1.25rem; height: 1.25rem; font-size: 11px; }
+        .tse-cal.fc-modern .fc .fc-multimonth .fc-daygrid-day-number { min-width: 1.25rem; height: 1.25rem; font-size: 0.6875rem; }
         .tse-cal.fc-modern .fc .fc-multimonth .fc-event.ga-ev { margin-top: 2px !important; padding: 0 3px !important; }
-        .tse-cal .fc .fc-multimonth .ga-ev__name { font-size: 10px; }
+        .tse-cal .fc .fc-multimonth .ga-ev__name { font-size: 0.625rem; }
         .tse-cal .fc .fc-multimonth .ga-ev__route { display: none; }
         .dark .tse-cal .fc .fc-multimonth, .dark .tse-cal .fc .fc-multimonth-title, .dark .tse-cal .fc .fc-multimonth-header-table { background: transparent; }
 
@@ -70,20 +70,20 @@
                             </div>
                             <dl class="grid grid-cols-1 gap-4 border-t border-gray-100 pt-4 text-sm sm:grid-cols-2 dark:border-white/10">
                                 <div class="sm:col-span-2">
-                                    <dt class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Tanggal kegiatan</dt>
+                                    <dt class="mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Tanggal kegiatan</dt>
                                     <dd class="text-gray-800 dark:text-gray-100" x-text="when(current)"></dd>
                                 </div>
                                 <div class="min-w-0">
-                                    <dt class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Lokasi</dt>
+                                    <dt class="mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Lokasi</dt>
                                     <dd class="break-words text-gray-800 dark:text-gray-100" x-text="current.location || '-'"></dd>
                                 </div>
                                 <div class="min-w-0">
-                                    <dt class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Tenant</dt>
+                                    <dt class="mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Tenant</dt>
                                     <dd class="break-words text-gray-800 dark:text-gray-100" :class="current.tenant_name && 'font-semibold'" x-text="current.tenant_name || current.tenant || 'Tidak terkait tenant'"></dd>
                                     <dd x-show="current.tenant_info" class="break-words text-xs text-gray-500 dark:text-gray-400" x-text="current.tenant_info"></dd>
                                 </div>
                                 <div class="sm:col-span-2">
-                                    <dt class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Deskripsi</dt>
+                                    <dt class="mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Deskripsi</dt>
                                     <dd class="whitespace-pre-line break-words text-gray-800 dark:text-gray-100" x-text="current.description || '-'"></dd>
                                 </div>
                             </dl>
@@ -146,7 +146,7 @@
                                     </div>
                                 </div>
 
-                                <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">Tanggal Kegiatan <span class="text-red-500">*</span></span>
+                                <span class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Tanggal Kegiatan <span class="text-red-500">*</span></span>
                                 <div class="mb-2 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1 dark:bg-white/5">
                                     <template x-for="m in [['R', 'Rentang tanggal'], ['S', 'Tanggal tertentu']]" :key="m[0]">
                                         <button type="button" @click="setDateMode(m[0])" x-text="m[1]" :aria-pressed="form.date_mode === m[0]"
@@ -159,12 +159,12 @@
                                     <input x-ref="date" type="text" readonly class="tse-date w-full" placeholder="Pilih tanggal" aria-label="Tanggal Kegiatan">
                                 </div>
 
-                                <span class="mb-1.5 mt-4 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">Warna penanda
+                                <span class="mb-1.5 mt-4 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Warna penanda
                                     <span class="font-medium normal-case tracking-normal text-gray-400" x-text="'· ' + (colors[form.color] || '')"></span></span>
                                 <div class="grid grid-cols-6 justify-items-center gap-y-3 rounded-lg border border-gray-100 bg-gray-50/70 px-2 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                                     <template x-for="(name, hex) in colors" :key="hex">
                                         <button type="button" @click="form.color = hex" :title="name" :aria-label="name" :aria-pressed="form.color === hex"
-                                            class="flex h-7 w-7 items-center justify-center rounded-full text-[11px] text-white transition hover:scale-110"
+                                            class="flex h-7 w-7 items-center justify-center rounded-full text-[0.6875rem] text-white transition hover:scale-110"
                                             :style="'background:' + hex + (form.color === hex ? '; box-shadow: 0 0 0 2px #fff, 0 0 0 4px ' + hex : '')">
                                             <i class="fa-solid fa-check" x-show="form.color === hex"></i>
                                         </button>

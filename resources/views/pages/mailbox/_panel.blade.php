@@ -67,7 +67,7 @@
                 <div class="group relative flex shrink-0 items-center" @if ($depth > 0) style="margin-left: {{ $depth * 16 }}px" @endif>
                     <a href="{{ route('mailbox.index', $f !== \App\Services\MailboxService::DEFAULT_FOLDER ? ['folder' => $f] : []) }}"
                         class="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg px-3 py-2 transition
-                            {{ $depth > 0 ? 'text-[13px] text-gray-500 dark:text-gray-400' : 'text-sm font-medium text-gray-600 dark:text-gray-300' }}
+                            {{ $depth > 0 ? 'text-[0.8125rem] text-gray-500 dark:text-gray-400' : 'text-sm font-medium text-gray-600 dark:text-gray-300' }}
                             {{ $f === $folder ? '!text-white bg-blue-600' : 'hover:bg-gray-100 dark:hover:bg-white/[0.06]' }}">
                         @if ($depth > 0)
                             <svg class="h-3.5 w-3.5 shrink-0 text-gray-300 dark:text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -76,7 +76,7 @@
                         @endif
                         <span class="min-w-0 flex-1 truncate">{{ $folderLabel($f) }}</span>
                         @if ($fUnread > 0)
-                            <span class="inline-flex shrink-0 items-center rounded-full {{ $f === $folder ? 'bg-white/20' : 'bg-red-500 text-white' }} px-1.5 py-0.5 text-[11px] font-semibold">
+                            <span class="inline-flex shrink-0 items-center rounded-full {{ $f === $folder ? 'bg-white/20' : 'bg-red-500 text-white' }} px-1.5 py-0.5 text-[0.6875rem] font-semibold">
                                 {{ $fUnread }}
                             </span>
                         @endif
@@ -187,7 +187,7 @@
         <div class="min-h-0 flex-1 overflow-auto">
             <table class="w-full min-w-160 table-fixed border-separate border-spacing-0 text-sm">
                 <thead class="sticky top-0 z-10">
-                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 backdrop-blur dark:border-white/[0.06] dark:bg-[#0f172a]/95 dark:text-gray-400">
+                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 backdrop-blur dark:border-white/[0.06] dark:bg-[#0f172a]/95 dark:text-gray-400">
                         <th class="w-8 px-4 py-3"></th>
                         <th class="w-48 px-4 py-3 text-left font-medium">From</th>
                         <th class="px-4 py-3 text-left font-medium">Subject</th>
@@ -229,7 +229,7 @@
                                         </button>
                                         <div x-show="moveMenuOpenId === {{ $email->id }}" x-cloak @click.stop
                                             class="absolute right-0 z-20 mt-1 max-h-64 w-48 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 text-sm shadow-lg dark:border-white/[0.08] dark:bg-[#111c33]">
-                                            <p class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">Move to</p>
+                                            <p class="px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">Move to</p>
                                             @foreach ($folders as $f)
                                                 @continue($f === $folder)
                                                 <button type="button" @click="moveEmail({{ $email->id }}, @js($f))"

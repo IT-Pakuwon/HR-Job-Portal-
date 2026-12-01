@@ -48,14 +48,14 @@
                                     <option value="{{ $year }}">{{ $year }}</option>
                                 @endforeach
                             </select>
-                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.5625rem] text-slate-400"></i>
                         </div>
                         <div class="relative">
                             <select id="filterExpiryMonth"
                                 class="h-9 cursor-pointer appearance-none rounded-md border border-transparent bg-white px-3 pr-8 text-sm text-slate-600 shadow-sm transition hover:border-slate-200 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:bg-[#0b1220] dark:text-slate-200 dark:hover:border-white/10 dark:focus:border-blue-500 dark:focus:ring-blue-500/20">
                                 <option value="">All Expiry Months</option>
                             </select>
-                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.5625rem] text-slate-400"></i>
                         </div>
                         <div class="relative">
                             <select id="filterCategory"
@@ -65,7 +65,7 @@
                                     <option value="{{ $category->perizinan_category }}">{{ $category->perizinancategory_descr ?: $category->perizinan_category }}</option>
                                 @endforeach
                             </select>
-                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.5625rem] text-slate-400"></i>
                         </div>
                         <div class="relative">
                             <select id="filterSite"
@@ -75,11 +75,11 @@
                                     <option value="{{ $site->siteid }}">{{ $site->cpny_id }} - {{ $site->site_name }}</option>
                                 @endforeach
                             </select>
-                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.5625rem] text-slate-400"></i>
                         </div>
                         <button type="button" id="btnResetFilters"
                             class="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700 hover:shadow-sm dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-slate-200">
-                            <i class="fa-solid fa-rotate-left text-[11px]"></i> Reset
+                            <i class="fa-solid fa-rotate-left text-[0.6875rem]"></i> Reset
                         </button>
                     </div>
                 </div>
@@ -103,7 +103,7 @@
             <div class="relative overflow-hidden">
                 <table id="perizinanTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="dtr-control w-10 px-4 py-3"></th>
                             <th class="px-4 py-3 text-left font-medium">Action</th>
                             <th class="px-4 py-3 text-left font-medium">Permit ID</th>
@@ -314,7 +314,7 @@
                             <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Permit Details</h3>
                             <button type="button" id="btnAddRow"
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700">
-                                <i class="fa-solid fa-plus text-[10px]"></i> Add Row
+                                <i class="fa-solid fa-plus text-[0.625rem]"></i> Add Row
                             </button>
                         </div>
                         <div class="p-5">

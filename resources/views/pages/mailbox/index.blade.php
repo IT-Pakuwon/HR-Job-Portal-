@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="mx-auto flex h-[calc(100dvh-72px)] w-full max-w-9xl flex-col overflow-hidden p-2" x-data="{
+    <div class="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-9xl flex-col overflow-hidden p-2" x-data="{
         currentFolder: @js($folder),
         accountEmail: @js($account?->email ?? ''),
         // Kept in sync with the true server-side folder list by an x-init in
@@ -1053,7 +1053,7 @@
                                 <template x-for="att in emailAttachments" :key="att.index">
                                     <a :href="`{{ url('mailbox') }}/${email.id}/attachments/${att.index}`"
                                         class="group flex items-center gap-3 rounded-xl border border-gray-200 p-2.5 transition hover:border-blue-300 hover:bg-blue-50/40 dark:border-white/[0.08] dark:hover:border-blue-400/30 dark:hover:bg-blue-500/[0.06]">
-                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[0.625rem] font-bold"
                                             :class="attachmentBadge(att.name).classes" x-text="attachmentBadge(att.name).ext"></span>
                                         <div class="min-w-0 flex-1">
                                             <p class="truncate text-sm font-medium text-gray-700 dark:text-gray-200" x-text="att.name"></p>
@@ -1346,7 +1346,7 @@
                             <div class="flex items-center gap-2">
                                 <h3 class="text-base font-semibold leading-tight text-gray-800 dark:text-gray-100">Mailbox Settings</h3>
                                 <span x-show="settingsConnected" x-cloak
-                                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+                                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
                                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                     Connected
                                 </span>
@@ -1544,7 +1544,7 @@
 
         .dark .ql-snow .ql-tooltip a.ql-action,
         .dark .ql-snow .ql-tooltip a.ql-remove {
-            color: #60a5fa;
+            color: var(--color-sky-400, #60a5fa);
         }
     </style>
 </x-app-layout>

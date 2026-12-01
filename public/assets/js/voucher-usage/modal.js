@@ -141,7 +141,7 @@ const VplUsageDetailModal = {
                 : 'bg-white dark:bg-white/[0.07] text-gray-800 dark:text-gray-100 rounded-bl-none';
             msgBody.insertAdjacentHTML('beforeend', `
                 <div class="flex flex-col gap-1 ${alignCls}">
-                    <div class="text-[11px] text-gray-400">${m.name} · ${m.created_at}</div>
+                    <div class="text-[0.6875rem] text-gray-400">${m.name} · ${m.created_at}</div>
                     <div class="max-w-[85%] rounded-xl px-4 py-2 text-sm shadow-sm ${bubbleCls}">${m.message}</div>
                 </div>
             `);

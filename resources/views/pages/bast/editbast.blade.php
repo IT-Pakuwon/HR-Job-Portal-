@@ -22,7 +22,7 @@
                         <div class="flex flex-col gap-4 px-6 py-5">
 
                         @php
-                            $labelClass = 'block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
+                            $labelClass = 'block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
                             $valueClass = 'mt-0.5 block text-sm font-medium text-gray-800 dark:text-gray-100';
                         @endphp
 
@@ -176,7 +176,7 @@
 
                                 {{-- Existing Photo After --}}
                                 <div class="mb-4">
-                                    <div class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Existing
+                                    <div class="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Existing
                                         Photo After</div>
                                     <div id="afterExistingGrid"
                                         class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -230,7 +230,7 @@
                                     <!-- Location -->
                                     <div class="sf-field">
                                         <label
-                                            class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location</label>
+                                            class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location</label>
                                         <select id="modal_location_id"
                                             class="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
                                             <option value="">Select</option>
@@ -242,7 +242,7 @@
                                     <!-- Sub Location -->
                                     <div class="sf-field">
                                         <label
-                                            class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sub
+                                            class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Sub
                                             Location</label>
                                         <select id="modal_sub_location_id"
                                             class="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
@@ -482,8 +482,8 @@
                                 ${name}${ext ? `<span class="text-gray-400">.${ext}</span>` : ''}
                             </div>
                             <div class="mt-0.5 space-y-0.5">
-                                <div class="truncate text-[11px] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
-                                <div class="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
+                                <div class="truncate text-[0.6875rem] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
+                                <div class="text-[0.6875rem] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
                             </div>
                         </div>
                     </div>
@@ -535,7 +535,7 @@
                         <a ${at.url ? `href="${href}" target="_blank"` : ''} class="block aspect-square overflow-hidden">
                             ${thumb}
                         </a>
-                        <div class="px-2 py-1 text-[11px] truncate text-gray-600 dark:text-gray-300" title="${name}">${name}</div>
+                        <div class="px-2 py-1 text-[0.6875rem] truncate text-gray-600 dark:text-gray-300" title="${name}">${name}</div>
                     </div>
                 `;
             }

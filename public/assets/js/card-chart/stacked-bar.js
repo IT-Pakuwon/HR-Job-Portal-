@@ -28,7 +28,7 @@
         var segs = (cfg.segments || []).map(function (s) { return { label: s.label, color: s.color, value: Math.max(0, +s.value || 0), text: s.text }; });
         var sum = segs.reduce(function (a, s) { return a + s.value; }, 0);
 
-        if (!(sum > 0)) { el.innerHTML = '<p style="padding:24px 0;text-align:center;font-size:12px;color:' + soft + '">No data available</p>'; return; }
+        if (!(sum > 0)) { el.innerHTML = '<p style="padding:24px 0;text-align:center;font-size:0.75rem;color:' + soft + '">No data available</p>'; return; }
 
         segs.forEach(function (s) { s.pct = s.value / sum * 100; });
 
@@ -40,15 +40,15 @@
         var rows = segs.map(function (s) {
             return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid ' + line + '">' +
                 '<span style="width:9px;height:9px;flex:none;border-radius:50%;background:' + esc(s.color) + '"></span>' +
-                '<span style="flex:1;min-width:0;font-size:12px;font-weight:600;color:' + soft + '">' + esc(s.label) + '</span>' +
-                '<span title="' + esc(s.value.toLocaleString('id-ID')) + '" style="font-size:13px;font-weight:700;color:' + ink + ';font-variant-numeric:tabular-nums">' + esc(s.text != null ? s.text : s.value.toLocaleString('id-ID')) + '</span>' +
-                '<span style="width:52px;text-align:right;font-size:12px;font-weight:600;color:' + soft + ';font-variant-numeric:tabular-nums">' + pctText(s.pct) + '</span></div>';
+                '<span style="flex:1;min-width:0;font-size:0.75rem;font-weight:600;color:' + soft + '">' + esc(s.label) + '</span>' +
+                '<span title="' + esc(s.value.toLocaleString('id-ID')) + '" style="font-size:0.8125rem;font-weight:700;color:' + ink + ';font-variant-numeric:tabular-nums">' + esc(s.text != null ? s.text : s.value.toLocaleString('id-ID')) + '</span>' +
+                '<span style="width:52px;text-align:right;font-size:0.75rem;font-weight:600;color:' + soft + ';font-variant-numeric:tabular-nums">' + pctText(s.pct) + '</span></div>';
         }).join('');
 
         var head = cfg.total
             ? '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">' +
-              '<span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:' + soft + '">' + esc(cfg.totalLabel || 'Total') + '</span>' +
-              '<span style="font-size:20px;font-weight:800;color:' + ink + ';font-variant-numeric:tabular-nums">' + esc(cfg.total) + '</span></div>'
+              '<span style="font-size:0.625rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:' + soft + '">' + esc(cfg.totalLabel || 'Total') + '</span>' +
+              '<span style="font-size:1.25rem;font-weight:800;color:' + ink + ';font-variant-numeric:tabular-nums">' + esc(cfg.total) + '</span></div>'
             : '';
 
         el.innerHTML = '<div style="padding:4px 4px 2px">' + head +

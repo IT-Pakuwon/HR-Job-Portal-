@@ -109,7 +109,13 @@
 
     <table class="kv full">
         <tr><td class="label">Business Address</td><td>{{ $agreement->business_address }}</td></tr>
-        <tr><td class="label">PIC Penyewa</td><td>{{ $agreement->pic_penyewa }} ({{ $agreement->pic_phonenumber_penyewa }} / {{ $agreement->pic_email_penyewa }})</td></tr>
+        <tr><td class="label">PIC Penyewa</td><td>
+            @forelse ($agreement->contactList() as $contact)
+                <div>{{ $contact['name'] }} ({{ $contact['phone'] }} / {{ $contact['email'] }})</div>
+            @empty
+                -
+            @endforelse
+        </td></tr>
     </table>
 
     <div class="section-title">Document &amp; PIC Information</div>

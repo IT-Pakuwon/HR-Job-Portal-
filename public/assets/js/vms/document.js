@@ -112,7 +112,7 @@
         const checked = input.checked, vendor = input.dataset.kind === 'vendor';
         const data = vendor ? {status: checked ? 1 : 0, expected: checked ? 0 : 1} : {Required: checked ? 'Y' : 'N', expected: checked ? 'N' : 'Y'};
         try {
-            const confirm = await window.Swal.fire({icon: 'question', title: vendor ? 'Ubah status document?' : 'Ubah pengaturan Required?', text: vendor ? (checked ? 'Document akan diaktifkan.' : 'Document akan dinonaktifkan.') : (checked ? 'Document menjadi wajib untuk invoice.' : 'Document menjadi opsional untuk invoice.'), showCancelButton: true, confirmButtonText: 'Ya, Ubah', cancelButtonText: 'Batal', confirmButtonColor: '#2563eb', focusCancel: true});
+            const confirm = await window.Swal.fire({icon: 'question', title: vendor ? 'Ubah status document?' : 'Ubah pengaturan Required?', text: vendor ? (checked ? 'Document akan diaktifkan.' : 'Document akan dinonaktifkan.') : (checked ? 'Document menjadi wajib untuk invoice.' : 'Document menjadi opsional untuk invoice.'), showCancelButton: true, confirmButtonText: 'Ya, Ubah', cancelButtonText: 'Batal', confirmButtonColor: 'var(--color-sky-700, #2563eb)', focusCancel: true});
             if (!confirm.isConfirmed) { input.checked = !checked; return; }
             await request(`${base}/${input.dataset.kind}/${input.dataset.id}/toggle`, 'PUT', data);
             tables[input.dataset.kind].ajax.reload(null, false);

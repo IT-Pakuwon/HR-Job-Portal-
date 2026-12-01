@@ -45,7 +45,7 @@
     :is(.set-card, .set-pop, .set-fields) :is(input:not([type=checkbox]):not([type=radio]), select, textarea):not(.border-0):not(.dataTables_filter input):focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
     :is(.set-card, .set-pop, .set-fields) :is(input[readonly], input:disabled, select:disabled, textarea[readonly]):not([type=checkbox]):not([type=radio]) { background-color: #f3f4f6; color: #6b7280; cursor: not-allowed; }
     :is(.set-pop, .set-fields) input[type=file] { width: 100%; padding: .375rem .75rem; border: 1px dashed #d1d5db; border-radius: .5rem; background: #fff; font-size: .875rem; color: #4b5563; }
-    :is(.set-card, .set-pop, .set-fields) label.block:not(:has(input)) { margin-bottom: .375rem; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+    :is(.set-card, .set-pop, .set-fields) label.block:not(:has(input)) { margin-bottom: .375rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
     .dark :is(.set-card, .set-pop, .set-fields) :is(input:not([type=checkbox]):not([type=radio]), select, textarea):not(.border-0):not(.dataTables_length select):not(.dataTables_filter input) { background-color: #111827; border-color: #4b5563; color: #f3f4f6; }
     .dark :is(.set-card, .set-pop, .set-fields) label.block:not(:has(input)) { color: #9ca3af; }
     .dark :is(.set-pop, .set-fields) input[type=date] { color-scheme: dark; }

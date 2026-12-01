@@ -42,11 +42,11 @@
         function row(key, r) {
             const waiting = r.days == null ? '' : (r.days === 0 ? 'today' : r.days + ' day' + (r.days > 1 ? 's' : ''));
             const late = r.days != null && r.days > 14;
-            const link = '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">' + esc(r.agreement_id) + '</a>';
+            const link = '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">' + esc(r.agreement_id) + '</a>';
             const td = 'px-3 py-2 align-top text-slate-600 dark:text-slate-300';
-            let cells = '<td class="whitespace-nowrap ' + td + '">' + link + (r.no_psm ? '<div class="mt-1 text-[11px] text-slate-400">' + esc(r.no_psm) + '</div>' : '') + '</td>'
+            let cells = '<td class="whitespace-nowrap ' + td + '">' + link + (r.no_psm ? '<div class="mt-1 text-[0.6875rem] text-slate-400">' + esc(r.no_psm) + '</div>' : '') + '</td>'
                 + '<td class="whitespace-nowrap ' + td + '">' + esc(r.type_label) + '</td>'
-                + '<td class="' + td + '">' + esc(r.tenant || '-') + '<div class="text-[11px] text-slate-400">' + esc(r.company || '') + '</div></td>'
+                + '<td class="' + td + '">' + esc(r.tenant || '-') + '<div class="text-[0.6875rem] text-slate-400">' + esc(r.company || '') + '</div></td>'
                 + '<td class="whitespace-nowrap ' + td + '">' + esc(r.unit || '-') + '</td>'
                 + '<td class="whitespace-nowrap ' + td + '"><span class="lgl-pill lgl-ok">' + esc(r.step) + '</span></td>';
 

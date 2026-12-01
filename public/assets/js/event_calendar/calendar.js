@@ -483,7 +483,7 @@ const EventCalendarApp = {
         document.getElementById('view_event_company_name').textContent = props.event_company_name || '-';
         document.getElementById('view_event_location').textContent = EventCalendarApp.locationName(props.location_row_id);
         document.getElementById('view_event_type').innerHTML = props.event_type
-            ? `<i class="fa-solid fa-shapes text-[10px]"></i> ${EventCalendarApp.escapeHtml(props.event_type)}`
+            ? `<i class="fa-solid fa-shapes text-[0.625rem]"></i> ${EventCalendarApp.escapeHtml(props.event_type)}`
             : '-';
 
         const statusColors = EventCalendarApp.statusColors[props.event_status] || { bg: '#eef0f2', text: '#475569' };

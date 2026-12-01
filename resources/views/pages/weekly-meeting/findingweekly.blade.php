@@ -9,7 +9,7 @@
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V4a2 2 0 0 1 2-2h12v20H6a2 2 0 0 1-2-2.5Z"/><path d="M8 7h6M8 11h6M8 15h4"/></svg>
                         </span>
                         <h1 class="text-xl font-extrabold text-gray-900 dark:text-white">{{ $meeting->weeklymeeting_id }}</h1>
-                        <span class="rounded-full bg-indigo-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">Weekly Meeting</span>
+                        <span class="rounded-full bg-indigo-100 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wide text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">Weekly Meeting</span>
                     </div>
                     @if ($canApprove)
                         <button type="button" id="btnApproveWeeklyMeeting"
@@ -34,7 +34,7 @@
                     <div class="flex flex-wrap gap-2">
                         @forelse ($participants as $participant)
                             <span class="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-300">
-                                <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
+                                <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-[0.625rem] font-bold text-white">
                                     {{ strtoupper(substr($participant->name_participant ?: $participant->user_participant, 0, 1)) }}
                                 </span>
                                 {{ $participant->name_participant ?: $participant->user_participant }}

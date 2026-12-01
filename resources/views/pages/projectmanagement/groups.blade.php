@@ -136,10 +136,10 @@
             const maxTags = 3;
             const deptList = row.departments || [];
             const depts = deptList.slice(0, maxTags)
-                .map(x => `<span class="inline-block rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">${x}</span>`)
+                .map(x => `<span class="inline-block rounded bg-indigo-50 px-1.5 py-0.5 text-[0.6875rem] text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">${x}</span>`)
                 .join(' ');
             const moreDepts = deptList.length > maxTags
-                ? `<span class="text-[11px] text-gray-400">+${deptList.length - maxTags} more</span>`
+                ? `<span class="text-[0.6875rem] text-gray-400">+${deptList.length - maxTags} more</span>`
                 : '';
 
             const editBtn = canManageGroups
@@ -150,14 +150,14 @@
                 <div class="flex flex-col rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="text-[11px] font-mono text-gray-400">${row.group_id}</p>
+                            <p class="text-[0.6875rem] font-mono text-gray-400">${row.group_id}</p>
                             <h3 class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${row.group_name}</h3>
                         </div>
                         ${editBtn}
                     </div>
                     <p class="mt-1 line-clamp-1 text-xs text-gray-500 dark:text-gray-400">${row.group_description || '<span class="text-gray-300">No description.</span>'}</p>
                     <div class="mt-2 flex flex-wrap items-center gap-1">${depts}${moreDepts}</div>
-                    <div class="mt-2 flex items-center justify-between border-t border-gray-100 pt-2 text-[11px] text-gray-400 dark:border-gray-700">
+                    <div class="mt-2 flex items-center justify-between border-t border-gray-100 pt-2 text-[0.6875rem] text-gray-400 dark:border-gray-700">
                         <span>${row.member_count} member${row.member_count === 1 ? '' : 's'} · ${row.project_count} project${row.project_count === 1 ? '' : 's'}</span>
                         <span class="truncate">by ${row.created_by || '—'}</span>
                     </div>

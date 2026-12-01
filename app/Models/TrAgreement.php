@@ -39,6 +39,86 @@ class TrAgreement extends Model
         return $this->belongsTo(User::class, 'created_user', 'username');
     }
 
+    // Tenant contacts (PIC), primary first. Read through contactList(), which also covers agreements without rows.
+    public function contacts()
+    {
+        return $this->hasMany(TrAgreementContact::class, 'agreement_id', 'agreement_id')
+            ->whereNull('deleted_at')
+            ->orderByDesc('is_primary')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    // [[name, phone, email, primary]], primary first. Falls back to the single contact kept on the agreement.
+    public function contactList(): array
+    {
+        $rows = $this->relationLoaded('contacts') ? $this->getRelation('contacts') : $this->contacts()->get();
+
+        if ($rows->isEmpty()) {
+            $one = ['name' => $this->pic_penyewa, 'phone' => $this->pic_phonenumber_penyewa, 'email' => $this->pic_email_penyewa];
+
+            return array_filter($one) ? [$one + ['primary' => true]] : [];
+        }
+
+        return $rows->map(fn ($c) => [
+            'name' => $c->contact_name,
+            'phone' => $c->contact_phone,
+            'email' => $c->contact_email,
+            'primary' => (bool) $c->is_primary,
+        ])->values()->all();
+    }
+
+    // Every tenant contact's email address (the recipients of Surat 1 / Surat 2).
+    public function contactEmails(): array
+    {
+        return collect($this->contactList())
+            ->pluck('email')
+            ->map(fn ($email) => trim((string) $email))
+            ->filter(fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL))
+            ->unique(fn ($email) => strtolower($email))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Saves the rows from TrAgreementContact::prepare() (primary first); null leaves the contacts as they are.
+     * A change retires the old rows and writes the new set. The caller saves the primary onto the agreement.
+     */
+    public function syncContacts(?array $rows, string $username): void
+    {
+        if ($rows === null) {
+            return;
+        }
+
+        $shape = fn ($c) => [$c['name'], $c['phone'], $c['email']];
+        $current = $this->contacts()->get()->map(fn ($c) => [$c->contact_name, $c->contact_phone, $c->contact_email])->all();
+
+        $this->unsetRelation('contacts');
+
+        if ($current === array_map($shape, $rows)) {
+            return;
+        }
+
+        TrAgreementContact::query()
+            ->where('agreement_id', $this->agreement_id)
+            ->whereNull('deleted_at')
+            ->update(['status' => 'X', 'deleted_by' => $username, 'deleted_at' => now()]);
+
+        foreach (array_values($rows) as $i => $row) {
+            TrAgreementContact::create([
+                'agreement_id' => $this->agreement_id,
+                'cpny_id' => $this->cpny_id,
+                'contact_name' => $row['name'],
+                'contact_phone' => $row['phone'],
+                'contact_email' => $row['email'],
+                'is_primary' => $i === 0,
+                'sort_order' => $i,
+                'status' => 'A',
+                'created_by' => $username,
+            ]);
+        }
+    }
+
     /**
      * pic_legal/pic_leasing hold a comma-separated list of usernames (same
      * convention as User.cpny_id/department_id elsewhere in this app), since
@@ -133,6 +213,28 @@ class TrAgreement extends Model
     public static function fuTypeFor(?string $type): ?string
     {
         return array_search($type, self::FU_SOURCE_BY_TYPE, true) ?: null;
+    }
+
+    // Activity written by Agreement FU's Revert.
+    public const ACTIVITY_FU_REVERT = 'FU_REVERT';
+
+    // A follow-up reverted from Agreement FU and still on Hold: it waits there while its data is updated in
+    // New Agreement. The revert's activity carries the step order of that Hold, so any later step change
+    // (Activate, Cancel, another Hold) ends this state by itself.
+    public function scopeRevertedOnHold($query)
+    {
+        return $query->where('tr_agreement.agreement_step_id', 'HOLD')->whereExists(fn ($sub) => $sub
+            ->selectRaw('1')
+            ->from('tr_agreement_activity as rv')
+            ->whereNull('rv.deleted_at')
+            ->where('rv.agreement_activity_type', self::ACTIVITY_FU_REVERT)
+            ->whereColumn('rv.agreement_id', 'tr_agreement.agreement_id')
+            ->whereColumn('rv.agreement_step_order', 'tr_agreement.agreement_step_order'));
+    }
+
+    public function isRevertedOnHold(): bool
+    {
+        return static::query()->whereKey($this->getKey())->revertedOnHold()->exists();
     }
 
     // Agreement FU's own agreements: everything except the New Agreement types.

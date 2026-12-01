@@ -11,7 +11,7 @@
             'openChatTaskId' => $openChatTaskId ?? null,
         ];
     @endphp
-    <div id="pmPortfolioRoot" class="mx-auto flex h-[calc(100dvh-72px)] w-full max-w-9xl gap-4 p-2" x-data='pmPortfolio(@json($pmPortfolioOpts))'>
+    <div id="pmPortfolioRoot" class="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-9xl gap-4 p-2" x-data='pmPortfolio(@json($pmPortfolioOpts))'>
 
         {{-- LEFT NAV: Teams / Projects --}}
         <div class="h-full shrink-0 transition-all duration-200" :class="sidebarOpen ? 'w-64' : 'w-14'">
@@ -36,7 +36,7 @@
 
                 <div x-show="sidebarOpen" x-cloak class="border-t border-gray-100 p-3 dark:border-white/[0.06]">
                     <p class="mb-2 flex items-center gap-1.5 px-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                        <i class="fas fa-star text-[10px] text-amber-400"></i> My Favorite
+                        <i class="fas fa-star text-[0.625rem] text-amber-400"></i> My Favorite
                     </p>
                     <div class="space-y-0.5">
                         <template x-for="f in favoriteItems" :key="`${f.type}-${f.id}`">
@@ -71,7 +71,7 @@
 
                 <div x-show="sidebarOpen" x-cloak class="border-t border-gray-100 p-3 dark:border-white/[0.06]">
                     <p class="mb-2 flex items-center gap-1.5 px-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                        <i class="fas fa-users text-[10px]"></i> Teams
+                        <i class="fas fa-users text-[0.625rem]"></i> Teams
                     </p>
                     <div class="space-y-0.5">
                         <template x-for="t in teams" :key="t.team_id">
@@ -97,7 +97,7 @@
 
                 <div x-show="sidebarOpen" x-cloak class="border-t border-gray-100 p-3 dark:border-white/[0.06]">
                     <p class="mb-2 flex items-center gap-1.5 px-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                        <i class="fas fa-folder text-[10px]"></i> Projects
+                        <i class="fas fa-folder text-[0.625rem]"></i> Projects
                     </p>
                     <div class="max-h-[60vh] space-y-0.5 overflow-y-auto">
                         <template x-for="p in projects" :key="p.project_id">
@@ -173,7 +173,7 @@
                     </button>
                     <button @click="openHistory()" :title="teamId ? 'Team history' : 'Project history'"
                         class="ml-1 inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
-                        <i class="fas fa-clock-rotate-left text-[11px]"></i> History
+                        <i class="fas fa-clock-rotate-left text-[0.6875rem]"></i> History
                     </button>
                 </div>
             </div>
@@ -261,11 +261,11 @@
                                 <p id="boardChatSubtitle" class="truncate text-xs text-gray-400"></p>
                             </div>
                             <button type="button" id="boardChatOpenTaskBtn" class="hidden h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
-                                <i class="fas fa-up-right-from-square text-[11px]"></i><span class="hidden sm:inline">Open task</span>
+                                <i class="fas fa-up-right-from-square text-[0.6875rem]"></i><span class="hidden sm:inline">Open task</span>
                             </button>
                             <div id="boardChatPeople" class="hidden shrink-0 items-center sm:flex"></div>
                             <button type="button" data-chat="board" aria-haspopup="menu" class="chat-notify-btn flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
-                                <i class="fas fa-bell text-[11px]"></i><span class="hidden sm:inline">All</span>
+                                <i class="fas fa-bell text-[0.6875rem]"></i><span class="hidden sm:inline">All</span>
                             </button>
                         </div>
 
@@ -273,7 +273,7 @@
 
                         <button type="button" id="boardChatNewPill"
                             class="absolute bottom-24 left-1/2 hidden -translate-x-1/2 items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition hover:bg-indigo-500">
-                            <i class="fas fa-arrow-down text-[10px]"></i> New messages
+                            <i class="fas fa-arrow-down text-[0.625rem]"></i> New messages
                         </button>
 
                         <div id="boardChatStagedFiles" class="hidden shrink-0 flex-wrap gap-1.5 px-4 pt-2"></div>
@@ -335,21 +335,21 @@
                     <div class="max-h-[70vh] space-y-4 overflow-y-auto p-6">
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-people-group text-[10px]"></i> Team(s) &amp; PIC
+                                <i class="fas fa-people-group text-[0.625rem]"></i> Team(s) &amp; PIC
                             </label>
                             <select id="project_team_pic" class="select2 w-full" multiple data-placeholder="Select team(s) and/or person(s) in charge"></select>
                             <p class="mt-1 text-xs text-slate-400">Pick Teams, people, or both. Picking a Team links the project to it. People are anyone with Project access, org-wide.</p>
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-heading text-[10px]"></i> Project Name
+                                <i class="fas fa-heading text-[0.625rem]"></i> Project Name
                             </label>
                             <input id="project_name" name="project_name" type="text" required placeholder="e.g. Legal Doc Review Process"
                                 class="h-11 w-full rounded-lg border border-slate-200 px-4 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-900/30">
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-align-left text-[10px]"></i> Description
+                                <i class="fas fa-align-left text-[0.625rem]"></i> Description
                             </label>
                             <textarea id="project_description" name="project_description" rows="3" placeholder="Optional details…"
                                 class="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-900/30"></textarea>
@@ -360,14 +360,14 @@
                         <div id="projectDateFields" class="hidden">
                             <div>
                                 <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                    <i class="fas fa-calendar-day text-[10px]"></i> Start Date
+                                    <i class="fas fa-calendar-day text-[0.625rem]"></i> Start Date
                                 </label>
                                 <input id="project_start_date" name="start_date" type="date"
                                     class="h-11 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-900/30">
                             </div>
                             <div>
                                 <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                    <i class="fas fa-calendar-check text-[10px]"></i> End Date
+                                    <i class="fas fa-calendar-check text-[0.625rem]"></i> End Date
                                 </label>
                                 <input id="project_end_date" name="end_date" type="date"
                                     class="h-11 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-900/30">
@@ -375,7 +375,7 @@
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-tag text-[10px]"></i> Tags
+                                <i class="fas fa-tag text-[0.625rem]"></i> Tags
                             </label>
                             <select id="project_tags" class="select2-tags w-full" multiple data-placeholder="Pick or type a tag"></select>
                         </div>
@@ -530,7 +530,7 @@
                         <button type="button" @click="addStatusRow()"
                             class="h-9 shrink-0 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white transition hover:bg-indigo-500">Add</button>
                     </div>
-                    <p class="mt-2 text-[11px] text-slate-400">ID and order are generated from the name / placed last when left blank. A status ID can't be changed after it's created.</p>
+                    <p class="mt-2 text-[0.6875rem] text-slate-400">ID and order are generated from the name / placed last when left blank. A status ID can't be changed after it's created.</p>
                 </div>
             </div>
         </div>
@@ -587,7 +587,7 @@
                     <i class="fas fa-spinner fa-spin"></i> Loading history…
                 </div>
                 <div x-show="!historyLoading || historyItems.length" x-html="activityFeedHtml(filteredHistory, { showTask: true })"></div>
-                <p x-show="historyItems.length >= {{ \App\Services\PmActivityLogger::FEED_LIMIT }}" class="mt-4 text-center text-[11px] text-gray-400">Showing the latest {{ \App\Services\PmActivityLogger::FEED_LIMIT }} activities.</p>
+                <p x-show="historyItems.length >= {{ \App\Services\PmActivityLogger::FEED_LIMIT }}" class="mt-4 text-center text-[0.6875rem] text-gray-400">Showing the latest {{ \App\Services\PmActivityLogger::FEED_LIMIT }} activities.</p>
             </div>
         </div>
     </div>
@@ -613,14 +613,14 @@
                     <div class="max-h-[70vh] space-y-4 overflow-y-auto p-6">
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-heading text-[10px]"></i> Task Name
+                                <i class="fas fa-heading text-[0.625rem]"></i> Task Name
                             </label>
                             <input id="qc_name" type="text" required placeholder="e.g. Design landing page"
                                 class="h-11 w-full rounded-lg border border-slate-200 px-4 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-900/30">
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-align-left text-[10px]"></i> Deskripsi
+                                <i class="fas fa-align-left text-[0.625rem]"></i> Deskripsi
                             </label>
                             <textarea id="qc_description" class="hidden"></textarea>
                             <div id="qc_description_editor" class="task-quill overflow-hidden rounded-lg border border-gray-200 shadow-sm dark:border-white/10 dark:bg-white/[0.04]"></div>
@@ -628,14 +628,14 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                    <i class="fas fa-calendar-day text-[10px]"></i> Start Date
+                                    <i class="fas fa-calendar-day text-[0.625rem]"></i> Start Date
                                 </label>
                                 <input id="qc_start_date" type="date"
                                     class="h-11 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-900/30">
                             </div>
                             <div>
                                 <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                    <i class="fas fa-calendar-check text-[10px]"></i> End Date
+                                    <i class="fas fa-calendar-check text-[0.625rem]"></i> End Date
                                 </label>
                                 <input id="qc_end_date" type="date"
                                     class="h-11 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-900/30">
@@ -643,19 +643,19 @@
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-user text-[10px]"></i> Assigned
+                                <i class="fas fa-user text-[0.625rem]"></i> Assigned
                             </label>
                             <select id="qc_pic" class="select2 w-full" multiple data-placeholder="Select team(s) and/or person(s) in charge"></select>
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-tag text-[10px]"></i> Tags
+                                <i class="fas fa-tag text-[0.625rem]"></i> Tags
                             </label>
                             <select id="qc_tags" class="select2-tags w-full" multiple data-placeholder="Pick or type a tag"></select>
                         </div>
                         <div>
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                <i class="fas fa-paperclip text-[10px]"></i> Attachment
+                                <i class="fas fa-paperclip text-[0.625rem]"></i> Attachment
                             </label>
                             <label for="qc_attachments" class="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 px-4 py-6 text-center transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/[0.06]">
                                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-indigo-500 shadow-sm ring-1 ring-gray-100 transition group-hover:scale-105 group-hover:text-indigo-600 dark:bg-white/10 dark:text-indigo-300 dark:ring-white/10">
@@ -777,7 +777,7 @@
                 </div>
 
                 <p x-show="kind === 'task' && !canChat" x-cloak class="shrink-0 px-6 pt-3 text-xs text-gray-400">
-                    <i class="fas fa-user-lock mr-1 text-[10px]"></i>
+                    <i class="fas fa-user-lock mr-1 text-[0.625rem]"></i>
                     <span x-text="chatPrivate ? 'This task is private: chat and files are only for the people assigned to it.' : 'Chat and files are only for the people assigned to this task, its creator and project admins.'"></span>
                 </p>
 
@@ -859,40 +859,40 @@
 
                     <div class="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
                         <div>
-                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-pen-to-square text-[10px] text-gray-300 dark:text-gray-500"></i> <span id="taskNameLabel">Sub Task Name</span></label>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-pen-to-square text-[0.625rem] text-gray-300 dark:text-gray-500"></i> <span id="taskNameLabel">Sub Task Name</span></label>
                             <input id="task_name" name="task_name" type="text" required placeholder="e.g. Draft Perjanjian Sewa Menyewa (PSM)"
                                 class="h-11 w-full rounded-lg border border-gray-200 px-3.5 text-sm text-gray-800 shadow-sm transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:ring-indigo-900/30">
                         </div>
                         <div>
-                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-align-left text-[10px] text-gray-300 dark:text-gray-500"></i> Description</label>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-align-left text-[0.625rem] text-gray-300 dark:text-gray-500"></i> Description</label>
                             <textarea id="task_description" name="task_description" class="hidden"></textarea>
                             <div id="task_description_editor" class="task-quill overflow-hidden rounded-lg border border-gray-200 shadow-sm dark:border-white/10 dark:bg-white/[0.04]"></div>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-calendar-day text-[10px] text-gray-300 dark:text-gray-500"></i> Start Date</label>
+                                <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-calendar-day text-[0.625rem] text-gray-300 dark:text-gray-500"></i> Start Date</label>
                                 <input id="task_start_date" name="start_date" type="date" style="color-scheme: light dark;"
                                     class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-gray-800 shadow-sm transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:ring-indigo-900/30">
                             </div>
                             <div>
-                                <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-calendar-check text-[10px] text-gray-300 dark:text-gray-500"></i> End Date</label>
+                                <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-calendar-check text-[0.625rem] text-gray-300 dark:text-gray-500"></i> End Date</label>
                                 <input id="task_end_date" name="end_date" type="date" style="color-scheme: light dark;"
                                     class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-gray-800 shadow-sm transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:ring-indigo-900/30">
                             </div>
                         </div>
                         <div>
-                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-user-group text-[10px] text-gray-300 dark:text-gray-500"></i> Assigned</label>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-user-group text-[0.625rem] text-gray-300 dark:text-gray-500"></i> Assigned</label>
                             {{-- No name attr — #taskForm's submit splits TEAM:/USER: values into assignees[]/team_ids[] (splitTaskPicValues()). --}}
                             <select id="task_assignees" class="select2 w-full" multiple data-placeholder="Assign team(s) and/or person(s) in charge"></select>
-                            <p id="taskAssigneesNote" class="mt-1.5 hidden text-xs text-gray-400"><i class="fas fa-user-lock mr-1 text-[10px]"></i> Only the people assigned to this task, its creator and project admins can change this.</p>
+                            <p id="taskAssigneesNote" class="mt-1.5 hidden text-xs text-gray-400"><i class="fas fa-user-lock mr-1 text-[0.625rem]"></i> Only the people assigned to this task, its creator and project admins can change this.</p>
                         </div>
                         <div>
-                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-tag text-[10px] text-gray-300 dark:text-gray-500"></i> Tags</label>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-tag text-[0.625rem] text-gray-300 dark:text-gray-500"></i> Tags</label>
                             {{-- No name attr — #taskForm's submit sends tags[] itself (plus tags_submitted, so clearing every tag is saved). --}}
                             <select id="task_tags" class="select2-tags w-full" multiple data-placeholder="Pick or type a tag"></select>
                         </div>
                         <div id="taskAttachmentField">
-                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-paperclip text-[10px] text-gray-300 dark:text-gray-500"></i> Attachment</label>
+                            <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-paperclip text-[0.625rem] text-gray-300 dark:text-gray-500"></i> Attachment</label>
                             <label for="task_attachments" class="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 px-4 py-6 text-center transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/[0.06]">
                                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-indigo-500 shadow-sm ring-1 ring-gray-100 transition group-hover:scale-105 group-hover:text-indigo-600 dark:bg-white/10 dark:text-indigo-300 dark:ring-white/10">
                                     <i class="fas fa-cloud-arrow-up text-sm"></i>
@@ -902,7 +902,7 @@
                             </label>
                             <input type="file" id="task_attachments" multiple accept="image/*,video/*,.pdf" class="hidden">
                             <div id="taskAttachmentsPreview" class="mt-2 flex flex-wrap gap-1.5"></div>
-                            <p class="mt-1.5 flex items-center gap-1 text-xs text-gray-400"><i class="fas fa-circle-info text-[10px]"></i> Uploaded files will show up in the project's File tab.</p>
+                            <p class="mt-1.5 flex items-center gap-1 text-xs text-gray-400"><i class="fas fa-circle-info text-[0.625rem]"></i> Uploaded files will show up in the project's File tab.</p>
                         </div>
                     </div>
 
@@ -949,7 +949,7 @@
     {{-- A chat's notification setting, opened by its bell button
          (.chat-notify-btn) in the Message tab and the detail popup. --}}
     <div id="chatNotifyMenu" role="menu" class="fixed z-[75] hidden w-64 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-slate-800">
-        <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Notifications for this chat</p>
+        <p class="px-2.5 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400">Notifications for this chat</p>
         @foreach ([
             ['all', 'fa-bell', 'All messages', 'New messages and mentions'],
             ['mentions', 'fa-at', 'Mentions only', 'Muted, except when someone mentions you'],
@@ -959,7 +959,7 @@
                 <i class="fas {{ $icon }} w-4 shrink-0 text-center text-xs text-gray-400"></i>
                 <span class="min-w-0 flex-1">
                     <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">{{ $label }}</span>
-                    <span class="block text-[11px] text-gray-400">{{ $hint }}</span>
+                    <span class="block text-[0.6875rem] text-gray-400">{{ $hint }}</span>
                 </span>
                 <i class="chat-notify-check fas fa-check invisible text-xs text-indigo-600 dark:text-indigo-400"></i>
             </button>
@@ -980,7 +980,7 @@
         .pm-unread {
             display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
             min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px;
-            background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; line-height: 1;
+            background: #ef4444; color: #fff; font-size: 0.625rem; font-weight: 700; line-height: 1;
         }
         .pm-unread-dot {
             position: absolute; top: 5px; right: 5px; width: 9px; height: 9px;
@@ -1213,7 +1213,7 @@
             box-shadow: 0 0 0 1px var(--color-sky-300, #a5b4fc), 0 2px 6px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);
         }
         .pm-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-        .pm-chip .pm-chip-team { display: inline-flex; height: 20px; width: 20px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-sky-100, #e0e7ff); color: var(--color-sky-700, #3193da); font-size: 9px; }
+        .pm-chip .pm-chip-team { display: inline-flex; height: 20px; width: 20px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-sky-100, #e0e7ff); color: var(--color-sky-700, #3193da); font-size: 0.5625rem; }
         .pm-assign-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid rgb(241 245 249); font-size: .75rem; }
         .pm-assign-bar button { border-radius: 6px; padding: 3px 8px; font-weight: 600; color: var(--color-sky-700, #3193da); transition: background .15s ease; }
         .pm-assign-bar button:hover { background: var(--color-sky-50, #eef2ff); }
@@ -1226,8 +1226,8 @@
         .pm-opt { display: flex; align-items: center; gap: 10px; }
         .pm-opt .pm-opt-name { font-weight: 600; line-height: 1.2; }
         .pm-opt .pm-opt-sub { font-size: .7rem; opacity: .6; line-height: 1.2; }
-        .pm-opt .pm-opt-team { display: inline-flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; background: var(--color-sky-100, #e0e7ff); color: var(--color-sky-700, #3193da); font-size: 12px; }
-        .pm-opt .pm-opt-box { display: inline-flex; height: 18px; width: 18px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 5px; border: 1.5px solid rgb(203 213 225); background: #fff; color: transparent; font-size: 9px; transition: background .12s ease, border-color .12s ease, color .12s ease; }
+        .pm-opt .pm-opt-team { display: inline-flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; background: var(--color-sky-100, #e0e7ff); color: var(--color-sky-700, #3193da); font-size: 0.75rem; }
+        .pm-opt .pm-opt-box { display: inline-flex; height: 18px; width: 18px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 5px; border: 1.5px solid rgb(203 213 225); background: #fff; color: transparent; font-size: 0.5625rem; transition: background .12s ease, border-color .12s ease, color .12s ease; }
         .pm-assign-dd .select2-results__option[aria-selected=true] .pm-opt-box { background: var(--color-sky-700, #3193da); border-color: var(--color-sky-700, #3193da); color: #fff; }
         .pm-assign-dd .select2-results__option[aria-selected=true] { background-color: rgb(245 247 255) !important; }
         .pm-assign-dd .select2-results__options { max-height: 280px !important; }
@@ -2145,7 +2145,7 @@
                     const section = (icon, title, count, body) => `
                         <section class="mb-6">
                             <div class="mb-2 flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                <i class="fas ${icon}"></i> ${title} <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-500 dark:bg-white/10 dark:text-gray-300">${count}</span>
+                                <i class="fas ${icon}"></i> ${title} <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[0.625rem] text-gray-500 dark:bg-white/10 dark:text-gray-300">${count}</span>
                             </div>
                             ${body}
                         </section>`;
@@ -2158,8 +2158,8 @@
                             <button type="button" data-team-id="${t.team_id}" class="landing-team-row flex w-full items-center gap-3 border-b border-gray-100 px-4 py-3 text-left transition last:border-0 hover:bg-indigo-50/50 dark:border-white/[0.06] dark:hover:bg-white/5">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-500 dark:bg-indigo-500/10"><i class="fas fa-users text-sm"></i></span>
                                 <span class="min-w-0 flex-1 truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${esc(t.team_name)}</span>
-                                <span class="hidden shrink-0 text-xs text-gray-400 sm:inline"><i class="fas fa-user text-[10px]"></i> ${members} member${members === 1 ? '' : 's'}</span>
-                                <span class="hidden shrink-0 text-xs text-gray-400 sm:inline"><i class="fas fa-folder text-[10px]"></i> ${linked} project${linked === 1 ? '' : 's'}</span>
+                                <span class="hidden shrink-0 text-xs text-gray-400 sm:inline"><i class="fas fa-user text-[0.625rem]"></i> ${members} member${members === 1 ? '' : 's'}</span>
+                                <span class="hidden shrink-0 text-xs text-gray-400 sm:inline"><i class="fas fa-folder text-[0.625rem]"></i> ${linked} project${linked === 1 ? '' : 's'}</span>
                                 ${star(t.is_favorite)}
                             </button>`;
                     }).join('');
@@ -2172,7 +2172,7 @@
                         const avatars = pics.map((pic, i) => pic.photo_url
                             ? `<img src="${pic.photo_url}" title="${esc(pic.name)}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i ? '-8px' : '0'}">`
                             : `<span title="${esc(pic.name)}" style="margin-left:${i ? '-8px' : '0'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(pic.name, 24)}</span>`).join('');
-                        const teamChips = (p.teams || []).map(x => `<span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><i class="fas fa-users text-[8px]"></i> ${esc(x.team_name)}</span>`).join('');
+                        const teamChips = (p.teams || []).map(x => `<span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[0.625rem] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><i class="fas fa-users text-[0.5rem]"></i> ${esc(x.team_name)}</span>`).join('');
                         const dates = (p.start_date || p.end_date) ? `${formatDate(p.start_date)} → ${formatDate(p.end_date)}` : 'No dates';
                         const late = isLate(p.end_date, p.progress_percent, false);
                         return `
@@ -2180,13 +2180,13 @@
                                 <span class="col-span-12 flex min-w-0 items-center gap-3 md:col-span-4">
                                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-500 dark:bg-amber-500/10"><i class="fas fa-folder text-sm"></i></span>
                                     <span class="min-w-0">
-                                        <span class="flex items-center gap-1.5"><span class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${esc(p.project_name)}</span>${star(p.is_favorite)}${late ? '<span class="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-red-600 dark:bg-red-500/10 dark:text-red-400">Late</span>' : ''}</span>
+                                        <span class="flex items-center gap-1.5"><span class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${esc(p.project_name)}</span>${star(p.is_favorite)}${late ? '<span class="rounded-full bg-red-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-red-600 dark:bg-red-500/10 dark:text-red-400">Late</span>' : ''}</span>
                                         ${teamChips ? `<span class="mt-1 flex flex-wrap gap-1">${teamChips}</span>` : ''}
                                     </span>
                                 </span>
                                 <span class="col-span-6 md:col-span-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium" style="background:${hexToRgba(color, 0.12)};color:${color}"><span class="h-1.5 w-1.5 rounded-full" style="background:${color}"></span>${esc(st ? st.status_name : 'No status')}</span></span>
                                 <span class="col-span-6 flex items-center md:col-span-2">${avatars || '<span class="text-xs italic text-gray-300">Nobody assigned</span>'}</span>
-                                <span class="col-span-6 text-xs ${late ? 'font-semibold text-red-500' : 'text-gray-400'} md:col-span-2"><i class="far fa-calendar text-[10px]"></i> ${dates}</span>
+                                <span class="col-span-6 text-xs ${late ? 'font-semibold text-red-500' : 'text-gray-400'} md:col-span-2"><i class="far fa-calendar text-[0.625rem]"></i> ${dates}</span>
                                 <span class="col-span-6 flex items-center gap-2 md:col-span-2">
                                     <span class="h-1.5 flex-1 rounded-full bg-gray-100 dark:bg-gray-700"><span class="block h-1.5 rounded-full bg-indigo-500" style="width:${p.progress_percent}%"></span></span>
                                     <span class="w-9 text-right text-xs font-semibold text-sky-600">${Math.round(p.progress_percent)}%</span>
@@ -2227,19 +2227,19 @@
                                     <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${status.color}"></span>
                                     <span class="truncate text-sm font-semibold text-gray-700 dark:text-gray-200">${this.escapeHtml(status.status_name)}</span>
                                     <button type="button" class="edit-status-btn shrink-0 rounded p-1 text-gray-400 transition hover:bg-gray-200 hover:text-indigo-600 dark:text-gray-500 dark:hover:bg-gray-700 dark:hover:text-indigo-300" title="Edit status name & color">
-                                        <i class="fas fa-pencil text-[10px]"></i>
+                                        <i class="fas fa-pencil text-[0.625rem]"></i>
                                     </button>
                                     <span class="text-xs text-gray-400">${items.length}</span>
                                     <div class="ml-auto hidden shrink-0 items-center gap-0.5 group-hover:flex">
                                         <button type="button" class="delete-status-btn rounded p-1 text-gray-300 transition hover:bg-red-100 hover:text-red-500 dark:hover:bg-red-900/20" title="Delete status">
-                                            <i class="fas fa-trash text-[10px]"></i>
+                                            <i class="fas fa-trash text-[0.625rem]"></i>
                                         </button>
                                     </div>
                                     ${kanbanSortMenuHtml(sortKey)}
                                 </div>
                                 <div class="px-2 pb-2">
                                     <button class="add-card-btn flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 px-2 py-2 text-xs font-medium text-gray-400 transition hover:border-indigo-300 hover:bg-white/60 hover:text-indigo-500 dark:border-gray-700 dark:hover:border-indigo-500/60 dark:hover:bg-gray-800 dark:hover:text-indigo-400">
-                                        <i class="fas fa-plus text-[10px]"></i> Add card
+                                        <i class="fas fa-plus text-[0.625rem]"></i> Add card
                                     </button>
                                 </div>
                                 <div class="kanban-col space-y-2 px-2 pb-2 min-h-[40px]" data-status-id="${status.status_id}"></div>
@@ -2361,14 +2361,14 @@
                     const accent = cancelled ? '#9CA3AF' : done ? '#10B981' : late ? '#EF4444' : '#56b1f3';
 
                     const tagChips = [
-                        ...(t.teams || []).map(tm => `<span class="inline-flex max-w-[8rem] items-center gap-1 truncate rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300" title="Team: ${esc(tm.team_name)}"><i class="fas fa-users text-[8px]"></i> ${esc(tm.team_name)}</span>`),
+                        ...(t.teams || []).map(tm => `<span class="inline-flex max-w-[8rem] items-center gap-1 truncate rounded-md bg-indigo-50 px-1.5 py-0.5 text-[0.625rem] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300" title="Team: ${esc(tm.team_name)}"><i class="fas fa-users text-[0.5rem]"></i> ${esc(tm.team_name)}</span>`),
                         ...(t.tags || []).map(tag => {
                             const c = tag.color || '#56b1f3';
-                            return `<span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold" style="background:${hexToRgba(c, 0.12)};color:${c}">${tag.tag_id === 'COMPLETE' ? '<i class="fas fa-check text-[8px]"></i>' : `<span class="h-1.5 w-1.5 rounded-full" style="background:${c}"></span>`}${esc(tag.tag_name)}</span>`;
+                            return `<span class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.625rem] font-semibold" style="background:${hexToRgba(c, 0.12)};color:${c}">${tag.tag_id === 'COMPLETE' ? '<i class="fas fa-check text-[0.5rem]"></i>' : `<span class="h-1.5 w-1.5 rounded-full" style="background:${c}"></span>`}${esc(tag.tag_name)}</span>`;
                         }),
                     ].join('');
 
-                    const meta = (icon, count, title) => `<span class="inline-flex items-center gap-1 ${count ? 'text-gray-500 dark:text-gray-300' : 'text-gray-300 dark:text-gray-600'}" title="${title}"><i class="${icon} text-[10px]"></i>${count}</span>`;
+                    const meta = (icon, count, title) => `<span class="inline-flex items-center gap-1 ${count ? 'text-gray-500 dark:text-gray-300' : 'text-gray-300 dark:text-gray-600'}" title="${title}"><i class="${icon} text-[0.625rem]"></i>${count}</span>`;
 
                     const $card = $(`
                         <div data-task-id="${t.task_id}"
@@ -2379,11 +2379,11 @@
                             ${t.cover_url ? `<div class="-mt-3.5 -mr-3.5 -ml-4 mb-3 h-28 overflow-hidden bg-gray-100 dark:bg-white/5"><img src="${t.cover_url}" alt="" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"></div>` : ''}
 
                             <div class="flex h-6 items-center justify-between gap-2">
-                                <div class="flex min-w-0 items-center gap-2.5 text-[11px] font-medium">
+                                <div class="flex min-w-0 items-center gap-2.5 text-[0.6875rem] font-medium">
                                     ${t.file_count != null ? meta('fas fa-paperclip', t.file_count, `${t.file_count} file(s)`) : ''}
                                     ${t.comment_count != null ? meta('far fa-comment', t.comment_count, `${t.comment_count} comment(s)`) : ''}
                                     ${children.length ? meta('fas fa-list-check', `${childDone}/${children.length}`, `${childDone} of ${children.length} subtask(s) done`) : ''}
-                                    ${t.is_locked ? `<i class="fas fa-lock text-[10px] text-amber-500" title="${t.can_access === false ? 'Private — assignees only' : 'Private'}"></i>` : ''}
+                                    ${t.is_locked ? `<i class="fas fa-lock text-[0.625rem] text-amber-500" title="${t.can_access === false ? 'Private — assignees only' : 'Private'}"></i>` : ''}
                                 </div>
                                 <div class="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
                                     ${this.teamId ? `
@@ -2404,7 +2404,7 @@
                             ${description ? `<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400" title="${esc(description)}">${esc(description)}</p>` : ''}
 
                             <div class="mt-3">
-                                <div class="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                                <div class="mb-1 flex items-center justify-between text-[0.625rem] font-semibold uppercase tracking-wider text-gray-400">
                                     <span>Progress</span>
                                     <span class="${done ? 'text-emerald-600 dark:text-emerald-400' : late ? 'text-red-500 dark:text-red-400' : 'text-indigo-600 dark:text-indigo-300'}">${displayPct}%</span>
                                 </div>
@@ -2414,18 +2414,18 @@
                             </div>
 
                             <div class="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-gray-100 pt-2.5 dark:border-gray-700">
-                                <div class="flex min-w-0 items-center gap-1.5 text-[11px]">
+                                <div class="flex min-w-0 items-center gap-1.5 text-[0.6875rem]">
                                     ${dateRange
-                                        ? `<span class="inline-flex min-w-0 items-center gap-1 truncate text-gray-500 dark:text-gray-400" title="${dateTitle}"><i class="far fa-calendar text-[10px]"></i> ${dateRange}</span>`
-                                        : '<span class="inline-flex items-center gap-1 italic text-gray-300 dark:text-gray-600"><i class="far fa-calendar text-[10px]"></i> No dates</span>'}
-                                    ${due ? `<span class="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${due.cls}"><i class="fas ${due.icon} text-[8px]"></i> ${due.text}</span>` : ''}
+                                        ? `<span class="inline-flex min-w-0 items-center gap-1 truncate text-gray-500 dark:text-gray-400" title="${dateTitle}"><i class="far fa-calendar text-[0.625rem]"></i> ${dateRange}</span>`
+                                        : '<span class="inline-flex items-center gap-1 italic text-gray-300 dark:text-gray-600"><i class="far fa-calendar text-[0.625rem]"></i> No dates</span>'}
+                                    ${due ? `<span class="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.625rem] font-semibold ${due.cls}"><i class="fas ${due.icon} text-[0.5rem]"></i> ${due.text}</span>` : ''}
                                 </div>
                                 ${people.length ? `
                                     <div class="flex shrink-0 items-center" title="${esc(people.map(p => p.name).join(', '))}">
                                         ${avatars}
-                                        ${people.length > 3 ? `<span class="-ml-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-gray-100 px-1 text-[10px] font-bold text-gray-500 ring-2 ring-white dark:bg-gray-700 dark:text-gray-300 dark:ring-gray-800">+${people.length - 3}</span>` : ''}
+                                        ${people.length > 3 ? `<span class="-ml-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-gray-100 px-1 text-[0.625rem] font-bold text-gray-500 ring-2 ring-white dark:bg-gray-700 dark:text-gray-300 dark:ring-gray-800">+${people.length - 3}</span>` : ''}
                                     </div>
-                                ` : `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-300 dark:border-gray-600 dark:text-gray-600" title="No PIC assigned"><i class="fas fa-user-plus text-[9px]"></i></span>`}
+                                ` : `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-300 dark:border-gray-600 dark:text-gray-600" title="No PIC assigned"><i class="fas fa-user-plus text-[0.5625rem]"></i></span>`}
                             </div>
                         </div>
                     `);
@@ -2469,13 +2469,13 @@
 
                     const tags = p.tags || [];
                     const tagBadges = tags.map(tag => `
-                        <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium" style="border-color:${tag.color || '#56b1f3'};color:${tag.color || '#56b1f3'}">${this.escapeHtml(tag.tag_name)}</span>
+                        <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[0.6875rem] font-medium" style="border-color:${tag.color || '#56b1f3'};color:${tag.color || '#56b1f3'}">${this.escapeHtml(tag.tag_name)}</span>
                     `).join('');
 
                     const tooltip = `
                         <p class="text-xs font-semibold text-white">${this.escapeHtml(p.project_name)}</p>
-                        ${p.project_description ? `<p class="mt-1 text-[11px] leading-snug text-gray-300">${this.escapeHtml(p.project_description)}</p>` : ''}
-                        ${pics.length ? `<p class="mt-1.5 text-[11px] text-gray-400"><span class="font-medium text-gray-300">PIC:</span> ${this.escapeHtml(pics.map(pic => pic.name).join(', '))}</p>` : ''}
+                        ${p.project_description ? `<p class="mt-1 text-[0.6875rem] leading-snug text-gray-300">${this.escapeHtml(p.project_description)}</p>` : ''}
+                        ${pics.length ? `<p class="mt-1.5 text-[0.6875rem] text-gray-400"><span class="font-medium text-gray-300">PIC:</span> ${this.escapeHtml(pics.map(pic => pic.name).join(', '))}</p>` : ''}
                     `;
 
                     const late = isLate(p.end_date, p.progress_percent, false);
@@ -2491,7 +2491,7 @@
 
                             <div class="mt-1.5 flex items-center gap-1.5">
                                 <p class="min-w-0 flex-1 truncate text-sm font-semibold leading-snug text-gray-800 dark:text-gray-100">${this.escapeHtml(p.project_name)}</p>
-                                ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[9px]"></i> Late</span>` : ''}
+                                ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Late</span>` : ''}
                             </div>
 
                             ${tagBadges ? `<div class="mt-2 flex flex-wrap gap-1">${tagBadges}</div>` : ''}
@@ -2502,7 +2502,7 @@
 
                             ${dateRange ? `
                                 <div class="mt-3 flex items-center gap-1.5 border-t border-gray-100 pt-2.5 text-xs ${late ? 'font-semibold text-red-500 dark:text-red-400' : 'text-gray-400'} dark:border-gray-700">
-                                    <i class="fas fa-calendar-day text-[10px]"></i>
+                                    <i class="fas fa-calendar-day text-[0.625rem]"></i>
                                     <span>${dateRange}</span>
                                 </div>
                             ` : ''}
@@ -2638,10 +2638,10 @@
                     const ev = seg.ev;
                     const esc = (s) => this.escapeHtml(s);
                     const radius = `${seg.clipL ? '0' : '6px'} ${seg.clipR ? '0' : '6px'} ${seg.clipR ? '0' : '6px'} ${seg.clipL ? '0' : '6px'}`;
-                    const icon = ev.cancelled ? '<i class="fas fa-ban text-[9px] text-gray-400"></i>'
-                        : ev.done ? '<i class="fas fa-circle-check text-[10px] text-emerald-500"></i>'
-                        : ev.late ? '<i class="fas fa-triangle-exclamation text-[9px] text-red-500"></i>' : '';
-                    const lock = ev.isLocked ? `<i class="fas fa-lock text-[9px] text-amber-500" title="${ev.lockedOut ? 'Private — assignees only' : 'Private'}"></i>` : '';
+                    const icon = ev.cancelled ? '<i class="fas fa-ban text-[0.5625rem] text-gray-400"></i>'
+                        : ev.done ? '<i class="fas fa-circle-check text-[0.625rem] text-emerald-500"></i>'
+                        : ev.late ? '<i class="fas fa-triangle-exclamation text-[0.5625rem] text-red-500"></i>' : '';
+                    const lock = ev.isLocked ? `<i class="fas fa-lock text-[0.5625rem] text-amber-500" title="${ev.lockedOut ? 'Private — assignees only' : 'Private'}"></i>` : '';
                     const shortDate = (d) => d.format(d.year() === dayjs().year() ? 'DD MMM' : 'DD MMM YY');
                     const range = ev.start.isSame(ev.end, 'day') ? shortDate(ev.start) : `${shortDate(ev.start)} → ${shortDate(ev.end)}`;
 
@@ -2651,28 +2651,28 @@
                     // parent Task; a Task/Project shows its own Subtask
                     // count (if any) and a one-line description excerpt.
                     const infoLine = ev.lockedOut
-                        ? `<span class="truncate italic text-amber-600 dark:text-amber-400"><i class="fas fa-lock mr-1 text-[9px]"></i>Private — assignees only</span>`
+                        ? `<span class="truncate italic text-amber-600 dark:text-amber-400"><i class="fas fa-lock mr-1 text-[0.5625rem]"></i>Private — assignees only</span>`
                         : parent
-                        ?`<span class="inline-flex min-w-0 items-center gap-1 truncate rounded bg-white/70 px-1.5 py-px text-[10px] font-semibold text-indigo-600 dark:bg-white/10 dark:text-indigo-300" title="Task: ${esc(ev.parentPath.join(' › '))}">
-                               <i class="fas fa-turn-up fa-rotate-90 text-[8px]"></i><span class="truncate">${esc(ev.parentPath.join(' › '))}</span>
+                        ?`<span class="inline-flex min-w-0 items-center gap-1 truncate rounded bg-white/70 px-1.5 py-px text-[0.625rem] font-semibold text-indigo-600 dark:bg-white/10 dark:text-indigo-300" title="Task: ${esc(ev.parentPath.join(' › '))}">
+                               <i class="fas fa-turn-up fa-rotate-90 text-[0.5rem]"></i><span class="truncate">${esc(ev.parentPath.join(' › '))}</span>
                            </span>`
-                        : `${ev.subTotal ? `<span class="shrink-0 inline-flex items-center gap-1 rounded bg-white/70 px-1.5 py-px text-[10px] font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300"><i class="fas fa-list-check text-[8px]"></i>${ev.subDone}/${ev.subTotal}</span>` : ''}
+                        : `${ev.subTotal ? `<span class="shrink-0 inline-flex items-center gap-1 rounded bg-white/70 px-1.5 py-px text-[0.625rem] font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300"><i class="fas fa-list-check text-[0.5rem]"></i>${ev.subDone}/${ev.subTotal}</span>` : ''}
                            <span class="truncate">${esc(ev.description) || '<span class="italic opacity-60">No description</span>'}</span>`;
 
                     const body = compact
                         ? `<div class="flex min-w-0 items-center gap-1">
-                               ${seg.clipL ? '<i class="fas fa-caret-left text-[9px] opacity-60"></i>' : ''}
+                               ${seg.clipL ? '<i class="fas fa-caret-left text-[0.5625rem] opacity-60"></i>' : ''}
                                ${lock}${icon}
                                <span class="truncate">${esc(ev.name)}${parent ? `<span class="font-normal text-gray-500 dark:text-gray-400"> · ${esc(parent)}</span>` : ''}</span>
                            </div>`
                         : `<div class="flex min-w-0 items-center gap-1.5">
-                               ${seg.clipL ? '<i class="fas fa-caret-left text-[10px] opacity-60"></i>' : ''}
+                               ${seg.clipL ? '<i class="fas fa-caret-left text-[0.625rem] opacity-60"></i>' : ''}
                                ${lock}${icon}
                                <span class="truncate font-semibold">${esc(ev.name)}</span>
                            </div>
-                           <div class="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] font-normal text-gray-500 dark:text-gray-400">${infoLine}</div>
-                           <div class="mt-1 flex min-w-0 items-center gap-2 text-[11px] font-normal text-gray-500 dark:text-gray-400">
-                               <span class="truncate"><i class="fas fa-calendar-day mr-1 text-[9px]"></i>${range}</span>
+                           <div class="mt-1 flex min-w-0 items-center gap-1.5 text-[0.6875rem] font-normal text-gray-500 dark:text-gray-400">${infoLine}</div>
+                           <div class="mt-1 flex min-w-0 items-center gap-2 text-[0.6875rem] font-normal text-gray-500 dark:text-gray-400">
+                               <span class="truncate"><i class="fas fa-calendar-day mr-1 text-[0.5625rem]"></i>${range}</span>
                                <span class="shrink-0 font-semibold ${ev.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-600 dark:text-gray-300'}">${ev.progress}%</span>
                                <span class="ml-auto shrink-0">${subtaskPicHtml(ev.people)}</span>
                            </div>
@@ -2692,18 +2692,18 @@
                     const esc = (s) => this.escapeHtml(s);
                     const desc = ev.description.length > 160 ? ev.description.slice(0, 160) + '…' : ev.description;
                     return `
-                        ${ev.parentPath.length ? `<p class="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-indigo-300"><i class="fas fa-turn-up fa-rotate-90 text-[8px]"></i> ${esc(ev.parentPath.join(' › '))}</p>` : ''}
-                        <p class="text-xs font-semibold text-white">${ev.isLocked ? '<i class="fas fa-lock mr-1 text-[10px] text-amber-400"></i>' : ''}${esc(ev.name)}</p>
-                        ${ev.lockedOut ? '<p class="mt-1 text-[11px] italic text-amber-300">Private — only its assignees can open it.</p>' : ''}
-                        ${desc ?`<p class="mt-1 text-[11px] leading-snug text-gray-300">${esc(desc)}</p>` : ''}
-                        ${ev.subTotal ? `<p class="mt-1 text-[11px] text-gray-400"><span class="font-medium text-gray-300">Subtasks:</span> ${ev.subDone}/${ev.subTotal} done</p>` : ''}
-                        <p class="mt-1 flex items-center gap-1.5 text-[11px] text-gray-300">
+                        ${ev.parentPath.length ? `<p class="mb-1 flex items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wide text-indigo-300"><i class="fas fa-turn-up fa-rotate-90 text-[0.5rem]"></i> ${esc(ev.parentPath.join(' › '))}</p>` : ''}
+                        <p class="text-xs font-semibold text-white">${ev.isLocked ? '<i class="fas fa-lock mr-1 text-[0.625rem] text-amber-400"></i>' : ''}${esc(ev.name)}</p>
+                        ${ev.lockedOut ? '<p class="mt-1 text-[0.6875rem] italic text-amber-300">Private — only its assignees can open it.</p>' : ''}
+                        ${desc ?`<p class="mt-1 text-[0.6875rem] leading-snug text-gray-300">${esc(desc)}</p>` : ''}
+                        ${ev.subTotal ? `<p class="mt-1 text-[0.6875rem] text-gray-400"><span class="font-medium text-gray-300">Subtasks:</span> ${ev.subDone}/${ev.subTotal} done</p>` : ''}
+                        <p class="mt-1 flex items-center gap-1.5 text-[0.6875rem] text-gray-300">
                             <span class="h-2 w-2 rounded-full" style="background:${ev.color}"></span>${esc(ev.statusName || '—')}
                             <span class="text-gray-500">·</span> ${ev.progress}%
                             ${ev.late ? '<span class="font-semibold text-red-400">· Late</span>' : ''}
                         </p>
-                        <p class="mt-1 text-[11px] text-gray-400">${formatDate(ev.start)} → ${formatDate(ev.end)}</p>
-                        ${ev.people.length ? `<p class="mt-1 text-[11px] text-gray-400"><span class="font-medium text-gray-300">${this.teamId || this.projectId ? 'Assignee' : 'PIC'}:</span> ${esc(ev.people.map(p => p.name).join(', '))}</p>` : ''}
+                        <p class="mt-1 text-[0.6875rem] text-gray-400">${formatDate(ev.start)} → ${formatDate(ev.end)}</p>
+                        ${ev.people.length ? `<p class="mt-1 text-[0.6875rem] text-gray-400"><span class="font-medium text-gray-300">${this.teamId || this.projectId ? 'Assignee' : 'PIC'}:</span> ${esc(ev.people.map(p => p.name).join(', '))}</p>` : ''}
                     `;
                 },
 
@@ -2752,14 +2752,14 @@
 
                     const segCls = (on) => `rounded-md px-3 py-1 text-xs font-medium transition ${on ? 'bg-white text-indigo-700 shadow-sm dark:bg-gray-700 dark:text-indigo-300' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`;
                     const segBtn = (view, label) => `<button type="button" data-view="${view}" class="cal-view-btn ${segCls(this.calView === view)}">${label}</button>`;
-                    const levelBtn = (level, icon, label) => `<button type="button" data-level="${level}" class="cal-level-btn inline-flex items-center gap-1.5 ${segCls(this.calLevel === level)}"><i class="fas ${icon} text-[10px]"></i>${label}</button>`;
+                    const levelBtn = (level, icon, label) => `<button type="button" data-level="${level}" class="cal-level-btn inline-flex items-center gap-1.5 ${segCls(this.calLevel === level)}"><i class="fas ${icon} text-[0.625rem]"></i>${label}</button>`;
 
                     const toolbar = $(`
                         <div class="mb-3 flex shrink-0 flex-wrap items-center gap-2">
                             <div class="flex items-center gap-1">
-                                <button type="button" class="cal-nav flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-50 hover:text-indigo-600 dark:border-white/10 dark:text-gray-400 dark:hover:bg-gray-800" data-step="-1" title="Previous"><i class="fas fa-chevron-left text-[10px]"></i></button>
+                                <button type="button" class="cal-nav flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-50 hover:text-indigo-600 dark:border-white/10 dark:text-gray-400 dark:hover:bg-gray-800" data-step="-1" title="Previous"><i class="fas fa-chevron-left text-[0.625rem]"></i></button>
                                 <button type="button" class="cal-nav h-8 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:bg-gray-50 hover:text-indigo-600 dark:border-white/10 dark:text-gray-300 dark:hover:bg-gray-800" data-step="0">Today</button>
-                                <button type="button" class="cal-nav flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-50 hover:text-indigo-600 dark:border-white/10 dark:text-gray-400 dark:hover:bg-gray-800" data-step="1" title="Next"><i class="fas fa-chevron-right text-[10px]"></i></button>
+                                <button type="button" class="cal-nav flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-50 hover:text-indigo-600 dark:border-white/10 dark:text-gray-400 dark:hover:bg-gray-800" data-step="1" title="Next"><i class="fas fa-chevron-right text-[0.625rem]"></i></button>
                             </div>
                             <h3 class="ml-1 text-base font-semibold text-gray-800 dark:text-gray-100">${title}</h3>
                             ${undated > 0 ? `<span class="text-xs text-gray-400" title="Set a start or end date to place these on the calendar">${undated} ${noun}${undated > 1 ? 's' : ''} without dates</span>` : ''}
@@ -2795,7 +2795,7 @@
                                 ${days.map((d, i) => {
                                     const isToday = d.isSame(today, 'day');
                                     return `<div class="border-l border-gray-100 px-2 py-2 text-center first:border-l-0 dark:border-white/[0.04] ${colBg(i)}">
-                                        <p class="text-[11px] font-medium uppercase tracking-wide ${isToday ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-400'}">${dayNames[i]}</p>
+                                        <p class="text-[0.6875rem] font-medium uppercase tracking-wide ${isToday ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-400'}">${dayNames[i]}</p>
                                         <p class="mt-0.5 inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full px-1.5 text-sm font-semibold ${isToday ? 'bg-indigo-600 text-white' : 'text-gray-700 dark:text-gray-200'}">${d.format('DD')}</p>
                                     </div>`;
                                 }).join('')}
@@ -2829,7 +2829,7 @@
                         const laneH = 22, headH = 28, moreH = 22;
 
                         const $dow = $(`<div class="grid grid-cols-7 border-b border-gray-200 dark:border-white/[0.06]">${dayNames.map((n, i) =>
-                            `<div class="px-2 py-2 text-center text-[11px] font-medium uppercase tracking-wide text-gray-400 ${colBg(i)}">${n}</div>`).join('')}</div>`);
+                            `<div class="px-2 py-2 text-center text-[0.6875rem] font-medium uppercase tracking-wide text-gray-400 ${colBg(i)}">${n}</div>`).join('')}</div>`);
                         grid.append($dow);
 
                         // Week rows split the remaining height evenly (never
@@ -2853,7 +2853,7 @@
                                 const isToday = d.isSame(today, 'day');
                                 return `<div class="cal-day relative cursor-pointer border-l border-gray-100 px-1.5 pt-1 transition first:border-l-0 hover:bg-indigo-50/40 dark:border-white/[0.04] dark:hover:bg-indigo-500/[0.05] ${colBg(i)} ${inMonth ? '' : 'opacity-50'}" data-date="${d.format('YYYY-MM-DD')}" title="Open week view">
                                     <span class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-1 text-xs font-semibold ${isToday ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300'}">${d.format('D')}</span>
-                                    ${hidden[i] ? `<span class="absolute bottom-1 left-2 text-[11px] font-medium text-indigo-600 hover:underline dark:text-indigo-300">+${hidden[i]} more</span>` : ''}
+                                    ${hidden[i] ? `<span class="absolute bottom-1 left-2 text-[0.6875rem] font-medium text-indigo-600 hover:underline dark:text-indigo-300">+${hidden[i]} more</span>` : ''}
                                 </div>`;
                             }).join('')}</div>`);
 
@@ -2924,7 +2924,7 @@
                                 </div>
                                 <div class="px-3 py-2">
                                     <button class="spreadsheet-add-btn flex items-center gap-1.5 text-xs font-medium text-gray-400 transition hover:text-indigo-500">
-                                        <i class="fas fa-plus text-[10px]"></i> Add project
+                                        <i class="fas fa-plus text-[0.625rem]"></i> Add project
                                     </button>
                                 </div>
                             </div>
@@ -2958,7 +2958,7 @@
                             <td class="px-3 py-2.5">
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-sm font-medium text-gray-700 dark:text-gray-200">${this.escapeHtml(p.project_name)}</span>
-                                    ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[9px]"></i> Late</span>` : ''}
+                                    ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Late</span>` : ''}
                                 </div>
                             </td>
                             <td class="max-w-[260px] truncate px-3 py-2.5 text-xs text-gray-400">${p.project_description ? this.escapeHtml(stripHtml(p.project_description)) : '—'}</td>
@@ -3001,12 +3001,12 @@
                                     <span class="h-2.5 w-2.5 rounded-full" style="background:${status.color}"></span>
                                     <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">${this.escapeHtml(status.status_name)}</span>
                                     <button type="button" class="edit-status-btn shrink-0 rounded p-1 text-gray-400 transition hover:bg-gray-200 hover:text-indigo-600 dark:text-gray-500 dark:hover:bg-gray-700 dark:hover:text-indigo-300" title="Edit status name & color">
-                                        <i class="fas fa-pencil text-[10px]"></i>
+                                        <i class="fas fa-pencil text-[0.625rem]"></i>
                                     </button>
                                     <span class="text-xs text-gray-400">${items.length}</span>
                                 </div>
                                 <div class="spreadsheet-top-drop mx-3 mt-2 hidden items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 px-3 py-2 text-xs text-gray-400 transition dark:border-gray-700" data-status-id="${status.status_id}">
-                                    <i class="fas fa-arrow-turn-up text-[10px]"></i> Drop here to make it a main task in ${this.escapeHtml(status.status_name)}
+                                    <i class="fas fa-arrow-turn-up text-[0.625rem]"></i> Drop here to make it a main task in ${this.escapeHtml(status.status_name)}
                                 </div>
                                 <div class="overflow-x-auto">
                                     <table class="w-full min-w-[820px] text-left">
@@ -3025,7 +3025,7 @@
                                 </div>
                                 <div class="px-3 py-2">
                                     <button class="spreadsheet-add-btn flex items-center gap-1.5 text-xs font-medium text-gray-400 transition hover:text-indigo-500">
-                                        <i class="fas fa-plus text-[10px]"></i> Add task
+                                        <i class="fas fa-plus text-[0.625rem]"></i> Add task
                                     </button>
                                 </div>
                             </div>
@@ -3254,7 +3254,7 @@
                     if (!state.id) {
                         const icon = /team/i.test(state.text) ? 'fa-users' : 'fa-user';
                         return $('<span class="inline-flex items-center gap-1.5"></span>')
-                            .append($(`<i class="fas ${icon} text-[10px]"></i>`)).append(document.createTextNode(state.text));
+                            .append($(`<i class="fas ${icon} text-[0.625rem]"></i>`)).append(document.createTextNode(state.text));
                     }
                     const { isTeam, name, username } = parse(state);
                     const $row = $('<div class="pm-opt"></div>');
@@ -3778,7 +3778,7 @@
                     const subDone = subtasks.filter(s => s.progress_percent >= 100).length;
                     const tags = t.tags || [];
                     const badges = tags.map(tag => `
-                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white" style="background:${tag.color || '#56b1f3'}">${tag.tag_name}</span>
+                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[0.625rem] font-medium text-white" style="background:${tag.color || '#56b1f3'}">${tag.tag_name}</span>
                     `).join('');
 
                     const people = t.assignee_people || [];
@@ -3791,14 +3791,14 @@
                         <div class="task-card cursor-pointer rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]" data-task-id="${t.task_id}">
                             ${t.cover_url ? `<div class="-mx-3.5 -mt-3.5 mb-2.5 h-28 overflow-hidden rounded-t-xl bg-gray-100 dark:bg-white/5"><img src="${t.cover_url}" alt="" loading="lazy" class="h-full w-full object-cover"></div>` : ''}
                             ${badges ? `<div class="mb-1.5 flex flex-wrap gap-1">${badges}</div>` : ''}
-                            <p class="text-sm font-medium text-gray-800 dark:text-gray-100">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[11px] text-amber-500"></i>' : ''}${t.task_name}</p>
+                            <p class="text-sm font-medium text-gray-800 dark:text-gray-100">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[0.6875rem] text-amber-500"></i>' : ''}${t.task_name}</p>
                             <div class="mt-2 h-1.5 w-full rounded-full bg-gray-100 dark:bg-white/10">
                                 <div class="h-1.5 rounded-full bg-indigo-500" style="width:${t.progress_percent}%"></div>
                             </div>
                             <div class="mt-2.5 flex items-center justify-between">
-                                <div class="flex items-center gap-2 text-[11px] text-gray-400">
-                                    ${t.end_date ? `<span class="inline-flex items-center gap-1"><i class="fas fa-calendar text-[9px]"></i> ${t.end_date}</span>` : ''}
-                                    ${subtasks.length ? `<span class="inline-flex items-center gap-1"><i class="fas fa-list-check text-[9px]"></i> ${subDone}/${subtasks.length}</span>` : ''}
+                                <div class="flex items-center gap-2 text-[0.6875rem] text-gray-400">
+                                    ${t.end_date ? `<span class="inline-flex items-center gap-1"><i class="fas fa-calendar text-[0.5625rem]"></i> ${t.end_date}</span>` : ''}
+                                    ${subtasks.length ? `<span class="inline-flex items-center gap-1"><i class="fas fa-list-check text-[0.5625rem]"></i> ${subDone}/${subtasks.length}</span>` : ''}
                                 </div>
                                 ${avatars ? `<div class="flex">${avatars}</div>` : ''}
                             </div>
@@ -4071,12 +4071,12 @@
                 }
                 if (c.added || c.removed) {
                     const chips = [
-                        ...(c.added || []).map(v => `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"><i class="fas fa-plus text-[8px]"></i>${activityEsc(v)}</span>`),
-                        ...(c.removed || []).map(v => `<span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-red-600 line-through dark:bg-red-500/10 dark:text-red-300"><i class="fas fa-minus text-[8px]"></i>${activityEsc(v)}</span>`),
+                        ...(c.added || []).map(v => `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"><i class="fas fa-plus text-[0.5rem]"></i>${activityEsc(v)}</span>`),
+                        ...(c.removed || []).map(v => `<span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-red-600 line-through dark:bg-red-500/10 dark:text-red-300"><i class="fas fa-minus text-[0.5rem]"></i>${activityEsc(v)}</span>`),
                     ].join('');
                     return `<div class="flex gap-2">${label}<span class="flex min-w-0 flex-wrap gap-1">${chips}</span></div>`;
                 }
-                return `<div class="flex gap-2">${label}<span class="min-w-0 break-words"><span class="text-gray-400 line-through">${activityEsc(c.from)}</span> <i class="fas fa-arrow-right mx-1 text-[9px] text-gray-400"></i> <span class="font-medium text-gray-700 dark:text-gray-200">${activityEsc(c.to)}</span></span></div>`;
+                return `<div class="flex gap-2">${label}<span class="min-w-0 break-words"><span class="text-gray-400 line-through">${activityEsc(c.from)}</span> <i class="fas fa-arrow-right mx-1 text-[0.5625rem] text-gray-400"></i> <span class="font-medium text-gray-700 dark:text-gray-200">${activityEsc(c.to)}</span></span></div>`;
             }).join('');
             return `<div class="mt-2 space-y-1 rounded-lg border border-gray-100 bg-gray-50/70 px-3 py-2 text-xs dark:border-white/[0.06] dark:bg-white/[0.03]">${rows}</div>`;
         }
@@ -4100,28 +4100,28 @@
                 if (day !== lastDay) {
                     lastDay = day;
                     const prefix = day === today ? 'Today · ' : (day === yesterday ? 'Yesterday · ' : '');
-                    html += `<div class="sticky top-0 z-10 -mx-1 mb-2 mt-4 bg-white/95 px-1 py-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400 backdrop-blur first:mt-0 dark:bg-[#0f172a]/95">${prefix}${at.format('dddd, DD MMM YYYY')}</div>`;
+                    html += `<div class="sticky top-0 z-10 -mx-1 mb-2 mt-4 bg-white/95 px-1 py-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400 backdrop-blur first:mt-0 dark:bg-[#0f172a]/95">${prefix}${at.format('dddd, DD MMM YYYY')}</div>`;
                 }
 
                 const [icon, color] = ACTIVITY_ICONS[i.action] || ['fa-circle-info', '#6B7280'];
                 const showTarget = i.task_id && i.task_name && i.task_id !== opts.currentTaskId && (opts.showTask || i.is_subtask);
                 const target = showTarget
-                    ? ` <button type="button" class="activity-task-link font-medium text-indigo-600 hover:underline dark:text-indigo-400" data-task-id="${activityEsc(i.task_id)}">${i.is_subtask ? '<i class="fas fa-list-check mr-0.5 text-[10px]"></i>' : ''}${activityEsc(i.task_name)}</button>`
+                    ? ` <button type="button" class="activity-task-link font-medium text-indigo-600 hover:underline dark:text-indigo-400" data-task-id="${activityEsc(i.task_id)}">${i.is_subtask ? '<i class="fas fa-list-check mr-0.5 text-[0.625rem]"></i>' : ''}${activityEsc(i.task_name)}</button>`
                     : '';
                 const message = i.message
                     ? `<div class="mt-2 rounded-2xl rounded-tl-sm bg-sky-50 px-3 py-2 text-sm text-gray-700 dark:bg-sky-500/10 dark:text-gray-200">${highlightMentions(i.message)}</div>` : '';
                 const file = i.file
-                    ? `<div class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-xs text-gray-600 dark:border-white/10 dark:text-gray-300"><i class="fas fa-file text-[10px] text-violet-500"></i><span class="truncate">${activityEsc(i.file)}</span></div>` : '';
+                    ? `<div class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-xs text-gray-600 dark:border-white/10 dark:text-gray-300"><i class="fas fa-file text-[0.625rem] text-violet-500"></i><span class="truncate">${activityEsc(i.file)}</span></div>` : '';
 
                 html += `
                     <div class="relative flex gap-3 pb-4 last:pb-1">
                         <div class="relative flex flex-col items-center">
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white shadow-sm" style="background:${color}"><i class="fas ${icon} text-[11px]"></i></span>
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white shadow-sm" style="background:${color}"><i class="fas ${icon} text-[0.6875rem]"></i></span>
                             <span class="mt-1 w-px flex-1 bg-gray-100 dark:bg-white/[0.06]"></span>
                         </div>
                         <div class="min-w-0 flex-1 pt-0.5">
                             <p class="text-sm leading-snug text-gray-600 dark:text-gray-300"><span class="font-semibold text-gray-800 dark:text-gray-100">${activityEsc(i.name)}</span> ${activityEsc(i.text)}${target}</p>
-                            <p class="mt-0.5 font-mono text-[11px] text-gray-400" title="${activityEsc(at.fromNow())}"><i class="far fa-clock mr-1"></i>${at.format('DD MMM YYYY, HH:mm:ss')}</p>
+                            <p class="mt-0.5 font-mono text-[0.6875rem] text-gray-400" title="${activityEsc(at.fromNow())}"><i class="far fa-clock mr-1"></i>${at.format('DD MMM YYYY, HH:mm:ss')}</p>
                             ${activityChangesHtml(i.changes)}${message}${file}
                         </div>
                     </div>`;
@@ -4241,15 +4241,15 @@
             const options = KANBAN_SORTS.map(s => `
                 <button type="button" data-sort="${s.key}" class="kanban-sort-option flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition hover:bg-gray-50 dark:hover:bg-white/5 ${s === active ? 'font-semibold text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'}">
                     ${s.label}
-                    ${s === active ? '<i class="fas fa-check text-[10px]"></i>' : ''}
+                    ${s === active ? '<i class="fas fa-check text-[0.625rem]"></i>' : ''}
                 </button>`).join('');
             return `
                 <div class="relative shrink-0">
                     <button type="button" class="kanban-sort-btn rounded p-1 transition ${tone}" title="Sort: ${active.label}">
-                        <i class="fas fa-arrow-down-wide-short text-[11px]"></i>
+                        <i class="fas fa-arrow-down-wide-short text-[0.6875rem]"></i>
                     </button>
                     <div class="kanban-sort-menu absolute right-0 top-full z-20 mt-1 hidden w-52 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-white/10 dark:bg-[#1e293b]">
-                        <p class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">Sort cards by</p>
+                        <p class="px-3 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-gray-400">Sort cards by</p>
                         ${options}
                     </div>
                 </div>`;
@@ -4283,13 +4283,13 @@
         // "Meeting Room" / "Zoom" pills on a subtask/task row — open
         // openMeetingBooking() (see the .meeting-book-btn handler below).
         function meetingBookBtnsHtml(taskId) {
-            const pill = 'meeting-book-btn inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium ring-1 transition dark:bg-white/5';
+            const pill = 'meeting-book-btn inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] font-medium ring-1 transition dark:bg-white/5';
             return `
                 <button type="button" class="${pill} text-sky-600 ring-sky-200 hover:bg-sky-50 dark:text-sky-300 dark:ring-sky-500/30 dark:hover:bg-sky-900/20" data-kind="room" data-task-id="${taskId}" title="Booking Meeting Room">
-                    <i class="fas fa-door-open text-[9px]"></i> Meeting Room
+                    <i class="fas fa-door-open text-[0.5625rem]"></i> Meeting Room
                 </button>
                 <button type="button" class="${pill} text-violet-600 ring-violet-200 hover:bg-violet-50 dark:text-violet-300 dark:ring-violet-500/30 dark:hover:bg-violet-900/20" data-kind="zoom" data-task-id="${taskId}" title="Booking Zoom">
-                    <i class="fas fa-video text-[9px]"></i> Zoom
+                    <i class="fas fa-video text-[0.5625rem]"></i> Zoom
                 </button>
             `;
         }
@@ -4303,7 +4303,7 @@
             return `
                 <div class="checklist-row group flex items-start gap-3 rounded-lg px-2 py-1.5 transition hover:bg-gray-50 dark:hover:bg-white/[0.04]" data-item-id="${c.task_id}">
                     <button type="button" class="checklist-check mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400 dark:border-white/20'}" title="Mark ${done ? 'not done' : 'done'}">
-                        <i class="fas fa-check text-[9px]"></i>
+                        <i class="fas fa-check text-[0.5625rem]"></i>
                     </button>
                     <span class="checklist-name min-w-0 flex-1 cursor-text break-words text-sm ${done ? 'text-gray-400 line-through dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}" title="Click to rename">${activityEsc(c.task_name)}</span>
                     <button type="button" class="checklist-delete shrink-0 rounded-lg p-1 text-gray-300 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover:opacity-100 focus:opacity-100 dark:hover:bg-red-900/20" title="Remove item">
@@ -4356,19 +4356,19 @@
                     ? 'border-gray-100 bg-gray-50/40 opacity-60 dark:border-white/[0.04] dark:bg-white/[0.01]'
                     : 'border-gray-100 bg-gray-50/60 hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-white/[0.06] dark:bg-white/[0.02] dark:hover:border-indigo-500/30 dark:hover:bg-indigo-900/10'}" data-subtask-id="${s.task_id}">
                     <button type="button" class="subtask-check mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400 dark:border-white/20'}" title="Mark ${done ? 'incomplete' : 'complete'}" ${cancelled ? 'disabled' : ''}>
-                        <i class="fas fa-check text-[9px]"></i>
+                        <i class="fas fa-check text-[0.5625rem]"></i>
                     </button>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
-                            <p class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${(done || cancelled) ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${s.is_locked ? '<i class="fas fa-lock mr-1 text-[10px] text-amber-500"></i>' : ''}${s.task_name}</p>
-                            ${cancelled ? `<span class="shrink-0 rounded-full bg-gray-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:bg-white/10 dark:text-gray-400">Cancelled</span>` : ''}
+                            <p class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${(done || cancelled) ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${s.is_locked ? '<i class="fas fa-lock mr-1 text-[0.625rem] text-amber-500"></i>' : ''}${s.task_name}</p>
+                            ${cancelled ? `<span class="shrink-0 rounded-full bg-gray-200 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-gray-500 dark:bg-white/10 dark:text-gray-400">Cancelled</span>` : ''}
                         </div>
                         ${stripHtml(s.task_description || '') ? `<p class="mt-0.5 truncate text-xs text-gray-400">${stripHtml(s.task_description)}</p>` : ''}
                         <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                            <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10">
-                                <i class="fas fa-calendar text-[9px]"></i> ${formatDate(s.start_date)} → ${formatDate(s.end_date)}
+                            <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10">
+                                <i class="fas fa-calendar text-[0.5625rem]"></i> ${formatDate(s.start_date)} → ${formatDate(s.end_date)}
                             </span>
-                            ${children.length ? `<span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10"><i class="fas fa-list-check text-[9px]"></i> ${childDone}/${children.length}</span>` : ''}
+                            ${children.length ? `<span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10"><i class="fas fa-list-check text-[0.5625rem]"></i> ${childDone}/${children.length}</span>` : ''}
                             ${subtaskPicHtml(s.assignee_people)}
                             ${cancelled ? '' : meetingBookBtnsHtml(s.task_id)}
                         </div>
@@ -4393,19 +4393,19 @@
         // detail view instead of an edit form.
         function taskListRowHtml(t) {
             const done = t.progress_percent >= 100;
-            const tags = (t.tags || []).map(tag => `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white" style="background:${tag.color || '#56b1f3'}">${tag.tag_name}</span>`).join('');
+            const tags = (t.tags || []).map(tag => `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[0.625rem] font-medium text-white" style="background:${tag.color || '#56b1f3'}">${tag.tag_name}</span>`).join('');
             return `
                 <div class="task-list-row group flex cursor-pointer items-start gap-3 rounded-xl border border-gray-100 bg-gray-50/60 px-3.5 py-3 transition hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-white/[0.06] dark:bg-white/[0.02] dark:hover:border-indigo-500/30 dark:hover:bg-indigo-900/10" data-task-id="${t.task_id}">
                     <button type="button" class="task-list-check mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400 dark:border-white/20'}" title="Mark ${done ? 'incomplete' : 'complete'}">
-                        <i class="fas fa-check text-[9px]"></i>
+                        <i class="fas fa-check text-[0.5625rem]"></i>
                     </button>
                     <div class="min-w-0 flex-1">
                         ${tags ? `<div class="mb-1 flex flex-wrap gap-1">${tags}</div>` : ''}
-                        <p class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${done ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[10px] text-amber-500"></i>' : ''}${t.task_name}</p>
+                        <p class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${done ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[0.625rem] text-amber-500"></i>' : ''}${t.task_name}</p>
                         ${stripHtml(t.task_description || '') ? `<p class="mt-0.5 truncate text-xs text-gray-400">${stripHtml(t.task_description)}</p>` : ''}
                         <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                            <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10">
-                                <i class="fas fa-calendar text-[9px]"></i> ${formatDate(t.start_date)} → ${formatDate(t.end_date)}
+                            <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10">
+                                <i class="fas fa-calendar text-[0.5625rem]"></i> ${formatDate(t.start_date)} → ${formatDate(t.end_date)}
                             </span>
                             ${subtaskPicHtml(t.assignee_people)}
                             ${meetingBookBtnsHtml(t.task_id)}
@@ -4441,18 +4441,18 @@
                         class="spreadsheet-row group cursor-pointer border-b border-gray-100 last:border-0 transition hover:bg-indigo-50/40 dark:border-white/[0.04] dark:hover:bg-indigo-900/10 ${cancelled ? 'opacity-60' : ''}">
                         <td class="px-3 py-2.5">
                             <div class="flex items-center gap-2" style="padding-left:${depth * 20}px">
-                                <i class="fas fa-grip-vertical w-2 shrink-0 cursor-grab text-[10px] text-gray-300 opacity-0 transition group-hover:opacity-100 dark:text-gray-600" title="Drag onto another task to make it a subtask"></i>
+                                <i class="fas fa-grip-vertical w-2 shrink-0 cursor-grab text-[0.625rem] text-gray-300 opacity-0 transition group-hover:opacity-100 dark:text-gray-600" title="Drag onto another task to make it a subtask"></i>
                                 ${allChildren.length
-                                    ? `<button type="button" class="spreadsheet-toggle-btn flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-chevron-down spreadsheet-toggle-icon text-[10px]"></i></button>`
+                                    ? `<button type="button" class="spreadsheet-toggle-btn flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-chevron-down spreadsheet-toggle-icon text-[0.625rem]"></i></button>`
                                     : `<span class="inline-block h-5 w-5 shrink-0"></span>`}
                                 <button type="button" class="spreadsheet-check flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400 dark:border-white/20'}" title="Mark ${done ? 'incomplete' : 'complete'}" ${cancelled ? 'disabled' : ''}>
-                                    <i class="fas fa-check text-[8px]"></i>
+                                    <i class="fas fa-check text-[0.5rem]"></i>
                                 </button>
-                                <span class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${(done || cancelled) ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[10px] text-amber-500"></i>' : ''}${t.task_name}</span>
-                                ${cancelled ? `<span class="shrink-0 rounded-full bg-gray-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:bg-white/10 dark:text-gray-400">Cancelled</span>` : ''}
-                                ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[9px]"></i> Late</span>` : ''}
-                                ${activeChildren.length ? `<span class="shrink-0 rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-400">${childDone}/${activeChildren.length}</span>` : ''}
-                                ${(cancelled || depth >= 1) ? '' : `<button type="button" class="spreadsheet-add-sub-btn hidden h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[11px] font-medium text-gray-400 transition hover:bg-indigo-100 hover:text-indigo-600 group-hover:inline-flex dark:hover:bg-indigo-900/40 dark:hover:text-indigo-300" title="Add subtask"><i class="fas fa-plus text-[9px]"></i> Subtask</button>`}
+                                <span class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${(done || cancelled) ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[0.625rem] text-amber-500"></i>' : ''}${t.task_name}</span>
+                                ${cancelled ? `<span class="shrink-0 rounded-full bg-gray-200 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-gray-500 dark:bg-white/10 dark:text-gray-400">Cancelled</span>` : ''}
+                                ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Late</span>` : ''}
+                                ${activeChildren.length ? `<span class="shrink-0 rounded-full bg-gray-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-400">${childDone}/${activeChildren.length}</span>` : ''}
+                                ${(cancelled || depth >= 1) ? '' : `<button type="button" class="spreadsheet-add-sub-btn hidden h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[0.6875rem] font-medium text-gray-400 transition hover:bg-indigo-100 hover:text-indigo-600 group-hover:inline-flex dark:hover:bg-indigo-900/40 dark:hover:text-indigo-300" title="Add subtask"><i class="fas fa-plus text-[0.5625rem]"></i> Subtask</button>`}
                             </div>
                         </td>
                         <td class="max-w-[220px] truncate px-3 py-2.5 text-xs text-gray-400">${desc || '—'}</td>
@@ -4519,7 +4519,7 @@
                     <div class="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-gray-100 px-3.5 py-2.5 dark:bg-white/[0.06]">
                         <div class="flex items-baseline gap-2">
                             <span class="text-xs font-semibold text-gray-700 dark:text-gray-200">${$('<div>').text(c.username ?? '').html()}</span>
-                            <span class="text-[11px] text-gray-400">${timeAgo}</span>
+                            <span class="text-[0.6875rem] text-gray-400">${timeAgo}</span>
                         </div>
                         <div class="mt-0.5 text-sm text-gray-700 dark:text-gray-200">${renderChatMessage(c.message)}</div>
                     </div>
@@ -4711,7 +4711,7 @@
                         ${u.photo_url ? `<img src="${u.photo_url}" class="h-7 w-7 rounded-full object-cover">` : initialsAvatar(u.name, 28)}
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-medium text-gray-700 dark:text-gray-200">${esc(u.name)}</span>
-                            <span class="block truncate text-[11px] text-gray-400">${esc(u.username)}</span>
+                            <span class="block truncate text-[0.6875rem] text-gray-400">${esc(u.username)}</span>
                         </span>
                         <i class="fas fa-circle-check text-sm ${picked ? 'text-indigo-600' : 'text-gray-200 dark:text-white/10'}"></i>
                     </button>
@@ -4801,7 +4801,7 @@
                 $wrap.append(`
                     <button type="button" class="task-move-status rounded-full border px-3 py-1.5 text-xs font-semibold transition" data-status-id="${esc(s.status_id)}"
                         style="border-color:${color};${active ? `background:${color};color:#fff;` : `color:${color};background:${hexToRgba(color, 0.08)};`}">
-                        ${active ? '<i class="fas fa-check mr-1 text-[10px]"></i>' : ''}${esc(s.status_name)}
+                        ${active ? '<i class="fas fa-check mr-1 text-[0.625rem]"></i>' : ''}${esc(s.status_name)}
                     </button>
                 `);
             });
@@ -5028,7 +5028,7 @@
             // in the Overview PIC list, above the individual people.
             const picTeams = task.teams || [];
             picTeams.forEach(t => $picsHeader.append(`
-                <span class="ml-2 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><i class="fas fa-users text-[9px]"></i> ${t.team_name}</span>
+                <span class="ml-2 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><i class="fas fa-users text-[0.5625rem]"></i> ${t.team_name}</span>
             `));
 
             renderOverviewPics([
@@ -5079,7 +5079,7 @@
             const $wrap = $('#taskAttachmentsPreview').empty();
             stagedSubtaskFiles.forEach((f, i) => $wrap.append(`
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">
-                    <i class="fas fa-paperclip text-[10px]"></i> ${f.name}
+                    <i class="fas fa-paperclip text-[0.625rem]"></i> ${f.name}
                     <button type="button" class="staged-file-remove text-gray-400 hover:text-red-500" data-i="${i}">&times;</button>
                 </span>
             `));
@@ -5130,7 +5130,7 @@
             const $wrap = $('#qcAttachmentsPreview').empty();
             stagedQcFiles.forEach((f, i) => $wrap.append(`
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">
-                    <i class="fas fa-paperclip text-[10px]"></i> ${f.name}
+                    <i class="fas fa-paperclip text-[0.625rem]"></i> ${f.name}
                     <button type="button" class="staged-qc-file-remove text-gray-400 hover:text-red-500" data-i="${i}">&times;</button>
                 </span>
             `));
@@ -5237,7 +5237,7 @@
             }
 
             $('#detailProjectDueHint')
-                .attr('class', label ? `rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone}` : 'hidden')
+                .attr('class', label ? `rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${tone}` : 'hidden')
                 .text(label);
         }
 
@@ -5268,7 +5268,7 @@
             }
             people.forEach(p => {
                 const avatar = p.isTeam
-                    ? '<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"><i class="fas fa-users text-[9px]"></i></span>'
+                    ? '<span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"><i class="fas fa-users text-[0.5625rem]"></i></span>'
                     : p.photo_url
                         ? `<img src="${esc(p.photo_url)}" alt="" class="h-5 w-5 shrink-0 rounded-full object-cover">`
                         : initialsAvatar(esc(p.name), 20);
@@ -5276,7 +5276,7 @@
                     <span class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 py-0.5 pl-0.5 pr-2.5 dark:border-white/10 dark:bg-white/[0.04]">
                         ${avatar}
                         <span class="truncate text-xs font-medium text-gray-700 dark:text-gray-200">${esc(p.name)}</span>
-                        ${p.isTeam ? '<span class="text-[10px] text-gray-400">Team</span>' : ''}
+                        ${p.isTeam ? '<span class="text-[0.625rem] text-gray-400">Team</span>' : ''}
                     </span>
                 `);
             });
@@ -5474,7 +5474,7 @@
             const isImage = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'].includes((at.extention || '').toLowerCase());
             const thumb = isImage && at.url
                 ? `<img src="${esc(at.url)}" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded-lg bg-gray-100 object-cover dark:bg-white/5">`
-                : `<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold" style="background:${badge.bg};color:${badge.color}">${esc(badge.label)}</span>`;
+                : `<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[0.625rem] font-extrabold" style="background:${badge.bg};color:${badge.color}">${esc(badge.label)}</span>`;
             const size = !at.size ? '' : at.size >= 1048576 ? (at.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(at.size / 1024)) + ' KB';
             const meta = [size, at.created_by || '—', at.created_at || '—'].filter(Boolean).join(' · ');
             return `
@@ -5667,7 +5667,7 @@
             const files = Array.from($('#projectAttachFiles')[0].files);
             $('#projectAttachStaged').toggleClass('hidden', !files.length).toggleClass('flex', !!files.length);
             const $names = $('#projectAttachStagedNames').empty();
-            files.forEach(f => $('<span class="inline-flex max-w-full items-center gap-1.5 rounded-md bg-white px-2 py-1 text-xs text-gray-600 shadow-sm dark:bg-white/10 dark:text-gray-200"><i class="fas fa-paperclip text-[10px] text-gray-400"></i><span class="truncate"></span></span>')
+            files.forEach(f => $('<span class="inline-flex max-w-full items-center gap-1.5 rounded-md bg-white px-2 py-1 text-xs text-gray-600 shadow-sm dark:bg-white/10 dark:text-gray-200"><i class="fas fa-paperclip text-[0.625rem] text-gray-400"></i><span class="truncate"></span></span>')
                 .find('.truncate').text(f.name).end()
                 .appendTo($names));
         }
@@ -5775,7 +5775,7 @@
                 const { doctype, id } = chatNotifyThread($(this).attr('data-chat'));
                 const level = CHAT_NOTIFY_LEVELS[chatNotifyLevel(`${doctype}/${id}`)];
                 $(this).attr('title', level.title);
-                $(this).find('i').attr('class', `fas ${level.icon} text-[11px]`);
+                $(this).find('i').attr('class', `fas ${level.icon} text-[0.6875rem]`);
                 $(this).find('span').text(level.label);
             });
         }
@@ -5877,10 +5877,10 @@
                 <button type="button" class="chat-file mt-1.5 block max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white text-left transition hover:border-indigo-300 hover:shadow-sm dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-indigo-500/50" data-id="${at.id}" data-url="${esc(at.url)}" data-name="${esc(fullName)}">
                     ${isImage && at.url ? `<img src="${esc(at.url)}" alt="${esc(fullName)}" loading="lazy" class="max-h-44 w-auto max-w-full bg-gray-100 object-contain dark:bg-black/20">` : ''}
                     <span class="flex items-center gap-2.5 px-3 py-2">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[9px] font-extrabold" style="background:${badge.bg};color:${badge.color}">${esc(badge.label)}</span>
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[0.5625rem] font-extrabold" style="background:${badge.bg};color:${badge.color}">${esc(badge.label)}</span>
                         <span class="min-w-0">
                             <span class="block truncate text-xs font-medium text-gray-800 dark:text-gray-100">${esc(fullName)}</span>
-                            <span class="block text-[11px] text-gray-400">${size ? size + ' · ' : ''}Click to preview</span>
+                            <span class="block text-[0.6875rem] text-gray-400">${size ? size + ' · ' : ''}Click to preview</span>
                         </span>
                     </span>
                 </button>`;
@@ -5912,9 +5912,9 @@
                 const tooBig = f.size > 5 * 1024 * 1024;
                 $box.append(`
                     <span class="inline-flex max-w-[16rem] items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${tooBig ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300'}" title="${tooBig ? 'Over 5MB — will be skipped' : esc(f.name)}">
-                        <i class="fas ${tooBig ? 'fa-triangle-exclamation' : 'fa-paperclip'} text-[10px]"></i>
+                        <i class="fas ${tooBig ? 'fa-triangle-exclamation' : 'fa-paperclip'} text-[0.625rem]"></i>
                         <span class="truncate">${esc(f.name)}</span>
-                        <button type="button" class="chat-staged-remove ml-0.5 opacity-60 hover:opacity-100" data-i="${i}"><i class="fas fa-times text-[10px]"></i></button>
+                        <button type="button" class="chat-staged-remove ml-0.5 opacity-60 hover:opacity-100" data-i="${i}"><i class="fas fa-times text-[0.625rem]"></i></button>
                     </span>`);
             });
         }
@@ -6070,13 +6070,13 @@
                     <span class="min-w-0 flex-1">
                         <span class="flex items-center gap-2">
                             <span class="min-w-0 flex-1 truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${esc(title)}</span>
-                            ${locked ? '<i class="fas fa-lock shrink-0 text-[10px] text-amber-500"></i>' : ''}
-                            <span class="shrink-0 text-[11px] text-gray-400">${last ? boardThreadTime(last.date) : ''}</span>
+                            ${locked ? '<i class="fas fa-lock shrink-0 text-[0.625rem] text-amber-500"></i>' : ''}
+                            <span class="shrink-0 text-[0.6875rem] text-gray-400">${last ? boardThreadTime(last.date) : ''}</span>
                         </span>
-                        ${parent ? `<span class="block truncate text-[11px] text-gray-400">↳ ${esc(parent)}</span>` : ''}
+                        ${parent ? `<span class="block truncate text-[0.6875rem] text-gray-400">↳ ${esc(parent)}</span>` : ''}
                         <span class="flex items-center gap-2">
                             <span class="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-gray-400">${preview}</span>
-                            ${level !== 'all' ? `<i class="fas ${CHAT_NOTIFY_LEVELS[level].icon} shrink-0 text-[11px] text-gray-400" title="${CHAT_NOTIFY_LEVELS[level].title}"></i>` : ''}
+                            ${level !== 'all' ? `<i class="fas ${CHAT_NOTIFY_LEVELS[level].icon} shrink-0 text-[0.6875rem] text-gray-400" title="${CHAT_NOTIFY_LEVELS[level].title}"></i>` : ''}
                             ${unread ? `<span class="pm-unread${quiet ? ' pm-unread-quiet' : ''}">${portfolio.unreadLabel(unread)}</span>` : ''}
                         </span>
                     </span>
@@ -6089,7 +6089,7 @@
             if (!boardThreads.scopeId) return;
             const q = ($('#boardThreadSearch').val() || '').trim().toLowerCase();
             const matches = (...texts) => !q || texts.some(t => (t || '').toLowerCase().includes(q));
-            const label = text => `<p class="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-gray-400">${text}</p>`;
+            const label = text => `<p class="px-3 pb-1 pt-3 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400">${text}</p>`;
             const hint = text => `<p class="px-4 py-4 text-center text-xs text-gray-400">${text}</p>`;
             let html = '';
 
@@ -6193,7 +6193,7 @@
                 const people = task ? others : [{ username: PM_CURRENT_USER.username, name: PM_CURRENT_USER.name }, ...others];
                 const shown = people.slice(0, 5).map((p, i) =>
                     `<span class="inline-block rounded-full ring-2 ring-white dark:ring-gray-900" style="margin-left:${i ? '-8px' : '0'}">${initialsAvatar(p.name || p.username, 28)}</span>`).join('');
-                const more = people.length > 5 ? `<span class="-ml-2 flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-gray-100 px-1.5 text-[10px] font-semibold text-gray-500 ring-2 ring-white dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-900">+${people.length - 5}</span>` : '';
+                const more = people.length > 5 ? `<span class="-ml-2 flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-gray-100 px-1.5 text-[0.625rem] font-semibold text-gray-500 ring-2 ring-white dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-900">+${people.length - 5}</span>` : '';
                 const noun = `${people.length === 1 ? 'person' : 'people'}${task ? ' assigned' : ''}`;
                 const count = people.length ? `${people.length} ${noun}` : 'No one assigned';
                 $('#boardChatPeople')
@@ -6238,11 +6238,11 @@
                 const mentionsMe = !mine && me && new RegExp(`@${me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(m.message || '');
 
                 if (newDay) {
-                    html += `<div class="my-4 flex items-center gap-3 text-[11px] font-medium text-gray-400"><span class="h-px flex-1 bg-gray-100 dark:bg-white/[0.06]"></span>${dayLabel(at)}<span class="h-px flex-1 bg-gray-100 dark:bg-white/[0.06]"></span></div>`;
+                    html += `<div class="my-4 flex items-center gap-3 text-[0.6875rem] font-medium text-gray-400"><span class="h-px flex-1 bg-gray-100 dark:bg-white/[0.06]"></span>${dayLabel(at)}<span class="h-px flex-1 bg-gray-100 dark:bg-white/[0.06]"></span></div>`;
                 }
 
                 const body = renderChatMessage(m.message, boardChat.attachmentsById);
-                const time = `<span class="text-[11px] text-gray-400" title="${at.format('DD MMM YYYY HH:mm')}">${at.format('HH:mm')}</span>`;
+                const time = `<span class="text-[0.6875rem] text-gray-400" title="${at.format('DD MMM YYYY HH:mm')}">${at.format('HH:mm')}</span>`;
 
                 if (mine) {
                     html += `
@@ -6286,9 +6286,9 @@
                 const tooBig = f.size > 5 * 1024 * 1024;
                 $box.append(`
                     <span class="inline-flex max-w-[16rem] items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${tooBig ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300'}" title="${tooBig ? 'Over 5MB — will be skipped' : esc(f.name)}">
-                        <i class="fas ${tooBig ? 'fa-triangle-exclamation' : 'fa-paperclip'} text-[10px]"></i>
+                        <i class="fas ${tooBig ? 'fa-triangle-exclamation' : 'fa-paperclip'} text-[0.625rem]"></i>
                         <span class="truncate">${esc(f.name)}</span>
-                        <button type="button" class="board-chat-staged-remove ml-0.5 opacity-60 hover:opacity-100" data-i="${i}"><i class="fas fa-times text-[10px]"></i></button>
+                        <button type="button" class="board-chat-staged-remove ml-0.5 opacity-60 hover:opacity-100" data-i="${i}"><i class="fas fa-times text-[0.625rem]"></i></button>
                     </span>`);
             });
         }

@@ -4855,7 +4855,7 @@
         .mp-fld input {
             width: 100%;
             padding: .75rem .875rem;
-            font-size: 16px;
+            font-size: 1rem;
             color: #0f172a;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -5010,7 +5010,7 @@
             width: 100%;
             margin-top: .5rem;
             padding: .625rem .75rem;
-            font-size: 16px;
+            font-size: 1rem;
             color: inherit;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -5494,7 +5494,7 @@
         .mp-times input {
             width: 100%;
             padding: .625rem .75rem;
-            font-size: 16px;
+            font-size: 1rem;
             color: inherit;
             background: #f8fafc;
             border: 1px solid #e2e8f0;

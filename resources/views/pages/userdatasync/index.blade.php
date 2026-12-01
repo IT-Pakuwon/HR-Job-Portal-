@@ -235,7 +235,7 @@
                                         <div>
                                             <div><span :class="r.diff.name ? 'text-amber-600' : ''" x-text="r.talenta.name"></span>
                                                 · <span class="font-mono" x-text="r.talenta.npk"></span>
-                                                <span class="ml-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                                                <span class="ml-1 rounded px-1.5 py-0.5 text-[0.625rem] font-semibold"
                                                     :class="r.talenta.status === 'Resigned' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'"
                                                     x-text="r.talenta.status"></span></div>
                                             <div class="text-gray-500" x-text="r.talenta.company + ' / ' + r.talenta.department"></div>
@@ -244,9 +244,9 @@
                                     <span x-show="!r.talenta" class="text-gray-400">No match</span>
                                 </td>
                                 <td class="px-2 py-1.5">
-                                    <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold" :class="badge[r.issue].cls" x-text="badge[r.issue].label"></span>
-                                    <span x-show="r.dup" class="ml-1 rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700" x-text="'Dup: ' + r.dup"></span>
-                                    <div x-show="r.rehire" class="mt-0.5 text-[11px] text-gray-500"
+                                    <span class="rounded px-1.5 py-0.5 text-[0.625rem] font-semibold" :class="badge[r.issue].cls" x-text="badge[r.issue].label"></span>
+                                    <span x-show="r.dup" class="ml-1 rounded bg-orange-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-orange-700" x-text="'Dup: ' + r.dup"></span>
+                                    <div x-show="r.rehire" class="mt-0.5 text-[0.6875rem] text-gray-500"
                                         x-text="r.rehire ? (r.rehire.keep ? 'keep → NPK ' + r.rehire.active_npk : 'will be set to X') : ''"></div>
                                 </td>
                                 <td class="px-2 py-1.5 text-right whitespace-nowrap" @click.stop>
@@ -290,7 +290,7 @@
                 <div class="mb-3 flex items-start justify-between">
                     <div>
                         <h2 class="text-sm font-bold text-gray-800 dark:text-white" x-text="drawer?.username"></h2>
-                        <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold" :class="drawer ? badge[drawer.issue].cls : ''" x-text="drawer ? badge[drawer.issue].label : ''"></span>
+                        <span class="rounded px-1.5 py-0.5 text-[0.625rem] font-semibold" :class="drawer ? badge[drawer.issue].cls : ''" x-text="drawer ? badge[drawer.issue].label : ''"></span>
                     </div>
                     <button type="button" @click="drawer = null" class="text-lg leading-none text-gray-500">&times;</button>
                 </div>

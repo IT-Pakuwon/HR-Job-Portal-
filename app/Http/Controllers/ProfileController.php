@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BusinessUnit;
 use App\Models\MsCompany;
 use App\Models\MsDepartment;
 use App\Models\SysUserPref;
@@ -29,8 +30,50 @@ class ProfileController extends Controller
 
         $notifPanel = $user->notifPanel();
         $themeColor = $user->pref('theme_color');
+        $fontSize = $user->pref('font_size');
 
-        return view('profile.show', compact('talenta', 'originCpnyName', 'originDepartmentName', 'notifPanel', 'themeColor'));
+        $companyAccess = $this->companyAccess($talenta);
+
+        return view('profile.show', compact('talenta', 'originCpnyName', 'originDepartmentName', 'notifPanel', 'themeColor', 'fontSize', 'companyAccess'));
+    }
+
+    /**
+     * The user's companies, each with its name and the user's business units under it.
+     * A business unit whose company is not in the user's list gets its own entry
+     * (or "Other" when it is not in the master), so none is hidden.
+     *
+     * @return \Illuminate\Support\Collection<int, array{id: string, name: ?string, granted: bool, units: array}>
+     */
+    private function companyAccess(User $user)
+    {
+        $split = fn ($value) => collect(explode(',', (string) $value))->map(fn ($v) => trim($v))->filter()->unique()->values();
+        $companyIds = $split($user->cpny_id);
+        $unitIds = $split($user->business_unit_id);
+
+        $unitRows = BusinessUnit::whereIn('business_unit_id', $unitIds)
+            ->get(['business_unit_id', 'cpny_id', 'business_unit_name'])
+            ->groupBy(fn ($row) => trim($row->business_unit_id));
+
+        $units = $unitIds->map(function ($id) use ($unitRows, $companyIds) {
+            $rows = $unitRows->get($id, collect());
+            $row = $rows->first(fn ($r) => $companyIds->contains(trim($r->cpny_id))) ?? $rows->first();
+
+            return [
+                'id' => $id,
+                'name' => $row?->business_unit_name,
+                'cpny_id' => trim((string) $row?->cpny_id) ?: 'Other',
+            ];
+        })->groupBy('cpny_id');
+
+        $allIds = $companyIds->merge($units->keys())->unique()->values();
+        $names = MsCompany::whereIn('cpny_id', $allIds)->pluck('cpny_name', 'cpny_id');
+
+        return $allIds->map(fn ($id) => [
+            'id' => $id,
+            'name' => $names[$id] ?? null,
+            'granted' => $companyIds->contains($id),
+            'units' => $units->get($id, collect())->values()->all(),
+        ]);
     }
 
     /**

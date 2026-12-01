@@ -41,14 +41,14 @@
         .dt-pretty .dataTables_length, .dt-pretty .dataTables_filter { padding: 0 !important; }
         .dt-pretty .dataTables_length label {
             display: flex; align-items: center; gap: 4px; margin: 0; height: 38px; padding: 0 14px 0 16px;
-            font-size: 13px; color: #6b7280; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+            font-size: 0.8125rem; color: #6b7280; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
             transition: border-color .15s, box-shadow .15s;
         }
         .dt-pretty .dataTables_length label:hover { border-color: #cbd5e1; }
         .dt-pretty .dataTables_length label:focus-within { border-color: var(--color-sky-600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
         .dt-pretty .dataTables_length select {
             -webkit-appearance: none; appearance: none; height: 30px; min-width: 0;
-            padding: 0 24px 0 8px !important; font-size: 14px; font-weight: 700; color: var(--color-sky-700);
+            padding: 0 24px 0 8px !important; font-size: 0.875rem; font-weight: 700; color: var(--color-sky-700);
             background-color: transparent !important; border: 0 !important; border-radius: 8px !important;
             cursor: pointer; outline: none;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239ca3af'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
@@ -60,7 +60,7 @@
         .dt-pretty .dt-button {
             height: 38px; padding: 0 16px !important; border-radius: 10px !important;
             border: 1px solid transparent !important; box-shadow: none !important;
-            font-size: 13px !important; font-weight: 600 !important; gap: 8px !important;
+            font-size: 0.8125rem !important; font-weight: 600 !important; gap: 8px !important;
         }
         .dt-pretty .dt-button.buttons-excel { background: #f0fdf4 !important; color: #15803d !important; border-color: #bbf7d0 !important; }
         .dt-pretty .dt-button.buttons-excel:hover { background: #16a34a !important; color: #fff !important; border-color: #16a34a !important; }
@@ -70,7 +70,7 @@
         /* Search: soft pill, expands + icon turns blue on focus */
         .dt-pretty .dataTables_wrapper .dataTables_filter input {
             height: 38px !important; width: 18rem !important; padding: 0 16px 0 42px !important;
-            border-radius: 9999px !important; font-size: 13px !important;
+            border-radius: 9999px !important; font-size: 0.8125rem !important;
             background-color: #f8fafc !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important;
             background-position: 15px center !important; background-size: 16px !important;
             transition: width .25s ease, background-color .15s, border-color .15s, box-shadow .15s !important;
@@ -84,7 +84,7 @@
         }
         .dark .dt-pretty .dataTables_wrapper .dataTables_filter input { background-color: rgba(255, 255, 255, .04) !important; border-color: rgba(255, 255, 255, .12) !important; }
         .dark .dt-pretty .dataTables_wrapper .dataTables_filter input:focus { background-color: rgba(255, 255, 255, .07) !important; border-color: var(--color-sky-400) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-400) 20%, transparent) !important; }
-        .dt-pretty .dataTables_info { padding: 14px 18px !important; font-size: 12px; color: #6b7280; }
+        .dt-pretty .dataTables_info { padding: 14px 18px !important; font-size: 0.75rem; color: #6b7280; }
         .dt-pretty .dataTables_paginate { padding: 8px 18px !important; }
         .dt-pretty .dataTables_wrapper > .dataTables_info,
         .dt-pretty .dataTables_wrapper > .dataTables_paginate { border-top: 1px solid #f1f5f9; }

@@ -157,50 +157,13 @@
                             <i class="fa-solid fa-address-card"></i>
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tenant Contact (PIC)
+                            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tenant Contacts (PIC)
                             </p>
-                            <p class="text-xs text-slate-400">Who we reach at the tenant for this agreement.</p>
+                            <p class="text-xs text-slate-400">Who we reach at the tenant. Surat 1 and Surat 2 are emailed to all of them.</p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div>
-                            <label class="agr-label" for="pic_penyewa">PIC Name</label>
-                            <div class="relative">
-                                <i
-                                    class="fa-regular fa-user pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <input type="text" id="pic_penyewa" name="pic_penyewa" maxlength="255"
-                                    class="agr-input" style="padding-left:42px;" placeholder="e.g. Budi Santoso"
-                                    value="{{ $values['pic_penyewa'] }}">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="agr-label" for="pic_phonenumber_penyewa">PIC Phone Number</label>
-                            <div class="relative">
-                                <i
-                                    class="fa-solid fa-phone pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <input type="tel" inputmode="tel" id="pic_phonenumber_penyewa"
-                                    name="pic_phonenumber_penyewa" maxlength="50" class="agr-input"
-                                    style="padding-left:42px;" placeholder="e.g. 0812 3456 7890"
-                                    value="{{ $values['pic_phonenumber_penyewa'] }}">
-                            </div>
-                        </div>
-
-                        <div class="sm:col-span-2">
-                            <label class="agr-label" for="pic_email_penyewa">Email</label>
-                            <div class="relative">
-                                <i
-                                    class="fa-regular fa-envelope pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <input type="email" id="pic_email_penyewa" name="pic_email_penyewa"
-                                    maxlength="255" class="agr-input" style="padding-left:42px;"
-                                    placeholder="name@company.com" value="{{ $values['pic_email_penyewa'] }}">
-                            </div>
-                            <p id="pic_email_error" class="mt-1.5 hidden text-xs font-medium text-red-500"><i
-                                    class="fa-solid fa-circle-exclamation"></i> Enter a valid email address, e.g.
-                                name@company.com</p>
-                        </div>
-                    </div>
+                    @include('pages.legal-agreement.partial.contact-rows', ['contacts' => $values['contacts'] ?? []])
                 </div>
 
             </div>
@@ -408,7 +371,7 @@
                 <div class="flex items-center gap-2">
                     <button type="button"
                         class="btn-submit-draft inline-flex h-10 items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-5 text-sm font-semibold text-amber-700 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-900/20 dark:text-amber-300">
-                        <i class="fa-solid fa-file-pen"></i> Save as Draft
+                        <i class="fa-solid fa-file-pen"></i> Save as Uncompleted
                     </button>
                     <button type="button"
                         class="btn-submit-process inline-flex h-10 items-center gap-2 rounded-lg bg-green-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-green-700">

@@ -307,16 +307,16 @@
 
                                 <div class="flex-1 flex items-center justify-between">
                                     <div>
-                                        <span class="font-mono text-[11px] bg-gray-100 dark:bg-gray-700 px-1 rounded">${highlight(m.menu_id, term)}</span>
+                                        <span class="font-mono text-[0.6875rem] bg-gray-100 dark:bg-gray-700 px-1 rounded">${highlight(m.menu_id, term)}</span>
                                         <span class="ml-2 font-semibold  text-sm  text-gray-800 dark:text-gray-100">${highlight(m.menu_name, term)}</span>
                                         <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">
                                             ${highlight(m.menu_route || m.menu_url || '-', term)}
                                         </span>
-                                        ${m.route_missing ? `<span class="ml-1 inline-flex items-center gap-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300" title="Route '${m.menu_route}' is not defined in this codebase. The sidebar shows this menu as disabled."><i class="fas fa-exclamation-triangle"></i> Route missing</span>` : ''}
-                                        <span class="ml-1 text-[10px] text-gray-400">
+                                        ${m.route_missing ? `<span class="ml-1 inline-flex items-center gap-1 rounded bg-red-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300" title="Route '${m.menu_route}' is not defined in this codebase. The sidebar shows this menu as disabled."><i class="fas fa-exclamation-triangle"></i> Route missing</span>` : ''}
+                                        <span class="ml-1 text-[0.625rem] text-gray-400">
                                             [Sort: ${m.menu_sort_order ?? 0}]
                                         </span>
-                                        ${!isExpanded && hasChildren ? `<span class="ml-1 text-[10px] text-gray-400">(${childCount} sub)</span>` : ''}
+                                        ${!isExpanded && hasChildren ? `<span class="ml-1 text-[0.625rem] text-gray-400">(${childCount} sub)</span>` : ''}
                                     </div>
 
                                     <div class="flex items-center space-x-2">

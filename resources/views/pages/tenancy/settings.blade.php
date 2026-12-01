@@ -132,7 +132,7 @@
                 ST_DEFS.forEach(d => (groups[d.group] = groups[d.group] || []).push(d));
                 let html = '';
                 Object.keys(groups).forEach(function(g) {
-                    html += `<div><p class="mb-1 px-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">${esc(g)}</p><ul class="space-y-0.5">`;
+                    html += `<div><p class="mb-1 px-2 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">${esc(g)}</p><ul class="space-y-0.5">`;
                     groups[g].forEach(function(d) {
                         html += `<li><button type="button" data-key="${d.key}" class="stNavBtn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10">
                             <i class="fas ${d.icon} w-4 text-center text-xs"></i><span class="truncate">${esc(d.label)}</span></button></li>`;
@@ -170,7 +170,7 @@
                     listFields.map(f => `<th class="px-4 py-3 text-left font-medium">${esc(f.label)}</th>`).join('') +
                     '<th class="w-28 px-4 py-3 text-left font-medium">Status</th>';
                 $('#stTableWrap').html(`<table id="stTable" class="w-full min-w-full border-separate border-spacing-0 text-sm"><thead>
-                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">${head}</tr></thead><tbody></tbody></table>`);
+                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">${head}</tr></thead><tbody></tbody></table>`);
 
                 let columns = [{
                     data: 'id', orderable: false, searchable: false,

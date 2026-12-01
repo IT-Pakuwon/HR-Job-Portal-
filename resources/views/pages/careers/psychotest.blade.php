@@ -44,13 +44,13 @@
                 @foreach ($aspect['items'] as $item)
                     <div class="grid grid-cols-1 items-center gap-3 px-5 py-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] lg:gap-6">
                         <div>
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Sub-aspek</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Sub-aspek</p>
                             <p class="mt-0.5 text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $item['label'] }}</p>
                         </div>
 
                         {{-- Scale --}}
                         <div>
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Skala</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Skala</p>
                             <div class="mt-1.5 flex items-center gap-1" role="img" aria-label="Skala {{ $item['score'] }} dari {{ $psychoScaleSize }}">
                                 @for ($i = 1; $i <= $psychoScaleSize; $i++)
                                     @if ($i === (int) $item['score'])
@@ -62,13 +62,13 @@
                                     @endif
                                 @endfor
                             </div>
-                            <div class="mt-1 flex justify-between text-[10px] font-medium uppercase tracking-wide text-gray-400">
+                            <div class="mt-1 flex justify-between text-[0.625rem] font-medium uppercase tracking-wide text-gray-400">
                                 <span>Rendah</span><span>Tinggi</span>
                             </div>
                         </div>
 
                         <div>
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Keterangan</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Keterangan</p>
                             <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-300">{{ $item['desc'] }}</p>
                         </div>
                     </div>

@@ -5,249 +5,571 @@
         </h2>
     </x-slot>
 
-        <div class="mx-auto max-w-9xl space-y-6 p-4 sm:p-6 lg:p-8">
+    @php
+        $splitList = fn ($value) => collect(explode(',', (string) $value))->map(fn ($v) => trim($v))->filter()->values();
+        $departments = $splitList($talenta->department_id);
+        $homeCpny = trim((string) $talenta->origin_cpny_id);
+        $selectedCpny = $companyAccess->firstWhere('id', $homeCpny)['id'] ?? ($companyAccess->first()['id'] ?? null);
+        $firstName = \Illuminate\Support\Str::title(strtok(trim((string) Auth::user()->name), ' ') ?: '');
 
-            <!-- Profile -->
-            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-                <div
-                    class="flex flex-col gap-4 border-b border-blue-100 bg-blue-50 p-6 dark:border-blue-500/20 dark:bg-blue-500/10 sm:flex-row sm:items-start sm:justify-between">
-                    <div class="flex items-start gap-4">
-                        <div class="relative shrink-0">
-                            <div class="bg-linear-to-br rounded-full from-blue-500 via-indigo-500 to-purple-500 p-0.75 shadow-sm">
-                                <img id="profilePhotoPreview"
-                                    class="h-16 w-16 rounded-full border-2 border-white object-cover dark:border-gray-800"
-                                    src="{{ Auth::user()->profile_photo_url }}" alt="User avatar">
-                            </div>
-                            <button type="button" id="btnChangePhoto"
-                                class="bg-linear-to-br absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white from-blue-600 to-indigo-600 text-white shadow transition hover:scale-110 dark:border-gray-800"
-                                title="Change photo">
-                                <i class="fa-solid fa-camera text-[10px]"></i>
-                            </button>
-                            <input type="file" id="profilePhotoInput" name="photo"
-                                accept="image/png,image/jpeg,image/webp" class="hidden">
-                        </div>
+        $stats = [
+            'Companies' => $companyAccess->where('granted', true)->count(),
+            'Business units' => $splitList($talenta->business_unit_id)->count(),
+        ];
+        $panel = 'rounded-3xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800';
+        $tile = 'pf-tile group flex flex-col items-start gap-4 rounded-3xl border border-gray-200 bg-white p-5 text-left dark:border-gray-700 dark:bg-gray-800';
+        $tileIcon = 'flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-colors duration-300 group-hover:bg-white/20 group-hover:text-white group-focus-visible:bg-white/20 group-focus-visible:text-white dark:bg-blue-500/10 dark:text-blue-300';
+        $tileTitle = 'flex items-center gap-2 text-sm font-semibold text-gray-800 transition-colors duration-300 group-hover:text-white group-focus-visible:text-white dark:text-gray-100';
+        $tileText = 'mt-0.5 block text-xs text-gray-500 transition-colors duration-300 group-hover:text-white/80 group-focus-visible:text-white/80 dark:text-gray-400';
+        $tileArrow = 'fa-solid fa-arrow-right text-[0.6875rem] opacity-0 transition duration-300 group-hover:translate-x-1 group-hover:opacity-100 group-focus-visible:opacity-100';
+    @endphp
 
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="text-base font-semibold text-gray-900 dark:text-white">
-                                    {{ Auth::user()->name }}</h3>
-                                <span
-                                    class="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700 ring-1 ring-inset ring-green-600/20 dark:bg-green-500/10 dark:text-green-400 dark:ring-green-500/20">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
-                                    Employee</span>
+    <style>
+        /* Hanging ID card */
+        .pf-hang { margin-top: -1rem; transform-origin: top center; animation: pf-swing 2.6s cubic-bezier(.3, .7, .4, 1) backwards; }
+        @media (min-width: 640px) { .pf-hang { margin-top: -1.5rem; } }
+        @media (min-width: 1024px) { .pf-hang { margin-top: -2rem; } }
+        @keyframes pf-swing {
+            0% { transform: translateY(-5rem) rotate(9deg); opacity: 0; }
+            22% { transform: translateY(0) rotate(-6deg); opacity: 1; }
+            42% { transform: rotate(3.5deg); }
+            62% { transform: rotate(-1.8deg); }
+            80% { transform: rotate(.7deg); }
+            100% { transform: rotate(0); }
+        }
+        .pf-strap { position: relative; height: 5.5rem; }
+        .pf-strap::before, .pf-strap::after {
+            content: ''; position: absolute; bottom: 0; left: calc(50% - .5rem); width: 1rem; height: 6.5rem;
+            background: var(--color-sky-800); transform-origin: bottom center; transform: rotate(-17deg);
+        }
+        .pf-strap::after { background: var(--color-sky-700); transform: rotate(17deg); }
+        .pf-clip { position: relative; z-index: 2; margin: -.35rem auto -.6rem; width: 2.75rem; height: 1.6rem; border-radius: .5rem; background: #9ca3af; }
+        .pf-clip::after { content: ''; position: absolute; left: .6rem; right: .6rem; bottom: .3rem; height: .3rem; border-radius: 9px; background: #e5e7eb; }
+
+        .pf-stage { perspective: 1100px; }
+        .pf-tilt { transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; }
+        .pf-flip { display: grid; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, 1.25, .5, 1); }
+        .pf-stage.is-flipped .pf-flip { transform: rotateY(180deg); }
+        .pf-face { grid-area: 1 / 1; position: relative; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .pf-face.is-front { transform: rotateY(0deg); }
+        .pf-face.is-back { transform: rotateY(180deg); }
+        /* light that follows the pointer */
+        .pf-face::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+            background: radial-gradient(14rem circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 70%);
+        }
+        .pf-stage:hover .pf-face::after { opacity: 1; }
+
+        .pf-corner { position: absolute; width: 1.5rem; height: 1.5rem; border: 3px solid var(--color-sky-600); animation: pf-breathe 1.8s ease-in-out infinite; }
+        @keyframes pf-breathe { 50% { transform: scale(1.18); opacity: .55; } }
+
+        /* Greeting banner: dots light up around the pointer */
+        .pf-hero { background: var(--color-sky-700); }
+        .pf-dots { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(#fff 1.2px, transparent 1.8px); background-size: 20px 20px; }
+        .pf-dots.is-faint { opacity: .13; }
+        .pf-dots.is-lit {
+            opacity: .85;
+            -webkit-mask-image: radial-gradient(11rem circle at var(--mx, 85%) var(--my, 20%), #000, transparent);
+            mask-image: radial-gradient(11rem circle at var(--mx, 85%) var(--my, 20%), #000, transparent);
+        }
+
+        .pf-rise { animation: pf-rise .7s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) backwards; }
+        @keyframes pf-rise { from { opacity: 0; transform: translateY(1.25rem); } }
+
+        .pf-tile { position: relative; overflow: hidden; isolation: isolate; transition: transform .3s, border-color .3s; }
+        .pf-tile::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-sky-700); transform: translateY(101%); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+        .pf-tile:hover, .pf-tile:focus-visible { transform: translateY(-4px); border-color: var(--color-sky-700); }
+        .pf-tile:hover::before, .pf-tile:focus-visible::before { transform: translateY(0); }
+
+        .pf-cpny { transition: transform .2s, background-color .2s, border-color .2s, color .2s; }
+        .pf-cpny:hover { transform: translateY(-3px); border-color: var(--color-sky-600); }
+        .pf-cpny[aria-pressed="true"] { transform: translateY(-3px); background: var(--color-sky-700); border-color: var(--color-sky-700); color: #fff; }
+        .pf-unit { animation: pf-slide .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+        @keyframes pf-slide { from { opacity: 0; transform: translateX(1rem); } }
+
+        .pf-zoom { animation: pf-zoom .25s cubic-bezier(.2, .8, .2, 1); }
+        @keyframes pf-zoom { from { opacity: 0; transform: scale(.85); } }
+
+        /* Desktop: the page fills the whole screen; Company Access takes the leftover height */
+        @media (min-width: 1024px) {
+            .pf-page { display: flex; flex-direction: column; min-height: calc(100dvh - 3.5rem - 1rem); }
+            .pf-layout { flex: 1; grid-template-columns: clamp(20rem, 20vw, 24rem) minmax(0, 1fr); }
+            .pf-main { display: flex; flex-direction: column; align-self: stretch; }
+            .pf-access { display: flex; flex: 1 0 auto; flex-direction: column; }
+            .pf-access-body { flex: 1; min-height: 22rem; grid-template-columns: minmax(0, 1fr) minmax(19rem, 24%); }
+            .pf-cpnys { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); grid-auto-rows: minmax(4rem, 7.5rem); }
+            .pf-cpnys > .pf-cpny { height: auto; }
+            /* the unit list scrolls inside the panel instead of making the page taller */
+            .pf-detail { position: relative; }
+            .pf-detail > [data-cpny-detail] { position: absolute; inset: 1.5rem; display: flex; flex-direction: column; }
+            .pf-detail > [data-cpny-detail][hidden] { display: none; }
+            .pf-units { flex: 0 1 auto; min-height: 0; } /* only as tall as its rows, scrolls when they don't fit */
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pf-hang, .pf-rise, .pf-unit, .pf-corner, .pf-zoom { animation: none; }
+            .pf-tilt, .pf-flip, .pf-tile, .pf-tile::before, .pf-cpny { transition: none; }
+        }
+    </style>
+
+    <div class="pf-page w-full p-4 sm:p-6 lg:p-8">
+        <div class="pf-layout grid grid-cols-1 items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+
+            <!-- ID card -->
+            <aside class="mx-auto w-full max-w-xs">
+                <div class="pf-hang">
+                    <div class="pf-strap" aria-hidden="true"></div>
+                    <div class="pf-clip" aria-hidden="true"></div>
+
+                    <div id="pfStage" class="pf-stage">
+                        <div class="pf-tilt">
+                            <div class="pf-flip">
+
+                                <!-- Front -->
+                                <div id="pfFront" class="pf-face is-front flex flex-col rounded-3xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                                    <div class="relative h-32 bg-blue-600 px-5 pt-3 text-center">
+                                        <span class="mx-auto block h-2 w-14 rounded-full bg-gray-100 dark:bg-gray-900"></span>
+                                        <p class="mt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/90">
+                                            {{ $originCpnyName ?? 'Employee' }}</p>
+                                    </div>
+
+                                    <div class="flex flex-1 flex-col items-center px-6 pb-5 text-center">
+                                        <div class="relative -mt-14 h-28 w-28">
+                                            <img id="profilePhotoPreview"
+                                                class="h-28 w-28 rounded-3xl bg-white object-cover ring-4 ring-white dark:bg-gray-800 dark:ring-gray-800"
+                                                src="{{ Auth::user()->profile_photo_url }}" alt="User avatar">
+                                            <button type="button" id="btnChangePhoto"
+                                                class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-white ring-4 ring-white transition hover:scale-110 hover:rotate-12 dark:ring-gray-800"
+                                                title="Change photo" aria-label="Change photo">
+                                                <i class="fa-solid fa-camera text-xs"></i>
+                                            </button>
+                                            <input type="file" id="profilePhotoInput" name="photo"
+                                                accept="image/png,image/jpeg,image/webp" class="hidden">
+                                        </div>
+
+                                        <h3 class="mt-5 text-lg font-bold leading-snug tracking-tight text-gray-900 dark:text-white">
+                                            {{ Auth::user()->name }}</h3>
+                                        <p class="mt-1 text-sm font-medium text-blue-600 dark:text-blue-300">
+                                            {{ $originDepartmentName ?? '-' }}</p>
+                                        <p class="wrap-anywhere mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                                            {{ Auth::user()->email }}</p>
+
+                                        <div class="mt-4 w-full border-t border-dashed border-gray-200 pt-4 dark:border-gray-700">
+                                            <button type="button" id="btnZoomBarcode" aria-haspopup="dialog"
+                                                title="Click to enlarge" aria-label="Enlarge check-in barcode"
+                                                class="group block w-full cursor-zoom-in">
+                                                <span class="relative block rounded-xl bg-[#fff] px-3 py-2ring-1 ring-transparent transition group-hover:ring-blue-600 group-focus-visible:ring-blue-600">
+                                                    <img src="{{ route('profile.barcode.image') }}" alt="Check-in barcode"
+                                                        class="mx-auto h-11 w-full object-contain">
+                                                    <span class="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
+                                                        aria-hidden="true">
+                                                        <i class="fa-solid fa-magnifying-glass-plus text-[0.625rem]"></i>
+                                                    </span>
+                                                </span>
+                                                <span class="mt-1.5 block font-mono text-sm font-semibold tracking-[0.3em] text-gray-700 dark:text-gray-200">
+                                                    {{ $talenta->npk ?? '-' }}</span>
+                                            </button>
+                                        </div>
+
+                                        <button type="button"
+                                            class="pfFlipButton mt-4 inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-blue-600 hover:text-white dark:bg-gray-700 dark:text-gray-200">
+                                            <i class="fa-solid fa-qrcode"></i> Flip for QR
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Back -->
+                                <div id="pfBack" inert class="pf-face is-back flex flex-col items-center justify-center gap-5 rounded-3xl border border-gray-200 bg-white p-6 text-center dark:border-gray-700 dark:bg-gray-800">
+                                    <div class="flex rounded-full bg-gray-100 p-1 dark:bg-gray-900">
+                                        @foreach (['checkin' => 'Check-in', 'contact' => 'Name card'] as $key => $label)
+                                            <button type="button" data-qr="{{ $key }}"
+                                                aria-pressed="{{ $key === 'checkin' ? 'true' : 'false' }}"
+                                                class="rounded-full px-4 py-1.5 text-xs font-semibold text-gray-500 transition aria-pressed:bg-blue-600 aria-pressed:text-white dark:text-gray-400">{{ $label }}</button>
+                                        @endforeach
+                                    </div>
+
+                                    <div class="relative p-3">
+                                        <span class="pf-corner left-0 top-0 rounded-tl-xl border-b-0! border-r-0!"></span>
+                                        <span class="pf-corner right-0 top-0 rounded-tr-xl border-b-0! border-l-0!"></span>
+                                        <span class="pf-corner bottom-0 left-0 rounded-bl-xl border-r-0! border-t-0!"></span>
+                                        <span class="pf-corner bottom-0 right-0 rounded-br-xl border-l-0! border-t-0!"></span>
+                                        <img id="pfQr" alt="QR code" class="h-52 w-52 rounded-lg bg-white"
+                                            data-checkin="{{ route('profile.qr.checkin.image') }}"
+                                            data-contact="{{ route('profile.qr.image') }}">
+                                    </div>
+
+                                    <p id="pfQrNote" class="text-xs text-gray-500 dark:text-gray-400"
+                                        data-checkin="Show this at training check-in"
+                                        data-contact="Scan to save my contact">Show this at training check-in</p>
+
+                                    <button type="button"
+                                        class="pfFlipButton inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-blue-600 hover:text-white dark:bg-gray-700 dark:text-gray-200">
+                                        <i class="fa-solid fa-rotate-left"></i> Back to card
+                                    </button>
+                                </div>
+
                             </div>
-                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                NPK {{ $talenta->npk ?? '-' }} &middot; {{ Auth::user()->email }}</p>
-                            <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-                                {{ $originCpnyName ?? '-' }} &middot; {{ $originDepartmentName ?? '-' }}</p>
                         </div>
                     </div>
+                </div>
 
-                    {{-- Inside the My Page app (?embed=1) install/logout live in the app bar instead --}}
-                    @if (!request()->boolean("embed") && auth()->user()->isPrimaryAdmin() && strtoupper(trim((string) auth()->user()->group_cpny_id)) === 'JKT')
+                {{-- Inside the My Page app (?embed=1) install/logout live in the app bar instead --}}
+                @if (!request()->boolean("embed") && auth()->user()->isPrimaryAdmin() && strtoupper(trim((string) auth()->user()->group_cpny_id)) === 'JKT')
                     <button type="button" id="btnAddHomeScreen"
-                        class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-blue-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-800 hover:shadow-md sm:self-center">
-                        <i class="fa-solid fa-mobile-screen-button text-[11px]"></i>
+                        class="pf-rise mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-xs font-semibold text-gray-700 transition-colors hover:border-blue-600 hover:text-blue-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:text-blue-300"
+                        style="--d: .5s">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
                         Add to Home Screen
                     </button>
-                    @endif
-                </div>
+                @endif
+            </aside>
 
-                <div
-                    class="grid grid-cols-1 divide-y divide-gray-100 dark:divide-gray-700 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                    <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                        <div class="flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                                <i class="fa-solid fa-key text-xs"></i>
-                            </span>
-                            <div>
-                                <p class="text-sm font-medium text-gray-800 dark:text-gray-100">Password</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">Change your account password</p>
-                            </div>
-                        </div>
-                        <button type="button" id="btnChangePassword"
-                            class="bg-linear-to-r inline-flex items-center gap-2 rounded-full from-blue-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-500/30 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-blue-500/40">
-                            <i class="fa-solid fa-key text-[10px]"></i>
-                            Change Password
-                        </button>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                        <div class="flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-                                <i class="fa-solid fa-sliders text-xs"></i>
-                            </span>
-                            <div>
-                                <p class="text-sm font-medium text-gray-800 dark:text-gray-100">My Preferences</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">
-                                    {{ request()->boolean('embed') ? 'Appearance and theme color' : 'Appearance, theme color and notification panel' }}
-                                </p>
-                            </div>
-                        </div>
-                        <button type="button" id="btnPreferences"
-                            class="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md">
-                            <i class="fa-solid fa-sliders text-[10px]"></i>
-                            Set Preferences
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <div class="pf-main min-w-0 space-y-5">
 
-            <!-- My Trainings & Stars -->
-            <div class="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-                <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                    <div class="flex items-center gap-3">
-                        <span
-                            class="bg-linear-to-br flex h-8 w-8 items-center justify-center rounded-lg from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/30">
-                            <i class="fa-solid fa-star text-xs"></i>
-                        </span>
-                        <div>
-                            <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">My Trainings & Stars</h4>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Earned by attending trainings on time
-                                and submitting feedback before it closes</p>
-                        </div>
+                <!-- Greeting + stats -->
+                <section id="pfHero" class="pf-hero pf-rise relative overflow-hidden rounded-3xl text-white">
+                    <div class="pf-dots is-faint"></div>
+                    <div class="pf-dots is-lit"></div>
+
+                    <div class="relative px-6 pb-8 pt-7 sm:px-8">
+                        <p id="pfToday" class="min-h-4 text-xs font-medium uppercase tracking-[0.2em] text-white/70"></p>
+                        <h1 class="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                            <span id="pfGreeting" class="font-light">Welcome back</span><span class="font-light">,</span>
+                            <br>{{ $firstName }}
+                        </h1>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span id="myStarsTotalBadge"
-                            class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-600 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-400/20">
-                            ⭐ -
-                        </span>
+
+                    <div class="relative grid grid-cols-3 divide-x divide-white/20 border-t border-white/20">
                         <button type="button" id="btnShowMyStars"
-                            class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
-                            <span
-                                class="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300">
-                                <i class="fa-solid fa-list text-[9px]"></i>
+                            class="group px-4 py-5 text-left transition-colors hover:bg-white/10 focus-visible:bg-white/10 sm:px-8">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-star text-xl text-amber-300 transition-transform duration-500 group-hover:rotate-[216deg] group-hover:scale-125"></i>
+                                <span id="myStarsTotalBadge" class="text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">-</span>
                             </span>
-                            View Trainings
+                            <span class="mt-1 flex items-center gap-1.5 text-xs text-white/80">
+                                Training stars
+                                <i class="fa-solid fa-arrow-right text-[0.625rem] transition-transform group-hover:translate-x-1"></i>
+                            </span>
                         </button>
+                        @foreach ($stats as $label => $count)
+                            <div class="px-4 py-5 sm:px-8">
+                                <p class="text-3xl font-bold tabular-nums tracking-tight sm:text-4xl" data-count="{{ $count }}">{{ $count }}</p>
+                                <p class="mt-1 text-xs text-white/80">{{ $label }}</p>
+                            </div>
+                        @endforeach
                     </div>
-                </div>
-            </div>
+                </section>
 
-            <!-- Company Access -->
-            @php
-                $tagPalette = [
-                    'bg-blue-50 text-blue-700 ring-blue-600/15 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20',
-                    'bg-purple-50 text-purple-700 ring-purple-600/15 dark:bg-purple-500/10 dark:text-purple-300 dark:ring-purple-400/20',
-                    'bg-pink-50 text-pink-700 ring-pink-600/15 dark:bg-pink-500/10 dark:text-pink-300 dark:ring-pink-400/20',
-                    'bg-amber-50 text-amber-700 ring-amber-600/15 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/20',
-                    'bg-teal-50 text-teal-700 ring-teal-600/15 dark:bg-teal-500/10 dark:text-teal-300 dark:ring-teal-400/20',
-                    'bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20',
-                    'bg-indigo-50 text-indigo-700 ring-indigo-600/15 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-400/20',
-                    'bg-rose-50 text-rose-700 ring-rose-600/15 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-400/20',
-                ];
-                $tagClass = fn (string $label) => $tagPalette[crc32(trim($label)) % count($tagPalette)];
-            @endphp
-            <div class="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-                <div class="flex items-center gap-3 border-b border-gray-100 px-6 py-4 dark:border-gray-700">
-                    <span
-                        class="bg-linear-to-br flex h-8 w-8 items-center justify-center rounded-lg from-blue-600 to-indigo-500 text-white shadow-sm shadow-blue-500/30">
-                        <i class="fa-solid fa-building text-xs"></i>
-                    </span>
-                    <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Company Access</h4>
+                <!-- Actions -->
+                <div class="pf-rise grid grid-cols-1 gap-4 sm:grid-cols-3" style="--d: .12s">
+                    <button type="button" id="btnShowQr" class="{{ $tile }}">
+                        <span class="{{ $tileIcon }}"><i class="fa-solid fa-qrcode"></i></span>
+                        <span>
+                            <span class="{{ $tileTitle }}">My QR Code <i class="{{ $tileArrow }}"></i></span>
+                            <span class="{{ $tileText }}">Check-in and name card</span>
+                        </span>
+                    </button>
+                    <button type="button" id="btnChangePassword" class="{{ $tile }}">
+                        <span class="{{ $tileIcon }}"><i class="fa-solid fa-key"></i></span>
+                        <span>
+                            <span class="{{ $tileTitle }}">Password <i class="{{ $tileArrow }}"></i></span>
+                            <span class="{{ $tileText }}">Change your account password</span>
+                        </span>
+                    </button>
+                    <button type="button" id="btnPreferences" class="{{ $tile }}">
+                        <span class="{{ $tileIcon }}"><i class="fa-solid fa-sliders"></i></span>
+                        <span>
+                            <span class="{{ $tileTitle }}">My Preferences <i class="{{ $tileArrow }}"></i></span>
+                            <span class="{{ $tileText }}">
+                                {{ request()->boolean('embed') ? 'Appearance, color and text size' : 'Color, text size and notifications' }}
+                            </span>
+                        </span>
+                    </button>
                 </div>
-                <div class="divide-y divide-gray-100 dark:divide-gray-700">
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-4 sm:items-center sm:gap-4">
-                        <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Company</p>
-                        <div class="flex flex-wrap gap-1.5 sm:col-span-3">
-                            @foreach (explode(',', $talenta->cpny_id) as $c)
-                                <span
-                                    class="rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset transition hover:scale-105 {{ $tagClass($c) }}">{{ trim($c) }}</span>
-                            @endforeach
+
+                <!-- Company Access -->
+                <section class="{{ $panel }} pf-access pf-rise overflow-hidden" style="--d: .24s">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-4 dark:border-gray-700">
+                        <div>
+                            <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Company Access</h4>
+                            <p class="text-xs text-gray-400">Pick a company to see your business units</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="mr-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Department</span>
+                            @forelse ($departments as $department)
+                                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">{{ $department }}</span>
+                            @empty
+                                <span class="text-sm text-gray-400">-</span>
+                            @endforelse
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-4 sm:items-center sm:gap-4">
-                        <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Department</p>
-                        <p
-                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800 dark:text-gray-100 sm:col-span-3">
-                            <i class="fa-solid fa-sitemap text-[11px] text-indigo-500"></i>
-                            {{ $talenta->department_id }}
-                        </p>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-4 sm:items-start sm:gap-4">
-                        <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Business Unit</p>
-                        <div class="flex flex-wrap gap-1.5 sm:col-span-3">
-                            @foreach (explode(',', $talenta->business_unit_id) as $bu)
-                                <span
-                                    class="rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset transition hover:scale-105 {{ $tagClass($bu) }}">{{ trim($bu) }}</span>
+
+                    <div class="pf-access-body grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_19rem]">
+                        <div class="pf-cpnys grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] content-start gap-2.5 p-6">
+                            @foreach ($companyAccess as $company)
+                                <button type="button" data-cpny="{{ $company['id'] }}"
+                                    aria-pressed="{{ $company['id'] === $selectedCpny ? 'true' : 'false' }}"
+                                    title="{{ $company['name'] }}"
+                                    class="pf-cpny {{ $company['granted'] ? '' : 'border-dashed' }} relative flex h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 dark:border-gray-700 dark:text-gray-200">
+                                    @if ($company['id'] === $homeCpny)
+                                        <i class="fa-solid fa-house absolute right-1.5 top-1.5 text-[0.5625rem] opacity-60" title="Your home company"></i>
+                                    @endif
+                                    <span class="max-w-full truncate px-1">{{ $company['id'] }}</span>
+                                    {{-- one dot per business unit (5 at most) --}}
+                                    <span class="flex h-1 gap-0.5" aria-hidden="true">
+                                        @for ($i = 0; $i < min(count($company['units']), 5); $i++)
+                                            <span class="h-1 w-1 rounded-full bg-current opacity-50"></span>
+                                        @endfor
+                                    </span>
+                                </button>
                             @endforeach
                         </div>
-                    </div>
-                </div>
-            </div>
 
+                        <div class="pf-detail border-t border-gray-100 bg-gray-50 p-5 dark:border-gray-700 dark:bg-gray-900/40 sm:p-6 md:border-l md:border-t-0" aria-live="polite">
+                            @forelse ($companyAccess as $company)
+                                <div data-cpny-detail="{{ $company['id'] }}" @if ($company['id'] !== $selectedCpny) hidden @endif>
+                                    <div class="pf-unit flex items-center gap-3.5">
+                                        <span class="flex h-14 min-w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 px-2.5 text-lg font-bold tracking-tight text-white">{{ $company['id'] }}</span>
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-semibold leading-snug text-gray-900 dark:text-white">{{ $company['name'] ?? '-' }}</p>
+                                            @if ($company['id'] === $homeCpny)
+                                                <span class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                                                    <i class="fa-solid fa-house text-[0.5625rem]"></i> Home company
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="pf-unit mb-2 mt-5 flex items-center justify-between text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                        <span>Business units</span>
+                                        <span class="tabular-nums">{{ count($company['units']) }}</span>
+                                    </div>
+
+                                    @if (count($company['units']))
+                                        <ul class="pf-units divide-y divide-gray-100 overflow-y-auto rounded-2xl border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-800">
+                                            @foreach ($company['units'] as $unit)
+                                                <li class="pf-unit flex items-center gap-3 px-3.5 py-3"
+                                                    style="animation-delay: {{ min($loop->index, 8) * 50 + 80 }}ms">
+                                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300" aria-hidden="true">
+                                                        <i class="fa-solid fa-building text-xs"></i>
+                                                    </span>
+                                                    <span class="min-w-0">
+                                                        <span class="wrap-anywhere block text-xs font-semibold leading-snug text-gray-800 dark:text-gray-100">{{ $unit['name'] ?: $unit['id'] }}</span>
+                                                        @if ($unit['name'])
+                                                            <span class="wrap-anywhere mt-0.5 block font-mono text-[0.6875rem] text-gray-400">{{ $unit['id'] }}</span>
+                                                        @endif
+                                                    </span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @else
+                                        <p class="pf-unit rounded-2xl border border-dashed border-gray-200 px-4 py-6 text-center text-xs text-gray-400 dark:border-gray-700">
+                                            No business unit under this company</p>
+                                    @endif
+                                </div>
+                            @empty
+                                <p class="text-sm text-gray-400">No company access yet</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </section>
+
+            </div>
         </div>
+    </div>
 
-    <div id="changePasswordModal"
-        class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50 p-4">
-        <div
-            class="w-full max-w-md overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
-            <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-700">
-                <div>
-                    <h2 class="text-base font-semibold text-gray-800 dark:text-gray-100">Change Password</h2>
-                    <p class="text-xs text-gray-400">Keep your account secure</p>
+    <script>
+        (function () {
+            const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const stage = document.getElementById('pfStage');
+            const front = document.getElementById('pfFront');
+            const back = document.getElementById('pfBack');
+            const qr = document.getElementById('pfQr');
+            const qrNote = document.getElementById('pfQrNote');
+
+            // numbers count up from zero (also used for the stars total once it has loaded)
+            window.pfCountUp = function (el, to) {
+                const target = Number(to);
+                if (still || !Number.isFinite(target) || target <= 0) {
+                    el.textContent = to;
+                    return;
+                }
+                const start = performance.now();
+                const step = now => {
+                    const t = Math.min((now - start) / 1100, 1);
+                    el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+                    if (t < 1) requestAnimationFrame(step);
+                };
+                requestAnimationFrame(step);
+            };
+            document.querySelectorAll('[data-count]').forEach(el => window.pfCountUp(el, el.dataset.count));
+
+            const now = new Date();
+            document.getElementById('pfGreeting').textContent =
+                now.getHours() < 12 ? 'Good morning' : (now.getHours() < 18 ? 'Good afternoon' : 'Good evening');
+            document.getElementById('pfToday').textContent =
+                now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+            // card flip; the QR image is only requested when it is first needed
+            const showQr = key => {
+                qr.src = qr.dataset[key];
+                qrNote.textContent = qrNote.dataset[key];
+                document.querySelectorAll('[data-qr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.qr === key));
+            };
+            const flip = flipped => {
+                if (flipped && !qr.getAttribute('src')) showQr('checkin');
+                stage.classList.toggle('is-flipped', flipped);
+                front.inert = flipped;
+                back.inert = !flipped;
+            };
+            document.querySelectorAll('.pfFlipButton').forEach(b =>
+                b.addEventListener('click', () => flip(!stage.classList.contains('is-flipped'))));
+            document.querySelectorAll('[data-qr]').forEach(b => b.addEventListener('click', () => showQr(b.dataset.qr)));
+            document.getElementById('btnShowQr').addEventListener('click', () => {
+                flip(true);
+                stage.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+            });
+
+            // pointer position as 0..1 inside an element
+            const point = (e, el) => {
+                const r = el.getBoundingClientRect();
+                return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+            };
+            if (!still) {
+                stage.addEventListener('pointermove', e => {
+                    if (e.pointerType !== 'mouse') return;
+                    const [x, y] = point(e, stage);
+                    stage.style.setProperty('--rx', ((0.5 - y) * 9) + 'deg');
+                    stage.style.setProperty('--ry', ((x - 0.5) * 14) + 'deg');
+                    stage.style.setProperty('--gx', ((stage.classList.contains('is-flipped') ? 1 - x : x) * 100) + '%');
+                    stage.style.setProperty('--gy', (y * 100) + '%');
+                });
+                stage.addEventListener('pointerleave', () => {
+                    stage.style.removeProperty('--rx');
+                    stage.style.removeProperty('--ry');
+                });
+            }
+            const hero = document.getElementById('pfHero');
+            hero.addEventListener('pointermove', e => {
+                const [x, y] = point(e, hero);
+                hero.style.setProperty('--mx', (x * 100) + '%');
+                hero.style.setProperty('--my', (y * 100) + '%');
+            });
+
+            // company explorer
+            document.querySelectorAll('[data-cpny]').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('[data-cpny]').forEach(b => b.setAttribute('aria-pressed', b === button));
+                    document.querySelectorAll('[data-cpny-detail]').forEach(d => d.hidden = d.dataset.cpnyDetail !== button.dataset.cpny);
+                });
+            });
+        })();
+    </script>
+
+    <!-- Enlarged barcode popup (closes with X or Esc). Always white, so scanners can read it in dark mode too. -->
+    <div id="barcodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/70 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="barcodeTitle"
+            class="pf-zoom flex max-h-full w-full max-w-2xl flex-col overflow-y-auto rounded-2xl bg-[#fff] shadow-2xl">
+            <div class="flex items-start justify-between gap-3 px-6 pt-5">
+                <div class="min-w-0">
+                    {{-- not an h2, and not bg-white above: the layout's dark mode rules would recolor both --}}
+                    <p id="barcodeTitle" class="text-lg font-semibold text-gray-900">Check-in Barcode</p>
+                    <p class="wrap-anywhere text-xs text-gray-500">{{ Auth::user()->name }}</p>
                 </div>
-                <button type="button" id="btnCloseModal"
-                    class="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200">
+                <button type="button" id="btnCloseBarcode" aria-label="Close"
+                    class="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="px-6 pb-6 pt-5 text-center sm:px-10">
+                <img src="{{ route('profile.barcode.image') }}" alt="Check-in barcode"
+                    class="h-40 w-full [image-rendering:pixelated] sm:h-56">
+                <p class="mt-4 font-mono text-2xl font-semibold tracking-[0.3em] text-gray-800 sm:text-3xl">
+                    {{ $talenta->npk ?? '-' }}</p>
+                <p class="mt-2 text-xs text-gray-500">Point the scanner at the barcode</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const modal = document.getElementById('barcodeModal');
+            const opener = document.getElementById('btnZoomBarcode');
+            const closer = document.getElementById('btnCloseBarcode');
+            const toggle = open => {
+                modal.classList.toggle('hidden', !open);
+                modal.classList.toggle('flex', open);
+                (open ? closer : opener).focus();
+            };
+            opener.addEventListener('click', () => toggle(true));
+            closer.addEventListener('click', () => toggle(false));
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && modal.classList.contains('flex')) toggle(false);
+            });
+        })();
+    </script>
+
+    <!-- Change Password popup (closes only with Cancel or X) -->
+    <div id="changePasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle"
+            class="flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800 dark:ring-1 dark:ring-white/10">
+            <div class="flex items-start justify-between gap-3 px-6 pb-1 pt-5">
+                <div class="min-w-0">
+                    <h2 id="changePasswordTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Change Password</h2>
+                    <p class="wrap-anywhere text-xs text-gray-500 dark:text-gray-400">For account {{ Auth::user()->username }}</p>
+                </div>
+                <button type="button" aria-label="Close"
+                    class="btnClosePassword -mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <form id="changePasswordForm" class="px-6 py-5">
+            <form id="changePasswordForm" class="flex min-h-0 flex-col" novalidate>
                 @csrf
-                <div class="mb-4">
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Current
-                        Password</label>
-                    <div class="relative">
-                        <i
-                            class="fa-solid fa-lock pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
-                        <input type="password" name="current_password"
-                            class="w-full rounded-md border border-gray-300 py-2 pl-9 pr-9 text-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
-                            required>
-                        <button type="button"
-                            class="togglePassword absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                            <i class="fa-solid fa-eye text-xs"></i>
-                        </button>
-                    </div>
+                {{-- lets the browser's password manager fill and update the right account --}}
+                <input type="text" name="username" value="{{ Auth::user()->username }}" autocomplete="username" class="hidden" readonly>
+
+                <div class="space-y-4 overflow-y-auto px-6 py-5">
+                    @foreach ([
+                        'current_password' => ['Current password', 'current-password', 'The password you use to sign in now'],
+                        'password' => ['New password', 'new-password', null],
+                        'password_confirmation' => ['Confirm new password', 'new-password', null],
+                    ] as $name => [$label, $autocomplete, $hint])
+                        <div>
+                            <label for="pw_{{ $name }}" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $label }}</label>
+                            <div class="relative">
+                                <input type="password" id="pw_{{ $name }}" name="{{ $name }}" autocomplete="{{ $autocomplete }}" required
+                                    class="pw-input w-full rounded-lg border border-gray-300 py-2.5 pl-3 pr-10 text-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 aria-invalid:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:aria-invalid:border-red-400">
+                                <button type="button" aria-label="Show password"
+                                    class="togglePassword absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                            </div>
+                            <p data-error="{{ $name }}" class="mt-1 hidden text-xs text-red-600 dark:text-red-400" role="alert"></p>
+                            @if ($hint)
+                                <p data-hint="{{ $name }}" class="mt-1 text-xs text-gray-400">{{ $hint }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+
+                    <ul class="space-y-1.5 rounded-xl bg-gray-50 px-4 py-3 dark:bg-gray-900/40" aria-live="polite">
+                        @foreach (['length' => 'At least 8 characters', 'different' => 'Different from your current password', 'match' => 'Both new passwords match'] as $rule => $text)
+                            <li data-rule="{{ $rule }}" data-met="false"
+                                class="group flex items-center gap-2 text-xs text-gray-500 data-[met=true]:text-green-700 dark:text-gray-400 dark:data-[met=true]:text-green-400">
+                                <span class="w-3.5 text-center" aria-hidden="true">
+                                    <span class="group-data-[met=true]:hidden"><i class="fa-regular fa-circle"></i></span>
+                                    <span class="hidden group-data-[met=true]:inline"><i class="fa-solid fa-circle-check"></i></span>
+                                </span>
+                                {{ $text }}
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
-                <div class="mb-4">
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">New
-                        Password</label>
-                    <div class="relative">
-                        <i
-                            class="fa-solid fa-lock pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
-                        <input type="password" name="password"
-                            class="w-full rounded-md border border-gray-300 py-2 pl-9 pr-9 text-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
-                            required>
-                        <button type="button"
-                            class="togglePassword absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                            <i class="fa-solid fa-eye text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="mb-5">
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Confirm
-                        New Password</label>
-                    <div class="relative">
-                        <i
-                            class="fa-solid fa-lock pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
-                        <input type="password" name="password_confirmation"
-                            class="w-full rounded-md border border-gray-300 py-2 pl-9 pr-9 text-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
-                            required>
-                        <button type="button"
-                            class="togglePassword absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                            <i class="fa-solid fa-eye text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 border-t border-gray-100 pt-4 dark:border-gray-700">
-                    <button type="button" id="btnCancel"
-                        class="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">Cancel</button>
-                    <button type="submit"
-                        class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
-                        <i class="fa-solid fa-check text-xs"></i>
-                        Update</button>
+
+                <div class="flex justify-end gap-2 border-t border-gray-100 px-6 py-4 dark:border-gray-700">
+                    <button type="button"
+                        class="btnClosePassword rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Cancel</button>
+                    <button type="submit" id="btnSavePassword" disabled
+                        class="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500">Update password</button>
                 </div>
             </form>
         </div>
@@ -277,7 +599,7 @@
 
             <div class="space-y-6 overflow-y-auto px-6 py-5">
                 <section>
-                    <h3 class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Appearance</h3>
+                    <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Appearance</h3>
                     <div id="themeChoice" role="radiogroup" aria-label="Appearance" class="grid grid-cols-3 gap-3">
                         @foreach (['light' => 'Light', 'dark' => 'Dark', 'system' => 'Device'] as $val => $label)
                             <button type="button" role="radio" data-theme="{{ $val }}" data-label="{{ $label }}"
@@ -305,7 +627,7 @@
                 </section>
 
                 <section>
-                    <h3 class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Theme color</h3>
+                    <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Theme color</h3>
                     <div id="themeColorChoice" role="radiogroup" aria-label="Theme color" class="grid grid-cols-6 gap-1">
                         @foreach (\App\Models\SysUserPref::THEME_COLORS as $val => [$label, $swatch])
                             <button type="button" role="radio" data-color="{{ $val }}" data-label="{{ $label }}"
@@ -316,7 +638,22 @@
                                     <i class="fa-solid fa-check invisible text-xs group-aria-checked:visible"></i>
                                 </span>
                                 <span
-                                    class="text-[11px] text-gray-500 group-aria-checked:font-semibold group-aria-checked:text-gray-900 dark:text-gray-400 dark:group-aria-checked:text-white">{{ $label }}</span>
+                                    class="text-[0.6875rem] text-gray-500 group-aria-checked:font-semibold group-aria-checked:text-gray-900 dark:text-gray-400 dark:group-aria-checked:text-white">{{ $label }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Text size</h3>
+                    <div id="fontSizeChoice" role="radiogroup" aria-label="Text size" class="grid grid-cols-3 gap-3">
+                        @foreach (\App\Models\SysUserPref::FONT_SIZES as $val => [$label, $sample])
+                            <button type="button" role="radio" data-size="{{ $val }}" data-label="{{ $label }}"
+                                aria-checked="{{ $fontSize === $val ? 'true' : 'false' }}" class="{{ $prefCard }}">
+                                <span
+                                    class="{{ $sample }} flex h-12 items-center justify-center rounded-lg bg-gray-100 font-semibold text-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                                    aria-hidden="true">Aa</span>
+                                <span class="{{ $prefCardName }}">{{ $label }} <i class="{{ $prefTick }}"></i></span>
                             </button>
                         @endforeach
                     </div>
@@ -325,7 +662,7 @@
                 {{-- The My Page app has its own notification screen, so this only applies to the web header bell --}}
                 @if (!request()->boolean('embed'))
                     <section>
-                        <h3 class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Notification panel</h3>
+                        <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Notification panel</h3>
                         <div id="notifPanelChoice" role="radiogroup" aria-label="Notification panel" class="grid grid-cols-2 gap-3">
                             @foreach (['default' => 'Under the bell', 'right' => 'From the right'] as $val => $label)
                                 <button type="button" role="radio" data-panel="{{ $val }}" data-label="{{ $label }}"
@@ -463,23 +800,50 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-        function resetPasswordVisibility() {
-            $('#changePasswordForm input[type="text"]').attr('type', 'password');
-            $('.togglePassword i').removeClass('fa-eye-slash').addClass('fa-eye');
+        // Change Password popup
+        const passwordForm = $('#changePasswordForm');
+        const passwordField = name => $('#pw_' + name);
+        let passwordSaving = false;
+
+        function setPasswordError(name, message) {
+            passwordField(name).attr('aria-invalid', message ? 'true' : null);
+            passwordForm.find(`[data-error="${name}"]`).text(message || '').toggleClass('hidden', !message);
+            passwordForm.find(`[data-hint="${name}"]`).toggleClass('hidden', !!message);
         }
 
-        function closeChangePasswordModal() {
-            $('#changePasswordModal').addClass('hidden');
-            $('#changePasswordForm')[0].reset();
-            resetPasswordVisibility();
+        // ticks the checklist and enables the button only when the server rules would pass
+        function checkPasswordForm() {
+            const current = passwordField('current_password').val();
+            const next = passwordField('password').val();
+            const rules = {
+                length: next.length >= 8,
+                different: next !== '' && current !== '' && next !== current,
+                match: next !== '' && next === passwordField('password_confirmation').val()
+            };
+            Object.keys(rules).forEach(k => passwordForm.find(`[data-rule="${k}"]`).attr('data-met', rules[k]));
+            $('#btnSavePassword').prop('disabled', passwordSaving || current === '' || !Object.values(rules).every(Boolean));
         }
 
-        $('#btnChangePassword').click(function() {
-            $('#changePasswordModal').removeClass('hidden');
-        });
+        function resetPasswordForm() {
+            passwordForm[0].reset();
+            passwordForm.find('.pw-input').attr('type', 'password').each((i, input) => setPasswordError(input.name, ''));
+            passwordForm.find('.togglePassword').attr('aria-label', 'Show password')
+                .find('i').removeClass('fa-eye-slash').addClass('fa-eye');
+            checkPasswordForm();
+        }
 
-        $('#btnCancel, #btnCloseModal').click(function() {
-            closeChangePasswordModal();
+        function toggleChangePasswordModal(open) {
+            resetPasswordForm();
+            $('#changePasswordModal').toggleClass('hidden', !open).toggleClass('flex', open);
+            if (open) passwordField('current_password').trigger('focus');
+        }
+
+        $('#btnChangePassword').on('click', () => toggleChangePasswordModal(true));
+        $('.btnClosePassword').on('click', () => toggleChangePasswordModal(false));
+
+        passwordForm.on('input', '.pw-input', function() {
+            setPasswordError(this.name, '');
+            checkPasswordForm();
         });
 
         const myStarsUrl = "{{ route('training-list.my-stars') }}";
@@ -491,10 +855,10 @@
 
         function myStarsRowHtml(t) {
             const lateBadge = t.is_late_attendance
-                ? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">⏰ Late</span>'
-                : '<span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-400">✅ Not Late</span>';
+                ? '<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">⏰ Late</span>'
+                : '<span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-400">✅ Not Late</span>';
             const feedbackBadge = t.feedback_stars > 0
-                ? '<span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">📝 Feedback +1</span>'
+                ? '<span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">📝 Feedback +1</span>'
                 : '';
 
             return `
@@ -516,7 +880,7 @@
         function loadMyStars() {
             $.get(myStarsUrl, function (res) {
                 const rows = res.data || [];
-                $('#myStarsTotalBadge').html('⭐ ' + res.total_stars);
+                window.pfCountUp(document.getElementById('myStarsTotalBadge'), res.total_stars);
                 $('#myStarsModalTotal').text(res.total_stars);
                 $('#myStarsModalBody').html(rows.map(myStarsRowHtml).join(''));
                 $('#myStarsModalEmpty').toggleClass('hidden', rows.length > 0);
@@ -543,6 +907,7 @@
             const icon = $(this).find('i');
             const isPassword = input.attr('type') === 'password';
             input.attr('type', isPassword ? 'text' : 'password');
+            $(this).attr('aria-label', isPassword ? 'Hide password' : 'Show password');
             icon.toggleClass('fa-eye', !isPassword).toggleClass('fa-eye-slash', isPassword);
         });
 
@@ -594,6 +959,7 @@
             const controls = {
                 mode: { title: 'Appearance', selector: '#themeChoice [data-theme]', attr: 'theme' },
                 theme_color: { title: 'Theme color', selector: '#themeColorChoice [data-color]', attr: 'color' },
+                font_size: { title: 'Text size', selector: '#fontSizeChoice [data-size]', attr: 'size' },
                 notif_panel: { title: 'Notification panel', selector: '#notifPanelChoice [data-panel]', attr: 'panel' }
             };
             let notifPanel = '{{ $notifPanel }}';
@@ -605,6 +971,7 @@
                     ? 'system'
                     : (root.classList.contains('dark') ? 'dark' : 'light'),
                 theme_color: root.getAttribute('data-accent'),
+                font_size: root.getAttribute('data-font'),
                 notif_panel: notifPanel
             });
             const changedKeys = () => Object.keys(controls).filter(k => draft[k] !== saved[k]);
@@ -617,6 +984,7 @@
                     r.classList.toggle('dark', dark);
                     r.style.colorScheme = dark ? 'dark' : 'light';
                     r.setAttribute('data-accent', state.theme_color);
+                    r.setAttribute('data-font', state.font_size);
                 });
                 document.querySelectorAll('.light-switch').forEach(el => el.checked = dark);
             };
@@ -659,6 +1027,7 @@
             const save = changed => {
                 const data = {};
                 if (changed.includes('theme_color')) data.theme_color = draft.theme_color;
+                if (changed.includes('font_size')) data.font_size = draft.font_size;
                 if (changed.includes('notif_panel')) data.notif_panel = draft.notif_panel;
                 // "Device" is remembered by this browser only; Light and Dark are also saved to the account
                 if (changed.includes('mode') && draft.mode !== 'system') data.is_darkmode = draft.mode === 'dark' ? 1 : 0;
@@ -709,33 +1078,41 @@
             });
         })();
 
-        $('#changePasswordForm').submit(function(e) {
+        passwordForm.on('submit', function(e) {
             e.preventDefault();
+            if ($('#btnSavePassword').prop('disabled')) return;
+
+            passwordSaving = true;
+            $('#btnSavePassword').prop('disabled', true).text('Updating...');
 
             $.ajax({
                 url: '{{ route('password.update.custom') }}',
                 type: 'POST',
-                data: $(this).serialize(),
+                data: passwordForm.serialize(),
                 success: function(response) {
-                    // alert(response.message);
                     toastr.success(response.message);
-                    closeChangePasswordModal();
+                    toggleChangePasswordModal(false);
                 },
                 error: function(xhr) {
                     const res = xhr.responseJSON || {};
-                    let msg;
+                    // field problems are shown under the field itself
                     if (res.errors) {
-                        msg = Object.values(res.errors).flat().join('<br>');
-                    } else if (res.message) {
-                        msg = res.message;
+                        Object.entries(res.errors).forEach(([name, messages]) => setPasswordError(name, [].concat(messages)[0]));
+                    } else if (xhr.status === 422 && res.message) {
+                        setPasswordError('current_password', res.message);
+                        passwordField('current_password').trigger('focus').trigger('select');
                     } else if (xhr.status === 419) {
-                        msg = 'Your session has expired. Please refresh the page and try again.';
+                        toastr.error('Your session has expired. Please refresh the page and try again.');
                     } else if (xhr.status === 0) {
-                        msg = 'Cannot reach the server. Check your connection and try again.';
+                        toastr.error('Cannot reach the server. Check your connection and try again.');
                     } else {
-                        msg = 'Failed to update password (error ' + xhr.status + ').';
+                        toastr.error(res.message || 'Failed to update password (error ' + xhr.status + ').');
                     }
-                    toastr.error(msg);
+                },
+                complete: function() {
+                    passwordSaving = false;
+                    $('#btnSavePassword').text('Update password');
+                    checkPasswordForm();
                 }
             });
         });

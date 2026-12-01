@@ -24,7 +24,7 @@
                         <div class="p-6">
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="cpnyid" required>
@@ -36,7 +36,7 @@
                                     </select>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Division <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Division <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="division" id="division_id" required>
@@ -47,7 +47,7 @@
                                     </select>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="departementid" id="departementid" required>
@@ -55,7 +55,7 @@
                                     </select>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Placement Location <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Placement Location <span class="text-red-500">*</span></label>
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         name="siteid" id="siteid" required>
@@ -83,7 +83,7 @@
 
                             <div id="jobTypeRow" class="mb-6 grid grid-cols-1 gap-6">
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Type <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Type <span class="text-red-500">*</span></label>
                                     <select name="job_type" id="job_type"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         required>
@@ -93,7 +93,7 @@
                                     </select>
                                 </div>
                                 <div id="replacementField" class="hidden flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Replacement Name</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Replacement Name</label>
                                     <input type="text" name="immediate_replacement" id="immediate_replacement"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         placeholder="Enter employee name to be replaced">
@@ -102,7 +102,7 @@
 
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div class="flex flex-col gap-1">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Job Title <span class="text-red-500">*</span>
                                     </label>
                                     <input type="text" name="job_title" id="job_title"
@@ -113,7 +113,7 @@
                                     </span>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Level <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Job Level <span class="text-red-500">*</span></label>
                                     <input type="hidden" name="group_grade" id="group_grade">
                                     <select
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
@@ -127,7 +127,7 @@
                                     </select>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Immediate Superior</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Immediate Superior</label>
                                     <select name="immediate_superior" id="immediate_superior"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                         <option value="">Select User</option>
@@ -137,12 +137,12 @@
                                     </select>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Superior Position</label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Superior Position</label>
                                     <input type="text" name="state_position" id="state_position"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                 </div>
                                 <div class="flex flex-col gap-2 md:col-span-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Reason for Vacancy <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Reason for Vacancy <span class="text-red-500">*</span></label>
                                     <textarea name="reason_vacancy" id="reason_vacancy"
                                         class="min-h-[80px] w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         required></textarea>
@@ -151,28 +151,28 @@
 
                             <div class="mt-6 grid grid-cols-1 gap-4 border-t border-dashed border-gray-200 pt-6 dark:border-gray-700 sm:grid-cols-3">
                                 <div class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/30">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Actual <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Actual <span class="text-red-500">*</span></label>
                                     <input type="number" name="actual" id="actual" min="0"
                                         class="number-only h-10 w-full px-3 font-bold rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         required>
-                                    <span class="text-[11px] text-gray-400 dark:text-gray-500">Current headcount</span>
+                                    <span class="text-[0.6875rem] text-gray-400 dark:text-gray-500">Current headcount</span>
                                 </div>
                                 <div class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/30">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Number Required <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Number Required <span class="text-red-500">*</span></label>
                                     <input type="number" name="required" id="required" min="0"
                                         class="number-only h-10 w-full px-3 font-bold rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                         required>
-                                    <span class="text-[11px] text-gray-400 dark:text-gray-500">Positions being requested</span>
+                                    <span class="text-[0.6875rem] text-gray-400 dark:text-gray-500">Positions being requested</span>
                                 </div>
                                 <div class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-500/30 dark:bg-blue-500/10">
-                                    <label class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                                    <label class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                         <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
                                         Total Actual Number <span class="text-red-500">*</span>
                                     </label>
                                     <input type="number" name="total_actual" id="total_actual" min="0"
                                         class="number-only h-10 w-full rounded-lg border border-blue-200 bg-white px-3 text-sm font-bold text-blue-700 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-blue-500/30 dark:bg-gray-800 dark:text-blue-300"
                                         required>
-                                    <span class="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-300">
+                                    <span class="flex items-center gap-1 text-[0.6875rem] text-blue-600 dark:text-blue-300">
                                         <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="9" rx="1.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
                                         Auto-calculated
                                     </span>
@@ -235,12 +235,12 @@
                         </summary>
                         <div class="p-6">
 
-                            <div class="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <div class="mb-3 flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> Education &amp; Experience <span class="text-red-500">*</span>
                             </div>
                             <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Education <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Education <span class="text-red-500">*</span></label>
                                     <select name="education" id="education" required
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                         <option value="" disabled selected>Select</option>
@@ -256,20 +256,20 @@
                                     </select>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — Start <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — Start <span class="text-red-500">*</span></label>
                                     <input type="number" name="experience_start" id="experience_start" required
                                         min="0" placeholder="0"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — End <span class="text-red-500">*</span></label>
+                                    <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Experience — End <span class="text-red-500">*</span></label>
                                     <input type="number" name="experience_end" id="experience_end" required
                                         min="0" placeholder="0"
                                         class="h-10 w-full px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                 </div>
                             </div>
 
-                            <div class="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <div class="mb-3 flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> Skills <span class="text-red-500">*</span>
                             </div>
                             <div id="qualificationTable" class="flex flex-col gap-2">
@@ -294,7 +294,7 @@
                                 </svg> Add Skill
                             </button>
 
-                            <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <div class="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span> Tags
                             </div>
                             <div class="mt-2 w-full min-w-0">

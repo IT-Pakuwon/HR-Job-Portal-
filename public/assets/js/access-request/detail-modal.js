@@ -150,7 +150,7 @@ function renderDetailActivity(tracking = {}) {
                 <div class="min-w-0 flex-1 ${(isLast || isLastVisible) ? 'pb-0' : 'pb-6'}${isLastVisible ? ' tl-last-visible-content' : ''}">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                 ${row.title}
                             </p>
                             ${row.description ? `<p class="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-200">${row.description}</p>` : ''}
@@ -171,7 +171,7 @@ function renderDetailActivity(tracking = {}) {
     const showMoreBtn = hasMore ? `
         <button id="detailTimelineToggle" type="button" data-expanded="false" data-count="${hiddenCount}"
             class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-400 dark:hover:bg-white/[0.05]">
-            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+            <i class="fa-solid fa-chevron-down text-[0.625rem]"></i>
             ${hiddenCount} more
         </button>
     ` : '';
@@ -188,13 +188,13 @@ $(document).on("click", "#detailTimelineToggle", function () {
         container.find(".tl-extra").addClass("hidden");
         container.find(".tl-last-visible-content").removeClass("pb-6").addClass("pb-0");
         $(this).data("expanded", false).html(
-            `<i class="fa-solid fa-chevron-down text-[10px]"></i> ${count} more`
+            `<i class="fa-solid fa-chevron-down text-[0.625rem]"></i> ${count} more`
         );
     } else {
         container.find(".tl-extra").removeClass("hidden");
         container.find(".tl-last-visible-content").removeClass("pb-0").addClass("pb-6");
         $(this).data("expanded", true).html(
-            `<i class="fa-solid fa-chevron-up text-[10px]"></i> Show less`
+            `<i class="fa-solid fa-chevron-up text-[0.625rem]"></i> Show less`
         );
     }
 });
@@ -248,7 +248,7 @@ function renderDetailItems(details = [], access = {}) {
                 <td class="px-4 py-4">
                     <div class="space-y-2">
                         <p class="text-sm font-semibold text-slate-700 dark:text-slate-100">${item.access_descr ?? "-"}</p>
-                        <span class="inline-flex rounded-lg px-2.5 py-1 text-[11px] font-semibold ${item.group_category === "HARDWARE" ? "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300" : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"}">
+                        <span class="inline-flex rounded-lg px-2.5 py-1 text-[0.6875rem] font-semibold ${item.group_category === "HARDWARE" ? "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300" : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"}">
                             ${item.group_category ?? "-"}
                         </span>
                     </div>
@@ -281,7 +281,7 @@ function renderDetailItems(details = [], access = {}) {
     $("#detailItemsContainer").html(`
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
-                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-[0.15em] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[0.6875rem] uppercase tracking-[0.15em] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
                     <tr>
                         <th class="px-4 py-3 text-left font-semibold">Access Item</th>
                         <th class="px-4 py-3 text-left font-semibold">Status</th>
@@ -512,7 +512,7 @@ function renderDiscussionMessages(messages = []) {
             <div class="flex ${isMine ? "justify-end" : "justify-start"}">
                 <div class="max-w-[82%] rounded-2xl px-4 py-3 shadow-[0_8px_25px_rgba(0,0,0,.18)]
                     ${isMine ? "bg-blue-600 text-white rounded-br-md" : "bg-white border border-slate-200 text-slate-700 dark:bg-white/[0.04] dark:border-white/[0.06] dark:text-slate-200 rounded-bl-md"}">
-                    <div class="mb-0 flex items-center gap-2 text-[11px] font-medium ${isMine ? "text-blue-100" : "text-slate-500 dark:text-slate-400"}">
+                    <div class="mb-0 flex items-center gap-2 text-[0.6875rem] font-medium ${isMine ? "text-blue-100" : "text-slate-500 dark:text-slate-400"}">
                         <span>${item.username ?? "-"}</span>
                         <span>•</span>
                         <span>${formatDate(item.message_date ?? item.created_at)}</span>

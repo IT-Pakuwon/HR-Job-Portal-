@@ -11,7 +11,7 @@
 
     .select2-selection__rendered {
         line-height: normal !important;
-        font-size: 14px;
+        font-size: 0.875rem;
         color: #374151;
     }
 
@@ -26,7 +26,7 @@
 
         <div class="grid grid-cols-1 gap-4 md:grid-cols-9">
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date From
                 </label>
                 <input type="date" id="f_date_from"
@@ -34,7 +34,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date To
                 </label>
                 <input type="date" id="f_date_to"
@@ -42,7 +42,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     CS ID
                 </label>
                 <input type="text" id="f_csid" placeholder="CS-xxxx"
@@ -50,7 +50,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     SPPBJKT
                 </label>
                 <input type="text" id="f_sppbjkt" placeholder="PB-xxxx"
@@ -58,7 +58,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Doc Type
                 </label>
                 <select id="f_doc_type" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
@@ -71,7 +71,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Department
                 </label>
                 <select id="f_department" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
@@ -83,7 +83,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Requester
                 </label>
                 <input type="text" id="f_requester" placeholder="username / name"
@@ -91,7 +91,7 @@
             </div>
 
             {{-- <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Status
                 </label>
                 <select id="f_status"
@@ -208,7 +208,7 @@
 
             <table id="trackingTable" class="min-w-full text-sm text-gray-700 dark:text-gray-300">
 
-                <thead class="bg-gray-50 text-[11px] uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                <thead class="bg-gray-50 text-[0.6875rem] uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
                     <tr>
                         {{-- <th></th> --}}
                         <th class="px-3 py-3">CS ID</th>
@@ -538,21 +538,21 @@
                 bg: 'bg-red-50 dark:bg-red-900/20',
                 bar: 'bg-red-500'
             };
-            statusLabel = `<span class="text-[10px] text-red-500 font-semibold">Overdue</span>`;
+            statusLabel = `<span class="text-[0.625rem] text-red-500 font-semibold">Overdue</span>`;
         } else if (current === total) {
             color = {
                 text: 'text-yellow-700 dark:text-yellow-400',
                 bg: 'bg-yellow-50 dark:bg-yellow-900/20',
                 bar: 'bg-yellow-500'
             };
-            statusLabel = `<span class="text-[10px] text-yellow-600">Due Today</span>`;
+            statusLabel = `<span class="text-[0.625rem] text-yellow-600">Due Today</span>`;
         } else if (current >= total * 0.7) {
             color = {
                 text: 'text-orange-600 dark:text-orange-400',
                 bg: 'bg-orange-50 dark:bg-orange-900/20',
                 bar: 'bg-orange-400'
             };
-            statusLabel = `<span class="text-[10px] text-orange-500">Near Limit</span>`;
+            statusLabel = `<span class="text-[0.625rem] text-orange-500">Near Limit</span>`;
         }
 
         return `
@@ -561,7 +561,7 @@
                 <!-- TOP TEXT -->
                 <div class="flex items-center justify-between ${color.text}">
                     <span class="font-semibold text-xs">${current}</span>
-                    <span class="text-[10px] opacity-70">/ ${total}</span>
+                    <span class="text-[0.625rem] opacity-70">/ ${total}</span>
                 </div>
 
                 <!-- PROGRESS BAR -->
@@ -725,11 +725,11 @@
                                 <!-- RIGHT -->
                                 <div class="text-right">
 
-                                    <div class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${badgeClass}">
+                                    <div class="inline-block px-2 py-0.5 rounded text-[0.6875rem] font-semibold ${badgeClass}">
                                         ${step.status_label || badge}
                                     </div>
 
-                                    <div class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
+                                    <div class="text-[0.6875rem] text-gray-400 dark:text-gray-500 mt-1">
                                         ${step.at || '-'}
                                     </div>
 

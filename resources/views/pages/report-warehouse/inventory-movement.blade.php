@@ -11,7 +11,7 @@
 
     .select2-selection__rendered {
         line-height: normal !important;
-        font-size: 14px;
+        font-size: 0.875rem;
         color: #374151;
     }
 
@@ -28,7 +28,7 @@
 
             <!-- Date From -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date From
                 </label>
                 <input type="date" id="mv_date_from"
@@ -37,7 +37,7 @@
 
             <!-- Date To -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date To
                 </label>
                 <input type="date" id="mv_date_to"
@@ -46,7 +46,7 @@
 
             <!-- Inventory -->
             {{-- <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Inventory ID
                 </label>
                 <input type="text" id="mv_inventoryid" placeholder="Item code"
@@ -54,7 +54,7 @@
             </div> --}}
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Inventory ID
                 </label>
 
@@ -64,7 +64,7 @@
             </div>
             <!-- Reference -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Reference No
                 </label>
                 <input type="text" id="mv_refnbr" placeholder="Ref number"
@@ -72,7 +72,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Transaction Type
                 </label>
 
@@ -134,7 +134,7 @@
 
             <table id="movementTable" class="min-w-full text-sm text-gray-700 dark:text-gray-300">
 
-                <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                <thead class="bg-gray-50 text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:bg-gray-900 dark:text-gray-400">
 
                     <tr>
 

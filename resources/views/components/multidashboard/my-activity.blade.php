@@ -10,7 +10,7 @@
     $selectCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white';
     $thCls = 'px-3 py-2 font-semibold';
     $tdCls = 'ma-chip whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300';
-    $pillCls = $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600';
+    $pillCls = $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600';
     $rowCls = 'border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30';
     $theadCls = 'border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400';
     $pagerBtn = 'rounded border border-slate-300 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600';
@@ -202,7 +202,7 @@
                                     <td class="{{ $tdCls }}" x-text="fmt(d.date)"></td>
                                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300" x-text="d.info || '-'"></td>
                                     <td class="whitespace-nowrap px-3 py-2 align-top">
-                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold" :class="statusClass(d.code)" x-text="d.status"></span>
+                                        <span class="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold" :class="statusClass(d.code)" x-text="d.status"></span>
                                     </td>
                                 </tr>
                             </template>
@@ -270,7 +270,7 @@
                                 <tr class="{{ $rowCls }} ma-r ma-r-msg">
                                     <td class="whitespace-nowrap px-3 py-2 align-top">
                                         <a x-show="m.href" :href="m.href" target="_blank" rel="noopener noreferrer" class="{{ $pillCls }}" x-text="m.docid"></a>
-                                        <span x-show="!m.href" class="{{ $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white dark:bg-blue-700' }}" x-text="m.docid"></span>
+                                        <span x-show="!m.href" class="{{ $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white dark:bg-blue-700' }}" x-text="m.docid"></span>
                                         <small class="ma-fsize" x-text="m.type"></small>
                                     </td>
                                     <td class="{{ $tdCls }} ma-xcol" x-text="m.type"></td>
@@ -279,7 +279,7 @@
                                     <td class="{{ $tdCls }}" x-text="fmt(m.date)"></td>
                                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">
                                         <b x-show="msgScope === 'others' && m.by" class="ma-by" x-text="m.by"></b>
-                                        <span x-show="m.private" class="mr-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">Private</span>
+                                        <span x-show="m.private" class="mr-1 rounded-full bg-amber-100 px-2 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">Private</span>
                                         <span class="whitespace-pre-line break-words" x-text="m.text"></span>
                                     </td>
                                 </tr>

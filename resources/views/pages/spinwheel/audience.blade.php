@@ -6,7 +6,7 @@
 
     <div class="max-w-9xl mx-auto w-full">
 
-        <div id="spinwheelRoot" class="spinwheel-dark relative flex h-[calc(100dvh-72px)] flex-col overflow-y-auto rounded-3xl bg-gradient-to-br from-[#0b0a1a] via-[#151129] to-[#0b0a1a] p-4 shadow-2xl ring-1 ring-white/10 sm:p-8">
+        <div id="spinwheelRoot" class="spinwheel-dark relative flex h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto rounded-3xl bg-gradient-to-br from-[#0b0a1a] via-[#151129] to-[#0b0a1a] p-4 shadow-2xl ring-1 ring-white/10 sm:p-8">
 
             <div class="neon-dots pointer-events-none absolute inset-0 opacity-30"></div>
 

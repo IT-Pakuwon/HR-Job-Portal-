@@ -315,7 +315,7 @@
     .sb-root .sb-item--btn {
         min-height: 40px;
         padding: 6px 12px;
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 500;
         line-height: 1rem;
         text-align: left;
@@ -372,14 +372,14 @@
     .sb-root .sb-item > a,
     .sb-root .sb-item > a span,
     .sb-root .sidebar-link {
-        font-size: 12px;
+        font-size: 0.75rem;
         line-height: 1rem;
     }
 
     /* Nested links reuse the pill look */
     .sb-root .sidebar-link {
         border-radius: 10px;
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 500;
         line-height: 1rem;
         color: var(--sb-muted);
@@ -514,7 +514,7 @@
         flex: 1;
         min-width: 0;
         padding: 8px 10px;
-        font-size: 12px;
+        font-size: 0.75rem;
         line-height: 1rem;
         font-weight: 400;
         color: var(--sb-muted);
@@ -571,7 +571,7 @@
        V3 — clean flat list (settings-menu style). Overrides earlier blocks.
        ===================================================================== */
     .sb-root {
-        --sb-fs: 12px;               /* one size for every row label */
+        --sb-fs: 0.75rem;            /* one size for every row label */
         --sb-strong: #0f172a;
         --sb-tint: color-mix(in srgb, var(--color-sky-700) 11%, transparent);
         --sb-tint-text: var(--color-sky-800);
@@ -594,7 +594,7 @@
     .sb-root .sb-group {
         min-height: 32px;
         padding: 6px 12px;
-        font-size: 11px;
+        font-size: 0.6875rem;
         letter-spacing: .12em;
         color: var(--sb-muted);
         background: transparent;
@@ -726,7 +726,7 @@
     .sb-root .sb-group {
         min-height: 44px;
         padding: 6px 8px 6px 6px;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 700;
         letter-spacing: .14em;
         color: var(--sb-hdr-text);

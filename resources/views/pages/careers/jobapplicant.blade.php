@@ -874,7 +874,7 @@
                         data: 'docid',
                         name: 'docid',
                         render: function(data, type, row) {
-                            return `<a href="/showcareers/${row.eid}" target="_blank" rel="noopener noreferrer" class='group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white' title="Open"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${data}</span></a>`;
+                            return `<a href="/showcareers/${row.eid}" target="_blank" rel="noopener noreferrer" class='group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white' title="Open"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${data}</span></a>`;
                         }
                     },
                     {
@@ -1261,7 +1261,7 @@
                                 <div class="rounded-2xl border ${r.is_this ? 'border-indigo-300 bg-white ring-2 ring-indigo-200/70 dark:border-indigo-500/40 dark:bg-white/5 dark:ring-indigo-500/20' : 'border-gray-200 bg-white hover:shadow-md dark:border-white/10 dark:bg-white/5'} p-4 shadow-sm transition-shadow">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <a href="/showcareers/${r.eid}" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-300">${esc(r.docid)}</a>
-                                        ${r.is_this ? '<span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">This row</span>' : ''}
+                                        ${r.is_this ? '<span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-white">This row</span>' : ''}
                                         <span class="ml-auto inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[r.status] || tone.Active}">${esc(r.status)}</span>
                                     </div>
                                     <p class="mt-2 text-sm font-medium text-gray-800 dark:text-gray-100">💼 ${esc(r.job || '—')}</p>
@@ -1402,7 +1402,7 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <span class="font-semibold text-gray-800 dark:text-gray-100">${esc(r.docid)}</span>
-                                            ${isThisRow ? '<span class="rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">This row</span>' : ''}
+                                            ${isThisRow ? '<span class="rounded-full bg-amber-500 px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-white">This row</span>' : ''}
                                             <span class="ml-auto inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}">${esc(r.status_label)}</span>
                                         </div>
                                         <p class="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">${esc(r.full_name || '—')}</p>

@@ -102,15 +102,15 @@
                         <div class="mt-5 flex gap-0 border-t border-gray-100 pt-4 dark:border-gray-700">
                             <div class="flex-1 text-center">
                                 <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $applicant->age ?: ($applicant->date_of_birth ? \Carbon\Carbon::parse($applicant->date_of_birth)->age : '-') }}</p>
-                                <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Age</p>
+                                <p class="text-[0.625rem] font-semibold uppercase tracking-widest text-gray-400">Age</p>
                             </div>
                             <div class="flex-1 border-x border-gray-100 text-center dark:border-gray-700">
                                 <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $applicant->height }}</p>
-                                <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Height (cm)</p>
+                                <p class="text-[0.625rem] font-semibold uppercase tracking-widest text-gray-400">Height (cm)</p>
                             </div>
                             <div class="flex-1 text-center">
                                 <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $applicant->weight }}</p>
-                                <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Weight (kg)</p>
+                                <p class="text-[0.625rem] font-semibold uppercase tracking-widest text-gray-400">Weight (kg)</p>
                             </div>
                         </div>
                     </div>
@@ -228,28 +228,28 @@
                     <div class="grid grid-cols-2 gap-px bg-gray-100 dark:bg-gray-700">
                         <div class="bg-white px-5 py-4 dark:bg-gray-800">
                             <div class="mb-1 flex items-center gap-2">
-                                <span class="flex h-5 w-5 items-center justify-center rounded bg-[#1877F2] text-[9px] font-black text-white">f</span>
+                                <span class="flex h-5 w-5 items-center justify-center rounded bg-[#1877F2] text-[0.5625rem] font-black text-white">f</span>
                                 <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Facebook</span>
                             </div>
                             <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_facebook_account ?: '—' }}</p>
                         </div>
                         <div class="bg-white px-5 py-4 dark:bg-gray-800">
                             <div class="mb-1 flex items-center gap-2">
-                                <span class="flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 text-[9px] font-black text-white">ig</span>
+                                <span class="flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 text-[0.5625rem] font-black text-white">ig</span>
                                 <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Instagram</span>
                             </div>
                             <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_instagram_account ?: '—' }}</p>
                         </div>
                         <div class="bg-white px-5 py-4 dark:bg-gray-800">
                             <div class="mb-1 flex items-center gap-2">
-                                <span class="flex h-5 w-5 items-center justify-center rounded bg-black text-[9px] font-black text-white">&#120143;</span>
+                                <span class="flex h-5 w-5 items-center justify-center rounded bg-black text-[0.5625rem] font-black text-white">&#120143;</span>
                                 <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Twitter / X</span>
                             </div>
                             <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_x_account ?: '—' }}</p>
                         </div>
                         <div class="bg-white px-5 py-4 dark:bg-gray-800">
                             <div class="mb-1 flex items-center gap-2">
-                                <span class="flex h-5 w-5 items-center justify-center rounded bg-[#0A66C2] text-[9px] font-black text-white">in</span>
+                                <span class="flex h-5 w-5 items-center justify-center rounded bg-[#0A66C2] text-[0.5625rem] font-black text-white">in</span>
                                 <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">LinkedIn</span>
                             </div>
                             <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_linkedin_account ?: '—' }}</p>

@@ -30,7 +30,7 @@
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 pb-1 pt-5">
             <div class="min-w-0 shrink-0">
                 @if($subtitle)
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
                 @endif
                 @if($title)
                     <h3 @if($titleId) id="{{ $titleId }}" @endif class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">{{ $title }}</h3>

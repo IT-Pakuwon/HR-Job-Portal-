@@ -299,7 +299,7 @@
                 if (number.length < 9 || number.length > 15) return text;
 
                 return `<a href="https://wa.me/${number}" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp"
-                           class="group/wa inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 py-0.5 pl-0.5 pr-3 text-[13px] font-semibold tabular-nums text-emerald-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white">
+                           class="group/wa inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 py-0.5 pl-0.5 pr-3 text-[0.8125rem] font-semibold tabular-nums text-emerald-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white">
                             <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm text-white transition-colors duration-200 group-hover/wa:bg-white group-hover/wa:text-emerald-600"><i class="fab fa-whatsapp"></i></span>
                             <span>${label}</span>
                         </a>`;
@@ -324,7 +324,7 @@
 
             // "Add Correspondent" row button, with how many the tenant already has
             const corBtnCls = 'relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-xs transition-all duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-md active:translate-y-0 active:scale-90 border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-600 hover:bg-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white';
-            const corCountCls = 'absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-900';
+            const corCountCls = 'absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-900';
 
             const histBtnCls = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-xs transition-all duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-md active:translate-y-0 active:scale-90 border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-600 hover:bg-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-slate-600 dark:hover:text-white';
 
@@ -836,9 +836,9 @@
                 <ul class="mt-2.5 divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-white/5">${changes.map(c => `
                     <li class="px-3 py-2.5">
                         <p class="text-xs text-gray-400">${tntText(c.field)}</p>
-                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
+                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[0.8125rem]">
                             ${c.from ? `<span class="min-w-0 break-words rounded-md bg-gray-100 px-2 py-0.5 text-gray-500 line-through dark:bg-white/5 dark:text-gray-400">${historyValue(c.from)}</span>
-                                        <i class="fas fa-arrow-right text-[10px] text-gray-300 dark:text-gray-600"></i>` : ''}
+                                        <i class="fas fa-arrow-right text-[0.625rem] text-gray-300 dark:text-gray-600"></i>` : ''}
                             ${c.to ? `<span class="min-w-0 break-words rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">${historyValue(c.to)}</span>`
                                    : '<span class="italic text-gray-400">Removed</span>'}
                         </div>
@@ -855,12 +855,12 @@
 
                 return `
                     ${badges ? `<div class="mt-2.5 flex flex-wrap items-center gap-2">${badges}</div>` : ''}
-                    ${place ? `<p class="mt-2 flex items-start gap-1.5 text-[13px] text-gray-600 dark:text-gray-300"><i class="fas fa-location-dot mt-1 text-xs text-gray-300 dark:text-gray-600"></i><span class="min-w-0 break-words">${tntText(place)}</span></p>` : ''}
+                    ${place ? `<p class="mt-2 flex items-start gap-1.5 text-[0.8125rem] text-gray-600 dark:text-gray-300"><i class="fas fa-location-dot mt-1 text-xs text-gray-300 dark:text-gray-600"></i><span class="min-w-0 break-words">${tntText(place)}</span></p>` : ''}
                     <details class="group mt-2.5">
                         <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400 [&::-webkit-details-marker]:hidden">
-                            <i class="fas fa-chevron-right text-[10px] transition-transform group-open:rotate-90"></i>All details (${fields.length})
+                            <i class="fas fa-chevron-right text-[0.625rem] transition-transform group-open:rotate-90"></i>All details (${fields.length})
                         </summary>
-                        <dl class="mt-2 divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white text-[13px] dark:divide-white/10 dark:border-white/10 dark:bg-white/5">${fields.map(f => `
+                        <dl class="mt-2 divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white text-[0.8125rem] dark:divide-white/10 dark:border-white/10 dark:bg-white/5">${fields.map(f => `
                             <div class="flex items-start justify-between gap-3 px-3 py-2">
                                 <dt class="shrink-0 text-gray-400">${tntText(f.field)}</dt>
                                 <dd class="min-w-0 break-words text-right font-medium text-gray-800 dark:text-gray-100">${historyValue(f.to)}</dd>
@@ -875,7 +875,7 @@
                 let at = when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}, ${when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : '-';
                 // a starting record carries the tenant's last save, not who started the history
                 let by = entry.action === 'BASELINE' ? 'Last saved by' : 'By';
-                let count = entry.first ? '' : `<span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-300">${entry.changes.length} change${entry.changes.length > 1 ? 's' : ''}</span>`;
+                let count = entry.first ? '' : `<span class="rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-300">${entry.changes.length} change${entry.changes.length > 1 ? 's' : ''}</span>`;
 
                 // a timeline: the line runs down through the entries, the last one ends it
                 return `

@@ -14,12 +14,14 @@
             <div class="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
                 <div>
                     <label class="agr-label" for="jobs_cpny_filter">Company</label>
-                    <select id="jobs_cpny_filter" class="agr-input agr-select2">
+                    <x-ts-filter icon="fa-building">
+                    <select id="jobs_cpny_filter">
                         <option value="">All Companies</option>
                         @foreach ($allCompanies as $c)
                             <option value="{{ $c->cpny_id }}">{{ $c->cpny_name }}</option>
                         @endforeach
                     </select>
+                    </x-ts-filter>
                 </div>
 
                 @php
@@ -27,12 +29,14 @@
                 @endphp
                 <div>
                     <label class="agr-label" for="jobs_property_type">Property Type</label>
-                    <select id="jobs_property_type" class="agr-input agr-select2">
+                    <x-ts-filter icon="fa-layer-group">
+                    <select id="jobs_property_type">
                         <option value="">All Property Types</option>
                         @foreach ($propertyTypes as $code)
                             <option value="{{ $code }}">{{ $propertyTypeLabels[$code] ?? $code }}</option>
                         @endforeach
                     </select>
+                    </x-ts-filter>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">

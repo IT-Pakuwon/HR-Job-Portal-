@@ -1060,7 +1060,7 @@ FORM VALIDATION
         display: block;
         margin-top: 6px;
 
-        font-size: 12px;
+        font-size: 0.75rem;
         color: #dc2626;
 
     }
@@ -1314,7 +1314,7 @@ ICON BUTTON
         width: 18px;
         height: 18px;
 
-        font-size: 11px;
+        font-size: 0.6875rem;
 
         border: 1px solid var(--ui-border);
         border-radius: 4px;
@@ -1388,7 +1388,7 @@ TABLE WRAP FIX
     .voucher-filter{
         padding:6px 10px;
         border-radius:10px;
-        font-size:11px;
+        font-size:0.6875rem;
         font-weight:600;
         transition:.2s;
         background:#f3f4f6;
@@ -1434,7 +1434,7 @@ TABLE WRAP FIX
     .booking-filter{
         padding:6px 10px;
         border-radius:10px;
-        font-size:11px;
+        font-size:0.6875rem;
         font-weight:600;
         transition:.2s;
         background:#f3f4f6;

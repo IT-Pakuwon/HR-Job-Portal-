@@ -83,7 +83,7 @@
         const input = event.target.closest('[data-master-toggle]'); if(!input || input.disabled)return;
         const old = Number(input.dataset.old); input.disabled = true;
         try {
-            const confirm = await Swal.fire({icon:'question',title:'Ubah status user?',text:input.checked ? 'User akan diaktifkan.' : 'User akan dinonaktifkan.',showCancelButton:true,confirmButtonText:'Ya, Ubah',cancelButtonText:'Batal',confirmButtonColor:'#2563eb',focusCancel:true});
+            const confirm = await Swal.fire({icon:'question',title:'Ubah status user?',text:input.checked ? 'User akan diaktifkan.' : 'User akan dinonaktifkan.',showCancelButton:true,confirmButtonText:'Ya, Ubah',cancelButtonText:'Batal',confirmButtonColor:'var(--color-sky-700, #2563eb)',focusCancel:true});
             if(!confirm.isConfirmed) {input.checked = old === 1;return;}
             await request(`${base}/${input.dataset.id}/toggle`,'PUT',{status:input.checked ? 1 : 0,expected:old});table.ajax.reload(null,false);
         } catch(error) {input.checked = old === 1;notify('error','Status belum disimpan',error.message);table.ajax.reload(null,false);}

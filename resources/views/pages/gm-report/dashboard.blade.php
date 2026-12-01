@@ -5,7 +5,7 @@
         .gm-section-tab {
             padding: 10px 2px;
             margin-right: 28px;
-            font-size: 13.5px;
+            font-size: 0.84375rem;
             font-weight: 500;
             color: #94a3b8;
             border-bottom: 2px solid transparent;
@@ -133,10 +133,10 @@
 
             <div class="flex items-center justify-between px-0.5">
                 <span
-                    class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Budget
+                    class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Budget
                     Overview</span>
                 <span id="gmBudgetLastUpdated"
-                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -276,10 +276,10 @@
         <div id="gmSectionPgcard" class="mt-2 space-y-3">
 
             <div class="flex items-center justify-between px-0.5">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">PG
+                <span class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">PG
                     Card Overview</span>
                 <span id="gmPgcardLastUpdated"
-                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -323,7 +323,7 @@
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <p
-                                        class="text-[9px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                        class="text-[0.5625rem] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                                         Total Transactions</p>
                                     <p id="pgcardKpiTxn"
                                         class="text-base font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white">
@@ -344,7 +344,7 @@
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <p
-                                        class="text-[9px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                        class="text-[0.5625rem] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                                         Total Spending</p>
                                     <p id="pgcardKpiSpending"
                                         class="text-base font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white">
@@ -365,7 +365,7 @@
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <p
-                                        class="text-[9px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                        class="text-[0.5625rem] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                                         Active Members</p>
                                     <p id="pgcardKpiMembers"
                                         class="text-base font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white">
@@ -386,7 +386,7 @@
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <p
-                                        class="text-[9px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                        class="text-[0.5625rem] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                                         Avg Transaction</p>
                                     <p id="pgcardKpiAvg"
                                         class="text-base font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white">
@@ -410,10 +410,10 @@
                             <div class="h-4 w-px bg-slate-200 dark:bg-slate-700"></div>
                             <div class="flex items-center gap-1">
                                 <button id="pgcardCustMetric_transaction" type="button"
-                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[10px] font-semibold transition"
+                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[0.625rem] font-semibold transition"
                                     title="Sort by transaction count">By Transaction</button>
                                 <button id="pgcardCustMetric_spending" type="button"
-                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[10px] font-semibold transition"
+                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[0.625rem] font-semibold transition"
                                     title="Sort by total spending">By Spending</button>
                             </div>
                         </div>
@@ -432,10 +432,10 @@
                             <div class="h-4 w-px bg-slate-200 dark:bg-slate-700"></div>
                             <div class="flex items-center gap-1">
                                 <button id="pgcardTenMetric_transaction" type="button"
-                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[10px] font-semibold transition"
+                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[0.625rem] font-semibold transition"
                                     title="Sort by transaction count">By Transaction</button>
                                 <button id="pgcardTenMetric_spending" type="button"
-                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[10px] font-semibold transition"
+                                    class="pgcard-metric-idle rounded-lg px-2 py-1 text-[0.625rem] font-semibold transition"
                                     title="Sort by total spending">By Spending</button>
                             </div>
                         </div>
@@ -464,15 +464,15 @@
                     <x-slot:headerEnd>
                         <div class="flex items-center gap-1">
                             <button id="pgcardTrendTab_txn" type="button"
-                                class="pgcard-tab-active rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">
+                                class="pgcard-tab-active rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">
                                 Transactions
                             </button>
                             <button id="pgcardTrendTab_members" type="button"
-                                class="pgcard-tab-idle rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">
+                                class="pgcard-tab-idle rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">
                                 Members
                             </button>
                             <button id="pgcardTrendTab_spending" type="button"
-                                class="pgcard-tab-idle rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">
+                                class="pgcard-tab-idle rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">
                                 Spending
                             </button>
                         </div>
@@ -489,11 +489,11 @@
                     <x-slot:headerEnd>
                         <div class="flex items-center gap-1">
                             <button id="pgcardCmpTab_campaign" type="button"
-                                class="pgcard-tab-active rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">
+                                class="pgcard-tab-active rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">
                                 By Transaction
                             </button>
                             <button id="pgcardCmpTab_customer" type="button"
-                                class="pgcard-tab-idle rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">
+                                class="pgcard-tab-idle rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">
                                 By Customer
                             </button>
                         </div>
@@ -523,7 +523,7 @@
                         class="flex flex-1 flex-col" gradient="linear-gradient(to right,#06B6D4,#8B5CF6)">
                         <x-slot:headerEnd>
                             <select id="pgcardMallStatusFilter"
-                                class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[0.6875rem] font-medium text-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                                 <option value="VALID">Valid</option>
                                 <option value="">All Status</option>
                                 <option value="EXPIRED">Expired</option>
@@ -549,10 +549,10 @@
 
             <div class="flex items-center justify-between px-0.5">
                 <span
-                    class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Operation
+                    class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Operation
                     · Isort Overview</span>
                 <span id="gmIsortLastUpdated"
-                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -586,7 +586,7 @@
                         </colgroup>
                         <thead>
                             <tr
-                                class="border-b border-slate-200 bg-white text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:border-slate-700/60 dark:bg-slate-900 dark:text-slate-500">
+                                class="border-b border-slate-200 bg-white text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:border-slate-700/60 dark:bg-slate-900 dark:text-slate-500">
                                 <th class="py-2 pl-4 pr-2">Company</th>
                                 <th class="py-2 pr-2 text-right">Total</th>
                                 <th class="py-2 pr-2 text-right">Open</th>
@@ -645,10 +645,10 @@
 
             <div class="flex items-center justify-between px-0.5">
                 <span
-                    class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Parking
+                    class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Parking
                     · Valet Overview</span>
                 <span id="gmValetLastUpdated"
-                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -699,7 +699,7 @@
                         </div>
                         <div class="min-w-0">
                             <p
-                                class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                                 Total Valet</p>
                             <p id="valetTotalValet"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-slate-900 sm:text-2xl dark:text-white">
@@ -719,11 +719,11 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-blue-500">Income Valet</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-blue-500">Income Valet</p>
                             <p id="valetIncomeService"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-blue-600 sm:text-2xl dark:text-blue-400">
                                 —</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500">excl. parking</p>
+                            <p class="text-[0.625rem] text-slate-400 dark:text-slate-500">excl. parking</p>
                         </div>
                     </div>
 
@@ -739,12 +739,12 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-500">Income Parkir
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-emerald-500">Income Parkir
                             </p>
                             <p id="valetIncomeParking"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-emerald-600 sm:text-2xl dark:text-emerald-400">
                                 —</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500">from valet</p>
+                            <p class="text-[0.625rem] text-slate-400 dark:text-slate-500">from valet</p>
                         </div>
                     </div>
 
@@ -760,11 +760,11 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-amber-500">Avg Duration</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-amber-500">Avg Duration</p>
                             <p id="valetAvgDuration"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-amber-600 sm:text-2xl dark:text-amber-400">
                                 —</p>
-                            <p id="valetTurnover" class="text-[10px] text-slate-400 dark:text-slate-500">—/day
+                            <p id="valetTurnover" class="text-[0.625rem] text-slate-400 dark:text-slate-500">—/day
                                 turnover</p>
                         </div>
                     </div>
@@ -781,11 +781,11 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-pink-500">Member Hotel</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-pink-500">Member Hotel</p>
                             <p id="valetTotalMember"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-pink-600 sm:text-2xl dark:text-pink-400">
                                 —</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500">free parking</p>
+                            <p class="text-[0.625rem] text-slate-400 dark:text-slate-500">free parking</p>
                         </div>
                     </div>
 
@@ -808,7 +808,7 @@
                         <p id="valetRedemptionRate"
                             class="text-center text-2xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white">
                             —</p>
-                        <p class="text-center text-[10px] text-slate-400 dark:text-slate-500">of valets used a voucher
+                        <p class="text-center text-[0.625rem] text-slate-400 dark:text-slate-500">of valets used a voucher
                         </p>
                         <div id="valetRedemptionDonut" class="flex-1"></div>
                     </div>
@@ -823,10 +823,10 @@
 
             <div class="flex items-center justify-between px-0.5">
                 <span
-                    class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Event
+                    class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Event
                     Overview</span>
                 <span id="gmEventLastUpdated"
-                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -846,7 +846,7 @@
                         <div id="eventGanttCompanyFilter" class="flex flex-wrap items-center gap-1.5"></div>
                         <div class="h-3 w-px bg-slate-200 dark:bg-slate-700"></div>
                         <div
-                            class="flex items-center gap-3 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                            class="flex items-center gap-3 text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400">
                             <span class="inline-flex items-center gap-1"><span
                                     class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Ongoing</span>
                             <span class="inline-flex items-center gap-1"><span
@@ -860,7 +860,7 @@
                     <div class="grid grid-cols-[150px_1fr] gap-3">
                         <div></div>
                         <div id="eventGanttAxis"
-                            class="relative mb-1 h-4 text-[9px] font-semibold text-slate-400 dark:text-slate-500">
+                            class="relative mb-1 h-4 text-[0.5625rem] font-semibold text-slate-400 dark:text-slate-500">
                         </div>
                     </div>
                     <div id="eventGanttRows" class="space-y-1.5">
@@ -890,12 +890,12 @@
                         </div>
                         <div class="min-w-0">
                             <p
-                                class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                                 Total Contract Value</p>
                             <p id="eventTotalContract"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-slate-900 sm:text-2xl dark:text-white">
                                 —</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500">Booked + Confirmed + Paid</p>
+                            <p class="text-[0.625rem] text-slate-400 dark:text-slate-500">Booked + Confirmed + Paid</p>
                         </div>
                     </div>
 
@@ -911,12 +911,12 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-500">Paid Revenue
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-emerald-500">Paid Revenue
                             </p>
                             <p id="eventPaidRevenue"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-emerald-600 sm:text-2xl dark:text-emerald-400">
                                 —</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500">realized</p>
+                            <p class="text-[0.625rem] text-slate-400 dark:text-slate-500">realized</p>
                         </div>
                     </div>
 
@@ -932,7 +932,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-amber-500">Total Events</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-amber-500">Total Events</p>
                             <p id="eventTotalCount"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-amber-600 sm:text-2xl dark:text-amber-400">
                                 —</p>
@@ -951,7 +951,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-violet-500">Avg Contract
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-violet-500">Avg Contract
                                 Value</p>
                             <p id="eventAvgContract"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-violet-600 sm:text-2xl dark:text-violet-400">
@@ -971,7 +971,7 @@
                         <table class="w-full min-w-[420px] text-left text-xs">
                             <thead>
                                 <tr
-                                    class="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:border-slate-700/60 dark:text-slate-500">
+                                    class="border-b border-slate-200 text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:border-slate-700/60 dark:text-slate-500">
                                     <th class="py-2 pr-2">Event Type</th>
                                     <th class="py-2 pr-2 text-right">Count</th>
                                     <th class="py-2 pr-2 text-right">Total Contract</th>
@@ -1033,10 +1033,10 @@
 
             <div class="flex items-center justify-between px-0.5">
                 <span
-                    class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Voucher
+                    class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Voucher
                     &amp; Product Overview</span>
                 <span id="gmVplLastUpdated"
-                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -1067,7 +1067,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-violet-500">Total Voucher
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-violet-500">Total Voucher
                                 Stock</p>
                             <p id="vplTotalVoucherStock"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-violet-600 sm:text-2xl dark:text-violet-400">
@@ -1087,7 +1087,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-cyan-500">Total Product
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-cyan-500">Total Product
                                 Stock</p>
                             <p id="vplTotalProductStock"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-cyan-600 sm:text-2xl dark:text-cyan-400">
@@ -1108,12 +1108,12 @@
                         </div>
                         <div class="min-w-0">
                             <p
-                                class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                                 Total Value</p>
                             <p id="vplTotalValue"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-slate-900 sm:text-2xl dark:text-white">
                                 —</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500">stock × unit value</p>
+                            <p class="text-[0.625rem] text-slate-400 dark:text-slate-500">stock × unit value</p>
                         </div>
                     </div>
 
@@ -1129,7 +1129,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-violet-500">Voucher Value
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-violet-500">Voucher Value
                             </p>
                             <p id="vplVoucherValue"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-violet-600 sm:text-2xl dark:text-violet-400">
@@ -1149,7 +1149,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-cyan-500">Product Value</p>
+                            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-cyan-500">Product Value</p>
                             <p id="vplProductValue"
                                 class="mt-0.5 text-lg font-extrabold tabular-nums tracking-tight text-cyan-600 sm:text-2xl dark:text-cyan-400">
                                 —</p>
@@ -1167,19 +1167,19 @@
                     style="background:linear-gradient(to right,#8B5CF6,#06B6D4)"></div>
                 <div class="flex items-center justify-between px-5 pb-3 pt-5">
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                             By Company</p>
                         <h3 class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">Stock &amp; Value per
                             Company</h3>
                     </div>
                     <span id="vplAsOfBadge"
-                        class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400"></span>
+                        class="rounded-full bg-slate-100 px-2.5 py-1 text-[0.625rem] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400"></span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-140 w-full text-left text-xs">
                         <thead>
                             <tr
-                                class="border-t border-slate-100 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-500">
+                                class="border-t border-slate-100 bg-slate-50 text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-500">
                                 <th class="py-2.5 pl-5 pr-2">Company</th>
                                 <th class="py-2.5 pr-2 text-right">Voucher Stock</th>
                                 <th class="py-2.5 pr-2 text-right">Product Stock</th>
@@ -1227,11 +1227,11 @@
                     <x-slot:headerEnd>
                         <div class="flex items-center gap-1">
                             <button id="vplTopOutType_all" type="button"
-                                class="vpl-tab-active rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">All</button>
+                                class="vpl-tab-active rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">All</button>
                             <button id="vplTopOutType_v" type="button"
-                                class="vpl-tab-idle rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">Voucher</button>
+                                class="vpl-tab-idle rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">Voucher</button>
                             <button id="vplTopOutType_p" type="button"
-                                class="vpl-tab-idle rounded-lg px-2.5 py-1 text-[10px] font-semibold transition">Product</button>
+                                class="vpl-tab-idle rounded-lg px-2.5 py-1 text-[0.625rem] font-semibold transition">Product</button>
                         </div>
                     </x-slot:headerEnd>
                     <div class="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-0">

@@ -440,48 +440,48 @@
                         <div class="space-y-5 md:col-span-3">
 
                             <div>
-                                <p class="text-[11px] uppercase text-gray-400">Title</p>
+                                <p class="text-[0.6875rem] uppercase text-gray-400">Title</p>
                                 <p id="view_title" class="text-lg font-semibold"></p>
                             </div>
 
                             <div class="grid grid-cols-2 gap-4 text-sm">
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Time</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Time</p>
                                     <p id="view_time"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Room</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Room</p>
                                     <p id="view_room"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">PIC</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">PIC</p>
                                     <p id="view_pic"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Type</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Type</p>
                                     <p id="view_type"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Participants</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Participants</p>
                                     <p id="view_count"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Meeting Type</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Meeting Type</p>
                                     <p id="view_teams"></p>
                                 </div>
 
                             </div>
 
                             <div>
-                                <p class="text-[11px] uppercase text-gray-400">Description</p>
+                                <p class="text-[0.6875rem] uppercase text-gray-400">Description</p>
                                 <p id="view_descr"
-                                    class="whitespace-pre-line text-[11px] text-gray-700 dark:text-gray-300">
+                                    class="whitespace-pre-line text-[0.6875rem] text-gray-700 dark:text-gray-300">
                                 </p>
                             </div>
 
@@ -499,11 +499,11 @@
 
                                 <div class="grid grid-cols-2 gap-3 text-sm">
                                     <div>
-                                        <p class="text-[11px] uppercase text-gray-400">Meeting ID</p>
+                                        <p class="text-[0.6875rem] uppercase text-gray-400">Meeting ID</p>
                                         <p id="view_zoom_id" class="font-mono"></p>
                                     </div>
                                     <div>
-                                        <p class="text-[11px] uppercase text-gray-400">Passcode</p>
+                                        <p class="text-[0.6875rem] uppercase text-gray-400">Passcode</p>
                                         <p id="view_zoom_password" class="font-mono"></p>
                                     </div>
                                 </div>
@@ -775,11 +775,11 @@
                         html: `
                         <div class="px-1 leading-tight">
 
-                            <div class="font-medium text-[11px] whitespace-normal break-words">
+                            <div class="font-medium text-[0.6875rem] whitespace-normal break-words">
                                 ${title}
                             </div>
 
-                            <div class="text-[10px] opacity-80 whitespace-normal break-words">
+                            <div class="text-[0.625rem] opacity-80 whitespace-normal break-words">
                                 ${user || ''}
                             </div>
 
@@ -850,7 +850,7 @@
                     <div>📍 ${p.room || '-'}</div>
                     <div>👤 ${p.user || '-'}</div>
 
-                    <div class="text-[11px] px-2 py-1 rounded bg-gray-100 inline-block dark:bg-gray-900">
+                    <div class="text-[0.6875rem] px-2 py-1 rounded bg-gray-100 inline-block dark:bg-gray-900">
                         ${status}
                     </div>
 
@@ -1139,8 +1139,8 @@
                         const initials = displayName.charAt(0).toUpperCase();
 
                         const badge = p.type === 'external' ?
-                            `<span class="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-600">External</span>` :
-                            `<span class="text-[10px] px-2 py-0.5 rounded bg-gray-200 text-gray-700 dark:text-gray-300">Internal</span>`;
+                            `<span class="text-[0.625rem] px-2 py-0.5 rounded bg-blue-100 text-blue-600">External</span>` :
+                            `<span class="text-[0.625rem] px-2 py-0.5 rounded bg-gray-200 text-gray-700 dark:text-gray-300">Internal</span>`;
 
                         container.innerHTML += `
                 <div class="flex items-center gap-3 bg-white dark:bg-gray-900 p-2 rounded-lg border">

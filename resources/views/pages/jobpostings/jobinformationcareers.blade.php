@@ -33,7 +33,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <span class="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest backdrop-blur">{{ $jobposting->docid }}</span>
+                    <span class="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-widest backdrop-blur">{{ $jobposting->docid }}</span>
                     <h2 class="mt-1.5 text-2xl font-bold leading-tight tracking-tight">{{ $jobposting->job_title }}</h2>
                     <p class="mt-1 text-sm text-white/80">
                         {{ $companyName ?? $jobposting->cpnyid ?? '—' }}
@@ -65,7 +65,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">{{ $t['label'] }}</p>
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{{ $t['label'] }}</p>
                     <p class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100" title="{{ $t['value'] }}">{{ $t['value'] ?: '—' }}</p>
                 </div>
             </div>

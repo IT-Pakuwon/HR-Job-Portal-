@@ -87,7 +87,7 @@
                                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>
                                         Selected Members
                                     </label>
-                                    <span id="membersSelectedCount" class="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">0</span>
+                                    <span id="membersSelectedCount" class="rounded-full bg-indigo-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">0</span>
                                 </div>
                                 <div id="selectedMembersBox" class="flex min-h-14 flex-wrap content-start gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-3 dark:border-slate-600 dark:bg-slate-700/30">
                                     <span class="flex w-full items-center justify-center gap-1.5 py-2 text-xs text-slate-400">
@@ -113,7 +113,7 @@
                             </div>
                             <div class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-600">
                                 <table class="w-full text-sm">
-                                    <thead class="sticky top-0 z-10 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500 dark:bg-slate-700 dark:text-slate-300">
+                                    <thead class="sticky top-0 z-10 bg-slate-50 text-[0.6875rem] uppercase tracking-wide text-slate-500 dark:bg-slate-700 dark:text-slate-300">
                                         <tr>
                                             <th class="w-10 px-3 py-2.5"></th>
                                             <th class="px-2 py-2.5 text-left font-semibold">Name</th>
@@ -156,7 +156,7 @@
                 <div class="relative flex items-start justify-between overflow-hidden bg-linear-to-r from-indigo-600 to-violet-600 px-7 py-6">
                     <div class="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10"></div>
                     <div class="relative min-w-0">
-                        <p id="detailTeamId" class="font-mono text-[11px] text-indigo-100/80"></p>
+                        <p id="detailTeamId" class="font-mono text-[0.6875rem] text-indigo-100/80"></p>
                         <h2 id="detailTeamName" class="mt-0.5 truncate text-lg font-semibold text-white">Team</h2>
                     </div>
                     <button id="closeTeamDetailModal" type="button"
@@ -176,7 +176,7 @@
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>
                                 Members
                             </label>
-                            <span id="detailMemberCount" class="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">0</span>
+                            <span id="detailMemberCount" class="rounded-full bg-indigo-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">0</span>
                         </div>
                         <div id="detailMembersList" class="space-y-1.5"></div>
                     </div>
@@ -245,7 +245,7 @@
                 const m = selectedMembers[username];
                 $box.append(`
                     <span class="member-chip inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-1.5 text-xs shadow-sm dark:border-slate-600 dark:bg-slate-700">
-                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${avatarColor(m.username)}">${initials(m.name)}</span>
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.625rem] font-bold ${avatarColor(m.username)}">${initials(m.name)}</span>
                         <span class="font-medium text-slate-700 dark:text-slate-200">${m.name}</span>
                         <span class="text-slate-400">${m.username}</span>
                         <button type="button" data-username="${m.username}" title="Remove"
@@ -290,10 +290,10 @@
                         <td class="px-3 py-2"><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" ${checked ? 'checked' : ''}></td>
                         <td class="px-2 py-2">
                             <div class="flex items-center gap-2">
-                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${avatarColor(u.username)}">${initials(u.name)}</span>
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold ${avatarColor(u.username)}">${initials(u.name)}</span>
                                 <div class="min-w-0">
                                     <p class="truncate text-slate-700 dark:text-slate-200">${u.name}</p>
-                                    <p class="truncate text-[11px] text-slate-400">${u.username}${u.jabatan ? ' · ' + u.jabatan : ''}</p>
+                                    <p class="truncate text-[0.6875rem] text-slate-400">${u.username}${u.jabatan ? ' · ' + u.jabatan : ''}</p>
                                 </div>
                             </div>
                         </td>
@@ -331,13 +331,13 @@
                 <div class="team-card flex cursor-pointer flex-col rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-500/40" data-id="${row.team_id}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="text-[11px] font-mono text-gray-400">${row.team_id}</p>
+                            <p class="text-[0.6875rem] font-mono text-gray-400">${row.team_id}</p>
                             <h3 class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">${row.team_name}</h3>
                         </div>
                         ${editBtn}
                     </div>
                     <p class="mt-1 line-clamp-1 text-xs text-gray-500 dark:text-gray-400">${row.team_description || '<span class="text-gray-300">No description.</span>'}</p>
-                    <div class="mt-2 flex items-center justify-between border-t border-gray-100 pt-2 text-[11px] text-gray-400 dark:border-gray-700">
+                    <div class="mt-2 flex items-center justify-between border-t border-gray-100 pt-2 text-[0.6875rem] text-gray-400 dark:border-gray-700">
                         <span>${row.member_count} member${row.member_count === 1 ? '' : 's'}</span>
                         <span class="truncate">by ${row.created_by || '—'}</span>
                     </div>
@@ -354,10 +354,10 @@
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${avatarColor(m.username)}">${initials(m.name)}</span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm text-slate-700 dark:text-slate-200">${m.name}</p>
-                        <p class="truncate text-[11px] text-slate-400">${m.username}${meta ? ' · ' + meta : ''}</p>
+                        <p class="truncate text-[0.6875rem] text-slate-400">${m.username}${meta ? ' · ' + meta : ''}</p>
                     </div>
                     ${isCaptain ? `
-                        <span class="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                        <span class="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
                             <svg class="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2.5 6.5l3.5 2.5 4-5 4 5 3.5-2.5-1.5 9h-12l-1.5-9z" /></svg>
                             Captain
                         </span>

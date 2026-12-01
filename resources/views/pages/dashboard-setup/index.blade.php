@@ -13,16 +13,16 @@
                 <p class="mt-0.5 max-w-3xl text-xs leading-relaxed text-gray-500 dark:text-gray-400">Pick a dashboard, then drag its blocks into rows and columns. Everyone assigned to it sees the same arrangement; the data inside is still filtered by each user's company.</p>
             </div>
             <div class="flex shrink-0 flex-wrap items-center gap-2">
-                <span x-show="changed" x-cloak class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">
+                <span x-show="changed" x-cloak class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[0.6875rem] font-semibold text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">
                     <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500"></span> Unsaved changes
                 </span>
                 <button type="button" @click="reset()" :disabled="busy || !current.custom"
                     class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 border border-gray-300 bg-white font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
-                    <i class="fa-solid fa-rotate-left text-[11px]"></i> Reset to standard
+                    <i class="fa-solid fa-rotate-left text-[0.6875rem]"></i> Reset to standard
                 </button>
                 <button type="button" @click="save()" :disabled="busy || !changed"
                     class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500">
-                    <i class="fa-solid text-[11px]" :class="busy ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i> Save arrangement
+                    <i class="fa-solid text-[0.6875rem]" :class="busy ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i> Save arrangement
                 </button>
             </div>
         </div>
@@ -36,21 +36,21 @@
 
                 {{-- Dashboard switcher --}}
                 <div class="relative w-full sm:w-96" @click.outside="dashOpen = false" @keydown.escape="dashOpen = false">
-                    <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-gray-400">Dashboard</span>
+                    <span class="mb-1.5 block text-[0.625rem] font-bold uppercase tracking-wider text-gray-400">Dashboard</span>
                     <button type="button" @click="dashOpen = !dashOpen; if (dashOpen) $nextTick(() => $refs.dashSearch.focus())" aria-haspopup="listbox" :aria-expanded="dashOpen"
                         :class="dashOpen ? 'border-blue-500 ring-2 ring-blue-100 dark:ring-blue-500/20' : 'border-gray-200 hover:border-blue-300 dark:border-gray-600'"
                         class="flex w-full items-center gap-3 rounded-xl border bg-white px-3 py-2.5 text-left shadow-sm transition focus:outline-none dark:bg-gray-700/40">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300"><i class="fa-solid fa-table-cells-large text-sm"></i></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="current.name"></span>
-                            <span class="block truncate font-mono text-[11px] text-gray-400" x-text="current.code"></span>
+                            <span class="block truncate font-mono text-[0.6875rem] text-gray-400" x-text="current.code"></span>
                         </span>
-                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide"
                             :class="current.custom ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-600 dark:text-gray-300'">
                             <span class="h-1.5 w-1.5 rounded-full" :class="current.custom ? 'bg-emerald-500' : 'bg-gray-400'"></span>
                             <span x-text="current.custom ? 'Custom' : 'Standard'"></span>
                         </span>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="dashOpen ? 'rotate-180' : ''"></i>
+                        <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform" :class="dashOpen ? 'rotate-180' : ''"></i>
                     </button>
 
                     <div x-show="dashOpen" x-cloak x-transition.origin.top role="listbox"
@@ -69,9 +69,9 @@
                                     class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition">
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm text-gray-800 dark:text-gray-100" x-text="d.name"></span>
-                                        <span class="block truncate font-mono text-[11px] text-gray-400" x-text="d.code"></span>
+                                        <span class="block truncate font-mono text-[0.6875rem] text-gray-400" x-text="d.code"></span>
                                     </span>
-                                    <span x-show="d.custom" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Custom</span>
+                                    <span x-show="d.custom" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Custom</span>
                                     <i class="fa-solid fa-check w-3 text-xs text-blue-600" :class="d.code === dash ? '' : 'invisible'"></i>
                                 </button>
                             </template>
@@ -82,25 +82,25 @@
 
                 {{-- What this dashboard has --}}
                 <div class="min-w-0 flex-1">
-                    <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-gray-400">This dashboard has</span>
+                    <span class="mb-1.5 block text-[0.625rem] font-bold uppercase tracking-wider text-gray-400">This dashboard has</span>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
                             :class="current.tiles ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'">
-                            <i class="fa-solid fa-bars text-[10px]"></i>
+                            <i class="fa-solid fa-bars text-[0.625rem]"></i>
                             <span x-text="current.tiles ? current.tiles + (current.tiles === 1 ? ' menu tile' : ' menu tiles') : 'No menu tiles'"></span>
                         </span>
                         <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
                             :class="current.has.kpis ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'">
-                            <i class="fa-solid fa-gauge-high text-[10px]"></i> <span x-text="current.has.kpis ? 'KPI cards' : 'No KPI cards'"></span>
+                            <i class="fa-solid fa-gauge-high text-[0.625rem]"></i> <span x-text="current.has.kpis ? 'KPI cards' : 'No KPI cards'"></span>
                         </span>
                         <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
                             :class="current.has.tabs ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'">
-                            <i class="fa-solid fa-folder-open text-[10px]"></i> <span x-text="current.has.tabs ? 'Work tabs' : 'No work tabs'"></span>
+                            <i class="fa-solid fa-folder-open text-[0.625rem]"></i> <span x-text="current.has.tabs ? 'Work tabs' : 'No work tabs'"></span>
                         </span>
                     </div>
                 </div>
 
-                <p class="max-w-xs text-[11px] leading-relaxed text-gray-400" x-text="current.custom ? 'A saved arrangement is in use. Reset to go back to the standard one.' : 'Nothing saved yet: this dashboard shows the standard arrangement.'"></p>
+                <p class="max-w-xs text-[0.6875rem] leading-relaxed text-gray-400" x-text="current.custom ? 'A saved arrangement is in use. Reset to go back to the standard one.' : 'Nothing saved yet: this dashboard shows the standard arrangement.'"></p>
             </div>
         </div>
 
@@ -109,21 +109,21 @@
             <div class="mb-3 flex flex-wrap items-center gap-2">
                 <i class="fa-solid fa-sliders text-sm text-blue-500"></i>
                 <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Page settings</h2>
-                <span class="text-[11px] text-gray-400">Leave a field empty to keep what the dashboard has by default.</span>
+                <span class="text-[0.6875rem] text-gray-400">Leave a field empty to keep what the dashboard has by default.</span>
             </div>
             <div class="grid gap-4 lg:grid-cols-12">
                 <label class="lg:col-span-4">
-                    <span class="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-gray-400">Title <span class="font-medium normal-case tracking-normal" x-text="form.title.length + '/' + limits.title"></span></span>
+                    <span class="mb-1 flex items-center justify-between text-[0.625rem] font-bold uppercase tracking-wider text-gray-400">Title <span class="font-medium normal-case tracking-normal" x-text="form.title.length + '/' + limits.title"></span></span>
                     <input type="text" x-model="form.title" :maxlength="limits.title" :placeholder="current.headerDefault.title"
                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700/40 dark:text-gray-100">
                 </label>
                 <label class="lg:col-span-5">
-                    <span class="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-gray-400">Subtitle <span class="font-medium normal-case tracking-normal" x-text="form.subtitle.length + '/' + limits.subtitle"></span></span>
+                    <span class="mb-1 flex items-center justify-between text-[0.625rem] font-bold uppercase tracking-wider text-gray-400">Subtitle <span class="font-medium normal-case tracking-normal" x-text="form.subtitle.length + '/' + limits.subtitle"></span></span>
                     <input type="text" x-model="form.subtitle" :maxlength="limits.subtitle" :placeholder="current.headerDefault.subtitle"
                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700/40 dark:text-gray-100">
                 </label>
                 <div class="lg:col-span-3">
-                    <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-400">Refresh every</span>
+                    <span class="mb-1 block text-[0.625rem] font-bold uppercase tracking-wider text-gray-400">Refresh every</span>
                     <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-900/40" role="group" aria-label="Auto-refresh interval">
                         <button type="button" @click="form.refresh = null" :aria-pressed="form.refresh === null"
                             :class="form.refresh === null ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-700 dark:text-blue-300' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400'"
@@ -145,7 +145,7 @@
                 <template x-for="(row, ri) in rows" :key="ri">
                     <div class="rounded-xl border border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-800/40">
                         <div class="mb-2 flex flex-wrap items-center gap-2 px-1">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400" x-text="'Row ' + (ri + 1)"></span>
+                            <span class="text-[0.625rem] font-bold uppercase tracking-wider text-gray-400" x-text="'Row ' + (ri + 1)"></span>
                             <div class="flex items-center gap-1 rounded-lg border border-gray-200 bg-white p-0.5 dark:border-gray-700 dark:bg-gray-900/40" role="group" aria-label="Number of columns in this row">
                                 <template x-for="n in [1, 2, 3]" :key="n">
                                     <button type="button" @click="setColumnCount(ri, n)" :aria-pressed="row.columns.length === n" :title="n + (n === 1 ? ' column' : ' columns')"
@@ -174,7 +174,7 @@
                                     :class="over === ri + '-' + ci ? 'border-blue-400 bg-blue-50/60 dark:bg-blue-500/10' : 'border-gray-300 dark:border-gray-600'"
                                     :style="'flex:' + c.span + ' 1 0'"
                                     @dragover.prevent="over = ri + '-' + ci" @dragleave="over = null" @drop.prevent="drop(ri, ci, c.blocks.length)">
-                                    <div class="px-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400" x-text="'Column ' + (ci + 1) + ' · ' + c.span + '/12'"></div>
+                                    <div class="px-1 text-[0.625rem] font-semibold uppercase tracking-wider text-gray-400" x-text="'Column ' + (ci + 1) + ' · ' + c.span + '/12'"></div>
 
                                     <template x-for="(id, bi) in c.blocks" :key="id">
                                         <div draggable="true" @dragstart="dragged = id; $event.dataTransfer.effectAllowed = 'move'; $event.dataTransfer.setData('text/plain', id)"
@@ -185,8 +185,8 @@
                                                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300"><i class="fa-solid text-sm" :class="info(id).icon"></i></span>
                                                 <span class="min-w-0 flex-1">
                                                     <span class="block text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="info(id).label"></span>
-                                                    <span class="block text-[11px] text-gray-500 dark:text-gray-400" x-text="info(id).desc"></span>
-                                                    <span x-show="unavailable(id)" class="mt-1 block text-[10px] font-medium text-amber-600 dark:text-amber-400" x-text="unavailable(id)"></span>
+                                                    <span class="block text-[0.6875rem] text-gray-500 dark:text-gray-400" x-text="info(id).desc"></span>
+                                                    <span x-show="unavailable(id)" class="mt-1 block text-[0.625rem] font-medium text-amber-600 dark:text-amber-400" x-text="unavailable(id)"></span>
                                                 </span>
                                             </div>
                                             <div class="mt-1.5 flex items-center justify-end gap-0.5 text-gray-400">
@@ -209,9 +209,9 @@
 
                 <button type="button" @click="addRow()" :disabled="rows.length >= maxRows"
                     class="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 disabled:opacity-40 dark:border-blue-500/40 dark:bg-blue-500/5 dark:text-blue-300">
-                    <i class="fa-solid fa-plus text-[10px]"></i> Add a row
+                    <i class="fa-solid fa-plus text-[0.625rem]"></i> Add a row
                 </button>
-                <p class="text-[11px] text-gray-500 dark:text-gray-400">Blocks that do not apply to a dashboard are skipped when it is shown (for example Main Menu without tiles), and an emptied column or row folds away. A block taken off the KPI cards or Work tabs stays on the page out of sight, because the dashboard's script reads it. On small screens everything stacks in this order.</p>
+                <p class="text-[0.6875rem] text-gray-500 dark:text-gray-400">Blocks that do not apply to a dashboard are skipped when it is shown (for example Main Menu without tiles), and an emptied column or row folds away. A block taken off the KPI cards or Work tabs stays on the page out of sight, because the dashboard's script reads it. On small screens everything stacks in this order.</p>
             </section>
 
             {{-- Blocks not on this dashboard --}}
@@ -219,7 +219,7 @@
                 @dragover.prevent="over = 'tray'" @dragleave="over = null" @drop.prevent="dropTray()"
                 :class="over === 'tray' ? 'ring-2 ring-blue-300' : ''">
                 <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Not on this dashboard</h2>
-                <p class="mb-3 mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">Drag a block into a column to add it, or drag one back here to take it off.</p>
+                <p class="mb-3 mt-0.5 text-[0.6875rem] text-gray-500 dark:text-gray-400">Drag a block into a column to add it, or drag one back here to take it off.</p>
                 <div class="space-y-2">
                     <template x-for="id in tray" :key="id">
                         <div draggable="true" @dragstart="dragged = id; $event.dataTransfer.effectAllowed = 'move'; $event.dataTransfer.setData('text/plain', id)" @dragend="dragged = null; over = null"
@@ -227,7 +227,7 @@
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-200 text-gray-500 dark:bg-gray-600 dark:text-gray-300"><i class="fa-solid text-sm" :class="info(id).icon"></i></span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-semibold text-gray-700 dark:text-gray-200" x-text="info(id).label"></span>
-                                <span class="block truncate text-[11px] text-gray-500 dark:text-gray-400" x-text="info(id).desc"></span>
+                                <span class="block truncate text-[0.6875rem] text-gray-500 dark:text-gray-400" x-text="info(id).desc"></span>
                             </span>
                             <button type="button" @click="add(id)" class="shrink-0 inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500" :aria-label="'Add ' + info(id).label">Add</button>
                         </div>
@@ -237,7 +237,7 @@
 
                 <template x-if="unusable.length">
                     <div class="mt-4 border-t border-gray-100 pt-3 dark:border-gray-700">
-                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-gray-400">This dashboard has no</h3>
+                        <h3 class="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">This dashboard has no</h3>
                         <ul class="mt-2 space-y-1.5">
                             <template x-for="id in unusable" :key="id">
                                 <li class="flex items-center gap-2 text-xs text-gray-400"><i class="fa-solid w-4 text-center" :class="info(id).icon"></i><span x-text="info(id).label"></span></li>

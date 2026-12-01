@@ -50,7 +50,7 @@
                         </div>
                         <div>
                             <div class="mb-1.5 flex items-end justify-between gap-2">
-                                <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">To <span class="text-red-500">*</span></span>
+                                <span class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">To <span class="text-red-500">*</span></span>
                                 <button type="button" id="blastReset" class="hidden text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400">Reset to the selection</button>
                             </div>
                             <div class="blast-box" data-field="to">
@@ -60,7 +60,7 @@
                             <div id="blastSummary" class="mt-1.5 text-xs text-gray-500 dark:text-gray-400"></div>
                         </div>
                         <div>
-                            <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">CC</span>
+                            <span class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">CC</span>
                             <div class="blast-box" data-field="cc">
                                 <span class="blastChips contents"></span>
                                 <input type="text" class="blast-entry" placeholder="Add an email address and press Enter" aria-label="Add a CC address">
@@ -72,7 +72,7 @@
                             <input type="text" id="blastSubject" maxlength="200" placeholder="e.g. Mall operating hours during the holiday" class="w-full">
                         </div>
                         <div class="blast-message">
-                            <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">Message <span class="text-red-500">*</span></span>
+                            <span class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Message <span class="text-red-500">*</span></span>
                             <div id="blastEditor"></div>
                         </div>
                     </div>

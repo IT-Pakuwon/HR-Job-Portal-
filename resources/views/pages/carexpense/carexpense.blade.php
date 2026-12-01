@@ -44,7 +44,7 @@
             <div class="sf-field grid w-full grid-cols-1 items-end gap-3 border-b border-gray-100 px-5 py-3.5 dark:border-white/[0.06] sm:grid-cols-2 lg:grid-cols-4">
 
                 <div class="flex flex-col gap-1">
-                    <label class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nopol</label>
+                    <label class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nopol</label>
                     <select id="filterNopol"
                         class="select2-filter w-full rounded-lg border border-slate-200 bg-white text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-100">
                         <option value="">All Nopol</option>
@@ -55,13 +55,13 @@
                 </div>
 
                 <div class="flex flex-col gap-1">
-                    <label class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">From</label>
+                    <label class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">From</label>
                     <input type="date" id="filterDateFrom"
                         class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                 </div>
 
                 <div class="flex flex-col gap-1">
-                    <label class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">To</label>
+                    <label class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">To</label>
                     <input type="date" id="filterDateTo"
                         class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                 </div>
@@ -78,7 +78,7 @@
             <div class="relative overflow-x-hidden">
                 <table id="carExpenseTable" class="w-full min-w-full border-separate border-spacing-0 text-left text-sm">
                     <thead
-                        class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                         <tr>
                             <th></th>
                             <th class="px-4 py-3 font-medium">Ref No</th>
@@ -372,7 +372,7 @@
                             </h3>
                             <label for="show_upload_files"
                                 class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]">
-                                <i class="fa-solid fa-plus text-[10px]"></i> Upload
+                                <i class="fa-solid fa-plus text-[0.625rem]"></i> Upload
                                 <input type="file" id="show_upload_files" multiple class="hidden">
                             </label>
                         </div>
@@ -665,7 +665,7 @@
                         </p>
                         <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-white/10">
                             <table class="w-full whitespace-nowrap text-left text-xs">
-                                <thead class="border-b border-slate-100 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-slate-400">
+                                <thead class="border-b border-slate-100 bg-slate-50 text-[0.625rem] uppercase tracking-wider text-slate-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-slate-400">
                                     <tr>
                                         <th class="px-3 py-2">#</th>
                                         <th class="px-3 py-2">Date</th>
@@ -1310,7 +1310,7 @@
                         className: 'text-center',
                         render: function(data) {
                             return `<button type="button" onclick="openDetail('${data}')" class="${window.listCls.action.blue}">
-                                <i class="fa-solid fa-eye text-[10px]"></i> View
+                                <i class="fa-solid fa-eye text-[0.625rem]"></i> View
                             </button>`;
                         }
                     }
@@ -1455,7 +1455,7 @@
                             <td class="px-3 py-2">${r.driver}</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">${r.kilometer ?? '-'}</td>
                             <td class="px-3 py-2">
-                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
+                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[0.625rem] font-medium bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
                                     ${r.cost_type}
                                 </span>
                             </td>

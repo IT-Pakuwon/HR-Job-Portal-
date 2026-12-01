@@ -16,7 +16,7 @@
          subtask" button for an inline add box. Task → Subtask → Checklist is
          the deepest the tree goes. --}}
     <div x-show="fullscreen || kind === 'subtask'" class="mb-4flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">
-        <i class="fas fa-list-check text-[10px]"></i> <span id="subtaskTabHeading">Sub Tasks</span>
+        <i class="fas fa-list-check text-[0.625rem]"></i> <span id="subtaskTabHeading">Sub Tasks</span>
     </div>
 
     <div class="mb-4 flex items-center justify-between">

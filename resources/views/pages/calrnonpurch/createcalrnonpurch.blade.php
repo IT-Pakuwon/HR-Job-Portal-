@@ -34,7 +34,7 @@
         }
 
         .loading-text {
-            font-size: 14px;
+            font-size: 0.875rem;
             letter-spacing: 0.3px;
         }
 
@@ -93,7 +93,7 @@
 
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 RCA ID
                             </label>
                             <input type="text" value="{{ $header->rfpnonpurchaseid }}" readonly
@@ -101,7 +101,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Date
                             </label>
                             <input type="text"
@@ -111,7 +111,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Company
                             </label>
                             <input type="text" value="{{ $header->cpny_id }}" readonly
@@ -119,7 +119,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Department
                             </label>
                             <input type="text" value="{{ $header->department_id }}" readonly
@@ -127,7 +127,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 User Peminta
                             </label>
                             <input type="text" value="{{ $header->user_peminta ?? '-' }}" readonly
@@ -135,7 +135,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Group Biaya
                             </label>
                             <input type="text"
@@ -145,7 +145,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Please Pay To
                             </label>
                             <input type="text" value="{{ $header->pleasepayto ?? '-' }}" readonly
@@ -153,7 +153,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Amount RCA
                             </label>
                             <input type="text" id="amountRfpDisplay"
@@ -165,7 +165,7 @@
                         
 
                         <div class="flex flex-col gap-2 lg:col-span-2">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Keperluan
                             </label>
                             <textarea rows="3" readonly
@@ -188,12 +188,12 @@
                             <table class="mb-4 w-full">
                                 <thead class="bg-gray-50 dark:bg-gray-900/40">
                                     <tr>
-                                        <th class="w-12 border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
-                                        <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
-                                        <th class="w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Amount DPP</th>
-                                        <th class="req w-[220px] text-left border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Tax</th>
-                                        <th class="w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Amount</th>
-                                        <th class="w-16 border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
+                                        <th class="w-12 border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
+                                        <th class="req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
+                                        <th class="w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Amount DPP</th>
+                                        <th class="req w-[220px] text-left border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Tax</th>
+                                        <th class="w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Amount</th>
+                                        <th class="w-16 border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
                                     </tr>
                                 </thead>
 
