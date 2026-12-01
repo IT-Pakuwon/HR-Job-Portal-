@@ -948,7 +948,7 @@
 
     {{-- A chat's notification setting, opened by its bell button
          (.chat-notify-btn) in the Message tab and the detail popup. --}}
-    <div id="chatNotifyMenu" role="menu" class="fixed z-[75] hidden w-64 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-slate-800">
+    <div id="chatNotifyMenu" role="menu" class="fixed z-[75] hidden w-72 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-slate-800">
         <p class="px-2.5 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400">Notifications for this chat</p>
         @foreach ([
             ['all', 'fa-bell', 'All messages', 'New messages and mentions'],
@@ -2170,8 +2170,8 @@
                         const color = st ? st.color : '#9CA3AF';
                         const pics = (p.pics || []).slice(0, 4);
                         const avatars = pics.map((pic, i) => pic.photo_url
-                            ? `<img src="${pic.photo_url}" title="${esc(pic.name)}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i ? '-8px' : '0'}">`
-                            : `<span title="${esc(pic.name)}" style="margin-left:${i ? '-8px' : '0'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(pic.name, 24)}</span>`).join('');
+                            ? `<img src="${pic.photo_url}" title="${esc(pic.name)}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i ? '-4px' : '0'}">`
+                            : `<span title="${esc(pic.name)}" style="margin-left:${i ? '-4px' : '0'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(pic.name, 24)}</span>`).join('');
                         const teamChips = (p.teams || []).map(x => `<span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[0.625rem] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"><i class="fas fa-users text-[0.5rem]"></i> ${esc(x.team_name)}</span>`).join('');
                         const dates = (p.start_date || p.end_date) ? `${formatDate(p.start_date)} → ${formatDate(p.end_date)}` : 'No dates';
                         const late = isLate(p.end_date, p.progress_percent, false);
@@ -2309,8 +2309,8 @@
                     const people = t.assignee_people || [];
                     const avatars = people.slice(0, 3).map((p, i) => p.photo_url
                         ? `<img src="${p.photo_url}" alt="${esc(p.name)}" title="${esc(p.name)}"
-                            class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i === 0 ? '0' : '-6px'}">`
-                        : `<span title="${esc(p.name)}" style="margin-left:${i === 0 ? '0' : '-6px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(p.name, 24)}</span>`
+                            class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i === 0 ? '0' : '-4px'}">`
+                        : `<span title="${esc(p.name)}" style="margin-left:${i === 0 ? '0' : '-4px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(p.name, 24)}</span>`
                     ).join('');
 
                     const description = t.task_description ? stripHtml(t.task_description) : '';
@@ -2463,8 +2463,8 @@
                     const pics = p.pics || [];
                     const picAvatars = pics.map((pic, i) => pic.photo_url
                         ? `<img src="${pic.photo_url}" alt="${this.escapeHtml(pic.name)}" title="${this.escapeHtml(pic.name)}"
-                            class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i === 0 ? '0' : '-8px'}">`
-                        : `<span title="${this.escapeHtml(pic.name)}${pic.pic_type === 'TEAM' ? ' (Team)' : ''}" style="margin-left:${i === 0 ? '0' : '-8px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(pic.name, 24)}</span>`
+                            class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800" style="margin-left:${i === 0 ? '0' : '-4px'}">`
+                        : `<span title="${this.escapeHtml(pic.name)}${pic.pic_type === 'TEAM' ? ' (Team)' : ''}" style="margin-left:${i === 0 ? '0' : '-4px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-gray-800">${initialsAvatar(pic.name, 24)}</span>`
                     ).join('');
 
                     const tags = p.tags || [];
@@ -3783,8 +3783,8 @@
 
                     const people = t.assignee_people || [];
                     const avatars = people.slice(0, 3).map((p, i) => p.photo_url
-                        ? `<img src="${p.photo_url}" title="${p.name}" class="h-5 w-5 rounded-full object-cover ring-2 ring-white dark:ring-white/10" style="margin-left:${i === 0 ? '0' : '-6px'}">`
-                        : `<span title="${p.name}" style="margin-left:${i === 0 ? '0' : '-6px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-white/10">${initialsAvatar(p.name, 20)}</span>`
+                        ? `<img src="${p.photo_url}" title="${p.name}" class="h-5 w-5 rounded-full object-cover ring-2 ring-white dark:ring-white/10" style="margin-left:${i === 0 ? '0' : '-4px'}">`
+                        : `<span title="${p.name}" style="margin-left:${i === 0 ? '0' : '-4px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-white/10">${initialsAvatar(p.name, 20)}</span>`
                     ).join('');
 
                     return $(`
@@ -4274,7 +4274,7 @@
 
         function subtaskPicHtml(people) {
             if (!people || !people.length) return '';
-            return `<div class="flex -space-x-1.5">${people.slice(0, 4).map(p => p.photo_url
+            return `<div class="flex -space-x-1">${people.slice(0, 4).map(p => p.photo_url
                 ? `<img src="${p.photo_url}" title="${p.name}" class="h-5 w-5 rounded-full object-cover ring-2 ring-white dark:ring-[#0f172a]">`
                 : `<span title="${p.name}" class="rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(p.name, 20)}</span>`
             ).join('')}</div>`;
@@ -5020,8 +5020,8 @@
             const pics = task.assignee_people || [];
             const $picsHeader = $('#detailProjectPics').empty();
             pics.slice(0, 5).forEach((p, i) => $picsHeader.append(p.photo_url
-                ? `<img src="${p.photo_url}" title="${p.name}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-[#0f172a]" style="margin-left:${i === 0 ? '0' : '-8px'}">`
-                : `<span title="${p.name}" style="margin-left:${i === 0 ? '0' : '-8px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(p.name, 24)}</span>`
+                ? `<img src="${p.photo_url}" title="${p.name}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-[#0f172a]" style="margin-left:${i === 0 ? '0' : '-4px'}">`
+                : `<span title="${p.name}" style="margin-left:${i === 0 ? '0' : '-4px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(p.name, 24)}</span>`
             ));
 
             // PIC Teams (Project Tasks only) — header chip + one row each
@@ -5360,8 +5360,8 @@
                 const pics = data.pics || [];
                 const $picsHeader = $('#detailProjectPics').empty();
                 pics.slice(0, 5).forEach((p, i) => $picsHeader.append(p.photo_url
-                    ? `<img src="${p.photo_url}" title="${p.name}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-[#0f172a]" style="margin-left:${i === 0 ? '0' : '-8px'}">`
-                    : `<span title="${p.name}${p.pic_type === 'TEAM' ? ' (Team)' : ''}" style="margin-left:${i === 0 ? '0' : '-8px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(p.name, 24)}</span>`
+                    ? `<img src="${p.photo_url}" title="${p.name}" class="h-6 w-6 rounded-full object-cover ring-2 ring-white dark:ring-[#0f172a]" style="margin-left:${i === 0 ? '0' : '-4px'}">`
+                    : `<span title="${p.name}${p.pic_type === 'TEAM' ? ' (Team)' : ''}" style="margin-left:${i === 0 ? '0' : '-4px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(p.name, 24)}</span>`
                 ));
 
                 renderOverviewPics(pics.map(p => ({ ...p, isTeam: p.pic_type === 'TEAM' })));
@@ -5373,7 +5373,7 @@
                 const chatPeople = data.eligible_users || [];
                 const $chatParticipants = $('#chatParticipants').empty();
                 chatPeople.slice(0, 6).forEach((u, i) => $chatParticipants.append(
-                    `<span title="${u.name}" style="margin-left:${i === 0 ? '0' : '-8px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(u.name, 22)}</span>`
+                    `<span title="${u.name}" style="margin-left:${i === 0 ? '0' : '-4px'}" class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]">${initialsAvatar(u.name, 22)}</span>`
                 ));
                 $('#chatParticipantsLabel').text(chatPeople.length ? `${chatPeople.length} people in this project chat` : '');
                 $('#chatSelfAvatar').html(initialsAvatar(PM_CURRENT_USER.name, 30));
@@ -5735,7 +5735,7 @@
                 $avatars.empty();
                 people.slice(0, 6).forEach((u, i) => $('<span class="inline-block rounded-full ring-2 ring-white dark:ring-[#0f172a]"></span>')
                     .attr('title', u.name || u.username)
-                    .css('margin-left', i ? '-8px' : '0')
+                    .css('margin-left', i ? '-4px' : '0')
                     .html(initialsAvatar(u.name || u.username, 22))
                     .appendTo($avatars));
                 $label.text(people.length ? `${people.length} ${people.length === 1 ? 'person' : 'people'} assigned` : 'No one assigned yet');
@@ -6192,8 +6192,8 @@
                 const others = Array.isArray(list) ? list : [];
                 const people = task ? others : [{ username: PM_CURRENT_USER.username, name: PM_CURRENT_USER.name }, ...others];
                 const shown = people.slice(0, 5).map((p, i) =>
-                    `<span class="inline-block rounded-full ring-2 ring-white dark:ring-gray-900" style="margin-left:${i ? '-8px' : '0'}">${initialsAvatar(p.name || p.username, 28)}</span>`).join('');
-                const more = people.length > 5 ? `<span class="-ml-2 flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-gray-100 px-1.5 text-[0.625rem] font-semibold text-gray-500 ring-2 ring-white dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-900">+${people.length - 5}</span>` : '';
+                    `<span class="inline-block rounded-full ring-2 ring-white dark:ring-gray-900" style="margin-left:${i ? '-4px' : '0'}">${initialsAvatar(p.name || p.username, 28)}</span>`).join('');
+                const more = people.length > 5 ? `<span class="-ml-1 flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-gray-100 px-1.5 text-[0.625rem] font-semibold text-gray-500 ring-2 ring-white dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-900">+${people.length - 5}</span>` : '';
                 const noun = `${people.length === 1 ? 'person' : 'people'}${task ? ' assigned' : ''}`;
                 const count = people.length ? `${people.length} ${noun}` : 'No one assigned';
                 $('#boardChatPeople')

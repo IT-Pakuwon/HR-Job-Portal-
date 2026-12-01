@@ -1616,6 +1616,14 @@ Approval / Attachment / Comments tables
         white-space: nowrap;
     }
 
+    /* Buttons with more than a one-line label (title + hint, option cards, stacked rows) wrap their
+       text instead of letting it run out of the box. */
+    button.whitespace-normal,
+    button.flex-col:not(.whitespace-nowrap),
+    button:not(.whitespace-nowrap):has(.block, .flex-col, p) {
+        white-space: normal;
+    }
+
     table.dataTable tbody td {
         white-space: normal !important;
         word-break: break-word;

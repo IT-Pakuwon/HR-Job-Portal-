@@ -223,6 +223,8 @@
     .mb-toc li button.is-on { border-left-color: var(--mb-accent); color: var(--mb-accent-ink); font-weight: 600; }
     .mb-toc ul ul button { padding-left: 28px; font-size: 0.75rem; }
     .mb-toc ul ul button.is-on { border-left-color: transparent; }
+    /* Long headings, questions and contents entries wrap (the app keeps buttons on one line). */
+    .mb-doc button, .mb-toc button { white-space: normal; }
     .mb-top { margin-top: 18px; font-size: 0.75rem; color: var(--mb-mute); }
     .mb-top:hover { color: var(--mb-accent); }
 
