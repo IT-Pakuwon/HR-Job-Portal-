@@ -235,7 +235,7 @@
                         </summary>
                         <div class="px-6 pb-6 pt-5">
 
-                                <div class="flex h-auto flex-col justify-start px-6 pb-6 pt-5">
+                                <div class="flex h-auto flex-col justify-start">
                                     <div class="overflow-x-auto">
                                         <table class="mb-4 mt-3 w-full table-fixed">
                                             <colgroup>
@@ -256,7 +256,7 @@
                                                     <th class="rfp-tax-col req text-left border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Tax</th>
                                                     <th class="req text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Amount</th>
                                                     <th class="budget-col req text-left border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget</th>
-                                                    <th class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700 text-center"></th>
+                                                    <th class="border-b border-gray-200 px-3 py-3 dark:border-gray-700"></th>
                                                 </tr>
                                             </thead>
 
@@ -266,8 +266,8 @@
                                                         <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700 text-center align-middle">{{ $i + 1 }}</td>
 
                                                         <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
-                                                            <textarea name="rfpnonpurchase_descr[]" rows="2"
-                                                                class="rfpnonpurchaseDescrField w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 py-2.5 dark:bg-gray-800"
+                                                            <textarea name="rfpnonpurchase_descr[]" rows="1"
+                                                                class="rfpnonpurchaseDescrField block h-10 min-h-10 w-full resize-y py-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                                                 placeholder="Input description...">{{ strtoupper($rfpnonpurch->rfpnonpurchase_type) === 'RCA' ? ($d->keperluan_detail ?: $rfpnonpurch->keperluan) : $d->keperluan_detail }}</textarea>
                                                         </td>
 
@@ -282,7 +282,7 @@
 
                                                         <td class="rfp-tax-col border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
                                                             <select name="taxcodeid[]"
-                                                                class="taxCodeField sf-select h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
+                                                                class="taxCodeField sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100"
                                                                 required>
                                                                 @forelse ($rfpNonPurchaseTaxes as $tax)
                                                                     <option value="{{ $tax->taxid }}" data-rate="{{ (float) $tax->taxrate }}"
@@ -298,7 +298,7 @@
                                                         <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
                                                             <input type="text" name="price[]"
                                                                 value="{{ number_format((float) $d->amount_request, 2, ',', '.') }}"
-                                                                class="priceField w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:bg-white dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 text-right"
+                                                                class="priceField h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 placeholder:text-gray-400 text-right"
                                                                 placeholder="0,00">
                                                         </td>
 
@@ -331,8 +331,8 @@
                                                         <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700 text-center align-middle">1</td>
 
                                                         <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
-                                                            <textarea name="rfpnonpurchase_descr[]" rows="2"
-                                                                class="rfpnonpurchaseDescrField w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 py-2.5 dark:bg-gray-800"
+                                                            <textarea name="rfpnonpurchase_descr[]" rows="1"
+                                                                class="rfpnonpurchaseDescrField block h-10 min-h-10 w-full resize-y py-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                                                 placeholder="Input description..."></textarea>
                                                         </td>
 
@@ -345,7 +345,7 @@
 
                                                         <td class="rfp-tax-col border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
                                                             <select name="taxcodeid[]"
-                                                                class="taxCodeField sf-select h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
+                                                                class="taxCodeField sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100"
                                                                 required>
                                                                 @forelse ($rfpNonPurchaseTaxes as $tax)
                                                                     <option value="{{ $tax->taxid }}" data-rate="{{ (float) $tax->taxrate }}"
@@ -360,7 +360,7 @@
 
                                                         <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
                                                             <input type="text" name="price[]"
-                                                                class="priceField w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:bg-white dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 text-right"
+                                                                class="priceField h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 placeholder:text-gray-400 text-right"
                                                                 placeholder="0,00">
                                                         </td>
 
@@ -690,7 +690,9 @@
                 $('.rfp-tax-col').removeClass('hidden');
                 $('#descCol').removeClass('w-[65%] w-[75%]').addClass('w-[38%]');
                 $('.amountDppField, .taxAmountField, .taxCodeField').prop('disabled', false);
-                $('.taxCodeField').prop('required', true);
+                $('.taxCodeField').prop('required', true).each(function () {
+                    if (!$(this).val()) $(this).val('NONTAX');
+                });
                 calculateAllRowTaxes();
             } else {
                 $('.rfp-tax-col').addClass('hidden');
@@ -712,8 +714,8 @@
                     <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700 text-center align-middle">${no}</td>
 
                     <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
-                        <textarea name="rfpnonpurchase_descr[]" rows="2"
-                            class="rfpnonpurchaseDescrField w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 py-2.5 dark:bg-gray-800"
+                        <textarea name="rfpnonpurchase_descr[]" rows="1"
+                            class="rfpnonpurchaseDescrField block h-10 min-h-10 w-full resize-y py-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                             placeholder="Input description..."></textarea>
                     </td>
 
@@ -726,7 +728,7 @@
 
                     <td class="rfp-tax-col border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
                         <select name="taxcodeid[]"
-                            class="taxCodeField sf-select h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
+                            class="taxCodeField sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100"
                             required>
                             ${taxOptionsHtml()}
                         </select>
@@ -734,7 +736,7 @@
 
                     <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
                         <input type="text" name="price[]"
-                            class="priceField w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:bg-white dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 text-right"
+                            class="priceField h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 placeholder:text-gray-400 text-right"
                             placeholder="0,00">
                     </td>
 

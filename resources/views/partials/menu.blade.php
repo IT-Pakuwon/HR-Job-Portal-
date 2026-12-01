@@ -23,7 +23,7 @@
 
     .shortcut-item:hover {
         background: #f3f4f6;
-        border-color: #b6e1ff;
+        border-color: var(--color-sky-200, #b6e1ff);
     }
 
     .shortcut-actions {

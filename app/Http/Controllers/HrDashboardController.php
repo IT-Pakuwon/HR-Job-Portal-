@@ -61,12 +61,6 @@ class HrDashboardController extends Controller
                 ->getData(true)['data'] ?? []
         )->count();
 
-        $approvalHistory = collect(
-            $this->approvalDashboard
-                ->approveJson($request)
-                ->getData(true)['data'] ?? []
-        )->count();
-
         $companyIds = $this->groupCompanyIds();
         $group = $this->lockedGroup();
 
@@ -91,7 +85,6 @@ class HrDashboardController extends Controller
             'success' => true,
             'data' => [
                 'waiting_approval' => $waitingApproval,
-                'approval_history' => $approvalHistory,
                 'waiting_prf' => $waitingPrf,
                 'unchecked_applicant' => $uncheckedApplicant,
                 'self_register' => $selfRegister,
@@ -269,32 +262,8 @@ class HrDashboardController extends Controller
     {
         abort_unless($request->ajax(), 404);
 
-        $waiting = collect(
-            $this->approvalDashboard
-                ->waitingJson($request)
-                ->getData(true)['data'] ?? []
-        );
-
-        $history = collect(
-            $this->approvalDashboard
-                ->approveJson($request)
-                ->getData(true)['data'] ?? []
-        );
-
-        $doctypes = $waiting
-            ->merge($history)
-            ->pluck('docid')
-            ->filter()
-            ->map(function ($docid) {
-
-                preg_match('/^[A-Z]+/', $docid, $match);
-
-                return $match[0] ?? null;
-            })
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
+        // from the document numbers of the user's approval lines: no document list has to be built
+        $doctypes = $this->approvalDashboard->approvalDoctypes($request)->pluck('doctype')->unique()->values();
 
         $rows = Autonbr::query()
             ->select([

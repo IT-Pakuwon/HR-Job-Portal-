@@ -35,8 +35,8 @@
     }
 
     .status-filter.active .status-card {
-        outline: 2px solid rgba(86, 177, 243, .35);
-        box-shadow: 0 12px 30px rgba(86, 177, 243, .16);
+        outline: 2px solid color-mix(in srgb, var(--color-sky-600, #56b1f3) 35%, transparent);
+        box-shadow: 0 12px 30px color-mix(in srgb, var(--color-sky-600, #56b1f3) 16%, transparent);
     } */
 
     #createModal,

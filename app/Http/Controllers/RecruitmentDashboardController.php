@@ -1184,7 +1184,12 @@ class RecruitmentDashboardController extends Controller
             ? $this->approvalDashboard->approveJson($request)
             : $this->approvalDashboard->waitingJson($request);
 
-        $rows = collect($response->getData(true)['data'] ?? []);
+        return $this->onlyLockedGroup(collect($response->getData(true)['data'] ?? []));
+    }
+
+    /** Drops rows (each with a 'cpnyid') that belong to another company group than the one the user is locked to. */
+    private function onlyLockedGroup(\Illuminate\Support\Collection $rows): \Illuminate\Support\Collection
+    {
         $group = $this->lockedGroup();
 
         if (!$group || $rows->isEmpty()) {
@@ -1211,7 +1216,12 @@ class RecruitmentDashboardController extends Controller
 
         $waitingApproval = $this->groupApprovalRows($request, 'waiting')->count();
 
-        $approvalHistory = $this->groupApprovalRows($request, 'history')->count();
+        // The whole history list is only counted here, so the number is kept until the user's approved lines change.
+        $approvalHistory = \Illuminate\Support\Facades\Cache::remember(
+            'recruit-history-count:'.$this->lockedGroup().':'.$this->approvalDashboard->historyFingerprint($request),
+            600,
+            fn () => $this->groupApprovalRows($request, 'history')->count()
+        );
 
         $uncheckedApplicant = DB::connection('mysql3')
             ->table('viewtrxcareer')
@@ -1373,19 +1383,9 @@ class RecruitmentDashboardController extends Controller
     {
         abort_unless($request->ajax(), 404);
 
-        $waiting = $this->groupApprovalRows($request, 'waiting');
-
-        $history = $this->groupApprovalRows($request, 'history');
-
-        $doctypes = $waiting
-            ->merge($history)
-            ->pluck('docid')
-            ->filter()
-            ->map(function ($docid) {
-                preg_match('/^[A-Z]+/', $docid, $match);
-                return $match[0] ?? null;
-            })
-            ->filter()
+        // from the document numbers of the user's approval lines: no document list has to be built
+        $doctypes = $this->onlyLockedGroup($this->approvalDashboard->approvalDoctypes($request))
+            ->pluck('doctype')
             ->unique()
             ->sort()
             ->values();

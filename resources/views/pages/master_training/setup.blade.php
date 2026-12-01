@@ -305,13 +305,13 @@
 
         /* Active tab styling */
         .setup-tab.is-active {
-            border-bottom-color: #2563eb;
-            color: #2563eb;
+            border-bottom-color: var(--color-sky-700, #2563eb);
+            color: var(--color-sky-700, #2563eb);
         }
 
         .dark .setup-tab.is-active {
-            border-bottom-color: #60a5fa;
-            color: #60a5fa;
+            border-bottom-color: var(--color-sky-400, #60a5fa);
+            color: var(--color-sky-400, #60a5fa);
         }
     </style>
 

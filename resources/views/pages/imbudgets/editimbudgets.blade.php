@@ -522,7 +522,7 @@
                     title: 'Budget Requested tidak valid',
                     text: requestedBelowNeededMessage || 'Budget Requested tidak boleh lebih kecil dari Budget Needed.',
                     confirmButtonText: 'OK',
-                    confirmButtonColor: '#2563eb',
+                    confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                 });
 
                 const $first = $('#imbudgetTable .is-invalid').first();

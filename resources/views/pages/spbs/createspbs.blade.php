@@ -145,11 +145,9 @@
                                                     <th class="req w-[25%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Product Name</th>
                                                     <th class="req w-28 w-[6%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Qty</th>
                                                     <th class="req w-28 w-[8%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">UoM</th>
-                                                    <th class="text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Cost</th>
-                                                    <th class="text-right whitespace-nowrap border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Cost</th>
                                                     <th class="req siteid-header w-28 w-[8%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">SiteID</th>
                                                     <th class="w-[15%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Note</th>
-                                                    <th class="req min-w-[200px] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Location</th>
+                                                    <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Location</th>
                                                     {{-- <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Sub Location</th> --}}
                                                     <th class="req w-[10%] border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget</th>
                                                     <th class="w-16 border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
@@ -350,7 +348,6 @@
                                             <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">UoM</th>
                                             <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">SiteID</th>
                                             <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Stock</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-right">Cost</th>
                                             <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
@@ -1025,12 +1022,6 @@
                                 title="Lookup"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" /></svg></button>
                     </div>
                 </td>
-                <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
-                    <input type="text" class="costDisplayField w-24 min-w-0 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-right text-sm text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300" placeholder="-" readonly aria-label="Cost">
-                </td>
-                <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700">
-                    <input type="text" class="totalCostDisplayField w-24 min-w-0 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-right text-sm text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300" placeholder="-" readonly aria-label="Total Cost">
-                </td>
                 <td class="border-b border-gray-100 px-3 py-2.5 align-middle dark:border-gray-700 siteid-column">
                     <div class="siteid-wrapper">
                         <input type="hidden" name="siteid[]" class="siteid-hidden" value="">
@@ -1194,7 +1185,6 @@
                             <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${item.stock_unit || ''}</td>
                             <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${item.siteid || ''}</td>
                             <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${formatNumber(item.stock)}</td>
-                            <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700 text-right whitespace-nowrap">${item.cost == null ? '-' : formatNumber(item.cost, true)}</td>
                             <td class="border-b border-gray-100 px-3 py-2.5 text-gray-700 dark:border-gray-700 dark:text-gray-200 text-center">
                             <button type="button" class="chooseInventory inline-flex items-center rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
                                 data-id="${item.inventoryid}"
@@ -2585,7 +2575,7 @@
                     cancelButtonText: 'Batal',
                     reverseButtons: true,
                     focusCancel: true,
-                    confirmButtonColor: '#2563eb',
+                    confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                     cancelButtonColor: '#6b7280'
                 });
 

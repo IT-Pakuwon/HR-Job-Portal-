@@ -879,7 +879,7 @@
         #trainingModal .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 38px; color: #1f2937; }
         #trainingModal .select2-container--default .select2-selection--single .select2-selection__arrow { height: 38px; }
         #trainingModal .select2-container--default.select2-container--focus .select2-selection--single,
-        #trainingModal .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--color-blue-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+        #trainingModal .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 14%, transparent); }
         #trainingModal .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: var(--color-blue-600); color: #fff; }
         #trainingModal .select2-dropdown { border-color: #e2e8f0; border-radius: 0.75rem; overflow: hidden; box-shadow: 0 10px 25px rgba(0, 0, 0, .12); }
         #trainingModal .toggle-pill.is-active { background-color: var(--color-blue-600); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
@@ -887,9 +887,9 @@
         #trainingModal .toggle-pill.is-active:hover { background-color: var(--color-blue-600); }
         .dark #trainingModal .toggle-pill.is-active { background-color: var(--color-blue-600); color: #fff; }
         .dark #trainingModal .select2-container--default.select2-container--focus .select2-selection--single,
-        .dark #trainingModal .select2-container--default.select2-container--open .select2-selection--single { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2); }
+        .dark #trainingModal .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--color-sky-400, #60a5fa); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-400, #60a5fa) 20%, transparent); }
         .dark #trainingModal .select2-dropdown { border-color: #374151; }
         
-        .training-quill:focus-within { border-color: var(--color-blue-500) !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+        .training-quill:focus-within { border-color: var(--color-blue-500) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 14%, transparent); }
     </style>
 </x-app-layout>

@@ -298,9 +298,9 @@
     }
 
     html.mp-frame .fixed.inset-0>div:has(> h2 + textarea)>textarea:focus {
-        border-color: #56b1f3;
+        border-color: var(--color-sky-600);
         background: #fff;
-        box-shadow: 0 0 0 3px rgba(86, 177, 243, .2);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 20%, transparent);
     }
 
     html.mp-frame .fixed.inset-0>div:has(> h2 + textarea):has(button[id*="eject" i])>textarea:focus {
@@ -621,8 +621,8 @@
             padding: .875rem 1rem !important;
             border-bottom: 0 !important;
             border-radius: 0 0 1.25rem 1.25rem;
-            background: linear-gradient(135deg, #0e7490, #2563eb 60%, #56b1f3) !important;
-            box-shadow: 0 8px 20px -12px #1e3a8a99;
+            background: linear-gradient(135deg, var(--color-sky-900), var(--color-sky-700) 60%, var(--color-sky-600)) !important;
+            box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--color-sky-900, #1e3a8a) 60%, transparent);
         }
 
         html.mp-frame #ticketDetailModal #detail_ticketid {
@@ -633,7 +633,7 @@
 
         html.mp-frame #ticketDetailModal #detail_issue_summary {
             margin-top: .375rem;
-            color: #d1ecff !important;
+            color: var(--color-sky-100) !important;
             font-size: .8125rem;
             line-height: 1.4;
         }
@@ -1023,8 +1023,8 @@
             gap: 0;
             font-size: 0 !important;
             border-radius: 9999px;
-            background: rgba(86, 177, 243, .12) !important;
-            color: #3193da !important;
+            background: color-mix(in srgb, var(--color-sky-600) 12%, transparent) !important;
+            color: var(--color-sky-700) !important;
             box-shadow: none;
         }
 
@@ -1034,7 +1034,7 @@
         }
 
         html.mp-frame.dark main header.sticky>div button:not(:disabled) {
-            color: #a0d7ff !important;
+            color: var(--color-sky-300) !important;
         }
 
         /* collapse / expand: same small round gradient button the tabs card already has ("−" open, "+" folded);
@@ -1052,8 +1052,8 @@
             padding: 0;
             border: 0;
             border-radius: 9999px;
-            background: linear-gradient(to bottom, #a0d7ff, #7bc8ff, #56b1f3);
-            color: #0b324f;
+            background: linear-gradient(to bottom, var(--color-sky-300), var(--color-sky-400), var(--color-sky-600));
+            color: var(--color-sky-950);
             font-size: 10px;
             font-weight: 700;
             line-height: 1;
@@ -1062,8 +1062,8 @@
         }
 
         html.mp-frame.dark main header.sticky>.mp-collapse-btn {
-            background: linear-gradient(to bottom, #7bc8ff, #56b1f3, #3193da);
-            color: #e3f3ff;
+            background: linear-gradient(to bottom, var(--color-sky-400), var(--color-sky-600), var(--color-sky-700));
+            color: var(--color-sky-50);
         }
 
         html.mp-frame main header.sticky>.mp-collapse-btn::after {

@@ -28,9 +28,9 @@
     /* ---- row buttons built by the page scripts ---- */
     .set-card td button:is(.bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-indigo-600, .bg-yellow-500, .bg-amber-500, .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, .bg-emerald-600) {
         display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-width: 2rem; min-height: 2rem;
-        border: 1px solid #dbeafe !important; border-radius: .375rem !important; background: #eff6ff !important; color: #2563eb !important; font-size: .75rem; font-weight: 600; transition: all .2s ease;
+        border: 1px solid var(--color-sky-100) !important; border-radius: .375rem !important; background: var(--color-sky-50) !important; color: var(--color-sky-700) !important; font-size: .75rem; font-weight: 600; transition: all .2s ease;
     }
-    .set-card td button:is(.bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-indigo-600, .bg-yellow-500, .bg-amber-500, .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, .bg-emerald-600):hover { transform: translateY(-1px); box-shadow: 0 4px 10px -3px rgba(0, 0, 0, .25); background: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
+    .set-card td button:is(.bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-indigo-600, .bg-yellow-500, .bg-amber-500, .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, .bg-emerald-600):hover { transform: translateY(-1px); box-shadow: 0 4px 10px -3px rgba(0, 0, 0, .25); background: var(--color-sky-700) !important; border-color: var(--color-sky-700) !important; color: #fff !important; }
     .set-card td button:is(.bg-yellow-500, .bg-amber-500) { border-color: #fde68a !important; background: #fffbeb !important; color: #92400e !important; }
     .set-card td button:is(.bg-yellow-500, .bg-amber-500):hover { background: #f59e0b !important; border-color: #f59e0b !important; color: #fff !important; }
     .set-card td button:is(.bg-red-500, .bg-red-600) { border-color: #fee2e2 !important; background: #fef2f2 !important; color: #dc2626 !important; }
@@ -42,7 +42,7 @@
     :is(.set-card, .set-pop, .set-fields) :is(input[type=text], input[type=email], input[type=number], input[type=password], input[type=date], input[type=time], input[type=datetime-local], input[type=month], input:not([type]), select:not([multiple]), textarea):not(.border-0):not(.dataTables_length select):not(.dataTables_filter input):not(.select2-search__field) {
         min-height: 2.5rem; border: 1px solid #d1d5db; border-radius: .5rem; background-color: #fff; font-size: .875rem; color: #1f2937; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); transition: border-color .15s, box-shadow .15s;
     }
-    :is(.set-card, .set-pop, .set-fields) :is(input:not([type=checkbox]):not([type=radio]), select, textarea):not(.border-0):not(.dataTables_filter input):focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+    :is(.set-card, .set-pop, .set-fields) :is(input:not([type=checkbox]):not([type=radio]), select, textarea):not(.border-0):not(.dataTables_filter input):focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
     :is(.set-card, .set-pop, .set-fields) :is(input[readonly], input:disabled, select:disabled, textarea[readonly]):not([type=checkbox]):not([type=radio]) { background-color: #f3f4f6; color: #6b7280; cursor: not-allowed; }
     :is(.set-pop, .set-fields) input[type=file] { width: 100%; padding: .375rem .75rem; border: 1px dashed #d1d5db; border-radius: .5rem; background: #fff; font-size: .875rem; color: #4b5563; }
     :is(.set-card, .set-pop, .set-fields) label.block:not(:has(input)) { margin-bottom: .375rem; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
@@ -55,7 +55,7 @@
     :is(.set-card, .set-pop, .set-fields) .select2-container--default .select2-selection--single .select2-selection__rendered { width: 100%; line-height: 38px; padding-left: .75rem; font-size: .875rem; color: #1f2937; }
     :is(.set-card, .set-pop, .set-fields) .select2-container--default .select2-selection--single .select2-selection__arrow { height: 38px; right: 6px; }
     :is(.set-card, .set-pop, .set-fields) .select2-container--default .select2-selection--multiple { min-height: 40px; border: 1px solid #d1d5db; border-radius: .5rem; }
-    :is(.set-card, .set-pop, .set-fields) .select2-container--default.select2-container--focus .select2-selection, :is(.set-card, .set-pop, .set-fields) .select2-container--default.select2-container--open .select2-selection { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+    :is(.set-card, .set-pop, .set-fields) .select2-container--default.select2-container--focus .select2-selection, :is(.set-card, .set-pop, .set-fields) .select2-container--default.select2-container--open .select2-selection { border-color: var(--color-sky-600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
     .dark :is(.set-card, .set-pop, .set-fields) .select2-container--default .select2-selection { background: #111827; border-color: #4b5563; }
     .dark :is(.set-card, .set-pop, .set-fields) .select2-container--default .select2-selection__rendered { color: #f3f4f6; }
 

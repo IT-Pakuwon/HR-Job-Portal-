@@ -889,7 +889,7 @@ function showValidationMessage(
 
         confirmButtonText: "OK",
 
-        confirmButtonColor: "#3193da",
+        confirmButtonColor: "var(--color-sky-700, #3193da)",
 
         background:
             $("html").hasClass("dark")

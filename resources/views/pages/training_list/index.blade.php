@@ -363,7 +363,7 @@
     <style>
         .tabBtn.active {
             background: #ffffff;
-            color: #1d4ed8;
+            color: var(--color-sky-800, #1d4ed8);
             box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.10);
         }
         html.dark .tabBtn.active {
@@ -678,8 +678,8 @@
             color: #374151;
         }
         .ticketModal-badge.info {
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: var(--color-sky-100, #dbeafe);
+            color: var(--color-sky-800, #1d4ed8);
         }
         .ticketModal-badge.mandatory {
             background: #fee2e2;
@@ -897,8 +897,8 @@
             color: #374151;
         }
         .ticketModal-participantBadge.you {
-            background: #d1ecff;
-            color: #1c71ae;
+            background: var(--color-sky-100, #d1ecff);
+            color: var(--color-sky-800, #1c71ae);
         }
         .ticketModal-participantEmpty {
             font-size: 11px;
@@ -1395,8 +1395,8 @@
             gap: 12px;
             padding: 12px 14px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #e3f3ff, #e3f3ff);
-            border: 1px solid #d1ecff;
+            background: linear-gradient(135deg, var(--color-sky-50, #e3f3ff), var(--color-sky-50, #e3f3ff));
+            border: 1px solid var(--color-sky-100, #d1ecff);
             margin-bottom: 12px;
         }
         .viewModal-avatar {
@@ -1404,7 +1404,7 @@
             height: 38px;
             border-radius: 50%;
             flex-shrink: 0;
-            background: linear-gradient(135deg, #56b1f3, #56b1f3);
+            background: linear-gradient(135deg, var(--color-sky-600, #56b1f3), var(--color-sky-600, #56b1f3));
             color: #fff;
             font-size: 13px;
             font-weight: 700;
@@ -1425,7 +1425,7 @@
             font-weight: 700;
             letter-spacing: .04em;
             text-transform: uppercase;
-            color: #56b1f3;
+            color: var(--color-sky-600, #56b1f3);
         }
         .viewModal-grid {
             display: grid;
@@ -1715,11 +1715,11 @@
             border-color: #4b5563;
         }
         html.dark .viewModal-participant {
-            background: linear-gradient(135deg, #124d79, #124d79);
-            border-color: #1c71ae;
+            background: linear-gradient(135deg, var(--color-sky-900, #124d79), var(--color-sky-900, #124d79));
+            border-color: var(--color-sky-800, #1c71ae);
         }
         html.dark .viewModal-participant-label {
-            color: #a0d7ff;
+            color: var(--color-sky-300, #a0d7ff);
         }
         html.dark .viewModal-offerBanner {
             background: linear-gradient(135deg, #451a03, #78350f);
@@ -1749,8 +1749,8 @@
             color: #9ca3af;
         }
         html.dark .feedbackModal-choice:has(input:checked) {
-            border-color: #3193da;
-            background: #3193da;
+            border-color: var(--color-sky-700, #3193da);
+            background: var(--color-sky-700, #3193da);
             color: #fff;
         }
         html.dark .ticketModal-colleagueToggle-text {
@@ -1760,7 +1760,7 @@
             color: #9ca3af;
         }
         html.dark .ticketModal-colleagueToggle input[type="checkbox"] {
-            accent-color: #3193da;
+            accent-color: var(--color-sky-700, #3193da);
         }
         html.dark .ticketModal-colleagueWrap {
             border-top-color: #374151;
@@ -1773,9 +1773,9 @@
             border-color: #6b7280;
         }
         html.dark .ticketModal-scopeOption:has(input:checked) {
-            border-color: #3193da;
-            background: rgba(117, 95, 248, 0.12);
-            box-shadow: 0 0 0 1px #3193da;
+            border-color: var(--color-sky-700, #3193da);
+            background: color-mix(in srgb, var(--color-sky-600, #755ff8) 12%, transparent);
+            box-shadow: 0 0 0 1px var(--color-sky-700, #3193da);
         }
         html.dark .ticketModal-scopeOption-text strong {
             color: #f3f4f6;
@@ -1801,8 +1801,8 @@
             color: #e5e7eb;
         }
         html.dark .ticketModal-participantBadge.you {
-            background: rgba(117, 95, 248, 0.2);
-            color: #a0d7ff;
+            background: color-mix(in srgb, var(--color-sky-600, #755ff8) 20%, transparent);
+            color: var(--color-sky-300, #a0d7ff);
         }
         html.dark .ticketModal-participantEmpty {
             color: #6b7280;
@@ -1847,7 +1847,7 @@
         /* Feedback form: inputs sit one shade darker than their question card so they stand out, and the
            light-mode near-black accents (number badge, focus ring) get visible dark-mode colours. */
         html.dark .feedbackModal-qNum {
-            background: #3193da;
+            background: var(--color-sky-700, #3193da);
             color: #fff;
         }
         html.dark .feedbackModal-textarea,
@@ -1863,8 +1863,8 @@
             color: #6b7280;
         }
         html.dark .feedbackModal-textarea:focus {
-            border-color: #3193da;
-            box-shadow: 0 0 0 3px rgba(117, 95, 248, .25);
+            border-color: var(--color-sky-700, #3193da);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #755ff8) 25%, transparent);
         }
         html.dark .feedbackModal-textarea:disabled {
             background: #111827;
@@ -1879,17 +1879,17 @@
             border-color: #6b7280;
         }
         html.dark .dateCardOption.selected {
-            border-color: #3193da;
-            background: rgba(117, 95, 248, 0.12);
-            box-shadow: 0 0 0 1px #3193da;
+            border-color: var(--color-sky-700, #3193da);
+            background: color-mix(in srgb, var(--color-sky-600, #755ff8) 12%, transparent);
+            box-shadow: 0 0 0 1px var(--color-sky-700, #3193da);
         }
         html.dark .ticketConfirmBtn,
         html.dark .feedbackConfirmBtn {
-            background: #3193da !important;
+            background: var(--color-sky-700, #3193da) !important;
         }
         html.dark .ticketConfirmBtn:hover,
         html.dark .feedbackConfirmBtn:hover {
-            background: #1c71ae !important;
+            background: var(--color-sky-800, #1c71ae) !important;
         }
         html.dark .ticketCancelBtn {
             color: #9ca3af !important;
@@ -2787,7 +2787,7 @@
                 // about your own status) — flag it so it's not mistaken for an
                 // open slot for yourself.
                 const myStatusLabel = s.my_status
-                    ? '<div style="font-size:11px;font-weight:700;color:#3193da;margin-top:2px;">✓ You\'re already registered</div>'
+                    ? '<div style="font-size:11px;font-weight:700;color:var(--color-sky-700, #3193da);margin-top:2px;">✓ You\'re already registered</div>'
                     : '';
 
                 return `

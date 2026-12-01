@@ -46,7 +46,7 @@
                     {{-- Inside the My Page app (?embed=1) install/logout live in the app bar instead --}}
                     @if (!request()->boolean("embed") && auth()->user()->isPrimaryAdmin() && strtoupper(trim((string) auth()->user()->group_cpny_id)) === 'JKT')
                     <button type="button" id="btnAddHomeScreen"
-                        class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-cyan-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-800 hover:shadow-md sm:self-center">
+                        class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-blue-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-800 hover:shadow-md sm:self-center">
                         <i class="fa-solid fa-mobile-screen-button text-[11px]"></i>
                         Add to Home Screen
                     </button>
@@ -76,22 +76,20 @@
                         <div class="flex items-center gap-3">
                             <span
                                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-                                <i class="fa-solid fa-circle-half-stroke text-xs"></i>
+                                <i class="fa-solid fa-sliders text-xs"></i>
                             </span>
                             <div>
-                                <p class="text-sm font-medium text-gray-800 dark:text-gray-100">Appearance</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">Light, dark, or match this device's setting</p>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-100">My Preferences</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">
+                                    {{ request()->boolean('embed') ? 'Appearance and theme color' : 'Appearance, theme color and notification panel' }}
+                                </p>
                             </div>
                         </div>
-                        <div id="themeChoice" role="radiogroup" aria-label="Appearance"
-                            class="flex w-full rounded-full bg-gray-100 p-1 sm:inline-flex sm:w-auto dark:bg-gray-700">
-                            @foreach (['light' => ['Light', 'fa-sun'], 'dark' => ['Dark', 'fa-moon'], 'system' => ['Device', 'fa-mobile-screen']] as $val => [$label, $icon])
-                                <button type="button" role="radio" data-theme="{{ $val }}"
-                                    class="theme-opt inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-gray-500 transition sm:flex-none dark:text-gray-300">
-                                    <i class="fa-solid {{ $icon }} text-[10px]"></i> {{ $label }}
-                                </button>
-                            @endforeach
-                        </div>
+                        <button type="button" id="btnPreferences"
+                            class="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md">
+                            <i class="fa-solid fa-sliders text-[10px]"></i>
+                            Set Preferences
+                        </button>
                     </div>
                 </div>
             </div>
@@ -255,6 +253,114 @@
         </div>
     </div>
 
+    <!-- My Preferences popup (closes only with Cancel or X) -->
+    @php
+        // fixed colors for the little previews, so a "Light" preview stays light in dark mode: page, surface, line
+        $miniColors = ['light' => ['#f3f4f6', '#ffffff', '#d1d5db'], 'dark' => ['#111827', '#1f2937', '#4b5563']];
+        $prefCard = 'group flex flex-col gap-2 rounded-xl border border-gray-200 p-1.5 text-left transition hover:border-gray-300 aria-checked:border-blue-600 aria-checked:ring-1 aria-checked:ring-blue-600 dark:border-gray-700 dark:hover:border-gray-600 dark:aria-checked:border-blue-400 dark:aria-checked:ring-blue-400';
+        $prefCardName = 'flex items-center justify-between gap-1 px-1 text-xs font-medium text-gray-600 group-aria-checked:font-semibold group-aria-checked:text-gray-900 dark:text-gray-300 dark:group-aria-checked:text-white';
+        $prefTick = 'fa-solid fa-circle-check invisible text-sm text-blue-600 group-aria-checked:visible dark:text-blue-400';
+    @endphp
+    <div id="preferenceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="preferenceTitle"
+            class="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800 dark:ring-1 dark:ring-white/10">
+            <div class="flex items-start justify-between gap-3 px-6 pb-1 pt-5">
+                <div>
+                    <h2 id="preferenceTitle" class="text-lg font-semibold text-gray-900 dark:text-white">My Preferences</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Changes preview here and apply after you save</p>
+                </div>
+                <button type="button" aria-label="Close"
+                    class="btnClosePreference -mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-6 overflow-y-auto px-6 py-5">
+                <section>
+                    <h3 class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Appearance</h3>
+                    <div id="themeChoice" role="radiogroup" aria-label="Appearance" class="grid grid-cols-3 gap-3">
+                        @foreach (['light' => 'Light', 'dark' => 'Dark', 'system' => 'Device'] as $val => $label)
+                            <button type="button" role="radio" data-theme="{{ $val }}" data-label="{{ $label }}"
+                                class="{{ $prefCard }}">
+                                <span class="flex h-16 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700"
+                                    aria-hidden="true">
+                                    {{-- "Device" shows half light, half dark --}}
+                                    @foreach ($val === 'system' ? ['light', 'dark'] : [$val] as $tone)
+                                        @php [$page, $surface, $line] = $miniColors[$tone]; @endphp
+                                        <span class="flex flex-1 flex-col gap-1 p-1.5" style="background:{{ $page }}">
+                                            <span class="h-1.5 shrink-0 rounded-full" style="background:{{ $surface }}"></span>
+                                            <span class="flex flex-1 flex-col justify-center gap-1 rounded p-1.5"
+                                                style="background:{{ $surface }}">
+                                                <span class="h-1.5 w-1/2 rounded-full" style="background:var(--color-sky-600)"></span>
+                                                <span class="h-1 w-full rounded-full" style="background:{{ $line }}"></span>
+                                                <span class="h-1 w-3/4 rounded-full" style="background:{{ $line }}"></span>
+                                            </span>
+                                        </span>
+                                    @endforeach
+                                </span>
+                                <span class="{{ $prefCardName }}">{{ $label }} <i class="{{ $prefTick }}"></i></span>
+                            </button>
+                        @endforeach
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Theme color</h3>
+                    <div id="themeColorChoice" role="radiogroup" aria-label="Theme color" class="grid grid-cols-6 gap-1">
+                        @foreach (\App\Models\SysUserPref::THEME_COLORS as $val => [$label, $swatch])
+                            <button type="button" role="radio" data-color="{{ $val }}" data-label="{{ $label }}"
+                                aria-checked="{{ $themeColor === $val ? 'true' : 'false' }}" style="--swatch: {{ $swatch }}"
+                                class="group flex flex-col items-center gap-2 py-1">
+                                <span
+                                    class="flex h-9 w-9 items-center justify-center rounded-full bg-(--swatch) text-white ring-offset-2 ring-offset-white transition group-hover:scale-110 group-aria-checked:ring-2 group-aria-checked:ring-(--swatch) dark:ring-offset-gray-800">
+                                    <i class="fa-solid fa-check invisible text-xs group-aria-checked:visible"></i>
+                                </span>
+                                <span
+                                    class="text-[11px] text-gray-500 group-aria-checked:font-semibold group-aria-checked:text-gray-900 dark:text-gray-400 dark:group-aria-checked:text-white">{{ $label }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </section>
+
+                {{-- The My Page app has its own notification screen, so this only applies to the web header bell --}}
+                @if (!request()->boolean('embed'))
+                    <section>
+                        <h3 class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Notification panel</h3>
+                        <div id="notifPanelChoice" role="radiogroup" aria-label="Notification panel" class="grid grid-cols-2 gap-3">
+                            @foreach (['default' => 'Under the bell', 'right' => 'From the right'] as $val => $label)
+                                <button type="button" role="radio" data-panel="{{ $val }}" data-label="{{ $label }}"
+                                    class="{{ $prefCard }}">
+                                    <span
+                                        class="relative block h-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-900"
+                                        aria-hidden="true">
+                                        <span class="absolute inset-x-0 top-0 h-3.5 bg-gray-200 dark:bg-gray-700"></span>
+                                        <span class="absolute right-3 top-1 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                                        <span
+                                            class="{{ $val === 'right' ? 'inset-y-0 right-0 w-2/5' : 'right-2 top-4.5 h-8 w-2/5 rounded' }} absolute flex flex-col gap-1 border border-blue-400 bg-blue-100 p-1.5 dark:bg-blue-950">
+                                            <span class="h-1 w-full rounded-full bg-blue-400"></span>
+                                            <span class="h-1 w-2/3 rounded-full bg-blue-400"></span>
+                                        </span>
+                                    </span>
+                                    <span class="{{ $prefCardName }}">{{ $label }} <i class="{{ $prefTick }}"></i></span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+            </div>
+
+            <div class="flex items-center justify-between gap-3 border-t border-gray-100 px-6 py-4 dark:border-gray-700">
+                <p id="preferenceNote" class="text-xs text-gray-400" aria-live="polite"></p>
+                <div class="flex shrink-0 gap-2">
+                    <button type="button"
+                        class="btnClosePreference rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Cancel</button>
+                    <button type="button" id="btnSavePreference" disabled
+                        class="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- My Trainings & Stars modal -->
     <div id="myStarsModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50 p-4">
         <div
@@ -286,10 +392,10 @@
     <div id="homeScreenModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50 p-4">
         <div
             class="w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
-            <div class="flex items-start justify-between gap-3 bg-cyan-700 px-6 py-4">
+            <div class="flex items-start justify-between gap-3 bg-blue-700 px-6 py-4">
                 <div>
                     <h2 class="text-base font-semibold text-white">Add My Page to Home Screen</h2>
-                    <p class="mt-0.5 text-xs text-cyan-100">Opens as its own app, with only your own work.</p>
+                    <p class="mt-0.5 text-xs text-blue-100">Opens as its own app, with only your own work.</p>
                 </div>
                 <button type="button" id="btnCloseHomeScreen"
                     class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25">
@@ -337,7 +443,7 @@
                 <button type="button" id="btnCloseHomeScreen2"
                     class="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200">Close</button>
                 <a href="{{ route('my-page') }}"
-                    class="inline-flex items-center gap-2 rounded-md bg-cyan-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-800">
+                    class="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> Open My Page
                 </a>
             </div>
@@ -475,56 +581,132 @@
             });
         });
 
+        // My Preferences popup: choices preview at once, are saved only after confirmation, and are undone on Cancel.
         (function () {
             const mq = window.matchMedia('(prefers-color-scheme: dark)');
             const root = document.documentElement;
-            const apply = dark => {
-                root.classList.toggle('dark', dark);
-                root.style.colorScheme = dark ? 'dark' : 'light';
+            // When this page sits in an iframe (My APP), restyle the surrounding page too.
+            const roots = [root];
+            try {
+                if (window.parent !== window) roots.push(window.parent.document.documentElement);
+            } catch (e) { /* other origin */ }
+
+            const controls = {
+                mode: { title: 'Appearance', selector: '#themeChoice [data-theme]', attr: 'theme' },
+                theme_color: { title: 'Theme color', selector: '#themeColorChoice [data-color]', attr: 'color' },
+                notif_panel: { title: 'Notification panel', selector: '#notifPanelChoice [data-panel]', attr: 'panel' }
+            };
+            let notifPanel = '{{ $notifPanel }}';
+            let saved = null;   // what is stored now
+            let draft = null;   // what the popup shows
+
+            const readSaved = () => ({
+                mode: localStorage.getItem('dark-follow-system') === 'true'
+                    ? 'system'
+                    : (root.classList.contains('dark') ? 'dark' : 'light'),
+                theme_color: root.getAttribute('data-accent'),
+                notif_panel: notifPanel
+            });
+            const changedKeys = () => Object.keys(controls).filter(k => draft[k] !== saved[k]);
+            const labelOf = (key, value) =>
+                $(controls[key].selector).filter((i, b) => b.dataset[controls[key].attr] === value).data('label') || value;
+
+            const preview = state => {
+                const dark = state.mode === 'system' ? mq.matches : state.mode === 'dark';
+                roots.forEach(r => {
+                    r.classList.toggle('dark', dark);
+                    r.style.colorScheme = dark ? 'dark' : 'light';
+                    r.setAttribute('data-accent', state.theme_color);
+                });
                 document.querySelectorAll('.light-switch').forEach(el => el.checked = dark);
             };
-            const current = () => localStorage.getItem('dark-follow-system') === 'true'
-                ? 'system'
-                : (root.classList.contains('dark') ? 'dark' : 'light');
-            const mark = mode => document.querySelectorAll('#themeChoice .theme-opt').forEach(b => {
-                const on = b.dataset.theme === mode;
-                b.classList.toggle('on', on);
-                b.setAttribute('aria-checked', on ? 'true' : 'false');
-            });
-            mark(current());
+            const render = () => {
+                Object.keys(controls).forEach(key => {
+                    document.querySelectorAll(controls[key].selector).forEach(b => {
+                        b.setAttribute('aria-checked', b.dataset[controls[key].attr] === draft[key] ? 'true' : 'false');
+                    });
+                });
+                const count = changedKeys().length;
+                $('#btnSavePreference').prop('disabled', count === 0);
+                $('#preferenceNote').text(count ? count + (count === 1 ? ' unsaved change' : ' unsaved changes') : 'No changes yet');
+            };
+            const toggle = open => $('#preferenceModal').toggleClass('hidden', !open).toggleClass('flex', open);
 
-            $('#themeChoice').on('click', '.theme-opt', function () {
-                const mode = this.dataset.theme;
-                mark(mode);
-                if (mode === 'system') {
-                    localStorage.setItem('dark-follow-system', 'true');
-                    apply(mq.matches);
-                    toastr.success('Following your device setting');
-                    return;
-                }
-                const isDark = mode === 'dark';
-                localStorage.setItem('dark-follow-system', 'false');
-                localStorage.setItem('dark-mode', isDark ? 'true' : 'false');
-                apply(isDark);
-                $.ajax({
-                    url: '{{ route('darkmode.update.custom') }}',
-                    type: 'POST',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                    data: { is_darkmode: isDark ? 1 : 0 },
-                    success: function () { toastr.success('Theme preference saved'); },
-                    error: function () { toastr.error('Failed to save theme preference'); }
+            $('#btnPreferences').on('click', function () {
+                saved = readSaved();
+                draft = Object.assign({}, saved);
+                render();
+                toggle(true);
+            });
+
+            $('.btnClosePreference').on('click', function () {
+                preview(saved);
+                toggle(false);
+            });
+
+            Object.keys(controls).forEach(key => {
+                $(document).on('click', controls[key].selector, function () {
+                    draft[key] = this.dataset[controls[key].attr];
+                    preview(draft);
+                    render();
                 });
             });
-            mq.addEventListener('change', e => {
-                if (localStorage.getItem('dark-follow-system') === 'true') apply(e.matches);
-            });
-        })();
 
-        (function () {
-            const s = document.createElement('style');
-            s.textContent = '#themeChoice .theme-opt.on{background:#fff;color:#3193da;box-shadow:0 1px 3px #0f172a26}'
-                + '.dark #themeChoice .theme-opt.on{background:#0f172a;color:#67e8f9}';
-            document.head.appendChild(s);
+            mq.addEventListener('change', () => {
+                if (draft && draft.mode === 'system' && $('#preferenceModal').hasClass('flex')) preview(draft);
+            });
+
+            const save = changed => {
+                const data = {};
+                if (changed.includes('theme_color')) data.theme_color = draft.theme_color;
+                if (changed.includes('notif_panel')) data.notif_panel = draft.notif_panel;
+                // "Device" is remembered by this browser only; Light and Dark are also saved to the account
+                if (changed.includes('mode') && draft.mode !== 'system') data.is_darkmode = draft.mode === 'dark' ? 1 : 0;
+
+                $('#btnSavePreference').prop('disabled', true);
+
+                $.ajax({
+                    url: '{{ route('profile.preference.update') }}',
+                    type: 'POST',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    data: data,
+                    success: function () {
+                        if (changed.includes('mode')) {
+                            localStorage.setItem('dark-follow-system', draft.mode === 'system' ? 'true' : 'false');
+                            if (draft.mode !== 'system') localStorage.setItem('dark-mode', draft.mode === 'dark' ? 'true' : 'false');
+                        }
+                        notifPanel = draft.notif_panel;
+                        saved = Object.assign({}, draft);
+                        toggle(false);
+                        toastr.success('Preferences saved');
+                        // the header bell is rendered by the server, so reload to apply the new position
+                        if (changed.includes('notif_panel')) setTimeout(() => window.location.reload(), 800);
+                    },
+                    error: function (xhr) {
+                        render();
+                        toastr.error(xhr.responseJSON?.message || 'Failed to save preferences');
+                    }
+                });
+            };
+
+            $('#btnSavePreference').on('click', function () {
+                const changed = changedKeys();
+                if (!changed.length) return;
+
+                Swal.fire({
+                    icon: 'question',
+                    title: 'Save preferences?',
+                    html: changed.map(k =>
+                        `<div>${controls[k].title}: ${labelOf(k, saved[k])} &rarr; <b>${labelOf(k, draft[k])}</b></div>`).join(''),
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, save',
+                    cancelButtonText: 'Back',
+                    confirmButtonColor: getComputedStyle(root).getPropertyValue('--color-sky-700').trim(),
+                    reverseButtons: true
+                }).then(result => {
+                    if (result.isConfirmed) save(changed);
+                });
+            });
         })();
 
         $('#changePasswordForm').submit(function(e) {

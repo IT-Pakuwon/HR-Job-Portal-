@@ -251,7 +251,7 @@
                     {{-- Others: routing isn't always needed, so it opens on demand with the Route button. --}}
                     <div id="agrRoutingOptional">
                         <button type="button" id="btnShowRouting" class="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-300"
-                            onclick="var b = this; Swal.fire({ icon: 'question', title: 'Add routing?', text: 'This opens the Routing section for this agreement.', showCancelButton: true, confirmButtonText: 'Yes, add routing', cancelButtonText: 'No', confirmButtonColor: '#2563eb', reverseButtons: true }).then(function (r) { if (r.isConfirmed) { document.getElementById('agrRoutingPanel').classList.remove('hidden'); b.style.display = 'none'; try { localStorage.setItem('agrRouting:{{ $eid }}', '1'); } catch (e) {} } });">
+                            onclick="var b = this; Swal.fire({ icon: 'question', title: 'Add routing?', text: 'This opens the Routing section for this agreement.', showCancelButton: true, confirmButtonText: 'Yes, add routing', cancelButtonText: 'No', confirmButtonColor: 'var(--color-sky-700, #2563eb)', reverseButtons: true }).then(function (r) { if (r.isConfirmed) { document.getElementById('agrRoutingPanel').classList.remove('hidden'); b.style.display = 'none'; try { localStorage.setItem('agrRouting:{{ $eid }}', '1'); } catch (e) {} } });">
                             <i class="fa-solid fa-route"></i> Route
                         </button>
                         <div id="agrRoutingPanel" class="mt-3 hidden">

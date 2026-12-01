@@ -304,8 +304,8 @@
         var bySite = dept.by_site;
         if (bySite && currentAllSites.length > 0) {
             siteSection = '<div style="margin-bottom:10px;">'
-                + '<div style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#06B6D4;'
-                +   'margin-bottom:6px;border-bottom:1px solid #06B6D433;padding-bottom:3px;">By Company</div>';
+                + '<div style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--color-sky-700, #06b6d4);'
+                +   'margin-bottom:6px;border-bottom:1px solid color-mix(in srgb, var(--color-sky-700, #06b6d4) 20%, transparent);padding-bottom:3px;">By Company</div>';
             currentAllSites.forEach(function (site, si) {
                 var cnt      = bySite[site] || 0;
                 var clr      = siteColor(site, si);

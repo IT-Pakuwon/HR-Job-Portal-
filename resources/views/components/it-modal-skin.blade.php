@@ -78,7 +78,7 @@
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239ca3af'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
         background-repeat: no-repeat; background-position: right .6rem center; background-size: 1.1rem;
     }
-    .itm input:not([type="checkbox"]):not([type="radio"]):focus, .itm select:focus, .itm textarea:focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+    .itm input:not([type="checkbox"]):not([type="radio"]):focus, .itm select:focus, .itm textarea:focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
     .itm input:is([readonly], :disabled):not([type="checkbox"]):not([type="radio"]):not(.select2-search__field), .itm select:disabled, .itm textarea:is([readonly], :disabled) { background-color: #f3f4f6 !important; color: #6b7280 !important; } /* read only fields stay grey */
     .itm input.is-invalid, .itm textarea.is-invalid { border-color: #ef4444; }
 
@@ -91,7 +91,7 @@
 
     /* upload areas */
     .itm .itm-dialog .border-dashed { border-width: 2px; border-radius: .75rem; }
-    .itm .itm-dialog label.border-dashed:hover, .itm .itm-dialog div.border-dashed.cursor-pointer:hover { border-color: #60a5fa; background-color: #eff6ff; }
+    .itm .itm-dialog label.border-dashed:hover, .itm .itm-dialog div.border-dashed.cursor-pointer:hover { border-color: var(--color-sky-400); background-color: var(--color-sky-50); }
 
     /* tables, including the ones the scripts build */
     .itm .itm-dialog table:not(.ql-editor table) thead th { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
@@ -116,7 +116,7 @@
     .dark .itm input:is([readonly], :disabled):not([type="checkbox"]):not([type="radio"]):not(.select2-search__field), .dark .itm select:disabled, .dark .itm textarea:is([readonly], :disabled) { background-color: rgba(255, 255, 255, .05) !important; color: #9ca3af !important; }
     .dark .itm .ql-toolbar.ql-snow { background: rgba(255, 255, 255, .04); border-color: #4b5563; }
     .dark .itm .ql-container.ql-snow { background: #111827; border-color: #4b5563; }
-    .dark .itm .itm-dialog label.border-dashed:hover, .dark .itm .itm-dialog div.border-dashed.cursor-pointer:hover { background-color: rgba(59, 130, 246, .08); }
+    .dark .itm .itm-dialog label.border-dashed:hover, .dark .itm .itm-dialog div.border-dashed.cursor-pointer:hover { background-color: color-mix(in srgb, var(--color-sky-600) 8%, transparent); }
 </style>
 <script>
     // dropdown lists opened from a popup get the same skin as the field

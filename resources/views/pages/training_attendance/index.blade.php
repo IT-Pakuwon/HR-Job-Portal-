@@ -276,7 +276,7 @@
         }
         .tabBtn.active {
             background: #ffffff;
-            color: #1d4ed8;
+            color: var(--color-sky-800, #1d4ed8);
             box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.10);
         }
         .dark .tabBtn.active {
@@ -351,10 +351,10 @@
             margin-left: auto; align-self: flex-start; padding: 2px 8px; border-radius: 9999px;
             font-size: 11px; font-weight: 700; background: rgba(255,255,255,.75); z-index: 1;
         }
-        .eventStat--blue { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #bfdbfe; color: #1d4ed8; }
+        .eventStat--blue { background: linear-gradient(135deg, var(--color-sky-50, #eff6ff), var(--color-sky-100, #dbeafe)); border-color: var(--color-sky-200, #bfdbfe); color: var(--color-sky-800, #1d4ed8); }
         .eventStat--green { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #a7f3d0; color: #047857; }
         .eventStat--amber { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a; color: #b45309; }
-        .dark .eventStat--blue { background: rgba(86, 177, 243,.14); border-color: rgba(86, 177, 243,.35); color: #93c5fd; }
+        .dark .eventStat--blue { background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 14%, transparent); border-color: color-mix(in srgb, var(--color-sky-600, #56b1f3) 35%, transparent); color: var(--color-sky-300, #93c5fd); }
         .dark .eventStat--green { background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.35); color: #6ee7b7; }
         .dark .eventStat--amber { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.35); color: #fcd34d; }
         .dark .eventStatIcon { background: rgba(17,24,39,.7); }
@@ -929,7 +929,7 @@
             if (q.question_type === 'Rating') {
                 const dist = q.distribution || {};
                 const keys = Object.keys(dist).sort((a, b) => Number(a) - Number(b));
-                if (!keys.length) return feedbackNoResponseCardHtml(q, ['#56b1f3', '#3193da']);
+                if (!keys.length) return feedbackNoResponseCardHtml(q, ['var(--color-sky-600, #56b1f3)', 'var(--color-sky-700, #3193da)']);
 
                 return feedbackChartCardHtml(q, 'donut', {
                     series: keys.map((k) => dist[k]),
@@ -937,7 +937,7 @@
                     height: 220,
                     color: 'violet',
                     legendPosition: 'bottom',
-                }, ['#56b1f3', '#3193da']);
+                }, ['var(--color-sky-600, #56b1f3)', 'var(--color-sky-700, #3193da)']);
             }
 
             if (q.question_type === 'Single Choice') {
@@ -1376,7 +1376,7 @@
         /* ---- shared look: 40px blue Select2, flat event cards (no gradients) ---- */
         .statCard { border-radius: 0.75rem; border-color: #f1f5f9; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
         .eventStat { border-radius: 0.75rem; }
-        .eventStat--blue { background: #eff6ff; border-color: #bfdbfe; }
+        .eventStat--blue { background: var(--color-sky-50, #eff6ff); border-color: var(--color-sky-200, #bfdbfe); }
         .eventStat--green { background: #f0fdf4; border-color: #bbf7d0; }
         .eventStat--amber { background: #fffbeb; border-color: #fde68a; }
         .eventProgressBar { background: #22c55e; }

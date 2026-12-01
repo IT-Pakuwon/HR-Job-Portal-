@@ -39,13 +39,13 @@
 
     /* Active state — Blade already adds text-indigo-600 when the route matches */
     .sidebar-link.text-indigo-600 {
-        background-color: rgb(238 242 255);
+        background-color: var(--color-sky-50);
         /* indigo-50 */
         font-weight: 600;
     }
 
     .sidebar-link.text-indigo-600::before {
-        background-color: rgb(86 177 243);
+        background-color: var(--color-sky-600);
         /* indigo-500 */
     }
 
@@ -67,11 +67,11 @@
     }
 
     .dark .sidebar-link.text-indigo-600 {
-        background-color: rgba(86, 177, 243, .15);
+        background-color: color-mix(in srgb, var(--color-sky-600) 15%, transparent);
     }
 
     .dark .sidebar-link.text-indigo-600::before {
-        background-color: rgb(165 180 252);
+        background-color: var(--color-sky-300);
         /* indigo-300 */
     }
 
@@ -173,14 +173,14 @@
         --sb-border: rgb(226 232 240);
         --sb-text: rgb(51 65 85);
         --sb-muted: rgb(100 116 139);
-        --sb-hover: rgba(14, 165, 233, .07);
-        --sb-active-bg: rgba(14, 165, 233, .14);
-        --sb-active-text: rgb(3 105 161);
-        --sb-group-bg: rgba(14, 165, 233, .06);
-        --sb-group-text: rgb(7 89 133);
-        --sb-chip: #0ea5e9;
+        --sb-hover: color-mix(in srgb, var(--color-sky-700) 7%, transparent);
+        --sb-active-bg: color-mix(in srgb, var(--color-sky-700) 14%, transparent);
+        --sb-active-text: var(--color-sky-800);
+        --sb-group-bg: color-mix(in srgb, var(--color-sky-700) 6%, transparent);
+        --sb-group-text: var(--color-sky-900);
+        --sb-chip: var(--color-sky-700);
         --sb-field: rgb(241 245 249);
-        --sb-accent: #38bdf8;
+        --sb-accent: var(--color-sky-500);
         background: var(--sb-bg);
         border-right: 1px solid var(--sb-border);
         color: var(--sb-text);
@@ -192,7 +192,7 @@
         --sb-text: rgb(203 213 225);
         --sb-muted: rgb(125 138 160);
         --sb-hover: rgba(255, 255, 255, .06);
-        --sb-active-bg: rgba(14, 165, 233, .14);
+        --sb-active-bg: color-mix(in srgb, var(--color-sky-700) 14%, transparent);
         --sb-active-text: #ffffff;
         --sb-group-bg: rgba(255, 255, 255, .045);
         --sb-group-text: rgb(226 232 240);
@@ -212,7 +212,7 @@
         padding: 4px 6px;
         border-radius: 10px;
         background: rgba(255, 255, 255, .92);
-        box-shadow: 0 2px 10px rgba(14, 165, 233, .25);
+        box-shadow: 0 2px 10px color-mix(in srgb, var(--color-sky-700) 25%, transparent);
     }
 
     .sb-root .sb-title {
@@ -248,8 +248,8 @@
     }
 
     .sb-root .sb-search:focus {
-        border-color: rgba(56, 189, 248, .75);
-        box-shadow: 0 0 0 4px rgba(14, 165, 233, .15);
+        border-color: color-mix(in srgb, var(--color-sky-500, #38bdf8) 75%, transparent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sky-700) 15%, transparent);
     }
 
     /* Group headers */
@@ -288,7 +288,7 @@
         border-radius: 10px;
         color: #fff;
         background: var(--sb-chip);
-        box-shadow: 0 4px 10px -2px rgba(14, 165, 233, .5);
+        box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--color-sky-700) 50%, transparent);
     }
 
     .sb-root .sb-group--fav > div > svg:first-child {
@@ -333,7 +333,7 @@
 
     .sb-root .sb-item:hover > a > svg:first-child,
     .sb-root .sb-item--btn:hover svg:first-child {
-        color: #38bdf8;
+        color: var(--color-sky-500);
         transform: scale(1.1);
     }
 
@@ -341,12 +341,12 @@
         background: var(--sb-active-bg);
         color: var(--sb-active-text);
         font-weight: 600;
-        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .25);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sky-500, #38bdf8) 25%, transparent);
     }
 
     .sb-root .sb-item.is-active > a > svg:first-child,
     .sb-root .sb-item--btn.is-active svg:first-child {
-        color: #38bdf8;
+        color: var(--color-sky-500);
     }
 
     /* glowing accent bar on the active row */
@@ -359,7 +359,7 @@
         width: 4px;
         border-radius: 0 4px 4px 0;
         background: var(--sb-accent);
-        box-shadow: 0 0 12px rgba(56, 189, 248, .8);
+        box-shadow: 0 0 12px color-mix(in srgb, var(--color-sky-500, #38bdf8) 80%, transparent);
     }
 
     .sb-root .sb-item:not(.is-active) > a {
@@ -444,7 +444,7 @@
     .sb-root button:focus-visible,
     .sb-root a:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, .35);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-500, #38bdf8) 35%, transparent);
     }
 
     /* breathing room between a section card and its rows */
@@ -464,7 +464,7 @@
     }
 
     .sb-root .sb-item--btn[aria-expanded="true"] svg:first-child {
-        color: #38bdf8;
+        color: var(--color-sky-500);
     }
 
     .sb-root .sb-item--btn .chevron {
@@ -547,7 +547,7 @@
         width: 3px;
         border-radius: 4px;
         background: var(--sb-accent);
-        box-shadow: 0 0 10px rgba(56, 189, 248, .7);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--color-sky-500, #38bdf8) 70%, transparent);
     }
 
     .sb-root .sb-subrow .favourite-star {
@@ -573,14 +573,14 @@
     .sb-root {
         --sb-fs: 12px;               /* one size for every row label */
         --sb-strong: #0f172a;
-        --sb-tint: rgba(14, 165, 233, .11);
-        --sb-tint-text: #0369a1;
+        --sb-tint: color-mix(in srgb, var(--color-sky-700) 11%, transparent);
+        --sb-tint-text: var(--color-sky-800);
     }
 
     .dark .sb-root {
         --sb-strong: #ffffff;
-        --sb-tint: rgba(56, 189, 248, .15);
-        --sb-tint-text: #7dd3fc;
+        --sb-tint: color-mix(in srgb, var(--color-sky-500, #38bdf8) 15%, transparent);
+        --sb-tint-text: var(--color-sky-300);
     }
 
     .sb-root .sb-logo { box-shadow: none; }
@@ -713,14 +713,14 @@
     /* ---------- Section headers (flat, no gradient) ---------- */
     .sb-root {
         --sb-hdr-text: #334155;
-        --sb-hdr-tile: rgba(14, 165, 233, .13);
-        --sb-hdr-icon: #0284c7;
+        --sb-hdr-tile: color-mix(in srgb, var(--color-sky-700) 13%, transparent);
+        --sb-hdr-icon: var(--color-sky-700);
     }
 
     .dark .sb-root {
         --sb-hdr-text: #e2e8f0;
-        --sb-hdr-tile: rgba(56, 189, 248, .16);
-        --sb-hdr-icon: #7dd3fc;
+        --sb-hdr-tile: color-mix(in srgb, var(--color-sky-500, #38bdf8) 16%, transparent);
+        --sb-hdr-icon: var(--color-sky-300);
     }
 
     .sb-root .sb-group {
@@ -784,60 +784,56 @@
     /* hairline between a section and the next */
     .sb-root li.mt-4 { margin-top: 18px; }
 
-    /* ---------- Section headers: whole bar styled, not just the icon ---------- */
+    /* ---------- Section headers: solid light bar in the theme color ---------- */
     .sb-root .sb-group {
-        background: var(--sb-tint);
+        background: var(--color-sky-50);
         border: 0;
-        border-radius: 8px;
+        border-radius: 12px;
         padding: 6px 10px 6px 6px;
-        color: var(--sb-hdr-text);
+        color: var(--color-sky-800);
     }
 
-    .sb-root .sb-group:hover {
-        background: rgba(14, 165, 233, .17);
-    }
+    .sb-root .sb-group:hover { background: var(--color-sky-100); }
 
-    .sb-root .sb-group > div > svg:first-child {
-        background: #0ea5e9;
-        color: #fff;
-        border-radius: 6px;
-    }
-
+    .sb-root .sb-group > div > svg:first-child,
     .sb-root .sb-group:hover > div > svg:first-child {
-        background: #0284c7;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        margin-left: 6px;
+        background: none;
+        border-radius: 0;
+        color: var(--color-sky-600);
     }
 
-    .sb-root .sb-group > svg:last-child {
-        background: rgba(14, 165, 233, .16);
-        color: #0284c7;
+    .sb-root .sb-group > svg:last-child,
+    .sb-root .sb-group:hover > svg:last-child {
+        background: none;
+        color: inherit;
     }
 
     .dark .sb-root .sb-group {
+        background: color-mix(in srgb, var(--color-sky-900) 20%, transparent);
         border: 0;
+        color: var(--color-sky-300);
     }
 
-    .dark .sb-root .sb-group > svg:last-child {
-        color: #7dd3fc;
+    .dark .sb-root .sb-group:hover {
+        background: color-mix(in srgb, var(--color-sky-900) 30%, transparent);
     }
 
-    .sb-root .sb-group--fav {
-        background: rgba(245, 158, 11, .10);
-        border: 0;
+    .dark .sb-root .sb-group > div > svg:first-child,
+    .dark .sb-root .sb-group:hover > div > svg:first-child {
+        color: var(--color-sky-300);
     }
 
-    .sb-root .sb-group--fav:hover { background: rgba(245, 158, 11, .17); }
+    /* Favourites stays amber */
+    .sb-root .sb-group--fav { background: #fffbeb; color: #b45309; }
+    .sb-root .sb-group--fav:hover { background: #fef3c7; }
 
-    .sb-root .sb-group--fav > div > svg:first-child { background: #f59e0b; color: #fff; }
-    .sb-root .sb-group--fav:hover > div > svg:first-child { background: #d97706; }
+    .dark .sb-root .sb-group--fav { background: rgba(120, 53, 15, .2); color: #fcd34d; }
+    .dark .sb-root .sb-group--fav:hover { background: rgba(120, 53, 15, .3); }
 
-    .sb-root .sb-group--fav > svg:last-child {
-        background: rgba(245, 158, 11, .18);
-        color: #d97706;
-    }
-
-    /* ---------- Section header icon: plain, no background tile ---------- */
-    .sb-root .sb-group > div > svg:first-child,
-    .sb-root .sb-group:hover > div > svg:first-child,
     .sb-root .sb-group--fav > div > svg:first-child,
     .sb-root .sb-group--fav:hover > div > svg:first-child {
         width: 20px;
@@ -846,17 +842,7 @@
         margin-left: 6px;
         background: none;
         border-radius: 0;
-        color: #0284c7;
-    }
-
-    .dark .sb-root .sb-group > div > svg:first-child,
-    .dark .sb-root .sb-group:hover > div > svg:first-child {
-        color: #7dd3fc;
-    }
-
-    .sb-root .sb-group--fav > div > svg:first-child,
-    .sb-root .sb-group--fav:hover > div > svg:first-child {
-        color: #d97706;
+        color: #f59e0b;
     }
 
     @media (prefers-reduced-motion: reduce) {

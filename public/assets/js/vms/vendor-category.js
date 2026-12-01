@@ -9,7 +9,7 @@
     let modalKind = 'category', recordId = null, saving = false, loading = false;
     const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
     const text = value => escape(value == null || value === '' ? '—' : value);
-    const notify = (icon, title, message) => window.Swal.fire({icon, title, text: message, confirmButtonColor: '#2563eb'});
+    const notify = (icon, title, message) => window.Swal.fire({icon, title, text: message, confirmButtonColor: 'var(--color-sky-700, #2563eb)'});
     async function request(url, method = 'GET', data) {
         const response = await fetch(url, {method, credentials: 'same-origin', headers: {Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': form.elements._token.value}, ...(data ? {body: JSON.stringify(data)} : {})});
         const result = await response.json().catch(() => ({}));
@@ -41,7 +41,7 @@
                 {data: parent ? 'parent_category_name' : 'category_name', render: text},
                 {data: parent ? 'ClassID' : 'parent_name', render: text},
                 {data: 'status', render: (value, type) => type === 'display' ? `<span class="vms-document-badge ${Number(value) === 1 ? '' : 'inactive'}">${Number(value) === 1 ? 'Active' : 'Inactive'}</span>` : Number(value) === 1 ? 'Active' : 'Inactive'},
-                {data: null, orderable: false, render: (_, type, row) => type === 'display' ? `<a style="display:inline-block;white-space:nowrap;color:#2563eb;padding:8px 12px;border:1px solid #dbe3f0;border-radius:6px" href="${base}/${parent ? row.id+'/businesses' : root.dataset.parent+'/businesses/'+row.category_id+'/documents'}">${parent ? 'Lihat Bidang Usaha' : 'Setup Document'}</a>` : ''}
+                {data: null, orderable: false, render: (_, type, row) => type === 'display' ? `<a style="display:inline-block;white-space:nowrap;color:var(--color-sky-700, #2563eb);padding:8px 12px;border:1px solid #dbe3f0;border-radius:6px" href="${base}/${parent ? row.id+'/businesses' : root.dataset.parent+'/businesses/'+row.category_id+'/documents'}">${parent ? 'Lihat Bidang Usaha' : 'Setup Document'}</a>` : ''}
             ]
         });
     }

@@ -18,16 +18,16 @@
     #editCoaModal .picked-coa-text { color: #9ca3af; }
     #editCoaModal .coa-flag { display: none; }
     #editCoaTableBody tr:has(.picked_account_id:not([value=""])) { counter-increment: coa-changed; }
-    #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .coa-new { border: 1px solid #93c5fd; background: #eff6ff; }
-    #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .picked-coa-text { color: #1e3a8a; font-weight: 600; }
+    #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .coa-new { border: 1px solid var(--color-sky-300); background: var(--color-sky-50); }
+    #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .picked-coa-text { color: var(--color-sky-900); font-weight: 600; }
     #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .coa-flag { display: inline-flex; }
     #editCoaModal .coa-count::after { content: counter(coa-changed); }
 
     .dark #editCoaModal table thead th { background: #1e293b; border-color: rgba(255, 255, 255, .08); color: #9ca3af; }
     .dark #editCoaModal table tbody td { border-color: rgba(255, 255, 255, .06); }
     .dark #editCoaModal .coa-new { border-color: rgba(255, 255, 255, .15); background: transparent; }
-    .dark #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .coa-new { border-color: rgba(96, 165, 250, .6); background: rgba(59, 130, 246, .12); }
-    .dark #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .picked-coa-text { color: #bfdbfe; }
+    .dark #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .coa-new { border-color: color-mix(in srgb, var(--color-sky-400) 60%, transparent); background: color-mix(in srgb, var(--color-sky-600) 12%, transparent); }
+    .dark #editCoaTableBody tr:has(.picked_account_id:not([value=""])) .picked-coa-text { color: var(--color-sky-200); }
 </style>
 
 <div id="editCoaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/70">

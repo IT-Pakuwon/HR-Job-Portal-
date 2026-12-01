@@ -118,8 +118,8 @@
 
             #weeklyMeetingTable_wrapper .dataTables_filter input:focus,
             #weeklyMeetingTable_wrapper .dt-search input:focus {
-                border-color: #7bc8ff;
-                box-shadow: 0 0 0 3px rgb(86 177 243 / .12);
+                border-color: var(--color-sky-400, #7bc8ff);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);
             }
 
             #weeklyMeetingTable tbody tr {

@@ -19,9 +19,12 @@ use App\Models\TrTeamMember;
 use App\Models\User;
 use App\Models\TrProjectMessage;
 use App\Services\PmActivityLogger;
+use App\Services\PmChatNotify;
 use App\Services\PmChatUnread;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Vinkla\Hashids\Facades\Hashids;
 
@@ -587,8 +590,46 @@ class PmProjectController extends Controller
 
         $unread = PmChatUnread::forUser(Auth::user(), $this->myTeams()->pluck('team_id'), $this->myProjectIds()->values());
 
+        // Chats the user turned down ('mentions' | 'mute').
+        $levels = PmChatNotify::forUser(Auth::user()->username)
+            ->reject(fn ($row) => $row->level === 'all')
+            ->map(fn ($row) => $row->level);
+
         // Cast so an empty list still reaches the page as an object.
-        return response()->json(['boards' => (object) $unread['boards'], 'threads' => (object) $unread['threads']]);
+        return response()->json([
+            'boards' => (object) $unread['boards'],
+            'threads' => (object) $unread['threads'],
+            'quiet' => $unread['quiet'],
+            'levels' => (object) $levels->all(),
+        ]);
+    }
+
+    // The user's notification setting for one chat thread.
+    public function chatNotify(Request $request)
+    {
+        abort_unless($this->canBrowse(), 403);
+
+        $request->validate([
+            'doctype' => ['required', 'string', 'in:' . implode(',', TrProjectMessage::DOCTYPES)],
+            'refnbr' => ['required', 'string', 'max:20'],
+            'level' => ['required', 'string', 'in:' . implode(',', PmChatNotify::LEVELS)],
+        ]);
+        TrProjectTask::abortUnlessAccessible($request->doctype, $request->refnbr);
+
+        $username = strtolower(trim((string) Auth::user()->username));
+
+        try {
+            PmChatNotify::set($username, $request->doctype, $request->refnbr, $request->level);
+        } catch (QueryException $e) {
+            report($e);
+
+            return response()->json(['success' => false, 'message' => 'Notification settings are not available yet.'], 503);
+        }
+
+        // Rebuild the bell now instead of after its cache expires.
+        Cache::forget('doc_notif_' . $username);
+
+        return response()->json(['success' => true]);
     }
 
     // The user has seen a chat thread up to message {last_id}.

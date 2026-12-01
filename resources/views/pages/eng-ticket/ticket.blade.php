@@ -15,11 +15,11 @@
         #ticketCalendar .fc-button-primary:not(:disabled):hover { background: #f3f4f6; border-color: #d1d5db; color: #111827; }
         #ticketCalendar .fc-button-primary:not(:disabled).fc-button-active,
         #ticketCalendar .fc-button-primary:not(:disabled).fc-button-active:hover { background: var(--color-blue-600); border-color: var(--color-blue-600); color: #fff; }
-        #ticketCalendar .fc-button-primary:focus, #ticketCalendar .fc-button-primary:not(:disabled):active:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, .2); }
+        #ticketCalendar .fc-button-primary:focus, #ticketCalendar .fc-button-primary:not(:disabled):active:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 20%, transparent); }
         #ticketCalendar .fc-button-primary:disabled { background: #f9fafb; border-color: #e5e7eb; color: #9ca3af; }
         #ticketCalendar .fc-col-header-cell { background: #f9fafb; }
         #ticketCalendar .fc-col-header-cell-cushion { padding: .5rem; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
-        #ticketCalendar .fc-day-today { background: rgba(59, 130, 246, .08) !important; }
+        #ticketCalendar .fc-day-today { background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 8%, transparent) !important; }
         #ticketCalendar .fc-event { border-radius: .375rem; cursor: pointer; }
         .dark #ticketCalendar .fc-toolbar-title { color: #f3f4f6; }
         .dark #ticketCalendar .fc-button-primary { background: #1f2937; border-color: #4b5563; color: #e5e7eb; }

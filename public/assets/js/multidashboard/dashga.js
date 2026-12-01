@@ -126,9 +126,9 @@
                 startCountdown(window.dashRefreshSeconds || 20);
             })
             .catch((err) => {
-                if (err.name !== "AbortError") {
-                    console.error(err);
-                }
+                if (err.name === "AbortError") return;
+                console.error(err);
+                startCountdown(window.dashRefreshSeconds || 20); // a failed refresh must not stop auto-refresh
             });
     }
 
@@ -394,8 +394,8 @@
             const get = label => (fields.find(f => f.label === label) || {}).value || "-";
 
             const titleCell = href
-                ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-cyan-700 dark:hover:bg-cyan-600">${title}</a>`
-                : `<span class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white dark:bg-cyan-700">${title}</span>`;
+                ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${title}</a>`
+                : `<span class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white dark:bg-blue-700">${title}</span>`;
 
             return `
                 <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30">
@@ -515,7 +515,7 @@
             .catch(console.error);
     }
 
-    function loadTab(tab, resetPage = true) {
+    function loadTab(tab, resetPage = true, force = false) {
         if (dataRequest) {
             dataRequest.abort();
         }
@@ -570,7 +570,7 @@
                     }
                 }
 
-                if (isHovering) {
+                if (isHovering && !force) {
                     pendingRows = rows;
                     pendingTab = tab;
                     return;
@@ -709,6 +709,20 @@
         bindHoverPause();
     }
 
+    // Back on this tab (e.g. after approving a document opened in another one): reload the counts and the open list
+    // at once, even if the mouse was left over the list. Tab, filters, search, sort and page stay as they are.
+    function refreshOnReturn() {
+        if (document.hidden) return;
+
+        isHovering = false;
+        refreshPending = false;
+        pendingRows = null;
+        pendingTab = null;
+
+        loadSummary();
+        loadTab(activeTab, false, true);
+    }
+
     function init() {
         if (!$("#dashboardCardList").length) {
             return;
@@ -721,6 +735,7 @@
         });
 
         bindEvents();
+        document.addEventListener("visibilitychange", refreshOnReturn);
 
         loadSummary();
 

@@ -62,7 +62,7 @@
 
         $sel.empty();
         allDoctypeOptions.forEach(opt => {
-            if (opt.value === "ALL" || present.has(opt.value)) {
+            if (opt.value === "ALL" || opt.value === current || present.has(opt.value)) {
                 $sel.append(new Option(opt.text, opt.value));
             }
         });
@@ -71,7 +71,8 @@
         // A plain "change" here would also fire bindDoctype's handler below
         // and reload the tab with resetPage defaulting to true, yanking the
         // user back to page 1 on every background refresh. ──
-        $sel.val(present.has(current) ? current : "ALL").trigger("change.select2");
+        // the chosen doctype stays chosen, also when its last document has just been approved
+        $sel.val(current || "ALL").trigger("change.select2");
     }
 
     function updateCountdown() {
@@ -94,12 +95,18 @@
     // ── Rebuilds the card list on a timer; pausing this while the user's
     // mouse is over the list keeps a mid-click refresh from yanking the
     // Doc ID link out from under them (the "blinking, needs several clicks" bug). ──
-    function performRefresh(manual) {
+    // release = draw the new list even if the mouse was left over it (manual refresh, or back on this tab).
+    function performRefresh(manual, release = manual === true) {
+        if (release) {
+            isHovering = false;
+            refreshPending = false;
+            pendingRows = null;
+        }
         forceFresh = manual === true;
         resetCountdown();
         // Preserve the user's current page — this refresh fires on a timer,
         // not from a user action, so it shouldn't yank them back to page 1.
-        const listDone = loadTab(activeTab, false);
+        const listDone = loadTab(activeTab, false, release);
         listDone.finally(() => { forceFresh = false; loadSummary(); });
         return listDone;
     }
@@ -254,7 +261,7 @@
             .dsh-av { width: 20px; height: 20px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; margin-left: -6px; border: 2px solid var(--dsh-av-ring, #fff); transition: transform .15s ease; }
             .dsh-av:first-child { margin-left: 0; }
             .dsh-wait:hover .dsh-av { transform: translateY(-2px); }
-            .dsh-av-me { box-shadow: 0 0 0 1.5px #56b1f3; }
+            .dsh-av-me { box-shadow: 0 0 0 1.5px var(--color-sky-600, #56b1f3); }
             .dark .dsh-wait { --dsh-av-ring: #1e293b; }
         `;
         document.head.appendChild(st);
@@ -500,7 +507,7 @@
             return `
                 <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30">
                     <td class="whitespace-nowrap px-3 py-2 align-top">
-                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-cyan-700 dark:hover:bg-cyan-600">${row.docid}</a>
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${row.docid}</a>
                     </td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.cpnyid || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.departementid || "-"}</td>
@@ -622,7 +629,7 @@
         draw();
     }
 
-    function loadTab(tab, resetPage = true) {
+    function loadTab(tab, resetPage = true, force = false) {
 
         if (dataRequest) {
             dataRequest.abort();
@@ -671,7 +678,7 @@
                 // ── Never swap the table out from under a hovering cursor,
                 // even if this fetch was already in flight before the mouse
                 // arrived — hold the result and apply it on mouseleave. ──
-                if (isHovering) {
+                if (isHovering && !force) {
                     pendingRows = rows;
                     return;
                 }
@@ -881,7 +888,7 @@
                 return;
             }
 
-            performRefresh();
+            performRefresh(false, true);
 
         });
     }

@@ -9,19 +9,19 @@
         }
 
         #applicantsTable tr.row-checked td { color: #000000; }
-        #applicantsTable tr.row-unchecked td { color: #2563eb; }
+        #applicantsTable tr.row-unchecked td { color: var(--color-sky-700, #2563eb); }
         #applicantsTable tr.row-reject td { color: #dc2626; }
 
         .dark #applicantsTable tr.row-checked td { color: #ffffff; }
-        .dark #applicantsTable tr.row-unchecked td { color: #22d3ee; }
+        .dark #applicantsTable tr.row-unchecked td { color: var(--color-sky-500, #22d3ee); }
         .dark #applicantsTable tr.row-reject td { color: #f87171; }
 
         .legend-dot-checked { background-color: #000000; }
-        .legend-dot-unchecked { background-color: #2563eb; }
+        .legend-dot-unchecked { background-color: var(--color-sky-700, #2563eb); }
         .legend-dot-reject { background-color: #dc2626; }
 
         .dark .legend-dot-checked { background-color: #ffffff; }
-        .dark .legend-dot-unchecked { background-color: #22d3ee; }
+        .dark .legend-dot-unchecked { background-color: var(--color-sky-500, #22d3ee); }
         .dark .legend-dot-reject { background-color: #f87171; }
 
         /* PRF Information: the blocks themselves were still centred with only the cell aligned left,
@@ -49,8 +49,8 @@
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
         }
         select.app-filter-field + .select2-container--open .select2-selection--single {
-            border-color: #7bc8ff !important;
-            box-shadow: 0 0 0 3px rgba(86, 177, 243, 0.12);
+            border-color: var(--color-sky-400, #7bc8ff) !important;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);
         }
         select.app-filter-field + .select2-container .select2-selection__rendered {
             padding: 0; line-height: 1; color: #334155; font-size: 0.875rem;
@@ -73,20 +73,20 @@
             padding: 0.375rem 0.5rem; font-size: 0.8rem; outline: none;
         }
         .jobapp-select2-dropdown .select2-search__field:focus {
-            border-color: #56b1f3; box-shadow: 0 0 0 3px rgba(86, 177, 243, 0.12);
+            border-color: var(--color-sky-600, #56b1f3); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);
         }
         .jobapp-select2-dropdown .select2-results__option { font-size: 0.8rem; padding: 0.5rem 0.75rem; }
-        .jobapp-select2-dropdown .select2-results__option--highlighted[aria-selected] { background-color: #e3f3ff; color: #1c71ae; }
-        .jobapp-select2-dropdown .select2-results__option[aria-selected="true"] { background-color: #d1ecff; color: #124d79; font-weight: 600; }
+        .jobapp-select2-dropdown .select2-results__option--highlighted[aria-selected] { background-color: var(--color-sky-50, #e3f3ff); color: var(--color-sky-800, #1c71ae); }
+        .jobapp-select2-dropdown .select2-results__option[aria-selected="true"] { background-color: var(--color-sky-100, #d1ecff); color: var(--color-sky-900, #124d79); font-weight: 600; }
 
         .dark .jobapp-select2-dropdown { background-color: #1e293b; border-color: #475569 !important; }
         .dark .jobapp-select2-dropdown .select2-search__field { background-color: #334155; border-color: #475569; color: #e2e8f0; }
         .dark .jobapp-select2-dropdown .select2-results__option { color: #e2e8f0; }
-        .dark .jobapp-select2-dropdown .select2-results__option--highlighted[aria-selected] { background-color: #1c71ae; color: #fff; }
-        .dark .jobapp-select2-dropdown .select2-results__option[aria-selected="true"] { background-color: #124d79; color: #fff; }
+        .dark .jobapp-select2-dropdown .select2-results__option--highlighted[aria-selected] { background-color: var(--color-sky-800, #1c71ae); color: #fff; }
+        .dark .jobapp-select2-dropdown .select2-results__option[aria-selected="true"] { background-color: var(--color-sky-900, #124d79); color: #fff; }
         @keyframes drawerCardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
         .drawer-card { opacity: 0; animation: drawerCardIn .35s ease-out forwards; }
-        @keyframes drawerPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(86, 177, 243,.45); } 50% { box-shadow: 0 0 0 7px rgba(86, 177, 243,0); } }
+        @keyframes drawerPulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-sky-600, #56b1f3) 45%, transparent); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-sky-600, #56b1f3) 0%, transparent); } }
         .tl-dot-current { animation: drawerPulse 2s ease-in-out infinite; }
     </style>
     <div class="max-w-9xl mx-auto p-2">
@@ -1308,7 +1308,7 @@
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonText: 'Yes, Remap',
-                    confirmButtonColor: '#3193da',
+                    confirmButtonColor: 'var(--color-sky-700, #3193da)',
                 }).then(result => {
                     if (!result.isConfirmed) return;
                     // The request also sends an email, so block the screen until it returns.

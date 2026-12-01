@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\MsCompany;
 use App\Models\MsDepartment;
+use App\Models\SysUserPref;
 use App\Models\TrAttachment;
 use App\Models\User;
 use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Writer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Picqer\Barcode\BarcodeGeneratorPNG;
 
 class ProfileController extends Controller
@@ -25,7 +27,10 @@ class ProfileController extends Controller
         $talenta = User::where('username', $user->username)->first();
         [$originCpnyName, $originDepartmentName] = $this->resolveOriginNames($talenta);
 
-        return view('profile.show', compact('talenta', 'originCpnyName', 'originDepartmentName'));
+        $notifPanel = $user->notifPanel();
+        $themeColor = $user->pref('theme_color');
+
+        return view('profile.show', compact('talenta', 'originCpnyName', 'originDepartmentName', 'notifPanel', 'themeColor'));
     }
 
     /**
@@ -148,6 +153,36 @@ class ProfileController extends Controller
     public function testEmail()
     {
         return view('test-email.index');
+    }
+
+    public function updatePreference(Request $request)
+    {
+        // Only the settings that changed are sent. is_darkmode lives on ms_user, the rest in sys_user_pref.
+        $rules = ['is_darkmode' => ['sometimes', 'required', 'boolean']];
+        foreach (SysUserPref::OPTIONS as $key => $options) {
+            $rules[$key] = ['sometimes', 'required', 'in:' . implode(',', $options)];
+        }
+        $data = $request->validate($rules);
+        $user = $request->user();
+
+        try {
+            // one transaction, so a failed save never stores only part of the choices
+            DB::connection($user->getConnectionName())->transaction(function () use ($request, $user, $data) {
+                foreach (array_intersect_key($data, SysUserPref::OPTIONS) as $key => $value) {
+                    $user->savePref($key, $value);
+                }
+
+                if (array_key_exists('is_darkmode', $data)) {
+                    $user->update(['is_darkmode' => $request->boolean('is_darkmode')]);
+                }
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'Could not save (is the sys_user_pref table created on the server?)'], 500);
+        }
+
+        return response()->json(['message' => 'Preferences saved']);
     }
 
     public function updatePhoto(Request $request)

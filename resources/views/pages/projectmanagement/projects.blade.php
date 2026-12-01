@@ -264,6 +264,9 @@
                                 <i class="fas fa-up-right-from-square text-[11px]"></i><span class="hidden sm:inline">Open task</span>
                             </button>
                             <div id="boardChatPeople" class="hidden shrink-0 items-center sm:flex"></div>
+                            <button type="button" data-chat="board" aria-haspopup="menu" class="chat-notify-btn flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
+                                <i class="fas fa-bell text-[11px]"></i><span class="hidden sm:inline">All</span>
+                            </button>
                         </div>
 
                         <div id="boardChatList" class="custom-scrollbar flex-1 overflow-y-auto px-4 py-4"></div>
@@ -943,6 +946,26 @@
     </div>
     </div>
 
+    {{-- A chat's notification setting, opened by its bell button
+         (.chat-notify-btn) in the Message tab and the detail popup. --}}
+    <div id="chatNotifyMenu" role="menu" class="fixed z-[75] hidden w-64 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-slate-800">
+        <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Notifications for this chat</p>
+        @foreach ([
+            ['all', 'fa-bell', 'All messages', 'New messages and mentions'],
+            ['mentions', 'fa-at', 'Mentions only', 'Muted, except when someone mentions you'],
+            ['mute', 'fa-bell-slash', 'Mute', 'No notifications, even when mentioned'],
+        ] as [$level, $icon, $label, $hint])
+            <button type="button" role="menuitemradio" data-level="{{ $level }}" class="chat-notify-option flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition hover:bg-gray-50 dark:hover:bg-white/5">
+                <i class="fas {{ $icon }} w-4 shrink-0 text-center text-xs text-gray-400"></i>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">{{ $label }}</span>
+                    <span class="block text-[11px] text-gray-400">{{ $hint }}</span>
+                </span>
+                <i class="chat-notify-check fas fa-check invisible text-xs text-indigo-600 dark:text-indigo-400"></i>
+            </button>
+        @endforeach
+    </div>
+
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
@@ -964,6 +987,8 @@
             border-radius: 9999px; background: #ef4444; box-shadow: 0 0 0 2px #fff;
         }
         .dark .pm-unread-dot { box-shadow: 0 0 0 2px #0f172a; }
+        /* A chat the user turned down. */
+        .pm-unread.pm-unread-quiet { background: #9ca3af; }
 
         /* Subtask/task description — Quill editor, styled to match the
            modal's inputs. Class-scoped (.task-quill) rather than tied to
@@ -989,8 +1014,8 @@
             font-style: normal;
         }
         .task-quill:focus-within {
-            border-color: rgb(123 200 255) !important;
-            box-shadow: 0 0 0 4px rgb(238 242 255);
+            border-color: var(--color-sky-400, #7bc8ff) !important;
+            box-shadow: 0 0 0 4px var(--color-sky-50, #eef2ff);
         }
         .dark .task-quill .ql-toolbar.ql-snow {
             background: rgb(255 255 255 / .03);
@@ -1004,7 +1029,7 @@
             color: rgb(100 116 139);
         }
         .dark .task-quill:focus-within {
-            box-shadow: 0 0 0 4px rgb(86 177 243 / .18);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sky-600, #56b1f3) 18%, transparent);
         }
         .dark .task-quill .ql-snow .ql-stroke {
             stroke: rgb(148 163 184);
@@ -1025,7 +1050,7 @@
         }
         .dark .task-quill .ql-snow button.ql-active .ql-stroke,
         .dark .task-quill .ql-snow .ql-picker-label.ql-active .ql-stroke {
-            stroke: rgb(123 200 255);
+            stroke: var(--color-sky-400, #7bc8ff);
         }
         .dark .task-quill .ql-picker-options {
             background: #0f172a;
@@ -1065,8 +1090,8 @@
         .select2-container--default.select2-container--open .select2-selection--multiple,
         .select2-container--default.select2-container--focus .select2-selection--single,
         .select2-container--default.select2-container--open .select2-selection--single {
-            border-color: rgb(123 200 255) !important;
-            box-shadow: 0 0 0 4px rgb(238 242 255);
+            border-color: var(--color-sky-400, #7bc8ff) !important;
+            box-shadow: 0 0 0 4px var(--color-sky-50, #eef2ff);
         }
         .select2-selection--multiple .select2-selection__rendered {
             display: flex;
@@ -1080,8 +1105,8 @@
             padding: 3px 8px !important;
             border-radius: 9999px !important;
             border: none !important;
-            background: rgb(238 242 255) !important;
-            color: rgb(67 56 202) !important;
+            background: var(--color-sky-50, #eef2ff) !important;
+            color: var(--color-sky-800, #4338ca) !important;
             font-size: .75rem;
             font-weight: 500;
         }
@@ -1089,7 +1114,7 @@
             order: 2;
             margin-left: 6px !important;
             margin-right: 0 !important;
-            color: rgb(123 200 255) !important;
+            color: var(--color-sky-400, #7bc8ff) !important;
             border: none !important;
         }
         .select2-selection__choice__remove:hover {
@@ -1116,8 +1141,8 @@
             border-radius: .375rem;
         }
         .select2-container--default .select2-results__option--highlighted[aria-selected] {
-            background-color: rgb(238 242 255) !important;
-            color: rgb(67 56 202) !important;
+            background-color: var(--color-sky-50, #eef2ff) !important;
+            color: var(--color-sky-800, #4338ca) !important;
         }
         .select2-container--default .select2-results__option[aria-selected=true] {
             background-color: rgb(243 244 246);
@@ -1142,11 +1167,11 @@
         .dark .select2-container--default.select2-container--open .select2-selection--multiple,
         .dark .select2-container--default.select2-container--focus .select2-selection--single,
         .dark .select2-container--default.select2-container--open .select2-selection--single {
-            box-shadow: 0 0 0 4px rgb(86 177 243 / .18);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sky-600, #56b1f3) 18%, transparent);
         }
         .dark .select2-selection--multiple .select2-selection__choice {
-            background: rgb(86 177 243 / .18) !important;
-            color: rgb(199 210 254) !important;
+            background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 18%, transparent) !important;
+            color: var(--color-sky-200, #c7d2fe) !important;
         }
         .dark .select2-search--inline .select2-search__field,
         .dark .select2-search--dropdown .select2-search__field {
@@ -1161,8 +1186,8 @@
             color: rgb(226 232 240);
         }
         .dark .select2-container--default .select2-results__option--highlighted[aria-selected] {
-            background-color: rgb(86 177 243 / .18) !important;
-            color: rgb(199 210 254) !important;
+            background-color: color-mix(in srgb, var(--color-sky-600, #56b1f3) 18%, transparent) !important;
+            color: var(--color-sky-200, #c7d2fe) !important;
         }
         .dark .select2-container--default .select2-results__option[aria-selected=true] {
             background-color: rgb(255 255 255 / .06);
@@ -1185,33 +1210,33 @@
         #select2-task_assignees-container .select2-selection__choice:hover,
         #select2-project_team_pic-container .select2-selection__choice:hover,
         #select2-qc_pic-container .select2-selection__choice:hover {
-            box-shadow: 0 0 0 1px rgb(165 180 252), 0 2px 6px rgb(86 177 243 / .15);
+            box-shadow: 0 0 0 1px var(--color-sky-300, #a5b4fc), 0 2px 6px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);
         }
         .pm-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-        .pm-chip .pm-chip-team { display: inline-flex; height: 20px; width: 20px; align-items: center; justify-content: center; border-radius: 9999px; background: rgb(224 231 255); color: rgb(49 147 218); font-size: 9px; }
+        .pm-chip .pm-chip-team { display: inline-flex; height: 20px; width: 20px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-sky-100, #e0e7ff); color: var(--color-sky-700, #3193da); font-size: 9px; }
         .pm-assign-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid rgb(241 245 249); font-size: .75rem; }
-        .pm-assign-bar button { border-radius: 6px; padding: 3px 8px; font-weight: 600; color: rgb(49 147 218); transition: background .15s ease; }
-        .pm-assign-bar button:hover { background: rgb(238 242 255); }
+        .pm-assign-bar button { border-radius: 6px; padding: 3px 8px; font-weight: 600; color: var(--color-sky-700, #3193da); transition: background .15s ease; }
+        .pm-assign-bar button:hover { background: var(--color-sky-50, #eef2ff); }
         .pm-assign-bar .pm-assign-clear { color: rgb(100 116 139); }
         .pm-assign-bar .pm-assign-count { color: rgb(148 163 184); }
         .dark .pm-assign-bar { border-color: rgb(255 255 255 / .08); }
-        .dark .pm-assign-bar button:hover { background: rgb(86 177 243 / .18); }
+        .dark .pm-assign-bar button:hover { background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 18%, transparent); }
         .pm-assign-dd .select2-results__option { padding: 6px 10px !important; margin: 1px 6px; }
         .pm-assign-dd .select2-results__group { display: flex; align-items: center; gap: 6px; }
         .pm-opt { display: flex; align-items: center; gap: 10px; }
         .pm-opt .pm-opt-name { font-weight: 600; line-height: 1.2; }
         .pm-opt .pm-opt-sub { font-size: .7rem; opacity: .6; line-height: 1.2; }
-        .pm-opt .pm-opt-team { display: inline-flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; background: rgb(224 231 255); color: rgb(49 147 218); font-size: 12px; }
+        .pm-opt .pm-opt-team { display: inline-flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; background: var(--color-sky-100, #e0e7ff); color: var(--color-sky-700, #3193da); font-size: 12px; }
         .pm-opt .pm-opt-box { display: inline-flex; height: 18px; width: 18px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 5px; border: 1.5px solid rgb(203 213 225); background: #fff; color: transparent; font-size: 9px; transition: background .12s ease, border-color .12s ease, color .12s ease; }
-        .pm-assign-dd .select2-results__option[aria-selected=true] .pm-opt-box { background: rgb(49 147 218); border-color: rgb(49 147 218); color: #fff; }
+        .pm-assign-dd .select2-results__option[aria-selected=true] .pm-opt-box { background: var(--color-sky-700, #3193da); border-color: var(--color-sky-700, #3193da); color: #fff; }
         .pm-assign-dd .select2-results__option[aria-selected=true] { background-color: rgb(245 247 255) !important; }
         .pm-assign-dd .select2-results__options { max-height: 280px !important; }
-        .select2-selection__rendered .pm-more { display: inline-flex; align-items: center; cursor: pointer; border-radius: 9999px; padding: 3px 10px; font-size: .75rem; font-weight: 600; color: rgb(49 147 218); background: rgb(238 242 255); }
-        .select2-selection__rendered .pm-more:hover { background: rgb(224 231 255); }
+        .select2-selection__rendered .pm-more { display: inline-flex; align-items: center; cursor: pointer; border-radius: 9999px; padding: 3px 10px; font-size: .75rem; font-weight: 600; color: var(--color-sky-700, #3193da); background: var(--color-sky-50, #eef2ff); }
+        .select2-selection__rendered .pm-more:hover { background: var(--color-sky-100, #e0e7ff); }
         .dark .pm-opt .pm-opt-box { background: transparent; border-color: rgb(100 116 139); }
-        .dark .pm-assign-dd .select2-results__option[aria-selected=true] .pm-opt-box { background: rgb(86 177 243); border-color: rgb(86 177 243); }
-        .dark .pm-assign-dd .select2-results__option[aria-selected=true] { background-color: rgb(86 177 243 / .12) !important; }
-        .dark .select2-selection__rendered .pm-more { background: rgb(86 177 243 / .2); color: rgb(199 210 254); }
+        .dark .pm-assign-dd .select2-results__option[aria-selected=true] .pm-opt-box { background: var(--color-sky-600, #56b1f3); border-color: var(--color-sky-600, #56b1f3); }
+        .dark .pm-assign-dd .select2-results__option[aria-selected=true] { background-color: color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent) !important; }
+        .dark .select2-selection__rendered .pm-more { background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 20%, transparent); color: var(--color-sky-200, #c7d2fe); }
         .dark #select2-task_assignees-container .select2-selection__choice,
         .dark #select2-project_team_pic-container .select2-selection__choice,
         .dark #select2-qc_pic-container .select2-selection__choice {
@@ -1219,40 +1244,40 @@
             color: rgb(226 232 240) !important;
             box-shadow: 0 0 0 1px rgb(255 255 255 / .1);
         }
-        .dark .pm-chip .pm-chip-team, .dark .pm-opt .pm-opt-team { background: rgb(86 177 243 / .2); color: rgb(199 210 254); }
+        .dark .pm-chip .pm-chip-team, .dark .pm-opt .pm-opt-team { background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 20%, transparent); color: var(--color-sky-200, #c7d2fe); }
         /* Gantt chart theming (Frappe Gantt, Project Detail's hidden
            #taskGanttPanel only) — the library's built-in dark
            theme keys off html[data-theme="dark"], which this app never
            sets (dark mode toggles a `.dark` class on <html> instead), so
            its CSS custom properties are redefined here for both modes. */
         .gantt-container {
-            --g-bar-color: #d1ecff;
-            --g-bar-border: #b6e1ff;
-            --g-progress-color: #56b1f3;
-            --g-arrow-color: #a0d7ff;
+            --g-bar-color: var(--color-sky-100, #d1ecff);
+            --g-bar-border: var(--color-sky-200, #b6e1ff);
+            --g-progress-color: var(--color-sky-600, #56b1f3);
+            --g-arrow-color: var(--color-sky-300, #a0d7ff);
             --g-tick-color-thick: #E5E7EB;
             --g-tick-color: #F3F4F6;
-            --g-actions-background: #e3f3ff;
+            --g-actions-background: var(--color-sky-50, #e3f3ff);
             --g-border-color: #E5E7EB;
             --g-text-muted: #9CA3AF;
             --g-text-light: #fff;
             --g-text-dark: #374151;
-            --g-handle-color: #1c71ae;
-            --g-weekend-label-color: #e3f3ff;
-            --g-expected-progress: #b6e1ff;
+            --g-handle-color: var(--color-sky-800, #1c71ae);
+            --g-weekend-label-color: var(--color-sky-50, #e3f3ff);
+            --g-expected-progress: var(--color-sky-200, #b6e1ff);
             --g-header-background: #fff;
             --g-row-color: #fff;
             --g-row-border-color: #F3F4F6;
-            --g-today-highlight: #56b1f3;
-            --g-popup-actions: #e3f3ff;
+            --g-today-highlight: var(--color-sky-600, #56b1f3);
+            --g-popup-actions: var(--color-sky-50, #e3f3ff);
             --g-weekend-highlight-color: #FAFAFF;
             border: 1px solid #F3F4F6;
             height: 100% !important;
         }
         .dark .gantt-container {
-            --g-bar-color: #124d79;
-            --g-bar-border: #1c71ae;
-            --g-progress-color: #7bc8ff;
+            --g-bar-color: var(--color-sky-900, #124d79);
+            --g-bar-border: var(--color-sky-800, #1c71ae);
+            --g-progress-color: var(--color-sky-400, #7bc8ff);
             --g-arrow-color: #4B5563;
             --g-tick-color-thick: rgb(255 255 255 / .08);
             --g-tick-color: rgb(255 255 255 / .04);
@@ -1261,13 +1286,13 @@
             --g-text-muted: #9CA3AF;
             --g-text-light: #fff;
             --g-text-dark: #E5E7EB;
-            --g-handle-color: #a0d7ff;
+            --g-handle-color: var(--color-sky-300, #a0d7ff);
             --g-weekend-label-color: rgb(255 255 255 / .06);
-            --g-expected-progress: #1c71ae;
+            --g-expected-progress: var(--color-sky-800, #1c71ae);
             --g-header-background: #0f172a;
             --g-row-color: #0f172a;
             --g-row-border-color: rgb(255 255 255 / .06);
-            --g-today-highlight: #7bc8ff;
+            --g-today-highlight: var(--color-sky-400, #7bc8ff);
             --g-popup-actions: rgb(255 255 255 / .06);
             --g-weekend-highlight-color: rgb(255 255 255 / .02);
             border-color: rgb(255 255 255 / .06);
@@ -1382,7 +1407,9 @@
 
                 // Unread chat counts: boards 'TEAM/{id}' | 'PRJ/{id}' (Task
                 // chats included), threads '{doctype}/{id}'.
-                unread: { boards: {}, threads: {} },
+                // levels: threads set to 'mentions' | 'mute'; quiet: unread
+                // threads those settings leave out of the board totals.
+                unread: { boards: {}, threads: {}, quiet: [], levels: {} },
 
                 unreadOf(type, id) {
                     return this.unread.boards[`${type}/${id}`] || 0;
@@ -1396,6 +1423,7 @@
                     $.get('{{ route('projects.chat-unread') }}', (res) => {
                         this.unread = res;
                         renderBoardThreads();
+                        renderChatNotifyButtons();
                     });
                 },
 
@@ -5675,6 +5703,7 @@
 
         let lastCommentsEntityKey = null;
         function loadEntityComments() {
+            renderChatNotifyButtons();
             if (!entityCanChat) { lastCommentsEntityKey = null; entityCommentsCache = []; $('#projectCommentList').empty(); return; }
             const key = currentEntityKey();
             if (key !== lastCommentsEntityKey) {
@@ -5727,6 +5756,79 @@
                 .done(() => Alpine.$data(document.getElementById('pmPortfolioRoot')).loadUnread())
                 .fail(() => delete chatReadUpTo[key]);
         }
+
+        // ── Notification setting per chat ──────────────────────────────
+        const CHAT_NOTIFY_LEVELS = {
+            all: { icon: 'fa-bell', label: 'All', title: 'Notifications: all messages' },
+            mentions: { icon: 'fa-at', label: 'Mentions', title: 'Notifications: only when someone mentions you' },
+            mute: { icon: 'fa-bell-slash', label: 'Muted', title: 'Notifications: muted' },
+        };
+        // The chat a bell button belongs to: the Message tab's or the popup's.
+        const chatNotifyThread = (chat) => chat === 'board'
+            ? { doctype: boardChat.doctype, id: boardChat.id }
+            : { doctype: PM_ENTITY_DOCTYPE, id: PM_ENTITY_ID };
+        const chatNotifyLevel = (key) =>
+            Alpine.$data(document.getElementById('pmPortfolioRoot')).unread.levels?.[key] || 'all';
+
+        function renderChatNotifyButtons() {
+            $('.chat-notify-btn').each(function () {
+                const { doctype, id } = chatNotifyThread($(this).attr('data-chat'));
+                const level = CHAT_NOTIFY_LEVELS[chatNotifyLevel(`${doctype}/${id}`)];
+                $(this).attr('title', level.title);
+                $(this).find('i').attr('class', `fas ${level.icon} text-[11px]`);
+                $(this).find('span').text(level.label);
+            });
+        }
+
+        function closeChatNotifyMenu() {
+            $('#chatNotifyMenu').addClass('hidden');
+        }
+
+        function openChatNotifyMenu(button) {
+            const { doctype, id } = chatNotifyThread($(button).attr('data-chat'));
+            if (!id) return;
+            const level = chatNotifyLevel(`${doctype}/${id}`);
+            const $menu = $('#chatNotifyMenu').data('thread', { doctype, id }).removeClass('hidden');
+            $menu.find('.chat-notify-option').each(function () {
+                const on = $(this).attr('data-level') === level;
+                $(this).attr('aria-checked', on).find('.chat-notify-check').toggleClass('invisible', !on);
+            });
+            // Right-aligned under the button; above it when there's no room.
+            const at = button.getBoundingClientRect();
+            const width = $menu.outerWidth(), height = $menu.outerHeight();
+            const top = at.bottom + 6 + height > window.innerHeight ? at.top - height - 6 : at.bottom + 6;
+            $menu.css({ top: Math.max(8, top), left: Math.max(8, at.right - width) });
+        }
+
+        function saveChatNotify(doctype, id, level) {
+            $.post('{{ route('projects.chat-notify') }}', { doctype, refnbr: id, level, _token: '{{ csrf_token() }}' })
+                .done(() => {
+                    const portfolio = Alpine.$data(document.getElementById('pmPortfolioRoot'));
+                    portfolio.unread.levels = { ...portfolio.unread.levels, [`${doctype}/${id}`]: level };
+                    renderChatNotifyButtons();
+                    renderBoardThreads();
+                    portfolio.loadUnread();
+                    toastr.success({ all: 'You\'ll be notified of all messages.', mentions: 'Muted. You\'ll still be notified when someone mentions you.', mute: 'Chat muted.' }[level]);
+                })
+                .fail(xhr => toastr.error(xhr.responseJSON?.message || 'Could not save the notification setting.'));
+        }
+
+        $(document).on('click', '.chat-notify-btn', function (e) {
+            e.stopPropagation();
+            const open = !$('#chatNotifyMenu').hasClass('hidden');
+            closeChatNotifyMenu();
+            if (!open) openChatNotifyMenu(this);
+        });
+        $(document).on('click', '.chat-notify-option', function () {
+            const { doctype, id } = $('#chatNotifyMenu').data('thread');
+            closeChatNotifyMenu();
+            saveChatNotify(doctype, id, $(this).attr('data-level'));
+        });
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('#chatNotifyMenu').length) closeChatNotifyMenu();
+        });
+        $(document).on('keydown', (e) => { if (e.key === 'Escape') closeChatNotifyMenu(); });
+        $(window).on('resize', closeChatNotifyMenu);
 
         // The detail popup's Chat — only once it is actually on screen.
         function markEntityChatRead() {
@@ -5913,6 +6015,7 @@
             $('#boardChatTitle').text(title);
             $('#boardChatSubtitle').text(subtitle);
             $('#boardChatIcon').attr('class', `fas ${task ? 'fa-list-check' : 'fa-comments'} text-sm`);
+            renderChatNotifyButtons();
             const openable = !!task && task.can_open !== false;
             $('#boardChatOpenTaskBtn').toggleClass('hidden', !openable).toggleClass('inline-flex', openable);
         }
@@ -5957,6 +6060,8 @@
                 : '<span class="italic">No messages yet</span>';
             const portfolio = Alpine.$data(document.getElementById('pmPortfolioRoot'));
             const unread = portfolio.unread.threads[`${doctype}/${id}`] || 0;
+            const level = chatNotifyLevel(`${doctype}/${id}`);
+            const quiet = portfolio.unread.quiet?.includes(`${doctype}/${id}`);
 
             return `
                 <button type="button" data-doctype="${doctype}" data-id="${esc(id)}"
@@ -5971,7 +6076,8 @@
                         ${parent ? `<span class="block truncate text-[11px] text-gray-400">↳ ${esc(parent)}</span>` : ''}
                         <span class="flex items-center gap-2">
                             <span class="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-gray-400">${preview}</span>
-                            ${unread ? `<span class="pm-unread">${portfolio.unreadLabel(unread)}</span>` : ''}
+                            ${level !== 'all' ? `<i class="fas ${CHAT_NOTIFY_LEVELS[level].icon} shrink-0 text-[11px] text-gray-400" title="${CHAT_NOTIFY_LEVELS[level].title}"></i>` : ''}
+                            ${unread ? `<span class="pm-unread${quiet ? ' pm-unread-quiet' : ''}">${portfolio.unreadLabel(unread)}</span>` : ''}
                         </span>
                     </span>
                 </button>`;
@@ -6777,7 +6883,7 @@
                     inputValue: String($row.data('label') ?? ''),
                     showCancelButton: true,
                     confirmButtonText: 'Save',
-                    confirmButtonColor: '#3193da',
+                    confirmButtonColor: 'var(--color-sky-700, #3193da)',
                     inputValidator: v => (!v || !v.trim()) ? 'Name cannot be empty.' : undefined,
                 }).then(result => {
                     if (!result.isConfirmed) return;

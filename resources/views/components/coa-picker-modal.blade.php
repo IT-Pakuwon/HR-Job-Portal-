@@ -15,11 +15,11 @@
     #coaPickerModal table tbody td { padding: .625rem .875rem; border-bottom: 1px solid #f1f5f9; font-size: .8125rem; color: #374151; word-break: normal; }
     #coaPickerModal table tbody tr:last-child td { border-bottom: 0; }
     #coaPickerModal table tbody tr:hover td:not([colspan]) { background: #f8fafc; }
-    #coaPickerModal table tbody td:first-child:not([colspan]) { font-weight: 600; color: #1d4ed8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #coaPickerModal table tbody td:first-child:not([colspan]) { font-weight: 600; color: var(--color-sky-800); white-space: nowrap; font-variant-numeric: tabular-nums; }
     #coaPickerModal table tbody td[colspan] { padding: 3rem 1rem; color: #9ca3af; }
     #coaPickerModal .btnPickThis {
-        display: inline-flex; align-items: center; height: 2rem; padding: 0 .875rem; border: 1px solid #dbeafe; border-radius: .5rem;
-        background: #eff6ff; color: #1d4ed8; font-size: .75rem; font-weight: 600; transition: background-color .15s, color .15s, border-color .15s;
+        display: inline-flex; align-items: center; height: 2rem; padding: 0 .875rem; border: 1px solid var(--color-sky-100); border-radius: .5rem;
+        background: var(--color-sky-50); color: var(--color-sky-800); font-size: .75rem; font-weight: 600; transition: background-color .15s, color .15s, border-color .15s;
     }
     #coaPickerModal .btnPickThis:hover { background: var(--color-blue-600); border-color: var(--color-blue-600); color: #fff; }
 
@@ -27,8 +27,8 @@
     .dark #coaPickerModal table tbody td { border-color: rgba(255, 255, 255, .06); color: #e5e7eb; }
     .dark #coaPickerModal table tbody tr:hover { background: transparent; }
     .dark #coaPickerModal table tbody tr:hover td:not([colspan]) { background: rgba(255, 255, 255, .04); }
-    .dark #coaPickerModal table tbody td:first-child:not([colspan]) { color: #93c5fd; }
-    .dark #coaPickerModal .btnPickThis { background: rgba(59, 130, 246, .12); border-color: rgba(59, 130, 246, .3); color: #93c5fd; }
+    .dark #coaPickerModal table tbody td:first-child:not([colspan]) { color: var(--color-sky-300); }
+    .dark #coaPickerModal .btnPickThis { background: color-mix(in srgb, var(--color-sky-600) 12%, transparent); border-color: color-mix(in srgb, var(--color-sky-600) 30%, transparent); color: var(--color-sky-300); }
     .dark #coaPickerModal .btnPickThis:hover { background: var(--color-blue-600); color: #fff; }
 </style>
 

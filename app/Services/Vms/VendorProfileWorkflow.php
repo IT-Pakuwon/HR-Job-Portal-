@@ -104,7 +104,7 @@ class VendorProfileWorkflow
                         throw ValidationException::withMessages(['document' => 'File dokumen belum diunggah.']);
                     }
                     $expires = $db->table('master_document')->where('document_id', $row->document_id)->value('has_expire_date');
-                    if ($expires === 'yes' && (! $row->doc_expire || $row->doc_expire < now()->toDateString())) {
+                    if ($expires === 'yes' && (!$row->doc_expire || $row->doc_expire < now()->toDateString())) {
                         throw ValidationException::withMessages(['document' => 'Dokumen sudah kedaluwarsa atau tanggal berlaku belum diisi.']);
                     }
                 }
@@ -191,20 +191,20 @@ class VendorProfileWorkflow
             if ($required->has_expire_date === 'yes') {
                 $q->where('doc_expire', '>=', now()->toDateString());
             }
-            if (! $q->exists()) {
+            if (!$q->exists()) {
                 throw ValidationException::withMessages(['review' => 'Dokumen wajib belum lengkap atau sudah kedaluwarsa. Vendor belum dapat diaktifkan.']);
             }
         }
         $values = ['data_status' => 'approved', 'status' => 'A', 'updated_at' => now()];
-        if (! $vendor->approved_date) {
+        if (!$vendor->approved_date) {
             $values['approved_date'] = now();
         }
-        if (! $vendor->second_vendor_id) {
+        if (!$vendor->second_vendor_id) {
             $setting = $db->table('vms_setting')->where('id', 1)->lockForUpdate()->first();
             abort_unless($setting && $setting->prevendnbr, 422, 'Penomoran vendor belum di-setup.');
             $number = (int) $setting->lastvendnbr;
             do {
-                $number++;
+                ++$number;
                 $second = $setting->prevendnbr.str_pad((string) $number, 5, '0', STR_PAD_LEFT);
             } while ($db->table('vendor')->where('second_vendor_id', $second)->exists());
             $values['second_vendor_id'] = $second;
@@ -212,6 +212,7 @@ class VendorProfileWorkflow
             $db->table('vms_setting')->where('id', 1)->update(['lastvendnbr' => str_pad((string) $number, 5, '0', STR_PAD_LEFT)]);
         }
         $db->table('vendor')->where('vendor_id', $id)->update($values);
+        app(VendorMasterSync::class)->enqueue($id, (string) (auth()->user()?->username ?? 'SYSTEM'));
     }
 
     public function chat(int $id, string $mode, string $message, $user, string $ip): void

@@ -39,7 +39,7 @@
             text-align: center;
             background: #fff;
             color: #0f172a;
-            box-shadow: 0 30px 60px -20px #0b1a6bb3;
+            box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-sky-900, #0b1a6b) 70.2%, transparent);
             animation: mpQrPop .28s cubic-bezier(.34, 1.4, .64, 1);
         }
 
@@ -75,8 +75,8 @@
             border-radius: 1.125rem;
             font-size: 1.5rem;
             color: #fff;
-            background: linear-gradient(135deg, #06b6d4, #3b82f6 60%, #56b1f3);
-            box-shadow: 0 10px 20px -8px #2563eb99;
+            background: linear-gradient(135deg, var(--color-sky-800), var(--color-sky-600) 60%, var(--color-sky-600));
+            box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--color-sky-700, #2563eb) 60%, transparent);
         }
 
         #mpQrModal .mpq-t {
@@ -113,7 +113,7 @@
             max-width: 100%;
             font-size: .75rem;
             font-weight: 600;
-            color: #2563eb;
+            color: var(--color-sky-700);
             word-break: break-all;
         }
 

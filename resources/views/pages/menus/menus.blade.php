@@ -177,19 +177,19 @@
         }
 
         .tree-row.drop-before {
-            box-shadow: inset 0 2px 0 0 #56b1f3;
+            box-shadow: inset 0 2px 0 0 var(--color-sky-600, #56b1f3);
         }
 
         .tree-row.drop-after {
-            box-shadow: inset 0 -2px 0 0 #56b1f3;
+            box-shadow: inset 0 -2px 0 0 var(--color-sky-600, #56b1f3);
         }
 
         .tree-row.drop-inside {
-            background-color: rgba(86, 177, 243, .15);
+            background-color: color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);
         }
 
         .tree-row:hover {
-            background-color: rgba(86, 177, 243, .06);
+            background-color: color-mix(in srgb, var(--color-sky-600, #56b1f3) 6%, transparent);
         }
     </style>
     <script>

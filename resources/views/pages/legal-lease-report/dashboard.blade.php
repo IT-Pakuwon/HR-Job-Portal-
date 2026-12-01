@@ -210,22 +210,22 @@
         }
         #llrepDelayFilters .select2-selection__arrow { height: 28px; }
         #llrepDelayFilters .select2-container--open .select2-selection--single,
-        #llrepDelayFilters .select2-container--focus .select2-selection--single { border-color: #56b1f3; }
+        #llrepDelayFilters .select2-container--focus .select2-selection--single { border-color: var(--color-sky-600, #56b1f3); }
         .llrep-s2.select2-dropdown {
             border-radius: 0.75rem; border: 1px solid #e2e8f0; overflow: hidden; margin-top: 4px;
             box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
         }
         .llrep-s2 .select2-results__option { font-size: 0.75rem; padding: 0.5rem 0.75rem; }
-        .llrep-s2 .select2-results__option--highlighted[aria-selected] { background-color: #e3f3ff; color: #3193da; }
-        .llrep-s2 .select2-results__option[aria-selected="true"] { background-color: #d1ecff; color: #1c71ae; font-weight: 600; }
+        .llrep-s2 .select2-results__option--highlighted[aria-selected] { background-color: var(--color-sky-50, #e3f3ff); color: var(--color-sky-700, #3193da); }
+        .llrep-s2 .select2-results__option[aria-selected="true"] { background-color: var(--color-sky-100, #d1ecff); color: var(--color-sky-800, #1c71ae); font-weight: 600; }
 
         .dark #llrepDelayFilters .select2-selection--single { background: #0f172a; border-color: #334155; }
         .dark #llrepDelayFilters .select2-selection__rendered { color: #e2e8f0; }
         .dark #llrepDelayFilters .select2-selection__arrow b { border-color: #64748b transparent transparent transparent; }
         .dark .llrep-s2.select2-dropdown { background-color: #1e293b; border-color: #475569; }
         .dark .llrep-s2 .select2-results__option { color: #e2e8f0; }
-        .dark .llrep-s2 .select2-results__option--highlighted[aria-selected] { background-color: #124d79; color: #fff; }
-        .dark .llrep-s2 .select2-results__option[aria-selected="true"] { background-color: #124d79; color: #fff; }
+        .dark .llrep-s2 .select2-results__option--highlighted[aria-selected] { background-color: var(--color-sky-900, #124d79); color: #fff; }
+        .dark .llrep-s2 .select2-results__option[aria-selected="true"] { background-color: var(--color-sky-900, #124d79); color: #fff; }
     </style>
 
     <script>

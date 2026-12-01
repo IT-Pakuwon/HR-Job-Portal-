@@ -7,9 +7,9 @@
         background: #fff; border: 1px solid #d1d5db; border-radius: .5rem; box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
         font-size: .875rem; line-height: 1.25rem; color: #1f2937; transition: border-color .15s, box-shadow .15s;
     }
-    .ev-ts .ts-wrapper.ts-wrapper:hover .ts-control { border-color: #93c5fd; }
+    .ev-ts .ts-wrapper.ts-wrapper:hover .ts-control { border-color: var(--color-sky-300); }
     .ev-ts .ts-wrapper.ts-wrapper.focus .ts-control,
-    .ev-ts .ts-wrapper.ts-wrapper.dropdown-active .ts-control { border-color: #3b82f6; border-radius: .5rem; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+    .ev-ts .ts-wrapper.ts-wrapper.dropdown-active .ts-control { border-color: var(--color-sky-600); border-radius: .5rem; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
     .ev-ts .ts-wrapper.ts-wrapper .ts-control > input { font-size: .875rem; line-height: 1.25rem; color: inherit; }
     .ev-ts .ts-wrapper.ts-wrapper .ts-control > input::placeholder { color: #9ca3af; }
 
@@ -24,11 +24,11 @@
     .ev-ts .ts-wrapper.ts-wrapper.multi.has-items .ts-control { padding-left: .375rem; }
     .ev-ts .ts-wrapper.ts-wrapper.multi .ts-control > div.item {
         display: inline-flex; align-items: center; gap: .375rem; margin: 0; padding: .125rem .25rem .125rem .5rem;
-        background: #eff6ff; border: 1px solid #bfdbfe; border-radius: .375rem; color: #1d4ed8; font-size: .8125rem; text-shadow: none; box-shadow: none;
+        background: var(--color-sky-50); border: 1px solid var(--color-sky-200); border-radius: .375rem; color: var(--color-sky-800); font-size: .8125rem; text-shadow: none; box-shadow: none;
     }
-    .ev-ts .ts-wrapper.ts-wrapper.multi .ts-control > div.item.active { background: #dbeafe; color: #1d4ed8; }
+    .ev-ts .ts-wrapper.ts-wrapper.multi .ts-control > div.item.active { background: var(--color-sky-100); color: var(--color-sky-800); }
     .ev-ts .ts-wrapper.ts-wrapper.plugin-remove_button .item .remove {
-        margin: 0; padding: 0 .25rem; border: 0 !important; border-radius: .25rem; color: #60a5fa; font-size: 1rem; line-height: 1;
+        margin: 0; padding: 0 .25rem; border: 0 !important; border-radius: .25rem; color: var(--color-sky-400); font-size: 1rem; line-height: 1;
     }
     .ev-ts .ts-wrapper.ts-wrapper.multi.has-items:not(.focus) .ts-control > input::placeholder { color: transparent; }
     .ev-ts .ts-wrapper.ts-wrapper.plugin-remove_button .item .remove:hover { background: transparent; color: #ef4444; }
@@ -43,16 +43,16 @@
         box-shadow: 0 10px 25px rgba(0, 0, 0, .10); font-size: .875rem; color: #374151;
     }
     .ev-ts .ts-dropdown .option, .ev-ts .ts-dropdown .no-results { padding: .5rem .875rem; }
-    .ev-ts .ts-dropdown .active { background: #eff6ff; color: #1d4ed8; }
-    .ev-ts .ts-dropdown .selected { background: #dbeafe; color: #1d4ed8; font-weight: 600; }
+    .ev-ts .ts-dropdown .active { background: var(--color-sky-50); color: var(--color-sky-800); }
+    .ev-ts .ts-dropdown .selected { background: var(--color-sky-100); color: var(--color-sky-800); font-weight: 600; }
 
     .dark .ev-ts .ts-wrapper.ts-wrapper .ts-control { background-color: #1f2937; border-color: #4b5563; color: #f3f4f6; }
     .dark .ev-ts .ts-wrapper.ts-wrapper .ts-control > input { background: transparent; color: #f3f4f6; }
     .dark .ev-ts .ts-wrapper.ts-wrapper.disabled .ts-control { background-color: rgba(255, 255, 255, .04); border-color: #374151; color: #9ca3af; }
-    .dark .ev-ts .ts-wrapper.ts-wrapper.multi .ts-control > div.item { background: rgba(59, 130, 246, .18); border-color: rgba(59, 130, 246, .35); color: #bfdbfe; }
+    .dark .ev-ts .ts-wrapper.ts-wrapper.multi .ts-control > div.item { background: color-mix(in srgb, var(--color-sky-600) 18%, transparent); border-color: color-mix(in srgb, var(--color-sky-600) 35%, transparent); color: var(--color-sky-200); }
     .dark .ev-ts .ts-dropdown { background: #1f2937; border-color: #374151; color: #e5e7eb; }
-    .dark .ev-ts .ts-dropdown .active { background: rgba(59, 130, 246, .18); color: #bfdbfe; }
-    .dark .ev-ts .ts-dropdown .selected { background: rgba(59, 130, 246, .28); color: #dbeafe; }
+    .dark .ev-ts .ts-dropdown .active { background: color-mix(in srgb, var(--color-sky-600) 18%, transparent); color: var(--color-sky-200); }
+    .dark .ev-ts .ts-dropdown .selected { background: color-mix(in srgb, var(--color-sky-600) 28%, transparent); color: var(--color-sky-100); }
 
     /* native date picker icon stays visible on dark fields */
     .dark .ev-date { color-scheme: dark; }

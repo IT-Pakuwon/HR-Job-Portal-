@@ -6,7 +6,7 @@
         #masterKontrakBq .master-bq-type-filter { flex: 1 1 110px; min-width: 100px; max-width: 160px; }
         #masterKontrakBq .master-bq-filter-select { width: 100%; height: 42px; }
         #masterCategoryTable tbody tr { cursor: pointer; }
-        #masterCategoryTable tbody tr.category-selected > td { background-color: #e0e7ff !important; }
+        #masterCategoryTable tbody tr.category-selected > td { background-color: var(--color-sky-100, #e0e7ff) !important; }
         .dark #masterCategoryTable tbody tr.category-selected > td { background-color: #373b68 !important; }
         #masterKontrakBq .sf-field .select2-container { text-transform: none; letter-spacing: normal; font-weight: 400; }
         #masterBqTable thead th, #masterCategoryTable thead th { background: #f9fafb; border-bottom: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }

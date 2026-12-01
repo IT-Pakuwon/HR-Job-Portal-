@@ -64,8 +64,8 @@
             font-size: 13px; font-weight: 600; text-transform: capitalize; box-shadow: 0 1px 2px rgba(0, 0, 0, .05) !important;
             transition: background-color .15s, border-color .15s, color .15s;
         }
-        #calendar .fc-button:hover:not(:disabled) { background: #eff6ff !important; border-color: #93c5fd !important; color: #1d4ed8 !important; }
-        #calendar .fc-button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
+        #calendar .fc-button:hover:not(:disabled) { background: var(--color-sky-50, #eff6ff) !important; border-color: var(--color-sky-300, #93c5fd) !important; color: var(--color-sky-800, #1d4ed8) !important; }
+        #calendar .fc-button:focus-visible { outline: 2px solid var(--color-sky-300, #93c5fd); outline-offset: 1px; }
         #calendar .fc-button:disabled { opacity: 1; color: #9ca3af !important; background: #f9fafb !important; border-color: #e5e7eb !important; box-shadow: none !important; cursor: default; }
         #calendar .fc-button-group > .fc-button { border-radius: 0; }
         #calendar .fc-button-group > .fc-button:first-child { border-radius: 8px 0 0 8px; }
@@ -73,7 +73,7 @@
 
         .dark #calendar .fc-toolbar-title { color: #f1f5f9; }
         .dark #calendar .fc-button { background: #1f2937 !important; border-color: #4b5563 !important; color: #e5e7eb !important; }
-        .dark #calendar .fc-button:hover:not(:disabled) { background: rgba(59, 130, 246, .16) !important; border-color: #60a5fa !important; color: #bfdbfe !important; }
+        .dark #calendar .fc-button:hover:not(:disabled) { background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 16%, transparent) !important; border-color: var(--color-sky-400, #60a5fa) !important; color: var(--color-sky-200, #bfdbfe) !important; }
         .dark #calendar .fc-button:disabled { background: transparent !important; border-color: #374151 !important; color: #6b7280 !important; }
 
         /* ---- Grid frame (clip, not hidden, so the sticky date header keeps working) ---- */
@@ -107,8 +107,8 @@
         .dark #calendar .fc-timeline-header .fc-offday-slot .fc-timeline-slot-cushion { color: #f87171; }
 
         /* Today */
-        #calendar .fc-timeline-slot-lane.fc-day-today { background: rgba(59, 130, 246, .09) !important; }
-        #calendar .fc-timeline-header tr:last-child .fc-day-today .fc-timeline-slot-cushion { background: #2563eb; color: #fff; }
+        #calendar .fc-timeline-slot-lane.fc-day-today { background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 9%, transparent) !important; }
+        #calendar .fc-timeline-header tr:last-child .fc-day-today .fc-timeline-slot-cushion { background: var(--color-sky-700, #2563eb); color: #fff; }
 
         /* ---- Resource column ---- */
         #calendar .fc-datagrid-cell { height: 40px !important; padding: 0 !important; vertical-align: middle; }
@@ -135,11 +135,11 @@
         #calendar .fc-group-company { font-size: 12px; font-weight: 700; letter-spacing: .01em; color: #0f172a; }
         .dark #calendar .fc-group-company { color: #f1f5f9; }
         #calendar .fc-group-dept {
-            display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid #bfdbfe; border-radius: 9999px;
-            background: #eff6ff; color: #1d4ed8; font-size: 10px; font-weight: 700; letter-spacing: .04em;
+            display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid var(--color-sky-200, #bfdbfe); border-radius: 9999px;
+            background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); font-size: 10px; font-weight: 700; letter-spacing: .04em;
         }
         #calendar .fc-group-dept.fc-dept-loyalty { border-color: #e9d5ff; background: #faf5ff; color: #7e22ce; }
-        .dark #calendar .fc-group-dept { border-color: rgba(96, 165, 250, .3); background: rgba(59, 130, 246, .15); color: #bfdbfe; }
+        .dark #calendar .fc-group-dept { border-color: color-mix(in srgb, var(--color-sky-400, #60a5fa) 30%, transparent); background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 15%, transparent); color: var(--color-sky-200, #bfdbfe); }
         .dark #calendar .fc-group-dept.fc-dept-loyalty { border-color: rgba(192, 132, 252, .3); background: rgba(147, 51, 234, .18); color: #e9d5ff; }
 
         /* ---- Event bars: title + creator avatar, accent stripe in the status colour ---- */
@@ -153,7 +153,7 @@
             flex-shrink: 0; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
             border-radius: 9999px; background: rgba(255, 255, 255, .75); font-size: 9px; font-weight: 700; line-height: 1;
         }
-        #calendar .fc-highlight { background: rgba(59, 130, 246, .18); }
+        #calendar .fc-highlight { background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 18%, transparent); }
 
         @media (max-width: 768px) {
             #calendar .fc-header-toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; }
@@ -173,10 +173,10 @@
         .ecap-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; }
         .ecap-badge::before { content: ''; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
         .ecap-chip {
-            display: inline-flex; align-items: center; margin: 0 6px 6px 0; padding: 3px 10px; border: 1px solid #bfdbfe; border-radius: 9999px;
-            background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 600;
+            display: inline-flex; align-items: center; margin: 0 6px 6px 0; padding: 3px 10px; border: 1px solid var(--color-sky-200, #bfdbfe); border-radius: 9999px;
+            background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); font-size: 12px; font-weight: 600;
         }
-        .dark .ecap-chip { border-color: rgba(96, 165, 250, .3); background: rgba(59, 130, 246, .18); color: #bfdbfe; }
+        .dark .ecap-chip { border-color: color-mix(in srgb, var(--color-sky-400, #60a5fa) 30%, transparent); background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 18%, transparent); color: var(--color-sky-200, #bfdbfe); }
     </style>
 
     {{-- CREATE / EDIT MODAL --}}

@@ -16,12 +16,12 @@
     .wh-qty::placeholder, .wh-note::placeholder { font-weight: 400; color: #9ca3af; }
     .wh-qty:hover, .wh-note:hover, .wh-site:hover { border-color: #d1d5db; }
     .wh-qty:focus, .wh-note:focus, .wh-site:focus {
-        outline: none; background-color: #fff; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, .14);
+        outline: none; background-color: #fff; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent);
     }
     .wh-qty[readonly], .wh-note[readonly], .wh-site[disabled], .wh-site[readonly] { background-color: #f3f4f6; color: #6b7280; cursor: not-allowed; }
     .wh-site.wh-ro { background-image: none; padding-right: 0.75rem; width: 7rem; cursor: default; }
     .wh-qty.is-warning { border-color: #f59e0b; background-color: #fffbeb; }
     .wh-qty.is-invalid, .wh-qty.border-red-500 { border-color: #ef4444; background-color: #fef2f2; }
     .dark .wh-qty, .dark .wh-note, .dark .wh-site { background-color: #1f2937; border-color: #4b5563; color: #f3f4f6; }
-    .dark .wh-qty:focus, .dark .wh-note:focus, .dark .wh-site:focus { background-color: #111827; border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2); }
+    .dark .wh-qty:focus, .dark .wh-note:focus, .dark .wh-site:focus { background-color: #111827; border-color: var(--color-sky-400); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-400) 20%, transparent); }
 </style>

@@ -451,7 +451,7 @@ error: function(err) {
             //         const code = xhr ? xhr.status : '(no xhr)';
             //         console.log(`[%c${name}%c] xhr status:`, 'color:#3193da;font-weight:bold', 'color:inherit',
             //             code);
-            //         console.log(`[%c${name}%c] response json:`, 'color:#3193da;font-weight:bold',
+            //         console.log(`[%c${name}%c] response json:`, 'color:var(--color-sky-700, #3193da);font-weight:bold',
             //             'color:inherit', json);
 
             //         // kalau JSON ada error key
@@ -470,9 +470,9 @@ error: function(err) {
             //     // log ajax error detail
             //     dt.on('preXhr.dt', function(e, settings, data) {
             //         // ini data yang akan dikirim dt ke server
-            //         console.log(`[%c${name}%c] sending params:`, 'color:#2563eb;font-weight:bold',
+            //         console.log(`[%c${name}%c] sending params:`, 'color:var(--color-sky-700, #2563eb);font-weight:bold',
             //             'color:inherit', data);
-            //         console.log(`[%c${name}%c] ajax url:`, 'color:#2563eb;font-weight:bold', 'color:inherit',
+            //         console.log(`[%c${name}%c] ajax url:`, 'color:var(--color-sky-700, #2563eb);font-weight:bold', 'color:inherit',
             //             settings.ajax?.url);
             //     });
             // }

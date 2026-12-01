@@ -1437,7 +1437,7 @@
                     const deptid = $tr.data('dept');
                     const perpost = $tr.data('perpost');
 
-                    console.log('%c[Select2] Init untuk row', 'color:#3498DB', {
+                    console.log('%c[Select2] Init untuk row', 'color:var(--color-sky-700, #3498db)', {
                         row_id: $tr.data('row-id'),
                         cpnyid,
                         deptid,

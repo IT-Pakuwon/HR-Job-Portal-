@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login Mockups v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;background:#07090f}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+.serif{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400}
+
+:root{--page:#f1f2f5;--bg:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--input:#f8fafc;--accent:#1c4f8f;--ring:rgba(28,79,143,.15);--btn:#1c3f73;--navy:22,32,60;--gold:#e8c9a6;--red:#a4262c}
+[data-theme=dark]{--page:#070b14;--bg:#0f1729;--ink:#eef2f9;--mute:#8b97ad;--line:#243049;--input:#151f35;--accent:#8fb4f0;--ring:rgba(143,180,240,.2);--btn:#3a66ad}
+
+/* Mockup toolbar (not part of the design) */
+.bar{height:50px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;color:#8b95a7;font-size:13px;padding:0 12px;overflow-x:auto}
+.bar button{padding:7px 14px;border-radius:99px;white-space:nowrap;font-weight:500}
+.bar button:hover{color:#fff}
+.bar button.on{background:#fff;color:#07090f}
+.bar .sep{width:1px;height:18px;background:#232b3c;margin:0 8px;flex:none}
+.bar small{margin-left:8px;opacity:.55;white-space:nowrap}
+body.clean .bar{display:none}
+
+.stage{flex:1;min-height:0;position:relative}
+.design{position:absolute;inset:0;display:none;overflow:auto;background:var(--page);color:var(--ink)}
+.design.on{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) backwards}
+.r2{animation-delay:.12s}.r3{animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+
+/* Slideshow */
+.photos{position:absolute;inset:0;overflow:hidden}
+.photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1);transition:opacity 1.4s ease,transform 8s ease-out}
+.photos img.on{opacity:1;transform:scale(1.08)}
+.dots{display:flex;gap:6px}
+.dots button{height:6px;width:6px;border-radius:9px;background:#fff;opacity:.5;transition:all .4s}
+.dots button.on{width:26px;opacity:1}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+
+/* Shared form */
+.form{width:100%;max-width:400px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.brand img{width:44px;height:44px;object-fit:contain}
+.title{font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.title i{color:var(--red);font-style:normal}
+.lead{margin-top:10px;font-size:14px;line-height:1.7;color:var(--mute)}
+.field{margin-top:20px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.control{position:relative}
+.control>svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.control input{width:100%;height:52px;padding:0 48px 0 46px;border-radius:14px;border:1px solid var(--line);background:var(--input);outline:0;font-size:15px;transition:.2s}
+.control input:focus{border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 4px var(--ring)}
+.eye{position:absolute;right:0;top:0;bottom:0;width:48px;display:grid;place-items:center;color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px}
+.row label{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--mute)}
+.row input{width:15px;height:15px;accent-color:var(--btn)}
+.row a{color:var(--accent);font-weight:600}
+.submit{width:100%;height:52px;margin-top:22px;border-radius:14px;background:var(--btn);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 28px -14px rgba(28,63,115,.7);transition:.2s}
+.submit:hover{filter:brightness(1.12)}
+.submit:active{transform:scale(.98)}
+.submit svg{transition:transform .2s}
+.submit:hover svg{transform:translateX(4px)}
+.help{margin-top:24px;text-align:center;font-size:13px;color:var(--mute)}
+.help b{color:var(--ink);font-weight:600}
+
+/* Notched corners */
+.notch{--r:28px;position:absolute;z-index:3;background:var(--bg);width:200px;height:69px;display:flex;align-items:center}
+.n-tr{right:-1px;top:-1px;justify-content:flex-end;border-radius:0 0 0 var(--r);padding-right:6px}
+.n-bl{left:-1px;bottom:-1px;border-radius:0 var(--r) 0 0;padding-left:6px}
+.fill{position:absolute;z-index:3;width:28px;height:28px;pointer-events:none}
+.fill.tr{background:radial-gradient(circle 28px at 0 100%,transparent 27.5px,var(--bg) 28px)}
+.fill.bl{background:radial-gradient(circle 28px at 100% 0,transparent 27.5px,var(--bg) 28px)}
+.notch .kicker{color:var(--mute);display:flex;gap:9px;align-items:center}
+.notch .kicker::before{content:'';width:6px;height:6px;border-radius:9px;background:var(--red)}
+.notch a{font-size:14px;color:var(--mute)}
+.notch a:hover{color:var(--ink)}
+
+/* ═══ 1. NOTCHED ═══ */
+#d1{padding:16px}
+.n-card{display:grid;grid-template-columns:55% 45%;height:100%;min-height:600px;background:var(--bg);border-radius:32px;box-shadow:0 30px 80px -40px rgba(28,51,97,.35)}
+.n-hero-wrap{padding:16px;min-width:0}
+.n-hero{position:relative;height:100%;border-radius:28px;overflow:hidden;background:#16264d;color:#fff}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--navy),.78),rgba(var(--navy),.08) 38%,rgba(var(--navy),.12) 58%,rgba(var(--navy),.88))}
+.n-head{position:absolute;left:40px;top:38px;z-index:2;font-size:clamp(30px,3vw,46px);font-weight:500;letter-spacing:-.02em;line-height:1.18}
+.n-head span{display:block;color:var(--gold)}
+.n-cap{position:absolute;right:40px;bottom:36px;z-index:2;text-align:right;max-width:380px}
+.n-cap .line{display:flex;justify-content:flex-end;align-items:center;gap:16px;color:var(--gold);margin-bottom:12px}
+.n-cap p{font-size:14px;line-height:1.7;color:rgba(255,255,255,.85)}
+.n-side{display:flex;flex-direction:column;justify-content:center;padding:36px 48px}
+.n-side .brand{justify-content:center;margin-bottom:38px}
+.n-side .form-head{text-align:center}
+.n-side .form-head::after{content:'';display:block;width:48px;height:1px;background:var(--line);margin:20px auto 0}
+
+/* ═══ 2. IMMERSIVE ═══ */
+#d2 .wrap{position:relative;height:100%;min-height:640px;color:#fff;display:grid;grid-template-columns:1fr 480px;gap:32px;padding:32px}
+#d2 .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--navy),.86),rgba(var(--navy),.3) 55%,rgba(var(--navy),.5)),linear-gradient(0deg,rgba(var(--navy),.75),transparent 55%)}
+.i-left{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:12px 20px;min-width:0}
+.i-head{font-size:clamp(40px,5.6vw,92px);font-weight:500;letter-spacing:-.04em;line-height:1.02}
+.i-head span{display:block;color:var(--gold);letter-spacing:-.02em}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,170px));gap:14px}
+.thumb{text-align:left;color:#fff;opacity:.55;transition:opacity .3s}
+.thumb:hover,.thumb.on{opacity:1}
+.thumb img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;display:block}
+.thumb span{display:block;margin-top:9px;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{display:block;height:2px;background:rgba(255,255,255,.25);margin-top:8px;border-radius:2px;overflow:hidden}
+.thumb.on .track::after{content:'';display:block;height:100%;background:var(--gold);animation:fill var(--dur) linear forwards}
+@keyframes fill{from{width:0}to{width:100%}}
+.i-card{position:relative;background:var(--bg);color:var(--ink);border-radius:30px;display:flex;flex-direction:column;justify-content:center;padding:40px 44px;box-shadow:0 40px 90px -30px rgba(0,0,0,.55)}
+.i-card .brand{margin-bottom:40px}
+
+/* ═══ 3. GALLERY ═══ */
+#d3{background:var(--bg)}
+.g-wrap{display:grid;grid-template-columns:1fr 480px;height:100%;min-height:620px}
+.g-left{display:flex;flex-direction:column;padding:16px 0 16px 16px;min-width:0}
+.g-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:14px 8px 22px}
+.g-head{font-size:clamp(26px,2.8vw,42px);font-weight:500;letter-spacing:-.03em;line-height:1.15}
+.g-head span{color:var(--accent)}
+.g-top .kicker{color:var(--mute);white-space:nowrap}
+.strips{flex:1;display:flex;gap:10px;min-height:0}
+.strip{position:relative;flex:1;border-radius:26px;overflow:hidden;cursor:pointer;transition:flex-grow .9s cubic-bezier(.6,0,.2,1);background:#16264d;color:#fff;min-width:0}
+.strip.on{flex-grow:6}
+.strip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.35) brightness(.75);transition:.9s}
+.strip.on img{filter:none}
+.strip::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(var(--navy),.85),transparent 42%)}
+.s-num{position:absolute;z-index:1;top:20px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;opacity:.85}
+.s-vert{position:absolute;z-index:1;bottom:24px;left:50%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:opacity .3s}
+.s-full{position:absolute;z-index:1;left:30px;bottom:26px;white-space:nowrap;opacity:0;transform:translateY(12px);transition:.4s}
+.s-full b{display:block;font-size:clamp(24px,2.4vw,36px);margin-top:6px}
+.s-full .kicker{color:var(--gold)}
+.strip.on .s-vert{opacity:0}
+.strip.on .s-full{opacity:1;transform:none;transition-delay:.45s}
+.g-side{display:flex;flex-direction:column;justify-content:center;padding:36px 52px}
+.g-side .brand{margin-bottom:44px}
+
+/* ═══ 4. ARCH ═══ */
+#d4{--bg:#f7f2ea;--page:#f7f2ea;--input:#fffdf9;--line:#e3d8c6;--ink:#1d1a16;--mute:#7b7064;--accent:#8a5524;--ring:rgba(138,85,36,.14);--btn:#1d1a16;background:var(--bg)}
+[data-theme=dark] #d4{--bg:#14110e;--input:#1c1814;--line:#332c24;--ink:#f4ede2;--mute:#9d9283;--accent:#e8c9a6;--ring:rgba(232,201,166,.16);--btn:#8a5a2e}
+.a-wrap{display:grid;grid-template-columns:46% 54%;height:100%;min-height:640px}
+.a-side{display:flex;flex-direction:column;justify-content:center;padding:34px 40px}
+.a-side .form{max-width:420px}
+.a-side .brand{margin-bottom:34px}
+.a-side .title{font-size:clamp(40px,4.4vw,64px);font-weight:500;font-family:'Playfair Display',Georgia,serif;letter-spacing:-.025em;line-height:1.08}
+.a-side .title em{display:block;color:var(--accent);font-weight:400}
+.a-side .submit,.a-side .control input{border-radius:99px}
+.a-art{position:relative;padding:30px 40px 30px 0;display:flex;align-items:stretch;justify-content:flex-end;min-width:0}
+.arch{position:relative;width:80%;border-radius:999px 999px 30px 30px;overflow:hidden;background:#16264d}
+.arch::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,14,8,.7),transparent 40%)}
+.a-cap{position:absolute;z-index:2;right:70px;bottom:62px;color:#fff;text-align:right}
+.a-cap .serif{font-size:clamp(24px,2.6vw,38px);display:block;margin-bottom:14px}
+.a-cap .dots{justify-content:flex-end}
+.mini{position:absolute;left:0;bottom:12%;z-index:3;width:30%;aspect-ratio:4/5;border-radius:999px 999px 20px 20px;overflow:hidden;border:10px solid var(--bg);cursor:pointer;background:var(--bg)}
+.mini img{width:100%;height:100%;object-fit:cover;border-radius:999px 999px 12px 12px;display:block}
+.mini span{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 8px #000}
+
+/* Small screens: form only */
+@media (max-width:980px){
+  .n-card,.g-wrap,.a-wrap,#d2 .wrap{display:block;height:auto;min-height:100%}
+  .n-hero-wrap,.g-left,.a-art,.i-left{display:none}
+  .n-side,.g-side,.a-side{min-height:calc(100vh - 82px);padding:32px 20px}
+  #d2 .wrap{padding:16px}
+  .i-card{min-height:calc(100vh - 82px);padding:32px 24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="bar">
+  <button data-go="1">1 · Notched</button>
+  <button data-go="2">2 · Immersive</button>
+  <button data-go="3">3 · Gallery</button>
+  <button data-go="4">4 · Arch</button>
+  <span class="sep"></span>
+  <button id="theme">Light / Dark</button>
+  <small>Keys: 1–4, D theme, H hide bar</small>
+</nav>
+
+<main class="stage">
+
+  <!-- 1 ─ Notched: sister design of the tenant portal -->
+  <section class="design" id="d1">
+    <div class="n-card">
+      <div class="n-hero-wrap">
+        <div class="n-hero">
+          <div class="photos"></div>
+          <div class="shade"></div>
+          <h2 class="n-head rise r2">Smooth operations.<span class="serif">One system.</span></h2>
+          <div class="n-cap rise r3">
+            <div class="line"><span class="kicker" data-name></span><span class="dots"></span></div>
+            <p>Raise requests, approve documents and follow your team’s work in one place.</p>
+          </div>
+          <div class="notch n-tr"><span class="kicker">Employee Portal</span></div>
+          <span class="fill tr" style="right:198px;top:0"></span>
+          <span class="fill tr" style="right:0;top:67px"></span>
+          <div class="notch n-bl"><a href="#" onclick="return false">Tenant portal ↗</a></div>
+          <span class="fill bl" style="left:198px;bottom:0"></span>
+          <span class="fill bl" style="left:0;bottom:67px"></span>
+        </div>
+      </div>
+      <div class="n-side">
+        <div class="form rise">
+          <div class="brand"><img src="../public/images/Logo%20Pakuwon.png" alt="">Pakuwon Group</div>
+          <div class="form-head"><h1 class="title"><span class="serif" data-greet></span><i>.</i></h1><p class="lead">Sign in to continue to APP System.</p></div>
+          <div data-form></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 ─ Immersive full-bleed -->
+  <section class="design" id="d2">
+    <div class="wrap">
+      <div class="photos"></div>
+      <div class="veil"></div>
+      <div class="i-left">
+        <span class="kicker rise">APP System · Employee Portal</span>
+        <h2 class="i-head rise r2">Every property.<span class="serif">One system.</span></h2>
+        <div class="thumbs rise r3"></div>
+      </div>
+      <div class="i-card rise r2">
+        <div class="form">
+          <div class="brand"><img src="../public/images/Logo%20Pakuwon.png" alt="">Pakuwon Group</div>
+          <h1 class="title">Welcome back<i>.</i></h1><p class="lead">Sign in to continue to APP System.</p>
+          <div data-form></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 ─ Expanding gallery -->
+  <section class="design" id="d3">
+    <div class="g-wrap">
+      <div class="g-left">
+        <div class="g-top rise">
+          <h2 class="g-head">One team, <span class="serif">many places.</span></h2>
+          <span class="kicker">APP System</span>
+        </div>
+        <div class="strips rise r2"></div>
+      </div>
+      <div class="g-side">
+        <div class="form rise r2">
+          <div class="brand"><img src="../public/images/Logo%20Pakuwon.png" alt="">Pakuwon Group</div>
+          <h1 class="title"><span class="serif" data-greet></span><i>.</i></h1><p class="lead">Sign in to continue to APP System.</p>
+          <div data-form></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ─ Arch editorial -->
+  <section class="design" id="d4">
+    <div class="a-wrap">
+      <div class="a-side">
+        <div class="form rise">
+          <div class="brand"><img src="../public/images/Logo%20Pakuwon.png" alt="">Pakuwon Group</div>
+          <h1 class="title">Welcome<em class="serif">back.</em></h1><p class="lead">Sign in to continue to APP System.</p>
+          <div data-form></div>
+        </div>
+      </div>
+      <div class="a-art">
+        <div class="arch rise r2"><div class="photos"></div></div>
+        <button class="mini rise r3" aria-label="Next property"><img id="next-img" alt=""><span class="kicker">Next</span></button>
+        <div class="a-cap rise r3"><span class="serif" data-name></span><span class="dots"></span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="19" height="19">${p}</svg>`;
+const DURATION = 6000;
+
+const SLIDES = [
+  {src: 'images/kotakasablanka.jpg',    name: 'Kota Kasablanka',     pos: '50% 45%'},
+  {src: 'images/gandariacity.jpg',      name: 'Gandaria City',       pos: '50% 50%'},
+  {src: 'images/pakuwonmallbekasi.jpg', name: 'Pakuwon Mall Bekasi', pos: '50% 50%'},
+  {src: 'images/plazablokm.jpg',        name: 'Plaza Blok M',        pos: '50% 50%'}
+];
+
+/* Sign-in fields (mockup only, submits nothing) */
+$$('[data-form]').forEach(host => {
+  host.innerHTML = `
+    <form onsubmit="return false">
+      <div class="field"><label>Email or username</label><div class="control">
+        ${svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/>')}
+        <input type="text" placeholder="Enter your email or username" autocomplete="off"></div></div>
+      <div class="field"><label>Password</label><div class="control">
+        ${svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')}
+        <input type="password" placeholder="Enter your password" autocomplete="off">
+        <button type="button" class="eye" aria-label="Show password">${svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button></div></div>
+      <div class="row"><label><input type="checkbox">Keep me signed in</label><a href="#" onclick="return false">Forgot password?</a></div>
+      <button class="submit" type="submit">Sign in ${svg('<path d="M4 12h16M14 6l6 6-6 6"/>')}</button>
+    </form>
+    <p class="help">Need access? <b>Contact the IT Department.</b></p>`;
+  $('.eye', host).onclick = e => {
+    const input = e.currentTarget.previousElementSibling;
+    input.type = input.type === 'password' ? 'text' : 'password';
+  };
+});
+
+/* Slideshow, shared by all designs */
+$$('.photos').forEach(p => p.innerHTML = SLIDES.map(s => `<img src="${s.src}" alt="${s.name}" style="object-position:${s.pos}">`).join(''));
+$$('.dots').forEach(d => d.innerHTML = SLIDES.map((s, i) => `<button data-slide="${i}" aria-label="${s.name}"></button>`).join(''));
+$('.thumbs').innerHTML = SLIDES.map((s, i) => `<button class="thumb" data-slide="${i}"><img src="${s.src}" alt=""><span>${s.name}</span><i class="track"></i></button>`).join('');
+$('.thumbs').style.setProperty('--dur', DURATION + 'ms');
+$('.strips').innerHTML = SLIDES.map((s, i) => `
+  <div class="strip" data-slide="${i}"><img src="${s.src}" alt="${s.name}" style="object-position:${s.pos}">
+    <span class="s-num">0${i + 1}</span><span class="s-vert">${s.name}</span>
+    <div class="s-full"><span class="kicker">Pakuwon Group</span><b class="serif">${s.name}</b></div></div>`).join('');
+
+let index = 0, timer;
+function go(i) {
+  index = (i + SLIDES.length) % SLIDES.length;
+  $$('.photos').forEach(p => [...p.children].forEach((img, n) => img.classList.toggle('on', n === index)));
+  $$('[data-slide]').forEach(el => el.classList.toggle('on', +el.dataset.slide === index));
+  $$('[data-name]').forEach(el => el.textContent = SLIDES[index].name);
+  $('#next-img').src = SLIDES[(index + 1) % SLIDES.length].src;
+  clearTimeout(timer);
+  timer = setTimeout(() => go(index + 1), DURATION);
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-slide]');
+  if (el) go(+el.dataset.slide);
+});
+$('.mini').onclick = () => go(index + 1);
+go(0);
+
+/* Greeting */
+const hour = new Date().getHours();
+const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+$$('[data-greet]').forEach(el => el.textContent = greet);
+
+/* Toolbar */
+function show(n) {
+  $$('.design').forEach(s => s.classList.toggle('on', s.id === 'd' + n));
+  $$('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === String(n)));
+  history.replaceState(null, '', '#' + n);
+  go(index);
+}
+const toggleTheme = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+};
+$$('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+$('#theme').onclick = toggleTheme;
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input') || e.ctrlKey || e.metaKey) return;
+  if ('1234'.includes(e.key)) show(e.key);
+  if (e.key.toLowerCase() === 'd') toggleTheme();
+  if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean');
+});
+show(['1','2','3','4'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 1);
+</script>
+</body>
+</html>

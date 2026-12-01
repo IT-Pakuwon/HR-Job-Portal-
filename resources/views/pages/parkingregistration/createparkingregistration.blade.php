@@ -23,8 +23,8 @@
             height: 38px;
             margin-right: 0.75rem;
             border: 0;
-            background: #eff6ff;
-            color: #1d4ed8;
+            background: var(--color-sky-50, #eff6ff);
+            color: var(--color-sky-800, #1d4ed8);
             padding: 0 0.9rem;
             font-size: 0.8125rem;
             font-weight: 500;
@@ -32,7 +32,7 @@
         }
 
         .parking-file-input:hover::file-selector-button {
-            background: #dbeafe;
+            background: var(--color-sky-100, #dbeafe);
         }
 
         .dark .parking-file-input {

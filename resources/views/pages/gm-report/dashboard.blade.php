@@ -23,14 +23,14 @@
         }
 
         .gm-section-tab.active {
-            color: #4f46e5;
-            border-bottom-color: #4f46e5;
+            color: var(--color-sky-700, #4f46e5);
+            border-bottom-color: var(--color-sky-700, #4f46e5);
             font-weight: 600;
         }
 
         .dark .gm-section-tab.active {
-            color: #818cf8;
-            border-bottom-color: #818cf8;
+            color: var(--color-sky-500, #818cf8);
+            border-bottom-color: var(--color-sky-500, #818cf8);
         }
     </style>
 

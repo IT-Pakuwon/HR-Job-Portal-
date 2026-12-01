@@ -1,6 +1,6 @@
 <x-app-layout>
     <style>
-        .tab-btn:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+        .tab-btn:hover { border-color: var(--color-sky-300, #93c5fd); background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); }
         .tab-btn.is-on { border-color: var(--color-blue-600); background: var(--color-blue-600); color: #fff; }
     </style>
     <div class="max-w-9xl mx-auto w-full p-2">

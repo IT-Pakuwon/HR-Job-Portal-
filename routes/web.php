@@ -252,8 +252,26 @@ Route::post('/my-page/reset-password', [App\Http\Controllers\MyPageController::c
 Route::post('/my-page/logout', [App\Http\Controllers\MyPageController::class, 'logout'])->name('my-page.logout');
 
 Route::get('/login', function () {
+    // "Not you?" on the login page: forget the name kept in this browser
+    if (request()->boolean('forget')) {
+        return redirect()->route('login')->withoutCookie('login_visitor');
+    }
+
     return view('auth.login');
 })->name('login');
+
+// Waiting-approval count for the person this browser remembers; same number as the Approval dashboard.
+// No session needed: the name comes only from the encrypted cookie set at sign-in, and only a count goes out.
+Route::get('/login/approvals', function () {
+    $visitor = json_decode((string) request()->cookie('login_visitor'), true);
+    $user    = empty($visitor['user']) ? null : User::where('status', 'A')->where('username', $visitor['user'])->first();
+
+    return response()->json([
+        'waiting' => $user
+            ? app(App\Http\Controllers\ApprovalDashboardController::class)->waitingForUser($user)->count()
+            : null,
+    ]);
+})->middleware('throttle:30,1')->name('login.approvals');
 
 Route::post('/login', function (Request $request) {
     $credentials = $request->validate([
@@ -275,6 +293,17 @@ Route::post('/login', function (Request $request) {
     }
 
     Auth::login($user, $request->boolean('remember'));
+
+    // Lets the login page greet this person by name next time (kept for a year, encrypted).
+    // The name is the first word that is not just an initial such as "M."
+    $words = preg_split('/\s+/', trim((string) $user->name));
+    $first = collect($words)->first(fn ($w) => strlen($w) > 2 && !str_ends_with($w, '.')) ?? $words[0];
+
+    Illuminate\Support\Facades\Cookie::queue('login_visitor', json_encode([
+        'name' => Illuminate\Support\Str::title($first),
+        'user' => $user->username,
+        'at'   => time(),
+    ]), 60 * 24 * 365);
 
     return redirect()->intended('/dashboard');
 })->name('login.submit'); // ✅ FIXED (was duplicate)
@@ -1699,6 +1728,44 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::get('/tenant-support/master', [TenantSupportController::class, 'master'])->name('tenantsupport.master');
+        Route::controller(App\Http\Controllers\Tenancy\TsDailyChecklistController::class)->prefix('tenant-support/daily-checklist')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.dailychecklist');
+            Route::get('/data', 'data')->name('tenantsupport.dailychecklist.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.dailychecklist.tenants');
+            Route::get('/attachment/{aeid}', 'attachment')->name('tenantsupport.dailychecklist.attachment');
+            Route::delete('/attachment/{aeid}', 'removeAttachment')->name('tenantsupport.dailychecklist.attachment.remove');
+            Route::post('/{eid}/upload', 'upload')->name('tenantsupport.dailychecklist.upload');
+            Route::post('/', 'store')->name('tenantsupport.dailychecklist.store');
+            Route::get('/{eid}', 'show')->name('tenantsupport.dailychecklist.show');
+            Route::put('/{eid}', 'update')->name('tenantsupport.dailychecklist.update');
+            Route::post('/{eid}/status', 'updateStatus')->name('tenantsupport.dailychecklist.status');
+            Route::post('/{eid}/cancel', 'cancel')->name('tenantsupport.dailychecklist.cancel');
+        });
+        Route::controller(App\Http\Controllers\Tenancy\TsTenantActivityController::class)->prefix('tenant-support/activity-log')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.activitylog');
+            Route::get('/data', 'data')->name('tenantsupport.activitylog.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.activitylog.tenants');
+            Route::post('/', 'store')->name('tenantsupport.activitylog.store');
+            Route::put('/{eid}', 'update')->name('tenantsupport.activitylog.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.activitylog.destroy');
+        });
+        Route::controller(App\Http\Controllers\Tenancy\TsViolationLogController::class)->prefix('tenant-support/violation-log')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.violationlog');
+            Route::get('/data', 'data')->name('tenantsupport.violationlog.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.violationlog.tenants');
+            Route::get('/photo/{aeid}', 'photo')->name('tenantsupport.violationlog.photo');
+            Route::post('/', 'store')->name('tenantsupport.violationlog.store');
+            Route::put('/{eid}', 'update')->name('tenantsupport.violationlog.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.violationlog.destroy');
+        });
+        Route::controller(App\Http\Controllers\Tenancy\TsTenantEventController::class)->prefix('tenant-support/calendar')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.calendar');
+            Route::get('/data', 'data')->name('tenantsupport.calendar.data');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.calendar.tenants');
+            Route::post('/', 'store')->name('tenantsupport.calendar.store');
+            Route::put('/{eid}', 'update')->name('tenantsupport.calendar.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.calendar.destroy');
+        });
         Route::get('/tenant-support/checker', [App\Http\Controllers\TenantSupportCheckerController::class, 'index'])->name('tenantsupport.checker');
         Route::get('/tenant-support/checker/list', [App\Http\Controllers\TenantSupportCheckerController::class, 'listing'])->name('tenantsupport.checker.list');
         Route::post('/tenant-support/checker/lookup', [App\Http\Controllers\TenantSupportCheckerController::class, 'lookup'])->name('tenantsupport.checker.lookup');
@@ -1972,6 +2039,7 @@ Route::middleware(['auth'])->group(function () {
             // Unread chat badges (Task Management sidebar / Message tab).
             Route::get('/chat-unread', 'chatUnread')->name('chat-unread');
             Route::post('/chat-read', 'chatRead')->name('chat-read');
+            Route::post('/chat-notify', 'chatNotify')->name('chat-notify');
             Route::post('/', 'store')->name('store');
             Route::post('/statuses', 'storeStatus')->name('statuses.store');
             Route::get('/{projectId}/detail', 'detail')->name('detail');
@@ -2888,6 +2956,7 @@ Route::middleware(['auth'])->group(function () {
         // so these stay outside the 'admin' middleware group below.
         Route::post('/settings/darkmode', [UsersController::class, 'updateDarkmode'])->name('darkmode.update.custom');
         Route::post('/settings/profile-photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+        Route::post('/settings/preference', [ProfileController::class, 'updatePreference'])->name('profile.preference.update');
         Route::get('/settings/account/barcode-image', [ProfileController::class, 'barcodeImage'])->name('profile.barcode.image');
         Route::get('/settings/account/qr-image', [ProfileController::class, 'qrImage'])->name('profile.qr.image');
         Route::get('/settings/account/qr-checkin-image', [ProfileController::class, 'qrCheckinImage'])->name('profile.qr.checkin.image');
@@ -3040,6 +3109,14 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('legal-leasing-dashboard')->controller(App\Http\Controllers\LegalLeasingDashboardController::class)->name('legal-leasing.')->group(function () {
             Route::get('/incomplete-json', 'incompleteJson')->name('incomplete-json');
             Route::get('/follow-up-json', 'followUpJson')->name('follow-up-json');
+        });
+
+        // Dashboard Tenant Relation: Complaint Log / Upcoming Event / Request On Progress lists + KPI counts
+        Route::prefix('tr-dashboard')->controller(App\Http\Controllers\TenantRelationDashboardController::class)->name('tr-dashboard.')->group(function () {
+            Route::get('/summary-json', 'summaryJson')->name('summary-json');
+            Route::get('/complaint-json', 'complaintJson')->name('complaint-json');
+            Route::get('/event-json', 'eventJson')->name('event-json');
+            Route::get('/request-json', 'requestJson')->name('request-json');
         });
 
         Route::prefix('cost-control-dashboard')->controller(CostControlDashboardController::class)->group(function () {

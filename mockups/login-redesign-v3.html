@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login Mockups v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;background:#05070c}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+h1,h2{font-family:Sora,Inter,sans-serif}
+
+:root{--bg:#f4f5f8;--card:#fff;--ink:#101524;--mute:#646d82;--line:#e0e4ed;--input:#f7f8fb;--accent:#2457d6;--ring:rgba(36,87,214,.16);--red:#e0232a}
+[data-theme=dark]{--bg:#080b13;--card:#10141f;--ink:#eef1f8;--mute:#8b93a8;--line:#242b3c;--input:#171d2b;--accent:#6c95ff;--ring:rgba(108,149,255,.22)}
+
+/* Mockup toolbar (not part of the design) */
+.bar{height:50px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;color:#8b95a7;font-size:13px;padding:0 12px;overflow-x:auto}
+.bar button{padding:7px 14px;border-radius:99px;white-space:nowrap;font-weight:500}
+.bar button:hover{color:#fff}
+.bar button.on{background:#fff;color:#05070c}
+.bar .sep{width:1px;height:18px;background:#222a3a;margin:0 8px;flex:none}
+.bar small{margin-left:8px;opacity:.55;white-space:nowrap}
+body.clean .bar{display:none}
+
+.stage{flex:1;min-height:0;position:relative}
+.design{position:absolute;inset:0;display:none;overflow:auto;background:var(--bg);color:var(--ink)}
+.design.on{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) backwards}
+.r2{animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+
+/* Shared sign-in card */
+.card{background:var(--card);color:var(--ink);border-radius:26px;padding:36px 38px;width:100%;max-width:420px;box-shadow:0 40px 80px -30px rgba(3,8,24,.45)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
+.brand img{height:36px;width:auto}
+.card h1{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:28px}
+.lead{margin-top:8px;font-size:14px;color:var(--mute)}
+.field{position:relative;margin-top:14px}
+.field input{width:100%;height:58px;padding:22px 48px 6px 16px;border-radius:14px;border:1px solid var(--line);background:var(--input);outline:0;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.field label{position:absolute;left:17px;top:19px;font-size:14px;color:var(--mute);pointer-events:none;transition:.18s}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+.field input:focus+label,.field input:not(:placeholder-shown)+label{top:9px;font-size:11px;font-weight:600;color:var(--accent)}
+.eye{position:absolute;right:0;top:0;height:58px;width:48px;display:grid;place-items:center;color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px}
+.row label{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--mute)}
+.row input{width:15px;height:15px;accent-color:var(--accent)}
+.row a{color:var(--accent);font-weight:600}
+.submit{width:100%;height:54px;margin-top:22px;border-radius:14px;background:var(--ink);color:var(--card);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 22px;transition:transform .15s}
+.submit span{width:40px;height:40px;border-radius:10px;background:var(--red);color:#fff;display:grid;place-items:center;transition:width .35s cubic-bezier(.3,.8,.2,1)}
+.submit:hover span{width:76px}
+.submit:active{transform:scale(.98)}
+.help{margin-top:22px;font-size:12.5px;color:var(--mute);text-align:center}
+
+/* ═══ 1. LIVING SKYLINE ═══ */
+.sky{position:relative;height:100%;min-height:660px;color:#fff;overflow:hidden}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky-ui{position:relative;height:100%;display:grid;grid-template-columns:1fr auto;gap:40px;padding:36px clamp(24px,4.5vw,72px)}
+.sky-left{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:24px;min-width:0}
+.sky-time{font-family:Sora;font-weight:300;font-size:clamp(64px,8vw,128px);letter-spacing:-.055em;line-height:1;margin-top:5vh;text-shadow:0 4px 30px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
+.sky-left h2{font-size:clamp(22px,2.2vw,34px);font-weight:500;margin-top:10px;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.scrub{display:flex;align-items:center;gap:14px;background:rgba(5,9,22,.6);border-radius:99px;padding:10px 10px 10px 20px;font-size:12px;font-weight:500;backdrop-filter:blur(10px)}
+.scrub input{width:190px;accent-color:#ffd08a}
+.scrub button{background:#fff;color:#0b1020;border-radius:99px;padding:6px 14px;font-weight:600}
+.sky-right{display:flex;align-items:center}
+.sky-right .card{width:420px}
+
+/* ═══ 2. THE TOWER ═══ */
+.tower{display:grid;grid-template-columns:480px 1fr;height:100%;min-height:660px}
+.tower-side{display:flex;align-items:center;justify-content:center;padding:28px}
+.tower-art{position:relative;margin:16px 16px 16px 0;border-radius:30px;background:#0d1530;color:#fff;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.tower-art::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:36px 36px}
+.tower-head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:36px 44px 0}
+.tower-head h2{font-size:clamp(28px,3vw,46px);font-weight:700;letter-spacing:-.035em;line-height:1.1}
+.tower-head h2 span{color:#7da2ff;display:block}
+.tower-head p{max-width:250px;font-size:14px;line-height:1.7;color:#a5b1d4;min-height:72px;text-align:right}
+.tower-art svg{position:relative;flex:1;min-height:0;width:100%;padding:8px 24px 20px}
+.floor{transition:transform .8s cubic-bezier(.65,0,.2,1);cursor:pointer}
+.floor polygon,.floor line,.floor circle,.floor text{transition:fill .5s,stroke .5s,opacity .5s}
+.f-top{fill:#2b3d73;stroke:#5570bd}
+.f-left{fill:#18254c;stroke:#3a5092}
+.f-right{fill:#213260;stroke:#46609f}
+.f-win{fill:#7da2ff;opacity:.28}
+.f-line{stroke:#4a5f9b;stroke-dasharray:3 4}
+.f-dot{fill:#4a5f9b}
+.f-name{fill:#8f9ec9;font:500 15px Inter,sans-serif}
+.f-no{fill:#5d6c9a;font:600 11px Inter,sans-serif;letter-spacing:.1em}
+.floor.on .f-top{fill:#ffcf7a;stroke:#ffe2ac}
+.floor.on .f-left{fill:#b9772a;stroke:#e4a758}
+.floor.on .f-right{fill:#e29a3d;stroke:#ffc474}
+.floor.on .f-win{fill:#fff;opacity:.9}
+.floor.on .f-line{stroke:#ffcf7a;stroke-dasharray:none}
+.floor.on .f-dot{fill:#ffcf7a}
+.floor.on .f-name{fill:#fff;font-weight:700}
+.floor.on .f-no{fill:#ffcf7a}
+
+/* ═══ 3. KINETIC TYPE ═══ */
+.kin{--mx:25%;--my:40%;position:relative;height:100%;min-height:660px;overflow:hidden}
+.rows{position:absolute;inset:-12% -10%;display:flex;flex-direction:column;justify-content:center;gap:1.2vh;transform:rotate(-8deg);user-select:none}
+.lane{display:flex;width:max-content;animation:slide var(--t) linear infinite;font-family:Sora;font-weight:800;font-size:clamp(54px,13vh,150px);line-height:1.02;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+.lane.back{animation-direction:reverse}
+.lane span{padding-right:.4em}
+.lane span::after{content:'●';font-size:.22em;vertical-align:middle;margin-left:1.8em}
+@keyframes slide{to{transform:translateX(-50%)}}
+.layer{position:absolute;inset:0;pointer-events:none}
+.layer.base .lane{color:transparent;-webkit-text-stroke:1.2px var(--line)}
+.layer.lit{-webkit-mask-image:radial-gradient(circle 340px at var(--mx) var(--my),#000 20%,transparent 100%);mask-image:radial-gradient(circle 340px at var(--mx) var(--my),#000 20%,transparent 100%)}
+.layer.lit .lane{color:var(--accent)}
+.layer.lit .lane:nth-child(3n+2){color:var(--red)}
+.kin-ui{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px}
+.kin-ui .card{border:1px solid var(--line)}
+.kin-ui .brand{justify-content:center}
+.kin-ui h1,.kin-ui .lead{text-align:center}
+
+/* Small screens: form first */
+@media (max-width:980px){
+  .sky-left,.tower-art{display:none}
+  .sky-ui{display:flex;justify-content:center;padding:20px}
+  .sky-right{width:100%;justify-content:center}
+  .sky-right .card{width:100%}
+  .tower{display:flex;justify-content:center}
+  .tower-side{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="bar">
+  <button data-go="1">1 · Living Skyline</button>
+  <button data-go="2">2 · The Tower</button>
+  <button data-go="3">3 · Kinetic Type</button>
+  <span class="sep"></span>
+  <button id="theme">Light / Dark</button>
+  <small>Keys: 1–3, D theme, H hide bar</small>
+</nav>
+
+<main class="stage">
+
+  <!-- 1 ─ A city that follows the real time of day -->
+  <section class="design" id="d1">
+    <div class="sky">
+      <canvas id="city"></canvas>
+      <div class="sky-ui">
+        <div class="sky-left">
+          <div class="rise">
+            <div class="sky-time" id="skyTime"></div>
+            <h2><span id="skyGreet"></span>. The city is at work.</h2>
+          </div>
+          <div class="scrub rise r2">
+            <span>Time of day</span>
+            <input type="range" id="hour" min="0" max="23.75" step="0.25" aria-label="Preview time of day">
+            <button type="button" id="nowBtn">Now</button>
+          </div>
+        </div>
+        <div class="sky-right"><div class="card rise r2" data-card="Welcome back"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 ─ Each module is a floor -->
+  <section class="design" id="d2">
+    <div class="tower">
+      <div class="tower-side"><div class="card rise" data-card="Sign in"></div></div>
+      <div class="tower-art">
+        <div class="tower-head rise r2">
+          <h2>Every team.<span>One building.</span></h2>
+          <p id="floorDesc"></p>
+        </div>
+        <svg id="stack" viewBox="0 0 700 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Modules shown as floors of a building"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 ─ Moving type with a spotlight -->
+  <section class="design" id="d3">
+    <div class="kin" id="kin">
+      <div class="layer base"><div class="rows"></div></div>
+      <div class="layer lit" aria-hidden="true"><div class="rows"></div></div>
+      <div class="kin-ui"><div class="card rise" data-card="Let’s get to work"></div></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="19" height="19">${p}</svg>`;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const MODULES = [
+  ['Purchase Requisition', 'Raise purchase requests and follow them to approval.'],
+  ['Item Request',         'Ask for items and track when they are issued.'],
+  ['Digital Approval',     'Review and approve documents from any device.'],
+  ['IT Support',           'Open a ticket and follow the IT team’s progress.'],
+  ['GA Support',           'Book cars, meeting rooms and general services.'],
+  ['Recruitment',          'Manage vacancies and applicants in one flow.'],
+  ['Operation',            'Daily operational work, logged and traceable.'],
+  ['Event & Voucher',      'Run events and keep voucher stock accurate.']
+];
+
+/* Sign-in card (mockup only, submits nothing) */
+$$('[data-card]').forEach((card, n) => {
+  card.innerHTML = `
+    <div class="brand"><img src="../public/images/Logo%20Pakuwon.png" alt="">APP System</div>
+    <h1>${card.dataset.card}</h1>
+    <p class="lead">Sign in with your company account.</p>
+    <form onsubmit="return false" style="margin-top:12px">
+      <div class="field"><input id="u${n}" type="text" placeholder=" " autocomplete="off"><label for="u${n}">Email or username</label></div>
+      <div class="field"><input id="p${n}" type="password" placeholder=" " autocomplete="off"><label for="p${n}">Password</label>
+        <button type="button" class="eye" aria-label="Show password">${svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button></div>
+      <div class="row"><label><input type="checkbox">Keep me signed in</label><a href="#" onclick="return false">Forgot password?</a></div>
+      <button class="submit" type="submit">Sign in<span>${svg('<path d="M4 12h16M14 6l6 6-6 6"/>')}</span></button>
+    </form>
+    <p class="help">Need access? Contact the IT Department.</p>`;
+  $('.eye', card).onclick = () => {
+    const input = $('#p' + n);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  };
+});
+
+/* ───────── 1. Living skyline ───────── */
+const canvas = $('#city'), ctx = canvas.getContext('2d');
+/* hour, sky top, sky bottom, far, middle, near, night amount */
+const KEYS = [
+  [0,     '#040816', '#1a2a55', '#18264c', '#101b38', '#070d1f', 1],
+  [5,     '#101a40', '#54447a', '#2c2e58', '#1b1e40', '#0c1027', .85],
+  [6.5,   '#34497f', '#f6ac7c', '#7d6486', '#4e446a', '#242240', .35],
+  [9,     '#2468b4', '#bfe3f7', '#7ba5c9', '#48749e', '#203f60', 0],
+  [15,    '#2566ae', '#d3e8f4', '#84a8c6', '#4d7297', '#233e5c', 0],
+  [17.75, '#2f3b78', '#f79a5e', '#87587a', '#533b63', '#261c38', .45],
+  [19.5,  '#0c1338', '#58407a', '#272b5a', '#181c40', '#0a0e25', .9],
+  [24,    '#040816', '#1a2a55', '#18264c', '#101b38', '#070d1f', 1]
+];
+const mix = (a, b, t) => {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const x = p(a), y = p(b);
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`;
+};
+function palette(h) {
+  const i = KEYS.findIndex((k, n) => h >= k[0] && h <= KEYS[n + 1][0]);
+  const a = KEYS[i], b = KEYS[i + 1], t = (h - a[0]) / (b[0] - a[0]);
+  return {top: mix(a[1], b[1], t), bottom: mix(a[2], b[2], t), layers: [3, 4, 5].map(c => mix(a[c], b[c], t)), night: a[6] + (b[6] - a[6]) * t};
+}
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let W = 0, H = 0, layers = [], stars = [], manualHour = null, mouseX = .5, drift = .5;
+
+function build() {
+  const ratio = devicePixelRatio || 1;
+  W = canvas.clientWidth; H = canvas.clientHeight;
+  if (!W || !H) return;
+  canvas.width = W * ratio; canvas.height = H * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  seed = 7;
+  stars = Array.from({length: 130}, () => ({x: rand() * W, y: rand() * H * .6, r: rand() * 1.2 + .3, p: rand() * 6}));
+  layers = [[.24, .50, 46, 80], [.16, .42, 60, 104], [.07, .24, 80, 150]].map(([lo, hi, min, max]) => {
+    const list = [];
+    for (let x = -50; x < W + 50;) {
+      const w = min + rand() * (max - min), h = H * (lo + rand() * (hi - lo));
+      const windows = [];
+      for (let wy = 14; wy < h - 12; wy += 15)
+        for (let wx = 9; wx < w - 12; wx += 13) windows.push({x: wx, y: wy, r: rand(), warm: rand() > .28});
+      list.push({x, w, h, windows, crown: rand()});
+      x += w + rand() * 14 - 4;
+    }
+    return list;
+  });
+}
+
+function draw(ms) {
+  requestAnimationFrame(draw);
+  if (!$('#d1').classList.contains('on')) return;
+  if (canvas.clientWidth !== W || canvas.clientHeight !== H) build();
+  if (!W || !H) return;
+
+  const now = new Date();
+  const hour = manualHour ?? now.getHours() + now.getMinutes() / 60;
+  const c = palette(hour), time = still ? 0 : ms / 1000;
+  drift += (mouseX - drift) * .04;
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, c.top); g.addColorStop(.85, c.bottom);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  stars.forEach(s => {
+    ctx.globalAlpha = c.night * (.45 + .45 * Math.sin(time * 1.3 + s.p));
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  const day = hour >= 6 && hour < 18;
+  const p = day ? (hour - 6) / 12 : ((hour + 6) % 24) / 12;
+  const ox = W * (.1 + .5 * p), oy = H * (.62 - Math.sin(Math.PI * p) * .46);
+  ctx.shadowBlur = 60; ctx.shadowColor = day ? '#ffd9a0' : '#bcd0ff';
+  ctx.fillStyle = day ? '#ffe9c2' : '#eaf0ff';
+  ctx.beginPath(); ctx.arc(ox, oy, day ? 34 : 23, 0, 7); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  layers.forEach((list, l) => {
+    const shift = (.5 - drift) * [10, 24, 44][l];
+    list.forEach((b, n) => {
+      const x = b.x + shift, y = H - b.h;
+      ctx.fillStyle = c.layers[l];
+      ctx.fillRect(x, y, b.w, b.h);
+      if (b.crown > .7) ctx.fillRect(x + b.w * .22, y - 16, b.w * .56, 16);
+      if (b.crown > .86) {
+        ctx.fillRect(x + b.w / 2 - 1, y - 52, 2, 38);
+        ctx.fillStyle = `rgba(255,75,75,${.3 + .7 * Math.abs(Math.sin(time * 1.8 + n))})`;
+        ctx.beginPath(); ctx.arc(x + b.w / 2, y - 53, 2.5, 0, 7); ctx.fill();
+      }
+      b.windows.forEach(w => {
+        const flicker = .5 + .5 * Math.sin(time * .12 + w.r * 400);
+        const lit = w.r < c.night * (.34 + .22 * flicker);
+        ctx.fillStyle = lit ? (w.warm ? '#ffd28c' : '#9fd8ff') : 'rgba(255,255,255,.07)';
+        ctx.globalAlpha = lit ? [.45, .7, .95][l] : 1;
+        ctx.fillRect(x + w.x, y + w.y, 5, 7);
+        ctx.globalAlpha = 1;
+      });
+    });
+  });
+}
+
+function skyText() {
+  const now = new Date();
+  const hour = manualHour ?? now.getHours() + now.getMinutes() / 60;
+  const h = Math.floor(hour), m = Math.floor((hour - h) * 60 + .01);
+  $('#skyTime').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  $('#skyGreet').textContent = h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : h >= 17 && h < 21 ? 'Good evening' : 'Good night';
+  if (manualHour === null) $('#hour').value = Math.floor(hour * 4) / 4;
+}
+$('#hour').oninput = e => { manualHour = +e.target.value; skyText(); };
+$('#nowBtn').onclick = () => { manualHour = null; skyText(); };
+$('#d1').addEventListener('mousemove', e => mouseX = e.clientX / innerWidth);
+skyText(); setInterval(skyText, 1000);
+requestAnimationFrame(draw);
+
+/* ───────── 2. The tower ───────── */
+const CX = 240, HALF = 170, DEPTH = 76, THICK = 28, GAP = 46, BASE = 486;
+const pts = list => list.map(p => p.join(',')).join(' ');
+$('#stack').innerHTML = MODULES.map((m, i) => {
+  const y = BASE - i * GAP, l = CX - HALF, r = CX + HALF;
+  const win = (x0, y0, dir) => Array.from({length: 7}, (_, k) => {
+    const a = .08 + k * .128, b = a + .07;
+    const at = (t, d) => [x0 + HALF * t, y0 + dir * DEPTH * t + d];
+    return `<polygon class="f-win" points="${pts([at(a, 8), at(b, 8), at(b, 20), at(a, 20)])}"/>`;
+  }).join('');
+  return `<g class="floor" data-floor="${i}">
+    <polygon class="f-top" points="${pts([[CX, y - DEPTH], [r, y], [CX, y + DEPTH], [l, y]])}"/>
+    <polygon class="f-left" points="${pts([[l, y], [CX, y + DEPTH], [CX, y + DEPTH + THICK], [l, y + THICK]])}"/>
+    <polygon class="f-right" points="${pts([[CX, y + DEPTH], [r, y], [r, y + THICK], [CX, y + DEPTH + THICK]])}"/>
+    ${win(l, y, 1)}${win(CX, y + DEPTH, -1)}
+    <line class="f-line" x1="${r + 10}" y1="${y + 14}" x2="468" y2="${y + 14}"/>
+    <circle class="f-dot" cx="${r + 10}" cy="${y + 14}" r="3.5"/>
+    <text class="f-no" x="482" y="${y + 18}">L${i + 1}</text>
+    <text class="f-name" x="514" y="${y + 19}">${m[0]}</text>
+  </g>`;
+}).join('');
+let floor = 5, hovering = false;
+function openFloor(i) {
+  floor = i;
+  $$('.floor').forEach((g, n) => {
+    g.classList.toggle('on', n === i);
+    g.style.transform = n > i ? 'translateY(-44px)' : 'none';
+  });
+  $('#floorDesc').textContent = MODULES[i][1];
+}
+$$('.floor').forEach((g, i) => g.addEventListener('mouseenter', () => openFloor(i)));
+$('#stack').onmouseenter = () => hovering = true;
+$('#stack').onmouseleave = () => hovering = false;
+openFloor(floor);
+setInterval(() => { if (!hovering && !still) openFloor((floor + 7) % MODULES.length); }, 2600);
+
+/* ───────── 3. Kinetic type ───────── */
+const lanes = Array.from({length: 6}, (_, r) => {
+  const words = Array.from({length: 4}, (_, k) => MODULES[(r * 3 + k) % MODULES.length][0]);
+  const set = words.map(w => `<span>${w}</span>`).join('');
+  return `<div class="lane ${r % 2 ? 'back' : ''}" style="--t:${46 + (r % 3) * 12}s">${set}${set}</div>`;
+}).join('');
+$$('.rows').forEach(el => el.innerHTML = lanes);
+const kin = $('#kin');
+let lastMove = 0;
+const spot = (x, y) => { kin.style.setProperty('--mx', x + 'px'); kin.style.setProperty('--my', y + 'px'); };
+kin.addEventListener('mousemove', e => {
+  const box = kin.getBoundingClientRect();
+  lastMove = performance.now();
+  spot(e.clientX - box.left, e.clientY - box.top);
+});
+(function wander(ms) {
+  requestAnimationFrame(wander);
+  if (still || !$('#d3').classList.contains('on') || (lastMove && ms - lastMove < 2500)) return;
+  const t = (ms || 0) / 1000;
+  spot(kin.clientWidth * (.5 + .36 * Math.cos(t * .45)), kin.clientHeight * (.5 + .34 * Math.sin(t * .7)));
+})();
+
+/* Toolbar */
+function show(n) {
+  $$('.design').forEach(s => s.classList.toggle('on', s.id === 'd' + n));
+  $$('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === String(n)));
+  history.replaceState(null, '', '#' + n);
+}
+const toggleTheme = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+};
+$$('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+$('#theme').onclick = toggleTheme;
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input') || e.ctrlKey || e.metaKey) return;
+  if ('123'.includes(e.key)) show(e.key);
+  if (e.key.toLowerCase() === 'd') toggleTheme();
+  if (e.key.toLowerCase() === 'h') document.body.classList.toggle('clean');
+});
+show(['1','2','3'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 1);
+</script>
+</body>
+</html>

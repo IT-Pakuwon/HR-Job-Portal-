@@ -23,6 +23,7 @@ use App\Models\TrTeamTaskAssignee;
 use App\Models\TrTeamTaskTag;
 use App\Services\PmActivityLogger;
 use App\Services\PmChatAccess;
+use App\Services\PmChatNotify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -185,7 +186,7 @@ class PmTaskMoveController extends Controller
 
         abort_if($fromType === $toType && $fromId === $toId, 422, 'The task is already on this board.');
         abort_unless($this->boardIds($fromType)->contains($fromId), 403);
-        abort_unless($this->boardIds($toType)->contains($toId), 403, 'You don\'t have access to that ' . strtolower($to['label']) . '.');
+        abort_unless($this->boardIds($toType)->contains($toId), 403, 'You don\'t have access to that '.strtolower($to['label']).'.');
 
         $destStatuses = $to['status']::where($to['scope_col'], $toId)->where('status', 'A')->get(['status_id', 'status_name']);
         abort_unless($destStatuses->contains('status_id', $request->status_id), 422, 'Pick a status column on the destination board.');
@@ -252,9 +253,9 @@ class PmTaskMoveController extends Controller
         $newRootId = $dropped['root_id'];
         $noun = $root->parent_task_id ? 'subtask' : 'task';
         PmActivityLogger::log($toType, $toId, $newRootId, 'moved',
-            "moved the {$noun} here from {$from['label']} \"" . $this->boardName($fromType, $fromId) . '"');
+            "moved the {$noun} here from {$from['label']} \"".$this->boardName($fromType, $fromId).'"');
         PmActivityLogger::log($fromType, $fromId, null, 'moved',
-            "moved the {$noun} \"{$root->task_name}\" to {$to['label']} \"" . $this->boardName($toType, $toId) . '"');
+            "moved the {$noun} \"{$root->task_name}\" to {$to['label']} \"".$this->boardName($toType, $toId).'"');
 
         foreach ([[$fromType, $fromId], [$toType, $toId]] as [$type, $id]) {
             if ($type === 'PROJECT') {
@@ -263,9 +264,9 @@ class PmTaskMoveController extends Controller
             }
         }
 
-        $message = "Moved to {$to['label']} \"" . $this->boardName($toType, $toId) . '".';
+        $message = "Moved to {$to['label']} \"".$this->boardName($toType, $toId).'".';
         if ($dropped['people']) {
-            $message .= ' ' . $dropped['people'] . ' assignee(s) not on that board were removed.';
+            $message .= ' '.$dropped['people'].' assignee(s) not on that board were removed.';
         }
 
         return response()->json(['success' => true, 'message' => $message, 'task_id' => $newRootId]);
@@ -321,7 +322,7 @@ class PmTaskMoveController extends Controller
         foreach ($subtree as $row) {
             $auto = $this->nextAutonbr($to['doctype'], (int) $now->year, $now->format('m'), $username,
                 $toType === 'PROJECT' ? 'Project Task' : 'Team Task');
-            $idMap[$row->task_id] = $to['doctype'] . substr((string) $now->year, 2) . $now->format('m') . sprintf('%04d', $auto['next']);
+            $idMap[$row->task_id] = $to['doctype'].substr((string) $now->year, 2).$now->format('m').sprintf('%04d', $auto['next']);
         }
         $oldIds = array_keys($idMap);
         $dropped = 0;
@@ -351,7 +352,7 @@ class PmTaskMoveController extends Controller
 
             foreach ($from['assignee']::whereIn('task_id', $oldIds)->where('status', 'A')->get() as $a) {
                 if (!$eligible->contains(strtolower(trim($a->username)))) {
-                    $dropped++;
+                    ++$dropped;
                     continue;
                 }
                 $to['assignee']::create([
@@ -386,10 +387,13 @@ class PmTaskMoveController extends Controller
             foreach ($idMap as $old => $new) {
                 TrAttachment::where('doctype', $from['doctype'])->where('refnbr', $old)
                     ->update(['doctype' => $to['doctype'], 'refnbr' => $new]);
-                TrAttachment::where('doctype', $from['doctype'] . 'COVER')->where('refnbr', $old)
-                    ->update(['doctype' => $to['doctype'] . 'COVER', 'refnbr' => $new]);
+                TrAttachment::where('doctype', $from['doctype'].'COVER')->where('refnbr', $old)
+                    ->update(['doctype' => $to['doctype'].'COVER', 'refnbr' => $new]);
             }
         });
+
+        // Outside the transaction: a missing table must not undo the move.
+        PmChatNotify::moveThreads($from['doctype'], $to['doctype'], $idMap);
 
         return ['root_id' => $idMap[$root->task_id], 'people' => $dropped];
     }

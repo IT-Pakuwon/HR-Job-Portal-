@@ -536,7 +536,7 @@
                     + '<td class="whitespace-nowrap px-4 py-2.5">' + docsCell(r) + '</td>'
                     + '<td class="whitespace-nowrap px-4 py-2.5">' + statusBadge(r.status) + '</td>'
                     + '<td class="whitespace-nowrap px-5 py-2.5 text-center">'
-                    + '<a href="' + r.view_url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-cyan-700 dark:hover:bg-cyan-600">View</a>'
+                    + '<a href="' + r.view_url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">View</a>'
                     + '</td>'
                     + '</tr>';
             }).join('');

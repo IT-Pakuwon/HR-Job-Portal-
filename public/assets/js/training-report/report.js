@@ -290,7 +290,7 @@
     function loadTopTrainings(params) {
         fetchJson(routes.topTrainings, params).then(function (res) {
             var d = res.data || {};
-            renderBarChart('top', 'trnrepTopTrainingsChart', d.categories || [], d.series || [], '#56b1f3', d.breakdown || {});
+            renderBarChart('top', 'trnrepTopTrainingsChart', d.categories || [], d.series || [], themeColor(600, '#56b1f3'), d.breakdown || {});
         }).catch(function () {});
     }
 

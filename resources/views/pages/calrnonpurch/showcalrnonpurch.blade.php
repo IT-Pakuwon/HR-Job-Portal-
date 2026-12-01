@@ -28,7 +28,7 @@
             height: 42px;
             margin: 0 auto 14px auto;
             border: 4px solid #e5e7eb;
-            border-top-color: #2563eb;
+            border-top-color: var(--color-sky-700, #2563eb);
             border-radius: 9999px;
             animation: loadingSpin 0.8s linear infinite;
         }
@@ -77,7 +77,7 @@
 
         .dark .loading-spinner {
             border-color: #374151;
-            border-top-color: #60a5fa;
+            border-top-color: var(--color-sky-400, #60a5fa);
         }
     </style>
 

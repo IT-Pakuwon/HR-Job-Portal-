@@ -272,7 +272,7 @@
 .dark .fc-button {
     background: transparent !important;
     border: 1px solid rgba(255,255,255,0.12) !important;
-    color: #cbd5f5 !important; /* FIX: tadi kamu pakai opacity hex invalid */
+    color: var(--color-sky-200, #cbd5f5) !important; /* FIX: tadi kamu pakai opacity hex invalid */
 }
 
 .dark .fc-button:hover {
@@ -280,8 +280,8 @@
 }
 
 .dark .fc-button-active {
-    background: #56b1f3 !important;
-    border-color: #56b1f3 !important;
+    background: var(--color-sky-600) !important;
+    border-color: var(--color-sky-600) !important;
     color: #fff !important;
 }
 
@@ -303,7 +303,7 @@
 }
 
 .dark .fc-datagrid-cell-cushion {
-    color: #cbd5f5;
+    color: var(--color-sky-200, #cbd5f5);
 }
 
 /* ================= ROW ================= */
@@ -344,7 +344,7 @@
 
 /* dark mode */
 .dark .fc .fc-button.fc-button-active {
-    background: #56b1f3 !important;
+    background: var(--color-sky-600) !important;
     color: #ffffff !important;
 }
 

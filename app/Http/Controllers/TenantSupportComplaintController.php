@@ -481,21 +481,51 @@ class TenantSupportComplaintController extends Controller
         return response()->json(['data' => self::transferredRows()]);
     }
 
-    /** Called by the WO form once a WO was saved from a complaint: activity W + WO number in the log; header becomes/stays P. */
+    /** Complaint number to store on a WO created from this complaint (tr_wo.complaint_id); null = unknown complaint. */
+    public static function numberForEid(string $eid): ?string
+    {
+        $id = Hashids::decode($eid)[0] ?? null;
+
+        return $id ? DB::connection('mysql5')->table('tr_complaint')->where('id', $id)->value('complaintnbr') : null;
+    }
+
+    /** Called by the WO form once a WO was saved from a complaint: tr_complaint.woid + activity W in the log; header becomes/stays P. */
     public static function markTransferred(string $eid, string $woid): void
     {
         $id = Hashids::decode($eid)[0] ?? null;
-        if ($id) (new self)->transition($id, ['C', 'P'], 'P', 'Transfer to WO', "WO $woid", 'W');
+        if ($id) (new self)->transition($id, ['C', 'P'], 'P', 'Transfer to WO', "WO $woid", 'W', null, ['woid' => $woid]);
+    }
+
+    /**
+     * Called by the WO module (fully approved / job status changed): copies that step into the activity log of the
+     * complaint the WO was transferred from. Does nothing for other WOs, never changes the complaint's status and
+     * never blocks the WO action. The tenant sees these rows in WPS too, so no internal WO comment goes in.
+     */
+    public static function logWoEvent(string $woid, string $type, ?string $pic = null): void
+    {
+        try {
+            $self = new self;
+            $db = $self->db();
+            // Not scoped to base(): the WO approver / PIC is usually not a Tenant Relation user.
+            $links = $db->table('tr_complaint')->where('woid', $woid)->get(['complaintnbr', 'siteid']);
+
+            foreach ($links as $link) {
+                // Activity status stays null: this step does not move the complaint (C/P/W/D/X).
+                $self->logActivity($db, $link->complaintnbr, $link->siteid, $type, null, "Complaint {$link->complaintnbr}: $type", "WO $woid" . ($pic ? " - PIC: $pic" : ''));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /** $to = new header status; $actStatus = status written to the activity log (defaults to $to). */
-    private function transition(int $id, array $from, string $to, string $label, string $notes, ?string $actStatus = null, ?string $actDate = null): ?string
+    private function transition(int $id, array $from, string $to, string $label, string $notes, ?string $actStatus = null, ?string $actDate = null, array $extra = []): ?string
     {
         $db   = DB::connection('mysql5');
         $user = Auth::user()->username;
         $now  = now('Asia/Jakarta')->format('Y-m-d H:i:s');
 
-        return $db->transaction(function () use ($db, $id, $from, $to, $label, $notes, $user, $now, $actStatus, $actDate) {
+        return $db->transaction(function () use ($db, $id, $from, $to, $label, $notes, $user, $now, $actStatus, $actDate, $extra) {
             $cur = $db->table('tr_complaint')->where('id', $id)->lockForUpdate()->first();
             if (! $cur || ! in_array($cur->status, $from, true)) return 'This complaint is no longer in a status that allows this action.';
 
@@ -503,7 +533,7 @@ class TenantSupportComplaintController extends Controller
             $update = [
                 'status' => $to, 'action' => trim(($cur->action ? $cur->action . "\n" : '') . $line),
                 'lastupdate_user' => $user, 'lastupdate_datetime' => $now,
-            ];
+            ] + $extra;
             if ($to === 'D') $update['resolved_date'] = $actDate ?? $now;   // Complete -> Resolved Date
             $db->table('tr_complaint')->where('id', $id)->update($update);
             $this->logActivity($db, $cur->complaintnbr, $cur->siteid, $label, $actStatus ?? $to, "Complaint {$cur->complaintnbr}: $label", $notes, $now, $actDate);

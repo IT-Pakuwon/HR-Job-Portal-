@@ -387,7 +387,7 @@
                                 text: 'BQ ID: ' + res.bqid,
                                 icon: 'success',
                                 confirmButtonText: 'OK',
-                                confirmButtonColor: '#3193da',
+                                confirmButtonColor: 'var(--color-sky-700, #3193da)',
                             }).then(() => {
                                 window.location.href = "{{ url('/csjobs') }}";
                             });

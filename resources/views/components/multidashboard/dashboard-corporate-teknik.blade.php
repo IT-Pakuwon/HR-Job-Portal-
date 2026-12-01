@@ -41,8 +41,8 @@
     }
     #dashboardFilterWrap .select2-container--open .select2-selection--single,
     #statusFilterWrap .select2-container--open .select2-selection--single {
-        border-color: #56b1f3;
-        box-shadow: 0 0 0 3px rgba(86, 177, 243, 0.15);
+        border-color: var(--color-sky-600, #56b1f3);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);
     }
     #dashboardFilterWrap .select2-selection__rendered,
     #statusFilterWrap .select2-selection__rendered {
@@ -77,7 +77,7 @@
     }
     #dashboardFilterWrap .select2-search__field:focus,
     #statusFilterWrap .select2-search__field:focus {
-        border-color: #56b1f3;
+        border-color: var(--color-sky-600, #56b1f3);
     }
     #dashboardFilterWrap .select2-results__option,
     #statusFilterWrap .select2-results__option {
@@ -86,13 +86,13 @@
     }
     #dashboardFilterWrap .select2-results__option--highlighted[aria-selected],
     #statusFilterWrap .select2-results__option--highlighted[aria-selected] {
-        background-color: #e3f3ff;
-        color: #1c71ae;
+        background-color: var(--color-sky-50, #e3f3ff);
+        color: var(--color-sky-800, #1c71ae);
     }
     #dashboardFilterWrap .select2-results__option[aria-selected="true"],
     #statusFilterWrap .select2-results__option[aria-selected="true"] {
-        background-color: #d1ecff;
-        color: #1c71ae;
+        background-color: var(--color-sky-100, #d1ecff);
+        color: var(--color-sky-800, #1c71ae);
         font-weight: 600;
     }
 
@@ -127,12 +127,12 @@
     }
     .dark #dashboardFilterWrap .select2-results__option--highlighted[aria-selected],
     .dark #statusFilterWrap .select2-results__option--highlighted[aria-selected] {
-        background-color: #1c71ae;
+        background-color: var(--color-sky-800, #1c71ae);
         color: #fff;
     }
     .dark #dashboardFilterWrap .select2-results__option[aria-selected="true"],
     .dark #statusFilterWrap .select2-results__option[aria-selected="true"] {
-        background-color: #124d79;
+        background-color: var(--color-sky-900, #124d79);
         color: #fff;
     }
 </style>

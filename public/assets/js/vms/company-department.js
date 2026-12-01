@@ -7,7 +7,7 @@
     let kind = 'company', recordId = null, saving = false, loading = false;
     const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     const key = value => value === 'company' ? 'CpnyID' : 'devision_id';
-    const notify = (icon, title, text) => Swal.fire({icon, title, text, confirmButtonColor: '#2563eb'});
+    const notify = (icon, title, text) => Swal.fire({icon, title, text, confirmButtonColor: 'var(--color-sky-700, #2563eb)'});
     async function request(url, method = 'GET', data) {
         const response = await fetch(url, {method, credentials:'same-origin', headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':form.elements._token.value}, ...(data ? {body:JSON.stringify(data)} : {})});
         const result = await response.json().catch(() => ({}));

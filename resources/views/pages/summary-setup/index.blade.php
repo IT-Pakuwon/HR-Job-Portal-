@@ -310,7 +310,7 @@
                     if (await this.call(saveUrl, 'PUT', { period: this.period, widgets })) { this.dirty = false; this.flash(true, 'Layout saved.'); }
                 },
                 async reset() {
-                    const ask = window.Swal ? (await Swal.fire({ title: 'Reset to default?', text: 'The saved layout is removed and the panel goes back to the default cards.', icon: 'question', showCancelButton: true, confirmButtonColor: '#3193da' })).isConfirmed : confirm('Reset to the default layout?');
+                    const ask = window.Swal ? (await Swal.fire({ title: 'Reset to default?', text: 'The saved layout is removed and the panel goes back to the default cards.', icon: 'question', showCancelButton: true, confirmButtonColor: 'var(--color-sky-700, #3193da)' })).isConfirmed : confirm('Reset to the default layout?');
                     if (ask && await this.call(resetUrl, 'DELETE')) location.reload();
                 },
             };
