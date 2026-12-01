@@ -5,7 +5,8 @@
     const SELECTOR = 'input[type="file"][name="attachment[]"]';
     const FORM_OVERHEAD = 64 * 1024; // room for the other fields in the same request
 
-    const toMb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+    // Rounds up, so a file just over a limit never reads as equal to it.
+    const toMb = (bytes) => `${(Math.ceil(bytes / 104857.6) / 10).toFixed(1)} MB`;
     const fileKey = (file) => `${file.name}|${file.size}`;
 
     function findProblem(input) {
