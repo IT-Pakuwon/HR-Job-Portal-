@@ -28,7 +28,7 @@ class TeamController extends Controller
     // Project users and the Project admin can browse.
     private function canView(): bool
     {
-        return $this->canCreateTeam() || (bool) Auth::user()?->hasRole('PROJECTACCESS');
+        return $this->canCreateTeam() || (bool) Auth::user()?->hasProjectAccess();
     }
 
     // Editing a Team (members, Captain, archive): its Captain or the Project
@@ -40,28 +40,17 @@ class TeamController extends Controller
         return $team->isCaptain($user->username) || $user->hasRole('PROADMINACCESS');
     }
 
-    // Only PROJECTACCESS holders can be put in a Team.
-    private function projectAccessUsernames()
-    {
-        return SysUserRole::where('role_id', 'PROJECTACCESS')
-            ->where('status', 'A')
-            ->pluck('username')
-            ->map(fn ($u) => strtolower(trim($u)))
-            ->unique()
-            ->values();
-    }
-
-    // People already in the Team may stay even if they lost the role, so an
-    // old Team can still be saved.
+    // Only people with Project access can be put in a Team. People already in
+    // the Team may stay even if they lost it, so an old Team can still be saved.
     private function assertCanJoinTeam($members, $current = []): void
     {
         $lower = fn ($list) => collect($list)->map(fn ($u) => strtolower(trim($u)));
 
         $missing = $lower($members)
             ->diff($lower($current))
-            ->diff($this->projectAccessUsernames());
+            ->diff(User::projectAccessUsernames());
 
-        abort_if($missing->isNotEmpty(), 422, 'These people need Project access (PROJECTACCESS): ' . $missing->implode(', '));
+        abort_if($missing->isNotEmpty(), 422, 'These people need Project access: ' . $missing->implode(', '));
     }
 
     // The Teams listed on All Team: the ones the user is a Captain or Member
@@ -182,7 +171,7 @@ class TeamController extends Controller
 
         // Only people with Project access can be picked.
         $query = User::where('status', 'A')
-            ->whereIn(DB::raw('lower(trim(username))'), $this->projectAccessUsernames()->all());
+            ->whereIn(DB::raw('lower(trim(username))'), User::projectAccessUsernames()->all());
 
         if ($term !== '') {
             $like = '%' . strtolower($term) . '%';
@@ -200,12 +189,16 @@ class TeamController extends Controller
         return response()->json(['data' => $users, 'total' => $total]);
     }
 
+    // A Captain is required whenever the Team has members. Only the Project
+    // admin may save a Team with no members, and so no Captain.
     private function validateTeam(Request $request): void
     {
+        $captainRule = $this->canCreateTeam() && empty($request->input('members')) ? 'nullable' : 'required';
+
         $request->validate([
             'team_name' => ['required', 'string', 'max:255'],
             'team_description' => ['nullable', 'string'],
-            'captain' => ['required', 'string', 'exists:pgsql2.ms_user,username'],
+            'captain' => [$captainRule, 'string', 'exists:pgsql2.ms_user,username'],
             'members' => ['nullable', 'array'],
             'members.*' => ['string', 'exists:pgsql2.ms_user,username'],
         ], ['captain.required' => 'Please choose a Captain for the Team.']);
@@ -216,7 +209,8 @@ class TeamController extends Controller
     {
         return collect([$captain])
             ->merge($request->input('members', []))
-            ->map(fn ($u) => trim($u))
+            ->map(fn ($u) => trim((string) $u))
+            ->filter()
             ->unique(fn ($u) => strtolower($u))
             ->values();
     }
@@ -254,7 +248,7 @@ class TeamController extends Controller
         abort_unless($this->canCreateTeam(), 403);
 
         $this->validateTeam($request);
-        $this->assertCanJoinTeam($this->memberList($request, trim($request->captain)));
+        $this->assertCanJoinTeam($this->memberList($request, trim((string) $request->captain)));
 
         $username = Auth::user()->username;
         $now = now();
@@ -262,7 +256,7 @@ class TeamController extends Controller
         $auto = $this->nextAutonbr('TEAM', (int) $now->year, $now->format('m'), $username, 'Team');
         $teamId = 'TEAM' . substr((string) $now->year, 2) . $now->format('m') . sprintf('%04d', $auto['next']);
 
-        $captain = trim($request->captain);
+        $captain = trim((string) $request->captain);
         $members = $this->memberList($request, $captain);
 
         DB::connection('pgsql5')->transaction(function () use ($request, $teamId, $username, $now, $members, $captain) {
@@ -347,7 +341,7 @@ class TeamController extends Controller
 
         $username = Auth::user()->username;
         $now = now();
-        $captain = trim($request->captain);
+        $captain = trim((string) $request->captain);
         $members = $this->memberList($request, $captain);
         $this->assertCanJoinTeam($members, $team->members()->pluck('username'));
 

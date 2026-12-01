@@ -133,6 +133,28 @@ class User extends Authenticatable
         return ($this->roleIdsMemo ??= $this->roleIds())->contains($roleId);
     }
 
+    // Holding any of these roles gives the Project module (Teams, Projects,
+    // Tasks). USERACCESS follows the same rules as PROJECTACCESS; the module
+    // admin (PROADMINACCESS) is checked separately.
+    public const PROJECT_ACCESS_ROLES = ['PROJECTACCESS', 'USERACCESS'];
+
+    public function hasProjectAccess(): bool
+    {
+        return collect(self::PROJECT_ACCESS_ROLES)->contains(fn ($role) => $this->hasRole($role));
+    }
+
+    // Lowercased usernames with Project access — who the Team, PIC and Group
+    // pickers may offer.
+    public static function projectAccessUsernames(): \Illuminate\Support\Collection
+    {
+        return SysUserRole::whereIn('role_id', self::PROJECT_ACCESS_ROLES)
+            ->where('status', 'A')
+            ->pluck('username')
+            ->map(fn ($u) => strtolower(trim($u)))
+            ->unique()
+            ->values();
+    }
+
     public function isIT()
     {
         return $this->hasRole('ITHARDWARE')

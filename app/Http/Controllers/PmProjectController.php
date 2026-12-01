@@ -7,7 +7,6 @@ use App\Models\MsProject;
 use App\Models\MsProjectStatus;
 use App\Models\MsTaskTag;
 use App\Models\MsTeam;
-use App\Models\SysUserRole;
 use App\Models\TrFavorite;
 use App\Models\TrProject;
 use App\Models\TrProjectMessage;
@@ -37,7 +36,7 @@ class PmProjectController extends Controller
 
     private function hasProjectAccess(): bool
     {
-        return (bool) Auth::user()?->hasRole('PROJECTACCESS');
+        return (bool) Auth::user()?->hasProjectAccess();
     }
 
     // PROADMINACCESS holders see every Team/Project module-wide, bypassing
@@ -52,9 +51,9 @@ class PmProjectController extends Controller
         return $this->hasProjectAccess() || $this->hasAdminAccess();
     }
 
-    // Any PROJECTACCESS holder can create a Project. Managing one (edit, stage,
+    // Anyone with Project access can create a Project. Managing one (edit, stage,
     // link, archive, portfolio stages) is PROADMINACCESS work; otherwise
-    // PROJECTACCESS holders work on Tasks (see RequiresTaskAccess).
+    // the others work on Tasks (see RequiresTaskAccess).
     private function canManageProjects(): bool
     {
         return $this->hasAdminAccess();
@@ -66,7 +65,7 @@ class PmProjectController extends Controller
     }
 
     // Teams the current user can see Projects for. PROADMINACCESS holders
-    // get every active Team; everyone else must hold PROJECTACCESS (module
+    // get every active Team; everyone else must have Project access (module
     // access) and be an explicit tr_team_member (Captain or Member) of the
     // Team — Teams are not department-scoped like the old ms_group.
     private function myTeams()
@@ -325,25 +324,13 @@ class PmProjectController extends Controller
         }
     }
 
-    // Every ms_user holding the PROJECTACCESS role — the People half of
-    // the Team(s) & PIC picker is org-wide (any project-access holder),
-    // not limited to members of the Project's own linked Teams.
-    private function projectAccessUsernames()
-    {
-        return SysUserRole::where('role_id', 'PROJECTACCESS')
-            ->where('status', 'A')
-            ->pluck('username')
-            ->map(fn ($u) => strtolower(trim($u)))
-            ->unique();
-    }
-
     // Validates a raw pic entries payload against the Project's own
     // (about-to-be-saved) team_ids: a TEAM entry must be one of those
-    // teams, a USER entry must hold PROJECTACCESS (org-wide, not
-    // constrained to those teams' membership — see projectAccessUsernames()).
+    // teams, a USER entry must have Project access (org-wide, not
+    // constrained to those teams' membership — see User::projectAccessUsernames()).
     private function validatePicEntries($entries, array $teamIds): void
     {
-        $accessUsernames = $this->projectAccessUsernames();
+        $accessUsernames = User::projectAccessUsernames();
 
         foreach ($entries as $entry) {
             $picType = strtoupper((string) ($entry['pic_type'] ?? ''));
@@ -366,12 +353,13 @@ class PmProjectController extends Controller
     }
 
     // People half of the Team(s) & PIC picker (New/Edit Project modal) —
-    // every user with PROJECTACCESS, org-wide.
+    // every active user with Project access, org-wide.
     public function picUsers()
     {
         abort_unless($this->canBrowse(), 403);
 
-        $users = User::whereIn(DB::raw('lower(username)'), $this->projectAccessUsernames()->all())
+        $users = User::whereIn(DB::raw('lower(username)'), User::projectAccessUsernames()->all())
+            ->where('status', 'A')
             ->orderBy('name')
             ->get(['username', 'name']);
 

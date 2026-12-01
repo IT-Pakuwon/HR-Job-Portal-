@@ -305,7 +305,7 @@ class PmTaskController extends Controller
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
-            'canCreateProject' => $user->hasRole('PROJECTACCESS') || $user->hasRole('PROADMINACCESS'),
+            'canCreateProject' => $user->hasProjectAccess() || $user->hasRole('PROADMINACCESS'),
             'openProjectBoardId' => $task->project_id,
             // Re-encoded so it matches board-data even from an older link.
             'openTaskEid' => Hashids::encode($task->id, TrProjectTask::EID_TAG),

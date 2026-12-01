@@ -58,9 +58,10 @@
                 <form id="teamForm" class="flex min-h-0 flex-1 flex-col">
                     <input type="hidden" id="team_id" name="team_id">
 
-                    <div class="flex min-h-0 flex-1">
+                    {{-- Phones: the two panels stack and scroll together. --}}
+                    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
                         {{-- LEFT: Team details --}}
-                        <div class="w-full min-w-0 space-y-6 overflow-y-auto border-r border-slate-100 bg-slate-50/50 p-7 md:w-1/2 dark:border-slate-700 dark:bg-slate-800/50">
+                        <div class="w-full min-w-0 shrink-0 space-y-6 border-b border-slate-100 bg-slate-50/50 p-5 md:w-1/2 md:shrink md:overflow-y-auto md:border-b-0 md:border-r md:p-7 dark:border-slate-700 dark:bg-slate-800/50">
                             <div>
                                 <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.796 0-5.487-.46-8.135-1.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" /></svg>
@@ -99,7 +100,7 @@
                         </div>
 
                         {{-- RIGHT: Member search panel --}}
-                        <div class="hidden w-1/2 min-w-0 flex-col p-7 md:flex">
+                        <div class="flex w-full min-w-0 shrink-0 flex-col p-5 md:w-1/2 md:shrink md:p-7">
                             <label class="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" /></svg>
                                 Search People
@@ -111,7 +112,7 @@
                                 <input id="memberSearch" type="text" placeholder="Search by name or username..."
                                     class="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm shadow-sm transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:focus:ring-indigo-500/20">
                             </div>
-                            <div class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-600">
+                            <div class="max-h-72 overflow-y-auto rounded-xl border border-slate-200 md:max-h-none md:min-h-0 md:flex-1 dark:border-slate-600">
                                 <table class="w-full text-sm">
                                     <thead class="sticky top-0 z-10 bg-slate-50 text-[0.6875rem] uppercase tracking-wide text-slate-500 dark:bg-slate-700 dark:text-slate-300">
                                         <tr>
@@ -547,7 +548,9 @@
             $('#teamForm').on('submit', function (e) {
                 e.preventDefault();
 
-                if (!captainUsername) {
+                // The Project admin may save a Team with nobody in it.
+                const canSaveEmpty = @json($canCreate);
+                if (!captainUsername && (Object.keys(selectedMembers).length || !canSaveEmpty)) {
                     Swal.fire({ icon: 'warning', title: 'Choose a Captain', text: 'Add at least one person and click the crown to make them Captain.' });
                     return;
                 }

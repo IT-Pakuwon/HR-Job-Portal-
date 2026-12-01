@@ -45,7 +45,7 @@ class MsGroup extends Model
             ->where('status', 'A');
     }
 
-    // Candidate pool for the "add member" picker: must hold PROJECTACCESS
+    // Candidate pool for the "add member" picker: must have Project access
     // (module access) and their ms_department must chain into one of this
     // Group's assigned ms_department_opr rows. Departments narrow who's
     // *offered* — being in this pool does not itself grant membership.
@@ -69,13 +69,8 @@ class MsGroup extends Model
 
     private static function candidateUsersForDepartments($departmentIds)
     {
-        $projectUsernames = SysUserRole::where('role_id', 'PROJECTACCESS')
-            ->where('status', 'A')
-            ->pluck('username')
-            ->map(fn ($u) => strtolower(trim($u)));
-
         return User::whereIn('department_id', $departmentIds)
-            ->whereIn(DB::raw('lower(username)'), $projectUsernames->all())
+            ->whereIn(DB::raw('lower(username)'), User::projectAccessUsernames()->all())
             ->get();
     }
 

@@ -23,11 +23,11 @@ class PmGroupController extends Controller
         return (bool) $user?->isPrimaryAdmin() || (bool) $user?->hasRole('PROADMINACCESS');
     }
 
-    // PROJECTACCESS holders can browse the Groups list; only admins can
+    // Anyone with Project access can browse the Groups list; only admins can
     // create/edit/deactivate a Group.
     private function canView(): bool
     {
-        return $this->hasOrgAccess() || (bool) Auth::user()?->hasRole('PROJECTACCESS');
+        return $this->hasOrgAccess() || (bool) Auth::user()?->hasProjectAccess();
     }
 
     public function index()
@@ -254,7 +254,7 @@ class PmGroupController extends Controller
         return response()->json(['success' => true, 'message' => 'Status updated successfully']);
     }
 
-    // AJAX: the candidate pool (department + PROJECTACCESS matched) for the
+    // AJAX: the candidate pool (department + Project access matched) for the
     // selected department_opr_id set — populates the Members picker live
     // while building the form, before the Group is even saved.
     public function previewEligibleUsers(Request $request)
