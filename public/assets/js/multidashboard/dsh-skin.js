@@ -155,16 +155,20 @@
             const sorted = heads.some(th => /[▲▼]/.test(th.textContent));
 
             const aged = [...body.rows].map(tr => {
-                tr.dataset.mono = docType(tr.cells[0]?.textContent || '');
                 const cell = tr.cells[3];
                 const raw = cell ? cell.textContent.trim() : '';
                 const date = parseDate(raw);
                 if (!date) return { tr, days: null };
                 const days = Math.max(0, Math.round((midnight(new Date()) - midnight(date)) / 86400000));
                 cell.title = raw;
-                cell.textContent = !waiting ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                    : days === 0 ? 'Today' : days + (days === 1 ? ' day' : ' days');
-                cell.classList.toggle('dsh-old', waiting && days > 7);
+                if (waiting) {
+                    const chip = document.createElement('span');
+                    chip.className = days > 7 ? 'dsh-chip dsh-old' : 'dsh-chip';
+                    chip.textContent = days === 0 ? 'Today' : days + (days === 1 ? ' day' : ' days');
+                    cell.replaceChildren(chip);
+                } else {
+                    cell.textContent = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                }
                 return { tr, days };
             });
 
@@ -175,7 +179,7 @@
                 if (!mine.length) return;
                 const head = document.createElement('tr');
                 head.className = 'dsh-group';
-                head.innerHTML = `<td>${name}</td>`;
+                head.innerHTML = `<td colspan="${heads.length}">${name}</td>`;
                 body.append(head, ...mine.map(r => r.tr));
             });
         });

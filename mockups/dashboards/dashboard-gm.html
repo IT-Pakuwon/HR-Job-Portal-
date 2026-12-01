@@ -374,57 +374,25 @@
     .dark .dsh-panel button[id*="penAll"] { color: #0f172a !important; }
     .dsh-panel button[id*="penAll"]:hover { filter: brightness(.93); }
 
-    /* ── approval / history rows (one grid per table row) ── */
+    /* ── approval / history table ── */
     :is(#dashboardCardList, #whCardList, #approvalCardList) { border: 0; }
-    /* rows run edge to edge: the scroll box takes the padding back (a margin on the rows themselves would be clipped) */
+    /* the table runs edge to edge: the scroll box takes the padding back (and scrolls sideways on narrow screens) */
     :is(#dashboardCardList, #whCardList, #approvalCardList) > .overflow-x-auto,
     #myActivityRoot .overflow-x-auto:has(tr.ma-r) { margin: 0 -1rem; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) :is(table, thead, tbody) { display: block; width: 100%; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) table { width: 100%; border-collapse: collapse; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) thead { border-bottom: 1px solid var(--dsh-line); text-transform: none; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) th { padding: .5rem .75rem; text-align: left; white-space: nowrap; font-size: .75rem; font-weight: 600; letter-spacing: 0; color: var(--dsh-muted); }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) th:hover { color: var(--dsh-fg); }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) :is(th, td):first-child { padding-left: 1.25rem; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) :is(th, td):last-child { padding-right: 1.25rem; }
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody > tr + tr { border-top: 1px solid var(--dsh-line); }
-
-    /* the column headers become a "sort by" line */
-    :is(#dashboardCardList, #whCardList, #approvalCardList) thead { border: 0; text-transform: none; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) thead tr { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding: 0 1.25rem .5rem; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) thead tr::before { content: "Sort by"; margin-right: .25rem; font-size: .6875rem; color: var(--dsh-muted); }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) th { padding: .1875rem .5rem; border-radius: 9999px; font-size: .6875rem; letter-spacing: 0; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) th:hover { background: var(--dsh-soft); }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) th:empty { display: none; }
-
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) {
-        display: grid;
-        grid-template-columns: 2.5rem max-content max-content max-content minmax(0, 1fr) auto minmax(5rem, auto) auto;
-        grid-template-areas:
-            "mono title title title title status date note"
-            "mono id    co    dept  by    status date note";
-        align-items: center;
-        column-gap: .875rem;
-        padding: .75rem 1.25rem;
-        cursor: pointer;
-        transition: background-color .15s;
-    }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) { cursor: pointer; transition: background-color .15s; }
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group):hover { background: var(--dsh-soft); }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group)::before {
-        content: attr(data-mono);
-        grid-area: mono;
-        width: 2.5rem; height: 2.5rem; border-radius: .75rem;
-        display: grid; place-items: center;
-        background: var(--dsh-accent-soft); color: var(--dsh-accent);
-        font-size: .6875rem; font-weight: 700;
-    }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) > td { display: block; min-width: 0; padding: 0; white-space: nowrap; font-size: .75rem; color: var(--dsh-muted); }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(1) { grid-area: id; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(2) { grid-area: co; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(3) { grid-area: dept; overflow: hidden; text-overflow: ellipsis; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(2)::before,
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(3)::before { content: "·"; margin-right: .875rem; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(5) { grid-area: title; white-space: normal; overflow-wrap: anywhere; font-size: .875rem; font-weight: 600; color: var(--dsh-fg); }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(6) { grid-area: status; justify-self: end; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(4) { grid-area: date; justify-self: end; padding: .1875rem .625rem; border-radius: 9999px; background: var(--dsh-soft); font-weight: 600; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(4).dsh-old { background: var(--dsh-warn-soft); color: var(--dsh-warn); }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) > td:nth-child(7) { grid-area: by; overflow: hidden; text-overflow: ellipsis; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(7):not(:empty)::before { content: "· Created by"; margin-right: .25rem; white-space: pre; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(8) { grid-area: note; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) .dsh-wait { align-items: flex-end; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td { padding: .625rem .75rem; vertical-align: middle; white-space: nowrap; font-size: .8125rem; color: var(--dsh-muted); }
+    /* columns: 1 doc id, 2 company, 3 dept, 4 date, 5 purpose, 6 created by, 7 status, 8 private note */
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(3) { min-width: 8rem; white-space: normal; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) > td:nth-child(5) { width: 100%; min-width: 16rem; white-space: normal; overflow-wrap: anywhere; font-weight: 500; color: var(--dsh-fg); }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(6) { min-width: 9rem; white-space: normal; }
 
     /* the document number is a plain link, not a dark pill */
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > :is(a, span) {
@@ -434,23 +402,12 @@
     }
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > a:hover { text-decoration: underline; }
 
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tr.dsh-group { display: block; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tr.dsh-group td { display: block; padding: .875rem 1.25rem .375rem; font-size: .75rem; font-weight: 600; color: var(--dsh-muted); }
+    /* waiting time */
+    :is(#dashboardCardList, #whCardList, #approvalCardList) .dsh-chip { display: inline-block; padding: .1875rem .625rem; border-radius: 9999px; background: var(--dsh-soft); font-size: .75rem; font-weight: 600; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) .dsh-chip.dsh-old { background: var(--dsh-warn-soft); color: var(--dsh-warn); }
 
-    @media (max-width: 48rem) {
-        :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) {
-            grid-template-columns: 2.5rem max-content max-content minmax(0, 1fr) auto;
-            grid-template-areas:
-                "mono title  title  title  note"
-                "mono id     co     dept   dept"
-                "mono by     by     by     by"
-                "mono status status status date";
-            row-gap: .25rem;
-        }
-        :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(6) { justify-self: start; }
-        :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(7):not(:empty)::before { content: "Created by"; }
-        :is(#dashboardCardList, #whCardList, #approvalCardList) .dsh-wait { align-items: flex-start; }
-    }
+    /* age group headings */
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr.dsh-group > td { padding-top: .875rem; padding-bottom: .375rem; font-size: .75rem; font-weight: 600; }
 
     /* ── the other tabs' cards (taxi, booking car, PO, tickets ...) ── */
     :is(#dashboardCardList, #whCardList) > :is(a, div:not(.overflow-x-auto)) { margin: 0 -1rem; padding: .875rem 1.25rem; align-items: center; }
@@ -526,7 +483,7 @@
         .dsh-kpi:hover, #myActivityRoot .ma-tile:hover { transform: none !important; }
     }
 </style>
-<script defer src="../../public/assets/js/multidashboard/dsh-skin.js?v=1796109004"></script>
+<script defer src="../../public/assets/js/multidashboard/dsh-skin.js?v=1796110129"></script>
 <div class="max-w-9xl mx-auto w-full p-2"><div class="space-y-4"><div class="mk-skip">Main Menu · My Favourites · Your Progress · To Do List<small>Not changed by the new design, so not shown here</small></div><span id="waitingCount" class="hidden">0</span>
 
     <div
@@ -811,5 +768,5 @@
     };
 </script>
 
-<script src="../../public/assets/js/Dashboard-Panel/approval.js?v=1796109145"></script>
+<script src="../../public/assets/js/Dashboard-Panel/approval.js?v=1796110128"></script>
 </div></div><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script></body></html>
