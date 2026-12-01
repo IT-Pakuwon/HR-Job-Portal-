@@ -512,9 +512,9 @@
                     </td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.cpnyid || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.departementid || "-"}</td>
-                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.docdate || "-"}</td>
                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">${renderDescCell(row.infohd)}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${$("<i>").text(row.created_name || "").html()}</td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.docdate || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top">${approvalStatusBadge(row)}</td>
                     ${showNoteCol ? `<td class="whitespace-nowrap px-3 py-2 align-top">${noteHtml}</td>` : ""}
                 </tr>
@@ -529,9 +529,9 @@
                             ${sortableHeader("docid", "Doc ID")}
                             ${sortableHeader("company", "Company")}
                             ${sortableHeader("dept", "Dept")}
-                            ${sortableHeader("date", dateLabel)}
                             ${sortableHeader("desc", "Purpose")}
                             ${sortableHeader("creator", "Created By")}
+                            ${sortableHeader("date", dateLabel === "Since" ? "Waiting Since" : dateLabel)}
                             ${sortableHeader("status", "Status")}
                             ${showNoteCol ? `<th class="px-3 py-2 font-semibold"></th>` : ""}
                         </tr>

@@ -151,11 +151,11 @@
             if (!body) return;
             const heads = [...table.querySelectorAll('th')];
             const dateHead = heads.find(th => th.dataset.sort === 'date');
-            const waiting = !!dateHead && dateHead.textContent.trim().startsWith('Since');
+            const waiting = !!dateHead && dateHead.textContent.includes('Since');
             const sorted = heads.some(th => /[▲▼]/.test(th.textContent));
 
             const aged = [...body.rows].map(tr => {
-                const cell = tr.cells[3];
+                const cell = dateHead && tr.cells[dateHead.cellIndex];
                 const raw = cell ? cell.textContent.trim() : '';
                 const date = parseDate(raw);
                 if (!date) return { tr, days: null };
@@ -164,7 +164,7 @@
                 if (waiting) {
                     const chip = document.createElement('span');
                     chip.className = days > 7 ? 'dsh-chip dsh-old' : 'dsh-chip';
-                    chip.textContent = days === 0 ? 'Today' : days + (days === 1 ? ' day' : ' days');
+                    chip.textContent = days === 0 ? 'Today' : days + (days === 1 ? ' day ago' : ' days ago');
                     cell.replaceChildren(chip);
                 } else {
                     cell.textContent = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

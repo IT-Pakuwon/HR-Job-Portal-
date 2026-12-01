@@ -88,18 +88,20 @@
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) { cursor: pointer; transition: background-color .15s; }
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group):hover { background: var(--dsh-soft); }
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td { padding: .625rem .75rem; vertical-align: middle; white-space: nowrap; font-size: .8125rem; color: var(--dsh-muted); }
-    /* columns: 1 doc id, 2 company, 3 dept, 4 date, 5 purpose, 6 created by, 7 status, 8 private note */
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(3) { min-width: 8rem; white-space: normal; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) > td:nth-child(5) { width: 100%; min-width: 16rem; white-space: normal; overflow-wrap: anywhere; font-weight: 500; color: var(--dsh-fg); }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:nth-child(6) { min-width: 9rem; white-space: normal; }
+    /* columns: 1 doc id, 2 company, 3 dept, 4 purpose, 5 created by, 6 date, 7 status, 8 private note */
+    /* dept and creator get the width of their longest value on one line; purpose takes what is left and wraps */
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:is(:nth-child(3), :nth-child(5)) { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) > td:nth-child(4) { width: 100%; min-width: 20rem; white-space: normal; overflow-wrap: anywhere; font-weight: 500; color: var(--dsh-fg); }
 
-    /* the document number is a plain link, not a dark pill */
+    /* the document number is a button in the theme color (!important: the scripts put dark pill classes on it) */
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > :is(a, span) {
-        display: inline; padding: 0; background: none !important;
-        color: var(--dsh-accent) !important;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .75rem; font-weight: 600;
+        display: inline-block; padding: .3125rem .75rem; border-radius: .5rem;
+        background: var(--dsh-accent) !important; color: #fff !important;
+        font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums;
+        transition: filter .15s;
     }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > a:hover { text-decoration: underline; }
+    .dark :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > :is(a, span) { color: #0f172a !important; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > a:hover { filter: brightness(.9); }
 
     /* waiting time */
     :is(#dashboardCardList, #whCardList, #approvalCardList) .dsh-chip { display: inline-block; padding: .1875rem .625rem; border-radius: 9999px; background: var(--dsh-soft); font-size: .75rem; font-weight: 600; }

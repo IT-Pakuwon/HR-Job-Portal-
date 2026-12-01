@@ -905,6 +905,7 @@ class ApprovalDashboardController extends Controller
             ->values();
 
         $data = $this->attachCreatorNames($this->attachIMBudgetInfo($data));
+        $data = $this->attachBudgetPurpose($data, $purchConn);
 
         if ($status === 'P') {
             $data = $this->attachWaitingApprovers($data, $aprConn, $tblApr, $resolveGroup);
@@ -919,6 +920,45 @@ class ApprovalDashboardController extends Controller
         ]);
 
         return $data;
+    }
+
+    /** Budget documents (BD) have no purpose text of their own: "Budget Department <budget's department> <perpost>". */
+    private function attachBudgetPurpose(Collection $data, string $conn): Collection
+    {
+        $key = fn ($docid) => strtoupper(trim((string) $docid));
+        $docids = $data->pluck('docid')->filter(fn ($id) => preg_match('/^BD\d/', $key($id)))->values();
+
+        if ($docids->isEmpty()) {
+            return $data;
+        }
+
+        try {
+            $budgets = collect();
+
+            foreach ($docids->chunk(1000) as $chunk) {
+                $budgets = $budgets->concat(
+                    DB::connection($conn)
+                        ->table('ms_budget_hd')
+                        ->whereIn('budget_id', $chunk->values()->all())
+                        ->whereNull('deleted_at')
+                        ->get(['budget_id', 'department_fin_id', 'perpost'])
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalDashboard budget purpose failed', ['err' => $e->getMessage()]);
+
+            return $data;
+        }
+
+        $budgets = $budgets->keyBy(fn ($b) => $key($b->budget_id));
+
+        return $data->map(function ($r) use ($budgets, $key) {
+            if ($budget = $budgets->get($key($r['docid']))) {
+                $r['infohd'] = implode(' ', array_filter(['Budget Department', trim((string) $budget->department_fin_id), trim((string) $budget->perpost)]));
+            }
+
+            return $r;
+        });
     }
 
     /** Adds `created_name`: the full name of the document's creator, or the username when there is no such portal user. */
