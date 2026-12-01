@@ -189,19 +189,17 @@ class TeamController extends Controller
         return response()->json(['data' => $users, 'total' => $total]);
     }
 
-    // A Captain is required whenever the Team has members. Only the Project
-    // admin may save a Team with no members, and so no Captain.
+    // The Captain is optional: a Team may have members and no Captain, or
+    // nobody at all. Only the Project admin can then manage it.
     private function validateTeam(Request $request): void
     {
-        $captainRule = $this->canCreateTeam() && empty($request->input('members')) ? 'nullable' : 'required';
-
         $request->validate([
             'team_name' => ['required', 'string', 'max:255'],
             'team_description' => ['nullable', 'string'],
-            'captain' => [$captainRule, 'string', 'exists:pgsql2.ms_user,username'],
+            'captain' => ['nullable', 'string', 'exists:pgsql2.ms_user,username'],
             'members' => ['nullable', 'array'],
             'members.*' => ['string', 'exists:pgsql2.ms_user,username'],
-        ], ['captain.required' => 'Please choose a Captain for the Team.']);
+        ]);
     }
 
     // Everyone in the Team, the chosen Captain included, without duplicates.

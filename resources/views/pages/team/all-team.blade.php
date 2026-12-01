@@ -44,7 +44,7 @@
                         <div>
                             <h2 id="teamModalTitle" class="text-lg font-semibold text-white">New Team</h2>
                             <p class="mt-0.5 text-xs text-indigo-100/90">Add people with Project access,
-                                then click a crown to choose the Captain.</p>
+                                and click a crown to choose a Captain (optional).</p>
                         </div>
                     </div>
                     <button id="closeTeamModal" type="button"
@@ -247,7 +247,7 @@
 
             $box.append(captainUsername
                 ? `<input type="hidden" name="captain" value="${captainUsername}">`
-                : `<p class="w-full text-[0.6875rem] font-medium text-amber-600 dark:text-amber-400">Click a crown to choose the Captain.</p>`);
+                : `<p class="w-full text-[0.6875rem] font-medium text-amber-600 dark:text-amber-400">No Captain. Click a crown to choose one (optional).</p>`);
 
             usernames.forEach(username => {
                 const m = selectedMembers[username];
@@ -264,7 +264,7 @@
                         <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.625rem] font-bold ${avatarColor(m.username)}">${initials(m.name)}</span>
                         <span class="font-medium text-slate-700 dark:text-slate-200">${m.name}</span>
                         <span class="text-slate-400">${m.username}</span>
-                        <button type="button" data-username="${m.username}" title="${isCaptain ? 'Captain' : 'Make Captain'}"
+                        <button type="button" data-username="${m.username}" title="${isCaptain ? 'Remove as Captain' : 'Make Captain'}"
                             class="set-captain-chip flex h-5 items-center justify-center gap-1 rounded-full px-1 text-[0.625rem] font-semibold transition ${crownColor}">
                             <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.5 6.5l3.5 2.5 4-5 4 5 3.5-2.5-1.5 9h-12l-1.5-9z" /></svg>
                             ${isCaptain ? 'Captain' : ''}
@@ -491,7 +491,9 @@
             });
 
             $('#selectedMembersBox').on('click', '.set-captain-chip', function () {
-                captainUsername = String($(this).data('username'));
+                // Clicking the current Captain's crown leaves the Team without one.
+                const username = String($(this).data('username'));
+                captainUsername = captainUsername === username ? null : username;
                 renderSelectedMembers();
             });
 
@@ -547,13 +549,6 @@
 
             $('#teamForm').on('submit', function (e) {
                 e.preventDefault();
-
-                // The Project admin may save a Team with nobody in it.
-                const canSaveEmpty = @json($canCreate);
-                if (!captainUsername && (Object.keys(selectedMembers).length || !canSaveEmpty)) {
-                    Swal.fire({ icon: 'warning', title: 'Choose a Captain', text: 'Add at least one person and click the crown to make them Captain.' });
-                    return;
-                }
 
                 const teamId = $('#team_id').val();
                 const url = teamId ? `{{ url('all-team') }}/${teamId}` : '{{ route('all-team.store') }}';

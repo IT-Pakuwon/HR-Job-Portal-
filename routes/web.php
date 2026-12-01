@@ -2763,6 +2763,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/inforoom_{id}', 'getRoom');
                 Route::get('/meetinglist/json', 'json')->name('meetinglist.json');
                 Route::get('/calendar-json', 'calendarJson')->name('meeting.calendarJson');
+                Route::get('/meeting-participants', 'participants')->name('meeting.participants');
                 Route::get('/get-accessories/{id}', 'getAccessories');
                 Route::get('/meetingteams', 'MeetingTeams')->name('meetingteams');
                 Route::get('/teamslist/json', 'jsonTeams')->name('teamslist.json');

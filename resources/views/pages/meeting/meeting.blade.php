@@ -327,15 +327,8 @@
                                         <label class="req mt-3 block text-xs font-medium text-gray-500 dark:text-gray-400">
                                             Email To
                                         </label>
-                                        <select id="username" name="username[]" multiple>
-                                            @foreach ($users as $u)
-                                                <option value="{{ $u->name }}|{{ $u->meeting_email }}"
-                                                    data-email="{{ $u->meeting_email }}"
-                                                    data-name="{{ $u->name }}">
-                                                    {{ $u->name }} ({{ $u->meeting_email }})
-                                                </option>
-                                            @endforeach
-                                        </select>
+                                        {{-- options are fetched when the popup opens --}}
+                                        <select id="username" name="username[]" multiple></select>
                                     </div>
                                 </div>
 
@@ -959,30 +952,7 @@
                     };
                 });
 
-                // 🔥 SPLIT INTERNAL / EXTERNAL
-                const internal = participantsList.filter(p => p.type === 'internal');
                 const external = participantsList.filter(p => p.type === 'external');
-
-                // ==========================
-                // INTERNAL (TomSelect)
-                // ==========================
-                if (window.userTom) {
-                    window.userTom.clear(true);
-
-                    internal.forEach(p => {
-                        const match = Object.keys(window.userTom.options).find(v => {
-                            return window.userTom.options[v].$option.dataset
-                                .email === p.email;
-                        });
-
-                        if (match) {
-                            window.userTom.addItem(match, true);
-                        }
-                    });
-
-                    document.getElementById('internal_pic').value =
-                        props.internal_pic || "{{ auth()->user()->name }}";
-                }
 
                 // ==========================
                 // EXTERNAL (TABLE)
@@ -1813,6 +1783,65 @@
 
     });
 
+    // "Email To" dropdown, shared by the Create and Edit popups. The user list
+    // is fetched on the first open and kept for the rest of the page visit.
+    let participantsRequest = null;
+
+    function initParticipantSelect() {
+        if (!window.userTom) {
+            const el = document.querySelector('#username');
+            if (!el) return;
+
+            window.userTom = new TomSelect(el, {
+                plugins: ['remove_button'],
+                create: false,
+                persist: false,
+                maxOptions: 1000,
+                placeholder: 'Search participants...',
+                searchField: ['text', 'value'],
+                openOnFocus: true
+            });
+        }
+
+        loadParticipants();
+    }
+
+    function loadParticipants() {
+        if (participantsRequest) return;
+
+        const tom = window.userTom;
+        const setPlaceholder = text => {
+            tom.settings.placeholder = text;
+            tom.inputState();
+        };
+
+        setPlaceholder('Loading users...');
+
+        participantsRequest = fetch('/meeting-participants', {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load users');
+                return res.json();
+            })
+            .then(users => {
+                // options already added by Edit mode are skipped, selections stay
+                tom.addOptions(users.map(u => ({
+                    value: `${u.name}|${u.email}`,
+                    text: `${u.name} (${u.email})`
+                })));
+                setPlaceholder('Search participants...');
+                tom.refreshOptions(false);
+            })
+            .catch(() => {
+                participantsRequest = null; // next popup open retries
+                setPlaceholder('Could not load users, close and reopen');
+            });
+    }
+
     function openModal(start, end, resourceId) {
 
         window.isEditMode = false;
@@ -1829,20 +1858,7 @@
 
 
 
-        if (!window.userTom) {
-            const el = document.querySelector('#username');
-            if (el) {
-                window.userTom = new TomSelect(el, {
-                    plugins: ['remove_button'],
-                    create: false,
-                    persist: false,
-                    maxOptions: 1000,
-                    placeholder: 'Search participants...',
-                    searchField: ['text', 'value'],
-                    openOnFocus: true
-                });
-            }
-        }
+        initParticipantSelect();
 
         if (!window.accTom) {
             const el = document.querySelector('#acc_id');
@@ -2000,16 +2016,7 @@
 
         document.querySelector('#schedule-show h2').innerText = 'Edit Meeting';
 
-        if (!window.userTom) {
-            const el = document.querySelector('#username');
-            if (el) {
-                window.userTom = new TomSelect(el, {
-                    plugins: ['remove_button'],
-                    create: false,
-                    persist: false,
-                });
-            }
-        }
+        initParticipantSelect();
 
         if (!window.accTom) {
             const el = document.querySelector('#acc_id');
