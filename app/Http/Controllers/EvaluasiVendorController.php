@@ -47,11 +47,13 @@ class EvaluasiVendorController extends Controller
 
     private function sources()
     {
+        $earliestEndDate = Carbon::now('Asia/Jakarta')->subDays(30)->toDateString();
         $po = TrPO::query()->selectRaw("id as source_id, 'SPK' as source_type, ponbr as document_no, cpny_id, department_id, vendorid, vendorname, keperluan, spkstartworkingdate as start_date, spkendtworkingdate as end_date, created_by, status")
-            ->where('potype', 'SPK')->whereNull('deleted_at')->whereIn('status', ['P', 'C']);
+            ->where('potype', 'SPK')->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
+            ->whereDate('spkendtworkingdate', '>=', $earliestEndDate);
         $contract = TrKontrak::query()->selectRaw("id as source_id, 'KONTRAK' as source_type, kontrakid as document_no, cpny_id, department_id, vendorid, vendorname, keperluan, startdate as start_date, enddate as end_date, created_by, status")
             ->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
-            ->whereDate('enddate', '>=', Carbon::now('Asia/Jakarta')->toDateString());
+            ->whereDate('enddate', '>=', $earliestEndDate);
 
         return $this->scopeEvaluasi(DB::connection('pgsql')->query()->fromSub($po->unionAll($contract), 'jobs'), 'jobs.');
     }
@@ -81,10 +83,34 @@ class EvaluasiVendorController extends Controller
         $counts = $this->evaluations()->selectRaw('status, count(*) AS total')->groupBy('status')->pluck('total', 'status');
         $stats = ['jobs' => $this->jobs()->count(), 'onprogress' => (int) ($counts['P'] ?? 0),
             'rejected' => (int) ($counts['R'] ?? 0), 'revised' => (int) ($counts['D'] ?? 0),
-            'completed' => (int) ($counts['C'] ?? 0), 'all' => $counts->sum()];
-        $vendors = $this->sources()->select('vendorname')->whereNotNull('vendorname')->distinct()->orderBy('vendorname')->pluck('vendorname');
+            'completed' => (int) ($counts['C'] ?? 0), 'all' => $counts->sum(),
+            'rating' => $this->evaluations()->whereNotNull('vendorname')->distinct()->count('vendorname')];
+        $vendors = $this->sources()->select('vendorname')->whereNotNull('vendorname')->distinct()->pluck('vendorname')
+            ->merge($this->evaluations()->whereNotNull('vendorname')->distinct()->pluck('vendorname'))->unique()->sort()->values();
 
         return view('pages.evaluasivendor.index', compact('stats', 'vendors'));
+    }
+
+    public function ratingsEvaluasi(Request $request)
+    {
+        $filters = $request->validate([
+            'vendor' => 'nullable|string|max:255', 'source_type' => ['nullable', Rule::in(['SPK', 'KONTRAK'])],
+            'start_date' => 'nullable|date_format:Y-m-d',
+            'end_date' => 'nullable|date_format:Y-m-d'.($request->filled('start_date') ? '|after_or_equal:start_date' : ''),
+        ]);
+        $query = $this->evaluations()->whereNotNull('vendorname');
+        if (!empty($filters['vendor'])) $query->where('vendorname', $filters['vendor']);
+        if (!empty($filters['source_type'])) $query->where('vendor_perfomance_type', $filters['source_type']);
+        if (!empty($filters['start_date'])) $query->whereDate('vendor_perfomance_start_date', '>=', $filters['start_date']);
+        if (!empty($filters['end_date'])) $query->whereDate('vendor_perfomance_end_date', '<=', $filters['end_date']);
+
+        $rows = $query->orderBy('vendorname')->orderByRaw('template_vpe_aspect_grandtotal_score ASC NULLS LAST')
+            ->orderBy('vendor_perfomance_id')->orderBy('id')->get();
+        return response()->json(['data' => $rows->map(fn ($row) => [
+            'vendor' => $row->vendorname, 'vendorid' => $row->vendorid,
+            'docid' => $row->vendor_perfomance_id, 'score' => $row->template_vpe_aspect_grandtotal_score,
+            'status' => self::STATUSES[$row->status] ?? $row->status, 'url' => $this->showUrlEvaluasi($row->id),
+        ])]);
     }
 
     public function jsonEvaluasi(Request $request)
@@ -132,9 +158,14 @@ class EvaluasiVendorController extends Controller
         $filtered = (clone $query)->count();
         $columns = [1 => $typeColumn, 2 => $documentColumn, 3 => 'cpny_id', 4 => 'department_id', 5 => 'vendorname',
             6 => 'keperluan', 7 => $startColumn, 8 => $endColumn, 9 => 'created_by', 10 => 'status'];
-        $order = $columns[(int) $request->input('order.0.column', 2)] ?? $documentColumn;
-        $direction = $request->input('order.0.dir') === 'asc' ? 'asc' : 'desc';
-        $rows = $query->orderBy($order, $direction)->orderBy($jobs ? 'source_id' : 'id')
+        if ($jobs && !$request->has('order.0.column')) {
+            $query->orderBy('end_date', 'asc');
+        } else {
+            $order = $columns[(int) $request->input('order.0.column', 2)] ?? $documentColumn;
+            $direction = $request->input('order.0.dir') === 'asc' ? 'asc' : 'desc';
+            $query->orderBy($order, $direction);
+        }
+        $rows = $query->orderBy($jobs ? 'source_id' : 'id')
             ->offset(max(0, (int) $request->input('start', 0)))
             ->limit(min(100, max(1, (int) $request->input('length', 10))))->get();
         $rows = $rows->map(function ($row) use ($jobs) {
@@ -162,10 +193,11 @@ class EvaluasiVendorController extends Controller
         abort_unless(in_array($type, ['SPK', 'KONTRAK'], true), 404);
         $query = ($type === 'SPK' ? TrPO::query() : TrKontrak::query())
             ->whereNull('deleted_at')->whereIn('status', ['P', 'C']);
+        $earliestEndDate = Carbon::now('Asia/Jakarta')->subDays(30)->toDateString();
         if ($type === 'SPK') {
-            $query->where('potype', 'SPK');
+            $query->where('potype', 'SPK')->whereDate('spkendtworkingdate', '>=', $earliestEndDate);
         } else {
-            $query->whereDate('enddate', '>=', Carbon::now('Asia/Jakarta')->toDateString());
+            $query->whereDate('enddate', '>=', $earliestEndDate);
         }
         $this->scopeEvaluasi($query);
         if ($lock) {

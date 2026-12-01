@@ -9,6 +9,7 @@
                 'revised' => ['Revised', '✏️', 'blue'],
                 'completed' => ['Completed', '✅', 'green'],
                 'all' => ['All', '📄', 'all'],
+                'rating' => ['All Vendor Rating', '⭐', 'blue'],
             ];
             $statusCards = [];
             foreach ($tabs as $scope => [$label, $icon, $tone]) {
@@ -37,7 +38,7 @@
                 </form>
             </x-list-page-header>
             <p id="list-error" role="alert" class="hidden px-5 py-3 text-sm text-red-600"></p>
-            <div class="overflow-x-auto">
+            <div id="evaluation-table-wrap" class="overflow-x-auto">
                 <table id="evaluation-table" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                         <tr class="text-left">
@@ -48,15 +49,74 @@
                     <tbody></tbody>
                 </table>
             </div>
+            <div id="vendor-rating" hidden class="vendor-rating-layout">
+                <section class="vendor-rating-vendors"><div class="vendor-rating-heading"><strong>Vendor</strong><span id="vendor-rating-total" class="vendor-rating-count"></span></div><input id="vendor-rating-search" type="search" placeholder="Cari vendor..." aria-label="Cari vendor" class="vendor-rating-search"><div id="vendor-rating-list" class="vendor-rating-list"></div></section>
+                <section class="vendor-rating-documents"><div class="vendor-rating-heading"><div><strong id="vendor-rating-name">Pilih vendor</strong><p class="vendor-rating-subtitle">Dokumen evaluasi diurutkan berdasarkan nilai terendah</p></div></div><div id="vendor-rating-detail" class="vendor-rating-detail"></div></section>
+            </div>
         </div>
     </div>
-    <style>#evaluation-table td{vertical-align:top;padding:12px 16px}#evaluation-table th{padding:12px 16px;font-weight:500;text-align:left}</style>
+    <style>
+        #evaluation-table td{vertical-align:top;padding:12px 16px}#evaluation-table th{padding:12px 16px;font-weight:500;text-align:left}
+        .vendor-rating-layout:not([hidden]){display:grid;grid-template-columns:minmax(240px,32%) minmax(0,1fr);min-height:360px}
+        .vendor-rating-vendors{border-right:1px solid #e2e8f0;padding:18px}.vendor-rating-documents{padding:18px 22px}.vendor-rating-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;color:#1e293b}.vendor-rating-count{font-size:12px;color:#64748b}.vendor-rating-subtitle{margin:4px 0 0;font-size:12px;color:#64748b}.vendor-rating-search{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;font-size:13px}.vendor-rating-list{max-height:550px;overflow:auto;margin-top:12px}.vendor-rating-item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:8px;background:transparent;padding:11px 12px;text-align:left;color:#334155;cursor:pointer}.vendor-rating-item:hover,.vendor-rating-item.is-active{background:#eff6ff;color:#1d4ed8}.vendor-rating-item small{white-space:nowrap;color:#64748b}.vendor-rating-detail table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.vendor-rating-detail th,.vendor-rating-detail td{padding:12px;border-bottom:1px solid #e2e8f0}.vendor-rating-detail th{color:#64748b;font-size:11px;text-transform:uppercase}.vendor-rating-doc-link{color:#2563eb;font-weight:600}.vendor-rating-empty{padding:18px;color:#64748b;font-size:13px}
+        @media(max-width:700px){.vendor-rating-layout:not([hidden]){grid-template-columns:1fr}.vendor-rating-vendors{border-right:0;border-bottom:1px solid #e2e8f0}.vendor-rating-list{max-height:240px}}
+    </style>
     <script>
         $(function () {
             let scope = 'jobs';
             const filters = document.getElementById('evaluation-filters');
             const escape = value => $('<span>').text(value ?? '').html();
             const text = $.fn.dataTable.render.text();
+            let ratingGroups = [], selectedRatingVendor = null, ratingRequest = 0;
+            const ratingPanel = document.getElementById('vendor-rating');
+            const ratingList = document.getElementById('vendor-rating-list');
+            const ratingDetail = document.getElementById('vendor-rating-detail');
+            const ratingName = document.getElementById('vendor-rating-name');
+            const ratingSearch = document.getElementById('vendor-rating-search');
+            function showRatingDetails(group) {
+                selectedRatingVendor = group.key; ratingName.textContent = group.name;
+                ratingDetail.replaceChildren();
+                const table = document.createElement('table');
+                const head = document.createElement('thead'); const header = document.createElement('tr');
+                ['Doc ID', 'Nilai VE', 'Status'].forEach(label => { const th = document.createElement('th'); th.textContent = label; header.append(th); });
+                head.append(header); table.append(head);
+                const tbody = document.createElement('tbody');
+                group.documents.forEach(doc => {
+                    const row = document.createElement('tr'); const id = document.createElement('td');
+                    const link = document.createElement('a'); link.className = 'vendor-rating-doc-link'; link.href = doc.url; link.textContent = doc.docid; id.append(link);
+                    const score = document.createElement('td'); score.textContent = doc.score == null ? '—' : Number(doc.score).toFixed(2);
+                    const status = document.createElement('td'); status.textContent = doc.status || '—';
+                    row.append(id, score, status); tbody.append(row);
+                });
+                table.append(tbody); ratingDetail.append(table); renderRatingVendors();
+            }
+            function renderRatingVendors() {
+                ratingList.replaceChildren();
+                const search = ratingSearch.value.trim().toLocaleLowerCase();
+                const matches = ratingGroups.filter(group => group.name.toLocaleLowerCase().includes(search));
+                if (!matches.length) { const empty = document.createElement('p'); empty.className = 'vendor-rating-empty'; empty.textContent = 'Tidak ada vendor yang sesuai.'; ratingList.append(empty); }
+                matches.forEach(group => {
+                    const button = document.createElement('button'); button.type = 'button'; button.className = 'vendor-rating-item' + (group.key === selectedRatingVendor ? ' is-active' : '');
+                    const label = document.createElement('span'); label.textContent = group.name;
+                    const count = document.createElement('small'); count.textContent = group.documents.length + ' dokumen';
+                    button.append(label, count); button.addEventListener('click', () => showRatingDetails(group)); ratingList.append(button);
+                });
+            }
+            async function loadRatings() {
+                const sequence = ++ratingRequest; ratingDetail.textContent = 'Memuat data...';
+                try {
+                    const params = new URLSearchParams(new FormData(filters));
+                    const response = await fetch(@json(route('evaluasivendor.ratings')) + '?' + params, {headers: {'Accept': 'application/json'}});
+                    if (!response.ok) throw new Error('Daftar rating gagal dimuat. Periksa filter tanggal.');
+                    const result = await response.json(); if (sequence !== ratingRequest) return;
+                    const groups = new Map();
+                    result.data.forEach(doc => { const key = doc.vendor; if (!groups.has(key)) groups.set(key, {key, name: doc.vendor, documents: []}); groups.get(key).documents.push(doc); });
+                    ratingGroups = [...groups.values()]; document.getElementById('vendor-rating-total').textContent = ratingGroups.length + ' vendor';
+                    const selected = ratingGroups.find(group => group.key === selectedRatingVendor) || ratingGroups[0];
+                    if (selected) showRatingDetails(selected); else { selectedRatingVendor = null; ratingName.textContent = 'Pilih vendor'; ratingDetail.textContent = 'Belum ada penilaian vendor.'; renderRatingVendors(); }
+                } catch (error) { if (sequence === ratingRequest) { ratingDetail.textContent = error.message; } }
+            }
+            ratingSearch.addEventListener('input', renderRatingVendors);
             const statusColors = {
                 'On Progress': ['bg-yellow-50 text-yellow-700 ring-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:ring-yellow-500/30', 'bg-yellow-500'],
                 'Revised': ['bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/30', 'bg-blue-500'],
@@ -69,7 +129,7 @@
             };
             const table = $('#evaluation-table').DataTable({
                 dom: '<"dt-toolbar"l f>rtip',
-                processing: true, serverSide: true, pageLength: 10, order: [[2, 'desc']],
+                processing: true, serverSide: true, pageLength: 10, order: [],
                 ajax: {url: @json(route('evaluasivendor.json')), data: function (data) {
                     data.scope = scope;
                     new FormData(filters).forEach((value, key) => data[key] = value);
@@ -98,6 +158,9 @@
             });
             $('.evaluation-tab').on('click', function () {
                 scope = this.dataset.scope;
+                ratingPanel.hidden = scope !== 'rating';
+                document.getElementById('evaluation-table-wrap').hidden = scope === 'rating';
+                table.order([]);
                 $(table.column(0).header()).text(scope === 'jobs' ? 'Action' : 'Doc ID');
                 table.columns([10, 11]).visible(scope !== 'jobs', false);
                 table.columns.adjust();
@@ -105,11 +168,11 @@
                 $(this).attr('aria-selected', 'true').addClass('active');
                 $('#evaluation-title').text('Penilaian Vendor — ' + $(this).find('p').first().text());
                 $('#list-error').addClass('hidden');
-                table.ajax.reload();
+                if (scope === 'rating') loadRatings(); else table.ajax.reload();
             });
-            $(filters).on('submit', e => e.preventDefault()).on('change', () => { $('#list-error').addClass('hidden'); table.ajax.reload(); });
+            $(filters).on('submit', e => e.preventDefault()).on('change', () => { $('#list-error').addClass('hidden'); if (scope === 'rating') loadRatings(); else table.ajax.reload(); });
             $(filters).find('select').select2({dropdownCssClass: 'sppb-s2-dropdown', width: '100%', minimumResultsForSearch: 8});
-            $(filters).on('reset', () => setTimeout(() => { $(filters).find('select').trigger('change.select2'); $('#list-error').addClass('hidden'); table.ajax.reload(); }, 0));
+            $(filters).on('reset', () => setTimeout(() => { $(filters).find('select').trigger('change.select2'); $('#list-error').addClass('hidden'); if (scope === 'rating') loadRatings(); else table.ajax.reload(); }, 0));
         });
     </script>
 </x-app-layout>
