@@ -8,7 +8,7 @@
                 <div>
                     <h2 class="text-base font-semibold tracking-tight text-gray-800 dark:text-gray-100">🚀 All Team</h2>
                     <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Teams can freely mix people from any
-                        company or department. Only a Captain (CAPTACCESS) or a Project admin can create one.</p>
+                        company or department. Only a Project admin can create one; its Captain or a Project admin manages it.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     @if ($canCreate)
@@ -43,8 +43,8 @@
                         </div>
                         <div>
                             <h2 id="teamModalTitle" class="text-lg font-semibold text-white">New Team</h2>
-                            <p class="mt-0.5 text-xs text-indigo-100/90">Search for anyone across every company/department
-                                and add them as a Member.</p>
+                            <p class="mt-0.5 text-xs text-indigo-100/90">Add people with Project access,
+                                then click a crown to choose the Captain.</p>
                         </div>
                     </div>
                     <button id="closeTeamModal" type="button"
@@ -201,6 +201,7 @@
     @push('scripts')
     <script>
         let selectedMembers = {}; // username -> { username, name, cpny_id, department_id }
+        let captainUsername = null;
         let searchDebounce = null;
 
         const AVATAR_COLORS = [
@@ -230,6 +231,8 @@
             const $box = $('#selectedMembersBox').empty();
             const usernames = Object.keys(selectedMembers);
             updateMembersSelectedCount();
+            // A removed person can't stay Captain.
+            if (captainUsername && !selectedMembers[captainUsername]) captainUsername = null;
 
             if (!usernames.length) {
                 $box.append(`
@@ -241,13 +244,30 @@
                 return;
             }
 
+            $box.append(captainUsername
+                ? `<input type="hidden" name="captain" value="${captainUsername}">`
+                : `<p class="w-full text-[0.6875rem] font-medium text-amber-600 dark:text-amber-400">Click a crown to choose the Captain.</p>`);
+
             usernames.forEach(username => {
                 const m = selectedMembers[username];
+                const isCaptain = username === captainUsername;
+                const chipColor = isCaptain
+                    ? 'border-amber-300 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-500/10'
+                    : 'border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-700';
+                const crownColor = isCaptain
+                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+                    : 'text-slate-400 hover:bg-amber-100 hover:text-amber-600 dark:hover:bg-amber-500/20';
+
                 $box.append(`
-                    <span class="member-chip inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-1.5 text-xs shadow-sm dark:border-slate-600 dark:bg-slate-700">
+                    <span class="member-chip inline-flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-1.5 text-xs shadow-sm ${chipColor}">
                         <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.625rem] font-bold ${avatarColor(m.username)}">${initials(m.name)}</span>
                         <span class="font-medium text-slate-700 dark:text-slate-200">${m.name}</span>
                         <span class="text-slate-400">${m.username}</span>
+                        <button type="button" data-username="${m.username}" title="${isCaptain ? 'Captain' : 'Make Captain'}"
+                            class="set-captain-chip flex h-5 items-center justify-center gap-1 rounded-full px-1 text-[0.625rem] font-semibold transition ${crownColor}">
+                            <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.5 6.5l3.5 2.5 4-5 4 5 3.5-2.5-1.5 9h-12l-1.5-9z" /></svg>
+                            ${isCaptain ? 'Captain' : ''}
+                        </button>
                         <button type="button" data-username="${m.username}" title="Remove"
                             class="remove-member-chip flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-500/20">
                             <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -414,6 +434,7 @@
                 $('#teamForm')[0].reset();
                 $('#team_id').val('');
                 selectedMembers = {};
+                captainUsername = null;
                 renderSelectedMembers();
                 $('#memberSearch').val('');
                 $('#searchResultsBody').empty();
@@ -468,6 +489,11 @@
                 $(`#searchResultsBody tr[data-username="${username}"] input[type="checkbox"]`).prop('checked', false);
             });
 
+            $('#selectedMembersBox').on('click', '.set-captain-chip', function () {
+                captainUsername = String($(this).data('username'));
+                renderSelectedMembers();
+            });
+
             function openEditTeamModal(teamId) {
                 $.get(`{{ url('all-team') }}/${teamId}/edit`, function (data) {
                     resetForm();
@@ -476,13 +502,10 @@
                     $('#team_description').val(data.team_description);
                     $('#teamModalTitle').text('Edit Team — ' + data.team_id);
 
-                    // Pre-populate Selected Members from names embedded in the
-                    // search-results cache is not possible yet (nothing searched),
-                    // so just seed with username as a stand-in name and let the
-                    // user re-search if they want to see full details.
-                    (data.members || []).forEach(username => {
-                        selectedMembers[username] = { username, name: username, cpny_id: '', department_id: '' };
+                    (data.members || []).forEach(m => {
+                        selectedMembers[m.username] = { username: m.username, name: m.name, cpny_id: '', department_id: '' };
                     });
+                    captainUsername = data.captain_username || null;
                     renderSelectedMembers();
 
                     $('#teamModal').removeClass('hidden');
@@ -523,6 +546,11 @@
 
             $('#teamForm').on('submit', function (e) {
                 e.preventDefault();
+
+                if (!captainUsername) {
+                    Swal.fire({ icon: 'warning', title: 'Choose a Captain', text: 'Add at least one person and click the crown to make them Captain.' });
+                    return;
+                }
 
                 const teamId = $('#team_id').val();
                 const url = teamId ? `{{ url('all-team') }}/${teamId}` : '{{ route('all-team.store') }}';

@@ -48,7 +48,7 @@
         <div x-show="kind === 'project'" class="flex flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-2.5 dark:border-white/[0.06]">
             <span class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400"><i class="fas fa-diagram-project text-[0.625rem]"></i> Linked Projects</span>
             <div id="detailLinkedProjects" class="flex flex-wrap items-center gap-2"></div>
-            <button x-show="canCreateProject" @click="openLinkModal()" class="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+            <button x-show="isProjectAdmin" @click="openLinkModal()" class="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
                 <i class="fas fa-link text-[0.625rem]"></i> Link a project
             </button>
         </div>

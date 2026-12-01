@@ -115,7 +115,7 @@
                                     :class="p.is_favorite ? 'text-amber-400' : 'text-gray-300 opacity-0 group-hover:opacity-100 hover:text-amber-400 dark:text-gray-600'">
                                     <i :class="p.is_favorite ? 'fas' : 'far'" class="fa-star"></i>
                                 </button>
-                                <button x-show="canCreateProject" @click.stop.prevent="archiveProject(p.project_id, p.project_name)" title="Archive project"
+                                <button x-show="isProjectAdmin" @click.stop.prevent="archiveProject(p.project_id, p.project_name)" title="Archive project"
                                     class="shrink-0 py-2 pl-0.5 pr-2 text-xs text-gray-300 opacity-0 transition hover:text-red-500 group-hover:opacity-100 dark:text-gray-600 dark:hover:text-red-400">
                                     <i class="fas fa-box-archive"></i>
                                 </button>
@@ -163,11 +163,11 @@
                     </button>
                 </div>
                 <div x-show="teamId || projectId" x-cloak class="flex shrink-0 items-center gap-1">
-                    <button x-show="projectId" @click="editSelectedProject()" title="Edit Project"
+                    <button x-show="projectId && isProjectAdmin" @click="editSelectedProject()" title="Edit Project"
                         class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-50 hover:text-indigo-600 dark:hover:bg-gray-800 dark:hover:text-indigo-400">
                         <i class="fas fa-pen text-xs"></i>
                     </button>
-                    <button x-show="projectId" @click="archiveSelectedProject()" title="Archive Project"
+                    <button x-show="projectId && isProjectAdmin" @click="archiveSelectedProject()" title="Archive Project"
                         class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-gray-800 dark:hover:text-red-400">
                         <i class="fas fa-box-archive text-xs"></i>
                     </button>
@@ -5310,7 +5310,7 @@
                     </span>
                 `);
                 $chip.find('.linked-project-open').on('click', () => openProjectDetail(lp.project_id));
-                if (Alpine.$data(document.getElementById('pmProjectShowRoot')).canCreateProject) {
+                if (Alpine.$data(document.getElementById('pmProjectShowRoot')).isProjectAdmin) {
                     $chip.find('.linked-project-unlink').on('click', () => Alpine.$data(document.getElementById('pmProjectShowRoot')).unlinkProject(lp.project_id));
                 } else {
                     $chip.find('.linked-project-unlink').remove();

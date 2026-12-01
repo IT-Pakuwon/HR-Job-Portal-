@@ -52,9 +52,9 @@ class PmProjectController extends Controller
         return $this->hasProjectAccess() || $this->hasAdminAccess();
     }
 
-    // Creating Projects and managing them (edit, stage, link, archive,
-    // portfolio stages) is PROADMINACCESS work. PROJECTACCESS holders work
-    // on Tasks only (see RequiresTaskAccess).
+    // Any PROJECTACCESS holder can create a Project. Managing one (edit, stage,
+    // link, archive, portfolio stages) is PROADMINACCESS work; otherwise
+    // PROJECTACCESS holders work on Tasks (see RequiresTaskAccess).
     private function canManageProjects(): bool
     {
         return $this->hasAdminAccess();
@@ -62,7 +62,7 @@ class PmProjectController extends Controller
 
     private function assertCanManageProjects(): void
     {
-        abort_unless($this->canManageProjects(), 403, 'Only Project admins (PROADMINACCESS) can create or change projects.');
+        abort_unless($this->canManageProjects(), 403, 'Only Project admins (PROADMINACCESS) can change projects.');
     }
 
     // Teams the current user can see Projects for. PROADMINACCESS holders
@@ -162,14 +162,14 @@ class PmProjectController extends Controller
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects(), ...$this->guessLanding()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canBrowse(), ...$this->guessLanding()]);
     }
 
     public function kanban()
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects(), ...$this->guessLanding()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canBrowse(), ...$this->guessLanding()]);
     }
 
     // What the page will most likely land on: the user's first starred Team,
@@ -194,7 +194,7 @@ class PmProjectController extends Controller
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'calendar', 'canCreateProject' => $this->canManageProjects()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'calendar', 'canCreateProject' => $this->canBrowse()]);
     }
 
     // Starred Teams/Projects (username-scoped) — drives the sidebar's "pin
@@ -691,7 +691,7 @@ class PmProjectController extends Controller
 
     public function store(Request $request)
     {
-        $this->assertCanManageProjects();
+        abort_unless($this->canBrowse(), 403);
 
         $request->validate([
             'team_ids' => ['nullable', 'array'],
@@ -807,7 +807,7 @@ class PmProjectController extends Controller
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
-            'canCreateProject' => $this->canManageProjects(),
+            'canCreateProject' => $this->canBrowse(),
             ...$scope,
         ]);
     }
@@ -827,7 +827,7 @@ class PmProjectController extends Controller
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'message',
-            'canCreateProject' => $this->canManageProjects(),
+            'canCreateProject' => $this->canBrowse(),
             'openProjectBoardId' => $project->project_id,
         ]);
     }

@@ -66,7 +66,7 @@
                 class="hidden h-9 items-center gap-1.5 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-amber-900/20 dark:hover:text-amber-300">
                 <i class="fas fa-lock-open text-[0.625rem]"></i> <span>Make private</span>
             </button>
-            <button id="projectDetailEditBtn" type="button" x-show="kind === 'project' ? canCreateProject : true"
+            <button id="projectDetailEditBtn" type="button" x-show="kind === 'project' ? isProjectAdmin : true"
                 class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-300">
                 <i class="fas fa-pen text-[0.625rem]"></i> Edit
             </button>
