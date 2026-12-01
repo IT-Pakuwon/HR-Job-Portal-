@@ -2,6 +2,7 @@
 @import "./additional-styles/flatpickr.css";
 /* @import "./additional-styles/style.css"; */
 @import "./additional-styles/utility-patterns.css" layer(components);
+@import "./additional-styles/accent-themes.css";
 
 @source "../views/**/*.blade.php";
 @source "../../public/assets/js/Dashboard-Panel/summary-panel.js";
@@ -15,6 +16,27 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant sidebar-expanded (&:is(.sidebar-expanded *));
+
+/* The brand scale (default theme color: sky). "static" = always emitted, because inline
+   <style> blocks in Blade use these variables and Tailwind can't see those. Other theme
+   colors override it in additional-styles/accent-themes.css. */
+@theme static {
+    --color-sky-50: #e3f3ff;
+    --color-sky-100: #d1ecff;
+    --color-sky-200: #b6e1ff;
+    --color-sky-300: #a0d7ff;
+    --color-sky-400: #7bc8ff;
+    --color-sky-500: #67bfff;
+    --color-sky-600: #56b1f3;
+    --color-sky-700: #3193da;
+    --color-sky-800: #1c71ae;
+    --color-sky-900: #124d79;
+    --color-sky-950: #0b324f;
+}
+
+:root {
+    --accent-rgb: 86, 177, 243;
+}
 
 @theme {
     --shadow-sm: 0 1px 1px 0 rgb(0 0 0 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.02);
@@ -43,18 +65,6 @@
     --color-violet-800: var(--color-sky-900);
     --color-violet-900: var(--color-sky-900);
     --color-violet-950: var(--color-sky-950);
-
-    --color-sky-50: #e3f3ff;
-    --color-sky-100: #d1ecff;
-    --color-sky-200: #b6e1ff;
-    --color-sky-300: #a0d7ff;
-    --color-sky-400: #7bc8ff;
-    --color-sky-500: #67bfff;
-    --color-sky-600: #56b1f3;
-    --color-sky-700: #3193da;
-    --color-sky-800: #1c71ae;
-    --color-sky-900: #124d79;
-    --color-sky-950: #0b324f;
 
     /* Brand accent: indigo-* utilities resolve to the sky (blue) scale.
        500-800 are shifted one step darker to keep white-text contrast. */
@@ -281,10 +291,10 @@
     gap: 0.35rem;
     margin: 0;
     padding: 0.2rem 0.55rem;
-    border: 1px solid #b6e1ff;
+    border: 1px solid var(--color-sky-200);
     border-radius: 0.375rem;
-    background-color: #e3f3ff;
-    color: #1c71ae;
+    background-color: var(--color-sky-50);
+    color: var(--color-sky-800);
     font-size: 0.8125rem;
     font-weight: 500;
 }
@@ -294,7 +304,7 @@
     margin: 0;
     border: 0;
     background: transparent;
-    color: #7bc8ff;
+    color: var(--color-sky-400);
     font-size: 1rem;
     line-height: 1;
 }
@@ -326,8 +336,8 @@
 .prf-select2 .select2-container--default.select2-container--focus .select2-selection--multiple,
 .prf-select2 .select2-container--default.select2-container--open .select2-selection--single,
 .prf-select2 .select2-container--default.select2-container--open .select2-selection--multiple {
-    border-color: #7bc8ff;
-    box-shadow: 0 0 0 2px rgb(123 200 255 / 0.5);
+    border-color: var(--color-sky-400);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-sky-400) 50%, transparent);
     outline: none;
 }
 
@@ -356,13 +366,13 @@
 
 .prf-select2-dropdown .select2-results__option--highlighted.select2-results__option--selectable,
 .prf-select2-dropdown .select2-results__option--highlighted[aria-selected] {
-    background-color: #e3f3ff;
-    color: #1c71ae;
+    background-color: var(--color-sky-50);
+    color: var(--color-sky-800);
 }
 
 .prf-select2-dropdown .select2-results__option[aria-selected=true] {
-    background-color: #d1ecff;
-    color: #124d79;
+    background-color: var(--color-sky-100);
+    color: var(--color-sky-900);
     font-weight: 600;
 }
 
@@ -378,9 +388,9 @@
 }
 
 .dark .prf-select2 .select2-container--default .select2-selection--multiple .select2-selection__choice {
-    border-color: rgb(86 177 243 / 0.4);
-    background-color: rgb(86 177 243 / 0.2);
-    color: #b6e1ff;
+    border-color: color-mix(in srgb, var(--color-sky-600) 40%, transparent);
+    background-color: color-mix(in srgb, var(--color-sky-600) 20%, transparent);
+    color: var(--color-sky-200);
 }
 
 .dark .prf-select2-dropdown.select2-dropdown {
@@ -397,12 +407,12 @@
 
 .dark .prf-select2-dropdown .select2-results__option--highlighted.select2-results__option--selectable,
 .dark .prf-select2-dropdown .select2-results__option--highlighted[aria-selected] {
-    background-color: rgb(86 177 243 / 0.25);
-    color: #d1ecff;
+    background-color: color-mix(in srgb, var(--color-sky-600) 25%, transparent);
+    color: var(--color-sky-100);
 }
 
 .dark .prf-select2-dropdown .select2-results__option[aria-selected=true] {
-    background-color: rgb(86 177 243 / 0.4);
+    background-color: color-mix(in srgb, var(--color-sky-600) 40%, transparent);
     color: #fff;
 }
 
@@ -515,16 +525,16 @@
         select:not([multiple]):not([size]) option::checkmark {
             order: 2;
             margin-left: auto;
-            color: #56b1f3;
+            color: var(--color-sky-600);
         }
         select:not([multiple]):not([size]) option:hover,
         select:not([multiple]):not([size]) option:focus-visible {
-            background: #e3f3ff;
-            color: #124d79;
+            background: var(--color-sky-50);
+            color: var(--color-sky-900);
         }
         select:not([multiple]):not([size]) option:checked {
-            background: #e3f3ff;
-            color: #1c71ae;
+            background: var(--color-sky-50);
+            color: var(--color-sky-800);
             font-weight: 600;
         }
         /* the empty "Select ..." placeholder option reads as muted */
@@ -549,8 +559,8 @@
             color: #fff;
         }
         .dark select:not([multiple]):not([size]) option:checked {
-            background: #124d79;
-            color: #b6e1ff;
+            background: var(--color-sky-900);
+            color: var(--color-sky-200);
         }
         .dark select:not([multiple]):not([size]) option[value=""] { color: #6b7280; }
     }
@@ -561,7 +571,7 @@
    shadow. Selectors use #toast-container to beat toastr.min.css specificity
    (it also sets background-image icons with !important-free rules). */
 html body #toast-container > .toast {
-    --toast-accent: #3193da;
+    --toast-accent: var(--color-sky-700);
     background-color: #fff;
     background-image: none !important;
     color: #1f2937;
@@ -652,17 +662,38 @@ html body #toast-container > .toast .toast-progress {
     background: #fff;
     color: #1f2937;
     border-radius: 12px;
-    border-left: 4px solid #3193da;
+    border-left: 4px solid var(--color-sky-700);
     padding: 12px 16px !important;
     box-shadow: 0 10px 30px -8px rgb(15 23 42 / 0.25), 0 2px 6px rgb(15 23 42 / 0.08);
 }
 .swal2-popup.swal2-toast .swal2-title { font-size: 14px; font-weight: 500; margin: 0 0 0 10px; color: inherit; }
 .swal2-popup.swal2-toast .swal2-icon { transform: scale(.8); margin: 0 !important; }
-.swal2-popup.swal2-toast .swal2-timer-progress-bar { background: rgb(86 177 243 / .55); height: 3px; }
+.swal2-popup.swal2-toast .swal2-timer-progress-bar { background: color-mix(in srgb, var(--color-sky-600) 55%, transparent); height: 3px; }
 .swal2-popup.swal2-toast:has(.swal2-icon-success) { border-left-color: #10b981; }
 .swal2-popup.swal2-toast:has(.swal2-icon-error)   { border-left-color: #ef4444; }
 .swal2-popup.swal2-toast:has(.swal2-icon-warning) { border-left-color: #f59e0b; }
 .swal2-popup.swal2-toast:has(.swal2-icon-info)    { border-left-color: #3193da; }
+
+/* Theme color for libraries that bring their own blue or purple. Each selector is only just
+   strong enough to beat the library, so page and dark-mode styles still win. */
+
+/* SweetAlert2: buttons without confirmButtonColor, and input focus */
+html:root {
+    --swal2-confirm-button-background-color: var(--color-sky-700);
+    --swal2-input-focus-box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 40%, transparent);
+}
+
+/* Select2: highlighted option (dark mode has its own rules) */
+:where(html:not(.dark)) .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: var(--color-sky-700);
+    color: #fff;
+}
+
+/* FullCalendar: events that have no color of their own */
+html:root {
+    --fc-event-bg-color: var(--color-sky-700);
+    --fc-event-border-color: var(--color-sky-700);
+}
 .dark .swal2-popup.swal2-toast {
     background: var(--color-gray-800) !important;
     color: var(--color-gray-100) !important;

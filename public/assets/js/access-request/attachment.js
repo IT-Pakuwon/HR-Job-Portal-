@@ -145,7 +145,7 @@ function initAttachmentHandlers() {
                         icon: "warning",
                         title: "File Too Large",
                         text: `${file.name} exceeds the maximum size of 5 MB.`,
-                        confirmButtonColor: "#2563eb",
+                        confirmButtonColor: "var(--color-sky-700, #2563eb)",
                     });
                     return;
                 }

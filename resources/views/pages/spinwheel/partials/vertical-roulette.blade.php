@@ -11,7 +11,7 @@
         border-radius: 1rem;
         border: 2px solid rgba(255, 255, 255, .15);
         background: linear-gradient(180deg, rgba(86, 177, 243, .15), rgba(236, 72, 153, .15));
-        box-shadow: 0 0 40px rgba(86, 177, 243, .35);
+        box-shadow: 0 0 40px color-mix(in srgb, var(--color-sky-600, #56b1f3) 35%, transparent);
     }
 
     .roulette-reel::before,

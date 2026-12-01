@@ -1457,7 +1457,7 @@ function submitAction() {
         confirmButtonText: 'Yes, proceed',
         cancelButtonText: 'Cancel',
         reverseButtons: true,
-        confirmButtonColor: '#2563eb',
+        confirmButtonColor: 'var(--color-sky-700, #2563eb)',
     }).then((result) => {
         if (!result.isConfirmed) return;
 

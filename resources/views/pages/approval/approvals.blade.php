@@ -794,23 +794,23 @@
 
         #linesContainer .select2-container--default.select2-container--focus .select2-selection--multiple,
         #editLinesContainer .select2-container--default.select2-container--focus .select2-selection--multiple {
-            border-color: #56b1f3;
-            box-shadow: 0 0 0 3px rgb(86 177 243 / 0.15);
+            border-color: var(--color-sky-600, #56b1f3);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);
         }
 
         #linesContainer .select2-selection--multiple .select2-selection__choice,
         #editLinesContainer .select2-selection--multiple .select2-selection__choice {
-            background: #e3f3ff !important;
-            border-color: #b6e1ff !important;
-            color: #1c71ae !important;
+            background: var(--color-sky-50, #e3f3ff) !important;
+            border-color: var(--color-sky-200, #b6e1ff) !important;
+            color: var(--color-sky-800, #1c71ae) !important;
             border-radius: 4px !important;
             font-size: 12px;
         }
 
         #linesContainer .select2-selection--multiple .select2-selection__choice__remove,
         #editLinesContainer .select2-selection--multiple .select2-selection__choice__remove {
-            color: #56b1f3 !important;
-            border-color: #b6e1ff !important;
+            color: var(--color-sky-600, #56b1f3) !important;
+            border-color: var(--color-sky-200, #b6e1ff) !important;
         }
 
         #linesContainer .select2-selection--multiple .select2-selection__choice__remove:hover,
@@ -856,15 +856,15 @@
 
         .dark #linesContainer .select2-selection--multiple .select2-selection__choice,
         .dark #editLinesContainer .select2-selection--multiple .select2-selection__choice {
-            background: rgba(86, 177, 243, 0.15) !important;
-            border-color: rgba(86, 177, 243, 0.3) !important;
-            color: #b6e1ff !important;
+            background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent) !important;
+            border-color: color-mix(in srgb, var(--color-sky-600, #56b1f3) 30%, transparent) !important;
+            color: var(--color-sky-200, #b6e1ff) !important;
         }
 
         .dark #linesContainer .select2-selection--multiple .select2-selection__choice__remove,
         .dark #editLinesContainer .select2-selection--multiple .select2-selection__choice__remove {
-            color: #a0d7ff !important;
-            border-color: rgba(86, 177, 243, 0.3) !important;
+            color: var(--color-sky-300, #a0d7ff) !important;
+            border-color: color-mix(in srgb, var(--color-sky-600, #56b1f3) 30%, transparent) !important;
         }
 
         /* Type / Condition single-select: same 38px box as the other line fields */
@@ -893,8 +893,8 @@
         #linesContainer .select2-container--default.select2-container--open .select2-selection--single,
         #editLinesContainer .select2-container--default.select2-container--focus .select2-selection--single,
         #editLinesContainer .select2-container--default.select2-container--open .select2-selection--single {
-            border-color: #56b1f3;
-            box-shadow: 0 0 0 3px rgb(86 177 243 / 0.15);
+            border-color: var(--color-sky-600, #56b1f3);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);
         }
 
         .dark #linesContainer .select2-container--default .select2-selection--single,

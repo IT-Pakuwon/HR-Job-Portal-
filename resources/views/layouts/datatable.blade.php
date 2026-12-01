@@ -231,7 +231,7 @@ TABLE CELLS & ROWS (GLOBAL)
     table.dataTable thead > tr > th.sorting:hover,
     table.dataTable thead > tr > th.sorting_asc:hover,
     table.dataTable thead > tr > th.sorting_desc:hover {
-        color: #3193da;
+        color: var(--color-sky-700);
     }
 
     table.dataTable thead > tr > th.sorting::before,
@@ -262,12 +262,12 @@ TABLE CELLS & ROWS (GLOBAL)
 
     table.dataTable thead > tr > th.sorting_asc::after {
         content: "\f0de" !important;
-        color: #3193da;
+        color: var(--color-sky-700);
     }
 
     table.dataTable thead > tr > th.sorting_desc::after {
         content: "\f0dd" !important;
-        color: #3193da;
+        color: var(--color-sky-700);
     }
 
     table.dataTable tbody tr td {
@@ -281,7 +281,7 @@ TABLE CELLS & ROWS (GLOBAL)
     }
 
     table.dataTable tbody tr:hover {
-        background-color: rgba(224, 242, 254, 0.5) !important;
+        background-color: color-mix(in srgb, var(--color-sky-100) 50%, transparent) !important;
 
         cursor: pointer;
     }
@@ -340,13 +340,13 @@ DATATABLES TOOLBAR + BUTTONS
     }
 
     .dt-button.buttons-csv {
-        background: #e0f2fe !important;
-        color: #075985 !important;
-        border-color: #7dd3fc !important;
+        background: var(--color-sky-100) !important;
+        color: var(--color-sky-900) !important;
+        border-color: var(--color-sky-300) !important;
     }
 
     .dt-button.buttons-csv:hover {
-        background: #bae6fd !important;
+        background: var(--color-sky-200) !important;
     }
 
     .dt-button:focus,
@@ -654,15 +654,15 @@ FOOTER: info + pagination (SIK style)
 
     .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
         background: #f9fafb !important;
-        color: #3193da !important;
+        color: var(--color-sky-700) !important;
         border-color: #e5e7eb !important;
     }
 
     .dataTables_wrapper .dataTables_paginate .paginate_button.current,
     .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-        background: #e3f3ff !important;
-        color: #3193da !important;
-        border-color: #b6e1ff !important;
+        background: var(--color-sky-50) !important;
+        color: var(--color-sky-700) !important;
+        border-color: var(--color-sky-200) !important;
         font-weight: 600;
     }
 
@@ -690,14 +690,14 @@ FOOTER: info + pagination (SIK style)
 
     .dark .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
         background: rgba(255, 255, 255, .05) !important;
-        color: #a0d7ff !important;
+        color: var(--color-sky-300) !important;
     }
 
     .dark .dataTables_wrapper .dataTables_paginate .paginate_button.current,
     .dark .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-        background: rgba(86, 177, 243, .15) !important;
-        color: #a0d7ff !important;
-        border-color: rgba(86, 177, 243, .4) !important;
+        background: color-mix(in srgb, var(--color-sky-600) 15%, transparent) !important;
+        color: var(--color-sky-300) !important;
+        border-color: color-mix(in srgb, var(--color-sky-600) 40%, transparent) !important;
     }
 
     /* =====================================================
@@ -745,7 +745,7 @@ MISC
         height: 54px;
         border-radius: 50%;
         border: 4px solid transparent;
-        border-top-color: #56b1f3;
+        border-top-color: var(--color-sky-600);
         /* indigo-500 */
         animation: spin 1s linear infinite;
         position: relative;
@@ -757,7 +757,7 @@ MISC
         inset: 6px;
         border-radius: 50%;
         border: 4px solid transparent;
-        border-left-color: #a0d7ff;
+        border-left-color: var(--color-sky-300);
         /* indigo-200 */
         animation: spinReverse .75s linear infinite;
     }
@@ -1031,10 +1031,10 @@ DARK MODE SUPPORT
 
     /* CSV button */
     .dark .dt-button.buttons-csv {
-        background: rgba(86, 177, 243, .15) !important;
+        background: color-mix(in srgb, var(--color-sky-600) 15%, transparent) !important;
         /* blue */
-        color: #93c5fd !important;
-        border-color: rgba(86, 177, 243, .35) !important;
+        color: var(--color-sky-300) !important;
+        border-color: color-mix(in srgb, var(--color-sky-600) 35%, transparent) !important;
     }
 
     /* ================= SEARCH / FILTER ================= */
@@ -1106,10 +1106,10 @@ SELECT2 – DARK MODE SEARCH FIELD
 
     /* focus state */
     .dark .select2-container--default .select2-search__field:focus {
-        border-color: #56b1f3;
+        border-color: var(--color-sky-600);
         /* indigo-500 */
         outline: none;
-        box-shadow: 0 0 0 1px rgba(86, 177, 243, .4);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-sky-600) 40%, transparent);
         font-size: 11px
     }
 
@@ -1162,9 +1162,9 @@ IMPORT BUDGET – DARK MODE SUPPORT
     /* focus */
     .dark input:focus,
     .dark select:focus {
-        border-color: #56b1f3;
+        border-color: var(--color-sky-600);
         /* indigo-500 */
-        box-shadow: 0 0 0 1px rgba(86, 177, 243, .4);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-sky-600) 40%, transparent);
     }
 
     /* ---------- File input button ---------- */
@@ -1206,11 +1206,11 @@ IMPORT BUDGET – DARK MODE SUPPORT
 
     /* primary */
     .dark .bg-blue-600 {
-        background-color: #3193da !important;
+        background-color: var(--color-sky-700) !important;
     }
 
     .dark .bg-blue-600:hover {
-        background-color: #1c71ae !important;
+        background-color: var(--color-sky-800) !important;
     }
 
     /* secondary */
@@ -1409,9 +1409,9 @@ Approval / Attachment / Comments tables
 
     .dark select:focus {
         outline: none;
-        border-color: #56b1f3;
+        border-color: var(--color-sky-600);
         /* indigo */
-        font-size: 11px box-shadow: 0 0 0 1px #56b1f3;
+        font-size: 11px box-shadow: 0 0 0 1px var(--color-sky-600);
     }
 
     /* =====================================
@@ -1437,7 +1437,7 @@ Approval / Attachment / Comments tables
 
     /* Hover / selected (browser dependent) */
     .dark select option:checked {
-        background-color: #3193da;
+        background-color: var(--color-sky-700);
         color: #ffffff;
         font-size: 11px
     }
@@ -1607,7 +1607,7 @@ Approval / Attachment / Comments tables
     }
 
     .dark .select2-results__option--highlighted {
-        background-color: #2563eb;
+        background-color: var(--color-sky-700);
         /* blue-600 */
         color: #fff;
     }
@@ -1690,8 +1690,8 @@ Approval / Attachment / Comments tables
     .dataTables_wrapper .dataTables_filter input:hover { border-color: #cbd5e1 !important; }
 
     .dataTables_wrapper .dataTables_filter input:focus {
-        border-color: #56b1f3 !important;
-        box-shadow: 0 0 0 4px rgba(86, 177, 243, .14) !important;
+        border-color: var(--color-sky-600) !important;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sky-600) 14%, transparent) !important;
     }
 
     .dark .dataTables_wrapper .dataTables_filter input[type="search"],
@@ -1706,8 +1706,8 @@ Approval / Attachment / Comments tables
     .dark .dataTables_wrapper .dataTables_filter input:hover { border-color: rgba(255, 255, 255, .22) !important; }
 
     .dark .dataTables_wrapper .dataTables_filter input:focus {
-        border-color: #7bc8ff !important;
-        box-shadow: 0 0 0 4px rgba(123, 200, 255, .18) !important;
+        border-color: var(--color-sky-400) !important;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sky-400) 18%, transparent) !important;
     }
 
     @media (max-width: 600px) {

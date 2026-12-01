@@ -12,7 +12,7 @@
 
     /* To / CC: address chips and the entry share one field */
     #blastModal .blast-box { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; max-height: 8.5rem; overflow-y: auto; padding: .375rem .5rem; border: 1px solid #d1d5db; border-radius: .5rem; background: #fff; cursor: text; }
-    #blastModal .blast-box:focus-within { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.14); }
+    #blastModal .blast-box:focus-within { border-color: var(--color-sky-600, #3b82f6); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 14%, transparent); }
     #blastModal .blast-box .blast-entry { flex: 1 1 14rem; min-width: 0; height: 1.75rem; padding: 0 .25rem; border: 0; background: transparent; box-shadow: none; font-size: .875rem; }
     .dark #blastModal .blast-box { background: #111827; border-color: #4b5563; }
     .dark #blastModal .blast-box .blast-entry { background: transparent; color: #f3f4f6; }

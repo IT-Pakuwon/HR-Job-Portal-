@@ -56,7 +56,7 @@
         min-height: 2.5rem; border: 1px solid #d1d5db; border-radius: .5rem; background-color: #fff; font-size: .875rem; color: #1f2937;
         box-shadow: 0 1px 2px rgba(0, 0, 0, .05); transition: border-color .15s, box-shadow .15s;
     }
-    .app-popup .app-body input:focus, .app-popup .app-body select:focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+    .app-popup .app-body input:focus, .app-popup .app-body select:focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
     .app-popup .app-body label:not(.dataTables_wrapper label) { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
 
     /* tracking tabs as pills */

@@ -157,15 +157,15 @@
 
     /* CSV */
     .dt-button.buttons-csv {
-        background-color: #e0f2fe !important;
+        background-color: var(--color-sky-100, #e0f2fe) !important;
         /* sky-100 */
-        color: #075985 !important;
+        color: var(--color-sky-900, #075985) !important;
         /* sky-800 */
-        border-color: #7dd3fc !important;
+        border-color: var(--color-sky-300, #7dd3fc) !important;
     }
 
     .dt-button.buttons-csv:hover {
-        background-color: #bae6fd !important;
+        background-color: var(--color-sky-200, #bae6fd) !important;
     }
 
     /* Remove default DataTables button styles */

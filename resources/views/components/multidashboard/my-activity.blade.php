@@ -10,7 +10,7 @@
     $selectCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white';
     $thCls = 'px-3 py-2 font-semibold';
     $tdCls = 'ma-chip whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300';
-    $pillCls = $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-cyan-700 dark:hover:bg-cyan-600';
+    $pillCls = $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600';
     $rowCls = 'border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30';
     $theadCls = 'border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400';
     $pagerBtn = 'rounded border border-slate-300 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600';
@@ -18,8 +18,8 @@
 
 <style>
     /* Plain CSS on purpose: no Vite build needed for these classes. Dark mode follows the app's .dark class. */
-    #myActivityRoot { --ma-g1: #0e7490; --ma-g2: #3193da; --ma-line: #e2e8f0; --ma-soft: #f1f5f9; --ma-muted: #64748b; --ma-card: #fff; --ma-fg: #0f172a; }
-    .dark #myActivityRoot { --ma-g1: #22d3ee; --ma-g2: #7bc8ff; --ma-line: #334155; --ma-soft: #273449; --ma-muted: #94a3b8; --ma-card: #1e293b; --ma-fg: #f1f5f9; }
+    #myActivityRoot { --ma-g1: var(--color-sky-800, #0e7490); --ma-g2: var(--color-sky-700, #3193da); --ma-line: #e2e8f0; --ma-soft: #f1f5f9; --ma-muted: #64748b; --ma-card: #fff; --ma-fg: #0f172a; }
+    .dark #myActivityRoot { --ma-g1: var(--color-sky-500, #22d3ee); --ma-g2: var(--color-sky-400, #7bc8ff); --ma-line: #334155; --ma-soft: #273449; --ma-muted: #94a3b8; --ma-card: #1e293b; --ma-fg: #f1f5f9; }
 
     .ma-seg { display: flex; gap: .25rem; margin: 1rem 1rem 0; padding: .25rem; border-radius: .875rem; background: var(--ma-soft); }
     .ma-seg button { flex: 1 1 0; padding: .5rem .75rem; border-radius: .625rem; font-size: .75rem; font-weight: 600; color: var(--ma-muted); transition: background .15s, color .15s; touch-action: manipulation; }
@@ -50,7 +50,7 @@
     #myActivityRoot .ma-s2 .select2-selection--single { height: 34px; display: flex; align-items: center; border-radius: .5rem; border: 1px solid #cbd5e1;
         background: #fff; padding: 0 2rem 0 .75rem; font-size: .75rem; transition: border-color .15s, box-shadow .15s; }
     #myActivityRoot .ma-s2 .select2-selection--single:hover { border-color: #94a3b8; }
-    #myActivityRoot .ma-s2 .select2-container--open .select2-selection--single { border-color: #56b1f3; box-shadow: 0 0 0 3px #56b1f326; }
+    #myActivityRoot .ma-s2 .select2-container--open .select2-selection--single { border-color: var(--color-sky-600, #56b1f3); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 14.9%, transparent); }
     #myActivityRoot .ma-s2 .select2-selection__rendered { padding: 0 !important; line-height: 32px !important; color: #334155 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #myActivityRoot .ma-s2 .select2-selection__arrow { height: 32px !important; right: 8px !important; }
     #myActivityRoot .ma-s2 .select2-selection__arrow b { border-color: #94a3b8 transparent transparent transparent !important; }
@@ -58,15 +58,15 @@
         box-shadow: 0 12px 24px -8px #0f172a33; }
     #myActivityRoot .ma-s2 .select2-results__options { max-height: 15rem; }
     #myActivityRoot .ma-s2 .select2-results__option { font-size: .8125rem; padding: .5rem .75rem; }
-    #myActivityRoot .ma-s2 .select2-results__option--highlighted[aria-selected] { background: #e3f3ff; color: #1c71ae; }
-    #myActivityRoot .ma-s2 .select2-results__option[aria-selected="true"] { background: #d1ecff; color: #1c71ae; font-weight: 600; }
+    #myActivityRoot .ma-s2 .select2-results__option--highlighted[aria-selected] { background: var(--color-sky-50, #e3f3ff); color: var(--color-sky-800, #1c71ae); }
+    #myActivityRoot .ma-s2 .select2-results__option[aria-selected="true"] { background: var(--color-sky-100, #d1ecff); color: var(--color-sky-800, #1c71ae); font-weight: 600; }
     #myActivityRoot .ma-s2 .select2-search__field { border-radius: .375rem; border: 1px solid #cbd5e1; padding: .375rem .5rem; font-size: .75rem; outline: none; }
     .dark #myActivityRoot .ma-s2 .select2-selection--single { background: #334155; border-color: #475569; }
     .dark #myActivityRoot .ma-s2 .select2-selection__rendered { color: #e2e8f0 !important; }
     .dark #myActivityRoot .ma-s2 .select2-dropdown { background: #1e293b; border-color: #475569; }
     .dark #myActivityRoot .ma-s2 .select2-results__option { color: #e2e8f0; }
-    .dark #myActivityRoot .ma-s2 .select2-results__option--highlighted[aria-selected] { background: #1c71ae; color: #fff; }
-    .dark #myActivityRoot .ma-s2 .select2-results__option[aria-selected="true"] { background: #124d79; color: #fff; }
+    .dark #myActivityRoot .ma-s2 .select2-results__option--highlighted[aria-selected] { background: var(--color-sky-800, #1c71ae); color: #fff; }
+    .dark #myActivityRoot .ma-s2 .select2-results__option[aria-selected="true"] { background: var(--color-sky-900, #124d79); color: #fff; }
     .dark #myActivityRoot .ma-s2 .select2-search__field { background: #334155; border-color: #475569; color: #e2e8f0; }
 
     .ma-sep { flex: none; width: 1px; align-self: stretch; margin: .25rem .375rem; background: var(--ma-line); }
@@ -270,7 +270,7 @@
                                 <tr class="{{ $rowCls }} ma-r ma-r-msg">
                                     <td class="whitespace-nowrap px-3 py-2 align-top">
                                         <a x-show="m.href" :href="m.href" target="_blank" rel="noopener noreferrer" class="{{ $pillCls }}" x-text="m.docid"></a>
-                                        <span x-show="!m.href" class="{{ $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white dark:bg-cyan-700' }}" x-text="m.docid"></span>
+                                        <span x-show="!m.href" class="{{ $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white dark:bg-blue-700' }}" x-text="m.docid"></span>
                                         <small class="ma-fsize" x-text="m.type"></small>
                                     </td>
                                     <td class="{{ $tdCls }} ma-xcol" x-text="m.type"></td>

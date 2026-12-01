@@ -309,17 +309,17 @@
             padding: 0.375rem 0.5rem; font-size: 0.75rem; outline: none;
         }
         #recruitmentFilterWrap .select2-search__field:focus {
-            border-color: #56b1f3; box-shadow: 0 0 0 3px rgba(86, 177, 243,0.12);
+            border-color: var(--color-sky-600, #56b1f3); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);
         }
         #recruitmentFilterWrap .select2-results__option {
             font-size: 0.75rem; padding: 0.5rem 0.75rem;
             transition: background .1s;
         }
         #recruitmentFilterWrap .select2-results__option--highlighted[aria-selected] {
-            background-color: #e3f3ff; color: #3193da;
+            background-color: var(--color-sky-50, #e3f3ff); color: var(--color-sky-700, #3193da);
         }
         #recruitmentFilterWrap .select2-results__option[aria-selected="true"] {
-            background-color: #d1ecff; color: #1c71ae; font-weight: 600;
+            background-color: var(--color-sky-100, #d1ecff); color: var(--color-sky-800, #1c71ae); font-weight: 600;
         }
 
         .dark #recruitmentFilterWrap .select2-selection__rendered { color: #e2e8f0; }
@@ -334,13 +334,13 @@
         }
         .dark #recruitmentFilterWrap .select2-results__option { color: #e2e8f0; }
         .dark #recruitmentFilterWrap .select2-results__option--highlighted[aria-selected] {
-            background-color: #124d79; color: #fff;
+            background-color: var(--color-sky-900, #124d79); color: #fff;
         }
         .dark #recruitmentFilterWrap .select2-results__option[aria-selected="true"] {
-            background-color: #124d79; color: #fff;
+            background-color: var(--color-sky-900, #124d79); color: #fff;
         }
         .dark #recruitmentFilterWrap .select2-search__field:focus {
-            border-color: #56b1f3;
+            border-color: var(--color-sky-600, #56b1f3);
         }
     </style>
 @else
@@ -357,9 +357,9 @@
             50%       { opacity: .4; }
         }
         .gmPreset.is-active {
-            border-color:     #56b1f3 !important;
-            background-color: #d1ecff !important;
-            color:            #3193da !important;
+            border-color:     var(--color-sky-600, #56b1f3) !important;
+            background-color: var(--color-sky-100, #d1ecff) !important;
+            color:            var(--color-sky-700, #3193da) !important;
         }
         .gm-dept-item {
             display:     flex;
@@ -370,10 +370,10 @@
             cursor:      pointer;
             transition:  background 0.12s;
         }
-        .gm-dept-item:hover { background: rgba(86, 177, 243, 0.08); }
+        .gm-dept-item:hover { background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 8%, transparent); }
         .gm-dept-item input[type="checkbox"] {
             width: 14px; height: 14px;
-            accent-color: #56b1f3;
+            accent-color: var(--color-sky-600, #56b1f3);
             cursor: pointer; flex-shrink: 0;
         }
         .gm-dept-item .dn {
@@ -391,7 +391,7 @@
             background: white; cursor: pointer; transition: all 0.12s;
         }
         .gm-page-btn:hover  { background: #F8FAFC; }
-        .gm-page-btn.active { background: #56b1f3; color: white; border-color: #56b1f3; }
+        .gm-page-btn.active { background: var(--color-sky-600, #56b1f3); color: white; border-color: var(--color-sky-600, #56b1f3); }
     </style>
     @endonce
 

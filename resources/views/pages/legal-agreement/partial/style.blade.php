@@ -9,8 +9,8 @@
         --agr-muted: #64748b;
         --agr-muted-2: #94a3b8;
         --agr-hover: #f8fafc;
-        --agr-primary: #2563eb;
-        --agr-primary-soft: #2563eb1a;
+        --agr-primary: var(--color-sky-700, #2563eb);
+        --agr-primary-soft: color-mix(in srgb, var(--color-sky-700, #2563eb) 10.2%, transparent);
         --agr-shadow:
             0 1px 2px rgba(15, 23, 42, .04),
             0 8px 24px rgba(15, 23, 42, .06);
@@ -26,8 +26,8 @@
         --agr-muted: #cbd5e1;
         --agr-muted-2: #64748b;
         --agr-hover: #172033;
-        --agr-primary: #3b82f6;
-        --agr-primary-soft: #3b82f624;
+        --agr-primary: var(--color-sky-600, #3b82f6);
+        --agr-primary-soft: color-mix(in srgb, var(--color-sky-600, #3b82f6) 14.1%, transparent);
         --agr-shadow:
             0 1px 2px rgba(0, 0, 0, .2),
             0 12px 32px rgba(0, 0, 0, .35);
@@ -578,31 +578,31 @@
         width: auto;
         min-width: 130px;
         padding: 4px 12px;
-        border: 1px solid #dbeafe;
+        border: 1px solid var(--color-sky-100, #dbeafe);
         border-radius: 6px;
-        background: #eff6ff;
-        color: #1d4ed8;
+        background: var(--color-sky-50, #eff6ff);
+        color: var(--color-sky-800, #1d4ed8);
         font-size: 13px;
         white-space: nowrap;
     }
 
     .dt-pretty td .btn-view-agr:hover,
     .dt-pretty td .btn-view-agreement:hover {
-        border-color: #2563eb;
-        background: #2563eb;
+        border-color: var(--color-sky-700, #2563eb);
+        background: var(--color-sky-700, #2563eb);
         color: #ffffff;
     }
 
     .dark .dt-pretty td .btn-view-agr,
     .dark .dt-pretty td .btn-view-agreement {
-        border-color: rgba(96, 165, 250, .25);
-        background: rgba(37, 99, 235, .15);
-        color: #93c5fd;
+        border-color: color-mix(in srgb, var(--color-sky-400, #60a5fa) 25%, transparent);
+        background: color-mix(in srgb, var(--color-sky-700, #2563eb) 15%, transparent);
+        color: var(--color-sky-300, #93c5fd);
     }
 
     .dark .dt-pretty td .btn-view-agr:hover,
     .dark .dt-pretty td .btn-view-agreement:hover {
-        background: #2563eb;
+        background: var(--color-sky-700, #2563eb);
         color: #ffffff;
     }
 

@@ -52,7 +52,7 @@
             color: #fff;
             margin-bottom: .875rem;
             background: linear-gradient(120deg, var(--mp-g1) 0%, var(--mp-g2) 55%, var(--mp-g3) 100%);
-            box-shadow: 0 14px 30px -14px #2563eb99;
+            box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--color-sky-700, #2563eb) 60%, transparent);
         }
 
         .mp-hero::before,
@@ -137,7 +137,7 @@
             font-size: .625rem;
             font-weight: 800;
             line-height: 1;
-            box-shadow: 0 0 0 2px #2563eb;
+            box-shadow: 0 0 0 2px var(--color-sky-700, #2563eb);
         }
 
         .mp-hero-bell-bdg[hidden] {
@@ -262,7 +262,7 @@
             bottom: -1px;
             height: 3px;
             border-radius: 3px 3px 0 0;
-            background: #56b1f3;
+            background: var(--color-sky-600, #56b1f3);
             transform: scaleX(0);
             transition: transform .2s ease;
         }
@@ -299,7 +299,7 @@
         }
 
         .mp-np-tab.on .mp-np-n {
-            background: #56b1f3;
+            background: var(--color-sky-600, #56b1f3);
             color: #fff;
         }
 
@@ -477,22 +477,22 @@
         .mp-ni-tone-amber { background: #fef3c7; color: #d97706; }
         .mp-ni-tone-orange { background: #ffedd5; color: #ea580c; }
         .mp-ni-tone-green { background: #dcfce7; color: #16a34a; }
-        .mp-ni-tone-blue { background: #dbeafe; color: #2563eb; }
-        .mp-ni-tone-indigo { background: #d1ecff; color: #3193da; }
+        .mp-ni-tone-blue { background: var(--color-sky-100, #dbeafe); color: var(--color-sky-700, #2563eb); }
+        .mp-ni-tone-indigo { background: var(--color-sky-100, #d1ecff); color: var(--color-sky-700, #3193da); }
         .mp-ni-tone-teal { background: #ccfbf1; color: #0d9488; }
         .mp-ni-tone-violet { background: #ede9fe; color: #7c3aed; }
-        .mp-ni-tone-sky { background: #e0f2fe; color: #0284c7; }
+        .mp-ni-tone-sky { background: var(--color-sky-100, #e0f2fe); color: var(--color-sky-700, #0284c7); }
         .mp-ni-tone-gray { background: #f1f5f9; color: #64748b; }
 
         .dark .mp-ni-tone-red { background: #7f1d1d66; color: #fca5a5; }
         .dark .mp-ni-tone-amber { background: #78350f66; color: #fcd34d; }
         .dark .mp-ni-tone-orange { background: #7c2d1266; color: #fdba74; }
         .dark .mp-ni-tone-green { background: #14532d66; color: #86efac; }
-        .dark .mp-ni-tone-blue { background: #1e3a8a66; color: #93c5fd; }
-        .dark .mp-ni-tone-indigo { background: #124d7966; color: #a0d7ff; }
+        .dark .mp-ni-tone-blue { background: color-mix(in srgb, var(--color-sky-900, #1e3a8a) 40%, transparent); color: var(--color-sky-300, #93c5fd); }
+        .dark .mp-ni-tone-indigo { background: color-mix(in srgb, var(--color-sky-900, #124d79) 40%, transparent); color: var(--color-sky-300, #a0d7ff); }
         .dark .mp-ni-tone-teal { background: #134e4a66; color: #5eead4; }
         .dark .mp-ni-tone-violet { background: #4c1d9566; color: #c4b5fd; }
-        .dark .mp-ni-tone-sky { background: #0c4a6e66; color: #7dd3fc; }
+        .dark .mp-ni-tone-sky { background: color-mix(in srgb, var(--color-sky-900, #0c4a6e) 40%, transparent); color: var(--color-sky-300, #7dd3fc); }
         .dark .mp-ni-tone-gray { background: #33415599; color: #cbd5e1; }
 
         .mp-avatar {
@@ -583,7 +583,7 @@
             color: #fff;
             border-color: transparent;
             background: linear-gradient(135deg, var(--mp-g1), var(--mp-g2));
-            box-shadow: 0 6px 14px -6px #2563eb;
+            box-shadow: 0 6px 14px -6px var(--color-sky-700, #2563eb);
         }
 
         .mp-obtn svg {
@@ -615,7 +615,7 @@
         }
 
         .ap-card {
-            --acc: #3b82f6;
+            --acc: var(--color-sky-600, #3b82f6);
             position: relative;
             overflow: hidden;
             display: flex;
@@ -733,7 +733,7 @@
         }
 
         .dark .ap-id {
-            background: #0e7490;
+            background: var(--color-sky-800, #0e7490);
         }
 
         .dark .ap-desc {
@@ -837,13 +837,13 @@
         }
 
         .mp-t1 i {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            box-shadow: 0 8px 14px -8px #2563eb;
+            background: linear-gradient(135deg, var(--color-sky-600, #3b82f6), var(--color-sky-800, #1d4ed8));
+            box-shadow: 0 8px 14px -8px var(--color-sky-700, #2563eb);
         }
 
         .mp-t2 i {
-            background: linear-gradient(135deg, #7bc8ff, #3193da);
-            box-shadow: 0 8px 14px -8px #3193da;
+            background: linear-gradient(135deg, var(--color-sky-400, #7bc8ff), var(--color-sky-700, #3193da));
+            box-shadow: 0 8px 14px -8px var(--color-sky-700, #3193da);
         }
 
         .mp-t3 i {
@@ -879,7 +879,7 @@
             border-color: transparent !important;
             color: #fff !important;
             background: linear-gradient(120deg, var(--mp-g1), var(--mp-g2)) !important;
-            box-shadow: 0 8px 16px -8px #2563eb !important;
+            box-shadow: 0 8px 16px -8px var(--color-sky-700, #2563eb) !important;
         }
 
         .dark button[id^="tab-"],
@@ -1053,13 +1053,13 @@
             }
 
             .dark #myActivityRoot tr.ma-r-doc td:nth-child(2) {
-                background: #124d79;
-                color: #b6e1ff;
+                background: var(--color-sky-900, #124d79);
+                color: var(--color-sky-200, #b6e1ff);
             }
 
             .dark #myActivityRoot tr.ma-r-msg td:nth-child(2) {
-                background: #124d79;
-                color: #b6e1ff;
+                background: var(--color-sky-900, #124d79);
+                color: var(--color-sky-200, #b6e1ff);
             }
 
             .dark #myActivityRoot tr.ma-r-file td:nth-child(3) {
@@ -1181,8 +1181,8 @@
 
             #myActivityRoot tr.ma-r-doc td:nth-child(2) {
                 order: 4;
-                background: #d1ecff;
-                color: #124d79;
+                background: var(--color-sky-100, #d1ecff);
+                color: var(--color-sky-900, #124d79);
             }
 
             #myActivityRoot tr.ma-r-doc td:nth-child(3),
@@ -1206,7 +1206,7 @@
             #myActivityRoot tr.ma-r-doc[data-s="P"],
             #myActivityRoot tr.ma-r-doc[data-s="W"],
             #myActivityRoot tr.ma-r-doc[data-s="I"] {
-                --acc: #3b82f6;
+                --acc: var(--color-sky-600, #3b82f6);
             }
 
             #myActivityRoot tr.ma-r-doc[data-s="D"],
@@ -1225,7 +1225,7 @@
 
             /* Messages: [id ........ date] / quoted message / chips */
             #myActivityRoot tr.ma-r-msg {
-                --acc: #56b1f3;
+                --acc: var(--color-sky-600, #56b1f3);
             }
 
             #myActivityRoot tr.ma-r-msg td:nth-child(1) {
@@ -1245,7 +1245,7 @@
                 flex-basis: 100%;
                 padding: .5rem .75rem !important;
                 border-radius: .875rem;
-                background: #e3f3ff;
+                background: var(--color-sky-50, #e3f3ff);
                 color: #334155;
                 font-size: .78125rem;
                 line-height: 1.45;
@@ -1262,8 +1262,8 @@
 
             #myActivityRoot tr.ma-r-msg td:nth-child(2) {
                 order: 4;
-                background: #d1ecff;
-                color: #124d79;
+                background: var(--color-sky-100, #d1ecff);
+                color: var(--color-sky-900, #124d79);
             }
 
             #myActivityRoot tr.ma-r-msg td:nth-child(3),
@@ -1322,7 +1322,7 @@
 
             /* Approval / History cards (rendered by Dashboard-Panel/approval.js) */
             .mp-wrap #approvalCardList>a {
-                --acc: #3b82f6;
+                --acc: var(--color-sky-600, #3b82f6);
                 position: relative;
                 overflow: hidden;
                 padding-left: 1.0625rem !important;
@@ -1408,13 +1408,13 @@
 
             .mp-seg button.on {
                 background: #fff;
-                color: #0e7490;
+                color: var(--color-sky-800, #0e7490);
                 box-shadow: 0 2px 6px #0f172a26;
             }
 
             .dark .mp-seg button.on {
                 background: #1e293b;
-                color: #22d3ee;
+                color: var(--color-sky-500, #22d3ee);
             }
 
             .mp-tiles {
@@ -1504,7 +1504,7 @@
             border-radius: 1.125rem;
             pointer-events: none;
             background: linear-gradient(135deg, var(--mp-g1), var(--mp-g2) 60%, var(--mp-g3));
-            box-shadow: 0 10px 20px -8px #2563ebcc;
+            box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--color-sky-700, #2563eb) 80%, transparent);
             transition: transform .42s cubic-bezier(.34, 1.4, .64, 1), width .42s cubic-bezier(.34, 1.4, .64, 1);
         }
 
@@ -1793,7 +1793,7 @@
             }
 
             .mp-wrap .mp-t2 {
-                --mp-tint: #d1ecff;
+                --mp-tint: var(--color-sky-100, #d1ecff);
             }
 
             .mp-wrap .mp-t3 {
@@ -2132,7 +2132,7 @@
                     radial-gradient(70% 90% at 96% 70%, #ffffff2b 0%, transparent 62%),
                     radial-gradient(80% 70% at 0% 100%, #ffffff17 0%, transparent 65%),
                     linear-gradient(120deg, var(--mp-g1) 0%, var(--mp-g2) 55%, var(--mp-g3) 100%);
-                box-shadow: 0 20px 36px -18px #2563ebcc, inset 0 -1px 0 #ffffff33;
+                box-shadow: 0 20px 36px -18px color-mix(in srgb, var(--color-sky-700, #2563eb) 80%, transparent), inset 0 -1px 0 #ffffff33;
             }
 
             .mp-hero .mp-avatar {
@@ -2680,7 +2680,7 @@
                     </svg>
                 </button>
                 <button type="button" id="mpPwBtn" class="mp-row">
-                    <i class="fa-solid fa-key" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"></i>
+                    <i class="fa-solid fa-key" style="background:linear-gradient(135deg,var(--color-sky-600, #3b82f6),var(--color-sky-800, #1d4ed8))"></i>
                     <span class="t"><b>Change password</b><small>Update your sign-in password</small></span>
                     <svg class="mp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -4810,13 +4810,13 @@
 
         .mp-segc button.on {
             background: #fff;
-            color: #0e7490;
+            color: var(--color-sky-800, #0e7490);
             box-shadow: 0 2px 6px #0f172a26;
         }
 
         .dark .mp-segc button.on {
             background: #1e293b;
-            color: #22d3ee;
+            color: var(--color-sky-500, #22d3ee);
         }
 
         .mp-signout {
@@ -4864,8 +4864,8 @@
         }
 
         .mp-fld input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px #2563eb30;
+            border-color: var(--color-sky-700, #2563eb);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-700, #2563eb) 18.8%, transparent);
         }
 
         .dark .mp-fld input {
@@ -4898,7 +4898,7 @@
             padding: 0 .5rem;
             border: 0;
             background: transparent;
-            color: #2563eb;
+            color: var(--color-sky-700, #2563eb);
             font-size: .8125rem;
             font-weight: 700;
             cursor: pointer;
@@ -4906,7 +4906,7 @@
         }
 
         .dark .mp-pwtoggle {
-            color: #60a5fa;
+            color: var(--color-sky-400, #60a5fa);
         }
 
         .mp-btn {
@@ -4921,7 +4921,7 @@
             cursor: pointer;
             touch-action: manipulation;
             background: linear-gradient(120deg, var(--mp-g1), var(--mp-g2) 60%, var(--mp-g3));
-            box-shadow: 0 14px 24px -12px #2563eb;
+            box-shadow: 0 14px 24px -12px var(--color-sky-700, #2563eb);
         }
 
         .mp-btn:disabled {
@@ -4994,7 +4994,7 @@
             max-width: 18rem;
             margin-top: .75rem;
             background: #fff;
-            color: #1d4ed8;
+            color: var(--color-sky-800, #1d4ed8);
             box-shadow: 0 14px 24px -12px #0f172a99;
         }
 
@@ -5054,7 +5054,7 @@
             height: 1rem;
             border-radius: 9999px;
             border: 2px solid #cbd5e1;
-            border-top-color: #2563eb;
+            border-top-color: var(--color-sky-700, #2563eb);
             transition: transform .1s;
         }
 
@@ -5070,7 +5070,7 @@
 
         .dark .mp-ptr i {
             border-color: #475569;
-            border-top-color: #22d3ee;
+            border-top-color: var(--color-sky-500, #22d3ee);
         }
 
         /* ===== Review sheet (a document's own page, shown inside the app) ===== */
@@ -5140,7 +5140,7 @@
             height: 2.25rem;
             border-radius: 9999px;
             border: 3px solid #cbd5e1;
-            border-top-color: #2563eb;
+            border-top-color: var(--color-sky-700, #2563eb);
             animation: mpSpin .8s linear infinite;
         }
 
@@ -5290,7 +5290,7 @@
             display: grid;
             place-items: center;
             border-radius: 9999px;
-            background: #e3f3ff;
+            background: var(--color-sky-50, #e3f3ff);
         }
 
         .mp-st-t {
@@ -5332,8 +5332,8 @@
         }
 
         .mp-st-pill.fb {
-            background: #d1ecff;
-            color: #1c71ae;
+            background: var(--color-sky-100, #d1ecff);
+            color: var(--color-sky-800, #1c71ae);
         }
 
         .mp-st-n {
@@ -5353,7 +5353,7 @@
         }
 
         .dark .mp-st-ic {
-            background: #0b324f;
+            background: var(--color-sky-950, #0b324f);
         }
 
         @keyframes mpUp {

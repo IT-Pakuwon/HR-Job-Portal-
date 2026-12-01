@@ -13,7 +13,7 @@
     const td = (html, wrap) => '<td class="' + (wrap ? '' : 'whitespace-nowrap ') + TD + '">' + html + '</td>';
     const sub = (v) => (v ? '<div class="text-[11px] text-slate-400">' + esc(v) + '</div>' : '');
     const pill = (text, tone) => '<span class="tr-pill tr-' + tone + '">' + esc(text) + '</span>';
-    const link = (url, text) => '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-cyan-700 dark:hover:bg-cyan-600">' + esc(text) + '</a>';
+    const link = (url, text) => '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">' + esc(text) + '</a>';
     const clamp = (v) => '<div class="tr-clamp" title="' + esc(v) + '">' + esc(v || '-') + '</div>';
     // a date with how long it has been waiting; amber after the given number of days
     const age = (date, days, lateAfter) => esc(date || '-')

@@ -108,7 +108,7 @@
     }
 
     .dark .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #3193da;
+        background-color: var(--color-sky-700, #3193da);
         color: #ffffff;
     }
 

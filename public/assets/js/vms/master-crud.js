@@ -6,7 +6,7 @@
     const feedback = form.querySelector('[data-master-error]'), save = form.querySelector('[data-master-save]');
     let recordId = null, loading = false, saving = false;
     const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const notify = (icon, title, text) => Swal.fire({icon, title, text, confirmButtonColor:'#2563eb'});
+    const notify = (icon, title, text) => Swal.fire({icon, title, text, confirmButtonColor:'var(--color-sky-700, #2563eb)'});
     async function request(url, method = 'GET', data) {
         const response = await fetch(url, {method, credentials:'same-origin', headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':form.elements._token.value}, ...(data ? {body:JSON.stringify(data)} : {})});
         const result = await response.json().catch(() => ({}));

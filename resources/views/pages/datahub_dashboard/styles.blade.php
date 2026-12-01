@@ -1,5 +1,5 @@
 <style>
-.dh-page{--dh-a:#2563eb;--dh-s:#eff6ff;--dh-s2:#dbeafe;width:100%;margin:0;padding:32px 40px 48px;box-sizing:border-box}
+.dh-page{--dh-a:var(--color-sky-700, #2563eb);--dh-s:var(--color-sky-50, #eff6ff);--dh-s2:var(--color-sky-100, #dbeafe);width:100%;margin:0;padding:32px 40px 48px;box-sizing:border-box}
 .dh-page *{box-sizing:border-box}
 .dh-heading{margin:0 0 6px;color:#111827;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
 .dh-description{margin:0;color:#6b7280;font-size:15px;line-height:1.6}
@@ -16,7 +16,7 @@
 .dh-hero-sub{margin:6px 0 0;color:rgb(255 255 255 / 80%);font-size:15px;line-height:1.5}
 .dh-hero-nav{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
 .dh-hero-nav a{padding:8px 16px;border:1px solid rgb(255 255 255 / 30%);border-radius:999px;background:rgb(255 255 255 / 12%);color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
-.dh-hero-nav a:hover{background:#fff;color:#1e3a8a}
+.dh-hero-nav a:hover{background:#fff;color:var(--color-sky-900, #1e3a8a)}
 .dh-hero-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .dark .dh-hero{background:linear-gradient(120deg,#172554 0%,#1d4ed8 55%,#5b21b6 100%);box-shadow:none}
 .dh-section-heading{scroll-margin-top:90px}
@@ -26,7 +26,7 @@ html{scroll-behavior:smooth}
 
 /* Sections: flat, a header row with a hairline, then the grid. Each has its own accent. */
 .dh-section{margin-top:36px}
-.dh-section:nth-of-type(1){--dh-a:#2563eb;--dh-s:#eff6ff;--dh-s2:#dbeafe}
+.dh-section:nth-of-type(1){--dh-a:var(--color-sky-700, #2563eb);--dh-s:var(--color-sky-50, #eff6ff);--dh-s2:var(--color-sky-100, #dbeafe)}
 .dh-section:nth-of-type(2){--dh-a:#059669;--dh-s:#ecfdf5;--dh-s2:#d1fae5}
 .dh-section:nth-of-type(3){--dh-a:#7c3aed;--dh-s:#f5f3ff;--dh-s2:#ede9fe}
 .dh-section:nth-of-type(4){--dh-a:#d97706;--dh-s:#fffbeb;--dh-s2:#fef3c7}
@@ -62,15 +62,15 @@ html{scroll-behavior:smooth}
 .dh-card-disabled:hover .dh-icon{transform:none}
 .dh-card-disabled h2{color:#6b7280}
 
-.dh-card:focus-visible,.dh-back:focus-visible{outline:2px solid var(--dh-a,#2563eb);outline-offset:3px}
-.dh-back{display:inline-flex;align-items:center;margin-bottom:20px;padding:10px 16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#2563eb;font-size:14px;font-weight:500;text-decoration:none;transition:border-color .2s}
-.dh-back:hover{border-color:#2563eb}
+.dh-card:focus-visible,.dh-back:focus-visible{outline:2px solid var(--dh-a,var(--color-sky-700, #2563eb));outline-offset:3px}
+.dh-back{display:inline-flex;align-items:center;margin-bottom:20px;padding:10px 16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:var(--color-sky-700, #2563eb);font-size:14px;font-weight:500;text-decoration:none;transition:border-color .2s}
+.dh-back:hover{border-color:var(--color-sky-700, #2563eb)}
 .dh-empty{grid-column:1/-1;padding:32px;border:1px dashed #d1d5db;border-radius:16px;background:#fff;margin-top:24px}
 .dh-empty h2{margin:0;color:#111827;font-size:18px;font-weight:600}
 .dh-empty p{margin:10px 0 0;color:#6b7280;line-height:1.6}
 
 /* Dark mode */
-.dark .dh-section:nth-of-type(1){--dh-a:#60a5fa;--dh-s:#172554;--dh-s2:#1e3a8a}
+.dark .dh-section:nth-of-type(1){--dh-a:var(--color-sky-400, #60a5fa);--dh-s:#172554;--dh-s2:var(--color-sky-900, #1e3a8a)}
 .dark .dh-section:nth-of-type(2){--dh-a:#34d399;--dh-s:#052e22;--dh-s2:#065f46}
 .dark .dh-section:nth-of-type(3){--dh-a:#a78bfa;--dh-s:#2e1065;--dh-s2:#4c1d95}
 .dark .dh-section:nth-of-type(4){--dh-a:#fbbf24;--dh-s:#3a2a08;--dh-s2:#78350f}
@@ -80,7 +80,7 @@ html{scroll-behavior:smooth}
 .dark .dh-card:hover{border-color:var(--dh-a);box-shadow:0 14px 28px -10px rgb(0 0 0 / 55%)}
 .dark .dh-description,.dark .dh-card p,.dark .dh-empty p{color:#9ca3af}
 .dark .dh-card:hover .dh-go{color:#111827}
-.dark .dh-back{color:#93c5fd}
+.dark .dh-back{color:var(--color-sky-300, #93c5fd)}
 .dark .dh-badge{background:#453a16;color:#fde68a}
 .dark .dh-card-disabled{background:#182130}
 .dark .dh-card-disabled:hover{border-color:#374151}

@@ -147,7 +147,7 @@
     @push('styles')
         <style>
             .status-filter.active .status-card {
-                box-shadow: 0 0 0 3px rgb(86 177 243 / .22);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 22%, transparent);
                 transform: translateY(-2px);
             }
 

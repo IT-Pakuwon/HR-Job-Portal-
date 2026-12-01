@@ -1,7 +1,7 @@
 <x-app-layout>
     <style>
         @keyframes tsScan { 0%, 100% { top: 8%; } 50% { top: 88%; } }
-        .ts-scanline { position: absolute; left: 10%; right: 10%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #67e8f9, transparent); box-shadow: 0 0 14px 2px rgba(103,232,249,.7); animation: tsScan 2.6s ease-in-out infinite; }
+        .ts-scanline { position: absolute; left: 10%; right: 10%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--color-sky-300, #67e8f9), transparent); box-shadow: 0 0 14px 2px color-mix(in srgb, var(--color-sky-300, #67e8f9) 70%, transparent); animation: tsScan 2.6s ease-in-out infinite; }
         @keyframes tsPop { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
         .ts-pop { animation: tsPop .28s ease-out; }
     </style>

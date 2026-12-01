@@ -103,9 +103,9 @@
                 transition: border-color .2s ease, box-shadow .2s ease;
             }
             .meeting-input:focus {
-                border-color: #7bc8ff;
+                border-color: var(--color-sky-400, #7bc8ff);
                 outline: none;
-                box-shadow: 0 0 0 3px rgb(86 177 243 / .12);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);
             }
             #participantRows .select2-container .select2-selection--single {
                 height: 46px;
@@ -131,7 +131,7 @@
                         title: 'Approval Belum Tersedia',
                         text: @json(session('approval_error')),
                         confirmButtonText: 'OK',
-                        confirmButtonColor: '#3193da'
+                        confirmButtonColor: 'var(--color-sky-700, #3193da)'
                     });
                 @endif
 

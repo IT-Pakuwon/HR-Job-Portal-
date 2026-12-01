@@ -112,7 +112,7 @@
             approve.hidden=!data.can_decide;reject.hidden=!data.can_decide;form.querySelector('[data-registration-readonly]').hidden=data.can_decide;
             ['vendor_name','vendor_category','bidang_usaha','tags','notes'].forEach(name=>{form.elements[name].disabled=!data.can_decide;});
             dialog.showModal();
-        } catch(error) {Swal.fire({icon:'error',title:'Review belum dapat dibuka',text:error.message,confirmButtonColor:'#2563eb'});}
+        } catch(error) {Swal.fire({icon:'error',title:'Review belum dapat dibuka',text:error.message,confirmButtonColor:'var(--color-sky-700, #2563eb)'});}
         finally {reviewLoading=false;button.disabled=false;}
     });
     form.querySelectorAll('[data-registration-close]').forEach(button=>button.onclick=()=>{if(!reviewSaving)dialog.close();});
@@ -123,14 +123,14 @@
         if(decision==='approve'&&!form.reportValidity())return;
         reviewSaving=true;approve.disabled=true;reject.disabled=true;feedback.hidden=true;
         try {
-            const confirmation=await Swal.fire({target:dialog,icon:'question',title:decision==='approve'?'Setujui registrasi vendor?':'Tolak registrasi vendor?',text:registration.vendor_nama,showCancelButton:true,confirmButtonText:decision==='approve'?'Ya, Approve':'Ya, Reject',cancelButtonText:'Batal',confirmButtonColor:decision==='approve'?'#2563eb':'#dc4e4e',focusCancel:true});
+            const confirmation=await Swal.fire({target:dialog,icon:'question',title:decision==='approve'?'Setujui registrasi vendor?':'Tolak registrasi vendor?',text:registration.vendor_nama,showCancelButton:true,confirmButtonText:decision==='approve'?'Ya, Approve':'Ya, Reject',cancelButtonText:'Batal',confirmButtonColor:decision==='approve'?'var(--color-sky-700, #2563eb)':'#dc4e4e',focusCancel:true});
             if(!confirmation.isConfirmed)return;
             const payload={decision,review_token:registration.review_token,notes:form.elements.notes.value};
             if(decision==='approve') Object.assign(payload,{vendor_name:form.elements.vendor_name.value,vendor_category:form.elements.vendor_category.value,bidang_usaha:form.elements.bidang_usaha.value,tags:[...new Set(form.elements.tags.value.split(',').map(value=>value.trim()).filter(Boolean))]});
             const result=await registrationRequest(`${base}/${registration.vendor_id}/registration`,'POST',payload);
             dialog.close();registration=null;Object.values(tables).forEach(table=>table.ajax.reload(null,false));
             Object.entries(result.counts).forEach(([tab,count])=>{root.querySelector(`[data-vendor-count="${tab}"]`).textContent=Number(count).toLocaleString('en-US');});
-            await Swal.fire({icon:'success',title:'Success',text:result.message,confirmButtonColor:'#2563eb'});
+            await Swal.fire({icon:'success',title:'Success',text:result.message,confirmButtonColor:'var(--color-sky-700, #2563eb)'});
         } catch(error) {feedback.textContent=error.message;feedback.hidden=false;}
         finally {reviewSaving=false;approve.disabled=false;reject.disabled=false;}
     }

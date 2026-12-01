@@ -189,7 +189,7 @@
         <!-- Document status notifications (revised / rejected) -->
         <x-app.document-notifications />
 
-        <a href="{{ route('manual', ['root' => 'faq']) }}"
+        <a href="{{ route('manual') }}"
             class="relative hidden h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 sm:flex dark:text-gray-300 dark:hover:bg-gray-700"
             title="Manual Book"
             x-data="{ seen: localStorage.getItem('manualBookSeen') === 'true' }"

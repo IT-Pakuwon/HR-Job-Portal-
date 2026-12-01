@@ -31,8 +31,8 @@
         .mp { position: relative; }
         .mp-field { display: flex; width: 100%; height: 2.5rem; align-items: center; gap: .625rem; padding: 0 .75rem; border: 1px solid #d1d5db; border-radius: .5rem; background: #fff; font-size: .875rem; color: #1f2937; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: border-color .15s, box-shadow .15s; }
         .mp-field > i { color: #9ca3af; }
-        .mp-field:hover:not(:disabled) { border-color: #93c5fd; }
-        .mp-field:focus-visible, .mp.is-open .mp-field { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.14); }
+        .mp-field:hover:not(:disabled) { border-color: var(--color-sky-300, #93c5fd); }
+        .mp-field:focus-visible, .mp.is-open .mp-field { outline: none; border-color: var(--color-sky-600, #3b82f6); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 14%, transparent); }
         .mp-field:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
         .mp-text { flex: 1; }
         .mp-text.is-empty { color: #9ca3af; }
@@ -44,8 +44,8 @@
         .mp-year button:hover { background: #f3f4f6; color: #111827; }
         .mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .375rem; }
         .mp-grid button { height: 2.25rem; border-radius: .5rem; font-size: .8125rem; color: #374151; transition: background-color .15s, color .15s; }
-        .mp-grid button:hover { background: #eff6ff; color: #1d4ed8; }
-        .mp-grid button.is-now { box-shadow: inset 0 0 0 1px #93c5fd; color: #1d4ed8; font-weight: 600; }
+        .mp-grid button:hover { background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); }
+        .mp-grid button.is-now { box-shadow: inset 0 0 0 1px var(--color-sky-300, #93c5fd); color: var(--color-sky-800, #1d4ed8); font-weight: 600; }
         .mp-grid button.is-selected { background: var(--color-blue-600); color: #fff; font-weight: 600; }
         .mp-foot { display: flex; justify-content: space-between; margin-top: .625rem; padding-top: .5rem; border-top: 1px solid #f1f5f9; }
         .mp-foot button { padding: .25rem .5rem; border-radius: .375rem; font-size: .75rem; font-weight: 600; color: #6b7280; }
@@ -61,8 +61,8 @@
         /* .ut-input: used by the Organization page's Tenant Company popup */
         .ut-input { width:100%; border-radius:0.75rem; border:1px solid rgb(229 231 235); background:rgb(249 250 251 / .6); padding:0.65rem 0.875rem 0.65rem 2.5rem; font-size:0.875rem; color:rgb(17 24 39); box-shadow:0 1px 2px rgb(0 0 0 / .04); transition:all .15s; }
         .ut-input::placeholder { color:rgb(156 163 175); }
-        .ut-input:hover { border-color:rgb(165 180 252); background:#fff; }
-        .ut-input:focus { outline:none; border-color:rgb(86 177 243); background:#fff; box-shadow:0 0 0 4px rgb(86 177 243 / .15); }
+        .ut-input:hover { border-color:var(--color-sky-300, #a5b4fc); background:#fff; }
+        .ut-input:focus { outline:none; border-color:var(--color-sky-600, #56b1f3); background:#fff; box-shadow:0 0 0 4px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent); }
         .ut-input:disabled { background:rgb(243 244 246); color:rgb(107 114 128); cursor:not-allowed; }
         .dark .ut-input { background:rgb(255 255 255 / .05); border-color:rgb(255 255 255 / .1); color:#fff; }
         .dark .ut-input:focus { background:rgb(255 255 255 / .08); }

@@ -1,184 +1,258 @@
 <x-app-layout>
 
-    <div class="flex h-[calc(100dvh-56px-16px)] overflow-hidden bg-white dark:bg-gray-950">
+    @php
+        $allowed = collect($allowedMenuIds ?? [])->all();
+        $slugOf = fn ($menu) => \Illuminate\Support\Str::slug($menu->menu_slug ?? $menu->menu_name);
 
-        <!-- ================= SIDEBAR ================= -->
-        <aside
-            class="w-72 shrink-0 overflow-y-auto border-r border-gray-200 bg-gray-50/80 px-6 py-8      dark:border-gray-800 dark:bg-gray-900">
+        $rootSlug = request()->segment(2);
+        $parentSlug = request()->segment(3);
+        $childSlug = request()->segment(4);
 
-            <div class="mb-8">
-                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400">
-                    User Support Manual
-                </h2>
+        // ---- Which manual file to show ("layout" and "partials" are the shell, never a page) ----
+        $viewName = null;
+        if ($rootSlug && !in_array($rootSlug, ['layout', 'partials'], true)) {
+            if (!$parentSlug) {
+                $candidates = ["manual.$rootSlug"];
+            } else {
+                $candidates = array_filter([
+                    $childSlug ? "manual.$rootSlug.$parentSlug.$childSlug" : null,
+                    "manual.$rootSlug.$parentSlug",
+                ]);
+            }
+            foreach ($candidates as $candidate) {
+                if (view()->exists($candidate)) {
+                    $viewName = $candidate;
+                    break;
+                }
+            }
+        }
+
+        // ---- Menu tree (same visibility rules as the main sidebar) + flat page list for prev / next ----
+        $sections = [];
+        $flatPages = [];
+        $current = null;
+
+        foreach ($rootMenus ?? [] as $rootMenu) {
+            $rSlug = $slugOf($rootMenu);
+            $groups = [];
+
+            foreach ($rootMenu->children as $parentMenu) {
+                $pSlug = $slugOf($parentMenu);
+                $children = $parentMenu->children->whereIn('menu_id', $allowed);
+                $pages = [];
+
+                if ($children->isEmpty()) {
+                    if (!in_array($parentMenu->menu_id, $allowed) || empty($parentMenu->menu_route)) {
+                        continue;
+                    }
+                    $pages[] = [
+                        'name' => $parentMenu->menu_name,
+                        'group' => null,
+                        'url' => route('manual', [$rSlug, $pSlug]),
+                        'active' => $rootSlug === $rSlug && $parentSlug === $pSlug,
+                        'ready' => view()->exists("manual.$rSlug.$pSlug"),
+                    ];
+                    $groupName = null;
+                } else {
+                    foreach ($children as $childMenu) {
+                        $cSlug = $slugOf($childMenu);
+                        $pages[] = [
+                            'name' => $childMenu->menu_name,
+                            'group' => $parentMenu->menu_name,
+                            'url' => route('manual', [$rSlug, $pSlug, $cSlug]),
+                            'active' => $rootSlug === $rSlug && $parentSlug === $pSlug && $childSlug === $cSlug,
+                            'ready' => view()->exists("manual.$rSlug.$pSlug.$cSlug"),
+                        ];
+                    }
+                    $groupName = $parentMenu->menu_name;
+                }
+
+                foreach ($pages as $i => $page) {
+                    $pages[$i]['section'] = $rootMenu->menu_name;
+                    $pages[$i]['search'] = mb_strtolower($rootMenu->menu_name . ' ' . $page['group'] . ' ' . $page['name']);
+                    if ($page['active']) {
+                        $current = $pages[$i];
+                    }
+                    $flatPages[] = $pages[$i];
+                }
+
+                $groups[] = [
+                    'name' => $groupName,
+                    'pages' => $pages,
+                    'search' => implode(' | ', array_column($pages, 'search')),
+                    'active' => in_array(true, array_column($pages, 'active'), true),
+                ];
+            }
+
+            if (!$groups) {
+                continue;
+            }
+
+            $sectionPages = array_merge(...array_column($groups, 'pages'));
+
+            $sections[] = [
+                'name' => $rootMenu->menu_name,
+                'icon' => $rootMenu->menu_icon,
+                'groups' => $groups,
+                'search' => implode(' | ', array_column($sectionPages, 'search')),
+                'active' => $rootSlug === $rSlug,
+                'total' => count($sectionPages),
+                'ready' => count(array_filter($sectionPages, fn ($p) => $p['ready'])),
+            ];
+        }
+
+        // ---- Title, breadcrumb and neighbours of the open page ----
+        $isFaq = $rootSlug === 'faq';
+        $lastSlug = $childSlug ?: ($parentSlug ?: $rootSlug);
+
+        if ($isFaq) {
+            $pageTitle = 'Frequently Asked Questions';
+            $crumbs = ['FAQ'];
+        } else {
+            $pageTitle = $current['name'] ?? \Illuminate\Support\Str::headline((string) $lastSlug);
+            $crumbs = $current
+                ? array_values(array_filter([$current['section'], $current['group'], $current['name']]))
+                : array_map(fn ($s) => \Illuminate\Support\Str::headline($s), array_values(array_filter([$rootSlug, $parentSlug, $childSlug])));
+        }
+
+        $readyPages = array_values(array_filter($flatPages, fn ($p) => $p['ready']));
+        $position = $current ? array_search($current['url'], array_column($readyPages, 'url'), true) : false;
+        $prevPage = $position !== false ? ($readyPages[$position - 1] ?? null) : null;
+        $nextPage = $position !== false ? ($readyPages[$position + 1] ?? null) : null;
+    @endphp
+
+    @include('manual.partials.styles')
+    @include('manual.partials.script')
+
+    <div class="mb" x-data="manualBook()" @keydown.window="mbKey($event)">
+
+        @include('manual.partials.sidebar')
+
+        <div class="mb-backdrop" x-show="mbDrawer" x-cloak @click="mbDrawer = false"></div>
+
+        <div class="mb-main" x-ref="scroll" @scroll.passive="mbScroll()">
+
+            {{-- ===== Top bar ===== --}}
+            <div class="mb-bar">
+                <button type="button" class="mb-icon-btn mb-burger" @click="mbDrawer = true" aria-label="Open menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <nav class="mb-crumbs">
+                    <a href="{{ route('manual') }}">Manual Book</a>
+                    @if ($rootSlug)
+                        @foreach ($crumbs as $crumb)
+                            <i class="fas fa-chevron-right"></i>
+                            <span @class(['is-last' => $loop->last])>{{ $crumb }}</span>
+                        @endforeach
+                    @endif
+                </nav>
+
+                <div class="mb-lang" x-show="mbHasLang" x-cloak>
+                    <button type="button" :class="{ 'is-on': mbLang === 'id' }" @click="mbSetLang('id')">ID</button>
+                    <button type="button" :class="{ 'is-on': mbLang === 'en' }" @click="mbSetLang('en')">EN</button>
+                </div>
+
+                <span class="mb-progress" :style="'width:' + mbProgress + '%'"></span>
             </div>
 
-            @php
-                $isFaqActive = request()->segment(2) === 'faq';
-            @endphp
+            @if (!$rootSlug)
 
-            {{-- FAQ MENU --}}
-            <div class="mb-6 border-b border-gray-200 pb-4 dark:border-gray-800">
+                @include('manual.partials.home')
 
-                <a href="{{ route('manual', ['faq']) }}"
-                    class="{{ $isFaqActive
-                        ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 font-medium'
-                        : 'text-gray-700 hover:bg-gray-200/60 dark:text-gray-300 dark:hover:bg-gray-800' }} flex items-center rounded-lg px-3 py-2 text-sm transition-all duration-150">
+            @else
 
-                    FAQ
+                <div class="mb-page">
+                    <article class="mb-article">
 
-                </a>
+                        <header class="mb-head">
+                            <p class="mb-eyebrow">
+                                {{ $isFaq ? 'Help center' : implode(' / ', array_slice($crumbs, 0, -1)) }}
+                            </p>
+                            <h1>{{ $pageTitle }}</h1>
+                            @if ($isFaq)
+                                <p class="mb-sub">Common questions regarding the system.</p>
+                            @elseif ($viewName)
+                                <p class="mb-meta" x-show="mbMinutes" x-cloak>
+                                    <span x-show="mbToc.length">
+                                        <i class="far fa-list-alt"></i>
+                                        <span x-text="mbToc.length + (mbToc.length > 1 ? ' chapters' : ' chapter')"></span>
+                                    </span>
+                                    <span>
+                                        <i class="far fa-clock"></i>
+                                        <span x-text="mbMinutes + ' min read'"></span>
+                                    </span>
+                                </p>
+                            @endif
+                        </header>
 
-            </div>
+                        @if ($viewName)
+                            <div class="mb-doc" x-ref="doc" @click="mbDocClick($event)">
+                                @include($viewName)
+                            </div>
+                        @else
+                            <div class="mb-empty">
+                                <i class="fas fa-pen-nib"></i>
+                                <h2>This page is being written</h2>
+                                <p>The guide for this menu is not available yet. Please check back later.</p>
+                                <a href="{{ route('manual') }}" class="mb-btn">Back to Manual Book</a>
+                            </div>
+                        @endif
 
-            <div class="mb-4 mt-2">
-                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400">
-                    Manual Book
-                </h2>
-            </div>
-
-            @php
-                $manualAllowedIds = isset($allowedMenuIds) ? $allowedMenuIds->toArray() : [];
-            @endphp
-
-            @foreach ($rootMenus as $rootMenu)
-                @php
-                    $rootSlug = \Illuminate\Support\Str::slug($rootMenu->menu_slug ?? $rootMenu->menu_name);
-                    $isRootActive = request()->segment(2) === $rootSlug;
-
-                    // Mirror the same filter logic as the main sidebar
-                    $visibleParents = $rootMenu->children->filter(function ($parentMenu) use ($manualAllowedIds) {
-                        $visibleChildren = $parentMenu->children->whereIn('menu_id', $manualAllowedIds);
-                        return $visibleChildren->isNotEmpty()
-                            || (in_array($parentMenu->menu_id, $manualAllowedIds) && !empty($parentMenu->menu_route));
-                    });
-                @endphp
-
-                @if ($visibleParents->isEmpty())
-                    @continue
-                @endif
-
-                <div class="mb-4" x-data="{ openRoot: {{ $isRootActive ? 'true' : 'false' }} }">
-
-                    <!-- ROOT -->
-                    <button @click="openRoot = !openRoot"
-                        class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">
-
-                        <span>{{ $rootMenu->menu_name }}</span>
-                        <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-180': openRoot }" fill="none"
-                            stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-
-                    <!-- CHILD -->
-                    <div x-show="openRoot" x-transition class="mt-2 space-y-1 pl-4">
-
-                        @foreach ($visibleParents as $parentMenu)
-                            @php
-                                $parentSlug     = \Illuminate\Support\Str::slug($parentMenu->menu_slug ?? $parentMenu->menu_name);
-                                $isParentActive = request()->segment(3) === $parentSlug;
-                                $visibleChildren = $parentMenu->children->whereIn('menu_id', $manualAllowedIds);
-                            @endphp
-
-                            <div x-data="{ openParent: {{ $isParentActive ? 'true' : 'false' }} }">
-
-                                @if ($visibleChildren->isEmpty())
-                                    {{-- Leaf parent: render as a direct link --}}
-                                    <a href="{{ route('manual', [$rootSlug, $parentSlug]) }}"
-                                        class="{{ $isParentActive
-                                            ? 'bg-indigo-500 text-white'
-                                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800' }}
-                                        block rounded-md px-3 py-2 text-sm">
-                                        {{ $parentMenu->menu_name }}
+                        @if ($prevPage || $nextPage)
+                            <nav class="mb-pager">
+                                @if ($prevPage)
+                                    <a href="{{ $prevPage['url'] }}">
+                                        <small><i class="fas fa-arrow-left"></i> Previous</small>
+                                        <strong>{{ $prevPage['name'] }}</strong>
                                     </a>
                                 @else
-                                    {{-- Parent with children: render as collapsible button --}}
-                                    <button @click="openParent = !openParent"
-                                        class="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">
-                                        <span>{{ $parentMenu->menu_name }}</span>
-                                        <svg class="h-3.5 w-3.5 transition-transform text-gray-400" :class="{ 'rotate-180': openParent }"
-                                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                        </svg>
-                                    </button>
-
-                                    <!-- SUB CHILD -->
-                                    <div x-show="openParent" x-transition class="mt-1 space-y-1 pl-4">
-
-                                        @foreach ($visibleChildren as $childMenu)
-                                            @php
-                                                $childSlug = \Illuminate\Support\Str::slug($childMenu->menu_slug ?? $childMenu->menu_name);
-                                                $isActive  = request()->segment(4) === $childSlug;
-                                            @endphp
-
-                                            <a href="{{ route('manual', [$rootSlug, $parentSlug, $childSlug]) }}"
-                                                class="{{ $isActive
-                                                    ? 'bg-indigo-500 text-white'
-                                                    : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800' }}
-                                                block rounded-md px-3 py-1.5 text-sm">
-                                                {{ $childMenu->menu_name }}
-                                            </a>
-                                        @endforeach
-
-                                    </div>
+                                    <span></span>
                                 @endif
-                            </div>
-                        @endforeach
+                                @if ($nextPage)
+                                    <a href="{{ $nextPage['url'] }}" class="is-next">
+                                        <small>Next <i class="fas fa-arrow-right"></i></small>
+                                        <strong>{{ $nextPage['name'] }}</strong>
+                                    </a>
+                                @endif
+                            </nav>
+                        @endif
+                    </article>
 
-                    </div>
+                    {{-- ===== On this page ===== --}}
+                    <aside class="mb-toc" x-show="mbToc.length" x-cloak>
+                        <p class="mb-label">On this page</p>
+                        <ul>
+                            <template x-for="item in mbToc" :key="item.id">
+                                <li>
+                                    <button type="button" @click="mbGo(item.id)" x-text="item.title"
+                                        :class="{ 'is-on': mbActiveChapter === item.id }"></button>
+                                    <ul x-show="item.subs.length && mbActiveChapter === item.id">
+                                        <template x-for="sub in item.subs" :key="sub.id">
+                                            <li>
+                                                <button type="button" @click="mbGo(sub.id)" x-text="sub.title"
+                                                    :class="{ 'is-on': mbActive === sub.id }"></button>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </li>
+                            </template>
+                        </ul>
+                        <button type="button" class="mb-top" @click="mbToTop()">
+                            <i class="fas fa-arrow-up"></i> Back to top
+                        </button>
+                    </aside>
                 </div>
-            @endforeach
-        </aside>
 
-        <!-- ================= CONTENT ================= -->
-        <main class="flex-1 overflow-y-auto">
+            @endif
+        </div>
 
-            <div class="max-w-9xl mx-auto p-8">
-
-                @php
-                    $rootSlug = request()->segment(2);
-                    $parentSlug = request()->segment(3);
-                    $childSlug = request()->segment(4);
-                @endphp
-
-                {{-- LEVEL 1 (Single Page seperti FAQ) --}}
-                @if ($rootSlug && !$parentSlug && view()->exists("manual.$rootSlug"))
-                    <div class="prose prose-gray dark:prose-invert max-w-none">
-                        @include("manual.$rootSlug")
-                    </div>
-                    {{-- LEVEL 3 (purchasing/request-budget/budget) --}}
-                @elseif ($rootSlug && $parentSlug && $childSlug && view()->exists("manual.$rootSlug.$parentSlug.$childSlug"))
-                    <div
-                        class="prose prose-sm dark:prose-invert prose-headings:font-semibold prose-p:leading-relaxed prose-p:text-gray-700 dark:prose-p:text-gray-300 max-w-none">
-                        @include("manual.$rootSlug.$parentSlug.$childSlug")
-                    </div>
-
-                    {{-- LEVEL 2 (purchasing/request-budget) --}}
-                @elseif ($rootSlug && $parentSlug && view()->exists("manual.$rootSlug.$parentSlug"))
-                    <div
-                        class="prose prose-sm dark:prose-invert prose-headings:font-semibold prose-p:leading-relaxed prose-p:text-gray-700 dark:prose-p:text-gray-300 max-w-none">
-                        @include("manual.$rootSlug.$parentSlug")
-                    </div>
-
-                    {{-- DEFAULT --}}
-                @else
-                    <div class="mt-32 text-center text-gray-400 dark:text-gray-500">
-                        <h2 class="text-xl font-semibold tracking-tight text-gray-700 dark:text-gray-200">
-                            Page Under Construction
-                        </h2>
-                        <p class="mt-2 text-sm">
-                            This section is currently being developed and will be available soon.
-                        </p>
-                        <p class="mt-1 text-xs opacity-70">
-                            Estimated release: March 2026
-                        </p>
-                    </div>
-                @endif
-
-            </div>
-
-        </main>
-
+        {{-- ===== Screenshot viewer ===== --}}
+        <div class="mb-zoom" x-show="mbZoom" x-cloak x-transition.opacity @click="mbZoom = null">
+            <button type="button" aria-label="Close"><i class="fas fa-times"></i></button>
+            <img :src="mbZoom?.src" alt="">
+            <p x-show="mbZoom?.caption" x-text="mbZoom?.caption"></p>
+        </div>
     </div>
 
 </x-app-layout>

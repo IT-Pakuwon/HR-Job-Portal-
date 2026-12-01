@@ -3,7 +3,7 @@ const root=document.getElementById('vms-setup-page'); if(!root)return;
 const base=root.dataset.base, form=document.getElementById('setup-form'), dialog=document.getElementById('vms-document-modal'), error=document.getElementById('setup-error');
 let busy=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const notify=(icon,text)=>Swal.fire({icon,title:icon==='success'?'Success':'Data belum disimpan',text,confirmButtonColor:'#2563eb'});
+const notify=(icon,text)=>Swal.fire({icon,title:icon==='success'?'Success':'Data belum disimpan',text,confirmButtonColor:'var(--color-sky-700, #2563eb)'});
 async function request(url,method='GET',data){const r=await fetch(url,{method,credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':form.elements._token.value},...(data?{body:JSON.stringify(data)}:{})});const result=await r.json().catch(()=>({}));if(!r.ok)throw Error(Object.values(result.errors||{}).flat().join('\n')||result.message||'Permintaan gagal. Silakan coba kembali.');return result;}
 const flag=field=>({data:field,render:(v,t,row)=>t==='display'?`<label class="vms-document-switch"><input type="checkbox" data-field="${field}" data-id="${Number(row.id)}" data-old="${Number(v)}" aria-label="${field==='is_mandatory'?'Mandatory':'Published'} ${esc(row.document_name)}" ${Number(v)===1?'checked':''}><span></span></label>`:Number(v)===1?'Yes':'No'});
 const exportOptions={columns:[0,1,2,3,4],format:{body:v=>{const el=document.createElement('div');el.innerHTML=v;const s=el.querySelector('input')?(el.querySelector('input').checked?'Yes':'No'):el.textContent;return /^[\s\uFEFF]*[=+@-]/.test(s)?"'"+s:s;}}};

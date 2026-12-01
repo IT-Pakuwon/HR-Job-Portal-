@@ -261,7 +261,7 @@
             .dsh-av { width: 20px; height: 20px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; margin-left: -6px; border: 2px solid var(--dsh-av-ring, #fff); transition: transform .15s ease; }
             .dsh-av:first-child { margin-left: 0; }
             .dsh-wait:hover .dsh-av { transform: translateY(-2px); }
-            .dsh-av-me { box-shadow: 0 0 0 1.5px #56b1f3; }
+            .dsh-av-me { box-shadow: 0 0 0 1.5px var(--color-sky-600, #56b1f3); }
             .dark .dsh-wait { --dsh-av-ring: #1e293b; }
         `;
         document.head.appendChild(st);
@@ -507,7 +507,7 @@
             return `
                 <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30">
                     <td class="whitespace-nowrap px-3 py-2 align-top">
-                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-cyan-700 dark:hover:bg-cyan-600">${row.docid}</a>
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${row.docid}</a>
                     </td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.cpnyid || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.departementid || "-"}</td>

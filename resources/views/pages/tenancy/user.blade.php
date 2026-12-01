@@ -287,19 +287,19 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
             box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
         }
         .ts-select2-container.select2-container--default.select2-container--focus .select2-selection--multiple {
-            border-color: rgb(86 177 243) !important;
+            border-color: var(--color-sky-600, #56b1f3) !important;
         }
         .ts-select2-container.select2-container--default .select2-selection--multiple .select2-selection__choice {
             border-radius: 9999px;
-            background: rgb(238 242 255);
-            border: 1px solid rgb(199 210 254);
-            color: rgb(67 56 202);
+            background: var(--color-sky-50, #eef2ff);
+            border: 1px solid var(--color-sky-200, #c7d2fe);
+            color: var(--color-sky-800, #4338ca);
             font-size: 12px;
             padding: 1px 8px;
         }
-        .ts-select2-container.select2-container--default .select2-selection--multiple .select2-selection__choice__remove { color: rgb(123 200 255); margin-right: 4px; }
+        .ts-select2-container.select2-container--default .select2-selection--multiple .select2-selection__choice__remove { color: var(--color-sky-400, #7bc8ff); margin-right: 4px; }
         .ts-select2-container.select2-container--default .select2-selection--single:hover {
-            border-color: rgb(199 210 254) !important;
+            border-color: var(--color-sky-200, #c7d2fe) !important;
             background-color: #fff !important;
         }
         .ts-select2-container.select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -314,18 +314,18 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
             right: 10px !important;
         }
         .ts-select2-container.select2-container--default .select2-selection--single .select2-selection__arrow b {
-            border-color: #7bc8ff transparent transparent transparent !important;
+            border-color: var(--color-sky-400, #7bc8ff) transparent transparent transparent !important;
             border-width: 5px 4px 0 4px !important;
         }
         .ts-select2-container.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
-            border-color: transparent transparent #7bc8ff transparent !important;
+            border-color: transparent transparent var(--color-sky-400, #7bc8ff) transparent !important;
             border-width: 0 4px 5px 4px !important;
         }
         .ts-select2-container.select2-container--default.select2-container--focus .select2-selection--single,
         .ts-select2-container.select2-container--default.select2-container--open .select2-selection--single {
-            border-color: #56b1f3 !important;
+            border-color: var(--color-sky-600, #56b1f3) !important;
             background-color: #fff !important;
-            box-shadow: 0 0 0 3px rgba(86, 177, 243, 0.15);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);
         }
         .ts-select2-container.select2-container--default .select2-selection--single .select2-selection__placeholder {
             color: rgb(148 163 184);
@@ -337,7 +337,7 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
             box-shadow: none;
         }
         html.dark .ts-select2-container.select2-container--default .select2-selection--single:hover {
-            border-color: rgba(123, 200, 255, 0.4) !important;
+            border-color: color-mix(in srgb, var(--color-sky-400, #7bc8ff) 40%, transparent) !important;
             background-color: rgba(255, 255, 255, 0.08) !important;
         }
         html.dark .ts-select2-container.select2-container--default.select2-container--focus .select2-selection--single,
@@ -358,12 +358,12 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
             border-radius: 0.5rem !important;
         }
         .ts-select2-dropdown .select2-results__option--highlighted[aria-selected] {
-            background-color: #e3f3ff !important;
-            color: #1c71ae !important;
+            background-color: var(--color-sky-50, #e3f3ff) !important;
+            color: var(--color-sky-800, #1c71ae) !important;
         }
         .ts-select2-dropdown .select2-results__option[aria-selected="true"] {
-            background-color: #e3f3ff !important;
-            color: #1c71ae !important;
+            background-color: var(--color-sky-50, #e3f3ff) !important;
+            color: var(--color-sky-800, #1c71ae) !important;
             font-weight: 600;
         }
         html.dark .ts-select2-dropdown.select2-dropdown {
@@ -381,7 +381,7 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
         }
         html.dark .ts-select2-dropdown .select2-results__option--highlighted[aria-selected],
         html.dark .ts-select2-dropdown .select2-results__option[aria-selected="true"] {
-            background-color: #3193da !important;
+            background-color: var(--color-sky-700, #3193da) !important;
             color: #fff !important;
         }
         .ts-select2-container.select2-container--disabled .select2-selection--single {
@@ -905,7 +905,7 @@ class="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2.5 pl-10 pr-3 
                     text: 'Password will be reset to the default password.',
                     showCancelButton: true,
                     confirmButtonText: 'Yes, reset it',
-                    confirmButtonColor: '#3193da',
+                    confirmButtonColor: 'var(--color-sky-700, #3193da)',
                 }).then(function(result) {
                     if (!result.isConfirmed) return;
 

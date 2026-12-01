@@ -48,11 +48,11 @@
     .tr-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: .125rem .625rem; font-size: 11px; font-weight: 600; white-space: nowrap; }
     .tr-late { color: #b45309; background: rgba(245, 158, 11, .12); }
     .tr-ok { color: #475569; background: rgba(100, 116, 139, .12); }
-    .tr-blue { color: #1d4ed8; background: rgba(59, 130, 246, .12); }
+    .tr-blue { color: var(--color-sky-800, #1d4ed8); background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 12%, transparent); }
     .tr-green { color: #15803d; background: rgba(34, 197, 94, .12); }
     .dark .tr-late { color: #fbbf24; background: rgba(245, 158, 11, .15); }
     .dark .tr-ok { color: #cbd5e1; background: rgba(148, 163, 184, .15); }
-    .dark .tr-blue { color: #93c5fd; background: rgba(59, 130, 246, .18); }
+    .dark .tr-blue { color: var(--color-sky-300, #93c5fd); background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 18%, transparent); }
     .dark .tr-green { color: #86efac; background: rgba(34, 197, 94, .15); }
 </style>
 

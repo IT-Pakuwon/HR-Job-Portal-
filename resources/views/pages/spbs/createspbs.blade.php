@@ -2549,7 +2549,7 @@
                     cancelButtonText: 'Batal',
                     reverseButtons: true,
                     focusCancel: true,
-                    confirmButtonColor: '#2563eb',
+                    confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                     cancelButtonColor: '#6b7280'
                 });
 

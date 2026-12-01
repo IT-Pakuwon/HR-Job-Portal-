@@ -610,7 +610,7 @@
                         showCancelButton: true,
                         confirmButtonText: 'Ya, Update',
                         cancelButtonText: 'Batal',
-                        confirmButtonColor: '#2563eb',
+                        confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                         cancelButtonColor: '#6b7280',
                     }).then(function (result) {
                         if (!result.isConfirmed) {

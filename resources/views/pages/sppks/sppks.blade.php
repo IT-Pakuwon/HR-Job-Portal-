@@ -133,8 +133,8 @@
 
         <style>
             .track-tab.active {
-                background: rgba(86, 177, 243, .12);
-                border-color: rgba(86, 177, 243);
+                background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);
+                border-color: var(--color-sky-600, #56b1f3);
             }
         </style>
 

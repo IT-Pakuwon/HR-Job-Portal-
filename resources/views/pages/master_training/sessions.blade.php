@@ -313,7 +313,7 @@
             height: 46px; display: flex; align-items: center; border: 1.5px dashed #cbd5e1;
             border-radius: 0.75rem; background: #f8fafc; transition: border-color .15s, background .15s;
         }
-        #quotaModal .select2-container--default .select2-selection--single:hover { border-color: #2563eb; background: #eff6ff; }
+        #quotaModal .select2-container--default .select2-selection--single:hover { border-color: var(--color-sky-700, #2563eb); background: var(--color-sky-50, #eff6ff); }
         #quotaModal .select2-container--default .select2-selection--single .select2-selection__rendered {
             line-height: 46px; padding-left: 14px; color: #111827; font-size: 0.875rem;
         }
@@ -321,19 +321,19 @@
         #quotaModal .select2-container--default .select2-selection--single .select2-selection__arrow { height: 44px; right: 8px; }
         #quotaModal .select2-container--default.select2-container--focus .select2-selection--single,
         #quotaModal .select2-container--default.select2-container--open .select2-selection--single {
-            border: 1.5px solid #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(49, 147, 218, .15);
+            border: 1.5px solid var(--color-sky-700, #2563eb); background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-700, #3193da) 15%, transparent);
         }
         #quotaModal .select2-dropdown { border: 1px solid #e2e8f0; border-radius: 0.75rem; box-shadow: 0 10px 25px rgba(0, 0, 0, .12); overflow: hidden; }
         #quotaModal .select2-search--dropdown { padding: 8px; }
         #quotaModal .select2-search--dropdown .select2-search__field { border-radius: 0.5rem; border: 1px solid #cbd5e1; padding: 6px 10px; }
         #quotaModal .select2-results__option { padding: 8px 14px; font-size: 0.875rem; }
-        #quotaModal .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: #2563eb; color: #fff; }
+        #quotaModal .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: var(--color-sky-700, #2563eb); color: #fff; }
 
         .dark #quotaModal .select2-container--default .select2-selection--single { background: #111827; border-color: #4b5563; }
-        .dark #quotaModal .select2-container--default .select2-selection--single:hover { border-color: #60a5fa; background: #1e293b; }
+        .dark #quotaModal .select2-container--default .select2-selection--single:hover { border-color: var(--color-sky-400, #60a5fa); background: #1e293b; }
         .dark #quotaModal .select2-container--default .select2-selection--single .select2-selection__rendered { color: #fff; }
         .dark #quotaModal .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #94a3b8; }
-        .dark #quotaModal .select2-container--default.select2-container--open .select2-selection--single { background: #111827; border-color: #60a5fa; }
+        .dark #quotaModal .select2-container--default.select2-container--open .select2-selection--single { background: #111827; border-color: var(--color-sky-400, #60a5fa); }
         .dark #quotaModal .select2-dropdown { background: #1f2937; border-color: #374151; color: #fff; }
         .dark #quotaModal .select2-search--dropdown .select2-search__field { background: #111827; border-color: #4b5563; color: #fff; }
         .dark #quotaModal .select2-results__option { color: #fff; }
@@ -1172,7 +1172,7 @@
 
             const statusConfirm = {
                 PUBLISHED: { title: 'Open this schedule for registration?', text: 'Employees will be able to register again.', icon: 'question', confirmButtonText: 'Yes, open', confirmButtonColor: '#16a34a' },
-                CLOSED: { title: 'Close registration?', text: 'Employees will no longer be able to register for this schedule.', icon: 'question', confirmButtonText: 'Close', confirmButtonColor: '#2563eb' },
+                CLOSED: { title: 'Close registration?', text: 'Employees will no longer be able to register for this schedule.', icon: 'question', confirmButtonText: 'Close', confirmButtonColor: 'var(--color-sky-700, #2563eb)' },
                 CANCELLED: { title: 'Cancel this schedule?', text: 'This cannot be undone.', icon: 'warning', confirmButtonText: 'Cancel Schedule', confirmButtonColor: '#dc2626' },
             };
             const statusToastLabel = { PUBLISHED: 'published', CLOSED: 'closed', CANCELLED: 'cancelled' };
@@ -1635,7 +1635,7 @@
         #scheduleModal .select2-container--default.select2-container--focus .select2-selection--single,
         #quotaModal .select2-container--default.select2-container--focus .select2-selection--single,
         #scheduleModal .select2-container--default.select2-container--open .select2-selection--single,
-        #quotaModal .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--color-blue-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+        #quotaModal .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 14%, transparent); }
         #scheduleModal .select2-container--default .select2-results__option--highlighted[aria-selected],
         #quotaModal .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: var(--color-blue-600); color: #fff; }
         #scheduleModal .select2-dropdown,
@@ -1651,13 +1651,13 @@
         .dark #scheduleModal .select2-container--default.select2-container--focus .select2-selection--single,
         .dark #quotaModal .select2-container--default.select2-container--focus .select2-selection--single,
         .dark #scheduleModal .select2-container--default.select2-container--open .select2-selection--single,
-        .dark #quotaModal .select2-container--default.select2-container--open .select2-selection--single { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2); }
+        .dark #quotaModal .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--color-sky-400, #60a5fa); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-400, #60a5fa) 20%, transparent); }
         .dark #scheduleModal .select2-dropdown,
         .dark #quotaModal .select2-dropdown { border-color: #374151; }
         #scheduleModal .step-circle.is-active, #scheduleModal .step-circle.is-done { background-color: var(--color-blue-600); border-color: var(--color-blue-600); color: #fff; }
         #scheduleModal .step-label.is-active { color: var(--color-blue-600); }
         .dark #scheduleModal .step-circle.is-active, .dark #scheduleModal .step-circle.is-done { background-color: var(--color-blue-600); border-color: var(--color-blue-600); color: #fff; }
-        .dark #scheduleModal .step-label.is-active { color: #93c5fd; }
-        .training-quill:focus-within { border-color: var(--color-blue-500) !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+        .dark #scheduleModal .step-label.is-active { color: var(--color-sky-300, #93c5fd); }
+        .training-quill:focus-within { border-color: var(--color-blue-500) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 14%, transparent); }
     </style>
 </x-app-layout>

@@ -73,7 +73,7 @@
             icon: 'error',
             title: 'Error',
             text: message,
-            confirmButtonColor: '#56b1f3',
+            confirmButtonColor: 'var(--color-sky-600, #56b1f3)',
             ...swalDarkTheme
         });
     }

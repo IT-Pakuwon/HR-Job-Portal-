@@ -132,10 +132,10 @@
                                 <x-card-chart.insight-lamp :text="$insightDivision['text']" :type="$insightDivision['type']" />
                             @endif
                             <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                                <span class="h-2.5 w-2.5 rounded-sm" style="background:#56b1f3"></span> Job
+                                <span class="h-2.5 w-2.5 rounded-sm" style="background:var(--color-sky-600, #56b1f3)"></span> Job
                             </span>
                             <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                                <span class="h-2.5 w-2.5 rounded-sm" style="background:#3B82F6"></span> Self
+                                <span class="h-2.5 w-2.5 rounded-sm" style="background:var(--color-sky-600, #3b82f6)"></span> Self
                             </span>
                         </div>
                     </x-slot:headerEnd>
@@ -229,12 +229,12 @@
                         <div class="inline-flex rounded-full bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
                             <button type="button" @click="jobTableTab = 'jobs'"
                                 class="rounded-full px-3 py-1 transition"
-                                :class="jobTableTab === 'jobs' ? 'bg-white text-cyan-600 shadow-sm dark:bg-slate-900 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'">
+                                :class="jobTableTab === 'jobs' ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'">
                                 Candidates per Job
                             </button>
                             <button type="button" @click="jobTableTab = 'prf'"
                                 class="rounded-full px-3 py-1 transition"
-                                :class="jobTableTab === 'prf' ? 'bg-white text-cyan-600 shadow-sm dark:bg-slate-900 dark:text-cyan-400' : 'text-slate-500 dark:text-slate-400'">
+                                :class="jobTableTab === 'prf' ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'">
                                 PRF → Job Posted
                             </button>
                         </div>

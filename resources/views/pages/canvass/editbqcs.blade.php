@@ -317,8 +317,8 @@
         #loadingSpinnerContainer .loading-spinner {
             width: 24px;
             height: 24px;
-            border: 3px solid #dbeafe;
-            border-top-color: #2563eb;
+            border: 3px solid var(--color-sky-100, #dbeafe);
+            border-top-color: var(--color-sky-700, #2563eb);
             border-radius: 9999px;
             animation: spin 0.8s linear infinite;
         }
@@ -588,7 +588,7 @@
                             text: 'BQ ID: ' + data.bqid,
                             icon: 'success',
                             confirmButtonText: 'OK',
-                            confirmButtonColor: '#3193da',
+                            confirmButtonColor: 'var(--color-sky-700, #3193da)',
                             allowOutsideClick: false,
                             allowEscapeKey: false
                         });
@@ -888,7 +888,7 @@
                     confirmButtonText: 'Replace All Details',
                     denyButtonText: 'Append Rows',
                     cancelButtonText: 'Cancel',
-                    confirmButtonColor: '#3193da',
+                    confirmButtonColor: 'var(--color-sky-700, #3193da)',
                     denyButtonColor: '#059669',
                 });
 

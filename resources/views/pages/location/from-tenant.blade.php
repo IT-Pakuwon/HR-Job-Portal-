@@ -415,7 +415,7 @@
                                 If the store is on both floors, cancel and use "Add new".</p>`,
                         showCancelButton: true,
                         confirmButtonText: 'Move and use',
-                        confirmButtonColor: '#2563eb',
+                        confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                         preConfirm: () => {
                             const location_id = $('#move-location').val();
                             if (!location_id) {
@@ -439,7 +439,7 @@
                             <input id="new-sub-name" maxlength="255" class="${this.fieldCss} uppercase" value="${this.safe(r.name)}">`,
                         showCancelButton: true,
                         confirmButtonText: 'Add',
-                        confirmButtonColor: '#2563eb',
+                        confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                         preConfirm: () => {
                             const location_id = $('#new-sub-location').val();
                             const name = $('#new-sub-name').val().trim();
@@ -472,7 +472,7 @@
                         inputValue: r.name.trim().toUpperCase(),
                         showCancelButton: true,
                         confirmButtonText: 'Rename and use',
-                        confirmButtonColor: '#2563eb',
+                        confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                         inputValidator: (v) => v.trim() ? null : 'Please fill the new name.',
                     }).then((result) => {
                         if (result.isConfirmed) this.resolve(r, 'POST', { sub_location_id: s.id, name: result.value.trim() }, 'Sub Location renamed');
@@ -546,7 +546,7 @@
                         html: list(picked.map(r => `<b>${safe(r.name.trim().toUpperCase())}</b><br><span style="color:#6b7280">${safe((this.sites[r.site] || []).find(l => l.id === r.location_id)?.name || '')}</span>`)),
                         showCancelButton: true,
                         confirmButtonText: 'Add',
-                        confirmButtonColor: '#2563eb',
+                        confirmButtonColor: 'var(--color-sky-700, #2563eb)',
                     }).then((result) => {
                         if (result.isConfirmed) this.add(picked.map(r => ({ site: r.site, location_id: r.location_id, name: r.name.trim() })));
                     });

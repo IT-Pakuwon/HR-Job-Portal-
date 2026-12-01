@@ -1,6 +1,7 @@
 @php($isEmbed = request()->boolean('embed') || request()->routeIs('my-page') || request()->header('Sec-Fetch-Dest') === 'iframe')
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+{{-- data-accent = the user's theme color (resources/css/additional-styles/accent-themes.css) --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-accent="{{ auth()->user()?->pref('theme_color') ?? 'sky' }}">
 
 <head>
     <meta charset="utf-8">
@@ -15,7 +16,6 @@
     @include('layouts.status')
     @include('layouts.calendar')
     @include('layouts.sidebar')
-    @include('layouts.manual')
     @include('layouts.calendar')
 
 
@@ -115,6 +115,13 @@
     @if ($isEmbed && !request()->routeIs('my-page'))
         @include('layouts.partials.embed-mobile')
     @endif
+
+    <!-- ================= THEME COLOR ================= -->
+    <script>
+        // For scripts that can't use CSS variables (charts): themeColor(600, '#56b1f3') = that shade as hex.
+        window.themeColor = (shade, fallback) =>
+            getComputedStyle(document.documentElement).getPropertyValue('--color-sky-' + shade).trim() || fallback;
+    </script>
 
     <!-- ================= DARK MODE INIT ================= -->
     <script>

@@ -68,14 +68,42 @@ class User extends Authenticatable
         'is_darkmode' => 'boolean',
     ];
 
-    // Where the header bell's list opens (ms_user.notif_panel, picked on the
-    // Profile page): 'default' = under the bell, 'right' = drawer from the right.
-    public const NOTIF_PANELS = ['default', 'right'];
+    // This user's sys_user_pref rows, loaded once per request.
+    protected ?array $prefCache = null;
+
+    // A display preference from the Profile page (keys and values: SysUserPref::OPTIONS).
+    public function pref(string $key): string
+    {
+        if ($this->prefCache === null) {
+            try {
+                $this->prefCache = SysUserPref::where('username', $this->username)->pluck('pref_value', 'pref_key')->all();
+            } catch (\Throwable $e) {
+                // Table not created on this server yet: pages still load with the defaults.
+                $this->prefCache = [];
+            }
+        }
+
+        $value = $this->prefCache[$key] ?? null;
+
+        return in_array($value, SysUserPref::OPTIONS[$key], true) ? $value : SysUserPref::OPTIONS[$key][0];
+    }
+
+    public function savePref(string $key, string $value): void
+    {
+        $now = now();
+
+        SysUserPref::upsert(
+            [['username' => $this->username, 'pref_key' => $key, 'pref_value' => $value, 'created_at' => $now, 'updated_at' => $now]],
+            ['username', 'pref_key'],
+            ['pref_value', 'updated_at']
+        );
+
+        $this->prefCache = null;
+    }
 
     public function notifPanel(): string
     {
-        // Column not added yet = null, so the header still works with the default.
-        return in_array($this->notif_panel, self::NOTIF_PANELS, true) ? $this->notif_panel : 'default';
+        return $this->pref('notif_panel');
     }
 
     public function originCompany()

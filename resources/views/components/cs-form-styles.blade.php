@@ -11,11 +11,11 @@
         border: 1px solid #d1d5db !important; border-radius: .5rem !important; background: #fff; transition: border-color .15s, box-shadow .15s;
     }
     #cvTable .qty-input:focus, #cvTable .note-input:focus, #cvTable .price-input:focus, #cvTable .vendornote:focus, #csForm #csnote:focus {
-        outline: none; border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,.14) !important;
+        outline: none; border-color: var(--color-sky-600) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent) !important;
     }
     #csForm #csnote { padding: .75rem 1rem; font-size: .8125rem; }
     #cvTable .btn-lastprice { border-radius: .5rem; transition: all .15s; }
-    #cvTable .btn-lastprice:hover { border-color: #3b82f6; background: #eff6ff; }
+    #cvTable .btn-lastprice:hover { border-color: var(--color-sky-600); background: var(--color-sky-50); }
     .dark #cvTable .qty-input, .dark #cvTable .note-input, .dark #cvTable .price-input, .dark #cvTable .vendornote, .dark #csForm #csnote { background: #1f2937; border-color: #4b5563 !important; }
     /* roomier cells, readable inputs */
     #cvTable tbody td { padding: .75rem .75rem; vertical-align: middle; font-size: 13px; }

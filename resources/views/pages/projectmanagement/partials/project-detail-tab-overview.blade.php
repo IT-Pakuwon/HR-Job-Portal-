@@ -10,7 +10,7 @@
     #detailProjectDescription ul,
     #detailProjectDescription li[data-list="bullet"] { list-style-type: disc; }
     #detailProjectDescription ul { padding-left: 1.25rem; }
-    #detailProjectDescription a { color: #0284c7; text-decoration: underline; }
+    #detailProjectDescription a { color: var(--color-sky-700, #0284c7); text-decoration: underline; }
 </style>
 <div x-show="shows('overview')">
     <div x-show="fullscreen || kind === 'subtask'" class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">

@@ -252,8 +252,26 @@ Route::post('/my-page/reset-password', [App\Http\Controllers\MyPageController::c
 Route::post('/my-page/logout', [App\Http\Controllers\MyPageController::class, 'logout'])->name('my-page.logout');
 
 Route::get('/login', function () {
+    // "Not you?" on the login page: forget the name kept in this browser
+    if (request()->boolean('forget')) {
+        return redirect()->route('login')->withoutCookie('login_visitor');
+    }
+
     return view('auth.login');
 })->name('login');
+
+// Waiting-approval count for the person this browser remembers; same number as the Approval dashboard.
+// No session needed: the name comes only from the encrypted cookie set at sign-in, and only a count goes out.
+Route::get('/login/approvals', function () {
+    $visitor = json_decode((string) request()->cookie('login_visitor'), true);
+    $user    = empty($visitor['user']) ? null : User::where('status', 'A')->where('username', $visitor['user'])->first();
+
+    return response()->json([
+        'waiting' => $user
+            ? app(App\Http\Controllers\ApprovalDashboardController::class)->waitingForUser($user)->count()
+            : null,
+    ]);
+})->middleware('throttle:30,1')->name('login.approvals');
 
 Route::post('/login', function (Request $request) {
     $credentials = $request->validate([
@@ -275,6 +293,17 @@ Route::post('/login', function (Request $request) {
     }
 
     Auth::login($user, $request->boolean('remember'));
+
+    // Lets the login page greet this person by name next time (kept for a year, encrypted).
+    // The name is the first word that is not just an initial such as "M."
+    $words = preg_split('/\s+/', trim((string) $user->name));
+    $first = collect($words)->first(fn ($w) => strlen($w) > 2 && !str_ends_with($w, '.')) ?? $words[0];
+
+    Illuminate\Support\Facades\Cookie::queue('login_visitor', json_encode([
+        'name' => Illuminate\Support\Str::title($first),
+        'user' => $user->username,
+        'at'   => time(),
+    ]), 60 * 24 * 365);
 
     return redirect()->intended('/dashboard');
 })->name('login.submit'); // ✅ FIXED (was duplicate)
@@ -2927,7 +2956,7 @@ Route::middleware(['auth'])->group(function () {
         // so these stay outside the 'admin' middleware group below.
         Route::post('/settings/darkmode', [UsersController::class, 'updateDarkmode'])->name('darkmode.update.custom');
         Route::post('/settings/profile-photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
-        Route::post('/settings/notification-panel', [ProfileController::class, 'updateNotificationPanel'])->name('profile.notif-panel.update');
+        Route::post('/settings/preference', [ProfileController::class, 'updatePreference'])->name('profile.preference.update');
         Route::get('/settings/account/barcode-image', [ProfileController::class, 'barcodeImage'])->name('profile.barcode.image');
         Route::get('/settings/account/qr-image', [ProfileController::class, 'qrImage'])->name('profile.qr.image');
         Route::get('/settings/account/qr-checkin-image', [ProfileController::class, 'qrCheckinImage'])->name('profile.qr.checkin.image');

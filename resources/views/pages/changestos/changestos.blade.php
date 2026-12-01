@@ -19,11 +19,11 @@
 
         /* On Progress */
         .status-filter[data-status="P"].active .status-card {
-            background-color: rgb(191 219 254);
+            background-color: var(--color-sky-200, #bfdbfe);
             /* blue-200 */
-            border-color: rgb(29 78 216);
+            border-color: var(--color-sky-800, #1d4ed8);
             /* blue-700 */
-            color: rgb(29 78 216);
+            color: var(--color-sky-800, #1d4ed8);
         }
 
         /* Reject */

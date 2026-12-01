@@ -1,0 +1,80 @@
+/* Theme colors picked on the Profile page (<html data-accent="...">).
+   Every accent utility (indigo, blue, violet, purple, sky) resolves to the --color-sky-* scale,
+   so a theme only swaps that scale. Sky is the default and lives in app.css.
+   --accent-rgb is shade 600 as "r, g, b" for rgba() shadows.
+   Keys must match App\Models\SysUserPref::OPTIONS. */
+
+html[data-accent="teal"] {
+    --color-sky-50: #e6faf7;
+    --color-sky-100: #ccf4ee;
+    --color-sky-200: #a3e9df;
+    --color-sky-300: #79dccf;
+    --color-sky-400: #4fcbbd;
+    --color-sky-500: #35bbad;
+    --color-sky-600: #22a699;
+    --color-sky-700: #0f857b;
+    --color-sky-800: #0f6b64;
+    --color-sky-900: #104a46;
+    --color-sky-950: #07302d;
+    --accent-rgb: 34, 166, 153;
+}
+
+html[data-accent="indigo"] {
+    --color-sky-50: #eef0ff;
+    --color-sky-100: #e0e3ff;
+    --color-sky-200: #c7ccfe;
+    --color-sky-300: #adb3fc;
+    --color-sky-400: #9197f8;
+    --color-sky-500: #7d80f3;
+    --color-sky-600: #6b6bea;
+    --color-sky-700: #5451d6;
+    --color-sky-800: #4340ac;
+    --color-sky-900: #302e78;
+    --color-sky-950: #1e1c4b;
+    --accent-rgb: 107, 107, 234;
+}
+
+html[data-accent="purple"] {
+    --color-sky-50: #f5efff;
+    --color-sky-100: #ede2ff;
+    --color-sky-200: #dcc8fe;
+    --color-sky-300: #c9a8fc;
+    --color-sky-400: #b487f8;
+    --color-sky-500: #a46ff2;
+    --color-sky-600: #9358e6;
+    --color-sky-700: #7c3fce;
+    --color-sky-800: #6432a6;
+    --color-sky-900: #462574;
+    --color-sky-950: #2c1649;
+    --accent-rgb: 147, 88, 230;
+}
+
+html[data-accent="rose"] {
+    --color-sky-50: #fff0f3;
+    --color-sky-100: #ffe0e6;
+    --color-sky-200: #fec5d0;
+    --color-sky-300: #fda2b3;
+    --color-sky-400: #f97a93;
+    --color-sky-500: #f15c7b;
+    --color-sky-600: #e34468;
+    --color-sky-700: #c92a54;
+    --color-sky-800: #a32046;
+    --color-sky-900: #721a35;
+    --color-sky-950: #480d20;
+    --accent-rgb: 227, 68, 104;
+}
+
+html[data-accent="slate"] {
+    --color-sky-50: #f1f5f9;
+    --color-sky-100: #e2e8f0;
+    --color-sky-200: #cbd5e1;
+    --color-sky-300: #b0bccd;
+    --color-sky-400: #8fa0b6;
+    --color-sky-500: #788aa3;
+    --color-sky-600: #62748e;
+    --color-sky-700: #475569;
+    --color-sky-800: #334155;
+    --color-sky-900: #1e293b;
+    --color-sky-950: #0f172a;
+    --accent-rgb: 98, 116, 142;
+}

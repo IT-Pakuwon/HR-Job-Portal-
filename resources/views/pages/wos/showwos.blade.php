@@ -1694,7 +1694,7 @@
                         showCancelButton: true,
                         confirmButtonText: "Yes, Process",
                         cancelButtonText: "Cancel",
-                        confirmButtonColor: "#3193da",
+                        confirmButtonColor: "var(--color-sky-700, #3193da)",
                     }).then((result) => {
                         if (!result.isConfirmed) return;
 

@@ -1,32 +1,18 @@
 <div x-data="{
         open: null,
-        page: 1,
-        perPage: 10,
-        totalItems: 19,
-        get totalPages() { return Math.ceil(this.totalItems / this.perPage); },
-        visible(i) { return Math.ceil(i / this.perPage) === this.page; },
-        goToPage(p) {
-            if (p < 1 || p > this.totalPages) return;
-            this.page = p;
-            this.open = null;
-            document.getElementById('faq-top')?.scrollIntoView({ behavior: 'smooth' });
-        }
-    }" class="max-w-9xl mx-auto space-y-6 p-2">
-    <!-- HEADER -->
-    <div id="faq-top" class="mb-10">
-        <h1 class="text-3xl font-bold tracking-tight text-gray-800 dark:text-white">
-            Frequently Asked Questions
-        </h1>
-        <p class="mt-2 text-gray-500 dark:text-gray-400">
-            Common questions regarding the system.
-        </p>
-    </div>
+        q: '',
+        match(el) { return el.textContent.toLowerCase().includes(this.q.trim().toLowerCase()); }
+    }">
+    <label class="mb-search mb-search-lg faq-search">
+        <i class="fas fa-search"></i>
+        <input type="text" x-model="q" placeholder="Search a question..." autocomplete="off">
+    </label>
 
     <!-- FAQ LIST -->
-    <div class="space-y-3">
+    <div x-ref="list">
 
         {{-- 1 --}}
-        <div class="faq-card" x-show="visible(1)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 1 ? open = null : open = 1" class="faq-question">
                 1. Credential yang digunakan? Jika belum punya?
             </button>
@@ -43,7 +29,7 @@
         </div>
 
         {{-- 2 --}}
-        <div class="faq-card" x-show="visible(2)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 2 ? open = null : open = 2" class="faq-question">
                 2. Jika muncul approval belum di-set IT?
             </button>
@@ -58,7 +44,7 @@
 
 
         {{-- 3 --}}
-        <div class="faq-card" x-show="visible(3)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 3 ? open = null : open = 3" class="faq-question">
                 3. Jika ada approval yang ingin diubah?
             </button>
@@ -72,7 +58,7 @@
         </div>
 
         {{-- 4 --}}
-        <div class="faq-card" x-show="visible(4)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 4 ? open = null : open = 4" class="faq-question">
                 4. Jika ada pertanyaan mengenai budget yang tidak ada / project dadakan?
             </button>
@@ -88,7 +74,7 @@
         </div>
 
         {{-- 5 --}}
-        <div class="faq-card" x-show="visible(5)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 5 ? open = null : open = 5" class="faq-question">
                 5. Jika kode barang tidak ada?
             </button>
@@ -104,7 +90,7 @@
         </div>
 
         {{-- 6 --}}
-        <div class="faq-card" x-show="visible(6)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 6 ? open = null : open = 6" class="faq-question">
                 6. Jika tidak tahu WO menggunakan budget siapa?
             </button>
@@ -119,7 +105,7 @@
         </div>
 
         {{-- 7 --}}
-        <div class="faq-card" x-show="visible(7)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 7 ? open = null : open = 7" class="faq-question">
                 7. Jika ingin mengecek SPPBJK/SPB di mana?
             </button>
@@ -133,7 +119,7 @@
         </div>
 
         {{-- 8 --}}
-        <div class="faq-card" x-show="visible(8)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 8 ? open = null : open = 8" class="faq-question">
                 8. Jika budget yang sudah di-submit salah, bolehkah import ulang file yang sama?
             </button>
@@ -152,7 +138,7 @@
         </div>
 
         {{-- 9 --}}
-        <div class="faq-card" x-show="visible(9)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 9 ? open = null : open = 9" class="faq-question">
                 9. Jika ada penambahan row budget baru, apakah harus import semua data lagi?
             </button>
@@ -170,7 +156,7 @@
         </div>
 
         {{-- 10 --}}
-        <div class="faq-card" x-show="visible(10)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 10 ? open = null : open = 10" class="faq-question">
                 10. Mengapa file budget tidak dapat di-import?
             </button>
@@ -189,7 +175,7 @@
         </div>
 
         {{-- 11 --}}
-        <div class="faq-card" x-show="visible(11)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 11 ? open = null : open = 11" class="faq-question">
                 11. BQ SPPJ atau SPPT dibuat di mana?
             </button>
@@ -207,7 +193,7 @@
         </div>
 
         {{-- 12 --}}
-        <div class="faq-card" x-show="visible(12)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 12 ? open = null : open = 12" class="faq-question">
                 12. Apakah CS bisa di-approve jika budget kurang?
             </button>
@@ -227,7 +213,7 @@
         </div>
 
         {{-- 13 --}}
-        <div class="faq-card" x-show="visible(13)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 13 ? open = null : open = 13" class="faq-question">
                 13. Apakah BQ bisa di-edit?
             </button>
@@ -245,7 +231,7 @@
         </div>
 
         {{-- 14 --}}
-        <div class="faq-card" x-show="visible(14)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 14 ? open = null : open = 14" class="faq-question">
                 14. Apakah attachment bisa dihapus setelah di-upload?
             </button>
@@ -263,7 +249,7 @@
         </div>
 
         {{-- 15 --}}
-        <div class="faq-card" x-show="visible(15)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 15 ? open = null : open = 15" class="faq-question">
                 15. Jika membuat PRF namun belum ada approval?
             </button>
@@ -281,7 +267,7 @@
         </div>
 
         {{-- 16 --}}
-        <div class="faq-card" x-show="visible(16)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 16 ? open = null : open = 16" class="faq-question">
                 16. Apakah pembuatan Event di Event Calendar perlu approval?
             </button>
@@ -299,7 +285,7 @@
         </div>
 
         {{-- 17 --}}
-        <div class="faq-card" x-show="visible(17)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 17 ? open = null : open = 17" class="faq-question">
                 17. Kenapa lokasi event yang saya pilih tidak bisa dibooking?
             </button>
@@ -319,7 +305,7 @@
         </div>
 
         {{-- 18 --}}
-        <div class="faq-card" x-show="visible(18)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 18 ? open = null : open = 18" class="faq-question">
                 18. Apa perbedaan Ticket Support di menu Operation Teknik dengan IT Support?
             </button>
@@ -343,7 +329,7 @@
         </div>
 
         {{-- 19 --}}
-        <div class="faq-card" x-show="visible(19)">
+        <div class="faq-card" x-show="match($el)">
             <button @click="open === 19 ? open = null : open = 19" class="faq-question">
                 19. Berapa lama saya bisa reopen tiket Operation Teknik yang sudah Completed?
             </button>
@@ -362,26 +348,8 @@
 
     </div>
 
-    <!-- PAGINATION -->
-    <div class="flex items-center justify-between border-t border-gray-200 pt-4 dark:border-gray-700"
-        x-show="totalPages > 1">
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-            Page <span x-text="page"></span> of <span x-text="totalPages"></span>
-        </p>
-        <div class="flex items-center gap-1">
-            <button @click="goToPage(page - 1)" :disabled="page === 1"
-                class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">
-                Prev
-            </button>
-            <template x-for="p in totalPages" :key="p">
-                <button @click="goToPage(p)"
-                    :class="p === page ? 'bg-gray-900 text-white dark:bg-blue-600' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'"
-                    class="h-8 w-8 rounded-lg text-sm font-medium transition" x-text="p"></button>
-            </template>
-            <button @click="goToPage(page + 1)" :disabled="page === totalPages"
-                class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">
-                Next
-            </button>
-        </div>
-    </div>
+    <p class="faq-none" x-cloak
+        x-show="q.trim() && ![...$refs.list.querySelectorAll('.faq-card')].some(card => match(card))">
+        No question matches your search.
+    </p>
 </div>
