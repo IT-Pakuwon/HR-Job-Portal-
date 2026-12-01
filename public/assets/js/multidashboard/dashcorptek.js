@@ -229,7 +229,7 @@
             subtitle: row => [row.cpnyid, row.departementid].filter(Boolean).join(" • "),
             date: row => row.docdate,
             status: row => approvalStatusBadge(row),
-            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd],
+            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd, row.created_name],
         },
 
         "approval-history": {
@@ -240,7 +240,7 @@
             subtitle: row => [row.cpnyid, row.departementid].filter(Boolean).join(" • "),
             date: row => row.docdate,
             status: row => approvalStatusBadge(row),
-            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd],
+            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd, row.created_name],
         },
 
         ticket: {
@@ -325,6 +325,7 @@
             case "dept":    return (row.departementid || "").toString();
             case "date":    return (cfg.date(row) || "").toString();
             case "desc":    return (row.infohd || "").toString();
+            case "creator": return (row.created_name || "").toString();
             case "status":  return (cfg.status ? cfg.status(row) : "").replace(/<[^>]*>/g, "").trim();
             default:        return "";
         }
@@ -376,6 +377,7 @@
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${cfg.date(row) || "-"}</td>
                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">${renderDescCell(row.infohd)}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top">${statusHtml}</td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${$("<i>").text(row.created_name || "").html()}</td>
                 </tr>
             `;
         }).join("");
@@ -389,8 +391,9 @@
                             ${sortableHeader("company", "Company")}
                             ${sortableHeader("dept", "Dept")}
                             ${sortableHeader("date", dateLabel)}
-                            ${sortableHeader("desc", "Desc")}
+                            ${sortableHeader("desc", "Purpose")}
                             ${sortableHeader("status", "Status")}
+                            ${sortableHeader("creator", "Created By")}
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-700">

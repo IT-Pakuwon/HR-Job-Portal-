@@ -3,6 +3,7 @@
 /* @import "./additional-styles/style.css"; */
 @import "./additional-styles/utility-patterns.css" layer(components);
 @import "./additional-styles/accent-themes.css";
+@import "./additional-styles/text-size.css";
 
 @source "../views/**/*.blade.php";
 @source "../../public/assets/js/Dashboard-Panel/summary-panel.js";
@@ -38,12 +39,6 @@
 :root {
     --accent-rgb: 86, 177, 243;
 }
-
-/* Text size picked on the Profile page (<html data-font="...">). Sizes across the app are in rem,
-   so scaling the root grows them (and the spacing) together. "default" sets nothing.
-   Keys must match App\Models\SysUserPref::OPTIONS. */
-html[data-font="large"] { font-size: 112.5%; }
-html[data-font="xlarge"] { font-size: 125%; }
 
 @theme {
     --shadow-sm: 0 1px 1px 0 rgb(0 0 0 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.02);

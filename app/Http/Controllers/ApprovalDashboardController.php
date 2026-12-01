@@ -326,7 +326,7 @@ class ApprovalDashboardController extends Controller
                             ->whereIn("d.{$nbrCol}", $chunk->values()->all())
                             ->select([
                                 'd.id', "d.{$nbrCol} as docid", 'd.siteid', 'd.companyid', 'c.companyname', 'd.departmentid', 'dp.departmentname', 'tn.storename',
-                                "d.{$nameCol} as requestname", "d.{$descCol} as workdescription",
+                                "d.{$nameCol} as requestname", "d.{$descCol} as workdescription", 'd.created_user',
                             ])
                             ->get()
                     );
@@ -352,6 +352,7 @@ class ApprovalDashboardController extends Controller
                         'cpnyid' => trim((string) ($r->companyname ?: $r->companyid)),
                         'departementid' => trim((($r->departmentname ?: $r->departmentid).' - '.trim((string) $r->storename)), ' -'),
                         'infohd' => trim($info.($desc !== '' ? ' - '.mb_strimwidth($desc, 0, 120, '…') : ''), ' -'),
+                        'created_user' => $r->created_user ?? null,
                         'url' => $url,
                         'query' => null,
                         'status' => $status,
@@ -361,7 +362,7 @@ class ApprovalDashboardController extends Controller
         }
 
         // one document may match several lines of the same user (e.g. extra approver levels)
-        return [$out->unique(fn ($r) => $r['docid'])->values(), $complete];
+        return [$this->attachCreatorNames($out->unique(fn ($r) => $r['docid'])->values()), $complete];
     }
 
     private function getPgApprovalCollection(Request $request, string $status): Collection
@@ -517,6 +518,7 @@ class ApprovalDashboardController extends Controller
             'infohd',
             'url',
             'docid',
+            'created_user',
         ];
 
         $fetch = function (
@@ -586,7 +588,8 @@ class ApprovalDashboardController extends Controller
                                 'cpny_id_site as cpnyid',
                                 'department_id as departementid',
                                 'purpose_descr as infohd',
-                                'docid'
+                                'docid',
+                                'created_by as created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showbookingcar']))
@@ -619,7 +622,8 @@ class ApprovalDashboardController extends Controller
                                 'cpny_id as cpnyid',
                                 'department_id as departementid',
                                 'purpose_descr as infohd',
-                                'docid'
+                                'docid',
+                                'created_by as created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showvouchertaxi']))
@@ -647,7 +651,7 @@ class ApprovalDashboardController extends Controller
                             ->table($csFetchTable)
                             ->whereIn('csid', $chunk->all())
                             ->whereNull('deleted_at')
-                            ->select('id', 'csdate as docdate', 'cpny_id as cpnyid', 'department_id as departementid', 'keperluan as infohd', 'csid as docid')
+                            ->select('id', 'csdate as docdate', 'cpny_id as cpnyid', 'department_id as departementid', 'keperluan as infohd', 'csid as docid', 'created_by as created_user')
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showcs']))
                     );
@@ -679,7 +683,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'transfer_remark as infohd',
-                                'transfer_id as docid'
+                                'transfer_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showtransfervp']))
@@ -712,7 +717,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'receive_remark as infohd',
-                                'receive_id as docid'
+                                'receive_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showreceivevp']))
@@ -745,7 +751,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'usage_remark as infohd',
-                                'usage_id as docid'
+                                'usage_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showusagevp']))
@@ -778,7 +785,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'settlement_remark as infohd',
-                                'settlement_id as docid'
+                                'settlement_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showsettlementvp']))
@@ -813,7 +821,8 @@ class ApprovalDashboardController extends Controller
                                 'tr.cpny_id as cpnyid',
                                 'tr.department_id as departementid',
                                 DB::raw("coalesce(evt.training_name, 'Training') || ' - ' || tr.user_registration as infohd"),
-                                'tr.training_regist_id as docid'
+                                'tr.training_regist_id as docid',
+                                'tr.created_by as created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/training-list/my']))
@@ -866,6 +875,7 @@ class ApprovalDashboardController extends Controller
                     'cpnyid' => $r->cpnyid,
                     'departementid' => $r->departementid,
                     'infohd' => $r->infohd,
+                    'created_user' => $r->created_user ?? null,
                     'url' => $url,
                     'query' => $query,
                     'status' => $status,
@@ -894,7 +904,7 @@ class ApprovalDashboardController extends Controller
             ->sortByDesc(fn ($r) => $r['docdate'] ?? '')
             ->values();
 
-        $data = $this->attachIMBudgetInfo($data);
+        $data = $this->attachCreatorNames($this->attachIMBudgetInfo($data));
 
         if ($status === 'P') {
             $data = $this->attachWaitingApprovers($data, $aprConn, $tblApr, $resolveGroup);
@@ -909,6 +919,33 @@ class ApprovalDashboardController extends Controller
         ]);
 
         return $data;
+    }
+
+    /** Adds `created_name`: the full name of the document's creator, or the username when there is no such portal user. */
+    private function attachCreatorNames(Collection $data): Collection
+    {
+        $key = fn ($username) => strtolower(trim((string) $username));
+        $usernames = $data->pluck('created_user')->map($key)->filter()->unique()->values();
+        $names = collect();
+
+        try {
+            foreach ($usernames->chunk(1000) as $chunk) {
+                $names = $names->union(
+                    \App\Models\User::query()
+                        ->whereIn(DB::raw('lower(username)'), $chunk->values()->all())
+                        ->get(['username', 'name'])
+                        ->mapWithKeys(fn ($u) => [$key($u->username) => $u->name])
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalDashboard creator names failed', ['err' => $e->getMessage()]);
+        }
+
+        return $data->map(function ($r) use ($names, $key) {
+            $r['created_name'] = $names->get($key($r['created_user'] ?? '')) ?: trim((string) ($r['created_user'] ?? ''));
+
+            return $r;
+        });
     }
 
     /**

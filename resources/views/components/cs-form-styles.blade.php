@@ -20,7 +20,7 @@
     /* roomier cells, readable inputs */
     #cvTable tbody td { padding: .75rem .75rem; vertical-align: middle; font-size: 0.8125rem; }
     #cvTable .qty-input { width: 6.5rem; padding: .4rem .6rem; font-size: 0.8125rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-    #cvTable .note-input { min-height: 2.5rem; padding: .45rem .65rem; font-size: 0.8125rem; resize: none; overflow: hidden; field-sizing: content; max-height: 9rem; }
+    #cvTable .note-input { width: 15rem; min-height: 2.5rem; padding: .45rem .65rem; font-size: 0.8125rem; text-align: left; resize: none; overflow-y: auto; field-sizing: content; max-height: 9rem; }
     #cvTable .price-input { padding: .4rem .6rem; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
     #cvTable td.text-right.font-semibold { white-space: nowrap; font-variant-numeric: tabular-nums; }
     #cvTable .btn-lastprice { height: 1.9rem; width: 1.9rem; margin-left: .5rem; vertical-align: middle; }

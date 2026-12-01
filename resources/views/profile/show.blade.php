@@ -81,9 +81,11 @@
         .pf-tile:hover, .pf-tile:focus-visible { transform: translateY(-4px); border-color: var(--color-sky-700); }
         .pf-tile:hover::before, .pf-tile:focus-visible::before { transform: translateY(0); }
 
-        .pf-cpny { transition: transform .2s, background-color .2s, border-color .2s, color .2s; }
-        .pf-cpny:hover { transform: translateY(-3px); border-color: var(--color-sky-600); }
-        .pf-cpny[aria-pressed="true"] { transform: translateY(-3px); background: var(--color-sky-700); border-color: var(--color-sky-700); color: #fff; }
+        .pf-cpny { transition: transform .2s, background-color .2s, border-color .2s, box-shadow .2s; }
+        .pf-cpny:hover { transform: translateY(-2px); border-color: var(--color-sky-600); }
+        .pf-cpny[aria-pressed="true"] { background: rgba(var(--accent-rgb, 49, 147, 218), .08); border-color: var(--color-sky-600); box-shadow: inset 0 0 0 1px var(--color-sky-600); }
+        .pf-code { transition: background-color .2s, color .2s; }
+        .pf-cpny[aria-pressed="true"] .pf-code { background: var(--color-sky-700); color: #fff; }
         .pf-unit { animation: pf-slide .4s cubic-bezier(.2, .8, .2, 1) backwards; }
         @keyframes pf-slide { from { opacity: 0; transform: translateX(1rem); } }
 
@@ -97,8 +99,7 @@
             .pf-main { display: flex; flex-direction: column; align-self: stretch; }
             .pf-access { display: flex; flex: 1 0 auto; flex-direction: column; }
             .pf-access-body { flex: 1; min-height: 22rem; grid-template-columns: minmax(0, 1fr) minmax(19rem, 24%); }
-            .pf-cpnys { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); grid-auto-rows: minmax(4rem, 7.5rem); }
-            .pf-cpnys > .pf-cpny { height: auto; }
+            .pf-cpnys { grid-auto-rows: minmax(8.5rem, 12rem); }
             /* the unit list scrolls inside the panel instead of making the page taller */
             .pf-detail { position: relative; }
             .pf-detail > [data-cpny-detail] { position: absolute; inset: 1.5rem; display: flex; flex-direction: column; }
@@ -108,7 +109,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             .pf-hang, .pf-rise, .pf-unit, .pf-corner, .pf-zoom { animation: none; }
-            .pf-tilt, .pf-flip, .pf-tile, .pf-tile::before, .pf-cpny { transition: none; }
+            .pf-tilt, .pf-flip, .pf-tile, .pf-tile::before, .pf-cpny, .pf-code { transition: none; }
         }
     </style>
 
@@ -305,27 +306,31 @@
                     </div>
 
                     <div class="pf-access-body grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_19rem]">
-                        <div class="pf-cpnys grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] content-start gap-2.5 p-6">
-                            @foreach ($companyAccess as $company)
+                        <div class="pf-cpnys grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] content-start gap-3 p-6">
+                            {{-- home company first, then the ones with the most business units --}}
+                            @foreach ($companyAccess->sortByDesc(fn ($c) => $c['id'] === $homeCpny ? PHP_INT_MAX : count($c['units'])) as $company)
+                                @php $unitCount = count($company['units']); @endphp
                                 <button type="button" data-cpny="{{ $company['id'] }}"
                                     aria-pressed="{{ $company['id'] === $selectedCpny ? 'true' : 'false' }}"
                                     title="{{ $company['name'] }}"
-                                    class="pf-cpny {{ $company['granted'] ? '' : 'border-dashed' }} relative flex h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 dark:border-gray-700 dark:text-gray-200">
-                                    @if ($company['id'] === $homeCpny)
-                                        <i class="fa-solid fa-house absolute right-1.5 top-1.5 text-[0.5625rem] opacity-60" title="Your home company"></i>
-                                    @endif
-                                    <span class="max-w-full truncate px-1">{{ $company['id'] }}</span>
-                                    {{-- one dot per business unit (5 at most) --}}
-                                    <span class="flex h-1 gap-0.5" aria-hidden="true">
-                                        @for ($i = 0; $i < min(count($company['units']), 5); $i++)
-                                            <span class="h-1 w-1 rounded-full bg-current opacity-50"></span>
-                                        @endfor
+                                    class="pf-cpny {{ $company['granted'] ? '' : 'border-dashed' }} flex min-w-0 flex-col items-start justify-between gap-4 rounded-2xl border border-gray-200 p-4 text-left dark:border-gray-700">
+                                    <span class="flex w-full items-start justify-between gap-2">
+                                        <span class="pf-code flex h-11 min-w-11 items-center justify-center rounded-xl px-2 text-sm font-bold {{ $unitCount ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300' }}">{{ $company['id'] }}</span>
+                                        @if ($company['id'] === $homeCpny)
+                                            <i class="fa-solid fa-house text-xs text-blue-600 dark:text-blue-300" title="Your home company"></i>
+                                        @endif
+                                    </span>
+                                    <span class="block w-full min-w-0">
+                                        <span class="wrap-anywhere line-clamp-2 text-xs font-semibold leading-snug text-gray-800 dark:text-gray-100">{{ $company['name'] ?? $company['id'] }}</span>
+                                        <span class="mt-1 block text-[0.6875rem] text-gray-400">
+                                            {{ $unitCount ? $unitCount . ' business ' . \Illuminate\Support\Str::plural('unit', $unitCount) : 'No business unit' }}
+                                        </span>
                                     </span>
                                 </button>
                             @endforeach
                         </div>
 
-                        <div class="pf-detail border-t border-gray-100 bg-gray-50 p-5 dark:border-gray-700 dark:bg-gray-900/40 sm:p-6 md:border-l md:border-t-0" aria-live="polite">
+                        <div class="pf-detail border-t border-gray-100 p-5 dark:border-gray-700 sm:p-6 md:border-l md:border-t-0" aria-live="polite">
                             @forelse ($companyAccess as $company)
                                 <div data-cpny-detail="{{ $company['id'] }}" @if ($company['id'] !== $selectedCpny) hidden @endif>
                                     <div class="pf-unit flex items-center gap-3.5">
@@ -340,30 +345,25 @@
                                         </div>
                                     </div>
 
-                                    <div class="pf-unit mb-2 mt-5 flex items-center justify-between text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <div class="pf-unit mt-6 flex items-center justify-between border-b border-gray-100 pb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:border-gray-700">
                                         <span>Business units</span>
                                         <span class="tabular-nums">{{ count($company['units']) }}</span>
                                     </div>
 
                                     @if (count($company['units']))
-                                        <ul class="pf-units divide-y divide-gray-100 overflow-y-auto rounded-2xl border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-800">
+                                        <ul class="pf-units divide-y divide-gray-100 overflow-y-auto dark:divide-gray-700">
                                             @foreach ($company['units'] as $unit)
-                                                <li class="pf-unit flex items-center gap-3 px-3.5 py-3"
+                                                <li class="pf-unit py-3"
                                                     style="animation-delay: {{ min($loop->index, 8) * 50 + 80 }}ms">
-                                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300" aria-hidden="true">
-                                                        <i class="fa-solid fa-building text-xs"></i>
-                                                    </span>
-                                                    <span class="min-w-0">
-                                                        <span class="wrap-anywhere block text-xs font-semibold leading-snug text-gray-800 dark:text-gray-100">{{ $unit['name'] ?: $unit['id'] }}</span>
-                                                        @if ($unit['name'])
-                                                            <span class="wrap-anywhere mt-0.5 block font-mono text-[0.6875rem] text-gray-400">{{ $unit['id'] }}</span>
-                                                        @endif
-                                                    </span>
+                                                    <span class="wrap-anywhere block text-xs font-semibold leading-snug text-gray-800 dark:text-gray-100">{{ $unit['name'] ?: $unit['id'] }}</span>
+                                                    @if ($unit['name'])
+                                                        <span class="wrap-anywhere mt-1 block font-mono text-[0.6875rem] text-gray-400">{{ $unit['id'] }}</span>
+                                                    @endif
                                                 </li>
                                             @endforeach
                                         </ul>
                                     @else
-                                        <p class="pf-unit rounded-2xl border border-dashed border-gray-200 px-4 py-6 text-center text-xs text-gray-400 dark:border-gray-700">
+                                        <p class="pf-unit mt-3 rounded-2xl border border-dashed border-gray-200 px-4 py-6 text-center text-xs text-gray-400 dark:border-gray-700">
                                             No business unit under this company</p>
                                     @endif
                                 </div>

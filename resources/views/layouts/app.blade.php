@@ -1,7 +1,7 @@
 @php($isEmbed = request()->boolean('embed') || request()->routeIs('my-page') || request()->header('Sec-Fetch-Dest') === 'iframe')
 <!DOCTYPE html>
 {{-- data-accent = the user's theme color (resources/css/additional-styles/accent-themes.css),
-     data-font = the user's text size (resources/css/app.css) --}}
+     data-font = the user's text size (resources/css/additional-styles/text-size.css) --}}
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-accent="{{ auth()->user()?->pref('theme_color') ?? 'sky' }}"
     data-font="{{ auth()->user()?->pref('font_size') ?? 'default' }}">
 

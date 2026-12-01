@@ -35,7 +35,7 @@
 
             <!-- Modal -->
             <div id="appModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50">
-                <div class="relative w-1/3 rounded-lg bg-white p-4 dark:bg-gray-700">
+                <div class="relative max-h-[calc(100dvh-2rem)] w-1/3 overflow-y-auto rounded-lg bg-white p-4 dark:bg-gray-700">
                     <h2 id="modalTitle" class="mb-4 text-base font-bold text-gray-800 dark:text-white">Add Assessment
                     </h2>
                     <form id="appForm">

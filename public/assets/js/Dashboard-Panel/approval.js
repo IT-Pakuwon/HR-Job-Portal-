@@ -395,6 +395,7 @@
             case "dept":    return (row.departementid || "").toString();
             case "date":    return (row.docdate || "").toString();
             case "desc":    return (row.infohd || "").toString();
+            case "creator": return (row.created_name || "").toString();
             case "status":  return row.status === "P" && Array.isArray(row.waiting_approvers) && row.waiting_approvers.length ? "Waiting Approval" : approvalStatusBadge(row).replace(/<[^>]*>/g, "").trim();
             default:        return "";
         }
@@ -514,6 +515,7 @@
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.docdate || "-"}</td>
                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">${renderDescCell(row.infohd)}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top">${approvalStatusBadge(row)}</td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${$("<i>").text(row.created_name || "").html()}</td>
                     ${showNoteCol ? `<td class="whitespace-nowrap px-3 py-2 align-top">${noteHtml}</td>` : ""}
                 </tr>
             `;
@@ -528,8 +530,9 @@
                             ${sortableHeader("company", "Company")}
                             ${sortableHeader("dept", "Dept")}
                             ${sortableHeader("date", dateLabel)}
-                            ${sortableHeader("desc", "Desc")}
+                            ${sortableHeader("desc", "Purpose")}
                             ${sortableHeader("status", "Status")}
+                            ${sortableHeader("creator", "Created By")}
                             ${showNoteCol ? `<th class="px-3 py-2 font-semibold"></th>` : ""}
                         </tr>
                     </thead>
@@ -575,7 +578,7 @@
         if (!term) return rows;
 
         return rows.filter(row =>
-            [row.docid, row.cpnyid, row.departementid, row.infohd]
+            [row.docid, row.cpnyid, row.departementid, row.infohd, row.created_name]
                 .some(f => (f || "").toString().toLowerCase().includes(term))
         );
     }

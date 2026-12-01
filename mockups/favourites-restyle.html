@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Favourites Restyle</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root { --bg:#f3f4f6; --card:#fff; --fg:#0f172a; --muted:#64748b; --line:#e6ebf2; --soft:#f1f5f9; --accent:#3193da; }
+    .dark { --bg:#0f172a; --card:#1b2537; --fg:#f1f5f9; --muted:#94a3b8; --line:#2b374b; --soft:#243047; --accent:#6cc0ff; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--fg); font:14px/1.45 Inter, system-ui, sans-serif; padding:28px 16px 60px; }
+    button, a { font:inherit; color:inherit; cursor:pointer; background:none; border:0; text-decoration:none; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    .wrap { max-width:1200px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; }
+    h1 { font-size:18px; }
+    .mode { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:600; }
+    h2 { font-size:14px; margin-bottom:2px; }
+    .why { font-size:13px; color:var(--muted); margin-bottom:12px; }
+    section { margin-bottom:40px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; }
+    .head { display:flex; align-items:center; gap:10px; margin-bottom:14px; font-weight:700; }
+    .head .star { color:#f59e0b; }
+    .head small { margin-left:auto; font-weight:500; font-size:12px; color:var(--muted); }
+    svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; width:22px; height:22px; }
+    .green { --c:#0f9f6e; } .teal { --c:#0891b2; } .blue { --c:#2f7fd8; } .orange { --c:#ea580c; }
+    .dark .green { --c:#34d399; } .dark .teal { --c:#22d3ee; } .dark .blue { --c:#6cc0ff; } .dark .orange { --c:#fb923c; }
+    .tint { background:color-mix(in srgb, var(--c) 12%, transparent); color:var(--c); }
+    .b { display:block; font-weight:600; font-size:14px; }
+    .s { display:block; font-size:12px; color:var(--muted); }
+
+    /* A: the tile floods with its colour from the icon; number keys open */
+    .flood { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:12px; }
+    .f { position:relative; isolation:isolate; overflow:hidden; border:1px solid var(--line); border-radius:18px; padding:16px; height:136px; display:flex; flex-direction:column; justify-content:space-between; text-align:left; transition:transform .25s, border-color .25s; }
+    .f::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--c); clip-path:circle(0 at 38px 38px); transition:clip-path .45s cubic-bezier(.2,.7,.2,1); }
+    .f:hover, .f:focus-visible, .f.go { transform:translateY(-4px); border-color:var(--c); }
+    .f:hover::before, .f:focus-visible::before, .f.go::before { clip-path:circle(150% at 38px 38px); }
+    .f .ic { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; transition:background .25s, color .25s; }
+    .f:hover .ic, .f:focus-visible .ic, .f.go .ic { background:#ffffff2e; color:#fff; }
+    .f:hover .b, .f:hover .s, .f:focus-visible .b, .f:focus-visible .s, .f.go .b, .f.go .s { color:#fff; }
+    .dark .f:hover .b, .dark .f:hover .s, .dark .f:hover .ic, .dark .f.go .b, .dark .f.go .s, .dark .f.go .ic { color:#0f172a; }
+    kbd { position:absolute; top:14px; right:14px; min-width:22px; height:22px; display:grid; place-items:center; border-radius:7px; border:1px solid var(--line); font:600 11px Inter, sans-serif; color:var(--muted); transition:.25s; }
+    .f:hover kbd, .f.go kbd { transform:rotate(-45deg); border-color:transparent; color:#fff; }
+    .f:hover kbd span, .f.go kbd span { display:none; }
+    .f:hover kbd::after, .f.go kbd::after { content:"→"; font-size:15px; }
+    .f.add { border-style:dashed; --c:#64748b; }
+
+    /* B: dock that magnifies toward the pointer */
+    .dock { display:flex; justify-content:center; align-items:flex-end; gap:14px; height:132px; padding-bottom:4px; overflow-x:auto; }
+    .d { display:flex; flex-direction:column; align-items:center; gap:8px; width:96px; flex:none; }
+    .d i { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; transform-origin:bottom center; transform:scale(var(--z,1)) translateY(calc((var(--z,1) - 1) * -6px)); transition:transform .12s ease-out; }
+    .d i svg { width:26px; height:26px; }
+    .d em { font-style:normal; font-size:12px; font-weight:600; white-space:nowrap; }
+    .d:hover em { color:var(--c); }
+    .d::after { content:""; width:5px; height:5px; border-radius:50%; background:var(--c, transparent); opacity:0; transition:opacity .15s; }
+    .d:hover::after { opacity:1; }
+    .d.add { --c:#64748b; } .d.add i { border:1.5px dashed var(--line); background:none; }
+
+    /* C: one slim bar, names slide open */
+    .bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-radius:999px; padding:8px 8px 8px 20px; }
+    .bar .head { margin:0 8px 0 0; }
+    .p { display:flex; align-items:center; height:44px; border-radius:999px; padding:0 11px; transition:padding .25s, background .25s; }
+    .p span { max-width:0; overflow:hidden; white-space:nowrap; font-size:13px; font-weight:600; transition:max-width .35s, margin .35s; }
+    .p:hover, .p:focus-visible, .p:first-of-type { padding:0 16px 0 12px; }
+    .p:hover span, .p:focus-visible span, .p:first-of-type span { max-width:180px; margin-left:9px; }
+    .p.add { margin-left:auto; border:1.5px dashed var(--line); color:var(--muted); --c:#64748b; }
+
+    @media (prefers-reduced-motion:reduce) { *, *::before { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top"><h1>My Favourites, three directions</h1><button class="mode" onclick="this.textContent = document.documentElement.classList.toggle('dark') ? 'Light mode' : 'Dark mode'">Dark mode</button></div>
+
+    <section>
+        <h2>A. Colour flood</h2>
+        <p class="why">The tile fills with its colour from the icon. Press 1 to 4 on the keyboard to open a shortcut.</p>
+        <div class="panel"><div class="head"><span class="star">★</span> My Favourites<small>Press a number to open</small></div><div class="flood" id="a"></div></div>
+    </section>
+
+    <section>
+        <h2>B. Dock</h2>
+        <p class="why">Icons grow as the pointer gets close, like a computer dock. Move the mouse across it.</p>
+        <div class="panel"><div class="head"><span class="star">★</span> My Favourites</div><div class="dock" id="b"></div></div>
+    </section>
+
+    <section>
+        <h2>C. Slim bar</h2>
+        <p class="why">Takes the least height, so your work moves up the page. Names slide open on hover.</p>
+        <div class="panel bar" id="c"><div class="head"><span class="star">★</span> Favourites</div></div>
+    </section>
+</div>
+
+<script>
+const DOC = '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>';
+const ADDENDUM = '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>';
+const OTHERS = '<path d="M8 7V5a2 2 0 012-2h6l4 4v8a2 2 0 01-2 2h-2"/><rect x="4" y="7" width="12" height="14" rx="2"/>';
+const FOLLOW = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
+const PLUS = '<path d="M12 5v14M5 12h14"/>';
+const svg = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const ITEMS = [
+    ['PSM / OLA', 'New Agreement', 'green', DOC],
+    ['Addendum', 'New Agreement', 'teal', ADDENDUM],
+    ['Others', 'New Agreement', 'blue', OTHERS],
+    ['Agreement FU', 'Legal Lease', 'orange', FOLLOW]
+];
+
+document.getElementById('a').innerHTML = ITEMS.map(([n, p, c, i], k) =>
+    `<button class="f ${c}" data-key="${k + 1}"><span class="ic tint">${svg(i)}</span><kbd><span>${k + 1}</span></kbd><span><span class="b">${n}</span><span class="s">${p}</span></span></button>`).join('')
+    + `<button class="f add"><span class="ic tint">${svg(PLUS)}</span><span><span class="b">Add shortcut</span><span class="s">Pin a page</span></span></button>`;
+
+const dock = document.getElementById('b');
+dock.innerHTML = ITEMS.map(([n, p, c, i]) => `<button class="d ${c}" title="${p}"><i class="tint">${svg(i)}</i><em>${n}</em></button>`).join('')
+    + `<button class="d add"><i>${svg(PLUS)}</i><em>Add</em></button>`;
+
+document.getElementById('c').insertAdjacentHTML('beforeend', ITEMS.map(([n, p, c, i]) => `<button class="p tint ${c}" title="${p}">${svg(i)}<span>${n}</span></button>`).join('')
+    + `<button class="p add">${svg(PLUS)}<span>Add shortcut</span></button>`);
+
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dock.addEventListener('mousemove', e => dock.querySelectorAll('i').forEach(el => {
+        const r = el.parentElement.getBoundingClientRect();
+        const near = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width / 2)) / 150);
+        el.style.setProperty('--z', 1 + near * .45);
+    }));
+    dock.addEventListener('mouseleave', () => dock.querySelectorAll('i').forEach(el => el.style.removeProperty('--z')));
+}
+
+document.addEventListener('keydown', e => {
+    const tile = document.querySelector(`.f[data-key="${e.key}"]`);
+    if (!tile || e.ctrlKey || e.metaKey || e.altKey) return;
+    tile.classList.add('go');
+    setTimeout(() => tile.classList.remove('go'), 700);
+});
+</script>
+</body>
+</html>

@@ -19,7 +19,7 @@ class SysUserPref extends Model
     public const OPTIONS = [
         // each color also needs its scale in resources/css/additional-styles/accent-themes.css
         'theme_color' => ['sky', 'teal', 'indigo', 'purple', 'rose', 'slate'],
-        // each size also needs its root font size in resources/css/app.css
+        // each size also needs its root font size in resources/css/additional-styles/text-size.css
         'font_size' => ['default', 'large', 'xlarge'],
         // header bell list: 'default' = under the bell, 'right' = drawer from the right
         'notif_panel' => ['default', 'right'],
