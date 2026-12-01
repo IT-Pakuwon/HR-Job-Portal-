@@ -107,30 +107,28 @@
                         </template>
                     </dl>
 
-                    {{-- PIC: the one on the tenant master, and the one written on this request --}}
-                    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <template x-for="[label, p, icon, tone] in [['PIC · Tenant master', permit.pic_master, 'fa-address-card', 'text-blue-500 bg-blue-50'], ['PIC · This request', permit.pic_request, 'fa-user-tie', 'text-teal-500 bg-teal-50']]" :key="label">
-                            <div class="flex items-start gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-white/5 dark:bg-white/5">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" :class="tone"><i class="fas" :class="icon"></i></span>
-                                <div class="min-w-0 flex-1">
-                                    <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400" x-text="label"></div>
-                                    <div class="break-words text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="cap(p && p.name) || '—'"></div>
-                                    <template x-if="p && p.phone">
-                                        <a :href="'tel:' + p.phone.replace(/[^+\d]/g, '')" class="mt-0.5 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
-                                            <i class="fas fa-phone text-[0.625rem]"></i><span x-text="p.phone"></span>
-                                        </a>
-                                    </template>
-                                    <div x-show="!(p && p.phone)" class="mt-0.5 text-sm text-gray-400">No number</div>
-                                </div>
+                    {{-- PIC: from the tenant master only, the same source the WPS tenant app uses --}}
+                    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <div class="flex items-start gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-white/5 dark:bg-white/5">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-500"><i class="fas fa-address-card"></i></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">PIC</div>
+                                <div class="break-words text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="cap(permit.pic.name) || '—'"></div>
+                                <template x-if="permit.pic.phone">
+                                    <a :href="'tel:' + permit.pic.phone.replace(/[^+\d]/g, '')" class="mt-0.5 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
+                                        <i class="fas fa-phone text-[0.625rem]"></i><span x-text="permit.pic.phone"></span>
+                                    </a>
+                                </template>
+                                <div x-show="!permit.pic.phone" class="mt-0.5 text-sm text-gray-400">No number</div>
                             </div>
-                        </template>
+                        </div>
                     </div>
 
                     <div x-show="permit.approved && !permit.in_period" x-cloak class="mt-4 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700 ring-1 ring-amber-200"><i class="fas fa-triangle-exclamation"></i> Today is outside the permit period. Check In is blocked.</div>
                     <div x-show="permit.state === 'STALE'" x-cloak class="mt-4 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700 ring-1 ring-amber-200"><i class="fas fa-triangle-exclamation"></i> Checked in on an earlier day with no Check Out. Check In again for today, or Check Out to close it.</div>
 
                     <div class="mt-5 grid grid-cols-2 gap-3" x-show="permit.approved">
-                        <button type="button" :disabled="busy || permit.state === 'IN' || !permit.in_period" @click="record('IN')"
+                        <button type="button" :disabled="busy || permit.state === 'IN' || !permit.in_period" @click="permit.post === 'SECURITY' ? openCheckin() : record('IN')"
                             class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-4 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
                             <i class="fas fa-right-to-bracket"></i> Check In
                         </button>
@@ -188,6 +186,20 @@
                                         <span class="rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold" :class="l.post === 'SECURITY' ? 'bg-sky-100 text-sky-700' : 'bg-violet-100 text-violet-700'" x-text="l.post_label"></span>
                                         <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-500 dark:bg-white/10" x-text="l.by"></span>
                                     </span>
+                                    {{-- Filled in by Security at Check In --}}
+                                    <div class="w-full" x-show="l.pic_name || l.media.length">
+                                        <div x-show="l.pic_name" class="break-words text-xs text-gray-600 dark:text-gray-300">
+                                            PIC: <span class="font-semibold" x-text="cap(l.pic_name)"></span><span x-show="l.pic_company" x-text="' · ' + l.pic_company"></span>
+                                        </div>
+                                        <div class="mt-1.5 flex flex-wrap gap-1.5" x-show="l.media.length">
+                                            <template x-for="m in l.media" :key="m.url">
+                                                <a :href="m.url" target="_blank" rel="noopener" :title="m.name" class="relative block h-14 w-14 overflow-hidden rounded-lg border border-gray-200 bg-gray-100 dark:border-white/10 dark:bg-white/5">
+                                                    <template x-if="m.kind === 'image'"><img :src="m.url" :alt="m.name" loading="lazy" class="h-full w-full object-cover"></template>
+                                                    <template x-if="m.kind === 'video'"><span class="flex h-full w-full items-center justify-center bg-slate-800 text-xs text-white"><i class="fas fa-play"></i></span></template>
+                                                </a>
+                                            </template>
+                                        </div>
+                                    </div>
                                 </li>
                             </template>
                         </ol>
@@ -252,7 +264,7 @@
                         </div>
                     </button>
                 </template>
-                <div x-show="!rows.length && !loading" class="py-12 text-center text-gray-400"><i class="fas fa-folder-open mb-2 block text-3xl"></i>No completed permits found.</div>
+                <div x-show="!rows.length && !loading" class="py-12 text-center text-sm text-gray-400"><div class="flex flex-col items-center gap-3"><i class="fas fa-folder-open text-3xl"></i><span>No completed permits found.</span></div></div>
             </div>
 
             <div class="hidden overflow-x-auto transition-opacity md:block" :class="loading ? 'opacity-50' : ''">
@@ -292,20 +304,85 @@
                                 </td>
                             </tr>
                         </template>
-                        <tr x-show="!rows.length && !loading"><td colspan="6" class="py-14 text-center text-gray-400"><i class="fas fa-folder-open mb-2 block text-3xl"></i>No completed permits found.</td></tr>
+                        <tr x-show="!rows.length && !loading"><td colspan="6" class="py-14 text-center text-gray-400"><div class="flex flex-col items-center gap-3"><i class="fas fa-folder-open text-3xl"></i><span>No completed permits found.</span></div></td></tr>
                     </tbody>
                 </table>
             </div>
 
             <x-pager page="page" per="10" total="total" go="load" />
         </section>
+
+        {{-- Security Check In: PIC on site + photos / videos. Closes only with Cancel / X. --}}
+        <template x-teleport="body">
+            <div x-show="ci.open" x-cloak class="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4">
+                <form @submit.prevent="submitCheckin()" class="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-w-lg sm:rounded-2xl dark:bg-[#0f172a]">
+                    <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 dark:border-white/[0.06]">
+                        <div class="min-w-0">
+                            <div class="text-base font-bold text-gray-800 dark:text-white">Security Check In</div>
+                            <div class="truncate text-xs text-gray-500" x-text="permit ? permit.number + ' · ' + (permit.store || '') : ''"></div>
+                        </div>
+                        <button type="button" @click="closeCheckin()" :disabled="ci.saving" title="Close" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-40 dark:hover:bg-white/10"><i class="fas fa-xmark"></i></button>
+                    </div>
+
+                    <div class="space-y-4 overflow-y-auto px-5 py-4">
+                        <label class="block">
+                            <span class="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">PIC Name <span class="text-red-500">*</span></span>
+                            <input x-ref="ciName" x-model="ci.name" type="text" maxlength="100" required autocomplete="off"
+                                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
+                        </label>
+                        <label class="block">
+                            <span class="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">PIC Company <span class="text-red-500">*</span></span>
+                            <input x-model="ci.company" type="text" maxlength="150" required autocomplete="off"
+                                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
+                        </label>
+
+                        <div>
+                            <div class="mb-1 flex items-center justify-between text-xs font-semibold text-gray-600 dark:text-gray-300">
+                                <span>Photos / videos <span class="text-red-500">*</span></span>
+                                <span class="font-normal text-gray-400" x-text="ci.files.length + ' / ' + MAX_FILES"></span>
+                            </div>
+                            <div class="flex gap-2">
+                                <label class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-3 text-xs font-semibold text-white hover:bg-blue-700" :class="(ci.working || ci.saving) ? 'pointer-events-none opacity-50' : ''">
+                                    <i class="fas fa-camera"></i> Take photo / video
+                                    <input type="file" accept="image/*,video/*" capture="environment" class="hidden" @change="addCheckinFiles($event)">
+                                </label>
+                                <label class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-3 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-200" :class="(ci.working || ci.saving) ? 'pointer-events-none opacity-50' : ''">
+                                    <i class="fas fa-folder-open"></i> Choose files
+                                    <input type="file" accept="image/*,video/*" multiple class="hidden" @change="addCheckinFiles($event)">
+                                </label>
+                            </div>
+                            <p x-show="ci.working" class="mt-2 text-xs text-blue-600"><i class="fas fa-spinner fa-spin mr-1"></i><span x-text="ci.working"></span></p>
+                            <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4" x-show="ci.files.length">
+                                <template x-for="(m, i) in ci.files" :key="m.url">
+                                    <div class="relative overflow-hidden rounded-lg border border-gray-200 bg-gray-100 dark:border-white/10 dark:bg-white/5">
+                                        <template x-if="m.kind === 'image'"><img :src="m.url" alt="" class="h-24 w-full object-cover"></template>
+                                        <template x-if="m.kind === 'video'"><video :src="m.url" preload="metadata" muted playsinline class="h-24 w-full object-cover"></video></template>
+                                        <span x-show="m.kind === 'video'" class="absolute bottom-1 left-1 rounded-full bg-black/60 px-2 py-0.5 text-[0.625rem] font-bold text-white">Video</span>
+                                        <button type="button" @click="removeCheckinFile(i)" :disabled="ci.saving" title="Remove" class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[0.625rem] text-white hover:bg-rose-600"><i class="fas fa-xmark"></i></button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <p x-show="ci.error" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" x-text="ci.error"></p>
+                    </div>
+
+                    <div class="flex gap-2 border-t border-gray-100 px-5 py-4 dark:border-white/[0.06]">
+                        <button type="button" @click="closeCheckin()" :disabled="ci.saving" class="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-gray-200">Cancel</button>
+                        <button type="submit" :disabled="ci.saving || !!ci.working" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40">
+                            <i class="fas" :class="ci.saving ? 'fa-spinner fa-spin' : 'fa-right-to-bracket'"></i><span x-text="ci.saving ? 'Saving…' : 'Check In'"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </template>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script>
         function tsChecker() {
             return {
-                posts: @json($posts), postKey: '', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', today: false, search: '' }, error: '', busy: false, scanning: false, qr: null,
+                posts: @json($posts), postKey: '', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', today: true, search: '' }, error: '', busy: false, scanning: false, qr: null,
                 setPost(p) {
                     if (p === this.postKey) return;
                     this.postKey = p; try { localStorage.setItem('tsCheckerPost', p); } catch (e) {}
@@ -354,6 +431,52 @@
                 },
                 // Security photos / videos: every file is reduced in the browser to at most 5 MB, a video to at most 15 seconds.
                 MAX_BYTES: 5 * 1024 * 1024, MAX_SECONDS: 15,
+                // Security Check In form. MAX_TOTAL keeps the one request under the server's upload limit.
+                MAX_FILES: 10, MAX_TOTAL: 35 * 1024 * 1024,
+                ci: { open: false, name: '', company: '', files: [], working: '', saving: false, error: '' },
+                openCheckin() {
+                    this.error = '';
+                    this.ci = { open: true, name: '', company: '', files: [], working: '', saving: false, error: '' };
+                    this.$nextTick(() => this.$refs.ciName && this.$refs.ciName.focus());
+                },
+                closeCheckin() {
+                    this.ci.files.forEach(m => URL.revokeObjectURL(m.url));
+                    this.ci.files = []; this.ci.open = false;
+                },
+                async addCheckinFiles(e) {
+                    const picked = Array.from(e.target.files); e.target.value = '';
+                    const form = this.ci; form.error = '';
+                    for (const f of picked) {
+                        if (form.files.length >= this.MAX_FILES) { form.error = 'Up to ' + this.MAX_FILES + ' photos / videos per Check In.'; break; }
+                        const isVideo = f.type.startsWith('video/');
+                        form.working = isVideo ? 'Reducing video… (takes about as long as the video)' : 'Preparing photo…';
+                        try {
+                            const file = isVideo ? await this.shrinkVideo(f) : await this.shrinkImage(f);
+                            if (!form.open || this.ci !== form) return;   // cancelled while the file was being reduced
+                            if (form.files.reduce((n, m) => n + m.file.size, file.size) > this.MAX_TOTAL) { form.error = 'These files are too big together. Remove one, or add fewer videos.'; break; }
+                            form.files.push({ file, kind: isVideo ? 'video' : 'image', url: URL.createObjectURL(file) });
+                        } catch (err) { form.error = err.message; }
+                    }
+                    form.working = '';
+                },
+                removeCheckinFile(i) { URL.revokeObjectURL(this.ci.files[i].url); this.ci.files.splice(i, 1); },
+                async submitCheckin() {
+                    if (this.ci.saving || this.ci.working || !this.ref) return;
+                    const name = this.ci.name.trim(), company = this.ci.company.trim();
+                    this.ci.error = !name ? 'Fill in the PIC Name.' : (!company ? 'Fill in the PIC Company.' : (!this.ci.files.length ? 'Add at least one photo or video.' : ''));
+                    if (this.ci.error) return;
+                    this.ci.saving = true;
+                    try {
+                        const fd = new FormData();
+                        Object.entries({ ...this.ref, post: this.postKey, action: 'IN', pic_name: name, pic_company: company }).forEach(([k, v]) => fd.append(k, v));
+                        this.ci.files.forEach(m => fd.append('files[]', m.file));
+                        const r = await fetch('{{ route('tenantsupport.checker.record', [], false) }}', { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }, body: fd });
+                        const j = await r.json().catch(() => ({}));
+                        if (!r.ok) throw new Error(j.message || (r.status === 413 ? 'Files are too large. Remove some and try again.' : 'Check In failed (' + r.status + ')'));
+                        this.permit = j; this.closeCheckin(); this.load(this.page);
+                    } catch (err) { this.ci.error = err.message; }
+                    this.ci.saving = false;
+                },
                 async shrinkImage(file) {
                     const bmp = await new Promise((resolve, reject) => {
                         const img = new Image(), url = URL.createObjectURL(file);

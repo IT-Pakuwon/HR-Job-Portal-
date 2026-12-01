@@ -326,6 +326,7 @@
             case "date":    return (cfg.date(row) || "").toString();
             case "desc":    return (row.infohd || "").toString();
             case "creator": return (row.created_name || "").toString();
+            case "created": return (row.created_at || "").toString();
             case "status":  return (cfg.status ? cfg.status(row) : "").replace(/<[^>]*>/g, "").trim();
             default:        return "";
         }
@@ -372,6 +373,7 @@
             return `
                 <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30">
                     <td class="whitespace-nowrap px-3 py-2 align-top">${titleCell}</td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.created_label || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.cpnyid || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.departementid || "-"}</td>
                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">${renderDescCell(row.infohd)}</td>
@@ -388,6 +390,7 @@
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400">
                         <tr>
                             ${sortableHeader("docid", "Doc ID")}
+                            ${sortableHeader("created", "Created At")}
                             ${sortableHeader("company", "Company")}
                             ${sortableHeader("dept", "Dept")}
                             ${sortableHeader("desc", "Purpose")}

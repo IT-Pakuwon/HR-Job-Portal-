@@ -19,6 +19,7 @@ use App\Models\ViewDasAll;
 use App\Models\ViewJobApply;
 use App\Models\ViewtrPurch;
 use App\Models\Viewtrxall;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +35,46 @@ class ApprovalDashboardController extends Controller
         'SIK' => ['trsik', 'siknbr', '/tenant-support/sik', 'requestname', 'workdescription'],
         'SIMKB' => ['trsimkb', 'simkbnbr', '/tenant-support/simkb', 'requestname', 'workdescription'],
         'SIA' => ['trsia', 'sianbr', '/tenant-support/sia', 'requestpenanggungjawab', 'eventtype'],
+    ];
+
+    // screen url of a list row => [connection, table] that holds its creation time (the list views carry none)
+    private const CREATED_SOURCES = [
+        '/showpersonnels' => ['pgsql3', 'hr_trx_prf'],
+        '/shownews' => ['pgsql3', 'trx_news'],
+        '/showtasks' => ['pgsql3', 'task_trx_task'],
+        '/showstos' => ['pgsql3', 'hr_ms_sto'],
+        '/showchangestos' => ['pgsql3', 'hr_ms_request_change_sto'],
+        '/showcareers' => ['mysql3', 'hr_trx_job_apply'],
+        '/showsppbs' => ['pgsql', 'tr_sppb'],
+        '/showsppjs' => ['pgsql', 'tr_sppj'],
+        '/showsppks' => ['pgsql', 'tr_sppk'],
+        '/showsppts' => ['pgsql', 'tr_sppt'],
+        '/showcs' => ['pgsql', 'tr_cs'],
+        '/showbudgets' => ['pgsql', 'ms_budget_hd'],
+        '/showwos' => ['pgsql', 'tr_wo'],
+        '/showspbs' => ['pgsql', 'tr_spb'],
+        '/showreceipt' => ['pgsql', 'tr_receipt'],
+        '/showbast' => ['pgsql', 'tr_bast'],
+        '/showcalr' => ['pgsql', 'tr_calr'],
+        '/showissue' => ['pgsql', 'tr_issue'],
+        '/showitemreq' => ['pgsql', 'tr_item_req'],
+        '/showimbudgets' => ['pgsql', 'tr_imbudget'],
+        '/showrfp' => ['pgsql', 'tr_rfp'],
+        '/showrfpnonpurch' => ['pgsql', 'tr_rfp_nonpurchase'],
+        '/showimbudgetnonpurch' => ['pgsql', 'tr_imbudget_nonpurchase'],
+        '/showcalrnonpurch' => ['pgsql', 'tr_calr_nonpurchase'],
+        '/showitrecommendation' => ['pgsql5', 'tr_itrecommend'],
+        '/showaccessrequest' => ['pgsql5', 'tr_access'],
+        '/showticket' => ['pgsql5', 'tr_ticket'],
+        '/showoprtekticket' => ['pgsql5', 'tr_ticket'],
+        '/showparkingregistration' => ['pgsql5', 'tr_parking_registration'],
+        '/showbookingcar' => ['pgsql5', 'tr_booking_car'],
+        '/showvouchertaxi' => ['pgsql5', 'tr_voucher_taxi'],
+        '/showtransfervp' => ['pgsql5', 'tr_vpl_transfer'],
+        '/showreceivevp' => ['pgsql5', 'tr_vpl_receive'],
+        '/showusagevp' => ['pgsql5', 'tr_vpl_usage'],
+        '/showsettlementvp' => ['pgsql5', 'tr_vpl_settlement'],
+        '/training-list/my' => ['pgsql5', 'tr_lnd_training_registration'],
     ];
 
     public function summaryJson(Request $request)
@@ -326,7 +367,7 @@ class ApprovalDashboardController extends Controller
                             ->whereIn("d.{$nbrCol}", $chunk->values()->all())
                             ->select([
                                 'd.id', "d.{$nbrCol} as docid", 'd.siteid', 'd.companyid', 'c.companyname', 'd.departmentid', 'dp.departmentname', 'tn.storename',
-                                "d.{$nameCol} as requestname", "d.{$descCol} as workdescription", 'd.created_user',
+                                "d.{$nameCol} as requestname", "d.{$descCol} as workdescription", 'd.created_user', 'd.created_datetime',
                             ])
                             ->get()
                     );
@@ -336,6 +377,24 @@ class ApprovalDashboardController extends Controller
                 $complete = false;
 
                 continue;
+            }
+
+            // documents raised by a tenant account show the tenant's name, not the login
+            $userKey = fn ($username) => strtolower(trim((string) $username));
+            $tenantUsers = collect();
+
+            try {
+                foreach ($docs->pluck('created_user')->filter()->unique()->chunk(900) as $chunk) {
+                    $tenantUsers = $tenantUsers->union(
+                        DB::connection('mysql5')->table('msusertenant')
+                            ->whereIn('username', $chunk->values()->all())
+                            ->get(['username', 'name'])
+                            ->mapWithKeys(fn ($u) => [$userKey($u->username) => trim((string) $u->name)])
+                    );
+                }
+            } catch (\Throwable $e) {
+                Log::warning('approvalDashboard tenant users failed', ['type' => $type, 'err' => $e->getMessage()]);
+                $complete = false;
             }
 
             $docsByKey = $docs->groupBy(fn ($d) => $docKey($d->docid, $d->siteid));
@@ -353,10 +412,13 @@ class ApprovalDashboardController extends Controller
                         'departementid' => trim((($r->departmentname ?: $r->departmentid).' - '.trim((string) $r->storename)), ' -'),
                         'infohd' => trim($info.($desc !== '' ? ' - '.mb_strimwidth($desc, 0, 120, '…') : ''), ' -'),
                         'created_user' => $r->created_user ?? null,
+                        'created_name' => $tenantUsers->has($userKey($r->created_user))
+                            ? (trim((string) $r->storename) ?: $tenantUsers->get($userKey($r->created_user)))
+                            : null,
                         'url' => $url,
                         'query' => null,
                         'status' => $status,
-                    ]);
+                    ] + $this->createdFields($r->created_datetime));
                 }
             }
         }
@@ -869,6 +931,7 @@ class ApprovalDashboardController extends Controller
                 $query = str_starts_with($docidKey, 'TRN') ? '?tab=approvals' : null;
 
                 return [
+                    '_id' => $r->id,
                     'hid' => Hashids::encode($r->id),
                     'docid' => $r->docid,
                     'docdate' => $approval['aprv_datebefore'] ?? null,
@@ -904,7 +967,7 @@ class ApprovalDashboardController extends Controller
             ->sortByDesc(fn ($r) => $r['docdate'] ?? '')
             ->values();
 
-        $data = $this->attachCreatorNames($this->attachIMBudgetInfo($data));
+        $data = $this->attachCreatorNames($this->attachIMBudgetInfo($this->attachCreatedAt($data)));
         $data = $this->attachBudgetPurpose($data, $purchConn);
 
         if ($status === 'P') {
@@ -961,7 +1024,51 @@ class ApprovalDashboardController extends Controller
         });
     }
 
-    /** Adds `created_name`: the full name of the document's creator, or the username when there is no such portal user. */
+    /** Adds `created_at` / `created_label` from each document's own table, and drops the temporary `_id`. */
+    private function attachCreatedAt(Collection $data): Collection
+    {
+        $found = [];
+
+        foreach ($data->groupBy('url') as $url => $rows) {
+            if (!isset(self::CREATED_SOURCES[$url])) {
+                continue;
+            }
+
+            [$conn, $table] = self::CREATED_SOURCES[$url];
+
+            try {
+                foreach ($rows->pluck('_id')->unique()->chunk(1000) as $chunk) {
+                    $docs = DB::connection($conn)->table($table)->whereIn('id', $chunk->values()->all())->get(['id', 'created_at']);
+
+                    foreach ($docs as $doc) {
+                        $found[$url][$doc->id] = $doc->created_at;
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning('approvalDashboard created at failed', ['table' => $table, 'err' => $e->getMessage()]);
+            }
+        }
+
+        return $data->map(function ($r) use ($found) {
+            $createdAt = $found[$r['url']][$r['_id']] ?? null;
+            unset($r['_id']);
+
+            return $r + $this->createdFields($createdAt);
+        });
+    }
+
+    /** `created_at` sorts as text, `created_label` is what the list shows. */
+    private function createdFields($value): array
+    {
+        $at = substr((string) $value, 0, 16);
+
+        return [
+            'created_at' => $at ?: null,
+            'created_label' => $at ? Carbon::parse($at)->format('d M Y H:i') : null,
+        ];
+    }
+
+    /** Adds `created_name` (unless already set): the full name of the document's creator, or the username when there is no such portal user. */
     private function attachCreatorNames(Collection $data): Collection
     {
         $key = fn ($username) => strtolower(trim((string) $username));
@@ -982,7 +1089,8 @@ class ApprovalDashboardController extends Controller
         }
 
         return $data->map(function ($r) use ($names, $key) {
-            $r['created_name'] = $names->get($key($r['created_user'] ?? '')) ?: trim((string) ($r['created_user'] ?? ''));
+            $r['created_name'] = ($r['created_name'] ?? null)
+                ?: ($names->get($key($r['created_user'] ?? '')) ?: trim((string) ($r['created_user'] ?? '')));
 
             return $r;
         });

@@ -396,6 +396,7 @@
             case "date":    return (row.docdate || "").toString();
             case "desc":    return (row.infohd || "").toString();
             case "creator": return (row.created_name || "").toString();
+            case "created": return (row.created_at || "").toString();
             case "status":  return row.status === "P" && Array.isArray(row.waiting_approvers) && row.waiting_approvers.length ? "Waiting Approval" : approvalStatusBadge(row).replace(/<[^>]*>/g, "").trim();
             default:        return "";
         }
@@ -510,6 +511,7 @@
                     <td class="whitespace-nowrap px-3 py-2 align-top">
                         <a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${row.docid}</a>
                     </td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.created_label || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.cpnyid || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.departementid || "-"}</td>
                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">${renderDescCell(row.infohd)}</td>
@@ -527,6 +529,7 @@
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400">
                         <tr>
                             ${sortableHeader("docid", "Doc ID")}
+                            ${sortableHeader("created", "Created At")}
                             ${sortableHeader("company", "Company")}
                             ${sortableHeader("dept", "Dept")}
                             ${sortableHeader("desc", "Purpose")}
