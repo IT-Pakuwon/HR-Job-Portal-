@@ -1619,6 +1619,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('access:CALRNONPURCH,EDIT')->group(function () {
         Route::get('/editcalrnonpurch/{hash}', [CalrNonPurchController::class, 'editCalrNonPurch'])->name('calrnonpurch.edit');
         Route::put('/editcalrnonpurch/{hash}', [CalrNonPurchController::class, 'updateCalrNonPurch'])->name('calrnonpurch.update');
+        Route::post('/calrnonpurch/{hash}/cancel', [CalrNonPurchController::class, 'cancelCalrNonPurch'])->name('calrnonpurch.cancel');
         Route::post('/calrnonpurch/{id}/approve', [CalrNonPurchController::class, 'approveCalrNonPurch']);
         Route::post('/calrnonpurch/{id}/reject', [CalrNonPurchController::class, 'rejectCalrNonPurch']);
         Route::post('/calrnonpurch/{id}/revise', [CalrNonPurchController::class, 'reviseCalrNonPurch']);

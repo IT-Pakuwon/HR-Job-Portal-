@@ -2321,6 +2321,50 @@ class CalrNonPurchController extends Controller
         ]);
     }
 
+    public function cancelCalrNonPurch(Request $request, $hash)
+    {
+        $user = $request->user();
+        abort_unless($user, 401);
+        $id = Hashids::decode($hash)[0] ?? null;
+        abort_unless($id, 404);
+
+        return DB::connection('pgsql')->transaction(function () use ($id, $user) {
+            $calr = TrCalrNonPurch::where('id', $id)
+                ->where('created_by', $user->username)
+                ->whereIn('cpny_id', $user->scopedCompanyIds())
+                ->lockForUpdate()->firstOrFail();
+
+            if ($calr->status !== 'D') {
+                return response()->json(['success' => false, 'message' => 'Hanya CALR berstatus revisi yang dapat dibatalkan.'], 422);
+            }
+
+            $rfp = TrRfpNonPurch::where('rfpnonpurchaseid', $calr->rfpnonpurchaseid)
+                ->where('cpny_id', $calr->cpny_id)
+                ->where('calrid', $calr->calrnonpurchaseid)
+                ->lockForUpdate()->first();
+            if (!$rfp) {
+                return response()->json(['success' => false, 'message' => 'RCA sumber tidak ditemukan atau sudah terhubung ke CALR lain.'], 422);
+            }
+
+            $now = now();
+            $calr->status = 'X';
+            $calr->updated_by = $user->username;
+            $calr->updated_at = $now;
+            $calr->save();
+
+            TrRfpNonPurchDetail::where('rfpnonpurchaseid', $calr->rfpnonpurchaseid)
+                ->where('refid', $calr->calrnonpurchaseid)
+                ->update(['status' => 'X', 'updated_by' => $user->username, 'updated_at' => $now]);
+
+            $rfp->calrid = null;
+            $rfp->updated_by = $user->username;
+            $rfp->updated_at = $now;
+            $rfp->save();
+
+            return response()->json(['success' => true, 'message' => 'CALR berhasil dibatalkan dan RCA dapat diproses kembali di CALR Jobs.']);
+        });
+    }
+
     public function updateCalrNonPurch(Request $request, $hash)
     {
         $user = $request->user();
