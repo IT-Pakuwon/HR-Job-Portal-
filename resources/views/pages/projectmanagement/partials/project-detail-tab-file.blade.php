@@ -3,7 +3,7 @@
      below it until Upload is pressed. --}}
 <div x-show="shows('attachments')" :class="fullscreen ? 'border-t border-gray-100 pt-8 dark:border-white/[0.06]' : ''">
     <div x-show="fullscreen" class="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">
-        <i class="fas fa-paperclip text-[10px]"></i> File
+        <i class="fas fa-paperclip text-[0.625rem]"></i> File
     </div>
     <div id="projectAttachmentList" class="mb-3 grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2"></div>
 
@@ -28,7 +28,7 @@
             <div class="flex shrink-0 items-center gap-1">
                 <button type="button" id="projectAttachClear" class="h-8 rounded-lg px-3 text-xs font-semibold text-gray-500 transition hover:bg-white dark:text-gray-300 dark:hover:bg-white/10">Clear</button>
                 <button type="button" id="btnUploadProjectAttachment" class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-60">
-                    <i class="fas fa-arrow-up text-[10px]"></i> Upload
+                    <i class="fas fa-arrow-up text-[0.625rem]"></i> Upload
                 </button>
             </div>
         </div>

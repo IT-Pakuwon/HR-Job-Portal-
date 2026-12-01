@@ -4,7 +4,7 @@
         // Builds a CSV export link for the given breakdown ("gender" | "education" | "city"),
         // carrying over whatever filters are currently applied to the dashboard.
         $exportUrl = fn (string $type) => route('recruitment.dashboard.export', array_filter(array_merge($filters, ['list' => $type])));
-        $exportButton = fn (string $type, string $label) => '<a href="' . e($exportUrl($type)) . '" class="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200">'
+        $exportButton = fn (string $type, string $label) => '<a href="' . e($exportUrl($type)) . '" class="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1 text-[0.6875rem] font-semibold text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200">'
             . '<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>'
             . e($label) . '</a>';
     @endphp
@@ -18,7 +18,7 @@
                 <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                     Career Portal Dashboard
                 </h1>
-                <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>

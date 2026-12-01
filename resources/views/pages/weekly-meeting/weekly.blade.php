@@ -11,7 +11,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h1 class="text-2xl font-extrabold">Weekly Meeting</h1>
-                            <span class="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ring-white/20">Meeting Workspace</span>
+                            <span class="rounded-full bg-white/15 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wide ring-1 ring-white/20">Meeting Workspace</span>
                         </div>
                         <p class="mt-1 text-sm text-indigo-100">Manage coordination meetings, attendance, findings, comments, and MOM.</p>
                     </div>
@@ -27,7 +27,7 @@
             <div class="overflow-x-auto px-5 pb-5">
                 <table id="weeklyMeetingTable" class="w-full min-w-[850px] border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-left font-medium">Action</th>
                             <th class="px-4 py-3 text-left font-medium">Created At</th>
                             <th class="px-4 py-3 text-left font-medium">Topic</th>

@@ -59,7 +59,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
 
                                 Ticket ID
 
@@ -78,7 +78,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
 
                                 Current PIC
 
@@ -97,7 +97,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
 
                                 Company
 
@@ -116,7 +116,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
 
                                 Department
 
@@ -135,7 +135,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
 
                                 Category
 
@@ -154,7 +154,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
 
                                 SLA Due Date
 

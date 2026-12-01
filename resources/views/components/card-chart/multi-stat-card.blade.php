@@ -61,7 +61,7 @@
     @if($title || $subtitle)
         <div class="px-5 pb-2 pt-5">
             @if($subtitle)
-                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
+                <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
             @endif
             @if($title)
                 <h3 class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
@@ -78,7 +78,7 @@
                 $tn   = isset($item['trend']) && !($item['trendUp'] ?? true);
             @endphp
             <div class="p-4 {{ ($i === 0 && !($title || $subtitle)) ? 'pt-5' : '' }}">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 truncate">
+                <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 truncate">
                     {{ $item['label'] ?? '' }}
                 </p>
 
@@ -93,7 +93,7 @@
 
                 @if(isset($item['trend']))
                     <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                        <span class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold
+                        <span class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[0.625rem] font-bold
                             {{ $tp ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' }}">
                             @if($tp)
                                 <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
@@ -107,7 +107,7 @@
                             {{ $item['trend'] }}
                         </span>
                         @if(!empty($item['description']))
-                            <span class="text-[10px] text-slate-400 dark:text-slate-500 truncate">{{ $item['description'] }}</span>
+                            <span class="text-[0.625rem] text-slate-400 dark:text-slate-500 truncate">{{ $item['description'] }}</span>
                         @endif
                     </div>
                 @endif

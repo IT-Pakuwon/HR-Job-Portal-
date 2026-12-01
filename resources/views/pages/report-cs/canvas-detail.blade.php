@@ -11,7 +11,7 @@
 
     .select2-selection__rendered {
         line-height: normal !important;
-        font-size: 14px;
+        font-size: 0.875rem;
         color: #374151;
     }
 
@@ -28,7 +28,7 @@
 
             <!-- Date From -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date From
                 </label>
                 <input type="date" id="date_from"
@@ -37,7 +37,7 @@
 
             <!-- Date To -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date To
                 </label>
                 <input type="date" id="date_to"
@@ -46,7 +46,7 @@
 
             <!-- CS Number -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     CS Number
                 </label>
                 <input type="text" id="csid" placeholder="CS-xxxx"
@@ -55,7 +55,7 @@
 
             <!-- PO / SPK -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     PO / SPK
                 </label>
                 <input type="text" id="ponbr" placeholder="PO-xxxx"
@@ -63,7 +63,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     SPPBJKT No
                 </label>
                 <input type="text" id="sppbjktid" placeholder="PB-xxxx"
@@ -71,7 +71,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Inventory ID
                 </label>
                 <input type="text" id="inventoryid" placeholder="Item code"
@@ -79,7 +79,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Department
                 </label>
                 <select id="cs_department"
@@ -92,7 +92,7 @@
             </div>
 
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Status
                 </label>
 
@@ -152,7 +152,7 @@
 
             <table id="reportTable" class="min-w-full text-sm text-gray-700 dark:text-gray-300">
 
-                <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                <thead class="bg-gray-50 text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:bg-gray-900 dark:text-gray-400">
 
                     {{-- <tr>
                         <th></th>
@@ -461,7 +461,7 @@
                         }
 
                         return `
-            <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${cls}">
+            <span class="inline-flex rounded-full px-2.5 py-1 text-[0.6875rem] font-medium ${cls}">
                 ${data ?? '-'}
             </span>
         `;

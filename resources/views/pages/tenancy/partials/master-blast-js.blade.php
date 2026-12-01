@@ -38,9 +38,9 @@
 
             function blastRenderChips(field, emails) {
                 $(`#blastModal .blast-box[data-field="${field}"] .blastChips`).html(emails.map(email => `
-                    <span class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 py-0.5 pl-2 pr-1 text-[13px] text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                    <span class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 py-0.5 pl-2 pr-1 text-[0.8125rem] text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
                         <span class="min-w-0 truncate">${tntText(email)}</span>
-                        <button type="button" class="blastChipRemove inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] opacity-60 hover:bg-red-500 hover:text-white hover:opacity-100" data-email="${tntText(email).replace(/"/g, '&quot;')}" aria-label="Remove ${tntText(email).replace(/"/g, '&quot;')}"><i class="fas fa-times"></i></button>
+                        <button type="button" class="blastChipRemove inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-[0.625rem] opacity-60 hover:bg-red-500 hover:text-white hover:opacity-100" data-email="${tntText(email).replace(/"/g, '&quot;')}" aria-label="Remove ${tntText(email).replace(/"/g, '&quot;')}"><i class="fas fa-times"></i></button>
                     </span>`).join(''));
             }
 
@@ -62,7 +62,7 @@
             }
 
             // the tick drawn for a hidden checkbox; its label carries "group"
-            const blastTick = '<span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-[10px] text-transparent transition group-has-checked:border-blue-600 group-has-checked:bg-blue-600 group-has-checked:text-white group-has-focus-visible:ring-2 group-has-focus-visible:ring-blue-300 dark:border-white/20 dark:bg-white/5 dark:group-has-checked:border-blue-600 dark:group-has-checked:bg-blue-600"><i class="fas fa-check"></i></span>';
+            const blastTick = '<span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-[0.625rem] text-transparent transition group-has-checked:border-blue-600 group-has-checked:bg-blue-600 group-has-checked:text-white group-has-focus-visible:ring-2 group-has-focus-visible:ring-blue-300 dark:border-white/20 dark:bg-white/5 dark:group-has-checked:border-blue-600 dark:group-has-checked:bg-blue-600"><i class="fas fa-check"></i></span>';
             const blastContacts = n => `${n.toLocaleString('en-US')} contact${n === 1 ? '' : 's'}`;
 
             function blastRenderTypes() {
@@ -102,7 +102,7 @@
                             <span class="block break-words text-sm font-semibold text-gray-800 dark:text-gray-100">${tntText(t.name)}</span>
                             <span class="block text-xs text-gray-400">${tntText(t.place)}</span>
                         </span>
-                        <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-300">${blastContacts(t.count)}</span>
+                        <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-300">${blastContacts(t.count)}</span>
                     </label>`).join('') : '<p class="px-3 py-6 text-center text-sm text-gray-400"><i class="fas fa-store-slash mb-2 block text-lg"></i>No tenant with a matching correspondent.</p>');
             }
 

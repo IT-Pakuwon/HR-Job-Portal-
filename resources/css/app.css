@@ -9,6 +9,7 @@
 @source "../../public/assets/js/Dashboard-Panel/dash-panel.js";
 @source "../../public/assets/js/multidashboard/dashlegalleasing.js";
 @source "../../public/assets/js/legal-lease-report/report.js";
+@source "../../public/assets/js/legal-agreement/agreement.js";
 
 @plugin "@tailwindcss/forms" {
     strategy: base;
@@ -37,6 +38,12 @@
 :root {
     --accent-rgb: 86, 177, 243;
 }
+
+/* Text size picked on the Profile page (<html data-font="...">). Sizes across the app are in rem,
+   so scaling the root grows them (and the spacing) together. "default" sets nothing.
+   Keys must match App\Models\SysUserPref::OPTIONS. */
+html[data-font="large"] { font-size: 112.5%; }
+html[data-font="xlarge"] { font-size: 125%; }
 
 @theme {
     --shadow-sm: 0 1px 1px 0 rgb(0 0 0 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.02);
@@ -144,20 +151,20 @@
 
     --font-inter: "Inter", "sans-serif";
 
-    --text-xs: 12px;
+    --text-xs: 0.75rem;
     --text-xs--line-height: 1.5;
-    --text-sm: 12px;
+    --text-sm: 0.75rem;
     --text-sm--line-height: 1.5715;
-    --text-base: 14px;
+    --text-base: 0.875rem;
     --text-base--line-height: 1.5;
     --text-base--letter-spacing: -0.01em;
-    --text-lg: 16px;
+    --text-lg: 1rem;
     --text-lg--line-height: 1.5;
     --text-lg--letter-spacing: -0.01em;
-    --text-xl: 18px;
+    --text-xl: 1.125rem;
     --text-xl--line-height: 1.5;
     --text-xl--letter-spacing: -0.01em;
-    --text-smm: 11.5px;
+    --text-smm: 0.71875rem;
     /*
     --text-2xl: 1.5rem;
     --text-2xl--line-height: 1.33;
@@ -218,7 +225,7 @@
     top: 50% !important;
     transform: translateY(-50%) !important;
     margin: 0 !important;
-    font-size: 16px !important;
+    font-size: 1rem !important;
     line-height: 1 !important;
     font-weight: 400 !important;
     color: #94a3b8 !important;
@@ -582,7 +589,7 @@ html body #toast-container > .toast {
     border-left: 4px solid var(--toast-accent);
     box-shadow: 0 10px 30px -8px rgb(15 23 42 / 0.25), 0 2px 6px rgb(15 23 42 / 0.08);
     opacity: 1;
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.4;
     position: relative;
     overflow: hidden;
@@ -666,7 +673,7 @@ html body #toast-container > .toast .toast-progress {
     padding: 12px 16px !important;
     box-shadow: 0 10px 30px -8px rgb(15 23 42 / 0.25), 0 2px 6px rgb(15 23 42 / 0.08);
 }
-.swal2-popup.swal2-toast .swal2-title { font-size: 14px; font-weight: 500; margin: 0 0 0 10px; color: inherit; }
+.swal2-popup.swal2-toast .swal2-title { font-size: 0.875rem; font-weight: 500; margin: 0 0 0 10px; color: inherit; }
 .swal2-popup.swal2-toast .swal2-icon { transform: scale(.8); margin: 0 !important; }
 .swal2-popup.swal2-toast .swal2-timer-progress-bar { background: color-mix(in srgb, var(--color-sky-600) 55%, transparent); height: 3px; }
 .swal2-popup.swal2-toast:has(.swal2-icon-success) { border-left-color: #10b981; }

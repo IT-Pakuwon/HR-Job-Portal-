@@ -79,7 +79,7 @@
                 <table id="approvalTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th class="col-actions w-24 px-2 py-3 text-left font-medium">Actions</th>
                             <th class="col-level w-16 px-2 py-3 text-left font-medium">Level</th>

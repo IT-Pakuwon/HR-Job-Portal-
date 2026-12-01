@@ -444,13 +444,13 @@
                                             <div class="space-y-1">
                                                 <div class="flex flex-wrap items-center gap-1.5">
                                                     @if(!empty($budget->budget_department_fin_id))
-                                                        <span class="inline-flex rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                                                        <span class="inline-flex rounded-md bg-indigo-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-700">
                                                             {{ $budget->budget_department_fin_id }}
                                                         </span>
                                                     @endif
 
                                                     @if(!empty($budget->budget_business_unit_id))
-                                                        <span class="inline-flex rounded-md bg-purple-100 px-2 py-0.5 text-[11px] font-semibold text-purple-700">
+                                                        <span class="inline-flex rounded-md bg-purple-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-purple-700">
                                                             {{ $budget->budget_business_unit_id }}
                                                         </span>
                                                     @endif
@@ -764,8 +764,8 @@
                             <td class="p-2">
                                 <div class="space-y-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        ${row.budget_department_fin_id ? `<span class="inline-flex rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">${escapeHtml(row.budget_department_fin_id)}</span>` : ''}
-                                        ${row.budget_business_unit_id ? `<span class="inline-flex rounded-md bg-purple-100 px-2 py-0.5 text-[11px] font-semibold text-purple-700">${escapeHtml(row.budget_business_unit_id)}</span>` : ''}
+                                        ${row.budget_department_fin_id ? `<span class="inline-flex rounded-md bg-indigo-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-700">${escapeHtml(row.budget_department_fin_id)}</span>` : ''}
+                                        ${row.budget_business_unit_id ? `<span class="inline-flex rounded-md bg-purple-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-purple-700">${escapeHtml(row.budget_business_unit_id)}</span>` : ''}
                                         <span class="font-bold text-gray-900 dark:text-gray-100">${escapeHtml(row.budget_account_id || '-')}</span>
                                         <span class="text-gray-400">&bull;</span>
                                     </div>

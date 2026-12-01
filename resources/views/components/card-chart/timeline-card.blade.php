@@ -27,10 +27,10 @@
 
     <div class="flex items-start justify-between px-5 pt-5 pb-3">
         <div>
-            @if($subtitle)<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
+            @if($subtitle)<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
             <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
         </div>
-        <span class="mt-1 text-[10px] font-semibold text-slate-400 dark:text-slate-500">{{ count($items) }} milestones</span>
+        <span class="mt-1 text-[0.625rem] font-semibold text-slate-400 dark:text-slate-500">{{ count($items) }} milestones</span>
     </div>
 
     <div class="px-5 pb-5">
@@ -58,7 +58,7 @@
 
                     <div class="flex items-start gap-3">
                         {{-- Date badge --}}
-                        <span class="shrink-0 rounded-md px-1.5 py-0.5 text-center text-[10px] font-bold"
+                        <span class="shrink-0 rounded-md px-1.5 py-0.5 text-center text-[0.625rem] font-bold"
                               style="background:{{ $bg }};color:{{ $dot }}">
                             {{ $item['date'] ?? '' }}
                         </span>
@@ -69,7 +69,7 @@
                                 {{ $item['label'] ?? '' }}
                             </p>
                             @if(!empty($item['description']))
-                                <p class="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                <p class="mt-0.5 text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">
                                     {{ $item['description'] }}
                                 </p>
                             @endif

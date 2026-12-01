@@ -10,7 +10,7 @@
     @push('header-title')
         <div class="min-w-0 leading-tight">
             <h1 class="truncate text-base font-bold text-slate-900 dark:text-white">{{ $apprTitle }}</h1>
-            <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ $apprSubtitle }}</p>
+            <p class="truncate text-[0.6875rem] text-slate-500 dark:text-slate-400">{{ $apprSubtitle }}</p>
         </div>
     @endpush
     {{-- the wrapper stays even though it only holds the small-screen title: My Page's phone CSS hides this first child.

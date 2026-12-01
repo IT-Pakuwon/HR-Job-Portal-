@@ -94,7 +94,7 @@
         <div id="applicantFiltersCard"
             class="mt-2 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <div class="flex items-center justify-between px-5 py-3">
-                <button type="button" id="btnToggleFilters" class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300">
+                <button type="button" id="btnToggleFilters" class="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h18M6 9.75h12M9.75 15h4.5" />
                     </svg>
@@ -116,7 +116,7 @@
                 {{-- Division / Department Filter --}}
                 <div class="mb-3 flex flex-col gap-3 sm:flex-row">
                     <div class="flex-1">
-                        <label for="filterDivision" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">Division</label>
+                        <label for="filterDivision" class="mb-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">Division</label>
                         <select id="filterDivision" class="app-filter-field w-full" style="width:100%">
                             <option value="">Filter by Division</option>
                             @foreach($divisions as $div)
@@ -125,7 +125,7 @@
                         </select>
                     </div>
                     <div class="flex-1">
-                        <label for="filterDepartment" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">Department</label>
+                        <label for="filterDepartment" class="mb-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">Department</label>
                         <select id="filterDepartment" class="app-filter-field w-full" style="width:100%">
                             <option value="">Filter by Department</option>
                         </select>
@@ -145,7 +145,7 @@
                 <table id="applicantsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th scope="col" class="w-32 px-4 py-3 text-left font-medium">
                                 DocID
@@ -419,7 +419,7 @@
 
             columnFilters.forEach(col => {
                 const $wrap = $(`<div class="flex flex-col gap-1 ${col.span || 'flex-1 min-w-[140px]'}"></div>`);
-                $wrap.append(`<label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">${col.placeholder}</label>`);
+                $wrap.append(`<label class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">${col.placeholder}</label>`);
 
                 const $el = $(`
                     <input type="text"
@@ -439,7 +439,7 @@
                 $wrap.append($el);
 
                 if (col.hint) {
-                    $wrap.append(`<p class="text-[10px] text-slate-400 dark:text-slate-500">${col.hint}</p>`);
+                    $wrap.append(`<p class="text-[0.625rem] text-slate-400 dark:text-slate-500">${col.hint}</p>`);
                 }
 
                 $filters.append($wrap);
@@ -533,7 +533,7 @@
                         data: 'docid',
                         name: 'docid',
                         render: function(data, type, row) {
-                            return `<a href="/showselfregister/${row.eid}" target="_blank" class="group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" title="Open"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${data}</span></a>`;
+                            return `<a href="/showselfregister/${row.eid}" target="_blank" class="group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" title="Open"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${data}</span></a>`;
                         }
                     },
                     {
@@ -977,15 +977,15 @@
                     U: { label: 'Unposted', bg: '#f3f4f6', color: '#374151' },
                 };
                 const cfg = statusCfg[status] ?? { label: status, bg: '#f3f4f6', color: '#374151' };
-                const badge = `<span style="font-size:10px; font-weight:600; padding:2px 7px; border-radius:999px;
+                const badge = `<span style="font-size:0.625rem; font-weight:600; padding:2px 7px; border-radius:999px;
                     background:${cfg.bg}; color:${cfg.color}; margin-left:6px;">${cfg.label}</span>`;
 
                 return $(`
                     <div class="py-2 px-1">
-                        <div style="font-size:14px; font-weight:600; color:#111827; display:flex; align-items:center;">
+                        <div style="font-size:0.875rem; font-weight:600; color:#111827; display:flex; align-items:center;">
                             ${info || '-'} ${badge}
                         </div>
-                        <div style="font-size:12px; color:#6b7280; margin-top:2px;">
+                        <div style="font-size:0.75rem; color:#6b7280; margin-top:2px;">
                             ${doc}
                         </div>
                     </div>

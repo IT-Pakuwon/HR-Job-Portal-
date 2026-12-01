@@ -163,18 +163,18 @@
         if (!events.length) return '';
 
         var html = '<div style="margin-top:12px;padding-top:10px;border-top:1px solid ' + theme.divider + ';">'
-                 + '<div style="font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:' + theme.sub + ';margin-bottom:6px;">Top Events</div>'
+                 + '<div style="font-size:0.59375rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:' + theme.sub + ';margin-bottom:6px;">Top Events</div>'
                  + '<div style="max-height:170px;overflow-y:auto;margin:0 -6px;padding:0 6px;">';
 
         events.forEach(function (ev, i) {
             html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 6px;border-radius:7px;' + (i % 2 === 0 ? 'background:' + theme.chipBg + ';' : '') + '">'
-                  + '<span style="color:' + theme.text + ';font-size:11.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">' + utils.escHtml(ev.name || '—') + '</span>'
-                  + '<span style="color:#10B981;font-size:11px;font-weight:700;flex-shrink:0;">' + utils.idr(ev.contract) + '</span>'
+                  + '<span style="color:' + theme.text + ';font-size:0.71875rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">' + utils.escHtml(ev.name || '—') + '</span>'
+                  + '<span style="color:#10B981;font-size:0.6875rem;font-weight:700;flex-shrink:0;">' + utils.idr(ev.contract) + '</span>'
                   + '</div>';
         });
 
         if (row.events_more > 0) {
-            html += '<div style="font-size:10.5px;color:' + theme.sub + ';padding:4px 6px;">+' + row.events_more + ' more…</div>';
+            html += '<div style="font-size:0.65625rem;color:' + theme.sub + ';padding:4px 6px;">+' + row.events_more + ' more…</div>';
         }
 
         return html + '</div></div>';
@@ -200,10 +200,10 @@
     function tooltipHeader(theme, statusName, dotColor, totalCount, totalContract) {
         return '<div style="display:flex;align-items:center;gap:8px;">'
              +   '<span style="width:9px;height:9px;border-radius:50%;background:' + dotColor + ';box-shadow:0 0 0 3px ' + dotColor + '26;flex-shrink:0;"></span>'
-             +   '<span style="font-weight:800;font-size:13.5px;color:' + theme.text + ';flex:1;">' + utils.escHtml(statusName || '') + '</span>'
-             +   '<span style="font-size:10px;font-weight:700;color:' + theme.sub + ';background:' + theme.chipBg + ';padding:2px 7px;border-radius:999px;white-space:nowrap;">' + Number(totalCount || 0).toLocaleString('id-ID') + ' events</span>'
+             +   '<span style="font-weight:800;font-size:0.84375rem;color:' + theme.text + ';flex:1;">' + utils.escHtml(statusName || '') + '</span>'
+             +   '<span style="font-size:0.625rem;font-weight:700;color:' + theme.sub + ';background:' + theme.chipBg + ';padding:2px 7px;border-radius:999px;white-space:nowrap;">' + Number(totalCount || 0).toLocaleString('id-ID') + ' events</span>'
              + '</div>'
-             + '<div style="font-size:19px;font-weight:800;color:' + dotColor + ';letter-spacing:-.015em;margin:7px 0 2px;">' + utils.idr(totalContract) + '</div>';
+             + '<div style="font-size:1.1875rem;font-weight:800;color:' + dotColor + ';letter-spacing:-.015em;margin:7px 0 2px;">' + utils.idr(totalContract) + '</div>';
     }
 
     function makeStackedTooltip(data, allSites) {
@@ -234,8 +234,8 @@
                 html += '<div style="display:flex;align-items:center;gap:8px;padding:4px 6px;margin:0 -6px;border-radius:7px;'
                       +   'background:' + (isHov ? theme.chipBgHover : 'transparent') + ';">'
                       + '<span style="width:7px;height:7px;border-radius:50%;background:' + clr + ';display:inline-block;flex-shrink:0;"></span>'
-                      + '<span style="font-size:11.5px;font-weight:' + (isHov ? '700' : '500') + ';color:' + (isHov ? theme.text : theme.sub) + ';flex:1;">' + utils.escHtml(companyLabel(site)) + '</span>'
-                      + '<span style="font-size:11.5px;font-weight:800;color:' + clr + ';">' + Number(cnt).toLocaleString('id-ID') + '</span>'
+                      + '<span style="font-size:0.71875rem;font-weight:' + (isHov ? '700' : '500') + ';color:' + (isHov ? theme.text : theme.sub) + ';flex:1;">' + utils.escHtml(companyLabel(site)) + '</span>'
+                      + '<span style="font-size:0.71875rem;font-weight:800;color:' + clr + ';">' + Number(cnt).toLocaleString('id-ID') + '</span>'
                       + '</div>';
             });
 
@@ -265,7 +265,7 @@
     function renderLegendChips(legendEl, sites) {
         if (!legendEl) return;
         legendEl.innerHTML = sites.map(function (site, si) {
-            return '<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">'
+            return '<span class="inline-flex items-center gap-1 text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400">'
                  +   '<span class="h-2 w-2 rounded-sm" style="background:' + companyColor(site, si) + '"></span>'
                  +   utils.escHtml(companyLabel(site))
                  + '</span>';
@@ -450,14 +450,14 @@
 
             return '<div class="grid grid-cols-[150px_1fr] items-center gap-3">'
                 + '<div class="flex min-w-0 items-center gap-1.5">'
-                +   '<span class="shrink-0 rounded px-1 py-0.5 text-[9px] font-extrabold" style="background:' + badge.bg + ';color:' + badge.fg + '">' + utils.escHtml(ev.code) + '</span>'
+                +   '<span class="shrink-0 rounded px-1 py-0.5 text-[0.5625rem] font-extrabold" style="background:' + badge.bg + ';color:' + badge.fg + '">' + utils.escHtml(ev.code) + '</span>'
                 +   '<span class="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">' + utils.escHtml(ev.name || '—') + '</span>'
                 + '</div>'
                 + '<div class="relative h-6">'
                 +   '<div class="absolute inset-x-0 top-1/2 h-px bg-slate-100 dark:bg-slate-700"></div>'
                 +   '<div class="absolute -top-1 -bottom-1 border-l border-dashed border-red-400/70 dark:border-slate-300/70" style="left:' + todayLeft + '%"></div>'
                 +   '<div class="absolute top-1/2 h-2.5 -translate-y-1/2 rounded-full" style="left:' + left + '%;width:' + width + '%;min-width:10px;background:' + dot + '"></div>'
-                +   '<span class="absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[9px] font-bold uppercase" style="left:calc(' + (left + width) + '% + 8px);color:' + dot + '">' + relativeDayText(ev.bucket, ev.days) + '</span>'
+                +   '<span class="absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[0.5625rem] font-bold uppercase" style="left:calc(' + (left + width) + '% + 8px);color:' + dot + '">' + relativeDayText(ev.bucket, ev.days) + '</span>'
                 + '</div>'
                 + '</div>';
         }).join('');
@@ -491,11 +491,11 @@
         var end = Math.min(ganttPage * GANTT_PAGE_SIZE, total);
 
         el.innerHTML = '<div class="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-700/60">'
-            + '<span class="text-[10.5px] font-medium text-slate-400 dark:text-slate-500">Showing ' + start + '–' + end + ' of ' + total + '</span>'
+            + '<span class="text-[0.65625rem] font-medium text-slate-400 dark:text-slate-500">Showing ' + start + '–' + end + ' of ' + total + '</span>'
             + '<div class="flex items-center gap-1">'
-            +   '<button type="button" data-dir="prev" class="gantt-page-btn rounded-md px-2 py-1 text-[10.5px] font-semibold text-slate-500 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800"' + (ganttPage <= 1 ? ' disabled' : '') + '>Prev</button>'
-            +   '<span class="px-1 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">' + ganttPage + ' / ' + pageCount + '</span>'
-            +   '<button type="button" data-dir="next" class="gantt-page-btn rounded-md px-2 py-1 text-[10.5px] font-semibold text-slate-500 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800"' + (ganttPage >= pageCount ? ' disabled' : '') + '>Next</button>'
+            +   '<button type="button" data-dir="prev" class="gantt-page-btn rounded-md px-2 py-1 text-[0.65625rem] font-semibold text-slate-500 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800"' + (ganttPage <= 1 ? ' disabled' : '') + '>Prev</button>'
+            +   '<span class="px-1 text-[0.65625rem] font-semibold text-slate-500 dark:text-slate-400">' + ganttPage + ' / ' + pageCount + '</span>'
+            +   '<button type="button" data-dir="next" class="gantt-page-btn rounded-md px-2 py-1 text-[0.65625rem] font-semibold text-slate-500 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800"' + (ganttPage >= pageCount ? ' disabled' : '') + '>Next</button>'
             + '</div></div>';
 
         el.querySelectorAll('.gantt-page-btn').forEach(function (btn) {
@@ -539,12 +539,12 @@
         if (globalCpny || companies.length <= 1) {
             el.innerHTML = companies.map(function (c) {
                 var badge = ganttBadge(c.code);
-                return '<span class="rounded-full px-2.5 py-1 text-[10.5px] font-bold" style="background:' + badge.bg + ';color:' + badge.fg + '">' + utils.escHtml(c.code) + '</span>';
+                return '<span class="rounded-full px-2.5 py-1 text-[0.65625rem] font-bold" style="background:' + badge.bg + ';color:' + badge.fg + '">' + utils.escHtml(c.code) + '</span>';
             }).join('');
             return;
         }
 
-        var buttons = ['<button type="button" data-cpny="" class="gantt-cpny-btn rounded-full px-2.5 py-1 text-[10.5px] font-bold transition"'
+        var buttons = ['<button type="button" data-cpny="" class="gantt-cpny-btn rounded-full px-2.5 py-1 text-[0.65625rem] font-bold transition"'
             + (ganttActiveCompany ? ' style="background:#F1F5F9;color:#64748B"' : ' style="background:#0F172A;color:#fff"')
             + '>All</button>'];
 
@@ -554,7 +554,7 @@
             var style = active
                 ? ('background:' + badge.fg + ';color:#fff')
                 : ('background:' + badge.bg + ';color:' + badge.fg);
-            return '<button type="button" data-cpny="' + utils.escHtml(c.cpny) + '" class="gantt-cpny-btn rounded-full px-2.5 py-1 text-[10.5px] font-bold transition" style="' + style + '">' + utils.escHtml(c.code) + '</button>';
+            return '<button type="button" data-cpny="' + utils.escHtml(c.cpny) + '" class="gantt-cpny-btn rounded-full px-2.5 py-1 text-[0.65625rem] font-bold transition" style="' + style + '">' + utils.escHtml(c.code) + '</button>';
         }));
 
         el.innerHTML = buttons.join('');

@@ -22,7 +22,7 @@
 
                             {{-- Company --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <select name="cpnyid" id="cpnyid"
                                     class="req headerCpnySelect sf-select h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800"
                                     required>
@@ -36,7 +36,7 @@
 
                             {{-- Department --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                                 <select name="departementid" id="departementid"
                                     class="sf-select h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800"
                                     required>
@@ -50,7 +50,7 @@
 
                             {{-- Business Unit --}}
                             <div class="flex flex-col gap-1.5" id="businessUnitBox">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Business Unit</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Business Unit</label>
                                 <select name="business_unit_id" id="business_unit_id"
                                     class="sf-select h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800"
                                     required>
@@ -60,7 +60,7 @@
 
                             {{-- Type Payment --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Type Payment</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Type Payment</label>
                                 <select name="rfpnonpurchase_type" id="rfpnonpurchase_type"
                                     class="sf-select h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800"
                                     required>
@@ -72,7 +72,7 @@
 
                             {{-- Group Biaya --}}
                             <div class="sf-field flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Group Biaya</label>
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Group Biaya</label>
                                 <select name="groupbiaya_id" id="groupbiaya_id"
                                     class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800"
                                     required>
@@ -89,7 +89,7 @@
 
                             {{-- Tanggal Diperlukan --}}
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Tanggal Diperlukan
                                 </label>
                                 <input type="date" name="datediperlukan" id="datediperlukan" required
@@ -101,7 +101,7 @@
 
                             {{-- Amount Request Payment (conditional: RCA) --}}
                             <div id="amountRequestPaymentBox" class="hidden flex flex-col gap-2">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Amount Request Payment
                                 </label>
                                 <input type="text" name="amountrequestpayment" id="amountrequestpayment"
@@ -112,7 +112,7 @@
 
                             {{-- Tanggal Realisasi (conditional: RCA) --}}
                             <div id="tanggalRealisasiBox" class="hidden flex flex-col gap-2">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Tanggal Realisasi
                                 </label>
                                 <input type="date" name="datepenyelesaian" id="datepenyelesaian"
@@ -122,7 +122,7 @@
 
                             {{-- Kepada (always, dynamic col-span) --}}
                             <div id="kepadaBox" class="sf-field flex flex-col gap-1.5" style="grid-column: span 2">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Kepada
                                 </label>
                                 <select name="rfpnonpurchase_kepada[]" id="rfpnonpurchase_kepada"
@@ -138,7 +138,7 @@
 
                             {{-- Tembusan (always, dynamic col-span) --}}
                             <div id="tembusanBox" class="sf-field flex flex-col gap-1.5" style="grid-column: span 2">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Tembusan
                                 </label>
                                 <select name="rfpnonpurchase_tembusan[]" id="rfpnonpurchase_tembusan"
@@ -158,42 +158,42 @@
                             class="hidden mt-4 grid min-w-[1200px] grid-cols-6 gap-4 overflow-x-auto">
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Customer Name</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Customer Name</label>
                                 <input type="text" name="customername" id="customername"
                                     value="{{ $rfpnonpurch->customername }}"
                                     class="h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800">
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Store Name</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Store Name</label>
                                 <input type="text" name="storename" id="storename"
                                     value="{{ $rfpnonpurch->storename }}"
                                     class="h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800">
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Unit ID</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Unit ID</label>
                                 <input type="text" name="unitid" id="unitid"
                                     value="{{ $rfpnonpurch->unitid }}"
                                     class="h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800">
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Transfer To</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Transfer To</label>
                                 <input type="text" name="transferto" id="transferto"
                                     value="{{ $rfpnonpurch->transferto }}"
                                     class="h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800">
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Bank Name</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Bank Name</label>
                                 <input type="text" name="bankname" id="bankname"
                                     value="{{ $rfpnonpurch->bankname }}"
                                     class="h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800">
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Bank Account</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Bank Account</label>
                                 <input type="text" name="bankacct" id="bankacct"
                                     value="{{ $rfpnonpurch->bankacct }}"
                                     class="h-10 w-full rounded-lg border border-gray-300 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:text-gray-100 bg-white px-3 dark:bg-gray-800">
@@ -205,7 +205,7 @@
 
                             {{-- Dibayarkan Kepada --}}
                             <div id="dibayarkanKepadaBox" class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Dibayarkan Kepada
                                 </label>
                                 <textarea name="pleasepayto" id="pleasepayto" rows="2" required
@@ -215,7 +215,7 @@
 
                             {{-- Keperluan --}}
                             <div id="headerKeperluanBox" class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Keperluan
                                 </label>
                                 <textarea name="keperluan" id="keperluan" rows="2" required
@@ -250,12 +250,12 @@
 
                                             <thead class="bg-gray-50 dark:bg-gray-900/40">
                                                 <tr>
-                                                    <th class="border-b border-gray-200 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">No</th>
-                                                    <th id="detailDescrHeader" class="req text-left border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
-                                                    <th class="rfp-tax-col text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Amount DPP</th>
-                                                    <th class="rfp-tax-col req text-left border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Tax</th>
-                                                    <th class="req text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Amount</th>
-                                                    <th class="budget-col req text-left border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget</th>
+                                                    <th class="border-b border-gray-200 px-3 py-3 text-center text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">No</th>
+                                                    <th id="detailDescrHeader" class="req text-left border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
+                                                    <th class="rfp-tax-col text-right border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Amount DPP</th>
+                                                    <th class="rfp-tax-col req text-left border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Tax</th>
+                                                    <th class="req text-right border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Amount</th>
+                                                    <th class="budget-col req text-left border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget</th>
                                                     <th class="border-b border-gray-200 px-3 py-3 dark:border-gray-700"></th>
                                                 </tr>
                                             </thead>
@@ -438,12 +438,12 @@
                                 <table class="w-full text-left text-sm">
                                     <thead class="sticky top-0 bg-gray-50 text-sm dark:bg-gray-900">
                                         <tr>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account ID</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account Descr</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Activity</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Descr</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Remaining Budget</th>
-                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account ID</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account Descr</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Activity</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Descr</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Remaining Budget</th>
+                                            <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="coaTableBody" class="text-sm"></tbody>

@@ -41,7 +41,7 @@
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Site Parking</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Site Parking</label>
                         <select id="filter_site_parking"
                             class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             <option value="">All Site</option>
@@ -52,7 +52,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Parking Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Parking Type</label>
                         <select id="filter_parking_type"
                             class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             <option value="">All Parking Type</option>
@@ -63,7 +63,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Worker Type</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Worker Type</label>
                         <select id="filter_worker_type"
                             class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             <option value="">All Worker Type</option>
@@ -74,7 +74,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jenis Kendaraan</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jenis Kendaraan</label>
                         <select id="filter_jenis_kendaraan"
                             class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             <option value="">All Jenis</option>
@@ -84,7 +84,7 @@
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                         <select id="filter_department"
                             class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             <option value="">All Department</option>
@@ -190,7 +190,7 @@
             <div class="relative overflow-x-hidden">
                 <table id="parkingRegistrationTable" class="w-full min-w-full border-separate border-spacing-0 text-left text-sm">
                     <thead id="parkingRegistrationThead"
-                        class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                         <tr>
                             <th class="w-8 px-4 py-3"></th>
                             <th class="px-4 py-3 text-left font-medium">Doc ID</th>

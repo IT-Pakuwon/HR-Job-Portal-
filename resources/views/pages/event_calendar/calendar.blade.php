@@ -56,12 +56,12 @@
 
         /* ---- Toolbar ---- */
         #calendar .fc-header-toolbar { margin-bottom: 14px; padding: 0; gap: 10px; }
-        #calendar .fc-toolbar-title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #1f2937; }
+        #calendar .fc-toolbar-title { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; color: #1f2937; }
         #calendar .fc-button-group { display: inline-flex; gap: 0; padding: 0; background: transparent; }
         #calendar .fc-button {
             display: inline-flex; align-items: center; justify-content: center; height: 36px; min-width: 36px; padding: 0 12px !important;
             background: #fff !important; border: 1px solid #d1d5db !important; border-radius: 8px; color: #374151 !important;
-            font-size: 13px; font-weight: 600; text-transform: capitalize; box-shadow: 0 1px 2px rgba(0, 0, 0, .05) !important;
+            font-size: 0.8125rem; font-weight: 600; text-transform: capitalize; box-shadow: 0 1px 2px rgba(0, 0, 0, .05) !important;
             transition: background-color .15s, border-color .15s, color .15s;
         }
         #calendar .fc-button:hover:not(:disabled) { background: var(--color-sky-50, #eff6ff) !important; border-color: var(--color-sky-300, #93c5fd) !important; color: var(--color-sky-800, #1d4ed8) !important; }
@@ -91,11 +91,11 @@
         .dark #calendar .fc-timeline-header, .dark #calendar .fc-datagrid-header { background: #111c2f; }
         .dark #calendar .fc-datagrid-header * { background-color: transparent !important; }
         .dark #calendar .fc-datagrid-header .fc-datagrid-cell-frame { border: 0; }
-        #calendar .fc-timeline-header .fc-timeline-slot-cushion { padding: 5px 2px; font-size: 11px; font-weight: 600; color: #6b7280; }
-        #calendar .fc-timeline-header tr:first-child .fc-timeline-slot-cushion { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+        #calendar .fc-timeline-header .fc-timeline-slot-cushion { padding: 5px 2px; font-size: 0.6875rem; font-weight: 600; color: #6b7280; }
+        #calendar .fc-timeline-header tr:first-child .fc-timeline-slot-cushion { font-size: 0.625rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
         #calendar .fc-timeline-header tr:last-child .fc-timeline-slot-cushion {
             display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0; margin: 2px 0;
-            border-radius: 9999px; font-size: 12px; font-weight: 700; color: #374151;
+            border-radius: 9999px; font-size: 0.75rem; font-weight: 700; color: #374151;
         }
         .dark #calendar .fc-timeline-header .fc-timeline-slot-cushion { color: #9ca3af; }
         .dark #calendar .fc-timeline-header tr:last-child .fc-timeline-slot-cushion { color: #e5e7eb; }
@@ -116,10 +116,10 @@
         .dark #calendar .fc-timeline-lane { border-bottom-color: rgba(255, 255, 255, .06) !important; }
         .dark #calendar .fc-datagrid-body .fc-datagrid-cell-frame { background: transparent; border-right: 0; }
         #calendar .fc-datagrid-header .fc-datagrid-cell-cushion {
-            padding: 10px 16px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280;
+            padding: 10px 16px; font-size: 0.6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280;
         }
         .dark #calendar .fc-datagrid-header .fc-datagrid-cell-cushion { color: #9ca3af; }
-        #calendar .fc-datagrid-body .fc-datagrid-cell-cushion { padding: 6px 12px; font-size: 12.5px; line-height: 1.35; color: #374151; white-space: normal; }
+        #calendar .fc-datagrid-body .fc-datagrid-cell-cushion { padding: 6px 12px; font-size: 0.78125rem; line-height: 1.35; color: #374151; white-space: normal; }
         .dark #calendar .fc-datagrid-body .fc-datagrid-cell-cushion { color: #cbd5e1; }
         #calendar .fc-datagrid-body .fc-datagrid-cell-cushion { display: flex; align-items: center; }
         #calendar .fc-datagrid-body .fc-datagrid-cell-main { min-width: 0; }
@@ -132,26 +132,26 @@
         .dark #calendar .fc-datagrid-cell.fc-resource-group, .dark #calendar .fc-timeline-lane.fc-resource-group, .dark #calendar .fc-cell-shaded { background: #172338 !important; }
         #calendar .fc-datagrid-cell-cushion:has(.fc-group-company) { display: flex; align-items: center; }
         #calendar .fc-datagrid-cell-main:has(.fc-group-company) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
-        #calendar .fc-group-company { font-size: 12px; font-weight: 700; letter-spacing: .01em; color: #0f172a; }
+        #calendar .fc-group-company { font-size: 0.75rem; font-weight: 700; letter-spacing: .01em; color: #0f172a; }
         .dark #calendar .fc-group-company { color: #f1f5f9; }
         #calendar .fc-group-dept {
             display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid var(--color-sky-200, #bfdbfe); border-radius: 9999px;
-            background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); font-size: 10px; font-weight: 700; letter-spacing: .04em;
+            background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); font-size: 0.625rem; font-weight: 700; letter-spacing: .04em;
         }
         #calendar .fc-group-dept.fc-dept-loyalty { border-color: #e9d5ff; background: #faf5ff; color: #7e22ce; }
         .dark #calendar .fc-group-dept { border-color: color-mix(in srgb, var(--color-sky-400, #60a5fa) 30%, transparent); background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 15%, transparent); color: var(--color-sky-200, #bfdbfe); }
         .dark #calendar .fc-group-dept.fc-dept-loyalty { border-color: rgba(192, 132, 252, .3); background: rgba(147, 51, 234, .18); color: #e9d5ff; }
 
         /* ---- Event bars: title + creator avatar, accent stripe in the status colour ---- */
-        #calendar .fc-timeline-event { margin: 0 1px 3px; padding: 0 !important; border-radius: 7px !important; overflow: hidden; cursor: pointer; font-size: 12px; font-weight: 600; transition: filter .15s, box-shadow .15s; }
+        #calendar .fc-timeline-event { margin: 0 1px 3px; padding: 0 !important; border-radius: 7px !important; overflow: hidden; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: filter .15s, box-shadow .15s; }
         #calendar .fc-timeline-event:hover { filter: brightness(.96); box-shadow: 0 4px 10px -4px rgba(15, 23, 42, .35); }
         #calendar .fc-timeline-events { padding-top: 5px; padding-bottom: 2px; }
         #calendar .fc-timeline-event .fc-event-main { padding: 4px 6px 4px 10px; box-shadow: inset 3px 0 0 currentColor; }
         #calendar .fc-event-main-frame { display: flex; align-items: center; gap: 6px; min-height: 20px; overflow: hidden; }
-        #calendar .fc-event-main-frame .fc-event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
+        #calendar .fc-event-main-frame .fc-event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 600; }
         #calendar .fc-event-creator-avatar {
             flex-shrink: 0; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
-            border-radius: 9999px; background: rgba(255, 255, 255, .75); font-size: 9px; font-weight: 700; line-height: 1;
+            border-radius: 9999px; background: rgba(255, 255, 255, .75); font-size: 0.5625rem; font-weight: 700; line-height: 1;
         }
         #calendar .fc-highlight { background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 18%, transparent); }
 
@@ -164,17 +164,17 @@
         /* ---- Event hover tooltip (tippy.js) ---- */
         .tippy-box[data-theme~='light-border'] { border-radius: 12px; border-color: #e5e7eb; box-shadow: 0 12px 28px -8px rgba(15, 23, 42, .25); }
         .ecap-tip { min-width: 200px; padding: 4px 2px; text-align: left; }
-        .ecap-tip-title { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; font-size: 13px; font-weight: 700; color: #0f172a; }
-        .ecap-tip-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; font-size: 12px; line-height: 1.4; color: #475569; }
+        .ecap-tip-title { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; font-size: 0.8125rem; font-weight: 700; color: #0f172a; }
+        .ecap-tip-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; font-size: 0.75rem; line-height: 1.4; color: #475569; }
         .ecap-tip-row:last-child { margin-bottom: 0; }
         .ecap-tip-row i { width: 12px; flex-shrink: 0; margin-top: 2px; text-align: center; color: #94a3b8; }
 
         /* ---- View modal: status badges + PIC chips ---- */
-        .ecap-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; }
+        .ecap-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; }
         .ecap-badge::before { content: ''; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
         .ecap-chip {
             display: inline-flex; align-items: center; margin: 0 6px 6px 0; padding: 3px 10px; border: 1px solid var(--color-sky-200, #bfdbfe); border-radius: 9999px;
-            background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); font-size: 12px; font-weight: 600;
+            background: var(--color-sky-50, #eff6ff); color: var(--color-sky-800, #1d4ed8); font-size: 0.75rem; font-weight: 600;
         }
         .dark .ecap-chip { border-color: color-mix(in srgb, var(--color-sky-400, #60a5fa) 30%, transparent); background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 18%, transparent); color: var(--color-sky-200, #bfdbfe); }
     </style>
@@ -218,17 +218,17 @@
                         </div>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
                             <div class="sm:col-span-3">
-                                <label for="event_name" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Event Name</label>
+                                <label for="event_name" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Event Name</label>
                                 <input id="event_name" name="event_name" type="text" required placeholder="e.g. Ramadan Bazaar"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
                             <div class="sm:col-span-3">
-                                <label for="event_company_name" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tenant / Event Company Name</label>
+                                <label for="event_company_name" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tenant / Event Company Name</label>
                                 <input id="event_company_name" name="event_company_name" type="text" placeholder="e.g. PT Sinar Jaya"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
                             <div class="sf-field sm:col-span-2">
-                                <label for="event_type" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Event Type</label>
+                                <label for="event_type" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Event Type</label>
                                 <select id="event_type" name="event_type" required class="select2 w-full">
                                     <option value="">Select Event Type</option>
                                     @foreach ($eventTypes as $value => $label)
@@ -237,7 +237,7 @@
                                 </select>
                             </div>
                             <div class="sf-field sm:col-span-2">
-                                <label for="event_status" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Event Status</label>
+                                <label for="event_status" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Event Status</label>
                                 <select id="event_status" name="event_status" required class="select2 w-full">
                                     <option value="">Select Event Status</option>
                                     @foreach ($eventStatuses as $value => $label)
@@ -246,7 +246,7 @@
                                 </select>
                             </div>
                             <div class="sm:col-span-2">
-                                <label for="event_total_contract" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Contract</label>
+                                <label for="event_total_contract" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Contract</label>
                                 <div class="relative">
                                     <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">Rp</span>
                                     <input type="text" inputmode="numeric" id="event_total_contract" name="event_total_contract" placeholder="e.g. 1.000.000"
@@ -276,7 +276,7 @@
                         </div>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
                             <div class="ev-ts sm:col-span-6">
-                                <label for="location_row_id" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location</label>
+                                <label for="location_row_id" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location</label>
                                 <select id="location_row_id" name="location_row_id" required class="w-full">
                                     <option value=""></option>
                                     @foreach ($locations as $l)
@@ -285,17 +285,17 @@
                                 </select>
                             </div>
                             <div class="sm:col-span-3">
-                                <label for="event_start_date" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Start Date</label>
+                                <label for="event_start_date" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Start Date</label>
                                 <input id="event_start_date" name="event_start_date" type="date" required
                                     class="ev-date h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
                             <div class="sm:col-span-3">
-                                <label for="event_end_date" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">End Date</label>
+                                <label for="event_end_date" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">End Date</label>
                                 <input id="event_end_date" name="event_end_date" type="date" required
                                     class="ev-date h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
                             <div class="hidden">
-                                <label for="product_check_exp" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Check Expiry</label>
+                                <label for="product_check_exp" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Check Expiry</label>
                                 <input type="date" id="product_check_exp" name="product_check_exp" class="ev-date h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
                         </div>
@@ -311,7 +311,7 @@
                         </div>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
                             <div class="ev-ts sm:col-span-6">
-                                <label for="pic_event" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PIC Event</label>
+                                <label for="pic_event" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PIC Event</label>
                                 <select id="pic_event" name="pic_event[]" multiple class="w-full">
                                     @foreach ($users as $u)
                                         <option value="{{ $u->name }}">{{ $u->name }}</option>
@@ -319,12 +319,12 @@
                                 </select>
                             </div>
                             <div class="sm:col-span-3">
-                                <label for="pic_event_external" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PIC External</label>
+                                <label for="pic_event_external" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PIC External</label>
                                 <input id="pic_event_external" name="pic_event_external" type="text" placeholder="e.g. John Doe"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
                             <div class="sm:col-span-3">
-                                <label for="pic_event_external_hp" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PIC External Phone Number</label>
+                                <label for="pic_event_external_hp" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PIC External Phone Number</label>
                                 <input id="pic_event_external_hp" name="pic_event_external_hp" type="text" placeholder="e.g. 0812xxxxxxx"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
@@ -396,8 +396,8 @@
                     <p id="view_event_name" class="hidden">-</p>
                     <dl>
                             <div class="">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-building w-3 text-center text-[10px]"></i> Tenant / Event Company Name
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-building w-3 text-center text-[0.625rem]"></i> Tenant / Event Company Name
                                 </dt>
                                 <dd id="view_event_company_name" class="mt-1 break-words text-base font-bold text-gray-900 dark:text-white">-</dd>
                             </div>
@@ -419,26 +419,26 @@
                         </div>
                         <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                             <div class="">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-calendar-day w-3 text-center text-[10px]"></i> Start Date
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-calendar-day w-3 text-center text-[0.625rem]"></i> Start Date
                                 </dt>
                                 <dd id="view_event_start_date" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                             </div>
                             <div class="">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-calendar-check w-3 text-center text-[10px]"></i> End Date
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-calendar-check w-3 text-center text-[0.625rem]"></i> End Date
                                 </dt>
                                 <dd id="view_event_end_date" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                             </div>
                             <div class="">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-location-dot w-3 text-center text-[10px]"></i> Location
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-location-dot w-3 text-center text-[0.625rem]"></i> Location
                                 </dt>
                                 <dd id="view_event_location" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                             </div>
                             <div class="">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-ruler-combined w-3 text-center text-[10px]"></i> Location Total Area (m²)
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-ruler-combined w-3 text-center text-[0.625rem]"></i> Location Total Area (m²)
                                 </dt>
                                 <dd id="view_event_total_area" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                             </div>
@@ -448,8 +448,8 @@
                 {{-- Total Contract: shown to GM only (toggled by the script) --}}
                 <dl id="view_event_total_contract_card" class="hidden rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] p-4 dark:border-green-500/30 dark:bg-green-500/10">
                             <div class="">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-file-contract w-3 text-center text-[10px]"></i> Total Contract
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-file-contract w-3 text-center text-[0.625rem]"></i> Total Contract
                                 </dt>
                                 <dd id="view_event_total_contract" class="mt-1 break-words text-lg font-bold text-green-700 dark:text-green-300">-</dd>
                             </div>
@@ -465,26 +465,26 @@
                         </div>
                         <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                             <div class="sm:col-span-2">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-user w-3 text-center text-[10px]"></i> PIC Event
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-user w-3 text-center text-[0.625rem]"></i> PIC Event
                                 </dt>
                                 <dd id="view_pic_event" class="mt-1 break-words text-sm text-gray-800 dark:text-gray-100">-</dd>
                             </div>
                             <div id="view_pic_event_external_card" class="hidden">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-user-tie w-3 text-center text-[10px]"></i> PIC External
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-user-tie w-3 text-center text-[0.625rem]"></i> PIC External
                                 </dt>
                                 <dd id="view_pic_event_external" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                             </div>
                             <div id="view_pic_event_external_hp_card" class="hidden">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-phone w-3 text-center text-[10px]"></i> PIC External Phone Number
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-phone w-3 text-center text-[0.625rem]"></i> PIC External Phone Number
                                 </dt>
                                 <dd id="view_pic_event_external_hp" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                             </div>
                             <div class="sm:col-span-2">
-                                <dt class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    <i class="fa-solid fa-user-pen w-3 text-center text-[10px]"></i> Created By
+                                <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
+                                    <i class="fa-solid fa-user-pen w-3 text-center text-[0.625rem]"></i> Created By
                                 </dt>
                                 <dd id="view_created_by" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                             </div>

@@ -126,7 +126,7 @@
                     <table id="approvalTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-10 px-4 py-3"></th>
                                 <th class="col-actions w-24 px-2 py-3 text-left font-medium">Actions</th>
                                 <th class="col-level w-16 px-2 py-3 text-left font-medium">Level</th>
@@ -156,7 +156,7 @@
                         <i class="fa-solid fa-diagram-project"></i>
                     </div>
                     <div>
-                        <div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-400">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-400">
                             Approval Workflow
                         </div>
                         <h1 id="approvalFormTitle" class="text-base font-semibold text-gray-900 dark:text-white">
@@ -460,7 +460,7 @@
                     <table id="gbApprovalTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-10 px-4 py-3"></th>
                                 <th class="col-actions w-24 px-2 py-3 text-left font-medium">Actions</th>
                                 <th class="col-level w-16 px-2 py-3 text-left font-medium">Level</th>
@@ -550,7 +550,7 @@
                     <table id="approvalSbyTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-10 px-4 py-3"></th>
                                 <th class="col-actions w-24 px-2 py-3 text-left font-medium">Actions</th>
                                 <th class="col-level w-16 px-2 py-3 text-left font-medium">Level</th>
@@ -804,7 +804,7 @@
             border-color: var(--color-sky-200, #b6e1ff) !important;
             color: var(--color-sky-800, #1c71ae) !important;
             border-radius: 4px !important;
-            font-size: 12px;
+            font-size: 0.75rem;
         }
 
         #linesContainer .select2-selection--multiple .select2-selection__choice__remove,
@@ -821,7 +821,7 @@
 
         #linesContainer .select2-search--inline .select2-search__field,
         #editLinesContainer .select2-search--inline .select2-search__field {
-            font-size: 13px;
+            font-size: 0.8125rem;
             /* @tailwindcss/forms pads/borders this textarea, making the box taller than the other fields */
             height: 26px !important;
             margin-top: 5px;

@@ -21,7 +21,7 @@
             <div class="flex items-center gap-2">
                 <h2 class="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{{ $title }}</h2>
                 @if ($sample)
-                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Template · sample data</span>
+                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Template · sample data</span>
                 @endif
             </div>
             @if ($subtitle)
@@ -55,7 +55,7 @@
                 @php $t = $tones[$k['tone'] ?? 'indigo'] ?? $tones['indigo']; $trend = $k['trend'] ?? 'flat'; @endphp
                 <div class="relative overflow-hidden rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-700/30">
                     <span class="absolute inset-y-0 left-0 w-1 {{ $t['bar'] }}"></span>
-                    <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{{ $k['label'] }}</p>
+                    <p class="text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{{ $k['label'] }}</p>
                     <div class="mt-1 flex items-end justify-between gap-2">
                         <span class="text-2xl font-extrabold tabular-nums text-slate-800 dark:text-slate-100">{{ $k['value'] }}</span>
                         @if ($trend !== 'flat')
@@ -66,7 +66,7 @@
                         @endif
                     </div>
                     @if (!empty($k['hint']))
-                        <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{{ $k['hint'] }}</p>
+                        <p class="mt-0.5 truncate text-[0.6875rem] text-slate-500 dark:text-slate-400">{{ $k['hint'] }}</p>
                     @endif
                 </div>
             @endforeach

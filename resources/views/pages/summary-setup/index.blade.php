@@ -30,7 +30,7 @@
                     @endforeach
                 </select>
             </label>
-            <span x-show="dirty" x-cloak class="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Unsaved changes</span>
+            <span x-show="dirty" x-cloak class="rounded-full bg-amber-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Unsaved changes</span>
             <div class="flex shrink-0 items-center gap-2">
                 <button type="button" @click="reset()" :disabled="busy"
                     class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 border border-gray-300 bg-white font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">Reset to default</button>
@@ -48,7 +48,7 @@
             {{-- ============ Canvas ============ --}}
             <div class="xl:col-span-8 2xl:col-span-9">
                 <div class="rounded-2xl border border-gray-200 bg-gray-100/70 p-4 shadow-inner dark:border-gray-700 dark:bg-gray-900/40">
-                    <div class="mb-3 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    <div class="mb-3 flex items-center justify-between text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">
                         <span><i class="fa-solid fa-table-columns mr-1"></i> Panel preview · <span x-text="shown.length"></span> cards</span>
                         <span class="normal-case tracking-normal">Tile width = width on a large screen</span>
                     </div>
@@ -73,17 +73,17 @@
 
                                 {{-- hover controls --}}
                                 <div class="absolute right-2 top-2 flex gap-1 opacity-0 transition group-hover:opacity-100">
-                                    <button type="button" @click.stop="move(w.id, -1)" class="flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[10px] text-gray-500 shadow ring-1 ring-gray-200 hover:text-blue-600 dark:bg-gray-800 dark:ring-gray-600" title="Earlier"><i class="fa-solid fa-arrow-left"></i></button>
-                                    <button type="button" @click.stop="move(w.id, 1)" class="flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[10px] text-gray-500 shadow ring-1 ring-gray-200 hover:text-blue-600 dark:bg-gray-800 dark:ring-gray-600" title="Later"><i class="fa-solid fa-arrow-right"></i></button>
-                                    <button type="button" @click.stop="w.is_visible = false; touch(); if (sel === w.id) sel = null" class="flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[10px] text-gray-500 shadow ring-1 ring-gray-200 hover:text-rose-600 dark:bg-gray-800 dark:ring-gray-600" title="Hide"><i class="fa-solid fa-eye-slash"></i></button>
+                                    <button type="button" @click.stop="move(w.id, -1)" class="flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[0.625rem] text-gray-500 shadow ring-1 ring-gray-200 hover:text-blue-600 dark:bg-gray-800 dark:ring-gray-600" title="Earlier"><i class="fa-solid fa-arrow-left"></i></button>
+                                    <button type="button" @click.stop="move(w.id, 1)" class="flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[0.625rem] text-gray-500 shadow ring-1 ring-gray-200 hover:text-blue-600 dark:bg-gray-800 dark:ring-gray-600" title="Later"><i class="fa-solid fa-arrow-right"></i></button>
+                                    <button type="button" @click.stop="w.is_visible = false; touch(); if (sel === w.id) sel = null" class="flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[0.625rem] text-gray-500 shadow ring-1 ring-gray-200 hover:text-rose-600 dark:bg-gray-800 dark:ring-gray-600" title="Hide"><i class="fa-solid fa-eye-slash"></i></button>
                                 </div>
 
-                                <p class="truncate pr-16 text-[10px] font-bold uppercase tracking-widest text-gray-400" x-text="w.type === 'insight' ? 'Summary Insight' : (w.title || '—')"></p>
+                                <p class="truncate pr-16 text-[0.625rem] font-bold uppercase tracking-widest text-gray-400" x-text="w.type === 'insight' ? 'Summary Insight' : (w.title || '—')"></p>
 
                                 {{-- mini previews by type --}}
                                 <div class="mt-2" x-html="preview(w)"></div>
 
-                                <span class="absolute bottom-1.5 right-2 rounded bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-gray-400 dark:bg-gray-800" x-text="w.type + ' · ' + w.span + '/12'"></span>
+                                <span class="absolute bottom-1.5 right-2 rounded bg-gray-100 px-1.5 py-0.5 text-[0.5625rem] font-bold uppercase text-gray-400 dark:bg-gray-800" x-text="w.type + ' · ' + w.span + '/12'"></span>
                             </div>
                         </template>
 
@@ -93,7 +93,7 @@
                             class="group flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-gray-300 bg-white/50 text-gray-400 transition hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-600 dark:border-gray-600 dark:bg-transparent dark:hover:border-blue-400">
                             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-lg transition group-hover:bg-blue-100 dark:bg-gray-800"><i class="fa-solid fa-plus"></i></span>
                             <span class="text-xs font-semibold">Add card</span>
-                            <span class="text-[10px]" x-text="hiddenList.length + ' available'"></span>
+                            <span class="text-[0.625rem]" x-text="hiddenList.length + ' available'"></span>
                         </button>
                     </div>
                 </div>
@@ -118,16 +118,16 @@
                         <div class="overflow-y-auto p-5">
                             <template x-for="g in pickerGroups" :key="g.name">
                                 <div class="mb-5 last:mb-0">
-                                    <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400" x-text="g.name + ' · ' + g.items.length"></p>
+                                    <p class="mb-2 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400" x-text="g.name + ' · ' + g.items.length"></p>
                                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                         <template x-for="w in g.items" :key="w.id">
                                             <button type="button" @click="add(w.id)"
                                                 class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-3 pt-4 text-left transition hover:border-blue-400 hover:shadow-md dark:border-gray-600 dark:bg-gray-900">
                                                 <div class="absolute inset-x-0 top-0 h-1" :style="`background: linear-gradient(to right, ${hex(w.color)[0]}, ${hex(w.color)[1]})`"></div>
                                                 <p class="truncate text-xs font-bold text-gray-800 dark:text-white" x-text="w.title || w.id"></p>
-                                                <p class="mb-2 text-[10px] uppercase tracking-wider text-gray-400" x-text="w.type"></p>
+                                                <p class="mb-2 text-[0.625rem] uppercase tracking-wider text-gray-400" x-text="w.type"></p>
                                                 <div class="pointer-events-none h-20 overflow-hidden" x-html="preview(w)"></div>
-                                                <span class="absolute right-2 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 text-[10px] text-gray-500 transition group-hover:bg-blue-600 group-hover:text-white dark:bg-gray-700"><i class="fa-solid fa-plus"></i></span>
+                                                <span class="absolute right-2 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 text-[0.625rem] text-gray-500 transition group-hover:bg-blue-600 group-hover:text-white dark:bg-gray-700"><i class="fa-solid fa-plus"></i></span>
                                             </button>
                                         </template>
                                     </div>
@@ -156,23 +156,23 @@
                                 <span class="h-8 w-1.5 rounded-full" :style="`background: linear-gradient(${hex(cur.color)[0]}, ${hex(cur.color)[1]})`"></span>
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-bold text-gray-800 dark:text-white" x-text="cur.type === 'insight' ? 'Summary Insight' : (cur.title || cur.id)"></p>
-                                    <p class="text-[11px] text-gray-400">All Reports · <span x-text="cur.group"></span> · <span class="font-semibold uppercase" x-text="cur.type"></span></p>
+                                    <p class="text-[0.6875rem] text-gray-400">All Reports · <span x-text="cur.group"></span> · <span class="font-semibold uppercase" x-text="cur.type"></span></p>
                                 </div>
                             </div>
 
                             <div x-show="cur.type !== 'insight'">
-                                <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-gray-400">Title</label>
+                                <label class="mb-1 block text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">Title</label>
                                 <input type="text" x-model="cur.title" @input="touch()" maxlength="100"
                                     class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-gray-400">Width</label>
+                                <label class="mb-1.5 block text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">Width</label>
                                 <div class="grid grid-cols-4 gap-1.5">
                                     @foreach ($spans as $s)
                                         <button type="button" @click="cur.span = {{ $s }}; touch()"
                                             :class="cur.span === {{ $s }} ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300' : 'border-gray-200 text-gray-500 hover:border-blue-300 dark:border-gray-600'"
-                                            class="rounded-lg border px-1 py-1.5 text-center text-[11px] font-semibold transition">
+                                            class="rounded-lg border px-1 py-1.5 text-center text-[0.6875rem] font-semibold transition">
                                             <span class="mb-1 block h-1.5 rounded-full bg-current opacity-60" style="width: {{ round($s / 12 * 100) }}%"></span>
                                             {{ $s === 12 ? 'Full' : $s . '/12' }}
                                         </button>
@@ -181,7 +181,7 @@
                             </div>
 
                             <div x-show="cur.type !== 'insight'">
-                                <label class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-gray-400">Colour</label>
+                                <label class="mb-1.5 block text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">Colour</label>
                                 <div class="flex flex-wrap gap-2">
                                     @foreach ($colors as $c)
                                         <button type="button" @click="cur.color = '{{ $c }}'; touch()" title="{{ ucfirst($c) }}"
@@ -193,7 +193,7 @@
                             </div>
 
                             <div x-show="cur.type === 'donut' || cur.type === 'column'">
-                                <label class="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                                <label class="mb-1 flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">
                                     <span>Chart height</span><span class="normal-case text-gray-500" x-text="cur.height + ' px'"></span>
                                 </label>
                                 <input type="range" min="150" max="600" step="10" x-model.number="cur.height" @input="touch()" class="w-full accent-blue-600">

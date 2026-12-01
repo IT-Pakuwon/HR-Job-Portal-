@@ -27,30 +27,30 @@
                         {{-- Row 1 (5 kolom) --}}
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
                                 <input type="text" value="{{ $term->ponbr }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <input type="text" value="{{ $term->cpny_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">CS ID</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">CS ID</label>
                                 <input type="text" value="{{ $term->csid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPB/J/K/T</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPB/J/K/T</label>
                                 <input type="text" value="{{ $term->sppbjktid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                                 <input type="text" value="{{ $term->department_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -59,25 +59,25 @@
                         {{-- Row 2 (5 kolom) --}}
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">User
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">User
                                     Peminta</label>
                                 <input type="text" value="{{ $term->user_peminta }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-2 lg:col-span-2">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Keperluan</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Keperluan</label>
                                 <input type="text" value="{{ $term->keperluan }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor
                                     ID</label>
                                 <input type="text" value="{{ $term->vendorid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor</label>
                                 <input type="text" value="{{ $term->vendorname }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -86,24 +86,24 @@
                         {{-- Row 3 (5 kolom) --}}
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Terms
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Terms
                                     ID</label>
                                 <input type="text" value="{{ $term->terms_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">TOP ID</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">TOP ID</label>
                                 <input type="text" value="{{ $term->topid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">TOP
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">TOP
                                     Type</label>
                                 <input type="text" value="{{ $term->top_type }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-2 lg:col-span-2">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Terms
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Terms
                                     Name</label>
                                 <input type="text" value="{{ $term->terms_name }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
@@ -113,19 +113,19 @@
                         {{-- Row 4 (5 kolom) --}}
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Progress
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Progress
                                     %</label>
                                 <input type="text" value="{{ $term->progress_pct }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Payment
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Payment
                                     %</label>
                                 <input type="text" value="{{ $term->payment_pct }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Terms
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Terms
                                     Type</label>
                                 <input type="text" value="{{ $term->terms_type }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
@@ -429,8 +429,8 @@
                                 ${name}${ext ? `<span class="text-gray-400">.${ext}</span>` : ''}
                             </div>
                             <div class="mt-0.5 space-y-0.5">
-                                <div class="truncate text-[11px] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
-                                <div class="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
+                                <div class="truncate text-[0.6875rem] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
+                                <div class="text-[0.6875rem] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
                             </div>
                         </div>
                     </div>

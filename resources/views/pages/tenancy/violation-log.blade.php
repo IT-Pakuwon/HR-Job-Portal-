@@ -56,7 +56,7 @@
             <div class="relative overflow-x-auto" x-ignore>
                 <table id="violationLogTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Tenant Name</th>
                             <th class="px-4 py-3 text-left font-medium">Floor</th>
@@ -75,7 +75,7 @@
         @php
             $card = 'itm-card border bg-white p-4 dark:bg-white/[0.02]';
             $badge = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm text-blue-600 dark:bg-blue-500/10 dark:text-blue-300';
-            $caption = 'text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
+            $caption = 'text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
             $thumb = 'group relative h-24 w-24 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5';
         @endphp
 
@@ -174,7 +174,7 @@
                                 <label for="tvlCategory" class="mb-1.5 block">Violation Category <span class="text-red-500">*</span></label>
                                 <select id="tvlCategory" x-ref="category" style="width: 100%"></select>
                                 @if ($categories->where('status', 'A')->isEmpty())
-                                    <p class="mt-1 text-[11px] text-amber-600">Belum ada Violation Category. Hubungi admin untuk menambahkannya.</p>
+                                    <p class="mt-1 text-[0.6875rem] text-amber-600">Belum ada Violation Category. Hubungi admin untuk menambahkannya.</p>
                                 @endif
                             </div>
                             <div class="min-w-0">
@@ -196,7 +196,7 @@
                                         <i class="fa-solid" :class="shrinking ? 'fa-circle-notch fa-spin' : 'fa-upload'"></i> Upload foto
                                     </button>
                                     <span class="text-sm text-gray-500 dark:text-gray-400" x-text="photoCount() + ' foto'"></span>
-                                    <span class="text-[11px] text-gray-400" x-text="'JPG / PNG, maksimal ' + maxPhotos + ' foto'"></span>
+                                    <span class="text-[0.6875rem] text-gray-400" x-text="'JPG / PNG, maksimal ' + maxPhotos + ' foto'"></span>
                                     <input x-ref="file" type="file" accept="image/jpeg,image/png" multiple class="hidden" @change="addPhotos($event)">
                                 </div>
                                 <div x-show="photoCount()" class="mt-3 flex flex-wrap gap-3">

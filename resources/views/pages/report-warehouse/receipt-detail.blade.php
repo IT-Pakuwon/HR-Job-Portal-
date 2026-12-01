@@ -7,7 +7,7 @@
 
             <!-- Date From -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date From
                 </label>
                 <input type="date" id="receipt_date_from"
@@ -16,7 +16,7 @@
 
             <!-- Date To -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Date To
                 </label>
                 <input type="date" id="receipt_date_to"
@@ -25,7 +25,7 @@
 
             <!-- Receipt Number -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Receipt No
                 </label>
                 <input type="text" id="receiptnbr" placeholder="GR-xxxx"
@@ -34,7 +34,7 @@
 
             <!-- Inventory -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Inventory ID
                 </label>
                 <input type="text" id="receipt_inventoryid" placeholder="Item code"
@@ -88,7 +88,7 @@
             <table id="receiptTable" class="min-w-full text-sm text-gray-700 dark:text-gray-200">
 
                 <thead
-                    class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+                    class="bg-gray-50 text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:bg-gray-700 dark:text-gray-300">
 
                     <tr>
                         <th class="px-3 py-3 text-left">Receipt Date</th>

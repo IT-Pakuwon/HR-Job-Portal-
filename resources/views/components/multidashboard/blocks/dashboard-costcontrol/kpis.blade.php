@@ -23,7 +23,7 @@
             class="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-800">
             <div class="flex items-center justify-between">
                 <div class="min-w-0">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <div class="text-[0.625rem] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Budget Monitoring
                     </div>
                     <div id="budgetCount" class="mt-0.5 truncate text-xl font-bold text-slate-900 dark:text-white">

@@ -10,7 +10,7 @@
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     const pill = (label, cls) =>
-        `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${cls}">${esc(label)}</span>`;
+        `<span class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold whitespace-nowrap ${cls}">${esc(label)}</span>`;
     const GREY = 'bg-slate-100 text-slate-700 border-slate-200';
 
     // A badge from a { value: [label, classes] } map; unknown values fall back to grey.
@@ -364,11 +364,11 @@
             const rec = zoomRec[r.docid];
             let h = '';
             if (r.join_url && !r.ended) {
-                h += `<a href="${esc(r.join_url)}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-sky-500 px-3 py-0.5 text-[11px] font-semibold text-white transition hover:bg-sky-600">Join Zoom</a>`;
+                h += `<a href="${esc(r.join_url)}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-sky-500 px-3 py-0.5 text-[0.6875rem] font-semibold text-white transition hover:bg-sky-600">Join Zoom</a>`;
             }
             if (r.can_record) {
                 const label = rec && rec.loading ? 'Loading…' : (rec && rec.open ? 'Hide recording' : 'Recording');
-                h += `<button type="button" data-zoom-rec="${esc(r.docid)}" class="rounded-full bg-white px-3 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-300 transition hover:bg-sky-100 dark:bg-transparent dark:text-sky-300 dark:ring-sky-500/40">${label}</button>`;
+                h += `<button type="button" data-zoom-rec="${esc(r.docid)}" class="rounded-full bg-white px-3 py-0.5 text-[0.6875rem] font-semibold text-sky-700 ring-1 ring-sky-300 transition hover:bg-sky-100 dark:bg-transparent dark:text-sky-300 dark:ring-sky-500/40">${label}</button>`;
             }
             return h;
         },
@@ -377,11 +377,11 @@
             let h = '';
             if (rec && rec.open && !rec.loading) {
                 h += '<div class="mt-2 space-y-1">';
-                if (rec.message) h += `<p class="text-[11px] text-slate-500 dark:text-slate-400">${esc(rec.message)}</p>`;
+                if (rec.message) h += `<p class="text-[0.6875rem] text-slate-500 dark:text-slate-400">${esc(rec.message)}</p>`;
                 (rec.files || []).forEach((f) => {
-                    h += `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" class="mr-1 inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-100 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/30">${esc(f.label)}<span class="font-normal text-slate-400">${esc(f.type)}</span></a>`;
+                    h += `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" class="mr-1 inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[0.6875rem] font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-100 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/30">${esc(f.label)}<span class="font-normal text-slate-400">${esc(f.type)}</span></a>`;
                 });
-                if (rec.passcode && (rec.files || []).length) h += `<p class="text-[11px] text-slate-500 dark:text-slate-400">Passcode: <span class="font-mono font-semibold">${esc(rec.passcode)}</span></p>`;
+                if (rec.passcode && (rec.files || []).length) h += `<p class="text-[0.6875rem] text-slate-500 dark:text-slate-400">Passcode: <span class="font-mono font-semibold">${esc(rec.passcode)}</span></p>`;
                 h += '</div>';
             }
             return h;

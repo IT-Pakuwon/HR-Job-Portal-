@@ -46,7 +46,7 @@
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
                 @if($subtitle)
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                         {{ $subtitle }}
                     </p>
                 @endif
@@ -99,7 +99,7 @@
         @if($target !== null)
             <div class="mt-4 border-t border-slate-100 pt-3.5 dark:border-slate-700/60">
                 <div class="mb-1.5 flex items-center justify-between">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <span class="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                         Target {{ $numTarget !== null ? number_format($numTarget) . ($unit ? ' '.$unit : '') : $target }}
                     </span>
                     @if($pct !== null)

@@ -63,7 +63,7 @@ const VplSettlementHelper = {
                     <div class="min-w-0 flex-1 pb-6">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${title}</p>
+                                <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${title}</p>
                                 ${by ? `<p class="mt-1 text-sm font-semibold text-gray-700 dark:text-gray-200">${by}</p>` : ''}
                                 ${at ? `<p class="mt-1 text-xs text-gray-400 dark:text-gray-500">${at}</p>` : ''}
                             </div>

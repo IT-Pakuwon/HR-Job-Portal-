@@ -57,7 +57,7 @@
 
         margin-bottom: 10px;
 
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 600;
 
         color: var(--ticket-muted);
@@ -73,7 +73,7 @@
 
         border-radius: 8px;
 
-        font-size: 14px;
+        font-size: 0.875rem;
 
         color: var(--ticket-text);
 

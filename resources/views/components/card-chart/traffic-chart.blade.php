@@ -26,10 +26,10 @@
 
     <div class="flex items-start justify-between px-5 pt-5 pb-1">
         <div>
-            @if($subtitle)<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
+            @if($subtitle)<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
             <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
         </div>
-        <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+        <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.625rem] font-bold"
               style="background:{{ $c[0] }}22;color:{{ $c[0] }}">
             <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:{{ $c[0] }}"></span>
             Peak Hours

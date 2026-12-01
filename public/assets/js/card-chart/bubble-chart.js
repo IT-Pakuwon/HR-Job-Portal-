@@ -78,7 +78,7 @@
                     var si = opts.seriesIndex, di = opts.dataPointIndex;
                     var pt   = opts.w.config.series[si].data[di];
                     var name = opts.w.config.series[si].name;
-                    return '<div style="padding:8px 12px;font-size:12px;line-height:1.6">' +
+                    return '<div style="padding:8px 12px;font-size:0.75rem;line-height:1.6">' +
                         '<b>' + name + '</b><br>' +
                         xLabel + ': <b>' + (pt.x || 0).toLocaleString() + '</b><br>' +
                         yLabel + ': <b>' + (pt.y || 0) + '</b><br>' +

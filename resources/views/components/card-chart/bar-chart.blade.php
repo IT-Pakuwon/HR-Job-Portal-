@@ -23,7 +23,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 pt-5 pb-1">
         <div>
-            @if($subtitle)<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
+            @if($subtitle)<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
             <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
         </div>
         @isset($headerEnd)

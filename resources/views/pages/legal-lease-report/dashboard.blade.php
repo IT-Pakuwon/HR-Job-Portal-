@@ -14,7 +14,7 @@
             </div>
 
             <div class="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                <span class="order-last inline-flex items-center justify-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400 sm:order-0">
+                <span class="order-last inline-flex items-center justify-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400 sm:order-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -93,7 +93,7 @@
             <x-card-chart.card-shell class="flex flex-col" subtitle="Summary" title="Key Highlights"
                 gradient="linear-gradient(to right,#8B5CF6,#06B6D4)">
                 <x-slot:headerEnd>
-                    <div id="llrepHlLang" class="inline-flex rounded-full border border-slate-200 bg-slate-50 p-0.5 text-[10px] font-bold dark:border-slate-700 dark:bg-slate-800">
+                    <div id="llrepHlLang" class="inline-flex rounded-full border border-slate-200 bg-slate-50 p-0.5 text-[0.625rem] font-bold dark:border-slate-700 dark:bg-slate-800">
                         <button type="button" data-hl-lang="en" class="rounded-full px-2.5 py-0.5 transition">EN</button>
                         <button type="button" data-hl-lang="id" class="rounded-full px-2.5 py-0.5 transition">ID</button>
                     </div>
@@ -145,7 +145,7 @@
 
             <div class="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500" id="llrepTableSubtitle">Agreements</p>
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500" id="llrepTableSubtitle">Agreements</p>
                     <h3 class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">List</h3>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -163,16 +163,16 @@
                 <table id="llrepTableBody-tbl" class="w-full min-w-[1100px] text-xs">
                     <thead>
                         <tr class="border-t border-slate-100 dark:border-slate-700/60">
-                            <th data-sort-key="date_sort" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Date <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th data-sort-key="docid" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Agreement <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th data-sort-key="category" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Type <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th data-sort-key="company" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Company <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th data-sort-key="tenant" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Tenant <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Unit</th>
-                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">PIC Legal</th>
-                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Docs</th>
-                            <th data-sort-key="status" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Status <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
-                            <th class="whitespace-nowrap bg-slate-50 px-5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500 text-center">Operation</th>
+                            <th data-sort-key="date_sort" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-5 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Date <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th data-sort-key="docid" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Agreement <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th data-sort-key="category" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Type <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th data-sort-key="company" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Company <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th data-sort-key="tenant" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Tenant <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Unit</th>
+                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">PIC Legal</th>
+                            <th class="whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500">Docs</th>
+                            <th data-sort-key="status" class="select-none cursor-pointer whitespace-nowrap bg-slate-50 px-4 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-600 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:text-slate-300">Status <span class="sort-icon ml-0.5 opacity-30">↕</span></th>
+                            <th class="whitespace-nowrap bg-slate-50 px-5 py-2.5 text-left text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:bg-slate-800/50 dark:text-slate-500 text-center">Operation</th>
                         </tr>
                     </thead>
                     <tbody id="llrepTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60">

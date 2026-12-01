@@ -5,7 +5,7 @@
     .vpl-pop table :is(th, td), .vpl-pop table :is(th, td) * { word-break: normal; overflow-wrap: normal; }
     .modal-panel { backface-visibility: hidden; }
     .modal-scroll { scrollbar-width: thin; }
-    .apv-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .apv-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; }
 
     /* the global table margin pushed the last column past the card edge */
     .dt-pretty table.dataTable,

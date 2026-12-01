@@ -49,7 +49,7 @@
                     </svg>
                     <span class="absolute inset-0 flex flex-col items-center justify-center leading-none">
                         <span class="text-xl font-extrabold tabular-nums" x-text="!ready ? '…' : pct + '%'"></span>
-                        <span class="mt-0.5 text-[9px] font-semibold uppercase tracking-wider opacity-80">cleared</span>
+                        <span class="mt-0.5 text-[0.5625rem] font-semibold uppercase tracking-wider opacity-80">cleared</span>
                     </span>
                 </div>
 
@@ -63,7 +63,7 @@
             </div>
 
             <div class="relative mt-4">
-                <div class="mb-1 flex justify-between text-[10px] font-semibold uppercase tracking-wider text-white/75">
+                <div class="mb-1 flex justify-between text-[0.625rem] font-semibold uppercase tracking-wider text-white/75">
                     <span x-text="ready ? done + ' of ' + total + ' done' : 'Loading'"></span>
                     <span x-text="ready && left > 0 ? left + ' to go' : ''"></span>
                 </div>

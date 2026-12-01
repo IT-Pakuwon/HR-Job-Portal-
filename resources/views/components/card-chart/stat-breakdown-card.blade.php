@@ -42,7 +42,7 @@
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
                 @if($subtitle)
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                         {{ $subtitle }}
                     </p>
                 @endif
@@ -75,7 +75,7 @@
                 @php $dotColor = $dots[$item['color'] ?? $color] ?? $dots['violet']; @endphp
                 <div class="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2 dark:border-slate-700/60 dark:bg-slate-800/50">
                     <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $dotColor }}"></span>
-                    <span class="min-w-0 flex-1 truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{ $item['label'] }}</span>
+                    <span class="min-w-0 flex-1 truncate text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">{{ $item['label'] }}</span>
                     <span class="shrink-0 text-xs font-extrabold tabular-nums text-slate-900 dark:text-white">{{ $item['value'] }}</span>
                 </div>
             @endforeach

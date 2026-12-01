@@ -78,7 +78,7 @@
 
                     {{-- Company --}}
                     <div class="flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Company
                         </label>
                         <select name="cpny_id" id="cpny_id"
@@ -96,7 +96,7 @@
 
                     {{-- Department --}}
                     <div class="flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Department
                         </label>
                         <select name="department_id" id="department_id"
@@ -114,7 +114,7 @@
 
                     {{-- Periode --}}
                     <div class="flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Periode
                         </label>
 
@@ -147,7 +147,7 @@
 
                     {{-- Site ID Parking --}}
                     <div class="flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Site ID Parking
                         </label>
                         <select name="site_id_parking" id="site_id_parking"
@@ -165,7 +165,7 @@
 
                     {{-- Parking Type --}}
                     <div class="flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Parking Type
                         </label>
                         <select name="parking_type" id="parking_type"
@@ -183,7 +183,7 @@
 
                     {{-- Worker Type --}}
                     <div class="flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Worker Type
                         </label>
                         <select name="worker_type" id="worker_type"
@@ -209,7 +209,7 @@
 
                     {{-- Date Range --}}
                     <div id="extraDateRangeBox" class="flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Date Range
                         </label>
 
@@ -232,7 +232,7 @@
 
                     {{-- Info --}}
                     <div id="infoBox" class="flex flex-col gap-1.5">
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                             Info
                         </label>
 
@@ -276,14 +276,14 @@
 
                                 <thead class="bg-gray-50 dark:bg-gray-900/40">
                                     <tr>
-                                        <th class="border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
-                                        <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Name</th>
-                                        <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">No Polisi</th>
-                                        <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Jenis Kendaraan</th>
-                                        <th class="stnkHeader req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Attach STNK</th>
-                                        <th class="idcardHeader req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Attach ID Card</th>
-                                        <th class="buktiBayarHeader border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Attach Bukti Bayar</th>
-                                        <th class="border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
+                                        <th class="border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
+                                        <th class="req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Name</th>
+                                        <th class="req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">No Polisi</th>
+                                        <th class="req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Jenis Kendaraan</th>
+                                        <th class="stnkHeader req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Attach STNK</th>
+                                        <th class="idcardHeader req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Attach ID Card</th>
+                                        <th class="buktiBayarHeader border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-left">Attach Bukti Bayar</th>
+                                        <th class="border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
                                     </tr>
                                 </thead>
 

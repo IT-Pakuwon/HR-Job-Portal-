@@ -54,7 +54,7 @@
         </div>
         <div class="text-right">
             <p class="text-sm font-bold {{ $checkPct === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-gray-100' }}">{{ $checkDone }}<span class="font-medium text-gray-400"> / {{ $checkTotal }}</span></p>
-            <p class="text-[11px] uppercase tracking-widest text-gray-400">completed</p>
+            <p class="text-[0.6875rem] uppercase tracking-widest text-gray-400">completed</p>
         </div>
     </div>
     <div class="mt-3 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
@@ -98,9 +98,9 @@
             <div class="min-w-0 flex-1">
                 <p class="text-sm font-semibold {{ $uploaded ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-200' }}">{{ $p->checklist_descr }}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $uploaded ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300' }}">{{ $uploaded ? 'Uploaded' : 'Pending' }}</span>
+                    <span class="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold {{ $uploaded ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300' }}">{{ $uploaded ? 'Uploaded' : 'Pending' }}</span>
                     @if ($it->isAutoLinkItem)
-                        <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
                             <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>
                             Auto-linked
                         </span>

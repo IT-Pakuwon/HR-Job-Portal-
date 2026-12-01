@@ -31,7 +31,7 @@ GLOBAL / UTILITY
         select,
         option,
         input {
-            @apply text-[11px];
+            @apply text-[0.6875rem];
         }
     }
 
@@ -76,7 +76,7 @@ SEARCH / FILTER / LENGTH CONTROLS (GLOBAL)
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: #4b5563;
     }
 
@@ -100,7 +100,7 @@ SEARCH / FILTER / LENGTH CONTROLS (GLOBAL)
         border-radius: 0.5rem !important;
         border: 1px solid #d1d5db !important;
         background: #f9fafb !important;
-        /* font-size: 14px !important; */
+        /* font-size: 0.875rem !important; */
     }
 
     /* SEARCH */
@@ -111,7 +111,7 @@ SEARCH / FILTER / LENGTH CONTROLS (GLOBAL)
         border-radius: 0.5rem !important;
         border: 1px solid #d1d5db !important;
         background: #f9fafb !important;
-        /* font-size: 14px !important; */
+        /* font-size: 0.875rem !important; */
     }
 
     /* =====================================================
@@ -129,7 +129,7 @@ TABLE CELLS & ROWS (GLOBAL)
         padding: 10px;
         max-width: 200px;
         min-width: 32px;
-        font-size: 12px;
+        font-size: 0.75rem;
         align-items: center;
         justify-items: center;
     }
@@ -139,7 +139,7 @@ TABLE CELLS & ROWS (GLOBAL)
         background-color: rgba(249, 250, 251, .7);
         border-bottom: 1px solid #f3f4f6;
         color: #6b7280;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: .08em;
@@ -154,7 +154,7 @@ TABLE CELLS & ROWS (GLOBAL)
         border-bottom: 1px solid #f3f4f6 !important;
         background-color: rgba(249, 250, 251, .7);
         color: #6b7280;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 500;
         letter-spacing: .08em;
         text-transform: uppercase;
@@ -210,7 +210,7 @@ TABLE CELLS & ROWS (GLOBAL)
     }
 
     .dataTables_wrapper .dataTables_info {
-        font-size: 12px;
+        font-size: 0.75rem;
         color: #6b7280;
         padding-top: 14px;
     }
@@ -248,7 +248,7 @@ TABLE CELLS & ROWS (GLOBAL)
     table.dataTable thead > tr > th.sorting_desc::after {
         font-family: "Font Awesome 6 Free", "Font Awesome 5 Free" !important;
         font-weight: 900 !important;
-        font-size: 10px !important;
+        font-size: 0.625rem !important;
         line-height: 1 !important;
         margin-left: 6px;
         position: static !important;
@@ -273,7 +273,7 @@ TABLE CELLS & ROWS (GLOBAL)
     table.dataTable tbody tr td {
         padding: 8px;
         line-height: 2;
-        font-size: 12px;
+        font-size: 0.75rem;
     }
 
     table.dataTable tbody tr {
@@ -322,7 +322,7 @@ DATATABLES TOOLBAR + BUTTONS
         gap: 6px;
         padding: 6px 12px !important;
         border-radius: 9999px !important;
-        font-size: 12px !important;
+        font-size: 0.75rem !important;
         font-weight: 600 !important;
         line-height: 1 !important;
         box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
@@ -452,19 +452,19 @@ CUSTOM COMPONENTS (UNCHANGED)
         display: flex !important;
         flex-wrap: wrap !important;
         padding: 2px 4px !important;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     .select2-container--default .select2-selection--multiple .select2-selection__choice {
         float: none !important;
         margin: 1px 4px 1px 0 !important;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     .select2-container--default .select2-selection--multiple .select2-search__field {
         margin-top: 2px !important;
         padding: 0 !important;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* =====================================================
@@ -481,7 +481,7 @@ TABLE-SPECIFIC OVERRIDES (KEEP)
         padding: 6px 8px;
         border: 1px solid #d1d5db;
         border-radius: 6px;
-        font-size: 11px;
+        font-size: 0.6875rem;
     }
 
     .dark #applicantsTable thead .input-filter,
@@ -615,7 +615,7 @@ FOOTER: info + pagination (SIK style)
     }
 
     .dataTables_wrapper .dataTables_info {
-        font-size: 14px !important;
+        font-size: 0.875rem !important;
         color: #6b7280 !important;
         padding: 12px 20px !important;
     }
@@ -643,7 +643,7 @@ FOOTER: info + pagination (SIK style)
         min-width: 36px;
         margin: 0 !important;
         padding: 0 16px !important;
-        font-size: 14px !important;
+        font-size: 0.875rem !important;
         color: #6b7280 !important;
         background: transparent !important;
         border: 1px solid #e5e7eb !important;
@@ -1086,7 +1086,7 @@ SELECT2 – DARK MODE SEARCH FIELD
         color: #e5e7eb;
         /* gray-200 */
         border: 1px solid #4b5563;
-        font-size: 11px
+        font-size: 0.6875rem
             /* gray-600 */
     }
 
@@ -1094,13 +1094,13 @@ SELECT2 – DARK MODE SEARCH FIELD
     .dark .select2-container--default .select2-selection--multiple .select2-search__field {
         background-color: transparent;
         color: #e5e7eb;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* placeholder text */
     .dark .select2-container--default .select2-search__field::placeholder {
         color: #9ca3af;
-        font-size: 11px
+        font-size: 0.6875rem
             /* gray-400 */
     }
 
@@ -1110,7 +1110,7 @@ SELECT2 – DARK MODE SEARCH FIELD
         /* indigo-500 */
         outline: none;
         box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-sky-600) 40%, transparent);
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* =====================================================
@@ -1127,7 +1127,7 @@ IMPORT BUDGET – DARK MODE SUPPORT
     .dark h2,
     .dark h5 {
         color: #f9fafb;
-        font-size: 11px
+        font-size: 0.6875rem
             /* gray-50 */
     }
 
@@ -1151,7 +1151,7 @@ IMPORT BUDGET – DARK MODE SUPPORT
         background-color: #1f2933;
         color: #e5e7eb;
         border-color: #4b5563;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     .dark input::placeholder {
@@ -1296,7 +1296,7 @@ Approval / Attachment / Comments tables
         /* gray-800 */
         border-color: #374151;
         /* gray-700 */
-        font-size: 11px color: #e5e7eb;
+        font-size: 0.6875rem color: #e5e7eb;
         /* gray-200 */
     }
 
@@ -1312,12 +1312,12 @@ Approval / Attachment / Comments tables
         /* gray-900 */
         border: 1px solid #374151;
         color: #f9fafb;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     .dark .select2-search__field::placeholder {
         color: #9ca3af;
-        font-size: 11px
+        font-size: 0.6875rem
             /* gray-400 */
     }
 
@@ -1325,7 +1325,7 @@ Approval / Attachment / Comments tables
     .dark .select2-results__option {
         background-color: transparent;
         color: #e5e7eb;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Hover option */
@@ -1333,7 +1333,7 @@ Approval / Attachment / Comments tables
         background-color: #374151;
         /* gray-700 */
         color: #fff;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Selected option */
@@ -1341,27 +1341,27 @@ Approval / Attachment / Comments tables
         background-color: #4b5563;
         /* gray-600 */
         color: #fff;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* No results */
     .dark .select2-results__message {
         color: #9ca3af;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Dark mode text */
     .dark .select2-selection__rendered {
         color: #e5e7eb;
         /* light text */
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Placeholder text */
     .dark .select2-selection__placeholder {
         color: #9ca3af;
         /* muted gray */
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     .dark .select2-container--default .select2-selection--single {
@@ -1385,7 +1385,7 @@ Approval / Attachment / Comments tables
         border-radius: 0.5rem;
         padding: 0.5rem 2.5rem 0.5rem 0.75rem;
         /* height: 42px; */
-        font-size: 11px;
+        font-size: 0.6875rem;
 
         /* remove default OS styles */
         appearance: none;
@@ -1411,7 +1411,7 @@ Approval / Attachment / Comments tables
         outline: none;
         border-color: var(--color-sky-600);
         /* indigo */
-        font-size: 11px box-shadow: 0 0 0 1px var(--color-sky-600);
+        font-size: 0.6875rem box-shadow: 0 0 0 0.0625rem var(--color-sky-600);
     }
 
     /* =====================================
@@ -1422,7 +1422,7 @@ Approval / Attachment / Comments tables
         background-color: #111827;
         color: #6b7280;
         cursor: not-allowed;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* =====================================
@@ -1432,14 +1432,14 @@ Approval / Attachment / Comments tables
     .dark select option {
         background-color: #1f2937;
         color: #e5e7eb;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Hover / selected (browser dependent) */
     .dark select option:checked {
         background-color: var(--color-sky-700);
         color: #ffffff;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* ===============================
@@ -1452,21 +1452,21 @@ Approval / Attachment / Comments tables
         border: 1px solid #374151;
         /* gray-700 */
         height: 36px;
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Selected text */
     .dark .select2-container--default .select2-selection--single .select2-selection__rendered {
         color: #e5e7eb;
         /* gray-200 */
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Placeholder */
     .dark .select2-container--default .select2-selection--single .select2-selection__placeholder {
         color: #9ca3af;
         /* gray-400 */
-        font-size: 11px
+        font-size: 0.6875rem
     }
 
     /* Arrow */
@@ -1672,7 +1672,7 @@ Approval / Attachment / Comments tables
         height: 40px !important;
         margin: 0 !important;
         padding: 0 14px 0 38px !important;
-        font-size: 14px !important;
+        font-size: 0.875rem !important;
         color: #1f2937 !important;
         background-color: #fff !important;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;

@@ -56,12 +56,12 @@
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg></span>
                 <div>
                     <div class="text-sm font-bold text-gray-800 dark:text-gray-100">Filters</div>
-                    <div class="text-[11px] text-gray-500 dark:text-gray-400">Narrow the data</div>
+                    <div class="text-[0.6875rem] text-gray-500 dark:text-gray-400">Narrow the data</div>
                 </div>
             </div>
             <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div>
-                    <label for="fYear" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tahun</label>
+                    <label for="fYear" class="mb-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tahun</label>
                     <div class="bm-field relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
                         <select id="fYear" class="bm-select">
@@ -74,7 +74,7 @@
                     </div>
                 </div>
                 <div>
-                    <label for="fCompany" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                    <label for="fCompany" class="mb-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                     <div class="bm-field relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg></span>
                         <select id="fCompany" class="bm-select">
@@ -87,7 +87,7 @@
                     </div>
                 </div>
                 <div>
-                    <label for="fBU" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Business Unit</label>
+                    <label for="fBU" class="mb-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Business Unit</label>
                     <div class="bm-field relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg></span>
                         <select id="fBU" class="bm-select">
@@ -96,7 +96,7 @@
                     </div>
                 </div>
                 <div>
-                    <label for="fDept" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                    <label for="fDept" class="mb-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                     <div class="bm-field relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg></span>
                         <select id="fDept" class="bm-select">
@@ -123,7 +123,7 @@
                 <div class="relative overflow-hidden">
                     <table id="tblMaster" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
                                 <th class="w-10 px-4 py-3 text-left font-semibold"></th>
                                 <th class="w-32 px-4 py-3 text-left font-semibold">COA</th>
                                 <th class="w-32 px-4 py-3 text-left font-semibold">Activity</th>
@@ -142,23 +142,23 @@
                 <div class="border-t border-gray-100 bg-gray-50 px-4 py-4 dark:border-gray-700 dark:bg-gray-900">
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         <div class="rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 border-l-4 border-l-gray-400">
-                            <div class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Budget</div>
+                            <div class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Budget</div>
                             <div id="mTotBudg" class="mt-1 text-sm font-bold tabular-nums text-gray-900 dark:text-white">Rp. 0</div>
                         </div>
                         <div class="rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 border-l-4 border-l-blue-500">
-                            <div class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Additional</div>
+                            <div class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Additional</div>
                             <div id="mTotAddi" class="mt-1 text-sm font-bold tabular-nums text-blue-600">Rp. 0</div>
                         </div>
                         <div class="rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 border-l-4 border-l-amber-500">
-                            <div class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Reserved</div>
+                            <div class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Reserved</div>
                             <div id="mTotRese" class="mt-1 text-sm font-bold tabular-nums text-amber-600">Rp. 0</div>
                         </div>
                         <div class="rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 border-l-4 border-l-red-500">
-                            <div class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Used</div>
+                            <div class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Used</div>
                             <div id="mTotUsed" class="mt-1 text-sm font-bold tabular-nums text-red-600">Rp. 0</div>
                         </div>
                         <div class="rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 border-l-4 border-l-emerald-500">
-                            <div class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Remaining</div>
+                            <div class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Remaining</div>
                             <div id="mTotRem" class="mt-1 text-sm font-bold tabular-nums text-emerald-600">Rp. 0</div>
                         </div>
                     </div>
@@ -178,7 +178,7 @@
                 <div class="relative overflow-hidden">
                     <table id="tblTrx" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
                                 <th class="w-10 px-4 py-3 text-left font-semibold"></th>
                                 <th class="px-4 py-3 text-left font-semibold">Ref No</th>
                                 <th class="px-4 py-3 text-left font-semibold">Date</th>
@@ -197,7 +197,7 @@
                 <div class="border-t border-gray-100 bg-gray-50 px-4 py-4 dark:border-gray-700 dark:bg-gray-900">
                     <div class="flex justify-end">
                         <div class="min-w-[200px] rounded-xl border border-l-4 border-gray-100 border-l-indigo-500 bg-white p-3 shadow-sm dark:border-gray-700 dark:border-l-indigo-500 dark:bg-gray-800">
-                            <div class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Amount</div>
+                            <div class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Amount</div>
                             <div id="tTotAmount" class="mt-1 text-sm font-bold tabular-nums text-indigo-600">Rp. 0</div>
                         </div>
                     </div>

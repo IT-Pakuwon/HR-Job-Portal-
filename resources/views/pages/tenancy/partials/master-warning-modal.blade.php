@@ -2,7 +2,7 @@
 @php
     $tile = 'group relative flex cursor-pointer flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/60 has-[:checked]:ring-1 has-[:checked]:ring-blue-500 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-400 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:disabled]:hover:translate-y-0 has-[:disabled]:hover:shadow-none dark:border-white/10 dark:bg-white/[0.03] dark:has-[:checked]:border-blue-500 dark:has-[:checked]:bg-blue-500/10';
     $icon = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-400 transition group-has-[:checked]:bg-blue-600 group-has-[:checked]:text-white dark:bg-white/[0.06]';
-    $tick = 'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-gray-300 text-[10px] text-transparent transition group-has-[:checked]:border-blue-600 group-has-[:checked]:bg-blue-600 group-has-[:checked]:text-white dark:border-white/20';
+    $tick = 'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-gray-300 text-[0.625rem] text-transparent transition group-has-[:checked]:border-blue-600 group-has-[:checked]:bg-blue-600 group-has-[:checked]:text-white dark:border-white/20';
 
     $docGroups = [
         ['title' => 'Permits', 'grid' => 'grid-cols-2', 'items' => [
@@ -95,7 +95,7 @@
 
                     @foreach ($docGroups as $group)
                         <div>
-                            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{{ $group['title'] }}</p>
+                            <p class="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">{{ $group['title'] }}</p>
                             <div class="grid {{ $group['grid'] }} gap-3">
                                 @foreach ($group['items'] as $doc)
                                     <label class="{{ $tile }}">

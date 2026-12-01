@@ -39,10 +39,10 @@ const VplReceiveHelper = {
     },
 
     approvalStepIcon(status) {
-        if (status === 'A') return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500"><i class="fa-solid fa-check text-[10px] text-white"></i></div>';
-        if (status === 'R') return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-500"><i class="fa-solid fa-xmark text-[10px] text-white"></i></div>';
-        if (status === 'D') return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow-400"><i class="fa-solid fa-rotate-left text-[10px] text-white"></i></div>';
-        return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-200 dark:bg-white/10"><i class="fa-solid fa-clock text-[10px] text-gray-500 dark:text-gray-400"></i></div>';
+        if (status === 'A') return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500"><i class="fa-solid fa-check text-[0.625rem] text-white"></i></div>';
+        if (status === 'R') return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-500"><i class="fa-solid fa-xmark text-[0.625rem] text-white"></i></div>';
+        if (status === 'D') return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow-400"><i class="fa-solid fa-rotate-left text-[0.625rem] text-white"></i></div>';
+        return '<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-200 dark:bg-white/10"><i class="fa-solid fa-clock text-[0.625rem] text-gray-500 dark:text-gray-400"></i></div>';
     },
 
     approvalBadge(status) {
@@ -58,7 +58,7 @@ const VplReceiveHelper = {
     buildDetailRow(prefix, idx) {
         const delBtn = idx > 0
             ? `<button type="button" class="${prefix}-del-row inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10" data-idx="${idx}">
-                   <i class="fa-solid fa-trash text-[10px]"></i>
+                   <i class="fa-solid fa-trash text-[0.625rem]"></i>
                </button>`
             : '';
         return `
@@ -101,7 +101,7 @@ const VplReceiveHelper = {
     buildAttachRow(prefix, idx) {
         const delBtn = idx > 0
             ? `<button type="button" class="${prefix}-del-attach inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10" data-idx="${idx}">
-                   <i class="fa-solid fa-trash text-[10px]"></i>
+                   <i class="fa-solid fa-trash text-[0.625rem]"></i>
                </button>`
             : '';
         return `
@@ -184,7 +184,7 @@ const VplReceiveHelper = {
                     <div class="min-w-0 flex-1 pb-6">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${title}</p>
+                                <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${title}</p>
                                 ${by ? `<p class="mt-1 text-sm font-semibold text-gray-700 dark:text-gray-200">${by}</p>` : ''}
                                 ${at ? `<p class="mt-1 text-xs text-gray-400 dark:text-gray-500">${at}</p>` : ''}
                             </div>

@@ -74,7 +74,7 @@ const VplTransferHelper = {
                     <div class="min-w-0 flex-1 pb-6">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${title}</p>
+                                <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${title}</p>
                                 ${by ? `<p class="mt-1 text-sm font-semibold text-gray-700 dark:text-gray-200">${by}</p>` : ''}
                                 ${at ? `<p class="mt-1 text-xs text-gray-400 dark:text-gray-500">${at}</p>` : ''}
                             </div>
@@ -120,7 +120,7 @@ const VplTransferHelper = {
                         <button type="button"
                             class="${prefix}-pick-product-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm transition hover:bg-blue-500"
                             data-idx="${idx}" data-mode="${mode}" title="Pick product">
-                            <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                            <i class="fa-solid fa-magnifying-glass text-[0.625rem]"></i>
                         </button>
                     </div>
                 </td>

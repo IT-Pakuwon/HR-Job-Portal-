@@ -41,10 +41,10 @@
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300"><i class="fa-solid fa-table-cells-large text-sm"></i></span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="currentDash.name"></span>
-                            <span class="block truncate font-mono text-[11px] text-gray-400" x-text="currentDash.code"></span>
+                            <span class="block truncate font-mono text-[0.6875rem] text-gray-400" x-text="currentDash.code"></span>
                         </span>
-                        <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold" :class="countClass(currentDash)" x-text="countLabel(currentDash)"></span>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="dashOpen ? 'rotate-180' : ''"></i>
+                        <span class="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold" :class="countClass(currentDash)" x-text="countLabel(currentDash)"></span>
+                        <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform" :class="dashOpen ? 'rotate-180' : ''"></i>
                     </button>
 
                     <div x-show="dashOpen" x-cloak x-transition.origin.top
@@ -63,9 +63,9 @@
                                     :class="d.code === dash ? 'bg-blue-50 dark:bg-blue-500/10' : ''">
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm text-gray-800 dark:text-gray-100" x-text="d.name"></span>
-                                        <span class="block truncate font-mono text-[11px] text-gray-400" x-text="d.code"></span>
+                                        <span class="block truncate font-mono text-[0.6875rem] text-gray-400" x-text="d.code"></span>
                                     </span>
-                                    <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold" :class="countClass(d)" x-text="countLabel(d)"></span>
+                                    <span class="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold" :class="countClass(d)" x-text="countLabel(d)"></span>
                                     <i class="fa-solid fa-check w-3 text-xs text-blue-600" :class="d.code === dash ? '' : 'invisible'"></i>
                                 </button>
                             </template>
@@ -79,7 +79,7 @@
                     <template x-for="(it, i) in current.items" :key="it.t + it.key">
                         <li class="rounded-xl border border-gray-100 bg-gray-50/60 p-2.5 transition hover:border-blue-200 dark:border-gray-700 dark:bg-gray-700/30">
                             <div class="flex items-center gap-3">
-                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-gray-400 shadow-sm dark:bg-gray-700" x-text="i + 1"></span>
+                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[0.6875rem] font-bold text-gray-400 shadow-sm dark:bg-gray-700" x-text="i + 1"></span>
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-900/40">
                                     <svg class="h-[18px] w-[18px] text-blue-600 dark:text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" :d="info(it).icon || ''" />
@@ -88,12 +88,12 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="flex min-w-0 items-center gap-2">
                                         <span class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="info(it).name"></span>
-                                        <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                                        <span class="shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide"
                                             :class="{ 'bg-blue-600 text-white': info(it).kind === 'panel', 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-200': info(it).kind === 'menu', 'bg-amber-100 text-amber-800': info(it).kind === 'link' }"
                                             :title="info(it).kind === 'panel' ? 'Opens a panel on the dashboard' : (info(it).kind === 'link' ? 'Opens an external link in a new tab' : 'Opens a page in a new tab')"
                                             x-text="info(it).kind"></span>
                                     </span>
-                                    <span class="block truncate text-[11px] text-gray-400" x-text="info(it).sub"></span>
+                                    <span class="block truncate text-[0.6875rem] text-gray-400" x-text="info(it).sub"></span>
                                 </span>
                                 <span class="flex shrink-0 items-center">
                                     <button type="button" @click="move(i, -1)" :disabled="i === 0" class="rounded-md p-1.5 text-gray-400 transition hover:bg-white hover:text-gray-700 disabled:opacity-30 disabled:hover:bg-transparent dark:hover:bg-gray-700" title="Move up"><i class="fa-solid fa-arrow-up text-xs"></i></button>
@@ -107,7 +107,7 @@
                                     class="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs transition focus:border-blue-500 focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
                                 <button type="button" x-show="dirty(it)" x-cloak @click="saveRow(it)" :disabled="busy"
                                     class="shrink-0 inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500">Save</button>
-                                <span x-show="it.saved === null" x-cloak class="shrink-0 text-[11px] text-amber-600">Not saved yet — use Save all</span>
+                                <span x-show="it.saved === null" x-cloak class="shrink-0 text-[0.6875rem] text-amber-600">Not saved yet — use Save all</span>
                             </div>
                             <label x-show="(info(it).kind === 'panel' && it.key !== 'PNL_PLAUD') || it.key === 'MAILBOX'" x-cloak class="mt-2 flex cursor-pointer items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
                                 <input type="checkbox" x-model="it.progress" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-200">
@@ -123,7 +123,7 @@
                             <div x-show="it.t === 'c' && it.key === 'PNL_PLAUD'" x-cloak class="mt-2">
                                 <button type="button" @click="plaudOpen = true"
                                     class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-600 shadow-sm transition hover:bg-blue-50 dark:border-blue-500/40 dark:bg-transparent dark:text-blue-300">
-                                    <i class="fa-solid fa-microphone-lines text-[10px]"></i> Update Plaud accounts
+                                    <i class="fa-solid fa-microphone-lines text-[0.625rem]"></i> Update Plaud accounts
                                 </button>
                             </div>
                         </li>
@@ -140,7 +140,7 @@
                         <button type="button" @click="pickOpen = !pickOpen; if (pickOpen) $nextTick(() => $refs.pickSearch.focus())"
                             class="flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-blue-300 bg-blue-50/50 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-plus text-xs"></i> Add a tile</span>
-                            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" :class="pickOpen ? 'rotate-180' : ''"></i>
+                            <i class="fa-solid fa-chevron-down text-[0.625rem] transition-transform" :class="pickOpen ? 'rotate-180' : ''"></i>
                         </button>
 
                         <div x-show="pickOpen" x-cloak x-transition.origin.top
@@ -151,7 +151,7 @@
                                         <button type="button" @click="pickType = k[0]; pickQ = ''"
                                             :class="pickType === k[0] ? 'bg-white text-blue-600 shadow-sm dark:bg-gray-700 dark:text-blue-300' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'"
                                             class="flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition">
-                                            <i class="fa-solid text-[10px]" :class="k[1]"></i><span x-text="k[2]"></span>
+                                            <i class="fa-solid text-[0.625rem]" :class="k[1]"></i><span x-text="k[2]"></span>
                                         </button>
                                     </template>
                                 </div>
@@ -164,7 +164,7 @@
                             <div class="max-h-72 overflow-y-auto p-1.5">
                                 <template x-for="g in pickGroups" :key="g.group">
                                     <div class="mb-1">
-                                        <div class="px-2 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-gray-400" x-text="g.group"></div>
+                                        <div class="px-2 pb-1 pt-2 text-[0.625rem] font-bold uppercase tracking-wider text-gray-400" x-text="g.group"></div>
                                         <template x-for="m in g.items" :key="m.t + m.key">
                                             <button type="button" @click="pick(m)"
                                                 class="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition hover:bg-blue-50 dark:hover:bg-blue-500/10">
@@ -184,7 +184,7 @@
                             <div x-show="pickType === 'link'" class="border-t border-gray-100 p-1.5 dark:border-white/10">
                                 <button type="button" @click="pickOpen = false; edit(null, 'link')"
                                     class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-500/10">
-                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                    <i class="fa-solid fa-plus text-[0.625rem]"></i>
                                     <span x-text="pickType === 'link' ? 'New external link…' : 'New custom page tile…'"></span>
                                 </button>
                             </div>
@@ -196,7 +196,7 @@
                     <button type="button" @click="drawer = true"
                         class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-600 shadow-sm transition hover:bg-blue-50 dark:border-blue-500/40 dark:bg-gray-800 dark:text-blue-300">
                         <i class="fa-solid fa-sliders text-xs"></i> Custom tiles
-                        <span class="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-200" x-text="tiles.length"></span>
+                        <span class="rounded-full bg-blue-100 px-1.5 py-0.5 text-[0.625rem] font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-200" x-text="tiles.length"></span>
                     </button>
                     @endif
                     <button type="button" @click="saveMap()" :disabled="busy"
@@ -207,7 +207,7 @@
                         <i class="fa-solid fa-circle-exclamation"></i> Unsaved changes on this dashboard — Save all keeps the order, new tiles, subtitles and defaults.
                     </span>
                 </div>
-                <p class="mt-3 text-[11px] leading-relaxed text-gray-400">Sidebar items appear only for users whose roles grant that menu — same as the sidebar. A dashboard only shows the Main Menu card if its view includes it, and panel tiles need that dashboard to contain the panel.</p>
+                <p class="mt-3 text-[0.6875rem] leading-relaxed text-gray-400">Sidebar items appear only for users whose roles grant that menu — same as the sidebar. A dashboard only shows the Main Menu card if its view includes it, and panel tiles need that dashboard to contain the panel.</p>
 
             </section>
 
@@ -217,7 +217,7 @@
                 title="Custom tiles">
                 <i class="fa-solid fa-sliders text-sm"></i>
                 <span class="text-xs font-semibold tracking-wide" style="writing-mode: vertical-rl;">Custom tiles</span>
-                <span class="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-bold" x-text="tiles.length"></span>
+                <span class="rounded-full bg-white/20 px-1.5 py-0.5 text-[0.625rem] font-bold" x-text="tiles.length"></span>
             </button>
 
             <div x-show="drawer" x-cloak x-transition.opacity class="fixed inset-0 z-40 bg-gray-900/30" @click="drawer = false"></div>
@@ -230,7 +230,7 @@
                     <div class="min-w-0">
                         <h2 class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             Custom tiles
-                            <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-400" x-text="shownTiles.length"></span>
+                            <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-400" x-text="shownTiles.length"></span>
                         </h2>
                         <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">For shortcuts that aren't sidebar items — panels and external links.</p>
                     </div>
@@ -247,7 +247,7 @@
                             </template>
                         </div>
                         <button type="button" @click="edit(null)" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500">
-                            <i class="fa-solid fa-plus text-[10px]"></i> New tile
+                            <i class="fa-solid fa-plus text-[0.625rem]"></i> New tile
                         </button>
                     </div>
                 <ul class="space-y-2">
@@ -262,12 +262,12 @@
                             <span class="min-w-0 flex-1">
                                 <span class="flex items-center gap-2">
                                     <span class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="t.menu_name"></span>
-                                    <span class="rounded bg-gray-200/70 px-1.5 py-0.5 font-mono text-[10px] text-gray-500 dark:bg-white/10 dark:text-gray-400" x-text="t.menu_key"></span>
+                                    <span class="rounded bg-gray-200/70 px-1.5 py-0.5 font-mono text-[0.625rem] text-gray-500 dark:bg-white/10 dark:text-gray-400" x-text="t.menu_key"></span>
                                 </span>
-                                <span class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <span class="mt-1 flex flex-wrap items-center gap-1.5 text-[0.6875rem]">
                                     <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium"
                                         :class="t.route_name ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300' : (t.external_url ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300')">
-                                        <i class="fa-solid text-[9px]" :class="t.route_name ? 'fa-link' : (t.external_url ? 'fa-arrow-up-right-from-square' : 'fa-window-maximize')"></i>
+                                        <i class="fa-solid text-[0.5625rem]" :class="t.route_name ? 'fa-link' : (t.external_url ? 'fa-arrow-up-right-from-square' : 'fa-window-maximize')"></i>
                                         <span class="max-w-56 truncate" x-text="t.route_name ? t.route_name : (t.external_url ? t.external_url.replace('https://', '') : 'panel: ' + t.panel_key)"></span>
                                     </span>
                                     <span class="inline-flex items-center gap-1 text-gray-500 dark:text-gray-400">
@@ -297,7 +297,7 @@
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300"><i class="fa-solid fa-microphone-lines"></i></span>
                     <div class="min-w-0 flex-1">
                         <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Plaud accounts</h3>
-                        <p class="truncate text-[11px] text-gray-400">Dashboard: <span class="font-semibold" x-text="currentDash.name"></span> <span class="font-mono" x-text="'(' + dash + ')'"></span></p>
+                        <p class="truncate text-[0.6875rem] text-gray-400">Dashboard: <span class="font-semibold" x-text="currentDash.name"></span> <span class="font-mono" x-text="'(' + dash + ')'"></span></p>
                     </div>
                     <button type="button" @click="plaudOpen = false" class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10" title="Close"><i class="fa-solid fa-xmark"></i></button>
                 </div>
@@ -336,12 +336,12 @@
                         <li x-show="loaded && !rows.length" x-cloak class="rounded-lg border border-dashed border-gray-300 p-4 text-center text-xs text-gray-400 dark:border-white/10">No company is set up: nobody sees any Plaud recording on this dashboard yet.</li>
                     </ul>
 
-                    <button type="button" @click="rows.push({ cpny_id: '', plaud_account_id: '' })" class="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-500/40 dark:bg-transparent dark:text-blue-300"><i class="fa-solid fa-plus text-[10px]"></i> Add company</button>
+                    <button type="button" @click="rows.push({ cpny_id: '', plaud_account_id: '' })" class="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-500/40 dark:bg-transparent dark:text-blue-300"><i class="fa-solid fa-plus text-[0.625rem]"></i> Add company</button>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-3 dark:border-white/10 dark:bg-white/5">
                     <button type="button" @click="plaudOpen = false" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 border border-gray-300 bg-white font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">Cancel</button>
-                    <button type="button" @click="askSave()" :disabled="busy" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500"><i class="fa-solid fa-floppy-disk text-[10px]"></i> Save Plaud accounts</button>
+                    <button type="button" @click="askSave()" :disabled="busy" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500"><i class="fa-solid fa-floppy-disk text-[0.625rem]"></i> Save Plaud accounts</button>
                 </div>
 
                 {{-- Verification before anything is written --}}
@@ -352,13 +352,13 @@
                         <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">This replaces the setup of <span class="font-semibold" x-text="dash"></span> and changes who can read which Plaud recordings right away.</p>
                         <ul class="mx-auto mt-3 max-h-48 space-y-1 overflow-y-auto rounded-lg border border-gray-100 bg-gray-50 p-2 text-left text-xs dark:border-white/10 dark:bg-white/5">
                             <template x-for="(line, i) in summary" :key="i">
-                                <li class="flex items-center gap-1.5 text-gray-700 dark:text-gray-200"><i class="fa-solid fa-arrow-right text-[9px] text-gray-400"></i><span class="font-semibold" x-text="line.company"></span><span class="text-gray-400">→</span><span x-text="line.account"></span></li>
+                                <li class="flex items-center gap-1.5 text-gray-700 dark:text-gray-200"><i class="fa-solid fa-arrow-right text-[0.5625rem] text-gray-400"></i><span class="font-semibold" x-text="line.company"></span><span class="text-gray-400">→</span><span x-text="line.account"></span></li>
                             </template>
                             <li x-show="!summary.length" class="text-gray-400">No rows: nobody will see any Plaud recording on this dashboard.</li>
                         </ul>
                         <div class="mt-4 flex justify-center gap-2">
                             <button type="button" @click="confirming = false" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 border border-gray-300 bg-white font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">Back</button>
-                            <button type="button" @click="doSave(dash)" :disabled="busy" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500"><i class="fa-solid fa-check text-[10px]"></i> Yes, save</button>
+                            <button type="button" @click="doSave(dash)" :disabled="busy" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500"><i class="fa-solid fa-check text-[0.625rem]"></i> Yes, save</button>
                         </div>
                     </div>
                 </div>
@@ -390,7 +390,7 @@
                             <div class="sm:col-span-2">
                                 <label class="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">Key</label>
                                 <input type="text" x-model="form.menu_key" :disabled="!isNew" @input="form.menu_key = form.menu_key.toUpperCase()" maxlength="30" placeholder="E.g. CICLE_TEAM" class="{{ $inp }} font-mono">
-                                <p class="mt-1 text-[11px] text-gray-400">A–Z, 0–9, _ — can't change later.</p>
+                                <p class="mt-1 text-[0.6875rem] text-gray-400">A–Z, 0–9, _ — can't change later.</p>
                             </div>
                             <div class="sm:col-span-3">
                                 <label class="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">Name</label>
@@ -406,7 +406,7 @@
                         <div>
                             <div class="mb-1.5 flex items-center justify-between">
                                 <label class="text-xs font-semibold text-gray-600 dark:text-gray-300">Icon</label>
-                                <span class="text-[11px] text-gray-400"><span x-text="iconChoices.length"></span> available</span>
+                                <span class="text-[0.6875rem] text-gray-400"><span x-text="iconChoices.length"></span> available</span>
                             </div>
                             <div class="rounded-2xl border border-gray-200 bg-gray-50/60 p-3 dark:border-white/10 dark:bg-white/5">
                                 <div class="flex items-center gap-3">
@@ -416,7 +416,7 @@
                                         </svg>
                                     </span>
                                     <div class="relative min-w-0 flex-1">
-                                        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-400"></i>
+                                        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[0.6875rem] text-gray-400"></i>
                                         <input type="text" x-model="iconQ" placeholder="Search icons by name…" class="{{ $inp }} pl-8 text-xs">
                                     </div>
                                 </div>
@@ -448,7 +448,7 @@
                                     <button type="button" @click="form.kind = k[0]"
                                         :class="form.kind === k[0] ? 'bg-white text-blue-600 shadow-sm dark:bg-gray-700 dark:text-blue-300' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'"
                                         class="flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition">
-                                        <i class="fa-solid text-[10px]" :class="k[1]"></i><span x-text="k[2]"></span>
+                                        <i class="fa-solid text-[0.625rem]" :class="k[1]"></i><span x-text="k[2]"></span>
                                     </button>
                                 </template>
                             </div>
@@ -461,11 +461,11 @@
                                     <option value="">Choose a panel…</option>
                                     @foreach (\App\Models\DashboardMenu::templatePanels() as $pk => $label)<option value="{{ $pk }}">{{ $label }}</option>@endforeach
                                 </select>
-                                <p class="mt-1 text-[11px] text-gray-400">Any dashboard can show these panels as a Menu tile.</p>
+                                <p class="mt-1 text-[0.6875rem] text-gray-400">Any dashboard can show these panels as a Menu tile.</p>
                             </div>
                             <div x-show="form.kind === 'link'">
                                 <input type="url" x-model="form.external_url" placeholder="https://…" class="{{ $inp }}">
-                                <p class="mt-1 text-[11px] text-gray-400">https only. Opens in a new browser tab.</p>
+                                <p class="mt-1 text-[0.6875rem] text-gray-400">https only. Opens in a new browser tab.</p>
                             </div>
                         </div>
 
@@ -474,7 +474,7 @@
                             <select x-select2="form.status" data-s2-nosearch class="{{ $inp }}">
                                 <option value="A">Active</option><option value="I">Inactive (hidden everywhere)</option>
                             </select>
-                            <p class="mt-1 text-[11px] text-gray-400">Whoever is assigned to a dashboard sees the tiles on it.</p>
+                            <p class="mt-1 text-[0.6875rem] text-gray-400">Whoever is assigned to a dashboard sees the tiles on it.</p>
                         </div>
 
                         <p x-show="formError" class="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-500/10" x-text="formError"></p>

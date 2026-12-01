@@ -15,7 +15,7 @@
         border-radius: 6px;
         border: 1px solid #e5e7eb;
         background: #ffffff;
-        font-size: 14px;
+        font-size: 0.875rem;
         color: #374151;
         transition: background .15s, border .15s;
         white-space: nowrap;
@@ -36,7 +36,7 @@
     }
 
     .shortcut-actions button {
-        font-size: 12px;
+        font-size: 0.75rem;
         opacity: 0.6;
         cursor: pointer;
     }

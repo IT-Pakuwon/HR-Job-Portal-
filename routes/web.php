@@ -1533,6 +1533,9 @@ Route::middleware(['auth'])->group(function () {
     // Must stay above attachments.list — otherwise /attachments/{id}/stream
     // matches it as {doctype}/{refnbr} = {id}/"stream".
     Route::get('/attachments/{id}/stream', [TrAttachmentController::class, 'streamAttachment'])->whereNumber('id')->name('attachments.stream');
+    // In-app PDF viewer for stored PDFs (see layouts/partials/pdf-viewer-links).
+    Route::get('/pdf-viewer', [\App\Http\Controllers\PdfViewerController::class, 'show'])->name('pdfviewer.show');
+    Route::get('/pdf-viewer/file', [\App\Http\Controllers\PdfViewerController::class, 'file'])->name('pdfviewer.file');
     // Must stay above attachments.list for the same reason as attachments.stream.
     Route::get('/attachments/{doctype}/{refnbr}/download-all', [TrAttachmentController::class, 'downloadAllAttachments'])->name('attachments.downloadAll');
     Route::get('/attachments/{doctype}/{refnbr}', [TrAttachmentController::class, 'listAttachments'])->name('attachments.list');
@@ -2452,12 +2455,14 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/psm-ola', 'psmOla')->name('legal-new-agreement.psm-ola');
                 Route::get('/psm-ola/jobs/export', 'jobsExport')->name('legal-new-agreement.jobs.export');
                 Route::get('/psm-ola/active/export', 'activeExport')->name('legal-new-agreement.active.export');
+                Route::get('/psm-ola/routing/export', 'routingExport')->name('legal-new-agreement.routing.export');
                 Route::get('/psm-ola/completed/export', 'completedExport')->name('legal-new-agreement.completed.export');
                 Route::get('/psm-ola/cancelled/export', 'cancelledExport')->name('legal-new-agreement.cancelled.export');
 
                 Route::middleware('ajax')->group(function () {
                     Route::get('/psm-ola/jobs/json', 'jobsJson')->name('legal-new-agreement.jobs.json');
                     Route::get('/psm-ola/active/json', 'activeJson')->name('legal-new-agreement.active.json');
+                    Route::get('/psm-ola/routing/json', 'routingJson')->name('legal-new-agreement.routing.json');
                     Route::get('/psm-ola/completed/json', 'completedJson')->name('legal-new-agreement.completed.json');
                     Route::get('/psm-ola/cancelled/json', 'cancelledJson')->name('legal-new-agreement.cancelled.json');
                     Route::get('/psm-ola/draft/json', 'draftJson')->name('legal-new-agreement.draft.json');
@@ -2484,6 +2489,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/addendum', 'addendum')->name('legal-new-agreement.addendum');
                 Route::get('/addendum/jobs/export', 'jobsExport')->name('legal-new-agreement.addendum.jobs.export');
                 Route::get('/addendum/active/export', 'activeExport')->name('legal-new-agreement.addendum.active.export');
+                Route::get('/addendum/routing/export', 'routingExport')->name('legal-new-agreement.addendum.routing.export');
                 Route::get('/addendum/completed/export', 'completedExport')->name('legal-new-agreement.addendum.completed.export');
                 Route::get('/addendum/cancelled/export', 'cancelledExport')->name('legal-new-agreement.addendum.cancelled.export');
 
@@ -2491,6 +2497,7 @@ Route::middleware(['auth'])->group(function () {
                     Route::get('/addendum/jobs/json', 'jobsJson')->name('legal-new-agreement.addendum.jobs.json');
                     Route::get('/addendum/psm-ola/json', 'addendumPsmOlaJson')->name('legal-new-agreement.addendum.psm-ola.json');
                     Route::get('/addendum/active/json', 'activeJson')->name('legal-new-agreement.addendum.active.json');
+                    Route::get('/addendum/routing/json', 'routingJson')->name('legal-new-agreement.addendum.routing.json');
                     Route::get('/addendum/completed/json', 'completedJson')->name('legal-new-agreement.addendum.completed.json');
                     Route::get('/addendum/cancelled/json', 'cancelledJson')->name('legal-new-agreement.addendum.cancelled.json');
                     Route::get('/addendum/draft/json', 'draftJson')->name('legal-new-agreement.addendum.draft.json');
@@ -2532,6 +2539,9 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/addendum/reopen/{eid}', 'reopenPsmOla')
                 ->middleware('access:ADDENDUM,VIEW')
                 ->name('legal-new-agreement.addendum.reopen');
+            Route::post('/addendum/revoke/{eid}', 'revokePsmOla')
+                ->middleware('access:ADDENDUM,VIEW')
+                ->name('legal-new-agreement.addendum.revoke');
             Route::post('/addendum/attachment/{eid}/delete', 'deletePsmOlaAttachment')
                 ->middleware('access:ADDENDUM,VIEW')
                 ->name('legal-new-agreement.addendum.attachment.delete');
@@ -2545,6 +2555,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/others', 'others')->name('legal-new-agreement.others');
                 Route::get('/others/jobs/export', 'jobsExport')->name('legal-new-agreement.others.jobs.export');
                 Route::get('/others/active/export', 'activeExport')->name('legal-new-agreement.others.active.export');
+                Route::get('/others/routing/export', 'routingExport')->name('legal-new-agreement.others.routing.export');
                 Route::get('/others/completed/export', 'completedExport')->name('legal-new-agreement.others.completed.export');
                 Route::get('/others/cancelled/export', 'cancelledExport')->name('legal-new-agreement.others.cancelled.export');
 
@@ -2552,6 +2563,7 @@ Route::middleware(['auth'])->group(function () {
                     Route::get('/others/jobs/json', 'jobsJson')->name('legal-new-agreement.others.jobs.json');
                     Route::get('/others/psm-ola/json', 'addendumPsmOlaJson')->name('legal-new-agreement.others.psm-ola.json');
                     Route::get('/others/active/json', 'activeJson')->name('legal-new-agreement.others.active.json');
+                    Route::get('/others/routing/json', 'routingJson')->name('legal-new-agreement.others.routing.json');
                     Route::get('/others/completed/json', 'completedJson')->name('legal-new-agreement.others.completed.json');
                     Route::get('/others/cancelled/json', 'cancelledJson')->name('legal-new-agreement.others.cancelled.json');
                     Route::get('/others/draft/json', 'draftJson')->name('legal-new-agreement.others.draft.json');
@@ -2592,6 +2604,9 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/others/reopen/{eid}', 'reopenPsmOla')
                 ->middleware('access:OTHERS,VIEW')
                 ->name('legal-new-agreement.others.reopen');
+            Route::post('/others/revoke/{eid}', 'revokePsmOla')
+                ->middleware('access:OTHERS,VIEW')
+                ->name('legal-new-agreement.others.revoke');
             Route::post('/others/attachment/{eid}/delete', 'deletePsmOlaAttachment')
                 ->middleware('access:OTHERS,VIEW')
                 ->name('legal-new-agreement.others.attachment.delete');
@@ -2616,6 +2631,9 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/psm-ola/reopen/{eid}', 'reopenPsmOla')
                 ->middleware('access:PSMOLA,VIEW')
                 ->name('legal-new-agreement.psm-ola.reopen');
+            Route::post('/psm-ola/revoke/{eid}', 'revokePsmOla')
+                ->middleware('access:PSMOLA,VIEW')
+                ->name('legal-new-agreement.psm-ola.revoke');
             Route::post('/psm-ola/attachment/{eid}/delete', 'deletePsmOlaAttachment')
                 ->middleware('access:PSMOLA,VIEW')
                 ->name('legal-new-agreement.psm-ola.attachment.delete');

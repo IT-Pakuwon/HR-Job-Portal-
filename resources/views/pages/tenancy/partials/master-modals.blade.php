@@ -384,7 +384,7 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">Close ?</span>
+                                    <span class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Close ?</span>
                                     <label class="flex h-10 cursor-pointer items-center gap-2.5 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm has-disabled:cursor-not-allowed has-disabled:bg-gray-100 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100">
                                         <input type="checkbox" id="tnt_isclosed" name="isclosed" value="1" class="h-4 w-4 rounded border-gray-300 text-blue-600">
                                         <span>Yes, this tenant is closed</span>

@@ -1,7 +1,7 @@
 function infoItem(label, value) {
     return `
         <div class="min-w-0">
-            <div class="text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">
+            <div class="text-[0.6875rem] font-semibold uppercase tracking-[0.15em] text-slate-400">
                 ${label}
             </div>
             <div class="mt-1 break-words text-sm text-slate-700 dark:text-slate-200">
@@ -928,7 +928,7 @@ function accessEscape(value) {
 function renderAccessProcessInfo(access) {
     const cell = (label, value, extra = "") => `
         <div class="min-w-0 ${extra}">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">${label}</p>
+            <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">${label}</p>
             <p class="mt-1 break-words text-sm font-semibold text-slate-800 dark:text-slate-100">${accessEscape(value || "-")}</p>
         </div>`;
 
@@ -991,7 +991,7 @@ function renderAccessProcessItems(kind, access, details = []) {
     const label = "mb-1.5 block";
     const field = "block w-full";
     const readonlyBox = "mt-1 min-h-10 break-words rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800 dark:bg-white/[0.04] dark:text-slate-100";
-    const readonlyLabel = "text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500";
+    const readonlyLabel = "text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500";
 
     const readonlyBody = (item) => `
         <div class="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-2">
@@ -1052,7 +1052,7 @@ function renderAccessProcessItems(kind, access, details = []) {
                         </span>
                         <div class="min-w-0">
                             <p class="break-words text-sm font-semibold text-slate-800 dark:text-slate-100">${accessEscape(item.access_descr || "-")}</p>
-                            ${item.access_pic ? `<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><i class="fa-solid fa-user mr-1.5 text-[10px]"></i>${accessEscape(item.access_pic)}</p>` : ""}
+                            ${item.access_pic ? `<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><i class="fa-solid fa-user mr-1.5 text-[0.625rem]"></i>${accessEscape(item.access_pic)}</p>` : ""}
                         </div>
                     </div>
                     ${isCompleted ? listBadge("green", "Completed") : listBadge("yellow", "Pending")}

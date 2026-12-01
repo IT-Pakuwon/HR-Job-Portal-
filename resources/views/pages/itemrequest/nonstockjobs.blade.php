@@ -32,7 +32,7 @@
                     <table id="nonstockJobsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-10 px-4 py-3"></th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">
                                     IRID</th>
@@ -72,7 +72,7 @@
                     <table id="inventoryTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-10 px-4 py-3"></th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">
                                     Actions</th>
@@ -119,7 +119,7 @@
 
                         {{-- 1) inventoryid readonly + abu --}}
                         <div id="inventoryIdWrapper" class="md:col-span-2">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory ID</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory ID</label>
                             <input type="text" id="inventoryid" name="inventoryid"
                                 class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 cursor-not-allowed !bg-gray-100 dark:!bg-gray-700"
                                 readonly>
@@ -128,7 +128,7 @@
 
                         {{-- 2) item_type (select) --}}
                         <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Type</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Type</label>
                             <select id="item_type" name="item_type_id"
                                 class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required>
                                 <option value="">Select Item Type </option>
@@ -138,7 +138,7 @@
 
                         {{-- 3) item_sub_type (select) --}}
                         <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Sub Type</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Sub Type</label>
                             <select id="item_sub_type" name="item_sub_type_id"
                                 class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required disabled>
                                 <option value="">Select Sub Type </option>
@@ -148,7 +148,7 @@
 
                         {{-- 4) item_class (select) --}}
                         <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Class</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Class</label>
                             <select id="item_class" name="item_class_id"
                                 class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required disabled>
                                 <option value="">Select Class </option>
@@ -158,7 +158,7 @@
 
                         {{-- 5) item_sub_class (select) --}}
                         <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Sub Class</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Sub Class</label>
                             <select id="item_sub_class" name="item_sub_class_id"
                                 class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required disabled>
                                 <option value="">Select Sub Class </option>
@@ -168,14 +168,14 @@
 
                         {{-- Description (tetap ada, taruh full row biar enak) --}}
                         <div class="md:col-span-2">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Description</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Description</label>
                             <input type="text" id="inventory_descr" name="inventory_descr"
                                 class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" required>
                         </div>
 
                         {{-- 6) item_category (input) --}}
                         <div class="md:col-span-2">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Category</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Item Category</label>
                             <select id="item_category" name="item_category"
                                 class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" required>
                                 <option value="">Select Option</option>
@@ -193,7 +193,7 @@
 
                         {{-- 7) stock_unit --}}
                         {{-- <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Stock Unit</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Stock Unit</label>
                             <select id="stock_unit" name="stock_unit"
                                     class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required>
                                 <option value="">Select </option>
@@ -206,7 +206,7 @@
 
                         {{-- 8) purchase_unit --}}
                         {{-- <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Purchase Unit</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Purchase Unit</label>
                             <select id="purchase_unit" name="purchase_unit"
                                     class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required>
                                 <option value="">Select </option>
@@ -217,7 +217,7 @@
 
                         </div> --}}
                         <div id="stockUnitWrap">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Stock Unit</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Stock Unit</label>
                             <select id="stock_unit" name="stock_unit"
                                 class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required>
                                 <option value="">Select </option>
@@ -230,7 +230,7 @@
                         </div>
 
                         <div id="purchaseUnitWrap">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Purchase Unit</label>
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Purchase Unit</label>
                             <select id="purchase_unit" name="purchase_unit"
                                 class="select2 sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100" required>
                                 <option value="">Select </option>

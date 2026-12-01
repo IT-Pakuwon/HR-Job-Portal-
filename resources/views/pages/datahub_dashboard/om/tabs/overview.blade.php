@@ -105,7 +105,7 @@
   </button>
 </form>
         </div>
-          <!-- <pre style="font-size:11px;background:#f8fafc;border:1px solid #ddd;padding:8px;max-height:180px;overflow:auto;">
+          <!-- <pre style="font-size:0.6875rem;background:#f8fafc;border:1px solid #ddd;padding:8px;max-height:180px;overflow:auto;">
             {{ json_encode($trafficPattern ?? [], JSON_PRETTY_PRINT) }}
               </pre> -->
           <div class="muted" style="font-weight:600;margin-bottom:3px">Traffic Count</div>
@@ -566,7 +566,7 @@
         </div>
       </details>
     @empty
-      <div style="font-size:12px;color:var(--ink-3);padding:12px 0;">
+      <div style="font-size:0.75rem;color:var(--ink-3);padding:12px 0;">
         No budget spending data
       </div>
     @endforelse

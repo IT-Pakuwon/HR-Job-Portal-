@@ -246,7 +246,7 @@ const VoucherTaxiHelper = {
                         <div class="flex items-start justify-between gap-3">
 
                             <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                     ${escape(title)}
                                 </p>
 

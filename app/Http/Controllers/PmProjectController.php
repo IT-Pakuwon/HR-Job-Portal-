@@ -10,6 +10,7 @@ use App\Models\MsTeam;
 use App\Models\SysUserRole;
 use App\Models\TrFavorite;
 use App\Models\TrProject;
+use App\Models\TrProjectMessage;
 use App\Models\TrProjectPic;
 use App\Models\TrProjectStatusTeam;
 use App\Models\TrProjectTag;
@@ -17,7 +18,6 @@ use App\Models\TrProjectTask;
 use App\Models\TrProjectTeam;
 use App\Models\TrTeamMember;
 use App\Models\User;
-use App\Models\TrProjectMessage;
 use App\Services\PmActivityLogger;
 use App\Services\PmChatNotify;
 use App\Services\PmChatUnread;
@@ -194,7 +194,7 @@ class PmProjectController extends Controller
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'calendar','canCreateProject' => $this->canManageProjects()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'calendar', 'canCreateProject' => $this->canManageProjects()]);
     }
 
     // Starred Teams/Projects (username-scoped) — drives the sidebar's "pin
@@ -299,7 +299,7 @@ class PmProjectController extends Controller
                 continue;
             }
 
-            $dedupeKey = $picType . ':' . strtolower($refId);
+            $dedupeKey = $picType.':'.strtolower($refId);
             if ($seen->contains($dedupeKey)) {
                 continue;
             }
@@ -610,9 +610,9 @@ class PmProjectController extends Controller
         abort_unless($this->canBrowse(), 403);
 
         $request->validate([
-            'doctype' => ['required', 'string', 'in:' . implode(',', TrProjectMessage::DOCTYPES)],
+            'doctype' => ['required', 'string', 'in:'.implode(',', TrProjectMessage::DOCTYPES)],
             'refnbr' => ['required', 'string', 'max:20'],
-            'level' => ['required', 'string', 'in:' . implode(',', PmChatNotify::LEVELS)],
+            'level' => ['required', 'string', 'in:'.implode(',', PmChatNotify::LEVELS)],
         ]);
         TrProjectTask::abortUnlessAccessible($request->doctype, $request->refnbr);
 
@@ -627,7 +627,7 @@ class PmProjectController extends Controller
         }
 
         // Rebuild the bell now instead of after its cache expires.
-        Cache::forget('doc_notif_' . $username);
+        Cache::forget('doc_notif_'.$username);
 
         return response()->json(['success' => true]);
     }
@@ -638,7 +638,7 @@ class PmProjectController extends Controller
         abort_unless($this->canBrowse(), 403);
 
         $request->validate([
-            'doctype' => ['required', 'string', 'in:' . implode(',', TrProjectMessage::DOCTYPES)],
+            'doctype' => ['required', 'string', 'in:'.implode(',', TrProjectMessage::DOCTYPES)],
             'refnbr' => ['required', 'string', 'max:20'],
             'last_id' => ['required', 'integer', 'min:1'],
         ]);
@@ -722,7 +722,7 @@ class PmProjectController extends Controller
             ?? (MsProjectStatus::where('status_id', 'NOTSTARTED')->exists() ? 'NOTSTARTED' : null);
 
         $auto = $this->nextAutonbr('PRJ', (int) $now->year, $now->format('m'), $username, 'Project');
-        $projectId = 'PRJ' . substr((string) $now->year, 2) . $now->format('m') . sprintf('%04d', $auto['next']);
+        $projectId = 'PRJ'.substr((string) $now->year, 2).$now->format('m').sprintf('%04d', $auto['next']);
 
         $project = DB::connection('pgsql5')->transaction(function () use ($request, $projectId, $username, $now, $statusId, $teamIds, $picEntries) {
             $project = MsProject::create([

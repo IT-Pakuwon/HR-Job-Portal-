@@ -49,7 +49,7 @@
             <div class="p-4 sm:p-6">
             {{-- Search --}}
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <label for="pageSize" class="flex h-10 items-center gap-1 rounded-[10px] border border-slate-200 bg-slate-50 pl-4 pr-3.5 text-[13px] text-gray-500 transition hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 dark:border-white/10 dark:bg-white/5 dark:text-gray-400">
+                <label for="pageSize" class="flex h-10 items-center gap-1 rounded-[10px] border border-slate-200 bg-slate-50 pl-4 pr-3.5 text-[0.8125rem] text-gray-500 transition hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 dark:border-white/10 dark:bg-white/5 dark:text-gray-400">
                     Show
                     <select id="pageSize" class="sf-select h-8 border-0 bg-transparent pl-2 text-sm font-bold text-blue-600 outline-none dark:text-blue-300">
                         <option value="10" selected>10</option>
@@ -79,7 +79,7 @@
                 <div class="overflow-x-auto">
                     <table class="map-list min-w-full text-sm">
                         <thead class="bg-gray-50 dark:bg-gray-900/40">
-                            <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <tr class="text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <th class="w-14 px-4 py-3"></th>
                                 <th class="px-4 py-3">Cpny</th>
                                 <th class="px-4 py-3">Issue ID</th>
@@ -126,43 +126,43 @@
                 {{-- SUMMARY --}}
                 <div class="grid grid-cols-2 gap-3 rounded-xl border border-gray-100 bg-gray-50/70 p-3 dark:border-gray-700 dark:bg-white/[0.02] sm:grid-cols-3 lg:grid-cols-5">
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Company</div>
-                        <input id="mCpny" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Company</div>
+                        <input id="mCpny" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Issue ID</div>
-                        <input id="mIssueId" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Issue ID</div>
+                        <input id="mIssueId" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Issue Date</div>
-                        <input id="mIssueDate" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Issue Date</div>
+                        <input id="mIssueDate" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Reference No</div>
-                        <input id="mReferenceNo" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Reference No</div>
+                        <input id="mReferenceNo" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">SPB ID</div>
-                        <input id="mSpbId" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">SPB ID</div>
+                        <input id="mSpbId" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">WO ID</div>
-                        <input id="mWoId" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">WO ID</div>
+                        <input id="mWoId" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Department</div>
-                        <input id="mDepartment" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Department</div>
+                        <input id="mDepartment" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Peminta</div>
-                        <input id="mPeminta" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Peminta</div>
+                        <input id="mPeminta" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="min-w-0 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Keeper</div>
-                        <input id="mKeeper" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[15px] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Keeper</div>
+                        <input id="mKeeper" readonly class="mt-0.5 block w-full truncate border-0 bg-transparent! p-0 text-[0.9375rem] font-semibold text-gray-900 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-100">
                     </div>
                     <div class="col-span-full rounded-lg border border-l-4 border-gray-100 border-l-blue-500 bg-white px-3 py-2.5 shadow-sm dark:border-gray-700 dark:border-l-blue-400 dark:bg-gray-800">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Remarks</div>
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Remarks</div>
                         <textarea id="mRemark" rows="2" readonly class="mt-0.5 block w-full resize-none border-0 bg-transparent! p-0 text-sm leading-relaxed text-gray-700 shadow-none! outline-none ring-0! focus:ring-0! dark:text-gray-200"></textarea>
                     </div>
                 </div>
@@ -185,12 +185,12 @@
                     <div class="max-h-[42vh] overflow-auto">
                         <table class="min-w-full text-xs">
                             <thead class="sticky top-0 bg-gray-50 dark:bg-gray-900">
-                                <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <tr class="text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     <th class="px-3 py-2 w-12">No</th>
                                     <th class="px-3 py-2 min-w-[280px]">Item Info</th>
                                     <th class="px-3 py-2 w-14">Qty/Uom</th>
-                                    <th class="px-3 py-2 min-w-[300px]"><span class="block text-gray-700 dark:text-gray-200">IFCA</span><span class="block text-[10px] font-normal normal-case tracking-normal text-gray-400">entity_cd · ic_location · trx_cd · div_cd · dept_cd</span></th>
-                                    <th class="px-3 py-2 min-w-[320px]"><span class="block text-gray-700 dark:text-gray-200">SOLOMON</span><span class="block text-[10px] font-normal normal-case tracking-normal text-gray-400">reason_cd · acct_cd · allocation_cd · subaccount_dept</span></th>
+                                    <th class="px-3 py-2 min-w-[300px]"><span class="block text-gray-700 dark:text-gray-200">IFCA</span><span class="block text-[0.625rem] font-normal normal-case tracking-normal text-gray-400">entity_cd · ic_location · trx_cd · div_cd · dept_cd</span></th>
+                                    <th class="px-3 py-2 min-w-[320px]"><span class="block text-gray-700 dark:text-gray-200">SOLOMON</span><span class="block text-[0.625rem] font-normal normal-case tracking-normal text-gray-400">reason_cd · acct_cd · allocation_cd · subaccount_dept</span></th>
                                 </tr>
                             </thead>
                             <tbody id="detailTbody" class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
@@ -204,7 +204,7 @@
 
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <div>
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Status</label>
                         <select id="mStatus"
                             class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             <option value="D">Waiting Review</option>
@@ -212,7 +212,7 @@
                         </select>
                     </div>
                     <div class="md:col-span-2">
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Review Note</label>
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Review Note</label>
                         <input id="mNote"
                             class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                             placeholder="Catatan review...">

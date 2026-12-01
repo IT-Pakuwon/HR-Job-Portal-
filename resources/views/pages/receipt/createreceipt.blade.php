@@ -40,13 +40,13 @@
 
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
                                 <input type="text" value="{{ $po->ponbr }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO
                                     Date</label>
                                 <input type="text" value="{{ \Carbon\Carbon::parse($po->podate)->format('Y-m-d') }}"
                                     readonly
@@ -55,13 +55,13 @@
 
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPB/J/K/T</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPB/J/K/T</label>
                                 <input type="text" value="{{ $po->sppbjktid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">User
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">User
                                     Peminta</label>
                                 <input type="text" value="{{ $po->user_peminta }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
@@ -70,21 +70,21 @@
 
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor</label>
                                 <input type="text" value="{{ $po->vendorname }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
 
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <input type="text" value="{{ $po->cpny_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
 
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                                 <input type="text" value="{{ $po->department_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -92,7 +92,7 @@
 
                         {{-- Receipt Note Header --}}
                         <div class="flex flex-col gap-1.5">
-                            <label for="receiptnote" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label for="receiptnote" class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Receipt Note
                             </label>
                             <textarea id="receiptnote" name="receiptnote" rows="3"
@@ -117,50 +117,50 @@
                                 <thead class="bg-gray-50/70 dark:bg-white/[0.02]">
                                     <tr>
                                         <th
-                                            class="w-40 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-40 px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Inventory
                                         </th>
                                         <th
-                                            class="w-20 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-20 px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Description
                                         </th>
 
                                         <th
-                                            class="w-20 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-20 px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             PO Qty
                                         </th>
                                         <th
-                                            class="w-20 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-20 px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Received
                                         </th>
                                         <th
-                                            class="w-20 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-20 px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Completed
                                         </th>
                                         <th
-                                            class="w-20 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-20 px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Returned
                                         </th>
 
                                         <th
-                                            class="w-24 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-24 px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Remaining
                                         </th>
                                         <th
-                                            class="w-16 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-16 px-4 py-3 text-center text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             UoM
                                         </th>
 
                                         <th
-                                            class="w-24 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-24 px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Qty Receipt
                                         </th>
                                         <th
-                                            class="w-20 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-20 px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Site
                                         </th>
                                         <th
-                                            class="w-40 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                            class="w-40 px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                             Note
                                         </th>
                                     </tr>
@@ -226,7 +226,7 @@
                                                     placeholder="0,00" inputmode="decimal"
                                                     data-max="{{ $remain }}">
 
-                                                <div class="mt-0.5 text-[10px] leading-tight text-gray-500 dark:text-gray-400">
+                                                <div class="mt-0.5 text-[0.625rem] leading-tight text-gray-500 dark:text-gray-400">
                                                     max: {{ number_format($remain, 2) }}
                                                 </div>
                                             </td>

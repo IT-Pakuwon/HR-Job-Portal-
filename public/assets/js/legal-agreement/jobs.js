@@ -14,15 +14,15 @@ const Jobs = {
 // Staging job status: A = Pending (no agreement yet), P = On Progress (its PSM / OLA is
 // Active), C = Completed (that PSM / OLA is completed), X = Cancelled.
 // Agreement FU's Jobs are PSM / OLA agreements, so their status is the agreement's own step.
-const JOB_STATUS_LABELS = { A: 'Pending', P: 'On Progress', C: 'Completed', X: 'Cancelled', ACTIVE: 'Active', COMPLETED: 'Completed' };
+const JOB_STATUS_LABELS = { A: 'Pending', P: 'On Progress', C: 'Completed', X: 'Cancelled', ACTIVE: 'Process', COMPLETED: 'Completed' };
 
 // Rows of the table by eid, so the create button can prefill from the whole row.
 Jobs.rows = {};
 
 function jobStatusBadgeClass(status) {
     switch (status) {
-        case 'ACTIVE': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
-        case 'COMPLETED': return 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        case 'ACTIVE': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300';
+        case 'COMPLETED': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
         case 'A': return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300';
         case 'P': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300';
         case 'C': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
@@ -32,7 +32,7 @@ function jobStatusBadgeClass(status) {
 }
 
 function renderJobStatusBadge(status) {
-    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${jobStatusBadgeClass(status)}">${JOB_STATUS_LABELS[status] || status}</span>`;
+    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold ${jobStatusBadgeClass(status)}">${JOB_STATUS_LABELS[status] || status}</span>`;
 }
 
 const PROPERTY_CD_LABELS = {
@@ -57,7 +57,7 @@ function renderPropertyCdBadge(code) {
 
     const label = PROPERTY_CD_LABELS[code.toUpperCase()] || code;
 
-    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${propertyCdBadgeClass(code)}">${label}</span>`;
+    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold ${propertyCdBadgeClass(code)}">${label}</span>`;
 }
 
 const JOB_TYPE_LABELS = { PSM: 'PSM', OLA: 'OLA', ADDENDUM: 'Addendum', OTHERS: 'Others' };
@@ -71,7 +71,7 @@ function renderJobTypeBadge(type) {
             ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
             : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300';
 
-    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${cls}">${JOB_TYPE_LABELS[type] || type}</span>`;
+    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold ${cls}">${JOB_TYPE_LABELS[type] || type}</span>`;
 }
 
 function initJobsTable() {
@@ -83,7 +83,7 @@ function initJobsTable() {
     window.jobsTable = $('#jobsTable').DataTable({
         processing: true,
         serverSide: true,
-        dom: '<"flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
+        dom: '<"dt-toolbar"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
         ajax: {
             url: Agreement.routes.jobsJson,
             data: function (d) {
@@ -135,7 +135,7 @@ function initJobsTable() {
                 searchable: false,
                 render: (row) => `<button type="button" class="btn-job-actions inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700"
                         data-eid="${row.eid ?? ''}" data-type="${row.agreement_type ?? ''}">
-                        Action <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        Action <i class="fa-solid fa-chevron-down text-[0.625rem]"></i>
                     </button>`,
             }] : []),
         ],
@@ -212,8 +212,6 @@ function initCreateFromJob() {
         $('#create_cpny_id').val(cpnyId ? String(cpnyId) : '').trigger('change.select2');
         lockCompanyField(true);
         $('#createAgreementForm [name="source_eid"]').val($btn.data('eid') ?? '');
-        $('#createAgreementForm [name="pic_penyewa"]').val(job.pic_penyewa ?? '');
-        $('#createAgreementForm [name="pic_phonenumber_penyewa"]').val(job.pic_phonenumber_penyewa ?? '');
         $('#createAgreementForm [name="no_psm_or_addendum"]').val(job.contract_no ?? '');
         $('#createAgreementForm [name="business_id"]').val($btn.data('business_id') ?? '');
         $('#createAgreementForm [name="tenant_no"]').val($btn.data('tenant_no') ?? '');
@@ -222,7 +220,12 @@ function initCreateFromJob() {
         $('#createAgreementForm [name="floor_id"]').val($btn.data('floor_id') ?? '');
         $('#createAgreementForm [name="unit_id"]').val($btn.data('unit_id') ?? '');
         $('#createAgreementForm [name="business_address"]').val($btn.data('business_address') ?? '');
-        $('#createAgreementForm [name="pic_email_penyewa"]').val($btn.data('pic_email_penyewa') ?? '');
+
+        // All the agreement's tenant contacts. The table's JSON arrives HTML-escaped, so decode it for the inputs.
+        const decode = (s) => $('<textarea>').html(s ?? '').text();
+        AgrContacts.fill($('#createAgreementForm [data-agr-contacts]'), (job.contacts || []).map((c) => ({
+            name: decode(c.name), phone: decode(c.phone), email: decode(c.email), primary: !!c.primary,
+        })));
 
         // Unit follows the PSM / OLA (Business ID and Tenant No are hidden inputs, already fixed): locked
         // by CSS + readonly so it still posts; the server ignores it too.
@@ -322,7 +325,7 @@ function initJobActions() {
 
         const isOthers = $btn.data('type') === 'OTHERS';
         const item = (action, icon, label, color) => `<button type="button" class="job-action-item" data-action="${action}" data-eid="${$btn.data('eid')}"
-            style="display:flex;width:100%;align-items:center;gap:8px;padding:8px 14px;font-size:13px;text-align:left;background:none;border:0;cursor:pointer;color:${color};">
+            style="display:flex;width:100%;align-items:center;gap:8px;padding:8px 14px;font-size:0.8125rem;text-align:left;background:none;border:0;cursor:pointer;color:${color};">
             <i class="fa-solid ${icon}" style="width:14px;"></i> ${label}</button>`;
 
         const rect = this.getBoundingClientRect();
@@ -367,6 +370,6 @@ $(function () {
     initJobActions();
 
     if ($.fn.select2) {
-        $('#jobs_cpny_filter, #jobs_property_type').select2({ width: '100%' });
+        $('#jobs_cpny_filter, #jobs_property_type').select2({ width: '100%', minimumResultsForSearch: 8, dropdownCssClass: 'sppb-s2-dropdown' });
     }
 });

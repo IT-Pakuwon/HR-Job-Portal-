@@ -26,12 +26,12 @@
             <div x-show="tab === 'project'" x-cloak>
                 <div class="flex items-center justify-between px-5 py-3">
                     <p class="text-xs text-gray-500">Global Project statuses — the Kanban columns.</p>
-                    <button type="button" @click="openForm('project')" class="{{ $btnPrimary }}"><i class="fas fa-plus text-[10px]"></i> Add status</button>
+                    <button type="button" @click="openForm('project')" class="{{ $btnPrimary }}"><i class="fas fa-plus text-[0.625rem]"></i> Add status</button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[720px] text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="{{ $th }}">Status</th>
                                 <th class="{{ $th }}">Order</th>
                                 <th class="{{ $th }}">Projects</th>
@@ -76,7 +76,7 @@
                             <template x-for="t in teams" :key="t.team_id"><option :value="t.team_id" x-text="t.team_name"></option></template>
                         </select>
                     </div>
-                    <button type="button" x-show="teamId" @click="saveTeamStatuses()" class="{{ $btnPrimary }}"><i class="fas fa-floppy-disk text-[10px]"></i> Save</button>
+                    <button type="button" x-show="teamId" @click="saveTeamStatuses()" class="{{ $btnPrimary }}"><i class="fas fa-floppy-disk text-[0.625rem]"></i> Save</button>
                 </div>
                 <div x-show="teamId" class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     <template x-for="s in projectRows.filter(r => r.active)" :key="s.status_id">
@@ -107,12 +107,12 @@
                             <template x-for="o in owners" :key="o.id"><option :value="o.id" x-text="o.name"></option></template>
                         </select>
                     </div>
-                    <button type="button" x-show="taskOwner" @click="openForm('task')" class="{{ $btnPrimary }} sm:ml-auto"><i class="fas fa-plus text-[10px]"></i> Add status</button>
+                    <button type="button" x-show="taskOwner" @click="openForm('task')" class="{{ $btnPrimary }} sm:ml-auto"><i class="fas fa-plus text-[0.625rem]"></i> Add status</button>
                 </div>
                 <div class="overflow-x-auto" x-show="taskOwner">
                     <table class="w-full min-w-[640px] text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="{{ $th }}">Status</th>
                                 <th class="{{ $th }}">Order</th>
                                 <th class="{{ $th }}">Tasks</th>

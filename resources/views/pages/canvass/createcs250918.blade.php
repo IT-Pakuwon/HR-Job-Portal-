@@ -7,7 +7,7 @@
         .error-feedback {
             display: block;
             color: #dc2626;
-            font-size: 12px;
+            font-size: 0.75rem;
             margin-top: 6px;
         }
     </style>

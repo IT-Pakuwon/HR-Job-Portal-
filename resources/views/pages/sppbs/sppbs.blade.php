@@ -31,7 +31,7 @@
             <div class="relative overflow-hidden">
                 <table id="sppbsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th class="px-4 py-3 text-left font-medium">Doc ID</th>
                             <th id="thWoId" class="hidden px-4 py-3 text-left font-medium">WO ID</th>
@@ -480,7 +480,7 @@
                 Lvl ${a.level} - ${esc(a.name || a.username || '-')}
             </div>
 
-            <div class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border dark:bg-gray-800">
+            <div class="text-[0.625rem] font-semibold px-2 py-0.5 rounded bg-white border dark:bg-gray-800">
                 ${badge}
             </div>
         </div>

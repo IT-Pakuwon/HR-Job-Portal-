@@ -7,63 +7,63 @@
 
             <!-- Date From -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Date From</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">Date From</label>
                 <input type="date" id="fa_date_from"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- Date To -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Date To</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">Date To</label>
                 <input type="date" id="fa_date_to"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- STTB / Receipt No -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">STTB</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">STTB</label>
                 <input type="text" id="fa_receiptnbr" placeholder="GRxxxx"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- PO No -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">PO</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">PO</label>
                 <input type="text" id="fa_ponbr" placeholder="xxxxx"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- SPPB -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">SPPB</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">SPPB</label>
                 <input type="text" id="fa_sppb" placeholder="PBxxxx"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- Department -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Department</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">Department</label>
                 <input type="text" id="fa_department"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- Vendor -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Vendor</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">Vendor</label>
                 <input type="text" id="fa_vendor"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- Inventory Code / Name -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Inventory Code / Name</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">Inventory Code / Name</label>
                 <input type="text" id="fa_inventory"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
             </div>
 
             <!-- Status -->
             <div>
-                <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Status</label>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">Status</label>
                 <select id="fa_status"
                     class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
                     <option value="">All Status</option>
@@ -112,7 +112,7 @@
 
             <table id="faTable" class="min-w-full text-sm text-gray-700 dark:text-gray-300">
 
-                <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                <thead class="bg-gray-50 text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:bg-gray-900 dark:text-gray-400">
                     <tr>
                         <th class="px-3 py-3 text-left">STTB</th>
                         <th class="px-3 py-3 text-left">Date</th>
@@ -209,7 +209,7 @@
                             'ERR':              'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400',
                         };
                         let cls = map[data] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400';
-                        return `<span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${cls}">${data}</span>`;
+                        return `<span class="inline-flex rounded-full px-2.5 py-1 text-[0.6875rem] font-medium ${cls}">${data}</span>`;
                     }
                 },
             ],

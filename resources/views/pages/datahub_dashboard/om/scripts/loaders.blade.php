@@ -364,7 +364,7 @@ function renderOverviewBudget(data){
 
   if(rows.length === 0){
     body.innerHTML = `
-      <div style="font-size:12px;color:var(--ink-3);padding:12px 0;">
+      <div style="font-size:0.75rem;color:var(--ink-3);padding:12px 0;">
         No budget spending data
       </div>
     `;

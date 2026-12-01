@@ -48,30 +48,30 @@
                         {{-- Row 1 --}}
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">RFCA
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">RFCA
                                     ID</label>
                                 <input type="text" value="{{ $rfca->rfcaid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
                                 <input type="text" value="{{ $rfca->ponbr }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">CS ID</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">CS ID</label>
                                 <input type="text" value="{{ $rfca->csid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <input type="text" value="{{ $rfca->cpny_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                                 <input type="text" value="{{ $rfca->department_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -80,13 +80,13 @@
                         {{-- Row 2 --}}
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-2 lg:col-span-2">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor</label>
                                 <input type="text" value="{{ $rfca->vendorname }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-2 lg:col-span-3">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Purpose</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Purpose</label>
                                 <input type="text" value="{{ $rfca->keperluan }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -95,14 +95,14 @@
                         {{-- Row 3 – Amounts + Location --}}
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">RFCA
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">RFCA
                                     Amount</label>
                                 <input type="text" value="Rp {{ number_format($rfcaAmount, 0, ',', '.') }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">CALR
+                                <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">CALR
                                     Amount</label>
                                 {{-- input tampilan (ada pemisah ribuan) --}}
                                 <input type="text" id="calr_amount_display" required
@@ -115,7 +115,7 @@
 
 
                             <div class="flex flex-col gap-2 lg:col-span-3">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Balance Amount (RFCA - CALR)
                                 </label>
                                 <input type="text" id="balance_amount_display"
@@ -143,10 +143,10 @@
                             <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                                 <thead class="border-b border-gray-100 bg-gray-50/70 dark:border-gray-700 dark:bg-gray-900/40">
                                     <tr>
-                                        <th class="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory</th>
-                                        <th class="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
-                                        <th class="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">UOM</th>
-                                        <th class="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Cost</th>
+                                        <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory</th>
+                                        <th class="text-right px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
+                                        <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">UOM</th>
+                                        <th class="text-right px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Cost</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-700 dark:bg-gray-800">

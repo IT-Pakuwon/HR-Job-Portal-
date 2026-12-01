@@ -194,7 +194,7 @@
                             </svg>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-gray-700 dark:text-gray-200" x-text="item.menu_name"></span>
-                                <span class="block truncate text-[11px] text-gray-400 dark:text-gray-500" x-text="item.parent_name"></span>
+                                <span class="block truncate text-[0.6875rem] text-gray-400 dark:text-gray-500" x-text="item.parent_name"></span>
                             </span>
                         </a>
                     </template>

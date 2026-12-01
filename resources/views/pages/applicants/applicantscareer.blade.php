@@ -98,7 +98,7 @@
                                     </span>
                                     <div>
                                         <p class="text-xl font-bold leading-none text-gray-900 dark:text-white">{{ $applicant->age ?: ($applicant->date_of_birth ? \Carbon\Carbon::parse($applicant->date_of_birth)->age : '-') }}</p>
-                                        <p class="mt-1 text-[10px] font-semibold uppercase tracking-widest text-sky-600/80 dark:text-sky-300/80">Age</p>
+                                        <p class="mt-1 text-[0.625rem] font-semibold uppercase tracking-widest text-sky-600/80 dark:text-sky-300/80">Age</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 rounded-2xl bg-amber-50 p-3 dark:bg-amber-500/10">
@@ -107,7 +107,7 @@
                                     </span>
                                     <div>
                                         <p class="text-xl font-bold leading-none text-gray-900 dark:text-white">{{ $applicant->height }}</p>
-                                        <p class="mt-1 text-[10px] font-semibold uppercase tracking-widest text-amber-600/80 dark:text-amber-300/80">Height (cm)</p>
+                                        <p class="mt-1 text-[0.625rem] font-semibold uppercase tracking-widest text-amber-600/80 dark:text-amber-300/80">Height (cm)</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3 dark:bg-emerald-500/10">
@@ -116,7 +116,7 @@
                                     </span>
                                     <div>
                                         <p class="text-xl font-bold leading-none text-gray-900 dark:text-white">{{ $applicant->weight }}</p>
-                                        <p class="mt-1 text-[10px] font-semibold uppercase tracking-widest text-emerald-600/80 dark:text-emerald-300/80">Weight (kg)</p>
+                                        <p class="mt-1 text-[0.625rem] font-semibold uppercase tracking-widest text-emerald-600/80 dark:text-emerald-300/80">Weight (kg)</p>
                                     </div>
                                 </div>
                             </div>
@@ -250,28 +250,28 @@
                         <div class="grid grid-cols-2 gap-px bg-gray-100 dark:bg-gray-700">
                             <div class="bg-white px-5 py-4 dark:bg-gray-800">
                                 <div class="mb-1 flex items-center gap-2">
-                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-[#1877F2] text-[9px] font-black text-white">f</span>
+                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-[#1877F2] text-[0.5625rem] font-black text-white">f</span>
                                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Facebook</span>
                                 </div>
                                 <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_facebook_account ?: '—' }}</p>
                             </div>
                             <div class="bg-white px-5 py-4 dark:bg-gray-800">
                                 <div class="mb-1 flex items-center gap-2">
-                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-pink-600 text-[9px] font-black text-white">ig</span>
+                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-pink-600 text-[0.5625rem] font-black text-white">ig</span>
                                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Instagram</span>
                                 </div>
                                 <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_instagram_account ?: '—' }}</p>
                             </div>
                             <div class="bg-white px-5 py-4 dark:bg-gray-800">
                                 <div class="mb-1 flex items-center gap-2">
-                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-black text-[9px] font-black text-white">&#120143;</span>
+                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-black text-[0.5625rem] font-black text-white">&#120143;</span>
                                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Twitter / X</span>
                                 </div>
                                 <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_x_account ?: '—' }}</p>
                             </div>
                             <div class="bg-white px-5 py-4 dark:bg-gray-800">
                                 <div class="mb-1 flex items-center gap-2">
-                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-[#0A66C2] text-[9px] font-black text-white">in</span>
+                                    <span class="flex h-5 w-5 items-center justify-center rounded bg-[#0A66C2] text-[0.5625rem] font-black text-white">in</span>
                                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">LinkedIn</span>
                                 </div>
                                 <p class="break-all text-sm text-gray-800 dark:text-gray-200">{{ $applicant->sosmed_linkedin_account ?: '—' }}</p>
@@ -1077,7 +1077,7 @@
                                         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                             <p class="font-semibold text-gray-900 dark:text-white">{{ $ref->reference_name }}</p>
                                             @if ($ref->reference_relation)
-                                            <span class="rounded-full bg-cyan-100 px-2 py-0.5 text-[11px] font-semibold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300">{{ $ref->reference_relation }}</span>
+                                            <span class="rounded-full bg-cyan-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300">{{ $ref->reference_relation }}</span>
                                             @endif
                                         </div>
                                         @if ($ref->reference_job_position || $ref->reference_company_name)

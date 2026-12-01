@@ -52,7 +52,7 @@
                     <table id="placesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="px-4 py-3 text-left font-medium">No</th>
                                 <th class="px-4 py-3 text-left font-medium">Places ID</th>
                                 <th class="px-4 py-3 text-left font-medium">Places Name</th>
@@ -82,7 +82,7 @@
                     <table id="categoriesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="px-4 py-3 text-left font-medium">No</th>
                                 <th class="px-4 py-3 text-left font-medium">Category ID</th>
                                 <th class="px-4 py-3 text-left font-medium">Category Name</th>

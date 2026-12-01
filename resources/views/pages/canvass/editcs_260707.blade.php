@@ -755,7 +755,7 @@
                             <span>${displayName}</span>
 
                             <div class="relative group inline-block cursor-default">
-                                <div class="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-gray-700 text-[10px] dark:bg-gray-700 dark:text-gray-200 cursor-default">
+                                <div class="flex h-4 w-4 items-center justify-center rounded-full bg-gray-200 text-gray-700 text-[0.625rem] dark:bg-gray-700 dark:text-gray-200 cursor-default">
                                     i
                                 </div>
 

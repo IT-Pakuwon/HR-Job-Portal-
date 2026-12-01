@@ -32,25 +32,32 @@
         <div class="flex flex-wrap items-center gap-3">
             <h2 class="text-xl font-bold text-slate-800 dark:text-white">{{ $agreement->agreement_id }}</h2>
             @if ($followUp ?? false)
-                <span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Follow Up · {{ ucfirst(strtolower($agreement->agreement_step_id)) }}</span>
+                <span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Follow Up · {{ ucfirst(strtolower($agreement->agreement_step_id)) }}</span>
+            @elseif ($reverted ?? false)
+                <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Reverted · FU on Hold</span>
             @elseif ($draft ?? false)
-                <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Draft</span>
+                <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Uncompleted</span>
             @elseif ($cancelled)
-                <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Cancelled</span>
+                <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Cancelled</span>
             @elseif ($completed)
-                <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Completed</span>
+                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-300">Completed</span>
+            @elseif (isset($processes) && $processes->routing->isNotEmpty())
+                <span class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300">Routing</span>
             @else
-                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-300">Active</span>
+                <span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300">Process</span>
             @endif
         </div>
         <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ $kind['label'] }} · {{ $agreement->trade_name ?: $agreement->business_name }}</p>
+        @if ($reverted ?? false)
+            <p class="mt-1 text-xs text-amber-700 dark:text-amber-300">Update the data here, then activate it in Agreement FU.</p>
+        @endif
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2">
         {{-- Follow Up: read-only here; the work continues on the Agreement FU screen. --}}
-        @if ($followUp ?? false)
+        @if (($followUp ?? false) || ($reverted ?? false))
             <a href="/show-legal-agreement/{{ $eid }}" target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:bg-purple-700 hover:shadow-lg">
-                <i class="fa-solid fa-arrow-up-right-from-square text-[14px]"></i>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[0.875rem]"></i>
                 <span>Open Follow Up</span>
             </a>
         @endif
@@ -59,9 +66,9 @@
         @if ($canManage)
         <div class="relative">
             <button type="button" id="viewAgrActionBtn" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                <i class="fa-solid fa-bolt text-[15px]"></i>
+                <i class="fa-solid fa-bolt text-[0.9375rem]"></i>
                 <span>Actions</span>
-                <i class="fa-solid fa-chevron-down text-[12px]"></i>
+                <i class="fa-solid fa-chevron-down text-[0.75rem]"></i>
             </button>
 
             <div id="viewAgrActionDropdown" class="absolute right-0 top-[calc(100%+10px)] z-50 hidden w-[220px] overflow-hidden rounded-lg border border-slate-200/80 bg-white/95 shadow-xl dark:border-white/[0.06] dark:bg-slate-800/95">
@@ -79,10 +86,12 @@
                     @endif
                     {{-- Creator only: marks the agreement complete (status C). --}}
                     @if ($canUpdateDocs && ! $isDraft)
+                        @if (! ($reverted ?? false))
                         <button type="button" class="btn-complete-agr flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-emerald-600 hover:bg-slate-100 dark:text-emerald-400 dark:hover:bg-white/[0.06]"
                             data-url="{{ route($kind['r']['complete'], $eid, false) }}" data-missing="{{ $missingRequired }}">
                             <i class="fa-solid fa-flag-checkered w-4 text-center"></i> Complete Agreement
                         </button>
+                        @endif
                         {{-- A PSM / OLA can have several addendums: opens the Addendum create form prefilled from this one. --}}
                         @if (! $kind['from_psm'])
                             <a href="{{ route('legal-new-agreement.addendum.create-agreement', $eid, false) }}?src=psm" target="_blank" rel="noopener"
@@ -90,10 +99,18 @@
                                 <i class="fa-solid fa-file-circle-plus w-4 text-center"></i> Create Addendum
                             </a>
                         @endif
+                        {{-- A reverted follow-up is only updated here; it is activated or cancelled in Agreement FU. --}}
+                        @if (! ($reverted ?? false))
+                        {{-- Back to Uncompleted (note required); the process sheet and routing start over. --}}
+                        <button type="button" class="btn-revoke-agr flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-amber-600 hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-white/[0.06]"
+                            data-url="{{ route($kind['r']['revoke'], $eid, false) }}">
+                            <i class="fa-solid fa-rotate-left w-4 text-center"></i> Revoke
+                        </button>
                         <button type="button" class="btn-cancel-agr flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-slate-100 dark:text-rose-400 dark:hover:bg-white/[0.06]"
                             data-url="{{ route($kind['r']['cancel'], $eid, false) }}">
                             <i class="fa-solid fa-ban w-4 text-center"></i> Cancel Agreement
                         </button>
+                        @endif
                     @endif
                     @else
                         <button type="button" class="btn-reopen-agr flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-amber-600 hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-white/[0.06]"
@@ -108,15 +125,15 @@
 
         {{-- Hides / shows the left information panel so the right panel can use the full width (xl screens only). --}}
         <button type="button" class="btn-toggle-info-panel hidden h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-200 hover:-translate-y-px hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg xl:inline-flex dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700" title="Hide information panel" aria-label="Hide information panel">
-            <i class="fa-solid fa-table-columns text-[15px]"></i>
+            <i class="fa-solid fa-table-columns text-[0.9375rem]"></i>
         </button>
 
         {{-- Only shown while full screen (the page script swaps it with the expand button). --}}
         <button type="button" class="btn-view-minimize hidden h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-200 hover:-translate-y-px hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700" data-eid="{{ $eid }}" title="Minimize" aria-label="Minimize">
-            <i class="fa-solid fa-down-left-and-up-right-to-center text-[15px]"></i>
+            <i class="fa-solid fa-down-left-and-up-right-to-center text-[0.9375rem]"></i>
         </button>
         <button type="button" class="btn-view-fullscreen inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-200 hover:-translate-y-px hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700" data-eid="{{ $eid }}" title="Full screen" aria-label="Full screen">
-            <i class="fa-solid fa-up-right-and-down-left-from-center text-[15px]"></i>
+            <i class="fa-solid fa-up-right-and-down-left-from-center text-[0.9375rem]"></i>
         </button>
         <button type="button" class="btn-close-view-agr inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-500/10">
             <i class="fa-solid fa-xmark text-lg"></i>
@@ -136,7 +153,7 @@
 
         <div class="agr-section rounded-xl border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-slate-800/60">
             <div class="agr-section-head">
-                <span class="agr-section-badge"><i class="fa-solid fa-file-signature text-[11px]"></i></span>
+                <span class="agr-section-badge"><i class="fa-solid fa-file-signature text-[0.6875rem]"></i></span>
                 <p class="agr-section-title">Agreement</p>
             </div>
             <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
@@ -155,7 +172,7 @@
 
         <div class="agr-section rounded-xl border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-slate-800/60">
             <div class="agr-section-head">
-                <span class="agr-section-badge"><i class="fa-solid fa-building text-[11px]"></i></span>
+                <span class="agr-section-badge"><i class="fa-solid fa-building text-[0.6875rem]"></i></span>
                 <p class="agr-section-title">Property &amp; Tenant</p>
             </div>
             <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -174,7 +191,7 @@
 
         <div class="agr-section rounded-xl border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-slate-800/60">
             <div class="agr-section-head">
-                <span class="agr-section-badge"><i class="fa-solid fa-user-shield text-[11px]"></i></span>
+                <span class="agr-section-badge"><i class="fa-solid fa-user-shield text-[0.6875rem]"></i></span>
                 <p class="agr-section-title">PIC</p>
             </div>
             <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -191,13 +208,26 @@
 
         <div class="agr-section rounded-xl border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-slate-800/60">
             <div class="agr-section-head">
-                <span class="agr-section-badge"><i class="fa-solid fa-users text-[11px]"></i></span>
-                <p class="agr-section-title">Tenant Contact</p>
+                <span class="agr-section-badge"><i class="fa-solid fa-users text-[0.6875rem]"></i></span>
+                <p class="agr-section-title">Tenant Contacts</p>
             </div>
-            <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
-                <div><label class="text-xs text-slate-400">PIC Name</label><p class="mt-1 text-sm font-medium text-slate-800 dark:text-white">{!! $dash($agreement->pic_penyewa) !!}</p></div>
-                <div><label class="text-xs text-slate-400">PIC Phone Number</label><p class="mt-1 text-sm font-medium text-slate-800 dark:text-white">{!! $dash($agreement->pic_phonenumber_penyewa) !!}</p></div>
-                <div><label class="text-xs text-slate-400">Email</label><p class="mt-1 break-words text-sm font-medium text-slate-800 dark:text-white">{!! $dash($agreement->pic_email_penyewa) !!}</p></div>
+            <div class="space-y-3">
+                @forelse ($agreement->contactList() as $contact)
+                    <div class="{{ $loop->first ? '' : 'border-t border-dashed border-slate-200 pt-3 dark:border-white/[0.06]' }}">
+                        <p class="text-sm font-semibold text-slate-800 dark:text-white">
+                            {!! $dash($contact['name']) !!}
+                            @if ($contact['primary'])
+                                <span class="ml-1 rounded-full bg-blue-100 px-2 py-0.5 text-[0.625rem] font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Primary</span>
+                            @endif
+                        </p>
+                        <div class="mt-2 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+                            <div><label class="text-xs text-slate-400">Phone Number</label><p class="mt-1 text-sm font-medium text-slate-800 dark:text-white">{!! $dash($contact['phone']) !!}</p></div>
+                            <div><label class="text-xs text-slate-400">Email</label><p class="mt-1 break-words text-sm font-medium text-slate-800 dark:text-white">{!! $dash($contact['email']) !!}</p></div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-400">-</p>
+                @endforelse
             </div>
         </div>
 
@@ -210,22 +240,22 @@
             <div class="flex w-full items-center gap-1 rounded-lg border border-slate-200 bg-white p-1.5 shadow-sm dark:border-white/[0.08] dark:bg-slate-800">
                 {{-- A Draft shows Timeline (only Pengumpulan Dokumen, read-only), Documents and Attachments; Related starts once it is Processed. --}}
                 <button type="button" class="agr-detail-tab view-agr-tab {{ $firstTab === 'timeline' ? 'active' : '' }} inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-all duration-200" data-tab="timeline">
-                    <i class="fa-solid fa-clock-rotate-left text-[12px]"></i> Timeline
+                    <i class="fa-solid fa-clock-rotate-left text-[0.75rem]"></i> Timeline
                 </button>
                 @if ($kind['checklist'])
                 <button type="button" class="agr-detail-tab view-agr-tab {{ $firstTab === 'completeness' ? 'active' : '' }} inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-all duration-200" data-tab="completeness">
-                    <i class="fa-solid fa-list-check text-[12px]"></i> Documents
+                    <i class="fa-solid fa-list-check text-[0.75rem]"></i> Documents
                 </button>
                 @endif
                 @unless ($isDraft)
                 <button type="button" class="agr-detail-tab view-agr-tab inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-all duration-200" data-tab="related">
-                    <i class="fa-solid fa-link text-[12px]"></i> Related
-                    @if (count($related))<span class="rounded-full bg-slate-200 px-1.5 text-[10px] dark:bg-white/10">{{ count($related) }}</span>@endif
+                    <i class="fa-solid fa-link text-[0.75rem]"></i> Related
+                    @if (count($related))<span class="rounded-full bg-slate-200 px-1.5 text-[0.625rem] dark:bg-white/10">{{ count($related) }}</span>@endif
                 </button>
                 @endunless
                 <button type="button" class="agr-detail-tab view-agr-tab {{ $firstTab === 'attachments' ? 'active' : '' }} inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-all duration-200" data-tab="attachments">
-                    <i class="fa-solid fa-paperclip text-[12px]"></i> Attachments
-                    @if (count($attachments))<span class="rounded-full bg-slate-200 px-1.5 text-[10px] dark:bg-white/10">{{ count($attachments) }}</span>@endif
+                    <i class="fa-solid fa-paperclip text-[0.75rem]"></i> Attachments
+                    @if (count($attachments))<span class="rounded-full bg-slate-200 px-1.5 text-[0.625rem] dark:bg-white/10">{{ count($attachments) }}</span>@endif
                 </button>
             </div>
         </div>
@@ -236,6 +266,21 @@
                  (working_start_date / working_end_date on tr_agreement_activity). Pengumpulan Dokumen is a
                  system row; the rest are added with "Add Process" / "Add Routing" from ms_agreement_category
                  (type PROCESS / ROUTING). Routing starts once Cetak is added. Creator / PIC Legal: Update / Save per row. --}}
+            {{-- Revoke notes from the activity log, newest first. --}}
+            @if ($revokes->isNotEmpty())
+                <div class="mb-4 space-y-2">
+                    @foreach ($revokes as $revoke)
+                        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800/60 dark:bg-amber-900/20">
+                            <p class="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>
+                                Revoked by {{ $revoke->created_by }}{{ $revoke->response_date ? ' · '.$revoke->response_date->format('d-m-Y H:i') : '' }}
+                            </p>
+                            <p class="mt-1 whitespace-pre-line break-words text-sm text-slate-700 dark:text-slate-200">{{ $revoke->response_descr }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             <h3 class="mb-1 text-sm font-semibold text-slate-800 dark:text-slate-100">Process Tracking</h3>
             <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">Use Update on a row to change it, then Save. Pengumpulan Dokumen starts on the earliest date a document was received. Notes are optional.</p>
 
@@ -249,15 +294,17 @@
                     @include('pages.legal-new-agreement.partial.process-table', ['rows' => $processes->routing, 'available' => $processes->available['ROUTING'] ?? [], 'label' => 'Routing'])
                 @elseif (! empty($kind['routing_optional']) && $canUpdateDocs)
                     {{-- Others: routing isn't always needed, so it opens on demand with the Route button. --}}
+                    {{-- The remembered "Route" choice is per revoke round, so after a Revoke the section starts closed. --}}
+                    @php $routeKey = 'agrRouting:'.$eid.($revokes->count() ? ':'.$revokes->count() : ''); @endphp
                     <div id="agrRoutingOptional">
                         <button type="button" id="btnShowRouting" class="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-300"
-                            onclick="var b = this; Swal.fire({ icon: 'question', title: 'Add routing?', text: 'This opens the Routing section for this agreement.', showCancelButton: true, confirmButtonText: 'Yes, add routing', cancelButtonText: 'No', confirmButtonColor: 'var(--color-sky-700, #2563eb)', reverseButtons: true }).then(function (r) { if (r.isConfirmed) { document.getElementById('agrRoutingPanel').classList.remove('hidden'); b.style.display = 'none'; try { localStorage.setItem('agrRouting:{{ $eid }}', '1'); } catch (e) {} } });">
+                            onclick="var b = this; Swal.fire({ icon: 'question', title: 'Add routing?', text: 'This opens the Routing section for this agreement.', showCancelButton: true, confirmButtonText: 'Yes, add routing', cancelButtonText: 'No', confirmButtonColor: 'var(--color-sky-700, #2563eb)', reverseButtons: true }).then(function (r) { if (r.isConfirmed) { document.getElementById('agrRoutingPanel').classList.remove('hidden'); b.style.display = 'none'; try { localStorage.setItem('{{ $routeKey }}', '1'); } catch (e) {} } });">
                             <i class="fa-solid fa-route"></i> Route
                         </button>
                         <div id="agrRoutingPanel" class="mt-3 hidden">
                             {{-- Pressed Route by mistake: close the panel and bring the Route button back (nothing is saved until Add). --}}
                             <button type="button" class="mb-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-sm font-semibold text-red-600 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300"
-                                onclick="Swal.fire({ icon: 'question', title: 'Cancel routing?', text: 'The Routing section will be closed. Nothing has been saved yet.', showCancelButton: true, confirmButtonText: 'Yes, cancel routing', cancelButtonText: 'No, keep it', confirmButtonColor: '#dc2626', reverseButtons: true }).then(function (r) { if (r.isConfirmed) { document.getElementById('agrRoutingPanel').classList.add('hidden'); document.getElementById('btnShowRouting').style.display = ''; try { localStorage.removeItem('agrRouting:{{ $eid }}'); } catch (e) {} } });">
+                                onclick="Swal.fire({ icon: 'question', title: 'Cancel routing?', text: 'The Routing section will be closed. Nothing has been saved yet.', showCancelButton: true, confirmButtonText: 'Yes, cancel routing', cancelButtonText: 'No, keep it', confirmButtonColor: '#dc2626', reverseButtons: true }).then(function (r) { if (r.isConfirmed) { document.getElementById('agrRoutingPanel').classList.add('hidden'); document.getElementById('btnShowRouting').style.display = ''; try { localStorage.removeItem('{{ $routeKey }}'); } catch (e) {} } });">
                                 <i class="fa-solid fa-xmark"></i> Cancel Routing
                             </button>
                             @include('pages.legal-new-agreement.partial.process-table', ['rows' => $processes->routing, 'available' => $processes->available['ROUTING'] ?? [], 'label' => 'Routing'])
@@ -266,7 +313,7 @@
                         <script>
                             (function () {
                                 try {
-                                    if (localStorage.getItem('agrRouting:{{ $eid }}')) {
+                                    if (localStorage.getItem('{{ $routeKey }}')) {
                                         document.getElementById('agrRoutingPanel').classList.remove('hidden');
                                         document.getElementById('btnShowRouting').style.display = 'none';
                                     }
@@ -310,7 +357,7 @@
             <form id="viewAgrDocsForm" data-url="{{ route($kind['r']['documents'], $eid, false) }}" class="space-y-2" autocomplete="off">
                 @forelse ($documents as $doc)
                     <div class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 dark:border-white/[0.06] dark:bg-slate-800">
-                        <span class="doc-static mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] {{ $doc->agreementdocument_received ? 'bg-green-500 text-white' : 'bg-slate-200 text-slate-400 dark:bg-white/10' }}">
+                        <span class="doc-static mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.625rem] {{ $doc->agreementdocument_received ? 'bg-green-500 text-white' : 'bg-slate-200 text-slate-400 dark:bg-white/10' }}">
                             <i class="fa-solid {{ $doc->agreementdocument_received ? 'fa-check' : 'fa-minus' }}"></i>
                         </span>
                         <span class="doc-edit mt-0.5 hidden h-5 w-5 shrink-0 items-center justify-center">
@@ -321,7 +368,7 @@
 
                         <div class="min-w-0 flex-1">
                             <div class="text-sm font-medium text-slate-700 dark:text-slate-200">{{ $doc->agreementdocument_descr }}</div>
-                            <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                            <div class="mt-1 flex flex-wrap items-center gap-2 text-[0.6875rem]">
                                 @if ($doc->agreementdocument_received)
                                     <span class="rounded-full bg-green-100 px-2 py-0.5 font-semibold text-green-700">Received</span>
                                 @else
@@ -367,11 +414,11 @@
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ $item['agreement_id'] }}</span>
-                                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">{{ $item['type'] }}</span>
+                                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[0.625rem] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">{{ $item['type'] }}</span>
                                     @if ($item['completed'])
-                                        <span class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Completed</span>
+                                        <span class="rounded-full bg-green-100 px-2 py-0.5 text-[0.625rem] font-semibold text-green-700">Completed</span>
                                     @else
-                                        <span class="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">Active</span>
+                                        <span class="rounded-full bg-yellow-100 px-2 py-0.5 text-[0.625rem] font-semibold text-yellow-700">Process</span>
                                     @endif
                                 </div>
                                 <div class="mt-1 text-xs text-slate-400">
@@ -404,7 +451,7 @@
                 <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700">
                     <i class="fa-solid fa-upload"></i> Upload
                 </button>
-                <p class="w-full text-[11px] text-slate-400">JPG, PNG, PDF, Word or Excel · max 5 MB each.</p>
+                <p class="w-full text-[0.6875rem] text-slate-400">JPG, PNG, PDF, Word or Excel · max 5 MB each.</p>
             </form>
             @endif
 
@@ -419,7 +466,7 @@
                             <div class="min-w-0">
                                 <div class="truncate text-sm font-medium text-slate-700 dark:text-slate-200">{{ $file['display_name'] }}</div>
                                 <div class="mt-1 text-xs text-slate-400">{{ strtoupper($file['extention'] ?: '-') }} &bull; {{ $fmtSize($file['size']) }}</div>
-                                <div class="mt-1 text-[11px] text-slate-400">Uploaded {{ $file['created_at'] }}{{ $file['created_by'] ? ' by '.$file['created_by'] : '' }}</div>
+                                <div class="mt-1 text-[0.6875rem] text-slate-400">Uploaded {{ $file['created_at'] }}{{ $file['created_by'] ? ' by '.$file['created_by'] : '' }}</div>
                             </div>
                         </div>
                         <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i>

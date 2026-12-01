@@ -56,15 +56,15 @@
 
                         <td class="px-3 py-2 text-right whitespace-nowrap">
                             @if ($canUpdateDocs)
-                                <button type="button" class="btn-proc-edit inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-[12px] text-blue-700 hover:bg-blue-100 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-300" title="Update" aria-label="Update">
+                                <button type="button" class="btn-proc-edit inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-[0.75rem] text-blue-700 hover:bg-blue-100 dark:border-blue-800/60 dark:bg-blue-900/20 dark:text-blue-300" title="Update" aria-label="Update">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
                                 <span class="proc-row-actions hidden items-center gap-1.5">
                                     @if ($proc->removable)
-                                        <button type="button" class="btn-proc-remove inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 text-[12px] text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400" title="Remove" aria-label="Remove" data-process-id="{{ $proc->process_id }}"><i class="fa-solid fa-trash-can"></i></button>
+                                        <button type="button" class="btn-proc-remove inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 text-[0.75rem] text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400" title="Remove" aria-label="Remove" data-process-id="{{ $proc->process_id }}"><i class="fa-solid fa-trash-can"></i></button>
                                     @endif
-                                    <button type="button" class="btn-proc-cancel inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-[12px] text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:text-slate-300" title="Cancel" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button>
-                                    <button type="button" class="btn-proc-save inline-flex h-7 w-7 items-center justify-center rounded-lg bg-green-600 text-[12px] text-white hover:bg-green-700" title="Save" aria-label="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+                                    <button type="button" class="btn-proc-cancel inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-[0.75rem] text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:text-slate-300" title="Cancel" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                                    <button type="button" class="btn-proc-save inline-flex h-7 w-7 items-center justify-center rounded-lg bg-green-600 text-[0.75rem] text-white hover:bg-green-700" title="Save" aria-label="Save"><i class="fa-solid fa-floppy-disk"></i></button>
                                 </span>
                             @endif
                         </td>
@@ -77,7 +77,7 @@
                 <tfoot>
                     <tr class="proc-add-row border-t-2 border-dashed border-blue-200 align-bottom dark:border-blue-900/50" data-add-row>
                         <td class="px-3 py-3">
-                            <div class="proc-add-label"><i class="fa-solid fa-plus text-[9px]"></i> Add {{ $label }}</div>
+                            <div class="proc-add-label"><i class="fa-solid fa-plus text-[0.5625rem]"></i> Add {{ $label }}</div>
                             <select class="add-proc-id {{ $addCls }}">
                                 <option value="">Choose...</option>
                                 @foreach ($available as $pid => $pdescr)

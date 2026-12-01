@@ -15,7 +15,7 @@
             <x-ts-list-header title="Checker TS" hint="Scan the QR on a SIK / SIMKB / SIA permit to check in or out" icon="fa-qrcode">
                 {{-- Post: a switch when the user works at more than one post, a fixed badge otherwise --}}
                 <div class="flex w-full items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 sm:w-auto dark:border-white/10 dark:bg-white/5">
-                    <span class="hidden pl-2 pr-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400 sm:block">Post</span>
+                    <span class="hidden pl-2 pr-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 sm:block">Post</span>
                     <template x-for="(label, key) in posts" :key="key">
                         <button type="button" @click="setPost(key)" :disabled="Object.keys(posts).length < 2"
                             :class="postKey === key ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:bg-white hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white'"
@@ -79,7 +79,7 @@
                             </span>
                             <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold"
                                 :class="permit.state === 'IN' ? 'bg-emerald-100 text-emerald-700' : (permit.state === 'STALE' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600')">
-                                <i class="fas fa-circle text-[6px]" :class="permit.state === 'IN' ? 'animate-pulse' : ''"></i>
+                                <i class="fas fa-circle text-[0.375rem]" :class="permit.state === 'IN' ? 'animate-pulse' : ''"></i>
                                 <span x-text="permit.state === 'IN' ? 'Inside now' : (permit.state === 'STALE' ? 'No check-out' : (permit.state === 'OUT' ? 'Checked out' : 'Not checked in'))"></span>
                             </span>
                         </div>
@@ -100,7 +100,7 @@
                             <div class="flex items-start gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-white/5 dark:bg-white/5">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" :class="tone"><i class="fas" :class="icon"></i></span>
                                 <div class="min-w-0">
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400" x-text="label"></dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400" x-text="label"></dt>
                                     <dd class="break-words font-semibold text-gray-800 dark:text-gray-100" x-text="val || '—'"></dd>
                                 </div>
                             </div>
@@ -113,11 +113,11 @@
                             <div class="flex items-start gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm dark:border-white/5 dark:bg-white/5">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" :class="tone"><i class="fas" :class="icon"></i></span>
                                 <div class="min-w-0 flex-1">
-                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400" x-text="label"></div>
+                                    <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400" x-text="label"></div>
                                     <div class="break-words text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="cap(p && p.name) || '—'"></div>
                                     <template x-if="p && p.phone">
                                         <a :href="'tel:' + p.phone.replace(/[^+\d]/g, '')" class="mt-0.5 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
-                                            <i class="fas fa-phone text-[10px]"></i><span x-text="p.phone"></span>
+                                            <i class="fas fa-phone text-[0.625rem]"></i><span x-text="p.phone"></span>
                                         </a>
                                     </template>
                                     <div x-show="!(p && p.phone)" class="mt-0.5 text-sm text-gray-400">No number</div>
@@ -145,7 +145,7 @@
                         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400">
                                 <i class="fas fa-camera text-sky-500"></i> Security photos / videos
-                                <span class="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] text-sky-700" x-text="permit.media.length"></span>
+                                <span class="rounded-full bg-sky-100 px-2 py-0.5 text-[0.625rem] text-sky-700" x-text="permit.media.length"></span>
                             </div>
                             <div class="flex w-full gap-2 sm:w-auto" x-show="permit.can_upload">
                                 <label class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 py-3 sm:flex-none sm:py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700" :class="uploading ? 'pointer-events-none opacity-50' : ''">
@@ -164,10 +164,10 @@
                                 <a :href="m.url" target="_blank" rel="noopener" class="group relative block overflow-hidden rounded-xl border border-gray-200 bg-gray-100 shadow-sm dark:border-white/10 dark:bg-white/5">
                                     <template x-if="m.kind === 'image'"><img :src="m.url" :alt="m.name" loading="lazy" class="h-32 w-full object-cover transition duration-300 group-hover:scale-105"></template>
                                     <template x-if="m.kind === 'video'"><video :src="m.url" preload="metadata" muted playsinline class="h-32 w-full object-cover"></video></template>
-                                    <span x-show="m.kind === 'video'" class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white"><i class="fas fa-play text-[8px]"></i> Video</span>
+                                    <span x-show="m.kind === 'video'" class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[0.625rem] font-bold text-white"><i class="fas fa-play text-[0.5rem]"></i> Video</span>
                                     <button type="button" x-show="m.can_delete" @click.prevent.stop="deleteMedia(m)" title="Delete"
                                         class="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-xs text-white opacity-0 transition hover:bg-rose-600 focus:opacity-100 group-hover:opacity-100 max-sm:opacity-100"><i class="fas fa-trash"></i></button>
-                                    <div class="bg-white px-2.5 py-1.5 text-[11px] leading-tight dark:bg-gray-900">
+                                    <div class="bg-white px-2.5 py-1.5 text-[0.6875rem] leading-tight dark:bg-gray-900">
                                         <div class="truncate font-semibold text-gray-700 dark:text-gray-200" x-text="m.by"></div>
                                         <div class="text-gray-400" x-text="m.at"></div>
                                     </div>
@@ -185,7 +185,7 @@
                                     <span class="absolute -left-[27px] h-3.5 w-3.5 rounded-full ring-4 ring-white dark:ring-gray-900" :class="l.action === 'IN' ? 'bg-emerald-500' : 'bg-rose-500'"></span>
                                     <span class="font-semibold text-gray-800 dark:text-gray-100" x-text="(l.action === 'IN' ? 'Check In' : 'Check Out') + ' · ' + l.at"></span>
                                     <span class="flex items-center gap-2">
-                                        <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold" :class="l.post === 'SECURITY' ? 'bg-sky-100 text-sky-700' : 'bg-violet-100 text-violet-700'" x-text="l.post_label"></span>
+                                        <span class="rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold" :class="l.post === 'SECURITY' ? 'bg-sky-100 text-sky-700' : 'bg-violet-100 text-violet-700'" x-text="l.post_label"></span>
                                         <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-500 dark:bg-white/10" x-text="l.by"></span>
                                     </span>
                                 </li>
@@ -213,13 +213,13 @@
                         <option value="">SIK + SIMKB + SIA</option><option value="SIK">SIK</option><option value="SIMKB">SIMKB</option><option value="SIA">SIA</option>
                     </select>
                 </x-ts-filter>
-                <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 text-[13px] font-medium text-gray-600 transition hover:border-blue-300 hover:bg-white has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:has-[:checked]:bg-blue-500/10">
+                <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 text-[0.8125rem] font-medium text-gray-600 transition hover:border-blue-300 hover:bg-white has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:has-[:checked]:bg-blue-500/10">
                     <input type="checkbox" x-model="f.today" @change="load(1)" class="rounded text-blue-600"> Valid today
                 </label>
                 <div class="relative w-full sm:w-auto">
                     <i class="fas fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
                     <input x-model.debounce.400ms="f.search" @input="load(1)" type="text" placeholder="Search number / store / company"
-                        class="h-10 w-full rounded-full border border-gray-200 bg-gray-50 pl-10 pr-4 text-[13px] transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:w-72 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
+                        class="h-10 w-full rounded-full border border-gray-200 bg-gray-50 pl-10 pr-4 text-[0.8125rem] transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:w-72 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
                 </div>
             </x-ts-list-header>
 
@@ -232,8 +232,8 @@
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-bold text-gray-900 dark:text-white" x-text="r.number"></span>
-                                    <span x-show="r.warned" title="Tenant under warning" class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-px text-[10px] font-bold text-rose-700"><i class="fas fa-triangle-exclamation text-[9px]"></i> Warning</span>
-                                    <span class="rounded-md px-1.5 py-px text-[10px] font-extrabold tracking-wider"
+                                    <span x-show="r.warned" title="Tenant under warning" class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-px text-[0.625rem] font-bold text-rose-700"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Warning</span>
+                                    <span class="rounded-md px-1.5 py-px text-[0.625rem] font-extrabold tracking-wider"
                                         :class="({SIK: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[r.type] || 'bg-amber-100 text-amber-700')" x-text="r.type"></span>
                                 </div>
                                 <div class="mt-1 text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="r.company"></div>
@@ -244,10 +244,10 @@
                         <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-500">
                             <span><i class="fas fa-location-dot mr-1 text-gray-400"></i><span x-text="r.site"></span></span>
                             <span><i class="fas fa-calendar-days mr-1 text-gray-400"></i><span x-text="r.start + ' → ' + r.end"></span></span>
-                            <span x-show="r.in_period" class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-px text-[10px] font-bold text-emerald-700"><i class="fas fa-bolt text-[8px]"></i> Valid today</span>
-                            <span x-show="r.state === 'IN'" class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-px font-semibold text-emerald-700"><i class="fas fa-circle animate-pulse text-[6px]"></i> Inside</span>
-                            <span x-show="r.state === 'OUT'" class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-px font-semibold text-gray-600"><i class="fas fa-circle text-[6px]"></i> <span x-text="'Out ' + (r.last_at || '')"></span></span>
-                            <span x-show="r.state === 'STALE'" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-px font-semibold text-amber-700"><i class="fas fa-circle text-[6px]"></i> No check-out</span>
+                            <span x-show="r.in_period" class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-px text-[0.625rem] font-bold text-emerald-700"><i class="fas fa-bolt text-[0.5rem]"></i> Valid today</span>
+                            <span x-show="r.state === 'IN'" class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-px font-semibold text-emerald-700"><i class="fas fa-circle animate-pulse text-[0.375rem]"></i> Inside</span>
+                            <span x-show="r.state === 'OUT'" class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-px font-semibold text-gray-600"><i class="fas fa-circle text-[0.375rem]"></i> <span x-text="'Out ' + (r.last_at || '')"></span></span>
+                            <span x-show="r.state === 'STALE'" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-px font-semibold text-amber-700"><i class="fas fa-circle text-[0.375rem]"></i> No check-out</span>
                             <span x-show="r.state === 'NONE'" class="text-gray-400">Not checked in</span>
                         </div>
                     </button>
@@ -257,7 +257,7 @@
 
             <div class="hidden overflow-x-auto transition-opacity md:block" :class="loading ? 'opacity-50' : ''">
                 <table class="w-full text-left text-sm text-gray-700 dark:text-gray-200">
-                    <thead class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                    <thead class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                         <tr>
                             <th class="px-5 py-3 font-medium">Permit</th><th class="px-3 py-3 font-medium">Site</th><th class="px-3 py-3 font-medium">Company / Store</th>
                             <th class="px-3 py-3 font-medium">Requester</th><th class="px-3 py-3 font-medium">Period</th><th class="px-5 py-3 font-medium">Status</th>
@@ -269,25 +269,25 @@
                                 class="group cursor-pointer transition hover:bg-blue-50/70 focus:bg-blue-50/70 focus:outline-none active:bg-blue-100/70 dark:hover:bg-white/5">
                                 <td class="whitespace-nowrap border-l-4 px-5 py-3 transition" :class="({SIK: 'border-blue-400', SIA: 'border-emerald-400'}[r.type] || 'border-amber-400')">
                                     <div class="font-semibold tabular-nums text-blue-700 dark:text-blue-300" x-text="r.number"></div>
-                                    <span class="mt-0.5 inline-block rounded-md px-1.5 py-px text-[10px] font-extrabold tracking-wider"
+                                    <span class="mt-0.5 inline-block rounded-md px-1.5 py-px text-[0.625rem] font-extrabold tracking-wider"
                                         :class="({SIK: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[r.type] || 'bg-amber-100 text-amber-700')" x-text="r.type"></span>
                                 </td>
                                 <td class="px-3 py-3"><i class="fas fa-location-dot mr-1 text-xs text-gray-400"></i><span x-text="r.site"></span></td>
                                 <td class="px-3 py-3"><div class="font-semibold" x-text="r.company"></div>
                                     <div class="text-xs text-gray-500"><span x-text="r.store"></span>
-                                        <span x-show="r.warned" title="Tenant under warning" class="ml-1 inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-px text-[10px] font-bold text-rose-700"><i class="fas fa-triangle-exclamation text-[9px]"></i> Warning</span></div></td>
+                                        <span x-show="r.warned" title="Tenant under warning" class="ml-1 inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-px text-[0.625rem] font-bold text-rose-700"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Warning</span></div></td>
                                 <td class="px-3 py-3" x-text="cap(r.requester)"></td>
                                 <td class="whitespace-nowrap px-3 py-3">
                                     <div class="text-gray-700 dark:text-gray-200" x-text="r.start + ' → ' + r.end"></div>
-                                    <span x-show="r.in_period" class="mt-0.5 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-px text-[10px] font-bold text-emerald-700"><i class="fas fa-bolt text-[8px]"></i> Valid today</span>
+                                    <span x-show="r.in_period" class="mt-0.5 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-px text-[0.625rem] font-bold text-emerald-700"><i class="fas fa-bolt text-[0.5rem]"></i> Valid today</span>
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3">
-                                    <span x-show="r.state === 'IN'" class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/30"><i class="fas fa-circle animate-pulse text-[6px]"></i> Inside</span>
-                                    <span x-show="r.state === 'OUT'" class="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10"><i class="fas fa-circle text-[6px]"></i> <span x-text="'Out ' + (r.last_at || '')"></span></span>
-                                    <span x-show="r.state === 'STALE'" class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30"><i class="fas fa-circle text-[6px]"></i> No check-out</span>
+                                    <span x-show="r.state === 'IN'" class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/30"><i class="fas fa-circle animate-pulse text-[0.375rem]"></i> Inside</span>
+                                    <span x-show="r.state === 'OUT'" class="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10"><i class="fas fa-circle text-[0.375rem]"></i> <span x-text="'Out ' + (r.last_at || '')"></span></span>
+                                    <span x-show="r.state === 'STALE'" class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30"><i class="fas fa-circle text-[0.375rem]"></i> No check-out</span>
                                     <span x-show="r.state === 'NONE'" class="text-xs text-gray-400">Not checked in</span>
                                     <span class="ml-3 inline-flex h-8 items-center gap-1.5 rounded-md border border-blue-100 bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition group-hover:border-blue-600 group-hover:bg-blue-600 group-hover:text-white group-focus:border-blue-600 group-focus:bg-blue-600 group-focus:text-white dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
-                                        Open <i class="fas fa-arrow-right text-[10px] transition group-hover:translate-x-0.5"></i>
+                                        Open <i class="fas fa-arrow-right text-[0.625rem] transition group-hover:translate-x-0.5"></i>
                                     </span>
                                 </td>
                             </tr>

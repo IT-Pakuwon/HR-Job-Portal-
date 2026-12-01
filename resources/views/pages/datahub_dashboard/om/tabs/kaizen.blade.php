@@ -37,7 +37,7 @@
   <div class="kz">
     <div class="k">Total Avg Duration</div>
      <div class="v">
-  <span id="kzAvgDurationVal">{{ number_format($kaizenSummary['avg_duration_day'] ?? 0, 1) }}</span><span style="font-size:14px"> d</span>
+  <span id="kzAvgDurationVal">{{ number_format($kaizenSummary['avg_duration_day'] ?? 0, 1) }}</span><span style="font-size:0.875rem"> d</span>
   </div>
     <div class="r">across solved cases</div>
   </div>
@@ -186,7 +186,7 @@
         <div class="sec">
   <div class="sec-title">
 
-  <!-- <pre style="font-size:11px;background:#f8fafc;border:1px solid #ddd;padding:8px;max-height:160px;overflow:auto;">
+  <!-- <pre style="font-size:0.6875rem;background:#f8fafc;border:1px solid #ddd;padding:8px;max-height:160px;overflow:auto;">
 {{ json_encode($kaizenRepeatIncident ?? [], JSON_PRETTY_PRINT) }}
 </pre> -->
 

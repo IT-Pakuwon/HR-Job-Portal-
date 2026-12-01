@@ -113,7 +113,7 @@
 
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-xs font-semibold text-gray-700 dark:text-gray-200" x-text="item.menu_name"></span>
-                            <span class="block truncate text-[11px] text-gray-400 dark:text-gray-500" x-text="item.parent_name"></span>
+                            <span class="block truncate text-[0.6875rem] text-gray-400 dark:text-gray-500" x-text="item.parent_name"></span>
                         </span>
                     </a>
                 </template>
@@ -128,7 +128,7 @@
                 </span>
                 <span class="min-w-0 flex-1">
                     <span class="block truncate text-xs font-semibold">Add Shortcut</span>
-                    <span class="block truncate text-[11px] text-gray-400 dark:text-gray-500">Pin a module</span>
+                    <span class="block truncate text-[0.6875rem] text-gray-400 dark:text-gray-500">Pin a module</span>
                 </span>
             </button>
         </div>
@@ -165,7 +165,7 @@
 
                     <template x-for="group in groupedCatalog" :key="group.name">
                         <div class="mb-2">
-                            <p class="sticky top-0 z-10 -mx-2 bg-white/95 px-5 pb-1.5 pt-3 text-[11px] font-bold uppercase tracking-wider text-gray-400 backdrop-blur dark:bg-gray-800/95 dark:text-gray-500"
+                            <p class="sticky top-0 z-10 -mx-2 bg-white/95 px-5 pb-1.5 pt-3 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400 backdrop-blur dark:bg-gray-800/95 dark:text-gray-500"
                                 x-text="group.name"></p>
 
                             <template x-for="entry in group.items" :key="entry.screen_id + '|' + entry.application_id">

@@ -102,7 +102,7 @@
                             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
                                 <!-- SPPJID -->
                                 <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         SPPJ ID
                                     </label>
                                     <!-- kirim id SPPJ untuk import -->
@@ -115,7 +115,7 @@
 
                                 <!-- Company -->
                                 <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Company
                                     </label>
                                     <input type="text" name="company"
@@ -126,7 +126,7 @@
 
                                 <!-- Departement -->
                                 <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Departement
                                     </label>
                                     <input type="text" name="departement"
@@ -137,7 +137,7 @@
 
                                 <!-- File -->
                                 <div>
-                                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Import Excel
                                     </label>
                                     <input type="file" name="file" id="file" required

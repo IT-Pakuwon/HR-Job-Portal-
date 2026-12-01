@@ -99,7 +99,7 @@ function renderInventoryResult({ container, rows = [], selectClass }) {
                         items-center
                         gap-2
 
-                        text-[11px]
+                        text-[0.6875rem]
 
                         text-gray-400
                     ">

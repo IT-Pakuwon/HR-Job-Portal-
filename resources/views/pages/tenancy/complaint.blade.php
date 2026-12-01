@@ -43,7 +43,7 @@
             <div class="relative overflow-x-auto" x-ignore>
                 <table id="complaintTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-center font-medium" style="text-align:center">Action</th>
                             <th class="px-4 py-3 text-left font-medium">Complaint No</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
@@ -99,11 +99,11 @@
                                             <div x-show="ask === 'process'">
                                                 <div class="mb-1.5 flex items-center justify-between">
                                                     <label class="text-xs font-semibold text-gray-600 dark:text-gray-300"><i class="fa-regular fa-calendar mr-1.5 text-gray-400"></i>Process Date</label>
-                                                    <button type="button" x-show="actDate" @click="actDate = ''" class="text-[11px] font-semibold text-blue-600 hover:underline">Use now</button>
+                                                    <button type="button" x-show="actDate" @click="actDate = ''" class="text-[0.6875rem] font-semibold text-blue-600 hover:underline">Use now</button>
                                                 </div>
                                                 <input type="datetime-local" x-model="actDate" :max="nowLocal()"
                                                     class="h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-gray-800 focus:border-amber-400 focus:ring-4 focus:ring-amber-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark] dark:focus:ring-amber-500/10">
-                                                <p class="mt-1.5 flex items-center gap-1.5 text-[11px] text-gray-400"><i class="fa-regular fa-clock"></i>
+                                                <p class="mt-1.5 flex items-center gap-1.5 text-[0.6875rem] text-gray-400"><i class="fa-regular fa-clock"></i>
                                                     <span x-text="actDate ? 'Saved as ' + actDate.replace('T', ' ') : 'Left empty, the current date & time is used.'"></span></p>
                                             </div>
 
@@ -112,7 +112,7 @@
                                                 <div class="mb-1.5 flex items-center justify-between">
                                                     <label class="text-xs font-semibold text-gray-600 dark:text-gray-300"><i class="fa-regular fa-comment-dots mr-1.5 text-gray-400"></i><span x-text="ask === 'process' ? 'Description' : 'Notes'"></span>
                                                         <span x-show="ask !== 'process'" class="text-rose-500">*</span><span x-show="ask === 'process'" class="font-normal text-gray-400">(optional)</span></label>
-                                                    <span class="text-[11px] text-gray-400" x-text="notes.length + ' / 1000'"></span>
+                                                    <span class="text-[0.6875rem] text-gray-400" x-text="notes.length + ' / 1000'"></span>
                                                 </div>
                                                 <textarea x-model="notes" x-ref="askNotes" rows="4" maxlength="1000"
                                                     :placeholder="{ process: 'Describe what will be done…', complete: 'What was done to resolve this complaint?', cancel: 'Why is this complaint cancelled?' }[ask]"
@@ -151,7 +151,7 @@
                                 <div class="relative" x-show="['C','P'].includes(detail.status)">
                                     <button type="button" :disabled="busy" @click="menu = !menu"
                                         class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50">
-                                        <i class="fa-solid fa-bolt text-[14px]"></i><span>Actions</span><i class="fa-solid fa-chevron-down text-[11px] transition" :class="menu && 'rotate-180'"></i>
+                                        <i class="fa-solid fa-bolt text-[0.875rem]"></i><span>Actions</span><i class="fa-solid fa-chevron-down text-[0.6875rem] transition" :class="menu && 'rotate-180'"></i>
                                     </button>
                                     <div x-show="menu" x-cloak x-transition.opacity class="absolute right-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-white/[0.06] dark:bg-[#111827]">
                                         <button type="button" x-show="detail.status === 'C'" @click="menu = false; ask = 'process'; err = ''; actDate = ''; notes = ''; $nextTick(() => $refs.askNotes && $refs.askNotes.focus())" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-blue-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-xs text-blue-600 dark:bg-blue-500/20"><i class="fa-solid fa-play"></i></span>Process Complaint</button>
@@ -161,7 +161,7 @@
                                         <button type="button" @click="menu = false; ask = 'cancel'; err = ''; $nextTick(() => $refs.askNotes && $refs.askNotes.focus())" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-red-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-xs text-red-600 dark:bg-red-500/20"><i class="fa-solid fa-xmark"></i></span>Cancel</button>
                                     </div>
                                 </div>
-                                <button type="button" @click="detail = null" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200" aria-label="Close"><i class="fa-solid fa-xmark text-[16px]"></i></button>
+                                <button type="button" @click="detail = null" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200" aria-label="Close"><i class="fa-solid fa-xmark text-[1rem]"></i></button>
                             </div>
                         </div>
 
@@ -185,7 +185,7 @@
                                         ['Tenant', [detail.storename, detail.tenantcompanyname].filter(Boolean).join(' · ') || '-'],
                                         ['Floor / Unit', [detail.floor, detail.unit].filter(Boolean).join(' / ') || '-'],
                                     ]" :key="f[0]">
-                                        <div class="min-w-0"><label class="text-[11px] font-semibold uppercase tracking-wider text-gray-400" x-text="f[0]"></label><p class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-white" x-text="f[1]"></p></div>
+                                        <div class="min-w-0"><label class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400" x-text="f[0]"></label><p class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-white" x-text="f[1]"></p></div>
                                     </template>
                                 </div>
 
@@ -208,10 +208,10 @@
                                     <div class="flex max-w-full items-center gap-1 overflow-x-auto">
                                         <template x-for="t in [['activity', 'Tracking', 'fa-clock-rotate-left'], ['messages', 'Discussion', 'fa-comments'], ['files', 'Attachments', 'fa-paperclip']]" :key="t[0]">
                                             <button type="button" @click="tab = t[0]; $nextTick(() => scrollChat())"
-                                                class="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200"
+                                                class="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[0.8125rem] font-semibold transition-all duration-200"
                                                 :class="tab === t[0] ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white'">
-                                                <i class="fa-solid text-[12px]" :class="t[2]"></i><span x-text="t[1]"></span>
-                                                <span class="rounded-full px-1.5 text-[10px]" :class="tab === t[0] ? 'bg-white/20' : 'bg-slate-100 dark:bg-white/10'"
+                                                <i class="fa-solid text-[0.75rem]" :class="t[2]"></i><span x-text="t[1]"></span>
+                                                <span class="rounded-full px-1.5 text-[0.625rem]" :class="tab === t[0] ? 'bg-white/20' : 'bg-slate-100 dark:bg-white/10'"
                                                     x-text="t[0] === 'activity' ? (detail.activities || []).length : (t[0] === 'messages' ? (detail.messages || []).length : (detail.attachments || []).length)"></span>
                                             </button>
                                         </template>
@@ -232,9 +232,9 @@
                                                     <div class="flex items-start justify-between gap-3">
                                                         <div class="min-w-0">
                                                             <div class="text-sm font-semibold text-gray-900 dark:text-white" x-text="tl(a.type).title || a.label"></div>
-                                                            <div class="mt-0.5 text-[11px] text-gray-400"><span x-text="a.user"></span> <span class="mx-1">•</span> <span x-text="a.time"></span></div>
+                                                            <div class="mt-0.5 text-[0.6875rem] text-gray-400"><span x-text="a.user"></span> <span class="mx-1">•</span> <span x-text="a.time"></span></div>
                                                         </div>
-                                                        <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-bold uppercase" :class="tl(a.type).chip" x-text="tl(a.type).tag"></span>
+                                                        <span class="shrink-0 rounded-full px-3 py-1 text-[0.6875rem] font-bold uppercase" :class="tl(a.type).chip" x-text="tl(a.type).tag"></span>
                                                     </div>
                                                     <div x-show="a.note" class="mt-3 whitespace-pre-line break-words rounded-lg border px-3 py-2 text-sm" :class="tl(a.type).box" x-text="a.note"></div>
                                                 </div>
@@ -249,7 +249,7 @@
                                         <div x-show="!(detail.messages || []).length" class="pt-12 text-center text-sm text-gray-400"><i class="fa-regular fa-comments mb-2 block text-2xl"></i>No messages yet.</div>
                                         <template x-for="(m, i) in (detail.messages || [])" :key="i">
                                             <div :class="m.created_user === me ? 'items-end' : 'items-start'" class="flex flex-col">
-                                                <div class="mb-0.5 flex items-center gap-2 text-[11px] text-gray-400"><span class="font-semibold text-gray-600 dark:text-gray-300" x-text="m.name || m.created_user"></span><span x-text="String(m.created_datetime || '').substring(0, 16)"></span></div>
+                                                <div class="mb-0.5 flex items-center gap-2 text-[0.6875rem] text-gray-400"><span class="font-semibold text-gray-600 dark:text-gray-300" x-text="m.name || m.created_user"></span><span x-text="String(m.created_datetime || '').substring(0, 16)"></span></div>
                                                 <div class="max-w-[90%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-sm shadow-sm"
                                                     :class="m.created_user === me ? 'rounded-tr-sm bg-blue-600 text-white' : 'rounded-tl-sm bg-gray-100 text-gray-800 dark:bg-white/5 dark:text-gray-200'" x-html="msgHtml(m.message, m.created_user === me)"></div>
                                             </div>
@@ -260,8 +260,8 @@
                                             <template x-for="(p, i) in mentionList()" :key="p.username">
                                                 <button type="button" @mousedown.prevent="pickMention(p)" @mouseenter="mention.index = i" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm" :class="i === mention.index ? 'bg-blue-50 dark:bg-blue-500/10' : ''">
                                                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold uppercase text-blue-600" x-text="p.username.charAt(0)"></span>
-                                                    <span class="min-w-0 flex-1"><span class="block truncate font-medium" x-text="p.name"></span><span class="block truncate text-[11px] text-gray-400" x-text="'@' + p.username"></span></span>
-                                                    <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold" :class="p.role === 'Tenant' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'" x-text="p.role"></span>
+                                                    <span class="min-w-0 flex-1"><span class="block truncate font-medium" x-text="p.name"></span><span class="block truncate text-[0.6875rem] text-gray-400" x-text="'@' + p.username"></span></span>
+                                                    <span class="shrink-0 rounded px-1.5 py-0.5 text-[0.625rem] font-semibold" :class="p.role === 'Tenant' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'" x-text="p.role"></span>
                                                 </button>
                                             </template>
                                         </div>
@@ -287,7 +287,7 @@
                                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/10"><i class="fa-solid" :class="fileIcon(a.fileextension)"></i></span>
                                                 <span class="min-w-0 flex-1">
                                                     <span class="block truncate text-sm font-medium text-gray-900 dark:text-white" x-text="a.name + '.' + a.fileextension"></span>
-                                                    <span class="block truncate text-[11px] text-gray-400"><span x-text="a.created_user"></span> <span class="mx-1">•</span> <span x-text="String(a.created_datetime || '').substring(0, 16)"></span></span>
+                                                    <span class="block truncate text-[0.6875rem] text-gray-400"><span x-text="a.created_user"></span> <span class="mx-1">•</span> <span x-text="String(a.created_datetime || '').substring(0, 16)"></span></span>
                                                 </span>
                                                 <i class="fa-solid fa-arrow-up-right-from-square text-xs text-gray-300"></i>
                                             </a>
@@ -299,7 +299,7 @@
                                             <i class="fa-solid fa-plus text-xs"></i><span x-text="busy ? 'Uploading…' : 'Upload attachment'"></span>
                                             <input type="file" class="hidden" accept=".jpg,.jpeg,.png,video/*" @change="upload($event)">
                                         </label>
-                                        <p class="mt-2 text-center text-[11px] text-gray-400">JPG, JPEG, PNG or video · max 5 MB per file</p>
+                                        <p class="mt-2 text-center text-[0.6875rem] text-gray-400">JPG, JPEG, PNG or video · max 5 MB per file</p>
                                     </div>
                                 </div>
                             </div>
@@ -476,7 +476,7 @@
                         },
                         columns: [
                             { data: null, orderable: false, className: 'text-center dt-body-center', render: (v, t, r) => r.status === 'C'
-                                ? `<button type="button" class="${window.listCls.action.blue}"><i class="fa-solid fa-play text-[10px]"></i>Process</button>` : '' },
+                                ? `<button type="button" class="${window.listCls.action.blue}"><i class="fa-solid fa-play text-[0.625rem]"></i>Process</button>` : '' },
                             { data: 'complaintnbr', render: v => `<span class="${window.listCls.doc}">${window.listDocText(esc(v))}</span>` },
                             { data: 'complaintdate', render: v => esc(String(v || '').substring(0, 16)) },
                             { data: 'sitename', render: (v, t, r) => esc(v || r.siteid || '—') },

@@ -49,7 +49,7 @@
 
     <div class="px-5 pb-2 pt-5">
         @if($subtitle)
-            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
+            <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
         @endif
         <h3 class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
     </div>
@@ -67,7 +67,7 @@
                     <span class="min-w-0 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
                         {{ $item['label'] ?? '' }}
                     </span>
-                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-bold"
                           style="background:{{ $pal['light'] }};color:{{ $pal['bg'] }}">
                         {{ $badge }}
                     </span>

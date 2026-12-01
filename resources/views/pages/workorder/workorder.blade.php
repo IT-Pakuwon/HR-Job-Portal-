@@ -135,7 +135,7 @@
         padding: 6px 12px !important;
         border-radius: 9999px !important;
         border: 1px solid transparent !important;
-        font-size: 12px !important;
+        font-size: 0.75rem !important;
         font-weight: 600 !important;
         line-height: 1 !important;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
@@ -202,7 +202,7 @@
         <table id="tasksTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
             <thead>
                 <tr
-                    class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                    class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                     <th class="w-32 px-4 py-3 text-left font-medium">DocID</th>
                     <th class="px-4 py-3 text-left font-medium">Date</th>
                     <th class="px-4 py-3 text-left font-medium">Type</th>

@@ -63,7 +63,7 @@
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
                     </span>
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Phase 1</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Phase 1</p>
                         <p class="text-sm font-bold text-gray-900 dark:text-gray-100">Integrity Documents</p>
                     </div>
                 </div>
@@ -87,7 +87,7 @@
                             </span>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100" title="{{ $docName }}">{{ $docName }}</p>
-                                <p class="text-[11px] uppercase tracking-wide text-gray-400">PDF</p>
+                                <p class="text-[0.6875rem] uppercase tracking-wide text-gray-400">PDF</p>
                             </div>
                         </div>
                         <button type="submit" class="{{ $ghostBtn }} shrink-0">
@@ -113,7 +113,7 @@
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
                     </span>
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Phase 2</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Phase 2</p>
                         <p class="text-sm font-bold text-gray-900 dark:text-gray-100">Onboarding Checklist</p>
                     </div>
                 </div>
@@ -159,7 +159,7 @@
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
                     </span>
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Phase 3</p>
+                        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Phase 3</p>
                         <p class="text-sm font-bold text-gray-900 dark:text-gray-100">Onboarding Schedule</p>
                     </div>
                 </div>

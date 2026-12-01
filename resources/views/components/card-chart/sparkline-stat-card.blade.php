@@ -38,7 +38,7 @@
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
                 @if($subtitle)
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
+                    <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>
                 @endif
                 <p class="mt-2 text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">{{ $value }}</p>
                 <p class="mt-0.5 truncate text-sm font-semibold text-slate-600 dark:text-slate-300">{{ $title }}</p>

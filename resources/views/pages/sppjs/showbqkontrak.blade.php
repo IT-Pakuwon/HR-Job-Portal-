@@ -250,8 +250,8 @@
                     ${name}${ext ? `<span class="text-gray-400">.${ext}</span>` : ''}
                     </div>
                     <div class="mt-0.5 space-y-0.5">
-                    <div class="truncate text-[11px] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
-                    <div class="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
+                    <div class="truncate text-[0.6875rem] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
+                    <div class="text-[0.6875rem] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
                     </div>
                 </div>
                 </div>

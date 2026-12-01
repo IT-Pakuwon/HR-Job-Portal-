@@ -19,12 +19,12 @@
                     <div class="relative">
                         <i class="fas fa-file-alt pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-xs text-indigo-400"></i>
                         <select id="filterDoctype" class="w-44 h-10 appearance-none rounded-full border border-gray-200 bg-gray-50 pl-9 pr-9 text-sm font-medium text-gray-700 shadow-sm transition hover:border-indigo-200 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/5 dark:text-gray-200"><option value="ALL">All Doctypes</option></select>
-                        <i class="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[10px] text-indigo-400"></i>
+                        <i class="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[0.625rem] text-indigo-400"></i>
                     </div>
                     <div class="relative">
                         <i class="fas fa-map-marker-alt pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-xs text-indigo-400"></i>
                         <select id="filterSite" class="w-52 h-10 appearance-none rounded-full border border-gray-200 bg-gray-50 pl-9 pr-9 text-sm font-medium text-gray-700 shadow-sm transition hover:border-indigo-200 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/5 dark:text-gray-200"><option value="ALL">All Sites</option></select>
-                        <i class="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[10px] text-indigo-400"></i>
+                        <i class="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 z-10 -translate-y-1/2 text-[0.625rem] text-indigo-400"></i>
                     </div>
                     <button id="addApprovalBtn"
                         class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500 hover:shadow-md active:bg-indigo-700">
@@ -35,7 +35,7 @@
 <div class="relative overflow-hidden p-2">
                 <table id="approvalsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                             <th class="px-4 py-3 text-left font-medium">Doctype</th>
                             <th class="px-4 py-3 text-left font-medium">Site</th>
@@ -185,7 +185,7 @@
                     let icon = 'fa-user', title = info ? info.name : '';
                     if (approverMap && !info) { cls = 'border-red-200 bg-red-50 text-red-700 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-300'; icon = 'fa-exclamation-circle'; title = 'Not in the tenancy user list'; }
                     else if (info && !info.in_ms_user) { cls = 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300'; icon = 'fa-exclamation-triangle'; title = (info.name || '') + ' - not an active ms_user (cannot log in)'; }
-                    return `<span title="${esc(title)}" class="inline-flex items-center gap-1 rounded-full border ${cls} px-2 py-0.5 text-xs font-medium"><i class="fas ${icon} text-[9px]"></i>${esc(u)}</span>`;
+                    return `<span title="${esc(title)}" class="inline-flex items-center gap-1 rounded-full border ${cls} px-2 py-0.5 text-xs font-medium"><i class="fas ${icon} text-[0.5625rem]"></i>${esc(u)}</span>`;
                 }).join('') + '</div>';
         }
 
@@ -318,8 +318,8 @@
                     $suggest.html(matches.map(u => `
                         <button type="button" data-username="${esc(u.username)}" class="aprSuggestItem flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-indigo-50 dark:hover:bg-indigo-500/10">
                             <span class="min-w-0 flex-1"><span class="block truncate font-medium text-gray-800 dark:text-gray-100">${esc(u.name)}</span><span class="block truncate text-xs text-gray-500">${esc(u.username)}</span></span>
-                            <span class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">${esc(u.usertype || '')}${u.siteid ? ' · ' + esc(u.siteid) : ''}</span>
-                            ${u.in_ms_user ? '' : '<span class="shrink-0 text-[10px] font-medium text-amber-600" title="Not an active ms_user">no login</span>'}
+                            <span class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">${esc(u.usertype || '')}${u.siteid ? ' · ' + esc(u.siteid) : ''}</span>
+                            ${u.in_ms_user ? '' : '<span class="shrink-0 text-[0.625rem] font-medium text-amber-600" title="Not an active ms_user">no login</span>'}
                         </button>`).join(''));
                 }
                 const r = $input[0].getBoundingClientRect();

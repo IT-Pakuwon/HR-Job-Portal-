@@ -179,7 +179,7 @@ function statusBadge(status) {
 
             px-2.5 py-1
 
-            text-[11px]
+            text-[0.6875rem]
             font-semibold
 
             ${item.cls}
@@ -224,7 +224,7 @@ function infoItem(label, value) {
         <div class="min-w-0">
 
             <div class="
-                text-[11px]
+                text-[0.6875rem]
                 font-semibold
                 uppercase
 

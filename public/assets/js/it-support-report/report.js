@@ -99,7 +99,7 @@
 
         var total = BUCKET_ROWS.reduce(function (sum, b) { return sum + (cell[b[0]] || 0); }, 0);
 
-        return '<div style="background:' + bg + ';border:1px solid ' + border + ';border-radius:8px;padding:8px 10px;font-size:11px;min-width:160px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
+        return '<div style="background:' + bg + ';border:1px solid ' + border + ';border-radius:8px;padding:8px 10px;font-size:0.6875rem;min-width:160px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
             + '<div style="font-weight:700;color:' + text + ';margin-bottom:4px;white-space:nowrap">' + utils.escHtml(category) + ' — ' + utils.escHtml(unit) + '</div>'
             + (rowsHtml || '<div style="color:' + muted + '">No data</div>')
             + '<div style="border-top:1px solid ' + border + ';margin-top:4px;padding-top:4px;display:flex;justify-content:space-between;font-weight:700;color:' + text + '">'
@@ -202,7 +202,7 @@
             APPROVED: 'bg-teal-100 text-teal-700 border-teal-200',
         };
         var cls = styles[status] || 'bg-slate-100 text-slate-700 border-slate-200';
-        return '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ' + cls + '">' + utils.escHtml(status || '-') + '</span>';
+        return '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[0.625rem] font-semibold whitespace-nowrap ' + cls + '">' + utils.escHtml(status || '-') + '</span>';
     }
 
     function applyTableSearch() {
@@ -235,7 +235,7 @@
                     + '<td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">' + utils.escHtml(r.issue || '-') + '</td>'
                     + '<td class="whitespace-nowrap px-4 py-2.5">' + statusBadge(r.status) + '</td>'
                     + '<td class="whitespace-nowrap px-5 py-2.5 text-center">'
-                    + '<a href="' + r.view_url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">View</a>'
+                    + '<a href="' + r.view_url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">View</a>'
                     + '</td>'
                     + '</tr>';
             }).join('');

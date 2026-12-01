@@ -445,7 +445,7 @@ const VoucherTaxiInit = {
             background: #10b981;
             color: white;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 0.75rem;
             font-weight: 600;
             opacity: 0.8;
             pointer-events: none;

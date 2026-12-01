@@ -650,7 +650,9 @@ class UsersController extends Controller
     {
         $request->validate([
             'current_password' => ['required'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ], [
+            'password.different' => 'New password must be different from your current password',
         ]);
 
         $authUser = Auth::user();

@@ -8,7 +8,7 @@
 
 .fc {
     font-family: ui-sans-serif, system-ui, -apple-system;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: #374151;
 }
 
@@ -21,7 +21,7 @@
 
 .fc-toolbar-title {
     color: #111827; /* light mode */
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 600;
 }
 
@@ -64,7 +64,7 @@
 /* ================= TIME HEADER ================= */
 
 .fc-timeline-slot-cushion {
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: #9ca3af;
     font-weight: 500;
 }
@@ -81,7 +81,7 @@
     height: var(--row-height) !important;
 }
 .fc-datagrid-cell-cushion {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: #374151;
 }
 
@@ -107,7 +107,7 @@
     border-radius: 8px !important;
     border: none !important;
     padding: 2px 8px;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 500;
 
     /* kasih napas dikit */
@@ -128,14 +128,14 @@
 }
 
 .fc-event-title {
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.2;
     color: inherit;
 }
 
 .fc-event-meta {
-    font-size: 10px;
+    font-size: 0.625rem;
     opacity: 0.75;
     font-weight: 500;
 }
@@ -176,7 +176,7 @@
     }
 
     .fc-toolbar-title {
-        font-size: 14px;
+        font-size: 0.875rem;
     }
 
     .fc-button {
@@ -192,11 +192,11 @@
     }
 
     .fc-toolbar-title {
-        font-size: 14px;
+        font-size: 0.875rem;
     }
 
     .fc-button {
-        font-size: 11px;
+        font-size: 0.6875rem;
         padding: 3px 6px;
     }
 
@@ -352,7 +352,7 @@
 .fc-timeGridWeek-view .fc-event {
     border-radius: 8px !important;
     padding: 2px 4px !important;
-    font-size: 11px !important;
+    font-size: 0.6875rem !important;
     box-shadow: none !important;
 }
 
@@ -384,7 +384,7 @@
 
 /* date number spacing */
 .fc-daygrid-day-number {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: #6b7280;
     margin-bottom: 6px;
 }

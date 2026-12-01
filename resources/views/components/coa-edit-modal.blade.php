@@ -8,7 +8,7 @@
     #editCoaModal table { width: 100%; }
     #editCoaModal table thead th {
         position: sticky; top: 0; z-index: 1; padding: .625rem 1rem; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
-        font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; white-space: nowrap;
+        font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; white-space: nowrap;
     }
     #editCoaModal table tbody td { padding: .875rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; overflow-wrap: break-word; word-break: normal; }
     #editCoaModal table tbody tr:last-child td { border-bottom: 0; }

@@ -113,14 +113,14 @@ const EngTicketApprovalPanel = {
 
                 <div class="flex items-start justify-between gap-2">
                     <div class="flex min-w-0 items-center gap-1.5">
-                        <span class="inline-flex shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${typeBadge.cls}">
+                        <span class="inline-flex shrink-0 rounded-md px-1.5 py-0.5 text-[0.625rem] font-bold ${typeBadge.cls}">
                             ${typeBadge.label}
                         </span>
                         <span class="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
                             ${ticket.ticketid}
                         </span>
                     </div>
-                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${priorityCls}">
+                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold ${priorityCls}">
                         ${ticket.ticket_priority || '-'}
                     </span>
                 </div>
@@ -129,7 +129,7 @@ const EngTicketApprovalPanel = {
                     ${ticket.issue_summary || '-'}
                 </div>
 
-                <div class="mt-2.5 flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
+                <div class="mt-2.5 flex items-center gap-3 text-[0.6875rem] text-slate-400 dark:text-slate-500">
                     <span class="inline-flex items-center gap-1 truncate">
                         <i class="fa-regular fa-calendar"></i>${formatDate(ticket.ticketdate)}
                     </span>
@@ -142,19 +142,19 @@ const EngTicketApprovalPanel = {
                     <button type="button"
                         class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-green-600 px-2 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-green-500 active:scale-95"
                         onclick="approveTicket('${ticket.eid}')">
-                        <i class="fa-solid fa-check text-[11px]"></i>
+                        <i class="fa-solid fa-check text-[0.6875rem]"></i>
                         Approve
                     </button>
                     <button type="button"
                         class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-2 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-500 active:scale-95"
                         onclick="reviseTicket('${ticket.eid}')">
-                        <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                        <i class="fa-solid fa-rotate-left text-[0.6875rem]"></i>
                         Revise
                     </button>
                     <button type="button"
                         class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-red-600 px-2 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-red-500 active:scale-95"
                         onclick="rejectTicket('${ticket.eid}')">
-                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                        <i class="fa-solid fa-xmark text-[0.6875rem]"></i>
                         Reject
                     </button>
                 </div>

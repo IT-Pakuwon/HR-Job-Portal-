@@ -102,18 +102,19 @@ function escapeHtml(value) {
 
 function stepBadgeClass(step) {
     switch ((step || '').toUpperCase()) {
-        case 'ACTIVE': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
+        case 'ACTIVE': return 'bg-[#f3e8ff] text-[#7e22ce] dark:bg-[#7e22ce]/30 dark:text-[#d8b4fe]';
         case 'HOLD': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300';
         case 'ESCALATED': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300';
-        case 'COMPLETED': return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        case 'COMPLETED': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
         case 'CANCELLED': return 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-300';
         default: return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
     }
 }
 
 function renderStepBadge(step) {
-    const label = (step || '').toUpperCase() === 'COMPLETED' ? 'Done' : (step ?? '-');
-    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${stepBadgeClass(step)}">${label}</span>`;
+    const labels = { ACTIVE: 'Follow Up Process', COMPLETED: 'Done' };
+    const label = labels[(step || '').toUpperCase()] || (step ?? '-');
+    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold ${stepBadgeClass(step)}">${label}</span>`;
 }
 
 const CYCLE_LABELS = {
@@ -138,7 +139,7 @@ function renderCycleBadge(info) {
 
     const label = CYCLE_LABELS[info.cycle] || info.cycle;
 
-    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${cycleBadgeClass(info.cycle)}">${label}</span>`;
+    return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold ${cycleBadgeClass(info.cycle)}">${label}</span>`;
 }
 
 function renderDaysCell(info) {
@@ -174,13 +175,18 @@ function renderAgreementRowActions(row) {
     const items = [{ action: 'view', label: 'View Detail', icon: 'fa-regular fa-eye', class: 'text-slate-700 dark:text-slate-200' }];
 
     ['hold', 'activate', 'complete', 'revert', 'cancel'].forEach((key) => {
-        if (can[`can_${key}`]) items.push({ action: key, ...ROW_ACTION_LABELS[key] });
+        if (!can[`can_${key}`]) return;
+
+        const item = { action: key, ...ROW_ACTION_LABELS[key] };
+        // "Revert to PSM / OLA", "Revert to Addendum" or "Revert to Others".
+        if (key === 'revert' && can.revert_label) item.label = can.revert_label;
+        items.push(item);
     });
 
     const itemsHtml = items.map((item) => `
         <button type="button" class="agr-row-action-item flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all duration-200 hover:bg-slate-100 dark:hover:bg-white/[0.05] ${item.class}"
-            data-action="${item.action}" data-eid="${eid}">
-            <i class="${item.icon} w-4 text-center text-[13px]"></i>
+            data-action="${item.action}" data-eid="${eid}" data-label="${item.label}">
+            <i class="${item.icon} w-4 text-center text-[0.8125rem]"></i>
             <span>${item.label}</span>
         </button>
     `).join('');
@@ -233,7 +239,7 @@ function initRowActionDropdown() {
         if (action === 'view') {
             openAgreementDetailModal(eid);
         } else {
-            openActionModal(action, eid);
+            openActionModal(action, eid, $(this).data('label'));
         }
     });
 }
@@ -374,7 +380,7 @@ function initDataTable() {
     $('#agreementTable').DataTable({
         processing: true,
         serverSide: true,
-        dom: '<"flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
+        dom: '<"dt-toolbar"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
         ajax: {
             url: Agreement.routes.json,
             data: function (d) {
@@ -492,6 +498,7 @@ function toggleCreateTradeName(propertyCd) {
 function resetCreateForm() {
     const form = $('#createAgreementForm');
     if (form.length) form[0].reset();
+    AgrContacts.fill($('#createAgreementForm [data-agr-contacts]'), []);
 
     $('#create_pic_legal, #create_pic_leasing').val(null).trigger('change');
     toggleCreateTradeName('');
@@ -612,6 +619,15 @@ function validateCreateStep(step) {
         }
     });
 
+    // Extra tenant contacts and email formats (the primary's required fields are checked above).
+    const $contacts = $container.find('[data-agr-contacts]');
+    const contactError = $contacts.length ? AgrContacts.validate($contacts) : null;
+
+    if (valid && contactError) {
+        showError(contactError);
+        return false;
+    }
+
     if (!valid) {
         showError('Please fill in all required fields before continuing.');
 
@@ -657,10 +673,9 @@ function renderCreateReview() {
                 ${row('Trade Name', dash(val('trade_name')))}
                 ${row('Floor', dash(val('floor_id')))}
                 ${row('Unit', dash(val('unit_id')))}
-                <div class="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-3">
-                    ${row('Tenant PIC Name', dash(val('pic_penyewa')))}
-                    ${row('Tenant Phone Number', dash(val('pic_phonenumber_penyewa')))}
-                    ${row('Tenant Email', dash(val('pic_email_penyewa')))}
+                <div class="sm:col-span-2">
+                    <p class="text-xs text-slate-400">Tenant Contacts</p>
+                    ${AgrContacts.reviewHtml(AgrContacts.read($('#createAgreementForm [data-agr-contacts]')))}
                 </div>
                 <div class="sm:col-span-2">
                     <p class="text-xs text-slate-400">Tenant Correspondence Address</p>
@@ -806,9 +821,7 @@ function populateAgreementDetail(a) {
     $('#detail_floor_unit').text(`${a.floor_id || '-'} / ${a.unit_id || '-'}`);
     $('#detail_pic_legal').text(a.pic_legal_names || a.pic_legal || '-');
     $('#detail_pic_leasing').text(a.pic_leasing_names || a.pic_leasing || '-');
-    $('#detail_pic_penyewa').text(a.pic_penyewa || '-');
-    $('#detail_pic_phone_penyewa').text(a.pic_phonenumber_penyewa || '-');
-    $('#detail_pic_email_penyewa').text(a.pic_email_penyewa || '-');
+    $('#detail_tenant_contacts').html(AgrContacts.reviewHtml(a.contacts));
     $('#detail_no_psm').text(a.no_psm_or_addendum || '-');
     $('#detail_created_user').text(a.created_user_name || a.created_user || '-');
     $('#detail_business_address').text(a.business_address || '-');
@@ -837,7 +850,7 @@ function renderAttachments(attachments) {
                     <div class="min-w-0">
                         <div class="truncate text-sm font-medium text-slate-700 dark:text-slate-200">${file.display_name || file.name}</div>
                         <div class="mt-1 text-xs text-slate-400">${(file.extention || '-').toUpperCase()} &bull; ${formatFileSize(file.size || 0)}</div>
-                        <div class="mt-1 text-[11px] text-slate-400">Uploaded ${formatDateTime(file.created_at)}${file.created_by ? ` by ${escapeHtml(file.created_by)}` : ''}</div>
+                        <div class="mt-1 text-[0.6875rem] text-slate-400">Uploaded ${formatDateTime(file.created_at)}${file.created_by ? ` by ${escapeHtml(file.created_by)}` : ''}</div>
                     </div>
                 </div>
                 <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i>
@@ -866,7 +879,7 @@ function trackingBadgeLabel(status) {
 }
 
 function renderTrackingBadge(status) {
-    return `<span class="inline-flex shrink-0 items-center rounded-lg px-2.5 py-1 text-[11px] font-semibold ${trackingBadgeClass(status)}">${trackingBadgeLabel(status)}</span>`;
+    return `<span class="inline-flex shrink-0 items-center rounded-lg px-2.5 py-1 text-[0.6875rem] font-semibold ${trackingBadgeClass(status)}">${trackingBadgeLabel(status)}</span>`;
 }
 
 function getAgreementTimelineIconStyle(item) {
@@ -926,14 +939,14 @@ function renderTracking(tracking) {
                 ` : ''}
 
                 <div class="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-2xl ring-[1px] shadow-md transition-all duration-300 hover:scale-105 ${iconStyle.wrap}">
-                    <i class="${iconStyle.icon} text-[11px]"></i>
+                    <i class="${iconStyle.icon} text-[0.6875rem]"></i>
                 </div>
 
                 <div class="rounded-lg border border-slate-200/80 bg-slate-50/20 px-4 py-2.5 dark:border-white/[0.05] dark:bg-slate-900/60">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0 flex-1">
-                            <div class="break-words text-[13px] font-semibold text-slate-800 dark:text-white">${item.title || 'Activity'}</div>
-                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
+                            <div class="break-words text-[0.8125rem] font-semibold text-slate-800 dark:text-white">${item.title || 'Activity'}</div>
+                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.625rem] text-slate-400 dark:text-slate-500">
                                 <span class="max-w-[130px] truncate">${submittedBy}</span>
                                 <span class="opacity-40">&bull;</span>
                                 <span>${formatDateTime(item.datetime)}</span>
@@ -943,7 +956,7 @@ function renderTracking(tracking) {
                     </div>
 
                     ${description ? `
-                        <div class="mt-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-[11px] leading-5 text-slate-600 dark:border-white/[0.04] dark:bg-white/[0.03] dark:text-slate-300">
+                        <div class="mt-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-[0.6875rem] leading-5 text-slate-600 dark:border-white/[0.04] dark:bg-white/[0.03] dark:text-slate-300">
                             ${escapeHtml(description).replace(/\n/g, '<br>')}
                         </div>
                     ` : ''}
@@ -985,7 +998,7 @@ function renderComments(comments) {
                     <div class="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/[0.06] dark:bg-slate-800">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="text-sm font-semibold text-slate-800 dark:text-white">${escapeHtml(user)}</div>
-                            <div class="text-[11px] text-slate-400">${formatDateTime(c.created_at)}</div>
+                            <div class="text-[0.6875rem] text-slate-400">${formatDateTime(c.created_at)}</div>
                         </div>
                         <div class="whitespace-normal text-sm leading-7 text-slate-700 dark:text-slate-300">${escapeHtml(c.message).replace(/\n/g, '<br>')}</div>
                     </div>
@@ -1019,17 +1032,18 @@ function renderActionButtons(actions, agreement) {
     $('#agreementActionBtn').removeClass('hidden');
 
     keys.forEach((key) => {
-        const cfg = ACTION_LABELS[key];
+        const cfg = { ...ACTION_LABELS[key] };
+        if (key === 'can_revert' && actions.revert_label) cfg.label = actions.revert_label;
         container.append(`
             <button type="button" class="btn-agreement-action group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-all duration-200 hover:bg-slate-100 dark:hover:bg-white/[0.05]"
-                data-action="${cfg.action}" data-eid="${eid}">
+                data-action="${cfg.action}" data-eid="${eid}" data-label="${cfg.label}">
                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 transition-all duration-200 group-hover:scale-105 dark:bg-white/[0.05] ${cfg.class}">
-                    <i class="${cfg.icon} text-[15px]"></i>
+                    <i class="${cfg.icon} text-[0.9375rem]"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <div class="truncate text-[13px] font-medium ${cfg.class}">${cfg.label}</div>
+                    <div class="truncate text-[0.8125rem] font-medium ${cfg.class}">${cfg.label}</div>
                 </div>
-                <i class="fa-solid fa-chevron-right text-[12px] text-slate-300 dark:text-slate-600"></i>
+                <i class="fa-solid fa-chevron-right text-[0.75rem] text-slate-300 dark:text-slate-600"></i>
             </button>
         `);
     });
@@ -1048,7 +1062,7 @@ const ACTION_CONFIG = {
     },
     revert: {
         title: 'Revert to PSM / OLA', url: Agreement.routes.revert, pic: false, descrRequired: true, attachments: false, psm: false,
-        subtitle: 'Undo the follow-up: this agreement goes back to its PSM / OLA.',
+        subtitle: 'Put the follow-up on Hold so its data can be updated in New Agreement, then activate it again.',
         icon: 'fa-solid fa-rotate-left', iconClass: 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400',
         submitLabel: 'Revert', submitIcon: 'fa-solid fa-rotate-left',
     },
@@ -1082,7 +1096,7 @@ function initActionModal() {
         const action = $(this).data('action');
         const eid = $(this).data('eid');
         $('#agreementActionDropdown').addClass('hidden');
-        openActionModal(action, eid);
+        openActionModal(action, eid, $(this).data('label'));
     });
 
     $(document).on('change', '#action_attachments', function (e) {
@@ -1111,8 +1125,9 @@ function initActionModal() {
     });
 }
 
-function openActionModal(action, eid) {
-    const cfg = ACTION_CONFIG[action];
+function openActionModal(action, eid, label) {
+    // Revert is titled after the menu it goes back to (the clicked button's label).
+    const cfg = action === 'revert' && label ? { ...ACTION_CONFIG.revert, title: label } : ACTION_CONFIG[action];
     if (!cfg || !eid) return;
 
     $('#actionAgreementForm')[0].reset();
@@ -1207,11 +1222,11 @@ function setActionEditToggle($btn, editing) {
     $btn.data('editing', editing);
 
     if (editing) {
-        $btn.html('<i class="fa-solid fa-check text-[10px]"></i> Save')
+        $btn.html('<i class="fa-solid fa-check text-[0.625rem]"></i> Save')
             .removeClass('text-blue-600 dark:text-blue-400')
             .addClass('text-emerald-600 dark:text-emerald-400');
     } else {
-        $btn.html('<i class="fa-solid fa-pen text-[10px]"></i> Edit')
+        $btn.html('<i class="fa-solid fa-pen text-[0.625rem]"></i> Edit')
             .removeClass('text-emerald-600 dark:text-emerald-400')
             .addClass('text-blue-600 dark:text-blue-400');
     }
@@ -1437,7 +1452,7 @@ function removeActionAttachment(index) {
 
 const ACTION_CONFIRM_TEXT = {
     cancel: 'Cancel this agreement? It leaves the active lists and stays under Cancelled. A PSM / OLA\'s IFCA job goes back to Pending.',
-    revert: 'Revert this follow-up? The agreement goes back to PSM / OLA and leaves this list. It can be started again from the Job tab.',
+    revert: 'Revert this follow-up? It goes on Hold. Update its data in New Agreement, then activate it here.',
     hold: 'Put this agreement on hold? Follow-up timers pause until it\'s reactivated.',
     activate: 'Activate this agreement? This restarts the follow-up cycle from the delivery date entered above.',
     complete: 'Mark this agreement as complete? This stops all further follow-up and email reminders.',
@@ -1480,12 +1495,7 @@ function submitAction() {
                 closeModal('#actionAgreementModal');
                 showSuccess(res.message || 'Action completed successfully.');
 
-                // A reverted agreement is a PSM / OLA again, so it has no follow-up detail to reload.
-                if (action === 'revert') {
-                    closeModal('#detailAgreementModal');
-                } else {
-                    loadAgreementDetail(eid);
-                }
+                loadAgreementDetail(eid);
 
                 reloadTable();
                 refreshCounts();
@@ -1564,7 +1574,7 @@ $(function () {
     initActionSteps();
 
     if ($.fn.select2) {
-        $('#agr_cpny_filter').select2({ width: '100%' });
+        $('#agr_cpny_filter').select2({ width: '100%', minimumResultsForSearch: 8, dropdownCssClass: 'sppb-s2-dropdown' });
 
         // Dropdowns append to <body> by default (not scoped to the modal's
         // .modal-panel) so they float freely above the modal instead of

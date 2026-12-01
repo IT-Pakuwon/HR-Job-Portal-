@@ -73,9 +73,9 @@
 
             {{-- Date tile --}}
             <div class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-gray-50 text-center dark:bg-gray-700/60">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-500">{{ $start ? $start->format('M') : '—' }}</span>
+                <span class="text-[0.625rem] font-bold uppercase tracking-widest text-indigo-500">{{ $start ? $start->format('M') : '—' }}</span>
                 <span class="text-2xl font-bold leading-none text-gray-900 dark:text-white">{{ $start ? $start->format('d') : '' }}</span>
-                <span class="mt-0.5 text-[10px] text-gray-400">{{ $start ? $start->format('D') : '' }}</span>
+                <span class="mt-0.5 text-[0.625rem] text-gray-400">{{ $start ? $start->format('D') : '' }}</span>
             </div>
 
             <div class="min-w-0 flex-1">
@@ -112,7 +112,7 @@
                         <span class="inline-flex flex-wrap items-center gap-1.5">
                             @foreach ($people as $person)
                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 py-0.5 pl-0.5 pr-2.5 font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200">
-                                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500 text-[10px] font-bold uppercase text-white">{{ mb_substr($person, 0, 1) }}</span>{{ $person }}
+                                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500 text-[0.625rem] font-bold uppercase text-white">{{ mb_substr($person, 0, 1) }}</span>{{ $person }}
                                 </span>
                             @endforeach
                         </span>
@@ -203,7 +203,7 @@
             {{-- Schedule type --}}
             <fieldset id="agendaScheduleType" class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700/60 dark:bg-gray-800">
                 <legend class="sr-only">Schedule Type</legend>
-                <p class="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-gray-400">How will it take place?</p>
+                <p class="mb-2.5 text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">How will it take place?</p>
                 <div class="grid grid-cols-2 gap-2">
                     <label class="agenda-type-option relative cursor-pointer">
                         <input type="radio" name="scheduletype" value="Offline" checked required class="sr-only">
@@ -228,7 +228,7 @@
                     <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 18.55 2.8a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z"/></svg>
                     </span>
-                    <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400">Details</p>
+                    <p class="text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">Details</p>
                 </div>
                 <div>
                     <label class="{{ $labelCls }}">Title</label>
@@ -257,7 +257,7 @@
                     <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
                     </span>
-                    <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400">When</p>
+                    <p class="text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">When</p>
                 </div>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
@@ -277,7 +277,7 @@
                     <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>
                     </span>
-                    <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400">Online Meeting</p>
+                    <p class="text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">Online Meeting</p>
                 </div>
                 <label for="onlineMeetingLink" class="{{ $labelCls }}">Meeting link</label>
                 <textarea id="onlineMeetingLink" name="link_onlinemeeting" rows="4" maxlength="2048" disabled placeholder="Paste meeting link, Meeting ID, and Passcode here"
@@ -291,9 +291,9 @@
                         <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
                             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
                         </span>
-                        <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400">Where</p>
+                        <p class="text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">Where</p>
                     </div>
-                    <span class="text-[11px] italic text-gray-400">Auto-filled from selected site</span>
+                    <span class="text-[0.6875rem] italic text-gray-400">Auto-filled from selected site</span>
                 </div>
                 <div class="space-y-4">
                     <div>
@@ -324,7 +324,7 @@
                     <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
                     </span>
-                    <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400">Who</p>
+                    <p class="text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">Who</p>
                 </div>
                 <label class="{{ $labelCls }}">Participants</label>
                 <select class="select2 w-full" name="participant[]" multiple required>
