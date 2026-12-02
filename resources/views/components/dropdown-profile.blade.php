@@ -1,12 +1,14 @@
 @props([
     'align' => 'right',
+    'variant' => 'header', // 'header' = avatar button, 'sidebar' = full-width profile card
 ])
 
 @php
     $user = Auth::user();
+    $inSidebar = $variant === 'sidebar';
 @endphp
 
-<div class="relative inline-flex" x-data="{ open: false }">
+<div class="{{ $inSidebar ? 'relative block' : 'relative inline-flex' }}" x-data="{ open: false }">
 
     {{-- ✅ kalau user null (session expired), jangan render dropdown --}}
     @if(!$user)
@@ -16,15 +18,50 @@
         </a>
     @else
 
-        <button class="group flex h-11 min-w-11 items-center justify-center gap-1" aria-haspopup="true"
-                @click.prevent="open = !open" :aria-expanded="open">
-            <img id="headerAvatarImg" class="h-8 w-8 shrink-0 rounded-full"
-                 src="{{ $user->profile_photo_url ?? asset('images/avatar-default.png') }}"
-                 width="32" height="32"
-                 alt="{{ $user->name ?? 'User' }}" />
-        </button>
+        @if ($inSidebar)
+            {{-- Sidebar: full-width profile card; opens the same menu as a pop-up underneath --}}
+            <button type="button" class="sb-profile" aria-haspopup="true" @click.prevent="open = !open" :aria-expanded="open">
+                <span class="sb-profile__av">
+                    <img id="headerAvatarImg" class="h-10 w-10 rounded-full object-cover"
+                         src="{{ $user->profile_photo_url ?? asset('images/avatar-default.png') }}"
+                         width="40" height="40" alt="{{ $user->name ?? 'User' }}" />
+                    <i class="sb-profile__dot"></i>
+                </span>
+                @php
+                    $sbSub = $user->originDepartment->department_name ?? ($user->originCompany->cpny_name ?? '');
+                @endphp
+                <span class="min-w-0 flex-1 text-left">
+                    <span class="sb-profile__name">{{ \Illuminate\Support\Str::title(\Illuminate\Support\Str::lower($user->name)) }}</span>
+                    @if($sbSub !== '')
+                        <span class="sb-profile__sub" title="{{ $sbSub }}">{{ $sbSub }}</span>
+                    @endif
+                    {{-- "Company code - Department" line; replaces the plain department line in the menu (see sidebar-rail-css) --}}
+                    @php
+                        $sbWork = collect([$user->originCompany->cpny_id ?? ($user->origin_cpny_id ?: null), $user->originDepartment->department_name ?? null])
+                            ->filter()->implode(' - ');
+                    @endphp
+                    @if ($sbWork !== '')
+                        <span class="sb-profile__mail hidden" title="{{ $sbWork }}">{{ $sbWork }}</span>
+                    @endif
+                </span>
+            </button>
 
-        <div class="{{ $align === 'right' ? 'right-0' : 'left-0' }} absolute top-full z-10 mt-1.5 w-64 origin-top-right overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg shadow-gray-200/50 dark:border-gray-700/60 dark:bg-gray-800 dark:shadow-none"
+            {{-- Dark mode switch, sits on the right of the card (drives the hidden #light-switch checkbox) --}}
+            <label for="light-switch" class="sb-theme" title="Switch light / dark" aria-label="Switch light / dark">
+                <svg class="sb-theme__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                <svg class="sb-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </label>
+        @else
+            <button class="group flex h-11 min-w-11 items-center justify-center gap-1" aria-haspopup="true"
+                    @click.prevent="open = !open" :aria-expanded="open">
+                <img id="headerAvatarImg" class="h-8 w-8 shrink-0 rounded-full"
+                     src="{{ $user->profile_photo_url ?? asset('images/avatar-default.png') }}"
+                     width="32" height="32"
+                     alt="{{ $user->name ?? 'User' }}" />
+            </button>
+        @endif
+
+        <div class="{{ $inSidebar ? 'top-full left-0 right-0 z-20 mt-2 w-auto origin-top' : ($align === 'right' ? 'top-full right-0 z-10 mt-1.5 w-64 origin-top-right' : 'top-full left-0 z-10 mt-1.5 w-64 origin-top-right') }} absolute overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg shadow-gray-200/50 dark:border-gray-700/60 dark:bg-gray-800 dark:shadow-none"
              @click.outside="open = false" @keydown.escape.window="open = false" x-show="open"
              x-transition:enter="transition ease-out duration-200 transform"
              x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
@@ -43,8 +80,8 @@
                     @if($user->originCompany || $user->originDepartment)
                         <div class="mt-1 flex flex-wrap items-center gap-1">
                             @if($user->originCompany)
-                                <span class="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[0.65625rem] font-medium text-violet-600 dark:bg-violet-500/10 dark:text-violet-400">
-                                    {{ $user->originCompany->cpny_name }}
+                                <span title="{{ $user->originCompany->cpny_name }}" class="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[0.65625rem] font-medium text-violet-600 dark:bg-violet-500/10 dark:text-violet-400">
+                                    {{ $user->originCompany->cpny_id ?: $user->originCompany->cpny_name }}
                                 </span>
                             @endif
                             @if($user->originDepartment)
@@ -90,6 +127,8 @@
                         Update Notification
                     </a>
                 </li>
+                {{-- Settings + Sign Out live in the top-bar avatar menu, so the sidebar pop-up skips them --}}
+                @unless ($inSidebar)
                 <li>
                     <a class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-violet-50 hover:text-violet-600 dark:text-gray-300 dark:hover:bg-violet-500/10 dark:hover:text-violet-400"
                        href="{{ route('profile.showx') }}" @click="open = false" @focus="open = true"
@@ -117,11 +156,14 @@
                         </a>
                     </form>
                 </li>
+                @endunless
             </ul>
         </div>
 
         <!-- Name Card (QR vCard) modal -->
-        <div id="nameCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+        {{-- Teleported to <body> so it still works when the trigger lives inside the (hidden) sidebar --}}
+        <template x-teleport="body">
+        <div id="nameCardModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-4">
             <button type="button" id="closeNameCardModal"
                     class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-8 sm:top-8">
                 <svg class="h-5 w-5 fill-current" viewBox="0 0 20 20">
@@ -144,21 +186,23 @@
                     event.</p>
             </div>
         </div>
+        </template>
 
         <script>
             (function () {
                 const nameCardQrUrl = "{{ route('profile.qr.image') }}";
 
-                $('#btnShowNameCard').on('click', function () {
+                // delegated: the modal is teleported to <body> after Alpine starts
+                $(document).on('click', '#btnShowNameCard', function () {
                     $('#nameCardModalImage').attr('src', nameCardQrUrl + '?t=' + Date.now());
                     $('#nameCardModal').removeClass('hidden').addClass('flex');
                 });
 
-                $('#closeNameCardModal').on('click', function () {
+                $(document).on('click', '#closeNameCardModal', function () {
                     $('#nameCardModal').addClass('hidden').removeClass('flex');
                 });
 
-                $('#nameCardModal').on('click', function (e) {
+                $(document).on('click', '#nameCardModal', function (e) {
                     if (e.target === this) {
                         $(this).addClass('hidden').removeClass('flex');
                     }
@@ -167,7 +211,8 @@
         </script>
 
         <!-- Checkin Training (Barcode / QR Code) modal -->
-        <div id="checkinTrainingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+        <template x-teleport="body">
+        <div id="checkinTrainingModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-4">
             <button type="button" id="closeCheckinTrainingModal"
                     class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-8 sm:top-8">
                 <svg class="h-5 w-5 fill-current" viewBox="0 0 20 20">
@@ -194,14 +239,16 @@
                     </button>
                 </div>
 
-                <div class="rounded-md border border-gray-200 p-3 dark:border-gray-700">
-                    <img id="checkinTrainingModalImage" src="" alt="" class="w-full max-w-lg">
+                {{-- Always pure white (inline !important) so scanners read it in dark mode too. --}}
+                <div class="w-full rounded-md border border-gray-200 p-4 dark:border-gray-200" style="background:#fff !important;">
+                    <img id="checkinTrainingModalImage" src="" alt="" class="mx-auto block w-full max-w-lg" style="background:#fff;">
                 </div>
 
                 <p id="checkinTrainingModalTitle" class="mt-6 text-sm font-semibold text-gray-800 dark:text-gray-100"></p>
                 <p id="checkinTrainingModalCaption" class="mt-1 text-xs text-gray-400"></p>
             </div>
         </div>
+        </template>
 
         <script>
             (function () {
@@ -224,20 +271,20 @@
                         'Scan with the check-in scanner or a phone camera to check in at any training event.');
                 }
 
-                $('#btnShowCheckinTraining').on('click', function () {
+                $(document).on('click', '#btnShowCheckinTraining', function () {
                     setCheckinTab('barcode');
                     $('#checkinTrainingModal').removeClass('hidden').addClass('flex');
                 });
 
-                $('.checkinTabBtn').on('click', function () {
+                $(document).on('click', '.checkinTabBtn', function () {
                     setCheckinTab($(this).data('kind'));
                 });
 
-                $('#closeCheckinTrainingModal').on('click', function () {
+                $(document).on('click', '#closeCheckinTrainingModal', function () {
                     $('#checkinTrainingModal').addClass('hidden').removeClass('flex');
                 });
 
-                $('#checkinTrainingModal').on('click', function (e) {
+                $(document).on('click', '#checkinTrainingModal', function (e) {
                     if (e.target === this) {
                         $(this).addClass('hidden').removeClass('flex');
                     }

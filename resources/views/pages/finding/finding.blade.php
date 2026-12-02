@@ -163,7 +163,7 @@
                     processing: true,
                     serverSide: true,
                     responsive: false,
-                    pageLength: 25,
+                    pageLength: 10,
                     order: [[1, 'desc']],
                     ajax: {
                         url: @json(route('finding.json')),

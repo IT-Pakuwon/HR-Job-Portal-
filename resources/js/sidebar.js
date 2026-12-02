@@ -12,6 +12,15 @@ export function sidebarMenuSearch(index = []) {
                 item.menu_name.toLowerCase().includes(term) ||
                 (item.parent_name || '').toLowerCase().includes(term)
             ).slice(0, 8);
+        },
+
+        // Escape first, then wrap the matched part, so menu names can never inject HTML.
+        highlight(text = '') {
+            const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const term = this.query.trim().toLowerCase();
+            const i = term ? String(text).toLowerCase().indexOf(term) : -1;
+            if (i < 0) return esc(text);
+            return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + term.length)) + '</mark>' + esc(text.slice(i + term.length));
         }
     };
 }

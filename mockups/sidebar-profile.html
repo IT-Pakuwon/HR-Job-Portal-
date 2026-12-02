@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar Profile Footer</title>
+<style>
+:root{--s50:#f0f9ff;--s100:#e0f2fe;--s200:#bae6fd;--s400:#38bdf8;--s500:#0ea5e9;--s600:#0284c7;--s700:#0369a1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,Segoe UI,sans-serif;background:#eceff4;color:#1f2430;padding:28px;font-size:13px}
+h1{font-size:18px;margin-bottom:4px}
+.lead{color:#6b7385;margin-bottom:22px;max-width:780px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:28px}
+.demo h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#4b5465;margin-bottom:4px}
+.demo p{font-size:12.5px;color:#6b7385;margin-bottom:10px;line-height:1.45}
+.stage{position:relative;height:680px;border-radius:16px;overflow:hidden;background:#d9dee7;box-shadow:0 0 0 1px #0000001a}
+.dim{position:absolute;inset:0;background:#0005}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+a{color:inherit;text-decoration:none;cursor:pointer}
+
+.dr{--bg:#fff;--bd:#eceef2;--tx:#334155;--strong:#0f172a;--mu:#7b8598;--field:#f1f4f8;--hv:#f3f6fa;--pop:#fff;--chip:#f1f4f8;
+  position:absolute;left:0;top:0;bottom:0;width:296px;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border-right:1px solid var(--bd);transition:background .25s,color .25s}
+.dr.dark{--bg:#0d1829;--bd:#ffffff12;--tx:#c3cddd;--strong:#fff;--mu:#7d8aa0;--field:#ffffff0d;--hv:#ffffff0d;--pop:#14223a;--chip:#ffffff0f}
+.hd{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.logo{width:34px;height:34px;border-radius:9px;background:#e11d2e;display:grid;place-items:center;color:#fff;font-weight:700}
+.hd b{font-weight:600;font-size:13.5px;color:var(--strong)}
+.sr{margin:14px 16px 6px;position:relative}
+.sr input{width:100%;height:42px;border-radius:14px;border:1px solid var(--bd);background:var(--field);padding:0 14px 0 40px;font:inherit;color:var(--tx);outline:none}
+.sr svg{position:absolute;left:13px;top:13px;width:16px;height:16px;color:var(--mu)}
+nav{flex:1;overflow:hidden;padding:4px 12px}
+.gh{padding:14px 10px 6px;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:#a3acba}
+.dark .gh{color:#5d6b84}
+.it{display:flex;align-items:center;gap:12px;height:38px;padding:0 10px;border-radius:10px;font-size:12.5px}
+.it svg{color:var(--mu)}
+.it.act{background:var(--s50);color:var(--s700);font-weight:600}
+.it.act svg{color:var(--s600)}
+.dark .it.act{background:linear-gradient(90deg,#0ea5e929,#0ea5e90a);color:#fff;box-shadow:inset 0 0 0 1px #38bdf82e}
+.dark .it.act svg{color:var(--s400)}
+.it:hover{background:var(--hv)}
+
+/* ---- shared footer pieces ---- */
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#f472b6);display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;position:relative;flex:none}
+.av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid var(--bg)}
+.nm{min-width:0;line-height:1.3}
+.nm b{display:block;font-size:12.5px;color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{font-size:11px;color:var(--mu)}
+.ib{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--mu);position:relative;transition:.15s}
+.ib:hover{background:var(--hv);color:var(--strong)}
+.ib svg{width:17px;height:17px}
+.ib[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:38px;left:50%;transform:translateX(-50%);background:#1f2430;color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:9}
+.sun{display:none}.dark .sun{display:block}.dark .moon{display:none}
+.ft{position:relative;border-top:1px solid var(--bd)}
+.pop{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px);background:var(--pop);border:1px solid var(--bd);border-radius:16px;box-shadow:0 18px 40px -12px #0f172a40;padding:6px;display:none;z-index:5;animation:up .18s ease}
+.pop.open{display:block}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pop .who{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--bd);margin-bottom:4px}
+.pop .tags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.pop .tags span{font-size:10.5px;padding:1px 8px;border-radius:999px;background:#ede9fe;color:#7c3aed}
+.pop .tags span+span{background:var(--chip);color:var(--mu)}
+.pop a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:9px;font-size:12.5px}
+.pop a svg{width:16px;height:16px;color:var(--mu)}
+.pop a:hover{background:var(--hv);color:var(--strong)}
+.pop a.out:hover{background:#fee2e2;color:#dc2626}
+.pop a.out:hover svg{color:#dc2626}
+
+/* ---- OPTION 1: profile card + quick actions ---- */
+.o1 .ft{padding:12px}
+.o1 .card{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:14px;background:var(--chip);transition:.15s}
+.o1 .card:hover{background:var(--hv);box-shadow:inset 0 0 0 1px var(--bd)}
+.o1 .card .chev{margin-left:auto;width:16px;height:16px;color:var(--mu)}
+.o1 .quick{display:flex;gap:6px;margin-top:8px}
+.o1 .quick .ib{flex:1;width:auto;height:34px;border-radius:10px;background:var(--chip);gap:7px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500}
+.o1 .quick .ib:hover{background:var(--hv)}
+
+/* ---- OPTION 2: compact single row ---- */
+.o2 .ft{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 14px}
+.o2 .who-btn{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:4px;border-radius:12px}
+.o2 .who-btn:hover{background:var(--hv)}
+
+/* ---- OPTION 3: profile on top, actions in footer ---- */
+.o3 .me{display:flex;align-items:center;gap:12px;margin:12px 16px 4px;padding:10px;border-radius:16px;background:linear-gradient(135deg,var(--s50),#f5f3ff);box-shadow:inset 0 0 0 1px #e0e7ff}
+.o3.dark .me{background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff12}
+.o3 .me .tags{display:flex;gap:5px;margin-top:3px}
+.o3 .me .tags span{font-size:10px;padding:0 7px;border-radius:999px;background:#ede9fe;color:#7c3aed}
+.o3 .ft{display:flex;align-items:center;gap:4px;padding:10px 12px}
+.o3 .ft .sp{flex:1;font-size:11px;color:var(--mu);padding-left:6px}
+.o3 .ft .ib{width:34px}
+</style>
+</head>
+<body>
+<h1>Move Profile, Dark mode and Manual Book into the sidebar</h1>
+<p class="lead">Three ways to do it. The profile pop-up holds your current dropdown items (Business Card, Checkin Training, Update Notification, Settings, Sign Out). Click the profile area, the book and the moon/sun buttons — dark mode really switches the drawer here.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const P={
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ chev:'<path d="M6 15l6-6 6 6"/>',
+ dash:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ user:'<circle cx="12" cy="9" r="3.5"/><circle cx="12" cy="12" r="9"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.5 4"/>',
+ bars:'<path d="M5 21V10M12 21V4M19 21v-8"/>',
+ ticket:'<path d="M3 9a2 2 0 002-2V6h14v1a2 2 0 002 2v6a2 2 0 00-2 2v1H5v-1a2 2 0 00-2-2z"/>',
+ proj:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M9 10h6"/>',
+ book:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>',
+ moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h3M14 10h3"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ bell:'<path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3C7.7 6.200 6 8.400 6 11v3.200c0 .5-.2 1-.6 1.400L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.800l-.1-.1a1.700 1.700 0 00-1.800-.3 1.700 1.700 0 00-1 1.500V21a2 2 0 01-4 0v-.1a1.700 1.700 0 00-1.100-1.500 1.700 1.700 0 00-1.800.3l-.1.1a2 2 0 11-2.800-2.800l.1-.1a1.700 1.700 0 00.3-1.800 1.700 1.700 0 00-1.500-1H3a2 2 0 010-4h.1A1.700 1.700 0 004.600 9a1.700 1.700 0 00-.3-1.800l-.1-.1a2 2 0 112.800-2.800l.1.1a1.700 1.700 0 001.800.3H9a1.700 1.700 0 001-1.500V3a2 2 0 014 0v.1a1.700 1.700 0 001 1.500 1.700 1.700 0 001.800-.3l.1-.1a2 2 0 112.800 2.800l-.1.1a1.700 1.700 0 00-.3 1.800V9a1.700 1.700 0 001.500 1H21a2 2 0 010 4h-.1a1.700 1.700 0 00-1.500 1z"/>',
+ out:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>'
+};
+const ic=k=>`<svg viewBox="0 0 24 24">${P[k]}</svg>`;
+const themeBtn=()=>`<button class="ib" data-act="theme" data-tip="Dark mode"><span class="moon">${ic('moon')}</span><span class="sun">${ic('sun')}</span></button>`;
+const bookBtn=()=>`<a class="ib" data-tip="Manual Book">${ic('book')}</a>`;
+const popup=()=>`<div class="pop">
+  <div class="who"><div class="av">BM</div><div class="nm"><b>Bedria Mashyanda Maail</b><div class="tags"><span>Pakuwon</span><span>IT</span></div></div></div>
+  <a>${ic('card')}Business Card</a><a>${ic('check')}Checkin Training</a><a>${ic('bell')}Update Notification</a><a>${ic('gear')}Settings</a><a class="out">${ic('out')}Sign Out</a></div>`;
+const topBar=()=>`<div class="hd"><div class="logo">P</div><b>Pakuwon System Local</b></div>`;
+const body=`<div class="sr">${ic('search')}<input placeholder="Search menu..."></div>
+<nav><div class="gh">Favorites</div><a class="it">${ic('proj')}All Project</a>
+<div class="gh">Dashboard</div><a class="it act">${ic('dash')}Overview</a><a class="it">${ic('clock')}All Report</a><a class="it">${ic('user')}Career Portal</a><a class="it">${ic('bars')}Corporate Teknik</a>
+<div class="gh">IT Support</div><a class="it">${ic('ticket')}Ticket Support</a><a class="it">${ic('proj')}IT Recommendation</a></nav>`;
+
+const O=[
+ ['1 · Profile card + quick buttons','Pinned card with avatar, name and role. Tap it for the profile pop-up. Two wide buttons underneath: Manual Book and Dark mode. Clearest, most "app-like".','o1',
+  `${topBar()}${body}<div class="ft">${popup()}<button class="card" data-act="pop"><div class="av">BM</div><div class="nm"><b>Bedria Maail</b><small>IT Staff · Pakuwon</small></div>${ic('chev').replace('<svg','<svg class="chev"')}</button>
+   <div class="quick"><a class="ib">${ic('book')}Manual Book</a><button class="ib" data-act="theme"><span class="moon">${ic('moon')}</span><span class="sun">${ic('sun')}</span>Theme</button></div></div>`],
+ ['2 · Compact single row','Smallest footprint: avatar + name on the left (opens the pop-up), Manual Book and Dark mode as small icon buttons with tooltips on the right.','o2',
+  `${topBar()}${body}<div class="ft">${popup()}<button class="who-btn" data-act="pop"><div class="av">BM</div><div class="nm"><b>Bedria Maail</b><small>IT Staff</small></div></button>${bookBtn()}${themeBtn()}</div>`],
+ ['3 · Profile on top, tools at bottom','Profile card sits under the logo (always visible, taps to open the pop-up). Footer keeps the tools: Manual Book, Dark mode, Settings, Sign out as icon buttons.','o3',
+  `${topBar()}<button class="me" data-act="pop" style="width:calc(100% - 32px)"><div class="av">BM</div><div class="nm"><b>Bedria Maail</b><div class="tags"><span>Pakuwon</span><span>IT</span></div></div></button>${body}<div class="ft">${popup().replace('class="pop"','class="pop" style="bottom:calc(100% + 8px)"')}<span class="sp">© 2026 Pakuwon Group</span>${bookBtn()}${themeBtn()}<a class="ib" data-tip="Sign out">${ic('out')}</a></div>`]
+];
+document.getElementById('grid').innerHTML=O.map(([t,d,c,h])=>`<div class="demo"><h2>${t}</h2><p>${d}</p><div class="stage"><div class="dim"></div><aside class="dr ${c}">${h}</aside></div></div>`).join('');
+
+document.querySelectorAll('.dr').forEach(d=>{
+  d.addEventListener('click',e=>{
+    const a=e.target.closest('[data-act]');
+    if(a){ if(a.dataset.act==='theme')d.classList.toggle('dark'); if(a.dataset.act==='pop'){e.stopPropagation();d.querySelector('.pop').classList.toggle('open')} return;}
+    if(!e.target.closest('.pop'))d.querySelector('.pop')?.classList.remove('open');
+  });
+  d.querySelectorAll('.pop a').forEach(x=>x.onclick=()=>d.querySelector('.pop').classList.remove('open'));
+});
+</script>
+</body>
+</html>

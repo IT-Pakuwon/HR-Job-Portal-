@@ -478,7 +478,7 @@
                 serverSide: true,
                 deferRender: true,
                 pageLength: 10,
-                lengthMenu: [10, 25, 50, 100, 250],
+                lengthMenu: [[10, 25, 50, 100, 250, -1], [10, 25, 50, 100, 250, 'All']],
                 order: [
                     [2, 'desc'],
                     [0, 'desc']

@@ -1,33 +1,3 @@
-<!-- ================= OFF CANVAS SIDEBAR ================= -->
-<div x-cloak>
-
-    <!-- BACKDROP -->
-    <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/40">
-    </div>
-
-
-    <!-- SIDEBAR -->
-    <aside x-show="sidebarOpen" x-transition:enter="transform transition ease-out duration-300"
-        x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
-        x-transition:leave="transform transition ease-in duration-200" x-transition:leave-start="translate-x-0"
-        x-transition:leave-end="-translate-x-full" @keydown.escape.window="sidebarOpen = false"
-        class="sidebar-scroll sb-root fixed left-0 top-0 z-50 h-[100dvh] w-72 max-w-[85vw] overflow-y-auto shadow-xl">
-
-
-        <!-- SIDEBAR HEADER -->
-        <div class="sb-header">
-            <div class="flex flex-row items-center gap-3">
-                <img src="{{ asset('images/Logo Pakuwon.png') }}" alt="Pakuwon Logo" class="sb-logo" />
-
-                <span class="sb-title">
-                    {{ config('app.name', 'Pakuwon System') }}
-                </span>
-            </div>
-        </div>
-
-        <!-- CONTENT -->
-        <div class="space-y-2 p-4">
-
             @php
                 $rootMenus = app(\App\Services\SidebarMenuVisibility::class)->tree(collect($rootMenus ?? []), collect($allowedMenuIds ?? []));
                 $menuSearchIndex = collect();
@@ -75,8 +45,12 @@
                 // so search never surfaces a link the current user can't actually see/click.
                 $settingsIcon = 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z';
 
-                $addSearchItem = function ($routeName, $label, $parent, $params = []) use ($menuSearchIndex, $settingsIcon) {
+                // the docked sidebar (sidebar_rail) lists the same settings links, so keep them apart from menu rows
+                $railSettings = collect();
+
+                $addSearchItem = function ($routeName, $label, $parent, $params = []) use ($menuSearchIndex, $settingsIcon, $railSettings) {
                     if (Route::has($routeName)) {
+                        $railSettings->push(['label' => $label, 'group' => $parent, 'url' => route($routeName, $params)]);
                         $menuSearchIndex->push([
                             'menu_name'   => $label,
                             'menu_icon'   => $settingsIcon,
@@ -157,16 +131,64 @@
                 $menuSearchIndex = $menuSearchIndex->values();
             @endphp
 
+{{-- an anonymous component does not see the layout's variables, so read the preference here too (same rule as layouts/app) --}}
+@php
+    $isRail = auth()->check()
+        && !(request()->boolean('embed') || request()->routeIs('my-page') || request()->header('Sec-Fetch-Dest') === 'iframe')
+        && auth()->user()->pref('sidebar_style') === 'rail';
+@endphp
+
+{{-- Docked sidebar style: large screens get the rail; the slide-out menu below stays for phones/tablets --}}
+@if ($isRail)
+    @include('components.app.sidebar_rail')
+@endif
+
+<!-- ================= OFF CANVAS SIDEBAR ================= -->
+<div x-cloak>
+
+    <!-- BACKDROP -->
+    <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/40 {{ $isRail ? 'lg:hidden' : '' }}">
+    </div>
+
+
+    <!-- SIDEBAR -->
+    <aside x-show="sidebarOpen" x-transition:enter="transform transition ease-out duration-300"
+        x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
+        x-transition:leave="transform transition ease-in duration-200" x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="-translate-x-full" @keydown.escape.window="sidebarOpen = false"
+        class="sidebar-scroll sb-root fixed left-0 top-0 z-50 h-[100dvh] w-72 max-w-[85vw] overflow-y-auto shadow-xl {{ $isRail ? 'sb-rail' : '' }}">
+
+
+        <!-- SIDEBAR HEADER -->
+        <div class="sb-header sb-header--profile">
+            @if (auth()->check())
+                <div class="sb-card sb-card--top">
+                    <x-dropdown-profile variant="sidebar" />
+                </div>
+            @else
+                <div class="flex flex-row items-center gap-3">
+                    <img src="{{ asset('images/Logo Pakuwon.png') }}" alt="Pakuwon Logo" class="sb-logo" />
+
+                    <span class="sb-title">
+                        {{ config('app.name', 'Pakuwon System') }}
+                    </span>
+                </div>
+            @endif
+        </div>
+
+        <!-- CONTENT -->
+        <div class="space-y-2 p-4">
+
             <!-- ================= MENU SEARCH ================= -->
             <div class="relative" x-data="sidebarMenuSearch({{ $menuSearchIndex->toJson() }})">
                 <div class="relative">
-                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                    <svg class="sb-search-icon pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-gray-400"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M21 21l-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" />
                     </svg>
 
-                    <input type="text" x-model="query" @input="open = query.length > 0"
+                    <input type="text" x-ref="q" x-model="query" @input="open = query.length > 0"
                         @focus="open = query.length > 0" @keydown.escape="query = ''; open = false"
                         placeholder="Search menu..."
                         class="sb-search">
@@ -193,7 +215,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" :d="item.menu_icon"></path>
                             </svg>
                             <span class="min-w-0 flex-1">
-                                <span class="block truncate text-gray-700 dark:text-gray-200" x-text="item.menu_name"></span>
+                                <span class="sb-hit block truncate text-gray-700 dark:text-gray-200" x-html="highlight(item.menu_name)"></span>
                                 <span class="block truncate text-[0.6875rem] text-gray-400 dark:text-gray-500" x-text="item.parent_name"></span>
                             </span>
                         </a>
@@ -965,14 +987,71 @@
 
         <!-- SIDEBAR FOOTER -->
         <div class="sb-footer">
-            <span>
-                &copy; 2026, Pakuwon Group.
-            </span>
+            {{-- Manual Book (profile card now lives in the header) --}}
+            <div class="sb-card sb-card--solo">
+                <div class="sb-dock">
+                    <a href="{{ route('manual') }}" class="sb-pill" title="Manual Book"
+                        x-data="{ seen: localStorage.getItem('manualBookSeen') === 'true' }"
+                        @click="seen = true; localStorage.setItem('manualBookSeen', 'true')">
+                        <svg class="h-[17px] w-[17px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />
+                        </svg>
+                        <span class="sb-pill__txt">Manual Book</span>
+                        <span x-show="!seen" class="sb-pill__new" aria-hidden="true"></span>
+                        <svg class="sb-pill__go h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+                    </a>
+
+                    {{-- the light/dark button sits beside Manual Book (drives the hidden checkbox below) --}}
+                        <label for="light-switch" class="sb-dock__theme" title="Switch light / dark" aria-label="Switch light / dark">
+                            <svg class="sb-dock__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+                            <svg class="sb-dock__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                        </label>
+
+                    {{-- the real light/dark checkbox (hidden); the switch button is on the profile card --}}
+                    <div class="hidden"><x-theme-toggle /></div>
+                </div>
+            </div>
+
+            <p class="sb-footer__copy">&copy; 2026, Pakuwon Group.</p>
         </div>
     </aside>
 </div>
 
 <script>
+// Gliding hover highlight: one pill that slides between rows instead of each row lighting up on its own.
+(function () {
+    const root = document.querySelector('.sb-root');
+    if (!root || root.querySelector('.sb-hl')) return;
+
+    const hl = document.createElement('i');
+    hl.className = 'sb-hl';
+    hl.setAttribute('aria-hidden', 'true');
+    root.prepend(hl);
+    root.classList.add('sb-glide');
+
+    const hide = () => hl.classList.remove('is-on');
+
+    root.addEventListener('mouseover', (e) => {
+        const row = e.target.closest('.sb-item, .sb-subrow');
+        if (!row || !root.contains(row) || row.classList.contains('is-active')) return hide();
+
+        const a = row.getBoundingClientRect();
+        const b = root.getBoundingClientRect();
+        const wasOn = hl.classList.contains('is-on');
+
+        if (!wasOn) hl.classList.add('sb-hl--snap');   // first hover: appear in place, don't fly in from the corner
+        hl.style.width = a.width + 'px';
+        hl.style.height = a.height + 'px';
+        hl.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top + root.scrollTop) + 'px)';
+        if (!wasOn) { void hl.offsetWidth; hl.classList.remove('sb-hl--snap'); }
+        hl.classList.add('is-on');
+    });
+
+    root.addEventListener('mouseleave', hide);
+    root.addEventListener('scroll', hide, { passive: true });
+    root.addEventListener('click', (e) => { if (e.target.closest('button')) setTimeout(hide, 0); });
+})();
+
 document.addEventListener('click', function (e) {
     const btn = e.target.closest('.favourite-star');
     if (!btn) return;

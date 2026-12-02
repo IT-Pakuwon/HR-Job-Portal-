@@ -25,7 +25,7 @@
         const exportOptions = {columns: fields.map((_, i) => i + 1), format:{body:exportText}};
         tables[type] = jQuery(`#company-table-${type}`).DataTable({
             ajax:{url:`${base}/${type}/json`, error:() => notify('error','Data belum dapat dimuat','Muat ulang halaman atau periksa sesi login Anda.')},
-            processing:true, serverSide:false, autoWidth:false, scrollX:true, pageLength:10, lengthMenu:[10,25,50,100], order:[[1,'asc']],
+            processing:true, serverSide:false, autoWidth:false, scrollX:true, pageLength:10, lengthMenu:[[10,25,50,100,-1],[10,25,50,100,'All']], order:[[1,'asc']],
             dom:'<"dt-toolbar"lBf>rtip', buttons:[{extend:'excelHtml5',text:'Excel',title:type === 'company' ? 'Company' : 'Department',exportOptions},{extend:'csvHtml5',text:'CSV',title:type === 'company' ? 'Company' : 'Department',exportOptions}],
             columns:[{data:null,orderable:false,searchable:false,render:(_, mode, row) => mode === 'display' ? `<div class="vms-document-actions"><button class="vms-document-edit" type="button" data-company-edit data-kind="${type}" data-id="${escape(row[key(type)])}" title="Edit" aria-label="Edit ${escape(row[key(type)])}"><i class="fas fa-edit" aria-hidden="true"></i></button></div>` : ''}, ...fields.map(data => ({data,render: value => escape(value === '' || value == null ? '-' : value)}))]
         });

@@ -1,9 +1,11 @@
 @php($isEmbed = request()->boolean('embed') || request()->routeIs('my-page') || request()->header('Sec-Fetch-Dest') === 'iframe')
+{{-- 'rail' = docked sidebar (user pref sidebar_style); never inside embeds or for guests --}}
+@php($sidebarStyle = (!$isEmbed && auth()->check()) ? auth()->user()->pref('sidebar_style') : 'default')
 <!DOCTYPE html>
 {{-- data-accent = the user's theme color (resources/css/additional-styles/accent-themes.css),
      data-font = the user's text size (resources/css/additional-styles/text-size.css) --}}
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-accent="{{ auth()->user()?->pref('theme_color') ?? 'sky' }}"
-    data-font="{{ auth()->user()?->pref('font_size') ?? 'default' }}">
+    data-font="{{ auth()->user()?->pref('font_size') ?? 'default' }}" data-sidebar="{{ $sidebarStyle }}">
 
 <head>
     <meta charset="utf-8">
@@ -18,6 +20,8 @@
     @include('layouts.status')
     @include('layouts.calendar')
     @include('layouts.sidebar')
+    {{-- profile card + footer styles for the menu, plus the docked-sidebar styles (data-sidebar="rail"; markup in components/app/sidebar_rail) --}}
+    @include('layouts.partials.sidebar-rail-css')
     @include('layouts.calendar')
 
 
@@ -51,6 +55,10 @@
     <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.print.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
     <script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+    <script>
+        // every list: 10 per page, with an "All" choice (a page's own lengthMenu still wins)
+        $.extend(true, $.fn.dataTable.defaults, { pageLength: 10, lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']] });
+    </script>
 
     <!-- Export dependencies -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
@@ -125,6 +133,14 @@
             getComputedStyle(document.documentElement).getPropertyValue('--color-sky-' + shade).trim() || fallback;
     </script>
 
+    @if ($sidebarStyle === 'rail')
+        <script>
+            // docked sidebar: open or collapsed to icons (set before first paint so the page does not jump)
+            try { document.documentElement.dataset.rail = localStorage.getItem('rail-collapsed') === '1' ? 'collapsed' : 'open'; }
+            catch (e) { document.documentElement.dataset.rail = 'open'; }
+        </script>
+    @endif
+
     <!-- ================= DARK MODE INIT ================= -->
     <script>
         // localStorage is the per-browser session override (set by the header toggle).
@@ -160,13 +176,36 @@
     </script>
 </head>
 
-<body class="font-inter bg-gray-100 text-gray-600 antialiased dark:bg-gray-900 dark:text-gray-400"
+<body class="font-inter bg-gray-50 text-gray-600 antialiased dark:bg-gray-900 dark:text-gray-400"
     x-data="{
         sidebarOpen: false,
         manualOpen: false,
         activeModule: null,
-        activeMenu: null
-    }">
+        activeMenu: null,
+        railCollapsed: document.documentElement.dataset.rail === 'collapsed',
+        toggleRail() {
+            this.railCollapsed = !this.railCollapsed;
+            document.documentElement.dataset.rail = this.railCollapsed ? 'collapsed' : 'open';
+            try { localStorage.setItem('rail-collapsed', this.railCollapsed ? '1' : '0'); } catch (e) {}
+        },
+        // header menu button: the docked sidebar on a large screen collapses/expands; otherwise open the slide-out menu
+        menuButton() {
+            if (document.documentElement.dataset.sidebar === 'rail' && window.matchMedia('(min-width: 1024px)').matches) {
+                this.toggleRail();
+            } else {
+                this.sidebarOpen = true;
+            }
+        },
+        // docked sidebar: a click anywhere outside it folds it down to the icon rail
+        railOutside(e) {
+            if (this.railCollapsed || document.documentElement.dataset.sidebar !== 'rail') return;
+            if (!window.matchMedia('(min-width: 1024px)').matches) return;
+            const t = e.target;
+            if (!t || !t.isConnected) return;   // the clicked element was removed by the click itself
+            if (t.closest('.sb-rail, .sbr, [data-rail-toggle], .swal2-container, .select2-container, .flatpickr-calendar, .toast, #toast-container')) return;
+            this.toggleRail();
+        }
+    }" @click="railOutside($event)">
 
 
     {{-- ?embed=1 renders the page bare (no header/sidebar/impersonate bar) so

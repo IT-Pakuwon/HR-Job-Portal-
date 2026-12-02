@@ -590,8 +590,8 @@
                         serverSide: true,
                         processing: true,
                         searchDelay: 400,
-                        pageLength: 15,
-                        lengthMenu: [[15, 25, 50, 100], [15, 25, 50, 100]],
+                        pageLength: 10,
+                        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                         order: [],
                         dom: '<"dt-toolbar"l f>rtip',
                         ajax(d, cb) {
@@ -601,7 +601,7 @@
                                 search: d.search.value || '',
                                 sort: o ? cols[o.column] : '',
                                 dir: o ? o.dir : 'desc',
-                                page: Math.floor(d.start / d.length) + 1,
+                                page: d.length > 0 ? Math.floor(d.start / d.length) + 1 : 1,
                                 per_page: d.length,
                             });
                             fetch(dataUrl + '?' + p, { headers: { Accept: 'application/json' } })

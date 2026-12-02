@@ -142,9 +142,15 @@
     .mb-section-btn > i, .mb-group-btn > i { font-size: 0.5625rem; color: var(--mb-mute); transition: transform .18s; }
     .mb-section-btn > i.is-open, .mb-group-btn > i.is-open { transform: rotate(90deg); }
 
-    .mb-tree { margin: 2px 0 4px 19px; padding-left: 10px; border-left: 1px solid var(--mb-line); }
-    .mb-leaf { padding-top: 6px; padding-bottom: 6px; font-size: 0.8125rem; }
+    .mb-section-btn.is-active { background: var(--mb-soft); }
+    .mb-section-btn.is-empty { color: var(--mb-mute); font-weight: 400; }
+    .mb-count { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--mb-tint); font-size: 0.6875rem; font-weight: 600; line-height: 18px; text-align: center; color: var(--mb-accent-ink); }
+
+    .mb-tree { margin: 2px 0 6px 19px; padding-left: 10px; border-left: 1px solid var(--mb-line); }
+    .mb-leaf { position: relative; padding-top: 6px; padding-bottom: 6px; font-size: 0.8125rem; }
     .mb-leaf.is-soon { color: var(--mb-mute); }
+    .mb-leaf.is-active::before { content: ''; position: absolute; left: -11px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--mb-accent); }
+    .mb-nav .mb-label { margin-top: 20px; }
 
     .mb-leaf em, .mb-card-body em {
         padding: 1px 7px;
@@ -246,11 +252,24 @@
        Home
     ===================================================== */
     .mb-home { max-width: 1120px; margin: 0 auto; padding: 0 32px 80px; }
-    .mb-hero { max-width: 640px; margin: 0 auto; padding: 64px 0 40px; text-align: center; }
-    .mb-hero h1 { font-size: 2.5rem; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; color: var(--mb-ink); }
+    .mb-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; padding: 40px 0 20px; }
+    .mb-hero h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; color: var(--mb-ink); }
     .mb-hero h1 span { color: var(--mb-accent); }
-    .mb-search-lg { height: 52px; margin: 28px 0 0; padding: 0 20px; border-radius: 99px; gap: 12px; text-align: left; }
-    .mb .mb-search-lg input { font-size: 0.9375rem; }
+    .mb-hero .mb-sub { margin-top: 4px; font-size: 0.875rem; }
+    .mb-search-lg { width: 380px; max-width: 100%; height: 44px; margin: 0; padding: 0 16px; border-radius: 99px; gap: 10px; text-align: left; }
+    .mb .mb-search-lg input { font-size: 0.875rem; }
+
+    .mb-popular { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .mb-popular small { margin-right: 4px; font-size: 0.6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mb-mute); }
+    .mb-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border: 1px solid var(--mb-line-2); border-radius: 99px; font-size: 0.8125rem; color: var(--mb-text); transition: border-color .15s, background .15s, color .15s; }
+    a.mb-chip:hover { border-color: var(--mb-tint-2); background: var(--mb-tint); color: var(--mb-accent-ink); }
+
+    .mb-later { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--mb-line); }
+    .mb-later h3 { margin-bottom: 10px; font-size: 0.6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mb-mute); }
+    .mb-later-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mb-chip.is-later { border-style: dashed; color: var(--mb-mute); cursor: default; }
+    .mb-chip.is-later svg { width: 14px; height: 14px; }
+    .mb-chip.is-later b { font-size: 0.75rem; font-weight: 500; opacity: .8; }
 
     .mb-faq-link { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding: 18px 22px; border-radius: 14px; background: var(--mb-tint); }
     .mb-faq-link > span:nth-child(2) { flex: 1; }
@@ -273,6 +292,22 @@
     .mb-card-body a:hover { color: var(--mb-accent-ink); }
     .mb-card-body a:hover i { opacity: 1; transform: none; }
     .mb-card-body a.is-soon { color: var(--mb-mute); }
+
+    /* long cards: groups fold into sections */
+    .mb-card-head .mb-tool { margin-left: auto; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; color: var(--mb-accent-ink); transition: background .15s; }
+    .mb-card-head .mb-tool:hover { background: var(--mb-tint); }
+    .mb-acc + .mb-acc { border-top: 1px solid var(--mb-line); }
+    .mb-acc-head { display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); margin: 0 -8px; padding: 10px 8px; border-radius: 8px; text-align: left; font-size: 0.8125rem; font-weight: 600; color: var(--mb-ink); transition: background .15s; }
+    .mb-acc-head > span { flex: 1; }
+    .mb-card-body .mb-acc-head em { min-width: 22px; padding: 0 7px; border: 0; border-radius: 99px; background: var(--mb-tint); font-size: 0.6875rem; font-weight: 600; line-height: 18px; text-align: center; color: var(--mb-accent-ink); }
+    .mb-acc-head svg { width: 14px; height: 14px; flex: none; color: var(--mb-mute); transition: transform .2s; }
+    .mb-acc-head:hover { background: var(--mb-soft); }
+    .mb-acc-head.is-open svg { transform: rotate(180deg); color: var(--mb-accent); }
+    .mb-acc-head:focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 1px; }
+    .mb-acc-pages { margin-left: 12px; padding: 0 0 8px 10px; border-left: 2px solid var(--mb-tint-2); }
+    .mb-card-body a { margin: 0 -8px; padding: 7px 8px; border-radius: 8px; }
+    .mb-card-body a:hover { background: var(--mb-soft); }
+    .mb-card-body { padding-top: 6px; }
 
     /* =====================================================
        Page content (restyles the shared markup of every guide)

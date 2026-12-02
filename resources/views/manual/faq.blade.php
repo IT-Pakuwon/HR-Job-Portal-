@@ -346,6 +346,93 @@
             </div>
         </div>
 
+        {{-- 20 --}}
+        <div class="faq-card" x-show="match($el)">
+            <button @click="open === 20 ? open = null : open = 20" class="faq-question">
+                20. Bagaimana mengubah warna tema, ukuran teks, atau tampilan panel notifikasi?
+            </button>
+            <div x-show="open === 20" x-collapse class="faq-answer">
+                <p><strong>EN:</strong>
+                    Open your Profile page (click your photo at the top right). There you can choose the
+                    Theme color, the Text size, and the Notification panel (a dropdown under the bell, or a
+                    panel that slides in from the right). The choices are saved to your account, so they
+                    follow you on every device.
+                </p>
+
+                <p class="mt-2"><strong>ID:</strong>
+                    Buka halaman Profile (klik foto Anda di kanan atas). Di sana Anda dapat memilih Theme
+                    color, Text size, dan Notification panel (dropdown di bawah lonceng, atau panel yang
+                    muncul dari sisi kanan). Pilihan tersimpan di akun Anda, sehingga ikut berlaku di semua
+                    perangkat.
+                </p>
+            </div>
+        </div>
+
+        {{-- 21 --}}
+        <div class="faq-card" x-show="match($el)">
+            <button @click="open === 21 ? open = null : open = 21" class="faq-question">
+                21. Bagaimana menambahkan halaman ke My Favourites di dashboard?
+            </button>
+            <div x-show="open === 21" x-collapse class="faq-answer">
+                <p><strong>EN:</strong>
+                    On the dashboard, open My Favourites and click Add shortcut, then pick the pages you use
+                    most. While you have no favourites the block stays collapsed. Use Customize to drag the
+                    shortcuts into your preferred order or remove them. Pressing the number keys 1 to 9 opens
+                    the shortcut in that position.
+                </p>
+
+                <p class="mt-2"><strong>ID:</strong>
+                    Di dashboard, buka My Favourites lalu klik Add shortcut, kemudian pilih halaman yang
+                    paling sering Anda gunakan. Selama belum ada favorit, blok ini tampil tertutup. Gunakan
+                    Customize untuk menggeser urutan shortcut atau menghapusnya. Menekan tombol angka 1
+                    sampai 9 akan membuka shortcut pada posisi tersebut.
+                </p>
+            </div>
+        </div>
+
+        {{-- 22 --}}
+        <div class="faq-card" x-show="match($el)">
+            <button @click="open === 22 ? open = null : open = 22" class="faq-question">
+                22. Bagaimana menghubungkan email saya agar muncul di ikon email?
+            </button>
+            <div x-show="open === 22" x-collapse class="faq-answer">
+                <p><strong>EN:</strong>
+                    Click the envelope icon at the top and choose Connect now, then link your inbox in the
+                    Mailbox settings. Once connected, your unread emails are listed there and refresh
+                    automatically every 30 seconds. The email icon is only shown to users of the JKT group
+                    company who have Mailbox access.
+                </p>
+
+                <p class="mt-2"><strong>ID:</strong>
+                    Klik ikon amplop di bagian atas lalu pilih Connect now, kemudian hubungkan inbox Anda di
+                    pengaturan Mailbox. Setelah terhubung, email yang belum dibaca akan tampil di sana dan
+                    diperbarui otomatis setiap 30 detik. Ikon email hanya ditampilkan untuk pengguna
+                    perusahaan grup JKT yang memiliki akses Mailbox.
+                </p>
+            </div>
+        </div>
+
+        {{-- 23 --}}
+        <div class="faq-card" x-show="match($el)">
+            <button @click="open === 23 ? open = null : open = 23" class="faq-question">
+                23. Bagaimana mencari panduan dengan cepat di Manual Book?
+            </button>
+            <div x-show="open === 23" x-collapse class="faq-answer">
+                <p><strong>EN:</strong>
+                    Press the / key anywhere in the Manual Book to jump to the search box, then type a menu
+                    name such as "ticket" or "budget". The home page also has Popular shortcuts for the most
+                    used guides. Menus without a written guide yet are marked Soon.
+                </p>
+
+                <p class="mt-2"><strong>ID:</strong>
+                    Tekan tombol / di mana saja dalam Manual Book untuk langsung ke kotak pencarian, lalu
+                    ketik nama menu seperti "ticket" atau "budget". Halaman utama juga memiliki shortcut
+                    Popular untuk panduan yang paling sering dibuka. Menu yang belum memiliki panduan
+                    ditandai Soon.
+                </p>
+            </div>
+        </div>
+
     </div>
 
     <p class="faq-none" x-cloak

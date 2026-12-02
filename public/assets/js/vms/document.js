@@ -50,7 +50,7 @@
         tables[kind] = window.jQuery(`#document-table-${kind}`).DataTable({
             ajax: {url: `${base}/${kind}/json`, error: () => notify('error', 'Data belum dapat dimuat', 'Muat ulang halaman atau periksa sesi login Anda.')},
             processing: true, serverSide: false, autoWidth: false, scrollX: true,
-            order: [[1, 'desc']], pageLength: 10, lengthMenu: [10, 25, 50, 100], columns,
+            order: [[1, 'desc']], pageLength: 10, lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']], columns,
             dom: '<"dt-toolbar"lBf>rtip',
             buttons: [{extend: 'excelHtml5', text: '↓ Excel', title: vendor ? 'Dokumen Vendor' : 'Dokumen Invoice', exportOptions}, {extend: 'csvHtml5', text: '↓ CSV', title: vendor ? 'Dokumen Vendor' : 'Dokumen Invoice', exportOptions}]
         });

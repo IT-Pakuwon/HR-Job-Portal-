@@ -95,6 +95,7 @@
                                 <th class="px-4 py-3">Order No</th>
                                 <th class="px-4 py-3">Order Date</th>
                                 <th class="px-4 py-3">Vendor</th>
+                                <th class="px-4 py-3">Purpose</th>
                                 <th class="px-4 py-3">Ref SPPBJKT</th>
                                 <th class="px-4 py-3">Ref CS</th>
                                 <th class="px-4 py-3">Status</th>
@@ -102,7 +103,7 @@
                         </thead>
                         <tbody id="tbody" class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
                             <tr>
-                                <td colspan="8" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Loading...</td>
+                                <td colspan="9" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -444,7 +445,7 @@ $(function() {
 
     function renderPage() {
         if (!allRows.length) {
-            tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No data</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No data</td></tr>`;
             renderPager();
             return;
         }
@@ -461,6 +462,7 @@ $(function() {
                     <td class="px-4 py-3" data-label="Order No">${escapeHtml(r.order_no ?? '')}</td>
                     <td class="px-4 py-3" data-label="Order Date">${escapeHtml(r.order_date ?? '')}</td>
                     <td class="px-4 py-3" data-label="Vendor">${escapeHtml(vendor)}</td>
+                    <td class="min-w-64 max-w-md whitespace-normal break-words px-4 py-3" data-label="Purpose">${escapeHtml(r.remark ?? '')}</td>
                     <td class="px-4 py-3" data-label="Ref SPPBJKT">${escapeHtml(r.ref_no_sppbjkt ?? '')}</td>
                     <td class="px-4 py-3" data-label="Ref CS">${escapeHtml(r.ref_no_cs ?? '')}</td>
                     <td class="px-4 py-3" data-label="Status">${statusBadge(r.status)}</td>

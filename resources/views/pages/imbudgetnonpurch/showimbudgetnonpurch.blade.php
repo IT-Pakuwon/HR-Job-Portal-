@@ -1057,7 +1057,7 @@
             function fillAccessDropdowns() {
                 const acc = window.userAccess || { cpny: [], bu: [], deptFin: [] };
 
-                const $cpny = $('#fCpny').empty().append('<option value="">-- pilih --</option>');
+                const $cpny = $('#fCpny').empty().append('<option value="">-Select-</option>');
                 (acc.cpny || []).forEach(c => $cpny.append(`<option value="${c}">${c}</option>`));
 
                 refilterBuAndDept();
@@ -1067,7 +1067,7 @@
                 const acc = window.userAccess || { cpny: [], bu: [], deptFin: [] };
                 const cpnySelected = $('#fCpny').val();
 
-                const $bu = $('#fBu').empty().append('<option value="">-- pilih --</option>');
+                const $bu = $('#fBu').empty().append('<option value="">-Select-</option>');
                 (acc.bu || [])
                     .filter(x => !cpnySelected || x.cpny_id === cpnySelected)
                     .forEach(x => $bu.append(`<option value="${x.business_unit_id}">${x.business_unit_id}</option>`));
@@ -1077,7 +1077,7 @@
                     if (x.department_fin_id) uniqDeptFin.add(x.department_fin_id);
                 });
 
-                const $df = $('#fDeptFin').empty().append('<option value="">-- pilih --</option>');
+                const $df = $('#fDeptFin').empty().append('<option value="">-Select-</option>');
                 Array.from(uniqDeptFin).sort().forEach(v => $df.append(`<option value="${v}">${v}</option>`));
             }
 

@@ -349,7 +349,7 @@
 
             const table = $('#kontrakReportTable').DataTable({
                 processing: true, serverSide: true, searching: false, responsive: false, autoWidth: false,
-                pageLength: 10, lengthMenu: [10, 25, 50, 100],
+                pageLength: 10, lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 order: [[0, 'asc'], [5, 'asc']], columns,
                 ajax: {
                     url: @json(route('report.kontrak.json')),

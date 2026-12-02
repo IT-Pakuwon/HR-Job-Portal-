@@ -1672,7 +1672,7 @@
 
                 $df.select2({
                     width: '100%',
-                    placeholder: '-- pilih --',
+                    placeholder: '-Select-',
                     allowClear: true,
                     dropdownParent: $('#coaPickerModal')
                 });
@@ -1685,7 +1685,7 @@
                     deptFin: []
                 };
 
-                const $cpny = $('#fCpny').empty().append('<option value="">-- pilih --</option>');
+                const $cpny = $('#fCpny').empty().append('<option value="">-Select-</option>');
                 (acc.cpny || []).forEach(c => $cpny.append(`<option value="${c}">${c}</option>`));
 
                 // BU dan DeptFin akan di-refilter saat cpny berubah
@@ -1701,7 +1701,7 @@
                 const cpnySelected = $('#fCpny').val();
 
                 // BU by cpny
-                const $bu = $('#fBu').empty().append('<option value="">-- pilih --</option>');
+                const $bu = $('#fBu').empty().append('<option value="">-Select-</option>');
                 (acc.bu || [])
                 .filter(x => !cpnySelected || x.cpny_id === cpnySelected)
                     .forEach(x => $bu.append(
@@ -1713,7 +1713,7 @@
                     if (x.department_fin_id) uniqDeptFin.add(x.department_fin_id);
                 });
 
-                const $df = $('#fDeptFin').empty().append('<option value="">-- pilih --</option>');
+                const $df = $('#fDeptFin').empty().append('<option value="">-Select-</option>');
                 Array.from(uniqDeptFin).sort().forEach(v => $df.append(`<option value="${v}">${v}</option>`));
                 $df.trigger('change'); // refresh select2 display setelah opsi di-rebuild
             }

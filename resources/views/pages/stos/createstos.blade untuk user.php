@@ -408,7 +408,7 @@
                                 <select name="subgrade_id" id="subgrade_id"
                                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
                                     required onchange="updateSubgradeName(this)">
-                                    <option value="" disabled selected>-- Pilih --</option>
+                                    <option value="" disabled selected>-Select-</option>
                                     @foreach ($subgrading as $p)
                                         <option value="{{ $p->subgrade_id }}">{{ $p->subgrade_id }} -
                                             {{ $p->subgrade_name }}</option>
@@ -483,7 +483,7 @@
                                     <select name="education_level" id="education_level"
                                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
                                         required>
-                                        <option value="" disabled selected>-- Pilih --</option>
+                                        <option value="" disabled selected>-Select-</option>
                                         <option value="SMP">SMP</option>
                                         <option value="SMA / SMK">SMA / SMK</option>
                                         <option value="D1">D1</option>

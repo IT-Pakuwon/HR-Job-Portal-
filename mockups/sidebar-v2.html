@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar Mockup v2</title>
+<style>
+:root{
+  --sky-50:#f0f9ff;--sky-100:#e0f2fe;--sky-200:#bae6fd;--sky-500:#0ea5e9;--sky-600:#0284c7;--sky-700:#0369a1;
+  --bg:#f6f7f9;--panel:#ffffff;--line:#eceef2;--text:#1f2430;--muted:#8a92a3;--hover:#f3f5f8;
+  --amber:#f59e0b;--w:272px;--wc:68px;
+}
+[data-theme="dark"]{
+  --sky-50:#0f2a3d;--sky-100:#12354d;--sky-200:#1b4a6b;--sky-500:#38bdf8;--sky-600:#38bdf8;--sky-700:#7dd3fc;
+  --bg:#0c0f14;--panel:#12161d;--line:#1f2530;--text:#e6e9ef;--muted:#6f788a;--hover:#1a202a;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;font-size:14px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- sidebar ---------- */
+.sb{width:var(--w);height:100vh;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:width .22s ease;overflow:hidden}
+.sb.mini{width:var(--wc)}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;height:64px}
+.logo{width:34px;height:34px;border-radius:10px;background:#e11d2e;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.brand b{font-size:14px;font-weight:600;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:1px}
+.collapse{margin-left:auto;border:0;background:none;color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.collapse:hover{background:var(--hover);color:var(--text)}
+.mini .collapse{display:none}
+.mini .brand{padding-left:17px;cursor:pointer}
+
+.search{margin:4px 14px 10px;position:relative}
+.search input{width:100%;height:38px;border:1px solid var(--line);background:var(--hover);border-radius:10px;padding:0 44px 0 36px;font:inherit;color:var(--text);outline:none;transition:.15s}
+.search input:focus{border-color:var(--sky-500);background:var(--panel);box-shadow:0 0 0 3px var(--sky-100)}
+.search svg{position:absolute;left:11px;top:10px;width:16px;height:16px;color:var(--muted)}
+.search kbd{position:absolute;right:9px;top:9px;font:11px inherit;color:var(--muted);border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:1px 6px}
+.mini .search{display:none}
+
+nav{flex:1;overflow-y:auto;padding:0 10px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.group{margin-top:6px}
+.ghead{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--muted);font:600 11px inherit;letter-spacing:.08em;text-transform:uppercase;padding:12px 10px 6px;cursor:pointer;text-align:left}
+.ghead:hover{color:var(--text)}
+.ghead .chev{margin-left:auto;width:14px;height:14px;transition:transform .2s}
+.group.closed .chev{transform:rotate(-90deg)}
+.group.closed .items{display:none}
+.ghead.fav{color:var(--amber)}
+.mini .ghead{justify-content:center;padding:10px 0 4px;font-size:0;height:22px}
+.mini .ghead::after{content:"";width:18px;height:1px;background:var(--line)}
+.mini .ghead .chev,.mini .ghead span{display:none}
+
+.item{position:relative;display:flex;align-items:center;gap:12px;height:38px;padding:0 10px;border-radius:10px;color:var(--text);text-decoration:none;cursor:pointer;transition:background .12s}
+.item svg{color:var(--muted);transition:color .12s}
+.item:hover{background:var(--hover)}
+.item:hover svg{color:var(--text)}
+.item span{white-space:nowrap;flex:1}
+.item.active{background:var(--sky-50);color:var(--sky-700);font-weight:500}
+.item.active svg{color:var(--sky-600)}
+.item.active::before{content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--sky-500)}
+.star{width:14px!important;height:14px!important;color:var(--amber)!important;fill:var(--amber)!important;stroke:none!important}
+.pin{opacity:0;width:14px!important;height:14px!important}
+.item:hover .pin{opacity:1}
+.badge{font-size:11px;font-weight:600;background:var(--sky-100);color:var(--sky-700);border-radius:20px;padding:1px 7px}
+.badge.red{background:#fee2e2;color:#dc2626}
+[data-theme="dark"] .badge.red{background:#3b1519;color:#f87171}
+.mini .item{justify-content:center;padding:0}
+.mini .item span,.mini .item .pin,.mini .item .star,.mini .item .badge{display:none}
+.mini .item.active::before{left:-10px}
+.mini .item .dot{display:block}
+.dot{display:none;position:absolute;top:8px;right:16px;width:7px;height:7px;border-radius:50%;background:#ef4444;border:2px solid var(--panel);box-sizing:content-box}
+.mini .item:hover::after{content:attr(data-tip);position:fixed;left:76px;background:#1f2430;color:#fff;font-size:12px;padding:5px 9px;border-radius:7px;white-space:nowrap;z-index:9}
+
+/* quick favorites as chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 6px}
+.chip{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:20px;font-size:12.5px;cursor:pointer;background:var(--panel)}
+.chip:hover{border-color:var(--sky-200);background:var(--sky-50);color:var(--sky-700)}
+.chip svg{width:14px;height:14px;color:var(--sky-600)}
+.mini .chips{display:none}
+
+/* footer */
+.foot{border-top:1px solid var(--line);padding:12px;display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--sky-100);color:var(--sky-700);display:grid;place-items:center;font-weight:600;flex:none;position:relative}
+.av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid var(--panel)}
+.who{min-width:0;flex:1;line-height:1.25}
+.who b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--muted);font-size:11.5px}
+.mini .who,.mini .gear{display:none}
+.mini .foot{justify-content:center}
+.gear{border:0;background:none;color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.gear:hover{background:var(--hover);color:var(--text)}
+
+/* ---------- fake page ---------- */
+main{flex:1;padding:28px 36px;overflow:auto}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:22px}
+.bar h1{font-size:20px;font-weight:600;margin-right:auto}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 14px;border-radius:10px;font:inherit;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;height:120px;margin-bottom:14px}
+.note{max-width:520px;color:var(--muted);line-height:1.6;margin-bottom:22px}
+</style>
+</head>
+<body>
+
+<aside class="sb" id="sb">
+  <div class="brand" onclick="if(sb.classList.contains('mini'))toggle()">
+    <div class="logo">P</div>
+    <div><b>Pakuwon System</b><small>Local environment</small></div>
+    <button class="collapse" onclick="event.stopPropagation();toggle()" title="Collapse">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </div>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" placeholder="Search menu…" autocomplete="off"><kbd>Ctrl K</kbd>
+  </div>
+
+  <nav id="nav">
+    <div class="group" data-g>
+      <button class="ghead fav"><svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:currentColor;stroke:none"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.600 5.700 21l1.500-7L2 9.300l7-.8z"/></svg><span>Favorites</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="items">
+        <div class="chips">
+          <div class="chip"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M9 10h6"/></svg>All Project</div>
+          <div class="chip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Mailbox</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="group" data-g>
+      <button class="ghead"><span>Dashboard</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="items">
+        <a class="item active" data-tip="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Overview</span></a>
+        <a class="item" data-tip="All Report"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>All Report</span></a>
+        <a class="item" data-tip="Career Portal"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.500"/><circle cx="12" cy="12" r="9"/><path d="M5.500 19c1.500-3 4-4 6.500-4s5 1 6.500 4"/></svg><span>Career Portal</span></a>
+        <a class="item" data-tip="Corporate Teknik"><svg viewBox="0 0 24 24"><path d="M5 21V10M12 21V4M19 21v-8"/></svg><span>Corporate Teknik</span></a>
+        <a class="item" data-tip="IT Support"><svg viewBox="0 0 24 24"><path d="M5 21V10M12 21V4M19 21v-8"/></svg><span>IT Support</span></a>
+        <a class="item" data-tip="Training Report"><svg viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 013 3v12a2 2 0 00-2-2H3zM21 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z"/></svg><span>Training Report</span></a>
+        <a class="item" data-tip="Legal Lease"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h4"/></svg><span>Legal Lease</span></a>
+      </div>
+    </div>
+
+    <div class="group" data-g>
+      <button class="ghead"><span>Data Hub</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="items">
+        <a class="item" data-tip="All Data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg><span>All Data</span></a>
+        <a class="item" data-tip="OM Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21l4-5 4 5M12 2v2"/></svg><span>OM Dashboard</span></a>
+      </div>
+    </div>
+
+    <div class="group" data-g>
+      <button class="ghead"><span>IT Support</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="items">
+        <a class="item" data-tip="Ticket Support"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 002-2V6h14v1a2 2 0 002 2v6a2 2 0 00-2 2v1H5v-1a2 2 0 00-2-2z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg><span>Ticket Support</span><em class="badge">4</em><i class="dot"></i></a>
+        <a class="item" data-tip="IT Recommendation"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 18h4"/></svg><span>IT Recommendation</span></a>
+        <a class="item" data-tip="Access Request"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Access Request</span></a>
+      </div>
+    </div>
+
+    <div class="group" data-g>
+      <button class="ghead"><span>Project</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="items">
+        <a class="item" data-tip="All Team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M3 19c0-3 2.700-5 6-5s6 2 6 5M16 14c3 0 5 1.500 5 4"/></svg><span>All Team</span></a>
+        <a class="item" data-tip="All Project"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M9 10h6"/></svg><span>All Project</span><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.500 7L12 17.600 5.700 21l1.500-7L2 9.300l7-.8z"/></svg></a>
+      </div>
+    </div>
+
+    <div class="group" data-g>
+      <button class="ghead"><span>GA Support</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="items">
+        <a class="item" data-tip="Meeting Room"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-5h6v5M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/></svg><span>Meeting Room</span></a>
+        <a class="item" data-tip="Voucher Taxi"><svg viewBox="0 0 24 24"><path d="M5 16l1.500-5a2 2 0 011.900-1.400h7.200A2 2 0 0117.500 11L19 16M4 16h16v3H4zM7 19v2M17 19v2"/></svg><span>Voucher Taxi</span><em class="badge red">2</em><i class="dot"></i></a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="foot">
+    <div class="av">BM</div>
+    <div class="who"><b>Bedria Maail</b><small>IT Staff · Online</small></div>
+    <button class="gear" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'" title="Toggle theme">
+      <svg viewBox="0 0 24 24"><path d="M21 12.800A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/></svg>
+    </button>
+  </div>
+</aside>
+
+<main>
+  <div class="bar"><h1>Sidebar mockup</h1><button class="btn" onclick="toggle()">Collapse / expand</button></div>
+  <p class="note">Flat, minimal concept. Changes from the current sidebar: section titles are plain labels (no filled pills), the active item gets a soft sky tint with a slim left marker, favorites are compact chips, counts show as badges, a profile footer with theme toggle, and a collapsible icon rail with tooltips. Try the search box, click section titles, the collapse arrow, and the moon icon.</p>
+  <div class="card"></div><div class="card"></div>
+</main>
+
+<script>
+const sb=document.getElementById('sb');
+function toggle(){sb.classList.toggle('mini')}
+document.querySelectorAll('[data-g] .ghead').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
+document.querySelectorAll('.item').forEach(i=>i.onclick=()=>{document.querySelectorAll('.item.active').forEach(a=>a.classList.remove('active'));i.classList.add('active')});
+document.getElementById('q').addEventListener('input',e=>{
+  const v=e.target.value.toLowerCase();
+  document.querySelectorAll('[data-g]').forEach(g=>{
+    let any=false;
+    g.querySelectorAll('.item').forEach(i=>{const m=!v||i.textContent.toLowerCase().includes(v);i.style.display=m?'':'none';any=any||m});
+    g.style.display=(!v||any||g.querySelector('.chips'))?'':'none';
+    if(v&&any)g.classList.remove('closed');
+  });
+});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();sb.classList.remove('mini');document.getElementById('q').focus()}});
+</script>
+</body>
+</html>

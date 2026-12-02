@@ -11,7 +11,7 @@
         let sending = false;
         const text = $.fn.dataTable.render.text();
         const table = $('#approvalEmailTable').DataTable({
-            data: [], pageLength: 25, order: [], responsive: true,
+            data: [], pageLength: 10, order: [], responsive: true,
             columns: [
                 { data: 'docname', render: text }, { data: 'docid', render: text },
                 { data: 'cpnyid', render: text }, { data: 'deptname', render: text },

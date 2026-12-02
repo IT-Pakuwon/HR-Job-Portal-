@@ -143,8 +143,9 @@ class TsDailyChecklistController extends Controller
         }
 
         $total   = (clone $q)->count();
-        $perPage = min(max((int) $request->input('per_page', 15), 10), 100);
-        $page    = max((int) $request->input('page', 1), 1);
+        $all     = (int) $request->input('per_page') === -1; // "All"
+        $perPage = $all ? 1000000 : min(max((int) $request->input('per_page', 10), 10), 100);
+        $page    = $all ? 1 : max((int) $request->input('page', 1), 1);
 
         $sortable = [
             'date' => 'tr_dailychecklist.checklist_date', 'subject' => 'tr_dailychecklist.subject', 'tenant' => 'mstenant.storename',

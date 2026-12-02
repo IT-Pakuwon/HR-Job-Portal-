@@ -36,8 +36,8 @@ function initSOTable() {
         processing: true,
         serverSide: true,
         autoWidth: false,
-        pageLength: 15,
-        lengthMenu: [[10, 15, 25, 50], [10, 15, 25, 50]],
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
         dom: 'lrtip',
         order: [[1, 'desc']],
 

@@ -130,7 +130,7 @@
 </style>
 
 <div class="fav col-span-full"
-    x-data="favouriteMenus({{ $favouriteCatalog->toJson() }}, {{ ($collapseWhenEmpty ?? false) ? 'true' : 'false' }})" x-init="init()"
+    x-data="favouriteMenus({{ $favouriteCatalog->toJson() }}, {{ ($collapseWhenEmpty ?? true) ? 'true' : 'false' }})" x-init="init()"
     @keydown.window="openByKey($event)">
 
     <div class="fav-head">

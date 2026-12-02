@@ -18,7 +18,7 @@ class TsTenantActivity extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'date_mode', 'start_date', 'end_date', 'tenantid', 'floorid', 'activitytypeid', 'description', 'visitor_count',
+        'docnbr', 'date_mode', 'start_date', 'end_date', 'tenantid', 'floorid', 'activitytypeid', 'description', 'visitor_count',
         'chargeable', 'charge_type', 'nominal', 'remarks', 'status',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];

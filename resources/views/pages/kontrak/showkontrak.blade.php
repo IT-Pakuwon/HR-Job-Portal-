@@ -513,7 +513,7 @@
                                 <label class="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">Company</label>
                                 <select id="kbCpny"
                                     class="w-full rounded-md border border-gray-300 px-2 py-2 text-sm dark:border-gray-600 dark:bg-gray-700">
-                                    <option value="">-- pilih --</option>
+                                    <option value="">-Select-</option>
                                 </select>
                             </div>
 
@@ -521,7 +521,7 @@
                                 <label class="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">Business Unit</label>
                                 <select id="kbBu"
                                     class="w-full rounded-md border border-gray-300 px-2 py-2 text-sm dark:border-gray-600 dark:bg-gray-700">
-                                    <option value="">-- pilih --</option>
+                                    <option value="">-Select-</option>
                                 </select>
                             </div>
 
@@ -529,7 +529,7 @@
                                 <label class="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">Department Fin</label>
                                 <select id="kbDeptFin"
                                     class="w-full rounded-md border border-gray-300 px-2 py-2 text-sm dark:border-gray-600 dark:bg-gray-700">
-                                    <option value="">-- pilih --</option>
+                                    <option value="">-Select-</option>
                                 </select>
                             </div>
 
@@ -632,7 +632,7 @@
 
                 function fillAccessDropdowns() {
                     const access = window.kontrakBudgetAccess || { cpny: [], bu: [], deptFin: [] };
-                    const $cpny = $('#kbCpny').empty().append('<option value="">-- pilih --</option>');
+                    const $cpny = $('#kbCpny').empty().append('<option value="">-Select-</option>');
 
                     (access.cpny || []).forEach(cpny => {
                         $cpny.append(`<option value="${escapeAttr(cpny)}">${escapeHtml(cpny)}</option>`);
@@ -645,7 +645,7 @@
                     const access = window.kontrakBudgetAccess || { cpny: [], bu: [], deptFin: [] };
                     const cpny = $('#kbCpny').val();
                     const selectedBu = $('#kbBu').val();
-                    const $bu = $('#kbBu').empty().append('<option value="">-- pilih --</option>');
+                    const $bu = $('#kbBu').empty().append('<option value="">-Select-</option>');
 
                     (access.bu || [])
                         .filter(row => !cpny || row.cpny_id === cpny)
@@ -667,7 +667,7 @@
                         }
                     });
 
-                    const $dept = $('#kbDeptFin').empty().append('<option value="">-- pilih --</option>');
+                    const $dept = $('#kbDeptFin').empty().append('<option value="">-Select-</option>');
                     Array.from(deptSet).sort().forEach(dept => {
                         $dept.append(`<option value="${escapeAttr(dept)}">${escapeHtml(dept)}</option>`);
                     });
