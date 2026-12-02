@@ -317,6 +317,10 @@
         .ul-btn.key { background: #fef3c7; color: #b45309; } .ul-btn.key:hover { background: #f59e0b; color: #fff; }
         .ul-btn.rst { background: #fee2e2; color: #dc2626; } .ul-btn.rst:hover { background: #ef4444; color: #fff; }
         .ul-muted { color: #64748b; font-size: 0.78125rem; }
+        #setupOriginTable tbody td { padding-top: 6px; padding-bottom: 6px; }
+        #setupOriginTable .ul-btn.sync { height: 24px; width: 24px; border-radius: 6px; font-size: 0.6875rem; }
+        #setupOriginTable .ul-av { height: 26px; width: 26px; font-size: 0.625rem; }
+        .ul-btn.sync { background: #dcfce7; color: #15803d; } .ul-btn.sync:hover { background: #16a34a; color: #fff; }
         .ul-btn.del { background: #f1f5f9; color: #334155; } .ul-btn.del:hover { background: #0f172a; color: #fff; }
         .ul-tag { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 0.6875rem; font-weight: 700; line-height: 1.125rem; margin-right: 4px; }
         .ul-tag.email { background: #fef3c7; color: #92400e; }
@@ -623,9 +627,9 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap justify-end gap-2 pb-2 pt-1" id="setupSubTabs">
-                    <button type="button" class="setup-sub ul-tag other" data-sub="npk" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Username still NPK <b id="setupCntNpk">0</b></button>
-                    <button type="button" class="setup-sub ul-tag other" data-sub="gmail" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Email still @gmail.com <b id="setupCntGmail">0</b></button>
-                    <button type="button" class="setup-sub ul-tag other" data-sub="origin" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Origin Company / Dept empty <b id="setupCntOrigin">0</b></button>
+                    <button type="button" class="setup-sub ul-tag other" data-sub="npk" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Username = NPK <b id="setupCntNpk">0</b></button>
+                    <button type="button" class="setup-sub ul-tag other" data-sub="gmail" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Personal Email (Gmail) <b id="setupCntGmail">0</b></button>
+                    <button type="button" class="setup-sub ul-tag other" data-sub="origin" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Origin Not Set <b id="setupCntOrigin">0</b></button>
                 </div>
             </div>
 
@@ -1499,8 +1503,12 @@
                 origin: [
                     { data: 'id', orderable: false, render: (d, t, r) => t !== 'display' ? d :
                         (r.can_sync ? `<input type="checkbox" class="setup-sel" value="${d}">` : '') },
-                    { data: 'id', render: (d, t, r) => ulActions(d, t, r, false) +
-                        (t === 'display' && r.can_sync ? `<button type="button" class="setup-sync-one ul-tag npk" data-id="${d}" style="cursor:pointer;margin-top:4px">Sync</button>` : '') },
+                    { data: 'id', render: (d, t, r) => {
+                        if (t !== 'display') return d;
+                        return r.can_sync
+                            ? `<div class="ul-act"><button type="button" class="setup-sync-one ul-btn sync" data-id="${d}" title="Sync from Talenta"><i class="fas fa-cloud-arrow-down"></i></button></div>`
+                            : '';
+                    } },
                     { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
                     { data: 'username', className: 'no-pointer ul-muted' },
                     { data: 'npk', className: 'no-pointer ul-muted', defaultContent: '' },

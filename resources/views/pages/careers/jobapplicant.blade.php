@@ -9,19 +9,19 @@
         }
 
         #applicantsTable tr.row-checked td { color: #000000; }
-        #applicantsTable tr.row-unchecked td { color: var(--color-sky-700, #2563eb); }
+        #applicantsTable tr.row-unchecked td { color: #334155; }
         #applicantsTable tr.row-reject td { color: #dc2626; }
 
         .dark #applicantsTable tr.row-checked td { color: #ffffff; }
-        .dark #applicantsTable tr.row-unchecked td { color: var(--color-sky-500, #22d3ee); }
+        .dark #applicantsTable tr.row-unchecked td { color: #cbd5e1; }
         .dark #applicantsTable tr.row-reject td { color: #f87171; }
 
         .legend-dot-checked { background-color: #000000; }
-        .legend-dot-unchecked { background-color: var(--color-sky-700, #2563eb); }
+        .legend-dot-unchecked { background-color: #334155; }
         .legend-dot-reject { background-color: #dc2626; }
 
         .dark .legend-dot-checked { background-color: #ffffff; }
-        .dark .legend-dot-unchecked { background-color: var(--color-sky-500, #22d3ee); }
+        .dark .legend-dot-unchecked { background-color: #cbd5e1; }
         .dark .legend-dot-reject { background-color: #f87171; }
 
         /* PRF Information: the blocks themselves were still centred with only the cell aligned left,

@@ -4146,6 +4146,14 @@ Route::middleware(['auth'])->group(function () {
             ->name('report.purchasing.export');
     });
 
+    Route::prefix('report-detail-purchase')->middleware('access:REPORTPURCHASE,VIEW')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ReportDetailPurchaseController::class, 'index'])
+            ->name('reportdetailpurchase');
+
+        Route::get('/json', [\App\Http\Controllers\ReportDetailPurchaseController::class, 'json'])
+            ->name('reportdetailpurchase.json');
+    });
+
     Route::prefix('report-cs')->middleware('access:REPORTCS,VIEW')->group(function () {
         Route::get('/', [ReportCanvassSheetController::class, 'index'])
             ->name('reportcs');

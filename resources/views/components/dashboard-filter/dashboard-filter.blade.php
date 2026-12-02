@@ -46,7 +46,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
                 <select id="filterGroupCpny" name="group_cpny" onchange="this.form.submit()"
-                    class="cursor-pointer appearance-none border-0 bg-transparent text-xs font-semibold text-slate-700 outline-none dark:text-slate-200"
+                    class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200"
                     {{ $isGroupLocked ? 'disabled' : '' }}>
                     <option value="">All Groups</option>
                     @foreach($companyGroups as $g)
@@ -68,7 +68,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
                 </svg>
                 <select id="filterCompany" name="company" onchange="this.form.submit()"
-                    class="cursor-pointer appearance-none border-0 bg-transparent text-xs font-semibold text-slate-700 outline-none dark:text-slate-200">
+                    class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                     <option value="">All Companies</option>
                     @foreach($companies as $cpny)
                         <option value="{{ $cpny->cpnyid }}" @selected(($currentFilters['company'] ?? '') === $cpny->cpnyid)>
@@ -87,7 +87,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
                 </svg>
                 <select id="filterDivision" name="division" onchange="this.form.submit()"
-                    class="cursor-pointer appearance-none border-0 bg-transparent text-xs font-semibold text-slate-700 outline-none dark:text-slate-200">
+                    class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                     <option value="">All Divisions</option>
                     @foreach($divisions as $div)
                         <option value="{{ $div->division_id }}" @selected(($currentFilters['division'] ?? '') === $div->division_id)>
@@ -111,7 +111,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
                 </svg>
                 <select id="filterDepartment" name="department" onchange="this.form.submit()"
-                    class="cursor-pointer appearance-none border-0 bg-transparent text-xs font-semibold text-slate-700 outline-none dark:text-slate-200">
+                    class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                     <option value="">All Depts</option>
                     @foreach($departments as $dept)
                         <option value="{{ $dept->department_id }}" @selected(($currentFilters['department'] ?? '') === $dept->department_id)>
@@ -417,7 +417,7 @@
                             d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
                     <select id="gmCompanyFilter"
-                        class="cursor-pointer appearance-none border-0 bg-transparent text-xs font-semibold text-slate-700 outline-none dark:text-slate-200">
+                        class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                         <option value="">All Companies</option>
                     </select>
                     <svg class="pointer-events-none h-3 w-3 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -431,7 +431,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                     </svg>
                     <select id="gmTicketTypeFilter"
-                        class="cursor-pointer appearance-none border-0 bg-transparent text-xs font-semibold text-slate-700 outline-none dark:text-slate-200">
+                        class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                         @foreach($ticketTypes as $tt)
                             @if(isset($tt['group']))
                                 @if($loop->first || ($ticketTypes[$loop->index - 1]['group'] ?? null) !== $tt['group'])
