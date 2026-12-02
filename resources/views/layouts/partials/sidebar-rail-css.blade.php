@@ -215,6 +215,18 @@
     .sbr-top { padding: .625rem .625rem 0; }
 
     .sbr-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 .625rem .5rem; }
+
+    /* clean look: sidebars (drawer + docked rail + flyout) still scroll, but no scrollbar is drawn */
+    .sidebar-scroll, .sb-root, .sbr-nav, .sbr-fly {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .sidebar-scroll::-webkit-scrollbar, .sb-root::-webkit-scrollbar,
+    .sbr-nav::-webkit-scrollbar, .sbr-fly::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
     .sbr-list { display: flex; flex-direction: column; gap: 2px; }
 
     /* section titles shrink to a hairline divider */
