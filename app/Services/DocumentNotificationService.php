@@ -597,6 +597,26 @@ class DocumentNotificationService
             $commentHolidays = self::commentExpiryHolidays();
             // Project module chats the user set to "mentions only" or muted.
             $pmNotify = PmChatNotify::forUser($username);
+            // Wording for Project module chats ("document" for everything else).
+            $pmNoun = fn (string $d) => ['PRJ' => 'project', 'TEAM' => 'team'][$d] ?? (in_array($d, ['TSK', 'TTK'], true) ? 'task' : 'document');
+            // Project module chats read "Message from <User Name> in project "X"" + "said: …".
+            // Empty for every other doctype, which keeps its own wording.
+            $pmExtra = function (string $d, $row, $doc) use ($pmNoun): array {
+                if (!in_array($d, ['PRJ', 'TEAM', 'TSK', 'TTK'], true)) {
+                    return [];
+                }
+                $who = trim((string) $row->name);
+                if ($who === '' || strtolower($who) === strtolower(trim((string) $row->username))) {
+                    $who = (string) (User::whereRaw('lower(trim(username)) = ?', [strtolower(trim((string) $row->username))])->value('name') ?: $row->username);
+                }
+                $title = $doc->project_name ?? $doc->team_name ?? $doc->task_name ?? $row->refnbr;
+
+                return [
+                    'subject' => 'Message from ' . $who . ' in ' . $pmNoun($d) . ' "' . $title . '"',
+                    'comment' => 'said: ' . \Illuminate\Support\Str::limit(TrMessage::plainText($row->message), 500),
+                    'by'      => $who,
+                ];
+            };
 
             foreach ($commentDocTypes as $commentDoctype => $cfg) {
                 $rows = \App\Models\TrProjectMessage::modelFor($commentDoctype)::where(function ($q) use ($commentDoctype) {
@@ -762,19 +782,19 @@ class DocumentNotificationService
                             continue;
                         }
 
-                        $data->push([
+                        $data->push(array_merge([
                             'key'        => $key,
                             'hid'        => $hid,
                             'docid'      => $row->refnbr,
                             'status'     => 'MENTION',
                             'label'      => 'Mentioned',
-                            'message'    => 'You are mentioned in this document, please check.',
+                            'message'    => 'You are mentioned in this ' . $pmNoun($commentDoctype) . ', please check.',
                             'comment'    => \Illuminate\Support\Str::limit(TrMessage::plainText($row->message), 500),
                             'cpnyid'     => $row->cpny_id,
                             'url'        => $cfg['url'],
                             'by'         => $row->name,
                             'updated_at' => $row->message_date,
-                        ]);
+                        ], $pmExtra($commentDoctype, $row, $doc)));
                         continue;
                     }
 
@@ -811,19 +831,21 @@ class DocumentNotificationService
                         continue;
                     }
 
-                    $data->push([
+                    $data->push(array_merge([
                         'key'        => $key,
                         'hid'        => $hid,
                         'docid'      => $row->refnbr,
                         'status'     => 'COMMENT',
-                        'label'      => 'New Comment',
-                        'message'    => 'There is a new comment in this document, please check.',
+                        'label'      => in_array($commentDoctype, ['PRJ', 'TEAM', 'TSK', 'TTK'], true) ? 'New Message' : 'New Comment',
+                        'message'    => in_array($commentDoctype, ['PRJ', 'TEAM', 'TSK', 'TTK'], true)
+                            ? 'There is a new message in this ' . $pmNoun($commentDoctype) . ', please check.'
+                            : 'There is a new comment in this document, please check.',
                         'comment'    => \Illuminate\Support\Str::limit(TrMessage::plainText($row->message), 500),
                         'cpnyid'     => $row->cpny_id,
                         'url'        => $cfg['url'],
                         'by'         => $row->name,
                         'updated_at' => $row->message_date,
-                    ]);
+                    ], $pmExtra($commentDoctype, $row, $doc)));
                 }
             }
         } catch (\Throwable $e) {
@@ -1229,6 +1251,32 @@ class DocumentNotificationService
             }));
         } catch (\Throwable $e) {
             Log::warning('DocumentNotificationService: Legal Agreement documents reminder failed', ['err' => $e->getMessage()]);
+        }
+
+        // ── Vendor evaluations waiting for this user (Level 1 approver of the SPP document) ──
+        //    One summary item per day: the date in the key makes it a fresh notification each day until they are filled.
+        try {
+            if ($notificationUser) {
+                $waiting = \App\Http\Controllers\EvaluasiVendorController::waitingFor($notificationUser);
+                if ($waiting->isNotEmpty()) {
+                    $today   = today('Asia/Jakarta');
+                    $overdue = $waiting->filter(fn ($r) => $r->end_date && Carbon::parse($r->end_date)->lt($today))->count();
+                    $data = $data->concat([[
+                        'key'        => 'EVWAIT_' . strtoupper($username) . '_' . $today->format('Ymd'),
+                        'hid'        => null,
+                        'docid'      => 'Evaluasi Vendor',
+                        'status'     => 'EVAL_WAITING',
+                        'label'      => 'Evaluation Waiting',
+                        'message'    => $waiting->count() . ' vendor evaluation(s) are waiting for you' . ($overdue ? " ({$overdue} overdue)." : '.'),
+                        'cpnyid'     => null,
+                        'url'        => '/evaluasivendor',
+                        'by'         => null,
+                        'updated_at' => $today->copy()->setTime(7, 30),
+                    ]]);
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('DocumentNotificationService: vendor evaluation reminder failed', ['err' => $e->getMessage()]);
         }
 
         // ── Tenancy Support > Calendar Event: ongoing and upcoming events, for Tenant Relation ──

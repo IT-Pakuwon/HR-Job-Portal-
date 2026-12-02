@@ -51,8 +51,8 @@
                     </div>
                     <div class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_2fr]">
                         <label class="{{ $lbl }}"><span>Tanggal Evaluasi</span><input type="date" name="vendor_perfomance_date" required value="{{ old('vendor_perfomance_date', $evaluation->vendor_perfomance_date) }}" class="{{ $ctl }}" style="{{ $box }}"></label>
-                        <label class="{{ $lbl }}"><span>Periode Mulai</span><input type="date" name="vendor_perfomance_start_date" required value="{{ old('vendor_perfomance_start_date', $evaluation->vendor_perfomance_start_date) }}" class="{{ $ctl }}" style="{{ $box }}"></label>
-                        <label class="{{ $lbl }}"><span>Periode Selesai</span><input type="date" name="vendor_perfomance_end_date" required value="{{ old('vendor_perfomance_end_date', $evaluation->vendor_perfomance_end_date) }}" class="{{ $ctl }}" style="{{ $box }}"></label>
+                        <label class="{{ $lbl }}"><span>Periode Mulai</span><input type="date" name="vendor_perfomance_start_date" required readonly tabindex="-1" aria-readonly="true" title="Set automatically, cannot be changed" value="{{ old('vendor_perfomance_start_date', $evaluation->vendor_perfomance_start_date) }}" class="{{ $ctl }} pointer-events-none cursor-not-allowed bg-gray-50 text-gray-500 dark:bg-white/5" style="{{ $box }}"></label>
+                        <label class="{{ $lbl }}"><span>Periode Selesai</span><input type="date" name="vendor_perfomance_end_date" required readonly tabindex="-1" aria-readonly="true" title="Set automatically, cannot be changed" value="{{ old('vendor_perfomance_end_date', $evaluation->vendor_perfomance_end_date) }}" class="{{ $ctl }} pointer-events-none cursor-not-allowed bg-gray-50 text-gray-500 dark:bg-white/5" style="{{ $box }}"></label>
                         <div class="sf-field {{ $lbl }} sm:col-span-3 xl:col-span-1"><span>Jenis Pekerjaan / Template <span class="text-red-600">*</span></span>
                             <select name="template_vpe_id" id="template-select" required aria-label="Jenis Pekerjaan / Template" class="w-full">
                                 <option value="">Pilih jenis pekerjaan</option>
@@ -66,14 +66,22 @@
                         <div class="flex items-center gap-3">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a1 1 0 001-1V4a1 1 0 00-1-1H5a1 1 0 00-1 1v16a1 1 0 001 1z"/></svg></span>
                             <div>
-                                <div class="flex flex-wrap items-center gap-3">
-                                    <h2 class="text-base font-bold text-gray-800 dark:text-white">Aspek Penilaian (KPI)</h2>
-                                    @include('pages.evaluasivendor.partials.score-guide-button')
+                                <h2 class="text-base font-bold text-gray-800 dark:text-white">Aspek Penilaian (KPI)</h2>
+                                <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-gray-400">
+                                    <span class="inline-flex items-center gap-1.5">Skor
+                                        @foreach ([1 => 40, 2 => 60, 3 => 80, 4 => 100, 5 => 120] as $skor => $nilai)
+                                            <span class="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 tabular-nums dark:bg-white/10"><b class="font-semibold text-gray-700 dark:text-gray-200">{{ $skor }}</b><span aria-hidden="true">→</span>{{ $nilai }}</span>
+                                        @endforeach
+                                    </span>
+                                    <span class="hidden h-3 w-px bg-gray-200 dark:bg-gray-600 sm:inline-block" aria-hidden="true"></span>
+                                    <span>Nilai terbobot = nilai × bobot / 100</span>
                                 </div>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">Skor 1–5 dikonversi ke nilai 40, 60, 80, 100, 120. Nilai terbobot = nilai × bobot / 100.</p>
                             </div>
                         </div>
-                        <span id="kpi-progress" class="hidden rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-600 shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-600"></span>
+                        <div class="flex items-center gap-3">
+                            <span id="kpi-progress" class="hidden rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-600 shadow-sm ring-1 ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-600"></span>
+                            @include('pages.evaluasivendor.partials.score-guide-button')
+                        </div>
                     </div>
                     <p id="template-error" class="p-4 text-sm text-gray-500" role="status">{{ $creating ? 'Pilih template untuk menampilkan kriteria evaluasi.' : '' }}</p>
                     <div class="overflow-x-auto" style="overflow-y:hidden"><table class="w-full text-left text-sm" id="rating-table" style="table-layout:fixed;min-width:1100px;overflow-wrap:anywhere">

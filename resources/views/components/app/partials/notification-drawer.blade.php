@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <ul class="min-h-0 flex-1 overflow-y-auto bg-gray-50 px-3 pb-4 dark:bg-black/20">
+    <ul class="no-scrollbar min-h-0 flex-1 overflow-y-auto bg-gray-50 px-3 pb-4 dark:bg-black/20">
 
         <template x-if="inTab(otherItems, tab).length === 0">
             <li class="flex flex-col items-center px-6 py-24 text-center">

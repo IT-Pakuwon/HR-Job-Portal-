@@ -46,10 +46,13 @@
 
     <!-- SIDEBAR BUTTON -->
     <button @click="menuButton()" data-rail-toggle
-        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-sky-50 hover:text-sky-600 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-sky-400">
         <span class="sr-only">Open menu</span>
-        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
         </svg>
     </button>
 

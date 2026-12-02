@@ -1053,8 +1053,8 @@
     .dark .sb-root .sb-item--btn[aria-expanded="true"]:hover { background: rgba(255, 255, 255, .05); }
 
     .dark .sb-root .sb-item.is-active {
-        background: linear-gradient(90deg, rgba(14, 165, 233, .16), rgba(14, 165, 233, .04));
-        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .18);
+        background: rgba(14, 165, 233, .12);
+        box-shadow: none;
         color: #fff;
     }
 
@@ -1063,7 +1063,7 @@
 
     .dark .sb-root .sb-item.is-active::before {
         background: var(--color-sky-400, #38bdf8);
-        box-shadow: 0 0 12px var(--color-sky-400, #38bdf8);
+        box-shadow: none;
     }
 
     .dark .sb-root .sb-sublist { border-left-color: rgba(255, 255, 255, .09); }
@@ -1532,7 +1532,7 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 2px rgba(2, 132, 199, .18);
         color: var(--color-sky-900, #0c4a6e);
         font-size: .8125rem;
-        font-weight: 600;
+        font-weight: 500;
         letter-spacing: .01em;
     }
 
@@ -1611,7 +1611,7 @@
     .sb-root .sb-logo {
         padding: 0;
         background: none;
-        border-radius: 0;
+        border-radius: 8px;
         box-shadow: none;
     }
 

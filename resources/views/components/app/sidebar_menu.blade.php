@@ -131,6 +131,9 @@
                 $menuSearchIndex = $menuSearchIndex->values();
             @endphp
 
+{{-- same list the sidebar search uses; the header's global search (x-app.global-search) reads it to offer menu results --}}
+<script>window.__menuSearchIndex = {!! $menuSearchIndex->toJson() !!};</script>
+
 {{-- an anonymous component does not see the layout's variables, so read the preference here too (same rule as layouts/app) --}}
 @php
     $isRail = auth()->check()
@@ -162,6 +165,12 @@
         <!-- SIDEBAR HEADER -->
         <div class="sb-header sb-header--profile">
             @if (auth()->check())
+                <div class="sb-brand mb-3 flex flex-row items-center justify-center gap-2 px-1">
+                    <img src="{{ asset('images/Logo Pakuwon.png') }}" alt="Pakuwon Logo" class="sb-logo" />
+                    <span class="sb-title">
+                        {{ config('app.name', 'Pakuwon System') }}
+                    </span>
+                </div>
                 <div class="sb-card sb-card--top">
                     <x-dropdown-profile variant="sidebar" />
                 </div>

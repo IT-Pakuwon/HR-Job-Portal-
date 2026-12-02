@@ -349,6 +349,26 @@
         searchFields: (r) => [r.docid, r.cpny_id, r.vendorname, r.keperluan],
     };
 
+    // ── Waiting Evaluation Vendor: SPK / contract periods the user still has to evaluate ──
+    types['eval-vendor-waiting'] = {
+        icon: '⭐', badgeBg: 'bg-amber-100 dark:bg-amber-900/30',
+        title: (r) => (r.source_type === 'KONTRAK' && r.period_no ? `${r.docid} · Period ${r.period_no}` : r.docid),
+        // A later contract period is listed but not openable: clicking it explains that the earlier period comes first.
+        link: (r) => (r.blocked ? null : r.url),
+        rowAttr: (r) => (r.blocked
+            ? `class="cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/30" data-eval-blocked="Period ${esc(r.first_period_no)} has not been evaluated yet. Please fill Period ${esc(r.first_period_no)} first before Period ${esc(r.period_no)}."`
+            : 'class=""'),
+        statusValue: (r) => (r.overdue ? 'OVERDUE' : 'DUE'),
+        status: (r) => (r.overdue ? pill('Overdue', 'bg-red-100 text-red-700 border-red-200') : pill('Not yet due', 'bg-sky-100 text-sky-700 border-sky-200')),
+        fields: (r) => [field('Type', r.source_type), field('Vendor', r.vendorname), field('Company', r.cpny_id), field('Dept', r.department_id), field('Period', joinDot([r.period_start, r.period_end]).replace(' • ', ' – ')), field('Job', r.keperluan)],
+        searchFields: (r) => [r.docid, r.vendorname, r.cpny_id, r.department_id, r.keperluan],
+    };
+
+    document.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-eval-blocked]');
+        if (row && window.Swal) Swal.fire({ icon: 'warning', title: 'Fill the previous period first', text: row.dataset.evalBlocked, confirmButtonText: 'OK' });
+    });
+
     // ── Zoom panel: meetings by email invitation; recordings are read from Zoom only when a row asks for them ──
     const zoomRec = {}; // docid -> { open, loading, files, passcode, message }; kept here so the 20s refresh doesn't close it
     types['zoom'] = {

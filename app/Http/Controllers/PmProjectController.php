@@ -68,6 +68,15 @@ class PmProjectController extends Controller
     // get every active Team; everyone else must have Project access (module
     // access) and be an explicit tr_team_member (Captain or Member) of the
     // Team — Teams are not department-scoped like the old ms_group.
+    // Teams the user is an explicit member of — admins get no bypass. Used
+    // for linking a NEW Project to Teams.
+    private function memberTeamIds()
+    {
+        return TrTeamMember::where('status', 'A')
+            ->whereRaw('lower(username) = ?', [strtolower(trim(Auth::user()->username))])
+            ->pluck('team_id');
+    }
+
     private function myTeams()
     {
         $user = Auth::user();
@@ -531,8 +540,10 @@ class PmProjectController extends Controller
             ->groupBy('team_id')
             ->pluck('total', 'team_id');
 
+        $memberTeamIds = $this->memberTeamIds();
         $teamsOut = $teams->map(fn ($t) => [
             'team_id' => $t->team_id,
+            'is_member' => $memberTeamIds->contains($t->team_id),
             'eid' => Hashids::encode($t->id, self::TEAM_EID_TAG),
             'team_name' => $t->team_name,
             'member_count' => (int) ($memberCounts[$t->team_id] ?? 0),
@@ -697,8 +708,9 @@ class PmProjectController extends Controller
         ]);
 
         $teamIds = collect($request->input('team_ids', []))->unique()->values();
+        // myTeams(): the user's own Teams, or every Team for PROADMINACCESS.
         $myTeamIds = $this->myTeams()->pluck('team_id');
-        abort_unless($teamIds->every(fn ($t) => $myTeamIds->contains($t)) || $this->hasAdminAccess(), 403);
+        abort_unless($teamIds->every(fn ($t) => $myTeamIds->contains($t)), 403, 'You can only link Teams you have access to.');
 
         $picEntries = $request->input('pics', []);
         $this->validatePicEntries($picEntries, $teamIds->all());

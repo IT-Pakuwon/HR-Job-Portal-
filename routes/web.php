@@ -329,7 +329,7 @@ Route::middleware(['auth'])->group(function () {
             ->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists();
         abort_unless($allowed && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
 
-        return view('pages.performance-management.appraisals');
+        return app(\App\Http\Controllers\PerformanceAppraisalController::class)->index();
     })->name('performance-management.appraisals.index');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');
@@ -2015,6 +2015,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{taskId}/cover', 'uploadCover')->name('cover.store');
             Route::delete('/{taskId}/cover', 'destroyCover')->name('cover.destroy');
             Route::delete('/{taskId}', 'destroy')->name('destroy');
+            Route::post('/statuses/reorder', 'reorderStatuses')->name('statuses.reorder');
             Route::post('/statuses', 'storeStatus')->name('statuses.store');
             Route::put('/statuses/{statusId}', 'updateStatusColumn')->name('statuses.update');
             Route::delete('/statuses/{statusId}', 'destroyStatusColumn')->name('statuses.destroy');
@@ -2086,6 +2087,7 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/{taskId}/cover', 'destroyCover')->name('cover.destroy');
             Route::get('/{taskId}/activity', 'activity')->name('activity');
             Route::delete('/{taskId}', 'destroy')->name('destroy');
+            Route::post('/statuses/reorder', 'reorderStatuses')->name('statuses.reorder');
             Route::post('/statuses', 'storeStatus')->name('statuses.store');
             Route::put('/statuses/{statusId}', 'updateStatusColumn')->name('statuses.update');
             Route::delete('/statuses/{statusId}', 'destroyStatusColumn')->name('statuses.destroy');
@@ -3429,6 +3431,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('evaluasivendor')->name('evaluasivendor')->group(function () {
         Route::get('/', [EvaluasiVendorController::class, 'indexEvaluasi'])->middleware('access:EVALVENDOR,VIEW');
         Route::get('/json', [EvaluasiVendorController::class, 'jsonEvaluasi'])->name('.json')->middleware('access:EVALVENDOR,VIEW');
+        Route::get('/waiting-json', [EvaluasiVendorController::class, 'waitingJsonEvaluasi'])->name('.waiting')->middleware('access:EVALVENDOR,VIEW');
         Route::get('/ratings', [EvaluasiVendorController::class, 'ratingsEvaluasi'])->name('.ratings')->middleware('access:EVALVENDOR,VIEW');
         Route::get('/create', [EvaluasiVendorController::class, 'createEvaluasi'])->name('.create')->middleware('access:EVALVENDOR,CREATE');
         Route::get('/templates/{template}', [EvaluasiVendorController::class, 'templateEvaluasi'])->name('.template')->middleware('access:EVALVENDOR,VIEW');

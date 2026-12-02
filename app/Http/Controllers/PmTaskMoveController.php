@@ -92,6 +92,12 @@ class PmTaskMoveController extends Controller
         return MsTeam::where('status', 'A')->whereIn('team_id', $memberOf)->pluck('team_id');
     }
 
+    // Teams a task may be moved INTO: members' own Teams; admins get every Team.
+    private function destinationTeamIds(): Collection
+    {
+        return $this->myTeamIds();
+    }
+
     // Same rule as PmTaskController::project(): member of a linked Team,
     // a USER PIC, the creator — or an admin.
     private function myProjectIds(): Collection
@@ -145,7 +151,7 @@ class PmTaskMoveController extends Controller
     // columns — the Move dialog's two pickers.
     public function targets()
     {
-        $teamIds = $this->myTeamIds();
+        $teamIds = $this->destinationTeamIds();
         $projectIds = $this->myProjectIds();
 
         $cols = ['status_id', 'status_name', 'color', 'sort_order'];
@@ -186,7 +192,8 @@ class PmTaskMoveController extends Controller
 
         abort_if($fromType === $toType && $fromId === $toId, 422, 'The task is already on this board.');
         abort_unless($this->boardIds($fromType)->contains($fromId), 403);
-        abort_unless($this->boardIds($toType)->contains($toId), 403, 'You don\'t have access to that '.strtolower($to['label']).'.');
+        $destIds = $toType === 'TEAM' ? $this->destinationTeamIds() : $this->myProjectIds();
+        abort_unless($destIds->contains($toId), 403, 'You don\'t have access to that ' . strtolower($to['label']) . '.');
 
         $destStatuses = $to['status']::where($to['scope_col'], $toId)->where('status', 'A')->get(['status_id', 'status_name']);
         abort_unless($destStatuses->contains('status_id', $request->status_id), 422, 'Pick a status column on the destination board.');

@@ -72,15 +72,19 @@
                 <div x-show="sidebarOpen" x-cloak class="border-t border-gray-100 p-3 dark:border-white/[0.06]">
                     <p class="mb-2 flex items-center gap-1.5 px-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
                         <i class="fas fa-users text-[0.625rem]"></i> Teams
+                        <button type="button" @click="toggleSidebarSort('team')" :title="teamSort === 'asc' ? 'Sorted A–Z (click for Z–A)' : 'Sorted Z–A (click for A–Z)'"
+                            class="ml-auto rounded px-1.5 py-0.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
+                            <i class="fas text-[0.625rem]" :class="teamSort === 'asc' ? 'fa-arrow-down-a-z' : 'fa-arrow-down-z-a'"></i>
+                        </button>
                     </p>
                     <div class="space-y-0.5">
                         <template x-for="t in teams" :key="t.team_id">
-                            <div class="group flex items-center rounded-lg"
+                            <div class="group flex items-center rounded-lg transition-all duration-200 ease-out hover:translate-x-0.5"
                                 :class="teamId === t.team_id ? 'bg-indigo-50 dark:bg-indigo-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'">
                                 <button @click="selectTeam(t.team_id)"
                                     class="flex min-w-0 flex-1 items-center gap-2 truncate px-2.5 py-2 text-left text-sm transition"
                                     :class="teamId === t.team_id ? 'font-medium text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'">
-                                    <i class="fas fa-user-group text-xs" :class="teamId === t.team_id ? 'text-indigo-500' : 'text-gray-400'"></i>
+                                    <i class="fas fa-user-group text-xs transition-transform duration-200 group-hover:scale-125" :class="teamId === t.team_id ? 'text-indigo-500' : 'text-gray-400'"></i>
                                     <span class="truncate" x-text="t.team_name"></span>
                                     <span x-show="unreadOf('TEAM', t.team_id)" x-text="unreadLabel(unreadOf('TEAM', t.team_id))" title="Unread messages" class="pm-unread ml-auto"></span>
                                 </button>
@@ -98,15 +102,19 @@
                 <div x-show="sidebarOpen" x-cloak class="border-t border-gray-100 p-3 dark:border-white/[0.06]">
                     <p class="mb-2 flex items-center gap-1.5 px-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
                         <i class="fas fa-folder text-[0.625rem]"></i> Projects
+                        <button type="button" @click="toggleSidebarSort('project')" :title="projectSort === 'asc' ? 'Sorted A–Z (click for Z–A)' : 'Sorted Z–A (click for A–Z)'"
+                            class="ml-auto rounded px-1.5 py-0.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
+                            <i class="fas text-[0.625rem]" :class="projectSort === 'asc' ? 'fa-arrow-down-a-z' : 'fa-arrow-down-z-a'"></i>
+                        </button>
                     </p>
                     <div class="max-h-[60vh] space-y-0.5 overflow-y-auto">
                         <template x-for="p in projects" :key="p.project_id">
-                            <div class="group flex items-center rounded-lg"
+                            <div class="group flex items-center rounded-lg transition-all duration-200 ease-out hover:translate-x-0.5"
                                 :class="projectId === p.project_id ? 'bg-indigo-50 dark:bg-indigo-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'">
                                 <button @click="selectProject(p.project_id)"
                                     class="flex min-w-0 flex-1 items-center gap-2 truncate px-2.5 py-2 text-left text-sm transition"
                                     :class="projectId === p.project_id ? 'font-medium text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'">
-                                    <i class="fas shrink-0 text-xs" :class="projectId === p.project_id ? 'fa-folder-open' : 'fa-folder'" :style="`color:${statusColor(p.status_id)}`"></i>
+                                    <i class="fas shrink-0 text-xs transition-transform duration-200 group-hover:scale-125" :class="projectId === p.project_id ? 'fa-folder-open' : 'fa-folder'" :style="`color:${statusColor(p.status_id)}`"></i>
                                     <span class="truncate" x-text="p.project_name"></span>
                                     <span x-show="unreadOf('PRJ', p.project_id)" x-text="unreadLabel(unreadOf('PRJ', p.project_id))" title="Unread messages" class="pm-unread ml-auto"></span>
                                 </button>
@@ -1358,6 +1366,8 @@
                 pendingOpenTaskEid: opts.openTaskEid || null,
                 pendingOpenChatTaskId: opts.openChatTaskId || null,
                 teams: [],
+                teamSort: (() => { try { return localStorage.getItem('pm_sidebar_teamSort') === 'desc' ? 'desc' : 'asc'; } catch (e) { return 'asc'; } })(),
+                projectSort: (() => { try { return localStorage.getItem('pm_sidebar_projectSort') === 'desc' ? 'desc' : 'asc'; } catch (e) { return 'asc'; } })(),
                 statuses: [],
                 availableStatuses: [],
                 newStatusName: '',
@@ -1670,6 +1680,21 @@
                     });
                 },
 
+                // A–Z / Z–A order of the sidebar lists, remembered per browser.
+                applySidebarSort() {
+                    const cmp = (key, dir) => (x, y) => (dir === 'desc' ? -1 : 1)
+                        * String(x[key] || '').localeCompare(String(y[key] || ''), undefined, { sensitivity: 'base', numeric: true });
+                    this.teams = [...this.teams].sort(cmp('team_name', this.teamSort));
+                    this.projects = [...this.projects].sort(cmp('project_name', this.projectSort));
+                    window.PM_ALL_TEAMS = this.teams;
+                },
+                toggleSidebarSort(kind) {
+                    const key = kind === 'team' ? 'teamSort' : 'projectSort';
+                    this[key] = this[key] === 'asc' ? 'desc' : 'asc';
+                    try { localStorage.setItem('pm_sidebar_' + key, this[key]); } catch (e) {}
+                    this.applySidebarSort();
+                },
+
                 // Sidebar (Teams / Projects lists) — always unscoped, loaded once.
                 loadSidebar() {
                     $.get('{{ route('projects.board-data') }}', {}, (res) => {
@@ -1677,7 +1702,7 @@
                         this.statuses = res.statuses;
                         this.availableStatuses = res.availableStatuses;
                         this.projects = res.projects;
-                        window.PM_ALL_TEAMS = res.teams;
+                        this.applySidebarSort();
 
                         if (!this.defaultApplied) {
                             this.defaultApplied = true;
@@ -2222,8 +2247,8 @@
                         const sortKey = kanbanSortOf(boardId, status.status_id);
                         const items = sortKanbanCards(this.teamTasks.filter(t => t.status_id === status.status_id), sortKey);
                         const col = $(`
-                            <div class="w-72 shrink-0 rounded-lg" style="background:${hexToRgba(status.color, 0.08)}">
-                                <div class="group flex items-center gap-2 px-3 py-2.5">
+                            <div class="status-col w-72 shrink-0 rounded-lg" data-status-id="${status.status_id}" style="background:${hexToRgba(status.color, 0.08)}">
+                                <div class="status-col-head group flex cursor-grab items-center gap-2 px-3 py-2.5 active:cursor-grabbing" title="Drag to reorder">
                                     <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${status.color}"></span>
                                     <span class="truncate text-sm font-semibold text-gray-700 dark:text-gray-200">${this.escapeHtml(status.status_name)}</span>
                                     <button type="button" class="edit-status-btn shrink-0 rounded p-1 text-gray-400 transition hover:bg-gray-200 hover:text-indigo-600 dark:text-gray-500 dark:hover:bg-gray-700 dark:hover:text-indigo-300" title="Edit status name & color">
@@ -2239,7 +2264,7 @@
                                 </div>
                                 <div class="px-2 pb-2">
                                     <button class="add-card-btn flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 px-2 py-2 text-xs font-medium text-gray-400 transition hover:border-indigo-300 hover:bg-white/60 hover:text-indigo-500 dark:border-gray-700 dark:hover:border-indigo-500/60 dark:hover:bg-gray-800 dark:hover:text-indigo-400">
-                                        <i class="fas fa-plus text-[0.625rem]"></i> Add card
+                                        <i class="fas fa-plus text-[0.625rem]"></i> Add task
                                     </button>
                                 </div>
                                 <div class="kanban-col space-y-2 px-2 pb-2 min-h-[40px]" data-status-id="${status.status_id}"></div>
@@ -2279,6 +2304,24 @@
                     panel.append(wrap);
                     panel.scrollLeft(scrollLeft);
                     this.updateKanbanArrows();
+
+                    // Drag a column by its header to reorder; the new order is
+                    // saved as ms_*_task_status.sort_order for this board.
+                    Sortable.create(wrap[0], {
+                        animation: 150,
+                        draggable: '.status-col',
+                        handle: '.status-col-head',
+                        filter: 'button',
+                        preventOnFilter: false,
+                        onEnd: (evt) => {
+                            if (evt.oldIndex === evt.newIndex) return;
+                            const order = wrap.children('.status-col').map((i, c) => c.dataset.statusId).get();
+                            const byId = Object.fromEntries(this.teamTaskStatuses.map(s => [s.status_id, s]));
+                            this.teamTaskStatuses = order.map(id => byId[id]).filter(Boolean);
+                            $.post(`${this.taskApiBase}/statuses/reorder`, { order, _token: '{{ csrf_token() }}' })
+                                .fail(xhr => { toastr.error(xhr.responseJSON?.message || 'Could not save the column order.'); this.refreshTaskBoard(); });
+                        }
+                    });
 
                     panel.find('.kanban-col').each((i, el) => {
                         Sortable.create(el, {
@@ -3439,9 +3482,10 @@
             // both would append their own People group and list everyone twice.
             const token = ($select.data('picLoad') || 0) + 1;
             $select.data('picLoad', token);
-            const allTeams = window.PM_ALL_TEAMS || [];
-
             const selectedKeys = selectedPicEntries.map(e => `${e.pic_type}:${e.pic_type === 'TEAM' ? e.team_id : e.username}`);
+            // The board feed already holds only the Teams this user has
+            // access to (own Teams; every Team for a Project admin).
+            const allTeams = window.PM_ALL_TEAMS || [];
 
             // No Teams is fine — a Project can be people-only, so the
             // People group below still loads.
