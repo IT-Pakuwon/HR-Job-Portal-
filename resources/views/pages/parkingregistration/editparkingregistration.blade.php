@@ -297,6 +297,9 @@
                                                     class="employeeSelect hidden h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                                     @if ($d->username)
                                                         <option value="{{ $d->username }}" selected>{{ $d->nama }}</option>
+                                                    @elseif ($d->nama)
+                                                        {{-- Non-user name (vehicle/parking master): username is null, still show the saved name --}}
+                                                        <option value="OPRVEHICLES|{{ $d->nama }}" selected>{{ $d->nama }}</option>
                                                     @endif
                                                 </select>
 

@@ -3431,6 +3431,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('evaluasivendor')->name('evaluasivendor')->group(function () {
         Route::get('/', [EvaluasiVendorController::class, 'indexEvaluasi'])->middleware('access:EVALVENDOR,VIEW');
         Route::get('/json', [EvaluasiVendorController::class, 'jsonEvaluasi'])->name('.json')->middleware('access:EVALVENDOR,VIEW');
+        Route::get('/waiting-json', [EvaluasiVendorController::class, 'waitingJsonEvaluasi'])->name('.waiting')->middleware('access:EVALVENDOR,VIEW');
         Route::get('/ratings', [EvaluasiVendorController::class, 'ratingsEvaluasi'])->name('.ratings')->middleware('access:EVALVENDOR,VIEW');
         Route::get('/create', [EvaluasiVendorController::class, 'createEvaluasi'])->name('.create')->middleware('access:EVALVENDOR,CREATE');
         Route::get('/templates/{template}', [EvaluasiVendorController::class, 'templateEvaluasi'])->name('.template')->middleware('access:EVALVENDOR,VIEW');

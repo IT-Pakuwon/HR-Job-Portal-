@@ -784,7 +784,7 @@
                                         wajib diupload.
                                     </div>
 
-                                    <div class="flex flex-col gap-3">
+                                    <div class="mt-2 flex flex-col rounded-lg border border-gray-200 px-4 dark:border-gray-700">
                                         @php
                                             $kontrakDocs = $kontrakDocs ?? collect();
                                         @endphp
@@ -796,36 +796,30 @@
                                                 $label = $doc->kontrakdocument_descr ?: 'Doc ' . $docId;
                                             @endphp
 
-                                            <div class="kontrak-doc-row rounded-lg border border-gray-200 p-3 dark:border-gray-700"
+                                            <div class="kontrak-doc-row flex flex-col gap-2 border-b border-gray-100 py-3 last:border-b-0 dark:border-gray-700 sm:flex-row sm:items-center sm:gap-4"
                                                 data-docid="{{ $docId }}"
                                                 data-required="{{ $required ? 1 : 0 }}">
-                                                <div class="flex items-start justify-between gap-3">
+                                                <div class="flex min-w-0 items-center gap-3 sm:w-[44%]">
+                                                    <span
+                                                        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                                        {{ $doc->kontrakdocument_order }}
+                                                    </span>
                                                     <div class="min-w-0">
-                                                        <div class="flex flex-col gap-3">
-                                                            <div
-                                                                class="truncate font-semibold text-gray-800 dark:text-gray-100">
-                                                                {{ $doc->kontrakdocument_order }}. {{ $label }}
-                                                            </div>
-
-                                                            @if ($required)
-                                                                <span
-                                                                    class="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-200">
-                                                                    Mandatory
-                                                                </span>
-                                                            @else
-                                                                <span
-                                                                    class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-200">
-                                                                    Optional
-                                                                </span>
-                                                            @endif
+                                                        <div class="text-sm font-medium text-gray-800 dark:text-gray-100">
+                                                            {{ $label }}
                                                         </div>
+                                                        @if ($required)
+                                                            <span class="text-xs font-semibold text-red-600 dark:text-red-400">Mandatory</span>
+                                                        @else
+                                                            <span class="text-xs text-gray-400 dark:text-gray-500">Optional</span>
+                                                        @endif
                                                     </div>
                                                 </div>
 
-                                                <div class="flex flex-col gap-3">
+                                                <div class="min-w-0 flex-1">
                                                     <input type="file"
                                                         name="kontrak_attachments[{{ $docId }}]"
-                                                        class="kontrakFileInput flex-grow cursor-pointer rounded-lg border border-gray-300 bg-white py-0 pr-3 text-sm text-gray-600 shadow-sm transition file:mr-4 file:h-[42px] file:cursor-pointer file:border-0 file:bg-blue-50 file:px-4 file:text-sm file:font-medium file:text-blue-700 hover:file:bg-blue-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:file:bg-gray-600 dark:file:text-gray-100"
+                                                        class="kontrakFileInput block w-full min-w-0 cursor-pointer rounded-lg border border-dashed border-gray-300 bg-white text-sm text-gray-500 transition file:mr-3 file:cursor-pointer file:border-0 file:bg-gray-100 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-gray-700 hover:border-gray-400 hover:file:bg-gray-200 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:file:bg-gray-600 dark:file:text-gray-100"
                                                         {{ $required ? 'required' : '' }}>
                                                 </div>
 

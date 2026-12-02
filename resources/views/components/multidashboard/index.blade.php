@@ -37,6 +37,15 @@
             @include('components.multidashboard.my-activity', ['combined' => true])
         @endif
 
+        @php
+            // "Waiting Evaluation Vendor" tab: only for users who may open the Evaluasi Vendor screen.
+            $canEvalVendor = auth()->check() && \App\Models\SysAccessRight::whereIn('role_id', \App\Models\SysUserRole::where('username', auth()->user()->username)->where('status', 'A')->pluck('role_id'))
+                ->where('screen_id', 'EVALVENDOR')->where('access_name', 'VIEW')->where('access_right', true)->where('status', 'A')->exists();
+        @endphp
+        @if(View::exists($viewPath) && !in_array($dashboardComponent, ['dashboard-om', 'dashboard-gm'], true) && $canEvalVendor)
+            @include('components.multidashboard.eval-waiting-tab')
+        @endif
+
     </div>
 
     @include('partials.update-notification-panel')

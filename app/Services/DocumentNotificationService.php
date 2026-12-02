@@ -1253,6 +1253,32 @@ class DocumentNotificationService
             Log::warning('DocumentNotificationService: Legal Agreement documents reminder failed', ['err' => $e->getMessage()]);
         }
 
+        // ── Vendor evaluations waiting for this user (Level 1 approver of the SPP document) ──
+        //    One summary item per day: the date in the key makes it a fresh notification each day until they are filled.
+        try {
+            if ($notificationUser) {
+                $waiting = \App\Http\Controllers\EvaluasiVendorController::waitingFor($notificationUser);
+                if ($waiting->isNotEmpty()) {
+                    $today   = today('Asia/Jakarta');
+                    $overdue = $waiting->filter(fn ($r) => $r->end_date && Carbon::parse($r->end_date)->lt($today))->count();
+                    $data = $data->concat([[
+                        'key'        => 'EVWAIT_' . strtoupper($username) . '_' . $today->format('Ymd'),
+                        'hid'        => null,
+                        'docid'      => 'Evaluasi Vendor',
+                        'status'     => 'EVAL_WAITING',
+                        'label'      => 'Evaluation Waiting',
+                        'message'    => $waiting->count() . ' vendor evaluation(s) are waiting for you' . ($overdue ? " ({$overdue} overdue)." : '.'),
+                        'cpnyid'     => null,
+                        'url'        => '/evaluasivendor',
+                        'by'         => null,
+                        'updated_at' => $today->copy()->setTime(7, 30),
+                    ]]);
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('DocumentNotificationService: vendor evaluation reminder failed', ['err' => $e->getMessage()]);
+        }
+
         // ── Tenancy Support > Calendar Event: ongoing and upcoming events, for Tenant Relation ──
         try {
             if ($notificationUser && $notificationUser->hasRole('ACCESSTR')) {

@@ -66,6 +66,11 @@ class GlobalSearchController extends Controller
         $q = trim((string) $request->query('q'));
         if (mb_strlen($q) < 2) return response()->json(['data' => []]);
 
+        // Admins search every document: no company / department / creator scoping.
+        if (in_array('admin', (array) $user->roles())) {
+            return response()->json(['data' => $this->format($this->adminResults($q))]);
+        }
+
         $cpnyIds = is_string($user->cpny_id)
             ? array_filter(array_map('trim', explode(',', $user->cpny_id)))
             : (array) $user->cpny_id;
@@ -214,7 +219,90 @@ class GlobalSearchController extends Controller
             Log::warning('GlobalSearchController: CS purchasing manager fetch failed', ['err' => $e->getMessage()]);
         }
 
-        $data = $results
+        return response()->json(['data' => $this->format($results)]);
+    }
+
+    // Every document the four views know about, plus tickets and Canvass sheets, matched by docid / info only.
+    private function adminResults(string $q)
+    {
+        $results = collect();
+
+        foreach (self::VIEWS as $view) {
+            try {
+                $driver = config("database.connections.{$view['connection']}.driver");
+                $likeOp = $driver === 'pgsql' ? 'ilike' : 'like';
+
+                $rows = DB::connection($view['connection'])->table($view['table'])
+                    ->where(function ($query) use ($q, $likeOp) {
+                        $query->where('docid', $likeOp, "%{$q}%")
+                              ->orWhere('infohd', $likeOp, "%{$q}%");
+                    })
+                    ->orderByDesc('docdate')
+                    ->limit(8)
+                    ->get();
+
+                $results = $results->concat($rows);
+            } catch (\Throwable $e) {
+                Log::warning('GlobalSearchController: admin view fetch failed', [
+                    'table' => $view['table'],
+                    'err'   => $e->getMessage(),
+                ]);
+            }
+        }
+
+        try {
+            $ticketRows = TrTicket::where(function ($query) use ($q) {
+                    $query->where('ticketid', 'ilike', "%{$q}%")
+                          ->orWhere('issue_summary', 'ilike', "%{$q}%")
+                          ->orWhere('issue_descr', 'ilike', "%{$q}%");
+                })
+                ->orderByDesc('ticketdate')
+                ->limit(8)
+                ->get(['id', 'ticketid', 'ticketdate', 'cpny_id', 'department_id', 'issue_summary', 'status']);
+
+            $results = $results->concat($ticketRows->map(fn ($r) => (object) [
+                'id'            => $r->id,
+                'docid'         => $r->ticketid,
+                'docdate'       => $r->ticketdate,
+                'cpnyid'        => $r->cpny_id,
+                'departementid' => $r->department_id,
+                'infohd'        => $r->issue_summary,
+                'status'        => $r->status,
+                'url'           => '/showticket',
+            ]));
+        } catch (\Throwable $e) {
+            Log::warning('GlobalSearchController: admin ticket fetch failed', ['err' => $e->getMessage()]);
+        }
+
+        try {
+            $csRows = TrCS::where(function ($query) use ($q) {
+                    $query->where('csid', 'ilike', "%{$q}%")
+                          ->orWhere('keperluan', 'ilike', "%{$q}%");
+                })
+                ->orderByDesc('csdate')
+                ->limit(8)
+                ->get(['id', 'csid', 'csdate', 'cpny_id', 'department_id', 'keperluan', 'status']);
+
+            $results = $results->concat($csRows->map(fn ($r) => (object) [
+                'id'            => $r->id,
+                'docid'         => $r->csid,
+                'docdate'       => $r->csdate,
+                'cpnyid'        => $r->cpny_id,
+                'departementid' => $r->department_id,
+                'infohd'        => $r->keperluan,
+                'status'        => $r->status,
+                'url'           => '/showcs',
+            ]));
+        } catch (\Throwable $e) {
+            Log::warning('GlobalSearchController: admin CS fetch failed', ['err' => $e->getMessage()]);
+        }
+
+        return $results;
+    }
+
+    private function format($results)
+    {
+        return $results
             ->unique('docid')
             ->sortByDesc('docdate')
             ->take(20)
@@ -229,8 +317,6 @@ class GlobalSearchController extends Controller
                 'href'       => rtrim($r->url, '/') . '/' . Hashids::encode($r->id),
             ])
             ->values();
-
-        return response()->json(['data' => $data]);
     }
 
     // A handful of doc types (e.g. ticket issue_summary) store rich-text with inline

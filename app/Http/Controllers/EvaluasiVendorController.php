@@ -45,23 +45,53 @@ class EvaluasiVendorController extends Controller
         return $query->whereIn($prefix.'department_id', $ids($user->department_id));
     }
 
+    /** Creator of the SPPB/SPPJ/SPPK/SPPT document (by sppbjktid); falls back to the SPK/contract creator. */
+    private function sppbjktCreator(string $table): string
+    {
+        $lookup = fn (string $sppTable, string $key) => "(SELECT x.created_by FROM {$sppTable} x WHERE x.{$key} = {$table}.sppbjktid LIMIT 1)";
+        return 'COALESCE('.$lookup('tr_sppb', 'sppbid').', '.$lookup('tr_sppj', 'sppjid').', '.$lookup('tr_sppk', 'sppkid').', '
+            .$lookup('tr_sppt', 'spptid').", {$table}.created_by) as created_by";
+    }
+
     private function sources()
     {
         $earliestEndDate = Carbon::now('Asia/Jakarta')->subDays(30)->toDateString();
-        $po = TrPO::query()->selectRaw("id as source_id, 'SPK' as source_type, ponbr as document_no, cpny_id, department_id, vendorid, vendorname, keperluan, spkstartworkingdate as start_date, spkendtworkingdate as end_date, created_by, status")
+        $po = TrPO::query()->selectRaw("id as source_id, 'SPK' as source_type, ponbr as document_no, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, spkstartworkingdate as start_date, spkendtworkingdate as end_date, ".$this->sppbjktCreator('tr_po').", status, NULL::int as period_no, NULL::int as first_period_no, spkstartworkingdate as work_start, spkendtworkingdate as work_end")
             ->where('potype', 'SPK')->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
             ->whereDate('spkendtworkingdate', '>=', $earliestEndDate);
-        $contract = TrKontrak::query()->selectRaw("id as source_id, 'KONTRAK' as source_type, kontrakid as document_no, cpny_id, department_id, vendorid, vendorname, keperluan, startdate as start_date, enddate as end_date, created_by, status")
+        // KONTRAK: one row per already-ended, unfilled 30-day period (period_no). first_period_no is the earliest one of the
+        // contract: only that one may be filled, later periods are listed but blocked until the earlier ones are done.
+        $kontrak = TrKontrak::query()->selectRaw("id, kontrakid, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, startdate::date as sd, enddate::date as ed, ".$this->sppbjktCreator('tr_kontrak').", status")
             ->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
             ->whereDate('enddate', '>=', $earliestEndDate);
-
+        $contract = DB::connection('pgsql')->query()->fromSub($kontrak, 'k')
+            ->crossJoin(DB::raw('LATERAL generate_series(1, CEIL((k.ed - k.sd + 1) / 30.0)::int) AS g(n)'))
+            ->whereRaw('LEAST(k.sd + 30 * g.n - 1, k.ed) < CURRENT_DATE')
+            ->whereRaw("NOT EXISTS (SELECT 1 FROM tr_vendor_perfomance e WHERE e.vendor_perfomance_type = 'KONTRAK' AND e.ponbr = k.kontrakid
+                AND e.cpny_id IS NOT DISTINCT FROM k.cpny_id AND e.deleted_at IS NULL AND e.vendor_perfomance_start_date::date = k.sd + 30 * (g.n - 1))")
+            ->selectRaw("k.id as source_id, 'KONTRAK' as source_type, k.kontrakid as document_no, k.sppbjktid, k.cpny_id, k.department_id, k.vendorid, k.vendorname, k.keperluan, (k.sd + 30 * (g.n - 1)) as start_date, LEAST(k.sd + 30 * g.n - 1, k.ed) as end_date, k.created_by, k.status, g.n as period_no, MIN(g.n) OVER (PARTITION BY k.id) as first_period_no, k.sd as work_start, k.ed as work_end");
         return $this->scopeEvaluasi(DB::connection('pgsql')->query()->fromSub($po->unionAll($contract), 'jobs'), 'jobs.');
+    }
+
+    /** SPPB/SPPJ/SPPK/SPPT numbers where the current user is the Level 1 approver (they fill the evaluation). */
+    private function level1Sppbjkt(): array
+    {
+        return TrApproval::query()->where('aprv_username', request()->user()->username)
+            ->whereRaw('CAST(aprv_leveling AS numeric) = 1')->whereIn('aprv_doctype', ['PB', 'PJ', 'PK', 'PT'])
+            ->whereNotNull('refnbr')->distinct()->pluck('refnbr')->all();
     }
 
     private function jobs()
     {
-        return $this->sources()->where(function ($jobs) {
-            $jobs->where('jobs.source_type', 'KONTRAK')->orWhere(function ($spk) {
+        $sources = $this->sources();
+        if (!request()->user()->isPrimaryAdmin()) {
+            $sources->whereIn('jobs.sppbjktid', $this->level1Sppbjkt());
+        }
+        return $sources->where(function ($jobs) {
+            // KONTRAK: shown while it has an unfilled, already-ended 30-day period (periods must be filled in order).
+            $jobs->where(function ($contract) {
+                $contract->where('jobs.source_type', 'KONTRAK')->whereNotNull('jobs.period_no');
+            })->orWhere(function ($spk) {
                 $spk->where('jobs.source_type', 'SPK')->whereNotExists(function ($query) {
                     $query->selectRaw('1')->from('tr_vendor_perfomance as e')
                         ->whereColumn('e.vendor_perfomance_type', 'jobs.source_type')
@@ -89,6 +119,62 @@ class EvaluasiVendorController extends Controller
             ->merge($this->evaluations()->whereNotNull('vendorname')->distinct()->pluck('vendorname'))->unique()->sort()->values();
 
         return view('pages.evaluasivendor.index', compact('stats', 'vendors'));
+    }
+
+    /**
+     * Vendor evaluations a user still has to fill (same list as the Jobs tab), for the bell notification.
+     * Works outside a web request too (scheduler refresh): the user is passed in, not read from the request.
+     * Primary admins and users without Evaluasi Vendor access get nothing.
+     */
+    public static function waitingFor(\App\Models\User $user): \Illuminate\Support\Collection
+    {
+        if ($user->isPrimaryAdmin()) {
+            return collect();
+        }
+        $roleIds = \App\Models\SysUserRole::where('username', $user->username)->where('status', 'A')->pluck('role_id');
+        $allowed = \App\Models\SysAccessRight::whereIn('role_id', $roleIds)->where('screen_id', 'EVALVENDOR')
+            ->where('access_name', 'VIEW')->where('access_right', true)->where('status', 'A')->exists();
+        if (!$allowed) {
+            return collect();
+        }
+
+        $request = request();
+        $original = $request->getUserResolver();
+        $request->setUserResolver(fn () => $user);
+        try {
+            return (new self)->jobs()->orderBy('end_date')->get();
+        } finally {
+            $request->setUserResolver($original);
+        }
+    }
+
+    /** Dashboard panel "Waiting Evaluation Vendor": the same Jobs list the user sees on the Evaluasi Vendor screen. */
+    public function waitingJsonEvaluasi(Request $request)
+    {
+        abort_unless($request->ajax(), 404);
+
+        $data = $this->jobs()->orderBy('end_date')->orderBy('source_id')->limit(500)->get()->map(function ($row) {
+            $fmt = fn ($d) => $d ? Carbon::parse($d)->format('j M Y') : null;
+            $overdue = $row->end_date && Carbon::parse($row->end_date)->lt(Carbon::today('Asia/Jakarta'));
+
+            return [
+                'docid' => $row->document_no,
+                'source_type' => $row->source_type,
+                'period_no' => $row->period_no,
+                'blocked' => $row->first_period_no !== null && (int) $row->period_no > (int) $row->first_period_no,
+                'first_period_no' => $row->first_period_no,
+                'cpny_id' => $row->cpny_id,
+                'department_id' => $row->department_id,
+                'vendorname' => $row->vendorname,
+                'keperluan' => $row->keperluan,
+                'period_start' => $fmt($row->start_date),
+                'period_end' => $fmt($row->end_date),
+                'overdue' => $overdue,
+                'url' => route('evaluasivendor.create', ['source_type' => $row->source_type, 'source_id' => $row->source_id, 'period' => $row->period_no]),
+            ];
+        })->values();
+
+        return response()->json(['data' => $data]);
     }
 
     public function ratingsEvaluasi(Request $request)
@@ -147,6 +233,9 @@ class EvaluasiVendorController extends Controller
         $search = mb_substr(trim((string) $request->input('search.value', '')), 0, 200);
         if ($search !== '') {
             $query->where(function ($q) use ($search, $documentColumn, $jobs) {
+                if ($jobs) {
+                    $q->orWhere('sppbjktid', 'ilike', '%'.$search.'%');
+                }
                 foreach ([$documentColumn, 'cpny_id', 'department_id', 'vendorname', 'keperluan', 'created_by'] as $column) {
                     $q->orWhere($column, 'ilike', '%'.$search.'%');
                 }
@@ -156,8 +245,8 @@ class EvaluasiVendorController extends Controller
             });
         }
         $filtered = (clone $query)->count();
-        $columns = [1 => $typeColumn, 2 => $documentColumn, 3 => 'cpny_id', 4 => 'department_id', 5 => 'vendorname',
-            6 => 'keperluan', 7 => $startColumn, 8 => $endColumn, 9 => 'created_by', 10 => 'status'];
+        $columns = [1 => $typeColumn, 2 => $documentColumn, 3 => $startColumn, 4 => $startColumn, 5 => $jobs ? 'sppbjktid' : $documentColumn, 6 => 'cpny_id', 7 => 'department_id', 8 => 'vendorname',
+            9 => 'keperluan', 10 => $startColumn, 11 => $endColumn, 12 => 'created_by', 13 => 'status'];
         if ($jobs && !$request->has('order.0.column')) {
             $query->orderBy('end_date', 'asc');
         } else {
@@ -168,18 +257,33 @@ class EvaluasiVendorController extends Controller
         $rows = $query->orderBy($jobs ? 'source_id' : 'id')
             ->offset(max(0, (int) $request->input('start', 0)))
             ->limit(min(100, max(1, (int) $request->input('length', 10))))->get();
-        $rows = $rows->map(function ($row) use ($jobs) {
+        $names = \App\Models\User::whereIn('username', $rows->pluck('created_by')->filter()->unique()->values())
+            ->pluck('name', 'username');
+        // Saved evaluations: derive the contract period (30-day blocks) and the contract range from the contract itself.
+        $contracts = $jobs ? collect() : TrKontrak::whereIn('kontrakid', $rows->where('vendor_perfomance_type', 'KONTRAK')->pluck('ponbr')->filter()->unique()->values())
+            ->get(['kontrakid', 'startdate', 'enddate'])->keyBy('kontrakid');
+        $rows = $rows->map(function ($row) use ($jobs, $names, $contracts) {
+            $evalPeriod = $evalWorkStart = $evalWorkEnd = null;
+            if (!$jobs && $row->vendor_perfomance_type === 'KONTRAK' && ($contract = $contracts->get($row->ponbr)) && $row->vendor_perfomance_start_date && $contract->startdate) {
+                $cStart = Carbon::parse($contract->startdate)->startOfDay();
+                $evalPeriod = max(1, intdiv($cStart->diffInDays(Carbon::parse($row->vendor_perfomance_start_date)->startOfDay(), false), 30) + 1);
+                $evalWorkStart = $cStart->toDateString();
+                $evalWorkEnd = $contract->enddate ? Carbon::parse($contract->enddate)->toDateString() : null;
+            }
             return [
                 'source_type' => $jobs ? $row->source_type : $row->vendor_perfomance_type,
                 'document_no' => $jobs ? $row->document_no : $row->ponbr,
                 'evaluation_no' => $jobs ? null : $row->vendor_perfomance_id,
+                'sppbjktid' => $jobs ? $row->sppbjktid : null, 'period_no' => $jobs ? $row->period_no : $evalPeriod, 'work_start' => $jobs ? $row->work_start : $evalWorkStart, 'work_end' => $jobs ? $row->work_end : $evalWorkEnd,
                 'cpny_id' => $row->cpny_id, 'department_id' => $row->department_id,
                 'vendorname' => $row->vendorname, 'keperluan' => $row->keperluan,
                 'start_date' => $jobs ? $row->start_date : $row->vendor_perfomance_start_date,
                 'end_date' => $jobs ? $row->end_date : $row->vendor_perfomance_end_date,
-                'created_by' => $row->created_by, 'status' => self::STATUSES[$row->status] ?? $row->status,
+                'created_by' => $names[$row->created_by] ?? $row->created_by, 'status' => self::STATUSES[$row->status] ?? $row->status,
                 'score' => $jobs ? null : $row->template_vpe_aspect_grandtotal_score,
-                'url' => $jobs ? route('evaluasivendor.create', ['source_type' => $row->source_type, 'source_id' => $row->source_id])
+                'blocked' => $jobs && $row->first_period_no !== null && (int) $row->period_no > (int) $row->first_period_no,
+                'first_period_no' => $jobs ? $row->first_period_no : null,
+                'url' => $jobs ? route('evaluasivendor.create', ['source_type' => $row->source_type, 'source_id' => $row->source_id, 'period' => $row->period_no])
                     : ($row->status === 'D' ? route('editevaluasivendor', Hashids::encode($row->id)) : $this->showUrlEvaluasi($row->id)),
             ];
         });
@@ -200,6 +304,9 @@ class EvaluasiVendorController extends Controller
             $query->whereDate('enddate', '>=', $earliestEndDate);
         }
         $this->scopeEvaluasi($query);
+        if (!request()->user()->isPrimaryAdmin()) {
+            $query->whereIn('sppbjktid', $this->level1Sppbjkt());
+        }
         if ($lock) {
             $query->lockForUpdate();
         }
@@ -208,8 +315,15 @@ class EvaluasiVendorController extends Controller
 
     public function createEvaluasi(Request $request)
     {
-        $data = $request->validate(['source_type' => ['required', Rule::in(['SPK', 'KONTRAK'])], 'source_id' => 'required|integer|min:1']);
+        $data = $request->validate(['source_type' => ['required', Rule::in(['SPK', 'KONTRAK'])], 'source_id' => 'required|integer|min:1', 'period' => 'nullable|integer|min:1']);
         $source = $this->source($data['source_type'], $data['source_id']);
+        // Contract periods must be filled in order: a later period cannot be opened while an earlier one is still empty.
+        if ($data['source_type'] === 'KONTRAK' && !empty($data['period']) && ($earliest = $this->contractPeriod($source))) {
+            $firstNo = intdiv(Carbon::parse($source->getRawOriginal('startdate'))->startOfDay()->diffInDays(Carbon::parse($earliest[0])->startOfDay()), 30) + 1;
+            if ((int) $data['period'] > $firstNo) {
+                throw ValidationException::withMessages(['period' => "Period {$firstNo} has not been evaluated yet. Please fill Period {$firstNo} first before Period {$data['period']}."]);
+            }
+        }
         $evaluation = new TrVendorPerfomance($this->sourceFields($source, $data['source_type']));
         $evaluation->vendor_perfomance_date = now()->toDateString();
         $evaluation->status = 'P';
@@ -220,14 +334,40 @@ class EvaluasiVendorController extends Controller
             'details' => collect(), 'sourceId' => $source->id, 'editable' => true, 'statuses' => self::STATUSES]);
     }
 
+    /** Earliest unfilled 30-day period of a contract that has already ended, as [start, end] dates; null if none is due. */
+    private function contractPeriod($kontrak): ?array
+    {
+        $start = Carbon::parse($kontrak->getRawOriginal('startdate'))->startOfDay();
+        $end = Carbon::parse($kontrak->getRawOriginal('enddate'))->startOfDay();
+        $today = Carbon::now('Asia/Jakarta')->startOfDay();
+        $filled = TrVendorPerfomance::query()->whereNull('deleted_at')->where('vendor_perfomance_type', 'KONTRAK')
+            ->where('ponbr', $kontrak->kontrakid)->where('cpny_id', $kontrak->cpny_id)->pluck('vendor_perfomance_start_date')
+            ->map(fn ($date) => substr((string) $date, 0, 10))->all();
+        for ($n = 0; $start->copy()->addDays(30 * $n)->lte($end); $n++) {
+            $periodStart = $start->copy()->addDays(30 * $n);
+            $periodEnd = $periodStart->copy()->addDays(29)->min($end);
+            if ($periodEnd->gte($today)) {
+                return null;
+            }
+            if (!in_array($periodStart->toDateString(), $filled, true)) {
+                return [$periodStart->toDateString(), $periodEnd->toDateString()];
+            }
+        }
+        return null;
+    }
+
     private function sourceFields($source, string $type): array
     {
+        $period = null;
+        if ($type === 'KONTRAK' && !($period = $this->contractPeriod($source))) {
+            throw ValidationException::withMessages(['source_id' => 'Belum ada periode kontrak yang perlu dinilai.']);
+        }
         return ['vendor_perfomance_type' => $type, 'ponbr' => $type === 'SPK' ? $source->ponbr : $source->kontrakid,
             'cpny_id' => $source->cpny_id, 'department_id' => $source->department_id, 'csid' => $source->csid,
             'sppbjktid' => $source->sppbjktid, 'user_peminta' => $source->user_peminta,
             'vendorid' => $source->vendorid, 'vendorname' => $source->vendorname, 'keperluan' => $source->keperluan,
-            'vendor_perfomance_start_date' => $type === 'SPK' ? $source->getRawOriginal('spkstartworkingdate') : $source->startdate,
-            'vendor_perfomance_end_date' => $type === 'SPK' ? $source->getRawOriginal('spkendtworkingdate') : $source->enddate];
+            'vendor_perfomance_start_date' => $type === 'SPK' ? $source->getRawOriginal('spkstartworkingdate') : $period[0],
+            'vendor_perfomance_end_date' => $type === 'SPK' ? $source->getRawOriginal('spkendtworkingdate') : $period[1]];
     }
 
     private function master(string $template): array
@@ -319,7 +459,8 @@ class EvaluasiVendorController extends Controller
                 DB::connection('pgsql2')->select('SELECT pg_advisory_xact_lock(hashtext(?))', ["autonbr:{$doctype}:{$year}:{$month}"]);
                 $auto = $this->nextAutonbr($doctype, $year, $month, $username, 'Evaluasi Vendor');
                 $docid = $doctype.substr((string) $year, 2).$month.sprintf('%04d', (int) $auto['next']);
-                $evaluation = new TrVendorPerfomance(array_merge($fields, $this->inputFields($data), [
+                $evaluation = new TrVendorPerfomance(array_merge($fields, $this->inputFields($data), $fields['vendor_perfomance_type'] === 'KONTRAK'
+                    ? ['vendor_perfomance_start_date' => $fields['vendor_perfomance_start_date'], 'vendor_perfomance_end_date' => $fields['vendor_perfomance_end_date']] : [], [
                     'vendor_perfomance_id' => $docid,
                     'template_vpe_id' => $data['template_vpe_id'], 'template_vpe_descr' => $master['description'],
                     'template_vpe_aspect_grandtotal_score' => $result['total'], 'template_vpe_aspect_result' => $result['result'],
@@ -547,7 +688,8 @@ class EvaluasiVendorController extends Controller
                 if ($removeIds) (clone $attachmentQuery)->whereIn('id', $removeIds)->update(['status' => 'X', 'updated_by' => $username, 'updated_at' => now()]);
                 $master = $this->master($data['template_vpe_id']);
                 $result = $scoring->calculate($templateChanged ? $master['details'] : $details->toArray(), $data['ratings'], $master['scale']);
-                $evaluation->fill(array_merge($this->inputFields($data), ['status' => 'P',
+                $evaluation->fill(array_merge($this->inputFields($data), $evaluation->vendor_perfomance_type === 'KONTRAK'
+                    ? ['vendor_perfomance_start_date' => $evaluation->getRawOriginal('vendor_perfomance_start_date'), 'vendor_perfomance_end_date' => $evaluation->getRawOriginal('vendor_perfomance_end_date')] : [], ['status' => 'P',
                     'template_vpe_id' => $data['template_vpe_id'],
                     'template_vpe_descr' => $templateChanged ? $master['description'] : $evaluation->template_vpe_descr,
                     'template_vpe_aspect_grandtotal_score' => $result['total'], 'template_vpe_aspect_result' => $result['result'],

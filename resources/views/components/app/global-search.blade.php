@@ -23,7 +23,7 @@
             @keydown.escape="close()"
             @keydown.enter="goToFirst()"
             type="text"
-            placeholder="Search by document ID or purpose..."
+            placeholder="Search menu, document ID or purpose..."
             class="min-h-11 w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-8 text-sm text-gray-800 placeholder-gray-400 transition-colors focus:border-indigo-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:pr-16 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:bg-gray-900 dark:focus:ring-indigo-900/40" />
 
         <button x-show="q.length > 0" @click="clear()" type="button"
@@ -56,18 +56,41 @@
                 <li class="px-4 py-6 text-center text-xs text-gray-400 dark:text-gray-500">Searching…</li>
             </template>
 
-            <template x-if="!loading && q.trim().length >= 2 && results.length === 0">
+            <template x-if="menuResults.length > 0">
+                <li class="bg-gray-50 px-4 py-1.5 text-[0.625rem] font-bold uppercase tracking-wide text-gray-400 dark:bg-gray-900/40 dark:text-gray-500">Menu</li>
+            </template>
+
+            <template x-for="m in menuResults" :key="'m' + m.url + m.menu_name">
+                <li>
+                    <a :href="m.url" @click="close()"
+                        class="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/40">
+                        <svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" :d="m.menu_icon || 'M4 6h16M4 12h16M4 18h16'"></path>
+                        </svg>
+                        <span class="min-w-0 flex-1">
+                            <span x-text="m.menu_name" class="block truncate text-sm font-medium text-gray-800 dark:text-gray-100"></span>
+                            <span x-text="m.parent_name" class="block truncate text-[0.6875rem] text-gray-400 dark:text-gray-500"></span>
+                        </span>
+                    </a>
+                </li>
+            </template>
+
+            <template x-if="results.length > 0 && menuResults.length > 0">
+                <li class="bg-gray-50 px-4 py-1.5 text-[0.625rem] font-bold uppercase tracking-wide text-gray-400 dark:bg-gray-900/40 dark:text-gray-500">Documents</li>
+            </template>
+
+            <template x-if="!loading && q.trim().length >= 2 && results.length === 0 && menuResults.length === 0">
                 <li class="flex flex-col items-center gap-2 px-4 py-10 text-center">
                     <svg class="h-10 w-10 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                     <p class="text-sm font-medium text-gray-500 dark:text-gray-400">No matches</p>
-                    <p class="text-xs text-gray-400 dark:text-gray-500">Try a different document ID or keyword.</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500">Try a different menu name, document ID or keyword.</p>
                 </li>
             </template>
 
             <template x-if="!loading && q.trim().length === 0">
-                <li class="px-4 py-6 text-center text-xs text-gray-400 dark:text-gray-500">Type a document ID or purpose to jump straight to it.</li>
+                <li class="px-4 py-6 text-center text-xs text-gray-400 dark:text-gray-500">Type a menu name, document ID or purpose to jump straight to it.</li>
             </template>
 
             <template x-for="item in results" :key="item.href">
@@ -107,6 +130,7 @@ function globalSearch() {
         expanded: false,
         q: '',
         results: [],
+        menuResults: [],
         loading: false,
         _debounce: null,
 
@@ -127,6 +151,7 @@ function globalSearch() {
         clear() {
             this.q = '';
             this.results = [];
+            this.menuResults = [];
             this.$refs.input.focus();
         },
 
@@ -141,6 +166,7 @@ function globalSearch() {
         onInput() {
             clearTimeout(this._debounce);
             const term = this.q.trim();
+            this.menuResults = this.searchMenus(term);
             if (term.length < 2) {
                 this.results = [];
                 this.loading = false;
@@ -166,8 +192,23 @@ function globalSearch() {
             }
         },
 
+        // menus the user can open (index is published by the sidebar); every typed word must appear in the name or its group
+        searchMenus(term) {
+            if (term.length < 2) return [];
+            const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+            const seen = new Set();
+            return (window.__menuSearchIndex || []).filter(m => {
+                const key = m.url + '|' + m.menu_name;
+                if (seen.has(key)) return false;
+                seen.add(key);
+                const hay = ((m.menu_name || '') + ' ' + (m.parent_name || '')).toLowerCase();
+                return words.every(w => hay.includes(w));
+            }).slice(0, 8);
+        },
+
         goToFirst() {
-            if (this.results.length > 0) window.location.href = this.results[0].href;
+            if (this.menuResults.length > 0) window.location.href = this.menuResults[0].url;
+            else if (this.results.length > 0) window.location.href = this.results[0].href;
         },
     };
 }

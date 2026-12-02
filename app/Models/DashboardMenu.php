@@ -64,6 +64,7 @@ class DashboardMenu extends Model
             'wh-issue-solomon'       => 'Warehouse · Issue Solomon',
             'purch-cs'               => 'Purchasing · CS',
             'purch-po-unsend'        => 'Purchasing · PO Unsend',
+            'eval-vendor-waiting'    => 'Waiting Evaluation Vendor',
             'om-summary'             => 'OM · Summary',
             'gm-summary'             => 'GM · Summary',
             'my-activity'            => 'My Activity',

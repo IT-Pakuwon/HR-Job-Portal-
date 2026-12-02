@@ -83,7 +83,7 @@
 
     .sbr-row:hover { background: var(--r-hv); color: var(--r-strong); }
     .sbr-ic { width: 1.375rem; height: 1.375rem; flex: none; color: var(--r-mu); }
-    .sbr-row:hover .sbr-ic { color: var(--r-strong); }
+    .sbr-row:hover .sbr-ic { color: var(--r-act-ic); }
     .sbr-row.is-active { background: var(--r-act-bg); }
     .sbr-row.is-active .sbr-ic { color: var(--r-act-ic); }
 
@@ -98,7 +98,7 @@
         display: flex;
         align-items: center;
         flex: none;
-        height: 4.75rem;
+        height: 3.75rem;
         padding: 0 .625rem;
         border-bottom: 0;
     }
@@ -106,6 +106,7 @@
     /* ---- profile card (both menu styles): a bordered card — square avatar, name, e-mail, chevron on the right ---- */
     .sb-root .sb-header--profile {
         display: block;
+        flex: none; /* sb-root is a flex column: never let the header shrink under the search box */
         min-height: 4.75rem;
         padding: .75rem;
         border-bottom: 0;
@@ -178,6 +179,71 @@
 
     .sb-root .sb-card--top .sb-profile:hover::after { opacity: 1; transform: translateX(2px); }
 
+    /* ---- header polish: compact brand row + flat profile card ---- */
+    .sb-root .sb-header--profile { padding: 1rem .75rem 0; margin-bottom: -.5rem; }
+
+    .sb-root .sb-header--profile .sb-logo { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+
+    /* centered brand row, hairline divider before the profile card */
+    .sb-root .sb-header--profile .sb-brand {
+        justify-content: center;
+        margin-bottom: .75rem;
+        padding-bottom: .75rem;
+        border-bottom: 1px solid color-mix(in srgb, var(--sb-text) 14%, transparent);
+    }
+
+    .sb-root .sb-header--profile .sb-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: .875rem;
+        font-weight: 600;
+        letter-spacing: -.01em;
+    }
+
+    .sb-root .sb-card--top .sb-profile,
+    .dark .sb-root .sb-card--top .sb-profile {
+        border-color: transparent;
+        border-radius: .75rem;
+        background: color-mix(in srgb, var(--sb-text) 5%, transparent);
+    }
+
+    .sb-root .sb-card--top .sb-profile:hover,
+    .sb-root .sb-card--top .sb-profile[aria-expanded="true"],
+    .dark .sb-root .sb-card--top .sb-profile:hover,
+    .dark .sb-root .sb-card--top .sb-profile[aria-expanded="true"] {
+        background: color-mix(in srgb, var(--color-sky-500, #0ea5e9) 10%, transparent);
+        border-color: color-mix(in srgb, var(--color-sky-500, #0ea5e9) 30%, transparent);
+    }
+
+    /* round avatar + small "online" dot */
+    .sb-root .sb-card--top .sb-profile__av img,
+    .dark .sb-root .sb-card--top .sb-profile__av img { border-radius: 9999px; }
+
+    .sb-root .sb-card--top .sb-profile__dot {
+        display: block;
+        position: absolute;
+        right: -1px;
+        bottom: -1px;
+        width: .625rem;
+        height: .625rem;
+        border-radius: 9999px;
+        background: #22c55e;
+        border: 2px solid var(--sb-bg, #fff);
+    }
+
+    .sb-root .sb-card--top .sb-profile__name { font-size: .875rem; font-weight: 600; -webkit-line-clamp: 1; }
+
+    /* "EP - IT" line: small, muted, uppercase */
+    .sb-root .sb-card--top .sb-profile__mail {
+        margin-top: .1875rem;
+        font-size: .71875rem;
+        font-weight: 500;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+    }
+
     /* the moon button lives next to Manual Book in the footer now */
 
     /* footer: Manual Book + a square light/dark button */
@@ -212,7 +278,7 @@
     .dark .sb-dock__theme:hover { background: rgba(14, 165, 233, .19); color: #fff; }
     .sb-root .sb-card--top .sb-theme { display: none; }
     .sbr-profile__img { width: 2.5rem; height: 2.5rem; border-radius: .625rem; object-fit: cover; }
-    .sbr-top { padding: .625rem .625rem 0; }
+    .sbr-top { padding: 0 .625rem 0; }
 
     .sbr-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 .625rem .5rem; }
 
@@ -307,7 +373,7 @@
 
     .sbr-fly__link svg { width: 1.125rem; height: 1.125rem; flex: none; color: var(--r-mu); transition: color .15s ease; }
     .sbr-fly__link:hover { background: var(--r-hv); color: var(--r-strong); }
-    .sbr-fly__link:hover svg { color: var(--r-strong); }
+    .sbr-fly__link:hover svg { color: var(--r-act-ic); }
     .sbr-fly__link.is-active { background: var(--r-act-bg); color: var(--r-act-tx); font-weight: 600; }
     .sbr-fly__link.is-active svg { color: var(--r-act-ic); }
 
@@ -368,6 +434,9 @@
     /* ---- footer (both menu styles): quiet bordered buttons that match the profile card ---- */
     .sb-root .sb-footer { padding: .75rem .75rem .5rem; }
     .sb-root .sb-dock { gap: .5rem; }
+    /* the wrapper behind the buttons got the dark card tint, which showed as a lighter band in the gap */
+    .sb-root .sb-footer .sb-card--solo,
+    .dark .sb-root .sb-footer .sb-card--solo { background: transparent; border-color: transparent; box-shadow: none; }
 
     .sb-root .sb-footer .sb-card--solo a.sb-pill,
     .dark .sb-root .sb-footer .sb-card--solo a.sb-pill,
@@ -376,7 +445,7 @@
         height: 2.75rem;
         border: 1px solid color-mix(in srgb, var(--sb-text) 14%, transparent);
         border-radius: .875rem;
-        background: color-mix(in srgb, var(--sb-text) 3%, transparent);
+        background: transparent;
         box-shadow: none;
         color: var(--sb-strong);
         transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .3s cubic-bezier(.34, 1.56, .5, 1);

@@ -42,8 +42,8 @@
                 <table id="evaluation-table" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                         <tr class="text-left">
-                            <th>Action</th><th>Type</th><th>No. SPK / Kontrak</th><th>Company</th><th>Department</th><th>Vendor</th>
-                            <th>Pekerjaan</th><th>Mulai</th><th>Selesai</th><th>Created By</th><th>Status</th><th>Nilai</th>
+                            <th>Action</th><th>Type</th><th>SPK / Contract No.</th><th>Work / Contract Period</th><th>SPPBJKT No.</th><th>Company</th><th>Department</th><th>Vendor</th>
+                            <th>Job</th><th>Evaluation Start</th><th>Evaluation End</th><th>Period</th><th>Created By</th><th>Status</th><th>Score</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -57,9 +57,20 @@
     </div>
     <style>
         #evaluation-table td{vertical-align:top;padding:12px 16px}#evaluation-table th{padding:12px 16px;font-weight:500;text-align:left}
-        .vendor-rating-layout:not([hidden]){display:grid;grid-template-columns:minmax(240px,32%) minmax(0,1fr);min-height:360px}
-        .vendor-rating-vendors{border-right:1px solid #e2e8f0;padding:18px}.vendor-rating-documents{padding:18px 22px}.vendor-rating-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;color:#1e293b}.vendor-rating-count{font-size:12px;color:#64748b}.vendor-rating-subtitle{margin:4px 0 0;font-size:12px;color:#64748b}.vendor-rating-search{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;font-size:13px}.vendor-rating-list{max-height:550px;overflow:auto;margin-top:12px}.vendor-rating-item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:8px;background:transparent;padding:11px 12px;text-align:left;color:#334155;cursor:pointer}.vendor-rating-item:hover,.vendor-rating-item.is-active{background:#eff6ff;color:#1d4ed8}.vendor-rating-item small{white-space:nowrap;color:#64748b}.vendor-rating-detail table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.vendor-rating-detail th,.vendor-rating-detail td{padding:12px;border-bottom:1px solid #e2e8f0}.vendor-rating-detail th{color:#64748b;font-size:11px;text-transform:uppercase}.vendor-rating-doc-link{color:#2563eb;font-weight:600}.vendor-rating-empty{padding:18px;color:#64748b;font-size:13px}
-        @media(max-width:700px){.vendor-rating-layout:not([hidden]){grid-template-columns:1fr}.vendor-rating-vendors{border-right:0;border-bottom:1px solid #e2e8f0}.vendor-rating-list{max-height:240px}}
+        .vendor-rating-layout:not([hidden]){display:grid;grid-template-columns:minmax(260px,30%) minmax(0,1fr);min-height:360px;--vr-line:#e2e8f0;--vr-muted:#64748b;--vr-ink:#1e293b;--vr-hover:#f1f5f9;--vr-accent:var(--color-sky-600,#0284c7);--vr-accent-bg:var(--color-sky-50,#f0f9ff);--vr-field:#fff}
+        .dark .vendor-rating-layout{--vr-line:rgba(255,255,255,.08);--vr-muted:#94a3b8;--vr-ink:#e2e8f0;--vr-hover:rgba(255,255,255,.05);--vr-accent:var(--color-sky-300,#7dd3fc);--vr-accent-bg:rgba(56,189,248,.12);--vr-field:rgba(255,255,255,.04)}
+        .vendor-rating-vendors{border-right:1px solid var(--vr-line);padding:20px}.vendor-rating-documents{padding:20px 28px}
+        .vendor-rating-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;color:var(--vr-ink);font-size:14px}.vendor-rating-heading strong{font-weight:600}
+        .vendor-rating-count{font-size:12px;color:var(--vr-muted)}.vendor-rating-subtitle{margin:4px 0 0;font-size:12px;color:var(--vr-muted)}
+        .vendor-rating-search{width:100%;border:1px solid var(--vr-line);border-radius:8px;background:var(--vr-field);color:var(--vr-ink);padding:9px 12px;font-size:13px;outline:0}.vendor-rating-search::placeholder{color:var(--vr-muted)}.vendor-rating-search:focus{border-color:var(--vr-accent)}
+        .vendor-rating-list{max-height:550px;overflow:auto;margin-top:12px;display:flex;flex-direction:column;gap:2px}
+        .vendor-rating-item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;border-left:2px solid transparent;border-radius:6px;background:transparent;padding:10px 12px;text-align:left;font-size:13px;color:var(--vr-ink);cursor:pointer;transition:background .15s}
+        .vendor-rating-item:hover{background:var(--vr-hover)}.vendor-rating-item.is-active{background:var(--vr-accent-bg);border-left-color:var(--vr-accent);color:var(--vr-accent);font-weight:600}
+        .vendor-rating-item small{white-space:nowrap;color:var(--vr-muted);font-weight:400;font-size:11px}
+        .vendor-rating-detail table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;color:var(--vr-ink)}.vendor-rating-detail th,.vendor-rating-detail td{padding:12px;border-bottom:1px solid var(--vr-line)}
+        .vendor-rating-detail th{color:var(--vr-muted);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}.vendor-rating-detail tbody tr:hover{background:var(--vr-hover)}.vendor-rating-detail td.vr-score{font-weight:600;font-variant-numeric:tabular-nums}
+        .vendor-rating-doc-link{color:var(--vr-accent);font-weight:600}.vendor-rating-doc-link:hover{text-decoration:underline}.vendor-rating-empty{padding:18px;color:var(--vr-muted);font-size:13px}
+        @media(max-width:700px){.vendor-rating-layout:not([hidden]){grid-template-columns:1fr}.vendor-rating-vendors{border-right:0;border-bottom:1px solid var(--vr-line)}.vendor-rating-list{max-height:240px}}
     </style>
     <script>
         $(function () {
@@ -84,8 +95,8 @@
                 group.documents.forEach(doc => {
                     const row = document.createElement('tr'); const id = document.createElement('td');
                     const link = document.createElement('a'); link.className = 'vendor-rating-doc-link'; link.href = doc.url; link.textContent = doc.docid; id.append(link);
-                    const score = document.createElement('td'); score.textContent = doc.score == null ? '—' : Number(doc.score).toFixed(2);
-                    const status = document.createElement('td'); status.textContent = doc.status || '—';
+                    const score = document.createElement('td'); score.className = 'vr-score'; score.textContent = doc.score == null ? '—' : Number(doc.score).toFixed(2);
+                    const status = document.createElement('td'); status.innerHTML = doc.status ? statusBadge(doc.status) : '—';
                     row.append(id, score, status); tbody.append(row);
                 });
                 table.append(tbody); ratingDetail.append(table); renderRatingVendors();
@@ -127,6 +138,18 @@
                 const [tone, dot] = statusColors[value] || ['bg-slate-50 text-slate-600 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10', 'bg-slate-400'];
                 return `<span class="inline-flex min-w-[116px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${tone}"><span class="h-1.5 w-1.5 rounded-full ${dot}"></span>${escape(value)}</span>`;
             };
+            // A later contract period cannot be opened before the earlier one is filled: explain instead of opening the form.
+            document.addEventListener('click', event => {
+                const link = event.target.closest('[data-eval-blocked]');
+                if (!link) return;
+                event.preventDefault();
+                Swal.fire({icon: 'warning', title: 'Fill the previous period first', text: link.dataset.evalBlocked, confirmButtonText: 'OK'});
+            });
+            const monthNames =['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const prettyDate = value => {
+                const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || '');
+                return m && monthNames[+m[2] - 1] ? (+m[3]) + ' ' + monthNames[+m[2] - 1] + ' ' + m[1] : (value || '—');
+            };
             const table = $('#evaluation-table').DataTable({
                 dom: '<"dt-toolbar"l f>rtip',
                 processing: true, serverSide: true, pageLength: 10, order: [],
@@ -139,16 +162,20 @@
                 columns: [
                     {data: 'url', orderable: false, searchable: false, render: (url, type, row) => type === 'display'
                         ? (scope === 'jobs'
-                            ? `<a class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-3 text-[0.8125rem] font-semibold text-blue-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300" href="${escape(url)}"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.5a.56.56 0 011.04 0l2.13 5.11 5.52.44c.5.04.7.66.32.99l-4.2 3.6 1.28 5.38c.12.49-.41.88-.84.62L12 16.8l-4.73 2.84c-.43.26-.96-.13-.84-.62l1.28-5.38-4.2-3.6a.56.56 0 01.32-.99l5.52-.44 2.13-5.11z"/></svg>Evaluate</a>`
+                            ? `<a class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-3 text-[0.8125rem] font-semibold text-blue-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300" href="${escape(url)}"${row.blocked ? ` data-eval-blocked="Period ${escape(row.first_period_no)} has not been evaluated yet. Please fill Period ${escape(row.first_period_no)} first before Period ${escape(row.period_no)}."` : ''}><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.5a.56.56 0 011.04 0l2.13 5.11 5.52.44c.5.04.7.66.32.99l-4.2 3.6 1.28 5.38c.12.49-.41.88-.84.62L12 16.8l-4.73 2.84c-.43.26-.96-.13-.84-.62l1.28-5.38-4.2-3.6a.56.56 0 01.32-.99l5.52-.44 2.13-5.11z"/></svg>Evaluate</a>`
                             : `<a class="group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" href="${escape(url)}"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${escape(row.evaluation_no)}</span></a>`) : row.evaluation_no || url},
                     {data: 'source_type', render: text},
                     {data: 'document_no', render: (value, type, row) => type === 'display'
                         ? `<strong>${escape(value)}</strong>` : value},
+                    {data: null, orderable: false, searchable: false, defaultContent: '—', render: (value, type, row) => type === 'display' ? '<span class="whitespace-nowrap tabular-nums">' + escape(prettyDate(row.work_start || row.start_date)) + ' – ' + escape(prettyDate(row.work_end || row.end_date)) + '</span>' : ''},
+                    {data: 'sppbjktid', defaultContent: '', render: text},
                     {data: 'cpny_id', defaultContent: '', render: text},
                     {data: 'department_id', defaultContent: '', render: text},
                     {data: 'vendorname', defaultContent: '', render: text},
                     {data: 'keperluan', defaultContent: '', render: text},
-                    {data: 'start_date', defaultContent: '—', render: text}, {data: 'end_date', defaultContent: '—', render: text},
+                    {data: 'start_date', defaultContent: '—', render: (value, type) => type === 'display' ? escape(prettyDate(value)) : value},
+                    {data: 'end_date', defaultContent: '—', render: (value, type) => type === 'display' ? escape(prettyDate(value)) : value},
+                    {data: 'period_no', orderable: false, searchable: false, defaultContent: '—', render: (value, type) => value ? (type === 'display' ? 'Period ' + escape(value) : value) : '—'},
                     {data: 'created_by', defaultContent: '', render: text},
                     {data: 'status', visible: false, render: (value, type) => type === 'display'
                         ? statusBadge(value) : value},
@@ -162,7 +189,8 @@
                 document.getElementById('evaluation-table-wrap').hidden = scope === 'rating';
                 table.order([]);
                 $(table.column(0).header()).text(scope === 'jobs' ? 'Action' : 'Doc ID');
-                table.columns([10, 11]).visible(scope !== 'jobs', false);
+                table.columns([4]).visible(scope === 'jobs', false);
+                table.columns([13, 14]).visible(scope !== 'jobs', false);
                 table.columns.adjust();
                 $('.evaluation-tab').attr('aria-selected', 'false').removeClass('active');
                 $(this).attr('aria-selected', 'true').addClass('active');

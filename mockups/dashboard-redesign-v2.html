@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard redesign v2</title>
+<style>
+:root{--bg:#0f1729;--s1:#151f35;--s2:#1b2740;--line:#26334d;--tx:#e6ecf5;--mut:#8b9ab5;--dim:#5d6c88;--ac:#3193da;--ac2:#5ab0f0;--ok:#34c38f;--warn:#f5b73b;--bad:#f06565}
+*{box-sizing:border-box;margin:0}
+body{background:#0a1020;color:var(--tx);font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif;padding:32px 24px 80px}
+h1{font-size:20px;font-weight:600;max-width:1180px;margin:0 auto 4px}
+.sub{color:var(--mut);max-width:1180px;margin:0 auto 36px}
+.label{max-width:1180px;margin:44px auto 12px;display:flex;gap:12px;align-items:baseline}
+.label b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac2)}
+.label span{color:var(--mut);font-size:13px}
+.frame{max-width:1180px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:28px;overflow:hidden}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mut{color:var(--mut)}.dim{color:var(--dim)}
+.btn{background:var(--ac);color:#06182b;border:0;border-radius:8px;padding:8px 14px;font:600 13px inherit;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.ok{background:rgba(52,195,143,.14);color:var(--ok)}.bad{background:rgba(240,101,101,.14);color:var(--bad)}
+.chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--s2);color:var(--mut);white-space:nowrap}
+.chip.ac{background:rgba(49,147,218,.16);color:var(--ac2)}
+.chip.w{background:rgba(245,183,59,.14);color:var(--warn)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--ac2);flex:none}
+input.s{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--tx);font:inherit;min-width:0}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+.doc{font-weight:600}
+.empty{padding:56px 0;text-align:center;color:var(--mut)}
+.empty .ic{width:44px;height:44px;border-radius:50%;background:rgba(52,195,143,.12);color:var(--ok);display:grid;place-items:center;margin:0 auto 12px}
+.empty .ic svg{width:20px;height:20px}
+
+/* A */
+.hello{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px}
+.hello h2{font-size:22px;font-weight:600}
+.favs{display:flex;gap:8px;align-items:center}
+.fav{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12.5px;color:var(--mut)}
+.fav svg{width:13px;height:13px;color:var(--warn);fill:var(--warn)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip>div{padding:18px 20px;border-right:1px solid var(--line);position:relative;cursor:pointer}
+.strip>div:last-child{border:0}
+.strip .n{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.strip .t{color:var(--mut);font-size:12.5px;margin-top:6px}
+.strip .on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac)}
+.strip .on .t{color:var(--ac2)}
+.tabs{display:flex;gap:24px;margin:20px 0 0;border-bottom:1px solid var(--line)}
+.tabs a{padding:8px 0 12px;color:var(--mut);font-weight:500;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tabs a.on{color:var(--tx);box-shadow:inset 0 -2px var(--ac)}
+.tools{display:flex;gap:10px;padding:16px 0}
+
+/* B */
+.b{display:grid;grid-template-columns:260px 1fr;gap:28px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 12px 8px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--mut);cursor:pointer}
+.nav a.on{background:var(--s2);color:var(--tx)}
+.nav a .c{margin-left:auto;font-weight:600}
+.nav a.hot .c{color:var(--warn)}
+.nav hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.head h3{font-size:17px;font-weight:600}
+.seg{display:inline-flex;background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg span{padding:4px 12px;border-radius:6px;font-size:12.5px;color:var(--mut);cursor:pointer}
+.seg .on{background:var(--s2);color:var(--tx)}
+.grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:16px 12px 6px;display:flex;gap:8px}
+
+/* C */
+.c3{display:grid;grid-template-columns:340px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:470px}
+.list{border-right:1px solid var(--line);background:var(--s1)}
+.list .top{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.item{padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.item.on{background:var(--s2);box-shadow:inset 2px 0 var(--ac)}
+.item .l1{display:flex;justify-content:space-between;font-weight:600}
+.item .l2{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.det{padding:26px 30px;display:flex;flex-direction:column;gap:20px}
+.det h3{font-size:19px;font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kv small{display:block;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.flow{display:flex;align-items:center;gap:0}
+.flow .st{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut);width:90px}
+.flow .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.flow .done .dot{background:var(--ok)}.flow .cur .dot{background:var(--ac);box-shadow:0 0 0 4px rgba(49,147,218,.25)}
+.flow .ln{flex:1;height:1px;background:var(--line);margin-bottom:22px}
+.acts{display:flex;gap:10px;margin-top:auto}
+
+/* D */
+.d{display:grid;grid-template-columns:1fr 300px;gap:28px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--s1)}
+.card .t{display:flex;justify-content:space-between;align-items:center}
+.card p{color:var(--mut);font-size:13px}
+.card .f{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.side{display:flex;flex-direction:column;gap:22px}
+.side h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.ring{display:flex;gap:16px;align-items:center}
+.ring .big{font-size:34px;font-weight:600;letter-spacing:-.02em}
+.bar{height:4px;background:var(--s2);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.lk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);color:var(--tx)}
+.lk svg:first-child{color:var(--warn)}
+@media(max-width:900px){.b,.d,.c3{grid-template-columns:1fr}.strip{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="chk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8m-3 3l2 2"/></symbol>
+<symbol id="msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></symbol>
+<symbol id="hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8m0-4v4h4M12 7v5l3 2"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="flt" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M18 14v6H4V6h6"/></symbol>
+</svg>
+
+<h1>Dashboard redesign — 4 directions</h1>
+<p class="sub">Same data in all four (dark theme, system sky accent, flat and minimal: thin dividers, no gradients, no heavy cards). Pick one, or mix — e.g. A's header + C's reading pane.</p>
+
+<!-- ============ A ============ -->
+<div class="label"><b>A · Quiet</b><span>Closest to today, just calmer. KPIs become one stat strip instead of four boxes; favourites become chips.</span></div>
+<div class="frame">
+  <div class="hello">
+    <div><div class="mut" style="font-size:12.5px">Wednesday, 2 December</div><h2>Good morning, Bedria</h2></div>
+    <div class="favs"><span class="dim" style="font-size:12px">Favourites</span><span class="fav"><svg><use href="#star"/></svg>Booking Car</span><span class="fav" style="border-style:dashed">+ Add</span></div>
+  </div>
+  <div class="strip">
+    <div class="on"><div class="n">3</div><div class="t">Waiting for your approval</div></div>
+    <div><div class="n" style="color:var(--warn)">4</div><div class="t">Access requests</div></div>
+    <div><div class="n">0</div><div class="t">Open tickets</div></div>
+    <div><div class="n">0</div><div class="t">IT recommendations</div></div>
+  </div>
+  <div class="tabs"><a class="on">Waiting Approval <span class="chip ac">3</span></a><a>Approval History</a><a>Ticket</a><a>Access Request</a><a>IT Recommendation</a><a><svg><use href="#user"/></svg>My Activity</a><span class="sp"></span><span class="chip" style="align-self:center;margin-bottom:8px">Auto refresh 24s</span></div>
+  <div class="tools">
+    <input class="s" style="width:200px" value="All doctypes ▾" readonly>
+    <input class="s" style="flex:1" placeholder="Search document, creator, purpose…">
+    <button class="btn ghost"><svg><use href="#flt"/></svg>Filter</button>
+    <button class="btn">Open all</button>
+  </div>
+  <table>
+    <tr><th>Document</th><th>Company</th><th>Purpose</th><th>Creator</th><th>Waiting</th><th></th></tr>
+    <tr><td class="doc">SPPB-00412</td><td class="mut">PT Jaya Real</td><td>Pembelian AC unit lt. 3</td><td><span class="row"><span class="av">RA</span>Rina A.</span></td><td><span class="chip w">5 days</span></td><td style="text-align:right"><button class="btn sm ok">Approve</button></td></tr>
+    <tr><td class="doc">BD-01107</td><td class="mut">PT Pembangunan</td><td>Budget Department Engineering 2026</td><td><span class="row"><span class="av">DK</span>Dani K.</span></td><td><span class="chip">2 days</span></td><td style="text-align:right"><button class="btn sm ok">Approve</button></td></tr>
+    <tr><td class="doc">SIK-00931</td><td class="mut">PT Jaya Real</td><td>Izin kerja renovasi tenant L-12</td><td><span class="row"><span class="av">TS</span>Tomi S.</span></td><td><span class="chip">Today</span></td><td style="text-align:right"><button class="btn sm ok">Approve</button></td></tr>
+  </table>
+  <div class="row mut" style="padding-top:14px;font-size:12.5px">Showing 1–3 of 3<span class="sp"></span><button class="btn ghost sm" disabled>Previous</button><button class="btn ghost sm" disabled>Next</button></div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="label"><b>B · Workbench</b><span>Left rail replaces the 4 KPI boxes + the tabs (one navigation, not two). Content gets the full width; urgent counts glow amber.</span></div>
+<div class="frame">
+  <div class="b">
+    <div class="nav">
+      <h4>My work</h4>
+      <a class="on"><svg><use href="#chk"/></svg>Waiting approval<span class="c">3</span></a>
+      <a class="hot"><svg><use href="#key"/></svg>Access requests<span class="c">4</span></a>
+      <a><svg><use href="#msg"/></svg>Tickets<span class="c dim">0</span></a>
+      <a><svg><use href="#bulb"/></svg>IT recommendations<span class="c dim">0</span></a>
+      <hr>
+      <h4>History</h4>
+      <a><svg><use href="#hist"/></svg>Approval history</a>
+      <a><svg><use href="#user"/></svg>My activity</a>
+      <hr>
+      <h4>Favourites</h4>
+      <a><svg style="color:var(--warn)"><use href="#star"/></svg>Booking Car</a>
+    </div>
+    <div>
+      <div class="head"><h3>Waiting approval</h3><span class="chip ac">3</span><span class="sp"></span>
+        <div class="seg"><span class="on">All</span><span>SPPB</span><span>BD</span><span>SIK</span></div>
+        <input class="s" placeholder="Search…" style="width:180px"><button class="btn">Open all</button></div>
+      <div class="grp">Older than 3 days</div>
+      <table><tr><td class="doc" style="width:120px">SPPB-00412</td><td>Pembelian AC unit lt. 3 <div class="dim" style="font-size:12px">PT Jaya Real · Rina A.</div></td><td style="width:90px"><span class="chip w">5 days</span></td><td style="width:160px;text-align:right"><button class="btn sm ghost">Open</button> <button class="btn sm ok">Approve</button></td></tr></table>
+      <div class="grp">Recent</div>
+      <table>
+        <tr><td class="doc" style="width:120px">BD-01107</td><td>Budget Department Engineering 2026 <div class="dim" style="font-size:12px">PT Pembangunan · Dani K.</div></td><td style="width:90px"><span class="chip">2 days</span></td><td style="width:160px;text-align:right"><button class="btn sm ghost">Open</button> <button class="btn sm ok">Approve</button></td></tr>
+        <tr><td class="doc">SIK-00931</td><td>Izin kerja renovasi tenant L-12 <div class="dim" style="font-size:12px">PT Jaya Real · Tomi S.</div></td><td><span class="chip">Today</span></td><td style="text-align:right"><button class="btn sm ghost">Open</button> <button class="btn sm ok">Approve</button></td></tr>
+      </table>
+      <div class="empty" style="padding:34px 0 8px"><div class="ic"><svg><use href="#chk"/></svg></div><div style="color:var(--tx);font-weight:600">That's all</div><div class="dim" style="font-size:12.5px">Empty state when nothing is waiting: “You're all caught up”</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="label"><b>C · Inbox</b><span>Like an email client: pick an item, read it and approve on the right without leaving the page. Best for approvers who clear many items.</span></div>
+<div class="frame" style="padding:20px">
+  <div class="row" style="margin-bottom:16px">
+    <div class="seg"><span class="on">Waiting <b>3</b></span><span>History</span><span>Tickets</span><span>Access <b style="color:var(--warn)">4</b></span><span>IT Rec.</span><span>My Activity</span></div>
+    <span class="sp"></span><span class="fav"><svg><use href="#star"/></svg>Booking Car</span>
+  </div>
+  <div class="c3">
+    <div class="list">
+      <div class="top"><input class="s" placeholder="Search…"><div class="row"><span class="chip ac">All</span><span class="chip">SPPB</span><span class="chip">BD</span><span class="chip">SIK</span></div></div>
+      <div class="item on"><div class="l1"><span>SPPB-00412</span><span class="chip w">5d</span></div><div class="l2">Pembelian AC unit lt. 3</div><div class="l2 dim">Rina A. · PT Jaya Real</div></div>
+      <div class="item"><div class="l1"><span>BD-01107</span><span class="chip">2d</span></div><div class="l2">Budget Department Engineering 2026</div><div class="l2 dim">Dani K. · PT Pembangunan</div></div>
+      <div class="item"><div class="l1"><span>SIK-00931</span><span class="chip">Today</span></div><div class="l2">Izin kerja renovasi tenant L-12</div><div class="l2 dim">Tomi S. · PT Jaya Real</div></div>
+    </div>
+    <div class="det">
+      <div><div class="row"><span class="chip ac">SPPB</span><span class="chip w">Waiting 5 days</span><span class="sp"></span><button class="btn ghost sm"><svg><use href="#ext"/></svg>Open full</button></div>
+        <h3 style="margin-top:12px">Pembelian AC unit lt. 3</h3></div>
+      <div class="kv"><div><small>Document</small>SPPB-00412</div><div><small>Creator</small>Rina A.</div><div><small>Company</small>PT Jaya Real</div><div><small>Amount</small>Rp 48.500.000</div><div><small>Department</small>Engineering</div><div><small>Created</small>27 Nov 2026</div></div>
+      <div><div class="mut" style="font-size:12px;margin-bottom:10px">APPROVAL FLOW</div>
+        <div class="flow"><div class="st done"><span class="dot"></span>Creator</div><span class="ln"></span><div class="st done"><span class="dot"></span>Dept. Head</div><span class="ln"></span><div class="st cur"><span class="dot"></span><b style="color:var(--tx)">You</b></div><span class="ln"></span><div class="st"><span class="dot"></span>Director</div></div></div>
+      <div class="acts"><button class="btn" style="background:var(--ok)">Approve</button><button class="btn ghost" style="color:var(--bad)">Reject</button><input class="s" style="flex:1" placeholder="Add a note (optional)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ D ============ -->
+<div class="label"><b>D · Overview</b><span>Home first, tables second. Approvals as compact cards with one-tap actions; right column shows the day at a glance.</span></div>
+<div class="frame">
+  <div class="hello"><div><h2>Good morning, Bedria</h2><div class="mut">3 documents need you · 4 access requests pending</div></div><button class="btn">Approve all (3)</button></div>
+  <div class="d">
+    <div>
+      <div class="tabs" style="margin-top:0;margin-bottom:16px"><a class="on">Waiting <span class="chip ac">3</span></a><a>History</a><a>Tickets</a><a>Access</a><a>IT Rec.</a><a>My Activity</a></div>
+      <div class="cards">
+        <div class="card"><div class="t"><span class="doc">SPPB-00412</span><span class="chip w">5 days</span></div><p>Pembelian AC unit lt. 3</p><div class="f"><span class="av">RA</span>Rina A.<span class="sp"></span><button class="btn sm ghost">Open</button><button class="btn sm ok">Approve</button></div></div>
+        <div class="card"><div class="t"><span class="doc">BD-01107</span><span class="chip">2 days</span></div><p>Budget Department Engineering 2026</p><div class="f"><span class="av">DK</span>Dani K.<span class="sp"></span><button class="btn sm ghost">Open</button><button class="btn sm ok">Approve</button></div></div>
+        <div class="card"><div class="t"><span class="doc">SIK-00931</span><span class="chip">Today</span></div><p>Izin kerja renovasi tenant L-12</p><div class="f"><span class="av">TS</span>Tomi S.<span class="sp"></span><button class="btn sm ghost">Open</button><button class="btn sm ok">Approve</button></div></div>
+      </div>
+    </div>
+    <div class="side">
+      <div><h4>This week</h4><div class="ring"><div class="big">12</div><div style="flex:1"><div class="mut" style="font-size:12.5px">approved · avg. 4h response</div><div class="bar"><i style="width:80%"></i></div></div></div></div>
+      <div><h4>Favourites</h4><div class="lk"><svg><use href="#star"/></svg>Booking Car<svg style="margin-left:auto" class="dim"><use href="#arr"/></svg></div><div class="lk"><svg><use href="#star"/></svg>Voucher Stock<svg style="margin-left:auto" class="dim"><use href="#arr"/></svg></div></div>
+      <div><h4>Needs attention</h4><div class="lk" style="color:var(--mut)"><svg style="color:var(--warn)"><use href="#key"/></svg>4 access requests<span class="chip w" style="margin-left:auto">review</span></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

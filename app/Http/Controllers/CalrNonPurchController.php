@@ -2055,7 +2055,12 @@ class CalrNonPurchController extends Controller
         $existingIM = $calr->imbudgetid ?? null;
         $statusIM = $calr->status_imbudget ?? null;
 
+        // IM Budget hanya perlu jika settlement melebihi RFP (ada kekurangan budget).
+        // Settlement <= RFP berarti tidak ada selisih, jadi approve lanjut tanpa IM.
+        $hasSettlementExcess = ((float) ($calr->amountsettlement ?? 0) - (float) ($calr->amountrfp ?? 0)) > 0;
+
         $needCheckIM = $flagIM
+            && $hasSettlementExcess
             && $imGenerateLevel > 0
             && $currentLevel >= $imGenerateLevel;
 
