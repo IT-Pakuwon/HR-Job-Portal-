@@ -322,6 +322,15 @@ Route::get('/modules', function () {
 
 // Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 Route::middleware(['auth'])->group(function () {
+    Route::get('/performance-management/appraisals', function () {
+        $roles = \App\Models\SysUserRole::where('username', auth()->user()->username)
+            ->where('status', 'A')->pluck('role_id');
+        $allowed = \App\Models\SysRoleMenu::whereIn('role_id', $roles)
+            ->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists();
+        abort_unless($allowed && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
+
+        return view('pages.performance-management.appraisals');
+    })->name('performance-management.appraisals.index');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');
         Route::get('/diagnose', 'diagnose')->name('diagnose');
