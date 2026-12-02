@@ -31,7 +31,7 @@
 
         {{-- Badge --}}
         <span x-show="otherItems.length > 0" x-text="otherItems.length > 9 ? '9+' : otherItems.length"
-            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
+            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-500 px-1 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
         </span>
     </button>
 
@@ -266,7 +266,7 @@
 
         {{-- Badge --}}
         <span x-show="mailItems.length > 0" x-text="mailItems.length > 9 ? '9+' : mailItems.length"
-            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
+            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-500 px-1 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
         </span>
     </button>
 

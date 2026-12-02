@@ -331,6 +331,8 @@ Route::middleware(['auth'])->group(function () {
 
         return app(\App\Http\Controllers\PerformanceAppraisalController::class)->index();
     })->name('performance-management.appraisals.index');
+    Route::post('/performance-management/appraisals/planning/draft', [\App\Http\Controllers\PerformanceAppraisalController::class, 'storeDraft'])
+        ->name('performance-management.appraisals.planning.draft');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');
         Route::get('/diagnose', 'diagnose')->name('diagnose');
@@ -3474,6 +3476,8 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/user-data-sync/{id}', [UserDataSyncController::class, 'update'])->name('user-data-sync.update');
 
         Route::get('/users/duplicates/json', [UsersController::class, 'duplicatesJson'])->name('users.duplicates.json');
+        Route::get('/users/setup/json', [UsersController::class, 'setupJson'])->name('users.setup.json');
+        Route::post('/users/setup/sync-origin', [UsersController::class, 'setupSyncOrigin'])->name('users.setup.sync-origin');
         Route::get('/users/inactive/json', [UsersController::class, 'inactiveJson'])->name('users.inactive.json');
         Route::post('/users', [UsersController::class, 'store'])->name('users.store');
         Route::get('/users/{id}/edit', [UsersController::class, 'edit'])->name('users.edit');
@@ -4142,6 +4146,14 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/export', [ReportPurchasingController::class, 'export'])
             ->name('report.purchasing.export');
+    });
+
+    Route::prefix('report-detail-purchase')->middleware('access:REPORTPURCHASE,VIEW')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ReportDetailPurchaseController::class, 'index'])
+            ->name('reportdetailpurchase');
+
+        Route::get('/json', [\App\Http\Controllers\ReportDetailPurchaseController::class, 'json'])
+            ->name('reportdetailpurchase.json');
     });
 
     Route::prefix('report-cs')->middleware('access:REPORTCS,VIEW')->group(function () {

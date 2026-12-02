@@ -18,12 +18,12 @@ class StoSubGrading extends Model
         'subgrade_color_code',
         'grade_id',
         'group_grade',
+        'exclude_job_step',
         'status',
         'created_user',
         'created_at',
         'updated_user',
-        'updated_at',
-        'completed_user'
+        'updated_at'
     ];
 
 

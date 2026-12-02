@@ -36,7 +36,7 @@ class UserDataSyncController extends Controller
             ->where('employee_id', '!=', '')
             ->orderBy('employee_id')
             ->toBase()
-            ->get(['employee_id', 'first_name', 'last_name', 'organization_name', 'job_position', 'status_talenta'])
+            ->get(['employee_id', 'first_name', 'last_name', 'organization_name', 'job_position', 'status_talenta', 'birth_date'])
             ->map(function ($t) {
                 $org = trim((string) $t->organization_name);
                 $parts = explode(' - ', $org, 2);
@@ -118,7 +118,7 @@ class UserDataSyncController extends Controller
      * mismatch (matched by NPK, fields differ) > ok. `dup` is an independent flag.
      * `suggested` is what "Sync" would write; `diff` marks which fields would change.
      */
-    private function buildOverview(): array
+    public function buildOverview(): array
     {
         $talenta = $this->talentaRows();
         $users = $this->activeUsers();

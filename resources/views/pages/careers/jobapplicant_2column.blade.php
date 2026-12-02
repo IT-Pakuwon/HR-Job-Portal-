@@ -88,11 +88,11 @@
                 }
 
                 #applicantsTable tr.row-checked td { color: #000000; }
-                #applicantsTable tr.row-unchecked td { color: var(--color-sky-700, #2563eb); }
+                #applicantsTable tr.row-unchecked td { color: #2563eb; }
                 #applicantsTable tr.row-reject td { color: #dc2626; }
 
                 .dark #applicantsTable tr.row-checked td { color: #ffffff; }
-                .dark #applicantsTable tr.row-unchecked td { color: var(--color-sky-500, #22d3ee); }
+                .dark #applicantsTable tr.row-unchecked td { color: #60a5fa; }
                 .dark #applicantsTable tr.row-reject td { color: #f87171; }
             </style>
 

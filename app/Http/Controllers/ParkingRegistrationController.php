@@ -1368,6 +1368,9 @@ class ParkingRegistrationController extends Controller
                 $detailUsername = $this->normalizeParkingDetailUsername(
                     $request->input("detail_username.$i")
                 );
+                if (trim((string) $detailName) === '' && $detailUsername) {
+                    $detailName = User::where('username', $detailUsername)->value('name');
+                }
                 $detailNopol = strtoupper(trim((string) $request->input("detail_no_polisi.$i")));
                 $detailJenis = $request->input("detail_jenis_kendaraan.$i");
                 $detailNopolLama = strtoupper(trim((string) $request->input("detail_nopol_lama.$i")));
@@ -2015,6 +2018,9 @@ class ParkingRegistrationController extends Controller
                 $detailUsername = $this->normalizeParkingDetailUsername(
                     $request->input("detail_username.$i")
                 );
+                if (trim((string) $detailName) === '' && $detailUsername) {
+                    $detailName = User::where('username', $detailUsername)->value('name');
+                }
 
                 $detailNopol = strtoupper(trim((string) $request->input("detail_no_polisi.$i")));
                 $detailJenis = $request->input("detail_jenis_kendaraan.$i");

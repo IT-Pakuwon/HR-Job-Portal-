@@ -346,7 +346,7 @@
                                             @elseif ($step->status === 'D')
                                                 <span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-600">Revised</span>
                                             @elseif ($step->status === 'X')
-                                                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-400 dark:bg-gray-900">Skipped</span>
+                                                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-400 dark:bg-gray-900">Not Needed</span>
                                             @endif
                                         @endif
                                     </div>

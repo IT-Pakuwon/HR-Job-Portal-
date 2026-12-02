@@ -168,6 +168,12 @@ class CareerController extends Controller
         $applicant_additional = ApplicantAdditional::where('applicant_id', $career->applicant_id)->where('group_cpny_id', $career->group_cpny_id)->first();
         $applicant_organization = ApplicantOrganization::where('applicant_id', $career->applicant_id)->where('group_cpny_id', $career->group_cpny_id)->get();
 
+        // Sub Grading "Exclude Job Step": mark this level's excluded steps as skipped first.
+        \App\Services\JobStepExclusion::sync(
+            $career,
+            Jobposting::where('docid', $career->docidposting)->where('group_cpny_id', $career->group_cpny_id)->first()
+        );
+
         $jobapplystep = JobApplyStep::leftjoin('hr_ms_job_step', function ($join) {
                 $join->on('hr_trx_job_apply_step.step_id', '=', 'hr_ms_job_step.step_id')
                     ->on('hr_trx_job_apply_step.group_cpny_id', '=', 'hr_ms_job_step.group_cpny_id');
@@ -1020,6 +1026,9 @@ class CareerController extends Controller
         if (!$cek_approval && !$hasGroupAccess) {
             return response()->json(['success' => false, 'message' => "You Can't Approve!"], 403);
         }
+
+        // Skip steps excluded by the job level's Sub Grading before picking the step to approve.
+        \App\Services\JobStepExclusion::sync($career, $jobposting);
 
         $t_approval = JobApplyStep::where('docid', $career->docid)
             ->where('jobid', $career->jobid)
