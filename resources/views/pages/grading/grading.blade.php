@@ -78,6 +78,7 @@
                                 <th class="px-4 py-3 text-left font-medium">Group Grade</th>
                                 <th class="px-4 py-3 text-left font-medium">Color</th>
                                 <th class="px-4 py-3 text-left font-medium">Company Group</th>
+                                <th class="px-4 py-3 text-left font-medium">Exclude Job Step</th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
                             </tr>
                         </thead>
@@ -186,6 +187,16 @@
                         </select>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="block text-gray-700 dark:text-white">Exclude Job Step</label>
+                        <select id="subgrade_exclude_job_step" name="exclude_job_step[]" multiple
+                            class="w-full rounded-lg border px-3 py-2 dark:bg-gray-700">
+                            @foreach ($jobSteps as $step)
+                                <option value="{{ $step->step_id }}">{{ $step->step_descr }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
                     <div class="mt-4 flex justify-end space-x-2">
                         <button type="button" id="closeSubGradeModal"
                             class="rounded-lg bg-red-500 px-4 py-2 text-white">Cancel</button>
@@ -211,6 +222,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
+        const jobStepNames = @json($jobSteps->pluck('step_descr', 'step_id'));
+
         function showLoading() {
             $('#loadingOverlay').removeClass('hidden');
         }
@@ -578,7 +591,7 @@
                             title: 'Sub Grading',
                             className: 'bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700',
                             exportOptions: {
-                                columns: [2, 3, 4, 5, 7, 8]
+                                columns: [2, 3, 4, 5, 7, 8, 9]
                             }
                         },
                         {
@@ -587,7 +600,7 @@
                             title: 'Sub Grading',
                             className: 'bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700',
                             exportOptions: {
-                                columns: [2, 3, 4, 5, 7, 8]
+                                columns: [2, 3, 4, 5, 7, 8, 9]
                             }
                         }
                     ],
@@ -647,6 +660,14 @@
                             defaultContent: '-'
                         },
                         {
+                            data: 'exclude_job_step',
+                            className: 'no-pointer',
+                            render: function(data) {
+                                if (!data) return '-';
+                                return data.split(',').map(id => id.trim()).map(id => jobStepNames[id] || id).join(', ');
+                            }
+                        },
+                        {
                             data: 'status',
                             className: 'no-pointer',
                             render: function(data) {
@@ -658,6 +679,14 @@
                     ]
                 });
             }
+
+            $('#subgrade_exclude_job_step').select2({
+                dropdownParent: $('#subGradeModal'),
+                placeholder: 'Select Job Step (can select more than one)',
+                multiple: true,
+                closeOnSelect: false,
+                width: '100%'
+            });
 
             $('#subgrade_grade_id').select2({
                 dropdownParent: $('#subGradeModal'),
@@ -678,6 +707,7 @@
                 $('#subgrade_color_code_field').val('#56b1f3');
                 $('#subgrade_grade_id').val('').trigger('change');
                 $('#subgrade_group_cpny_id').val('').trigger('change');
+                $('#subgrade_exclude_job_step').val([]).trigger('change');
                 $('#subGradeModal').removeClass('hidden');
             });
 
@@ -697,6 +727,7 @@
                     $('#subgrade_group_grade_field').val(c.group_grade);
                     $('#subgrade_color_code_field').val(c.subgrade_color_code || '#56b1f3');
                     $('#subgrade_group_cpny_id').val(c.group_cpny_id).trigger('change');
+                    $('#subgrade_exclude_job_step').val(c.exclude_job_step ? c.exclude_job_step.split(',').map(s => s.trim()) : []).trigger('change');
                     hideLoading();
                 }).fail(function(xhr) {
                     hideLoading();

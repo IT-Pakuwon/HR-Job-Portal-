@@ -16,7 +16,15 @@ class GradingController extends Controller
             ->orderBy('grade_name')
             ->get(['grade_id', 'grade_name']);
 
-        return view('pages.grading.grading', compact('grades'));
+        // Job steps (unique step_id; the table holds duplicate rows per type)
+        $jobSteps = DB::connection('mysql3')->table('hr_ms_job_step')
+            ->where('status', 'A')
+            ->select('step_id', DB::raw('MAX(step_descr) as step_descr'), DB::raw('MIN(step_order) as step_order'))
+            ->groupBy('step_id')
+            ->orderBy('step_order')
+            ->get();
+
+        return view('pages.grading.grading', compact('grades', 'jobSteps'));
     }
 
     // =========================================================
@@ -154,6 +162,14 @@ class GradingController extends Controller
     // Sub Grading (hr_ms_sto_subgrading)
     // =========================================================
 
+    /** Selected job step ids -> comma list for the varchar(255) column (null when none). */
+    private function joinSteps(Request $request): ?string
+    {
+        $steps = array_values(array_unique(array_filter((array) $request->input('exclude_job_step'))));
+
+        return $steps ? implode(', ', $steps) : null;
+    }
+
     public function jsonSub()
     {
         $subgrades = StoSubGrading::query()
@@ -167,6 +183,7 @@ class GradingController extends Controller
                 'hr_ms_sto_grading.grade_name',
                 'hr_ms_sto_subgrading.group_grade',
                 'hr_ms_sto_subgrading.group_cpny_id',
+                'hr_ms_sto_subgrading.exclude_job_step',
                 'hr_ms_sto_subgrading.status',
             ])
             ->orderByDesc('hr_ms_sto_subgrading.id')
@@ -184,6 +201,8 @@ class GradingController extends Controller
             'grade_id'             => 'required|string|max:50',
             'group_grade'          => 'nullable|string|max:50',
             'group_cpny_id'        => 'nullable|string|max:50',
+            'exclude_job_step'     => 'nullable|array',
+            'exclude_job_step.*'   => 'string|max:20',
         ]);
 
         DB::beginTransaction();
@@ -192,6 +211,7 @@ class GradingController extends Controller
             $loginUser = Auth::user();
 
             $subgrade = StoSubGrading::create([
+                'exclude_job_step'    => $this->joinSteps($request),
                 'subgrade_id'         => strtoupper($request->subgrade_id),
                 'subgrade_name'       => $request->subgrade_name,
                 'subgrade_color_code' => $request->subgrade_color_code,
@@ -231,6 +251,7 @@ class GradingController extends Controller
             'grade_id'             => $subgrade->grade_id,
             'group_grade'          => $subgrade->group_grade,
             'group_cpny_id'        => $subgrade->group_cpny_id,
+            'exclude_job_step'     => $subgrade->exclude_job_step,
             'status'               => $subgrade->status,
         ]);
     }
@@ -246,6 +267,8 @@ class GradingController extends Controller
             'grade_id'             => 'required|string|max:50',
             'group_grade'          => 'nullable|string|max:50',
             'group_cpny_id'        => 'nullable|string|max:50',
+            'exclude_job_step'     => 'nullable|array',
+            'exclude_job_step.*'   => 'string|max:20',
         ]);
 
         DB::beginTransaction();
@@ -254,6 +277,7 @@ class GradingController extends Controller
             $loginUser = Auth::user();
 
             $subgrade->update([
+                'exclude_job_step'    => $this->joinSteps($request),
                 'subgrade_id'         => strtoupper($request->subgrade_id),
                 'subgrade_name'       => $request->subgrade_name,
                 'subgrade_color_code' => $request->subgrade_color_code,

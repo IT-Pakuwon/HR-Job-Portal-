@@ -50,6 +50,8 @@
             background: #6b7280;
         }
 
+        #parkingDetailTable .select2-selection--single .select2-selection__rendered { color: #1f2937 !important; display: block; }
+
         /* locked vehicle fields (renewal / change card) look read only */
         #parkingDetailTable input[readonly], #parkingDetailTable .cursor-not-allowed { background-color: #f3f4f6; color: #6b7280; }
         .dark #parkingDetailTable input[readonly], .dark #parkingDetailTable .cursor-not-allowed { background-color: #374151; color: #9ca3af; }
@@ -296,7 +298,10 @@
                                                 <select name="detail_username[]"
                                                     class="employeeSelect hidden h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                                                     @if ($d->username)
-                                                        <option value="{{ $d->username }}" selected>{{ $d->nama }}</option>
+                                                        @php
+                                                            $dName = $d->nama ?: optional($employees->firstWhere('username', $d->username))->name ?: $d->username;
+                                                        @endphp
+                                                        <option value="{{ $d->username }}" selected>{{ $dName }}</option>
                                                     @elseif ($d->nama)
                                                         {{-- Non-user name (vehicle/parking master): username is null, still show the saved name --}}
                                                         <option value="OPRVEHICLES|{{ $d->nama }}" selected>{{ $d->nama }}</option>
@@ -308,7 +313,7 @@
                                                     class="manualNameInput h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                                     placeholder="Input name...">
 
-                                                <input type="hidden" name="detail_name[]" class="detailNameHidden" value="{{ $d->nama }}">
+                                                <input type="hidden" name="detail_name[]" class="detailNameHidden" value="{{ $d->nama ?: ($d->username ? (optional($employees->firstWhere('username', $d->username))->name ?: $d->username) : '') }}">
                                             </td>
 
                                             <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">
@@ -863,6 +868,12 @@
                     width: '100%',
                     placeholder: 'Search name...',
                     allowClear: true,
+                    // do not copy the <select> tailwind classes (h-10, px-3, border...) onto the select2 box
+                    selectionCssClass: '',
+                    containerCssClass: '',
+                    templateSelection: function (item) {
+                        return item.name || item.text || item.id || '';
+                    },
                     ajax: {
                         url: "{{ route('parkingregistration.employees') }}",
                         dataType: 'json',

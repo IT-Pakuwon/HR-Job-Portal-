@@ -213,7 +213,8 @@
 
             {{-- ============ Custom tiles drawer (handle sticks to the right edge) ============ --}}
             <button type="button" x-show="!drawer && {{ $embedded ? 'false' : 'true' }}" @click="drawer = true"
-                class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 text-sm shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 bg-blue-600 font-semibold text-white hover:bg-blue-500"
+                class="inline-flex items-center justify-center gap-2 text-sm shadow-md transition bg-blue-600 font-semibold text-white hover:bg-blue-500"
+                style="position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 30; flex-direction: column; padding: 1rem .5rem; border-radius: .5rem 0 0 .5rem;"
                 title="Custom tiles">
                 <i class="fa-solid fa-sliders text-sm"></i>
                 <span class="text-xs font-semibold tracking-wide" style="writing-mode: vertical-rl;">Custom tiles</span>
