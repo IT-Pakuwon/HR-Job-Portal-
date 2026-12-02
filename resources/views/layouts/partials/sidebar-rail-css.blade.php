@@ -376,7 +376,7 @@
         gap: .75rem;
         padding: 0 .75rem 0 .5rem;
         font-size: .8125rem;
-        font-weight: 600;
+        font-weight: 500;
         letter-spacing: 0;
     }
 

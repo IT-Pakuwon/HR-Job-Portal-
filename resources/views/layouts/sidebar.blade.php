@@ -1532,7 +1532,7 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 2px rgba(2, 132, 199, .18);
         color: var(--color-sky-900, #0c4a6e);
         font-size: .8125rem;
-        font-weight: 600;
+        font-weight: 500;
         letter-spacing: .01em;
     }
 

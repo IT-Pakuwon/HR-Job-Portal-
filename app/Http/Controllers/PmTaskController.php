@@ -953,6 +953,27 @@ class PmTaskController extends Controller
         return response()->json(['success' => true, 'status' => $status]);
     }
 
+    // Drag-to-reorder of the board's status columns: `order` is the full list
+    // of status_ids left to right; each gets sort_order = its position.
+    public function reorderStatuses(Request $request, string $projectId)
+    {
+        $this->assertCanEditTasks();
+        $this->project($projectId);
+
+        $request->validate(['order' => ['required', 'array'], 'order.*' => ['string']]);
+
+        DB::connection((new MsProjectTaskStatus)->getConnectionName())->transaction(function () use ($request, $projectId) {
+            foreach (array_values($request->input('order')) as $i => $statusId) {
+                MsProjectTaskStatus::where('project_id', $projectId)->where('status_id', $statusId)->where('status', 'A')
+                    ->update(['sort_order' => $i + 1, 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+            }
+        });
+
+        PmActivityLogger::log('PROJECT', $projectId, null, 'status_column', 'reordered the status columns');
+
+        return response()->json(['success' => true]);
+    }
+
     // Every default and custom status is equally deletable — blocked only
     // while a Task is still sitting in it, so a card is never silently
     // orphaned onto a column that no longer exists.

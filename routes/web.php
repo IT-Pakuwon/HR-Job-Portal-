@@ -2015,6 +2015,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{taskId}/cover', 'uploadCover')->name('cover.store');
             Route::delete('/{taskId}/cover', 'destroyCover')->name('cover.destroy');
             Route::delete('/{taskId}', 'destroy')->name('destroy');
+            Route::post('/statuses/reorder', 'reorderStatuses')->name('statuses.reorder');
             Route::post('/statuses', 'storeStatus')->name('statuses.store');
             Route::put('/statuses/{statusId}', 'updateStatusColumn')->name('statuses.update');
             Route::delete('/statuses/{statusId}', 'destroyStatusColumn')->name('statuses.destroy');
@@ -2086,6 +2087,7 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/{taskId}/cover', 'destroyCover')->name('cover.destroy');
             Route::get('/{taskId}/activity', 'activity')->name('activity');
             Route::delete('/{taskId}', 'destroy')->name('destroy');
+            Route::post('/statuses/reorder', 'reorderStatuses')->name('statuses.reorder');
             Route::post('/statuses', 'storeStatus')->name('statuses.store');
             Route::put('/statuses/{statusId}', 'updateStatusColumn')->name('statuses.update');
             Route::delete('/statuses/{statusId}', 'destroyStatusColumn')->name('statuses.destroy');
