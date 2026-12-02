@@ -362,6 +362,12 @@
                     class="user-tab-btn rounded-t-lg border border-b-0 border-gray-200 bg-gray-50 px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:text-gray-200">
                     🏢 User SBY
                 </button>
+                <button type="button" id="tabBtnSetup"
+                    class="user-tab-btn rounded-t-lg border border-b-0 border-gray-200 bg-gray-50 px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:text-gray-200">
+                    🛠️ Setup User
+                    <span id="setupCountBadge"
+                        class="ml-1 hidden rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white"></span>
+                </button>
             @endunless
         </div>
 
@@ -599,6 +605,83 @@
                             <th class="px-4 py-3 text-left font-medium">Division</th>
                             <th class="px-4 py-3 text-left font-medium">Jabatan</th>
                             <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        @endunless
+
+        @unless ($usersSby)
+        <div id="tabPanelSetup"
+            class="hidden rounded-b-xl rounded-tr-xl border border-t-0 border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a] set-card dt-pretty">
+            <div class="border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] set-head" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                <div class="um-panel-head py-1">
+                    <div>
+                        <h2 class="set-title"><span class="set-ico"><i class="fa-solid fa-screwdriver-wrench"></i></span><span>Setup User<span class="set-hint">Active accounts that still need clean-up. Edit each one, or sync the origin company/department from Talenta.</span></span></h2>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 pb-2 pt-1" id="setupSubTabs">
+                    <button type="button" class="setup-sub ul-tag other" data-sub="npk" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Username still NPK <b id="setupCntNpk">0</b></button>
+                    <button type="button" class="setup-sub ul-tag other" data-sub="gmail" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Email still @gmail.com <b id="setupCntGmail">0</b></button>
+                    <button type="button" class="setup-sub ul-tag other" data-sub="origin" style="cursor:pointer;padding:4px 12px;font-size:.8rem">Origin Company / Dept empty <b id="setupCntOrigin">0</b></button>
+                </div>
+            </div>
+
+            <div id="setupSubNpk" class="setup-pane relative overflow-hidden">
+                <table id="setupNpkTable" class="um-table w-full min-w-full border-separate border-spacing-0 text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="px-4 py-3 text-left font-medium">Name</th>
+                            <th class="px-4 py-3 text-left font-medium">Username</th>
+                            <th class="px-4 py-3 text-left font-medium">Suggested Username</th>
+                            <th class="px-4 py-3 text-left font-medium">NPK</th>
+                            <th class="px-4 py-3 text-left font-medium">Email</th>
+                            <th class="px-4 py-3 text-left font-medium">Company</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="setupSubGmail" class="setup-pane relative hidden overflow-hidden">
+                <table id="setupGmailTable" class="um-table w-full min-w-full border-separate border-spacing-0 text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="px-4 py-3 text-left font-medium">Name</th>
+                            <th class="px-4 py-3 text-left font-medium">Username</th>
+                            <th class="px-4 py-3 text-left font-medium">NPK</th>
+                            <th class="px-4 py-3 text-left font-medium">Email</th>
+                            <th class="px-4 py-3 text-left font-medium">Company</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="setupSubOrigin" class="setup-pane relative hidden overflow-hidden">
+                <div class="flex items-center justify-between gap-3 px-5 py-2">
+                    <span class="text-xs text-gray-500">Sync only fills empty fields, and only for accounts whose NPK matches a Talenta row.</span>
+                    <button type="button" id="setupSyncBtn" disabled
+                        class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40">
+                        Sync from Talenta <span id="setupSyncCount"></span>
+                    </button>
+                </div>
+                <table id="setupOriginTable" class="um-table w-full min-w-full border-separate border-spacing-0 text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <th class="w-10 px-4 py-3"><input type="checkbox" id="setupSelectAll"></th>
+                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="px-4 py-3 text-left font-medium">Name</th>
+                            <th class="px-4 py-3 text-left font-medium">Username</th>
+                            <th class="px-4 py-3 text-left font-medium">NPK</th>
+                            <th class="px-4 py-3 text-left font-medium">Origin Company</th>
+                            <th class="px-4 py-3 text-left font-medium">Origin Dept</th>
+                            <th class="px-4 py-3 text-left font-medium">Talenta</th>
+                            <th class="px-4 py-3 text-left font-medium">Will Fill</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -1389,6 +1472,156 @@
                 });
             }
 
+            // ===== Setup User tab =====
+            const setupTables = {};
+            let setupData = null;
+            let setupSub = 'npk';
+
+            const setupCols = {
+                base: [
+                    { data: 'id', render: (d, t, r) => ulActions(d, t, r, false) },
+                    { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
+                    { data: 'username', className: 'no-pointer ul-muted' },
+                    { data: 'npk', className: 'no-pointer ul-muted', defaultContent: '' },
+                    { data: 'email', className: 'no-pointer ul-muted', defaultContent: '' },
+                    { data: 'cpny_id', className: 'no-pointer', defaultContent: '' }
+                ],
+                npk: [
+                    { data: 'id', render: (d, t, r) => ulActions(d, t, r, false) },
+                    { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
+                    { data: 'username', className: 'no-pointer ul-muted' },
+                    { data: 'suggested_username', className: 'no-pointer', render: (d, t, r) => t !== 'display' ? (d || '') :
+                        (d ? `<span class="ul-tag npk">${ulEsc(d)}</span>` + (r.suggested_taken ? ' <span class="ul-pill off">already used</span>' : '') : '') },
+                    { data: 'npk', className: 'no-pointer ul-muted', defaultContent: '' },
+                    { data: 'email', className: 'no-pointer ul-muted', defaultContent: '' },
+                    { data: 'cpny_id', className: 'no-pointer', defaultContent: '' }
+                ],
+                origin: [
+                    { data: 'id', orderable: false, render: (d, t, r) => t !== 'display' ? d :
+                        (r.can_sync ? `<input type="checkbox" class="setup-sel" value="${d}">` : '') },
+                    { data: 'id', render: (d, t, r) => ulActions(d, t, r, false) +
+                        (t === 'display' && r.can_sync ? `<button type="button" class="setup-sync-one ul-tag npk" data-id="${d}" style="cursor:pointer;margin-top:4px">Sync</button>` : '') },
+                    { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
+                    { data: 'username', className: 'no-pointer ul-muted' },
+                    { data: 'npk', className: 'no-pointer ul-muted', defaultContent: '' },
+                    { data: 'origin_cpny_id', className: 'no-pointer', render: (d, t) => t !== 'display' ? (d || '') : (d ? ulEsc(d) : '<span class="ul-pill off">Empty</span>') },
+                    { data: 'origin_department_id', className: 'no-pointer', render: (d, t) => t !== 'display' ? (d || '') : (d ? ulEsc(d) : '<span class="ul-pill off">Empty</span>') },
+                    { data: 'talenta', className: 'no-pointer ul-muted', render: (d, t, r) => {
+                        if (!d) return t === 'display' ? '<span class="ul-muted">No Talenta match</span>' : '';
+                        const txt = `${d.company || ''}${d.department ? ' - ' + d.department : ''}`;
+                        return t === 'display' ? ulEsc(txt) + (r.talenta_via === 'name' ? ' <span class="ul-tag other">name only</span>' : '') : txt;
+                    } },
+                    { data: 'fill_cpny', className: 'no-pointer', render: (d, t, r) => {
+                        const txt = [r.fill_cpny, r.fill_dept].filter(Boolean).join(' / ');
+                        return t === 'display' ? (txt ? `<span class="ul-tag npk">${ulEsc(txt)}</span>` : '<span class="ul-muted">—</span>') : txt;
+                    } }
+                ]
+            };
+
+            function setupInit(key, selector, columns) {
+                if (setupTables[key]) return;
+                setupTables[key] = $(selector).DataTable({
+                    data: (setupData && setupData[key]) || [],
+                    lengthMenu: [[10, 25, 50, 100, 250, -1], [10, 25, 50, 100, 250, 'All']],
+                    pageLength: 25,
+                    columns: columns,
+                    dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
+                    order: []
+                });
+            }
+
+            function setupRender() {
+                if (!setupData) return;
+                setupInit('npk', '#setupNpkTable', setupCols.npk);
+                setupInit('gmail', '#setupGmailTable', setupCols.base);
+                setupInit('origin', '#setupOriginTable', setupCols.origin);
+                ['npk', 'gmail', 'origin'].forEach(k => {
+                    setupTables[k].clear().rows.add(setupData[k] || []).draw(false);
+                });
+                $('#setupCntNpk').text(setupData.npk.length);
+                $('#setupCntGmail').text(setupData.gmail.length);
+                $('#setupCntOrigin').text(setupData.origin.length);
+                const total = setupData.npk.length + setupData.gmail.length + setupData.origin.length;
+                $('#setupCountBadge').toggleClass('hidden', total === 0).text(total);
+                $('#setupSelectAll').prop('checked', false);
+                setupUpdateSyncBtn();
+            }
+
+            function setupShowSub(sub) {
+                setupSub = sub;
+                $('.setup-pane').addClass('hidden');
+                $('#setupSub' + sub.charAt(0).toUpperCase() + sub.slice(1)).removeClass('hidden');
+                $('.setup-sub').each(function() {
+                    const on = $(this).data('sub') === sub;
+                    $(this).toggleClass('npk', on).toggleClass('other', !on);
+                });
+                if (setupTables[sub]) setupTables[sub].columns.adjust().draw(false);
+            }
+
+            function reloadSetup() {
+                if (!setupData) return;
+                $.getJSON("{{ route('users.setup.json') }}", function(json) {
+                    setupData = json;
+                    setupRender();
+                });
+            }
+
+            function setupUpdateSyncBtn() {
+                const n = $('.setup-sel:checked').length;
+                $('#setupSyncBtn').prop('disabled', n === 0);
+                $('#setupSyncCount').text(n ? '(' + n + ')' : '');
+            }
+
+            function setupSync(ids) {
+                Swal.fire({
+                    title: 'Sync from Talenta?',
+                    text: ids.length + ' account(s): empty origin company/department will be filled from Talenta. Filled values are kept.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sync'
+                }).then(r => {
+                    if (!r.isConfirmed) return;
+                    $.ajax({
+                        url: "{{ route('users.setup.sync-origin') }}",
+                        type: 'POST',
+                        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                        data: { ids: ids },
+                        success: function(res) {
+                            reloadSetup();
+                            Swal.fire({ icon: 'success', title: 'Done', text: res.message, timer: 2000, showConfirmButton: false });
+                        },
+                        error: function(xhr) {
+                            Swal.fire('Error', (xhr.responseJSON && xhr.responseJSON.message) || 'Sync failed.', 'error');
+                        }
+                    });
+                });
+            }
+
+            function loadSetup() {
+                if (setupData) return;
+                $.getJSON("{{ route('users.setup.json') }}", function(json) {
+                    setupData = json;
+                    setupRender();
+                    setupShowSub(setupSub);
+                });
+            }
+
+            $(document).on('click', '.setup-sub', function() { setupShowSub($(this).data('sub')); });
+            $(document).on('change', '.setup-sel', setupUpdateSyncBtn);
+            $(document).on('change', '#setupSelectAll', function() {
+                $('.setup-sel').prop('checked', this.checked);
+                setupUpdateSyncBtn();
+            });
+            $('#setupSyncBtn').on('click', function() {
+                setupSync($('.setup-sel:checked').map(function() { return +this.value; }).get());
+            });
+            $(document).on('click', '.setup-sync-one', function() { setupSync([+$(this).data('id')]); });
+
+            // Preload the badge counts even before the tab is opened
+            @unless ($usersSby)
+            loadSetup();
+            @endunless
+
             function updateInactiveBadge(count) {
                 if (count > 0) {
                     $('#inactiveCountBadge').removeClass('hidden').text(count);
@@ -1407,6 +1640,16 @@
                 const isDuplicates = tab === 'duplicates';
                 const isInactive = tab === 'inactive';
                 const isSby = tab === 'sby';
+                const isSetup = tab === 'setup';
+
+                $('#tabPanelSetup').toggleClass('hidden', !isSetup);
+                $('#tabBtnSetup')
+                    .toggleClass('bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400', isSetup)
+                    .toggleClass('bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400', !isSetup);
+                if (isSetup) {
+                    loadSetup();
+                    setupShowSub(setupSub);
+                }
 
                 $('#tabPanelList').toggleClass('hidden', !isList);
                 $('#tabPanelDuplicates').toggleClass('hidden', !isDuplicates);
@@ -1451,6 +1694,9 @@
             });
             $('#tabBtnSby').on('click', function() {
                 activateTab('sby');
+            });
+            $('#tabBtnSetup').on('click', function() {
+                activateTab('setup');
             });
 
             let table = $('#usersTable').DataTable({
@@ -1915,6 +2161,7 @@
                         if (inactiveTable) inactiveTable.ajax.reload(null, false);
                         if (dupTable) dupTable.ajax.reload(null, false);
                         if (sbyTable) sbyTable.ajax.reload(null, false);
+                        reloadSetup();
                     }
                 });
             });
@@ -1961,6 +2208,7 @@
                         if (inactiveTable) inactiveTable.ajax.reload(null, false);
                         if (dupTable) dupTable.ajax.reload(null, false);
                         if (sbyTable) sbyTable.ajax.reload(null, false);
+                        reloadSetup();
 
                         Swal.fire({
                             icon: 'success',

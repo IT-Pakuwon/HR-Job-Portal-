@@ -3474,6 +3474,8 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/user-data-sync/{id}', [UserDataSyncController::class, 'update'])->name('user-data-sync.update');
 
         Route::get('/users/duplicates/json', [UsersController::class, 'duplicatesJson'])->name('users.duplicates.json');
+        Route::get('/users/setup/json', [UsersController::class, 'setupJson'])->name('users.setup.json');
+        Route::post('/users/setup/sync-origin', [UsersController::class, 'setupSyncOrigin'])->name('users.setup.sync-origin');
         Route::get('/users/inactive/json', [UsersController::class, 'inactiveJson'])->name('users.inactive.json');
         Route::post('/users', [UsersController::class, 'store'])->name('users.store');
         Route::get('/users/{id}/edit', [UsersController::class, 'edit'])->name('users.edit');

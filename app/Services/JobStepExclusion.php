@@ -57,16 +57,24 @@ class JobStepExclusion
         }
 
         $ids = self::excludedStepIds($jobposting);
+
+        $base = fn () => DB::connection('mysql3')->table('hr_trx_job_apply_step')
+            ->where('docid', $career->docid)
+            ->where('jobid', $jobposting->docid)
+            ->where('group_cpny_id', $career->group_cpny_id);
+
+        // Restore steps this logic skipped earlier but that are no longer excluded.
+        $restore = $base()->where('status', 'X')->where('updated_user', 'SUBGRADE');
+        if ($ids) {
+            $restore->whereNotIn('step_id', $ids);
+        }
+        $restore->update(['status' => 'P', 'updated_user' => 'SUBGRADE', 'updated_at' => now()]);
+
         if (!$ids) {
             return;
         }
 
-        DB::connection('mysql3')->table('hr_trx_job_apply_step')
-            ->where('docid', $career->docid)
-            ->where('jobid', $jobposting->docid)
-            ->where('group_cpny_id', $career->group_cpny_id)
-            ->where('status', 'P')
-            ->whereIn('step_id', $ids)
+        $base()->where('status', 'P')->whereIn('step_id', $ids)
             ->update([
                 'status' => 'X',
                 'updated_user' => 'SUBGRADE',

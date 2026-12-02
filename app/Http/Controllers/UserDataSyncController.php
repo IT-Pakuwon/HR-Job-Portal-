@@ -118,7 +118,7 @@ class UserDataSyncController extends Controller
      * mismatch (matched by NPK, fields differ) > ok. `dup` is an independent flag.
      * `suggested` is what "Sync" would write; `diff` marks which fields would change.
      */
-    private function buildOverview(): array
+    public function buildOverview(): array
     {
         $talenta = $this->talentaRows();
         $users = $this->activeUsers();

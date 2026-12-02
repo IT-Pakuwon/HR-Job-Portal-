@@ -194,6 +194,94 @@ class UsersController extends Controller
         return response()->json(['data' => $users]);
     }
 
+    /**
+     * "Setup User" tab: three clean-up lists over active users — username still equal to the
+     * NPK, email still a @gmail.com address, and origin company/department still empty
+     * (with the Talenta-derived suggestion when the NPK matches a Talenta row).
+     */
+    public function setupJson()
+    {
+        $users = User::select(['id', 'name', 'username', 'email', 'npk', 'cpny_id', 'origin_cpny_id', 'origin_department_id', 'status'])
+            ->where('status', 'A')
+            ->where('group_cpny_id', $this->isSbyContext() ? 'SBY' : 'JKT')
+            ->orderBy('name')
+            ->get();
+
+        $strip = fn ($v) => ltrim(strtolower(trim((string) $v)), '0');
+
+        // Username is still an NPK-style number: equals the NPK, or is digits only.
+        // Suggested replacement = first name + last name, lowercase, letters/digits only.
+        $suggest = function ($name) {
+            $words = preg_split('/\s+/', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+            $pick = count($words) > 1 ? [$words[0], end($words)] : $words;
+
+            return strtolower(preg_replace('/[^a-z0-9]/i', '', implode('', $pick)));
+        };
+        $npk = $users->filter(fn ($u) => preg_match('/^\d+$/', trim((string) $u->username))
+            || (trim((string) $u->npk) !== '' && $strip($u->username) === $strip($u->npk)))
+            ->map(function ($u) use ($suggest) {
+                $s = $suggest($u->name);
+
+                return $u->toArray() + [
+                    'suggested_username' => $s,
+                    'suggested_taken' => $s !== '' && User::where('username', $s)->where('id', '!=', $u->id)->exists(),
+                ];
+            })->values();
+
+        $gmail = $users->filter(fn ($u) => (bool) preg_match('/@(gmail|googlemail)\.com\s*$/i', (string) $u->email))->values();
+
+        $emptyOrigin = $users->filter(fn ($u) => trim((string) $u->origin_cpny_id) === ''
+            || trim((string) $u->origin_department_id) === '');
+
+        $overview = collect(app(UserDataSyncController::class)->buildOverview()['rows'])->keyBy('id');
+        $origin = $emptyOrigin->map(function ($u) use ($overview) {
+            $o = $overview->get($u->id);
+            $s = ($o && ($o['via'] ?? null) === 'npk') ? $o['suggested'] : null;
+            $fillCo = trim((string) $u->origin_cpny_id) === '' ? ($s['origin_cpny_id'] ?? null) : null;
+            $fillDp = trim((string) $u->origin_department_id) === '' ? ($s['origin_department_id'] ?? null) : null;
+
+            return $u->toArray() + [
+                'talenta' => $o['talenta'] ?? null,
+                'talenta_via' => $o['via'] ?? null,
+                'fill_cpny' => $fillCo ?: null,
+                'fill_dept' => $fillDp ?: null,
+                'can_sync' => (bool) ($fillCo || $fillDp),
+            ];
+        })->values();
+
+        return response()->json(['npk' => $npk, 'gmail' => $gmail, 'origin' => $origin]);
+    }
+
+    /** Fill empty origin company/department from Talenta, only for accounts matched by NPK. Never overwrites a filled value. */
+    public function setupSyncOrigin(Request $request)
+    {
+        $request->validate(['ids' => 'required|array|min:1', 'ids.*' => 'integer']);
+
+        $overview = collect(app(UserDataSyncController::class)->buildOverview()['rows'])->keyBy('id');
+        $me = Auth::user()->username ?? 'system';
+        $done = 0;
+
+        foreach (User::whereIn('id', $request->ids)->get() as $u) {
+            $o = $overview->get($u->id);
+            if (!$o || ($o['via'] ?? null) !== 'npk' || !$o['suggested']) {
+                continue;
+            }
+            $fill = [];
+            if (trim((string) $u->origin_cpny_id) === '' && !empty($o['suggested']['origin_cpny_id'])) {
+                $fill['origin_cpny_id'] = $o['suggested']['origin_cpny_id'];
+            }
+            if (trim((string) $u->origin_department_id) === '' && !empty($o['suggested']['origin_department_id'])) {
+                $fill['origin_department_id'] = $o['suggested']['origin_department_id'];
+            }
+            if ($fill) {
+                $u->update($fill + ['updated_by' => $me]);
+                ++$done;
+            }
+        }
+
+        return response()->json(['message' => "{$done} account(s) updated from Talenta.", 'count' => $done]);
+    }
+
     public function duplicatesJson()
     {
         $emailKeys = User::query()
