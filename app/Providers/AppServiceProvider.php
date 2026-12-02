@@ -45,6 +45,15 @@ class AppServiceProvider extends ServiceProvider
             if (in_array($view->name(), ['pages.vms.invoice-register.content', 'pages.vms.invoice-register.detail', 'pages.vms.purchase-order.content', 'pages.vms.purchase-order.detail'], true)) {
                 return;
             }
+            // Guests do not have a sidebar. Avoid connecting to the menu database
+            // for every public page, including the login screen.
+            if (! Auth::check()) {
+                $view->with('rootMenus', collect());
+                $view->with('allowedMenuIds', collect());
+                $view->with('favouriteKeys', []);
+
+                return;
+            }
             // This composer fires for every view AND every nested Blade component
             // (e.g. one <x-app.favourite-star> per sidebar menu item). Without this
             // memoization, its queries below (role lookup, recursive parent-menu

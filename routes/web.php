@@ -331,6 +331,8 @@ Route::middleware(['auth'])->group(function () {
 
         return app(\App\Http\Controllers\PerformanceAppraisalController::class)->index();
     })->name('performance-management.appraisals.index');
+    Route::post('/performance-management/appraisals/planning/draft', [\App\Http\Controllers\PerformanceAppraisalController::class, 'storeDraft'])
+        ->name('performance-management.appraisals.planning.draft');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');
         Route::get('/diagnose', 'diagnose')->name('diagnose');
