@@ -329,7 +329,7 @@ Route::middleware(['auth'])->group(function () {
             ->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists();
         abort_unless($allowed && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
 
-        return view('pages.performance-management.appraisals');
+        return app(\App\Http\Controllers\PerformanceAppraisalController::class)->index();
     })->name('performance-management.appraisals.index');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');

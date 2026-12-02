@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="mx-auto w-full max-w-7xl p-4 sm:p-6" x-data="{ tab: 'planning' }">
+    <div class="mx-auto w-full max-w-none p-4 sm:p-6" x-data="{ tab: 'planning' }">
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-900">
             <div class="border-b border-slate-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 px-6 py-7 dark:border-white/10 dark:from-blue-950/40 dark:via-gray-900 dark:to-indigo-950/30 sm:px-8">
                 <p class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">Performance Management</p>
@@ -18,8 +18,36 @@
                     @endforeach
                 </div>
 
+                <section x-show="tab === 'planning'" role="tabpanel" id="panel-planning" aria-labelledby="tab-planning" class="py-7">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div><h2 class="text-lg font-semibold text-slate-900 dark:text-white">List Planning</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Daftar template perencanaan kinerja.</p></div>
+                    </div>
+                    <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
+                        <table class="min-w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-white/5 dark:text-slate-400"><tr>
+                                <th class="px-5 py-4">Template No</th><th class="px-5 py-4">Periode (Year)</th><th class="px-5 py-4">Template Date</th><th class="px-5 py-4">Employee</th><th class="px-5 py-4">Status</th>
+                            </tr></thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-white/10">
+                                @if ($planningError)
+                                    <tr><td colspan="5" class="px-5 py-10 text-center text-red-600 dark:text-red-400">Data planning belum dapat dimuat. Silakan coba kembali.</td></tr>
+                                @elseif ($planning->isEmpty())
+                                    <tr><td colspan="5" class="px-5 py-10 text-center text-slate-500">Belum ada data planning yang dapat ditampilkan.</td></tr>
+                                @else
+                                    @foreach ($planning as $row)
+                                        @php
+                                            $status = match ($row->status) { 'P' => (int) $row->periode < 2026 ? 'Completed' : 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancel', 'D' => 'Revise', default => 'Draft' };
+                                            $employees = collect(explode(',', (string) $row->employee_id))->map(fn ($id) => trim($id))->filter()->map(fn ($id) => $names->get($id) ?: $id)->join(', ');
+                                        @endphp
+                                        <tr class="text-slate-700 dark:text-slate-200"><td class="whitespace-nowrap px-5 py-4 font-semibold">{{ $row->template_id }}</td><td class="px-5 py-4">{{ $row->periode }}</td><td class="whitespace-nowrap px-5 py-4">{{ $row->templatedate }}</td><td class="px-5 py-4">{{ $employees }}</td><td class="px-5 py-4"><span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-white/10 dark:text-slate-200">{{ $status }}</span></td></tr>
+                                    @endforeach
+                                @endif
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (!$planningError && $planning->hasPages())<div class="mt-4">{{ $planning->links() }}</div>@endif
+                </section>
+
                 @foreach ([
-                    ['planning', 'Planning', 'Mulai dengan menyusun target dan rencana kinerja untuk periode penilaian.'],
                     ['monitoring', 'Monitoring', 'Pantau perkembangan dan tindak lanjut target selama periode penilaian.'],
                     ['year-end', 'Year-End Review', 'Tinjau pencapaian dan hasil penilaian pada akhir periode.'],
                 ] as [$key, $title, $description])
