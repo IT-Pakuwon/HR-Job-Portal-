@@ -169,6 +169,9 @@ class ReportFixedAssetController extends Controller
 
         $rows = $query->get();
 
+        $departmentNames = \App\Models\MsDepartment::pluck('department_name', 'department_id');
+        $userNames = \App\Models\User::pluck('name', 'username');
+
         $data = $rows->map(fn ($row) => [
             'STTB'           => $row->receiptnbr,
             'Date'           => $row->receiptdate ? Carbon::parse($row->receiptdate)->format('d-M-Y') : '',
@@ -178,7 +181,9 @@ class ReportFixedAssetController extends Controller
             'Cpny'           => $row->cpny_id,
             'SPPB'           => $row->sppbjktid,
             'Department'     => $row->department_id,
+            'Department Name' => $departmentNames[$row->department_id] ?? '',
             'User Peminta'   => $row->user_peminta,
+            'Requester Name' => $userNames[$row->user_peminta] ?? '',
             'Vendor'         => $row->vendorid,
             'Vendor Name'    => $row->vendorname,
             'Item Sub Type'  => $row->inventory_sub_type,

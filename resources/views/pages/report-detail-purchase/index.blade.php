@@ -17,40 +17,66 @@
                     <div class="flex items-center divide-x divide-slate-200 dark:divide-slate-700/60">
 
                         {{-- Doc type --}}
-                        <div class="flex cursor-pointer items-center gap-1.5 px-3 py-2 transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                            <svg class="h-3.5 w-3.5 shrink-0 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                            </svg>
-                            <select x-model="f.doc_type" @change="load()"
-                                class="cursor-pointer appearance-none border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
-                                <option value="">All Doc Types</option>
-                                <option value="SPPB">SPPB</option>
-                                <option value="SPPK">SPPK</option>
-                                <option value="SPPJ">SPPJ</option>
-                                <option value="SPPT">SPPT</option>
-                            </select>
-                            <svg class="pointer-events-none h-3 w-3 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </div>
-
-                        {{-- Purchaser --}}
-                        <div class="flex cursor-pointer items-center gap-1.5 px-3 py-2 transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                            <svg class="h-3.5 w-3.5 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                            </svg>
-                            <select x-model="f.purchaser" @change="load()"
-                                class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
-                                <option value="">All Purchasers</option>
-                                <template x-for="(name, id) in purchasers" :key="id">
-                                    <option :value="id" x-text="name"></option>
+                        <div class="relative" x-data="{ open: false }">
+                            <button type="button" @click="open = !open" style="white-space:nowrap"
+                                class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/50">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                                <span x-text="f.doc_type || 'All Doc Types'"></span>
+                                <svg class="h-3 w-3 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                            </button>
+                            <div x-show="open" x-cloak @click.outside="open = false" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+                                class="absolute left-0 top-full z-50 mt-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700/60 dark:bg-slate-900 w-44">
+                                <template x-for="o in ['', 'SPPB', 'SPPK', 'SPPJ', 'SPPT']" :key="o">
+                                    <button type="button" @click="f.doc_type = o; open = false; load()"
+                                        :class="f.doc_type === o ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/50'"
+                                        class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition">
+                                        <span x-text="o || 'All Doc Types'"></span>
+                                        <template x-if="f.doc_type === o"><span><svg class="h-3.5 w-3.5 shrink-0 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></template>
+                                    </button>
                                 </template>
-                            </select>
-                            <svg class="pointer-events-none h-3 w-3 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
+                            </div>
                         </div>
-
+                        {{-- Purchaser --}}
+                        <div class="relative" x-data="{ open: false, q: '' }">
+                            <button type="button" @click="open = !open; if (open) $nextTick(() => $refs.q && $refs.q.focus())" style="white-space:nowrap"
+                                class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/50">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                                <span class="max-w-40 truncate" x-text="f.purchaser ? (purchasers[f.purchaser] || f.purchaser) : 'All Purchasers'"></span>
+                                <svg class="h-3 w-3 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                            </button>
+                            <div x-show="open" x-cloak @click.outside="open = false" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+                                class="absolute left-0 top-full z-50 mt-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700/60 dark:bg-slate-900 w-72 max-w-[calc(100vw-1rem)]">
+                                <div class="relative px-0.5 pb-1.5 pt-0.5">
+                                    <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-[60%] text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    <input x-ref="q" type="text" x-model="q" placeholder="Search purchaser…"
+                                        class="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs font-semibold text-slate-700 outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                                </div>
+                                <div class="max-h-64 space-y-0.5 overflow-y-auto">
+                                    <button type="button" @click="f.purchaser = ''; open = false; q = ''; load()"
+                                        :class="!f.purchaser ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/50'"
+                                        class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition">
+                                        <span>All Purchasers</span>
+                                        <template x-if="!f.purchaser"><span><svg class="h-3.5 w-3.5 shrink-0 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></template>
+                                    </button>
+                                    <template x-for="[id, name] in Object.entries(purchasers).filter(([i, n]) => n.toLowerCase().includes(q.toLowerCase()))" :key="id">
+                                        <button type="button" @click="f.purchaser = id; open = false; q = ''; load()"
+                                            :class="f.purchaser === id ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/50'"
+                                            class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition">
+                                            <span class="truncate" x-text="name"></span>
+                                            <template x-if="f.purchaser === id"><span><svg class="h-3.5 w-3.5 shrink-0 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></template>
+                                        </button>
+                                    </template>
+                                    <p x-show="!Object.values(purchasers).some(n => n.toLowerCase().includes(q.toLowerCase()))"
+                                        class="px-2.5 py-3 text-center text-xs text-slate-400">No match</p>
+                                </div>
+                            </div>
+                        </div>
                         {{-- Date range --}}
                         <div class="relative">
                             <button type="button" @click="dateOpen = !dateOpen" style="white-space:nowrap"
@@ -258,23 +284,29 @@
                     </div>
 
                     {{-- Rows per page --}}
-                    <div class="relative">
-                        <select x-model="perPage" @change="page = 1"
-                            class="h-7.5 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white py-1.5 pl-3 pr-7 text-xs outline-none focus:border-sky-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                            <option value="10">10 / page</option>
-                            <option value="25">25 / page</option>
-                            <option value="50">50 / page</option>
-                            <option value="all">View all</option>
-                        </select>
-                        <svg class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
+                    <div class="relative" x-data="{ open: false, opts: [['10', '10 / page'], ['25', '25 / page'], ['50', '50 / page'], ['all', 'View all']] }">
+                        <button type="button" @click="open = !open"
+                            class="flex h-7.5 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                            <span x-text="opts.find(o => o[0] === perPage)[1]"></span>
+                            <svg class="h-3 w-3 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <div x-show="open" x-cloak @click.outside="open = false" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+                            class="absolute right-0 top-full z-50 mt-1.5 w-36 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700/60 dark:bg-slate-900">
+                            <template x-for="o in opts" :key="o[0]">
+                                <button type="button" @click="perPage = o[0]; page = 1; open = false"
+                                    :class="perPage === o[0] ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/50'"
+                                    class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition">
+                                    <span x-text="o[1]"></span>
+                                    <template x-if="perPage === o[0]"><span><svg class="h-3.5 w-3.5 shrink-0 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></template>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <p class="px-5 pb-3 text-[0.6875rem] text-slate-400">
-                SLA: SPPB 4 · SPPK 2 · SPPJ/SPPT 10 (≤ Rp 150 million / vendor) or 20 (&gt; Rp 150 million) days · Amount = selected vendor, DPP only
+                Benchmark: SPPB 4 · SPPK 2 · SPPJ/SPPT 10 (≤ Rp 150 million / vendor) or 20 (&gt; Rp 150 million) days · Amount = selected vendor, DPP only
             </p>
 
             <div class="overflow-auto" :class="perPage === 'all' ? 'max-h-[36rem]' : ''">
@@ -434,7 +466,7 @@
                     { key: 'assign', label: 'Assign', def: true, sort: 'assign_ts', muted: true },
                     { key: 'submit', label: 'Submit', def: true, sort: 'submit_ts', muted: true },
                     { key: 'days', label: 'Duration', def: true, right: true, num: true, suffix: ' days' },
-                    { key: 'benchmark', label: 'SLA', def: true, right: true, num: true, suffix: ' days', muted: true },
+                    { key: 'benchmark', label: 'Benchmark', def: true, right: true, num: true, suffix: ' days', muted: true },
                     { key: 'point', label: 'Point', def: true, right: true, num: true, signed: true },
                     { key: 'status', label: 'Status', def: true, sort: 'ontime' },
                     { key: 'cs_status', label: 'CS Status', def: false },

@@ -341,7 +341,14 @@ class ReportOperationalController extends Controller
                 'Account' => $row->budget_account_id ?? '',
                 'Activity' => $row->budget_activity_descr ?? $row->budget_activity_id ?? '',
 
-                // // OPTIONAL
+                'Budget Use' => $users[$row->budget_use] ?? $row->budget_use ?? '',
+
+                // same count as the Duration column on screen
+                'Duration (Days)' => $row->created_at
+                    ? Carbon::parse($row->created_at)->diffInDays($row->completed_at ?? now())
+                    : '',
+
+                // // OPTIONAL (not on screen either)
                 // 'Cost' => number_format($row->biaya_wo ?? 0, 2, '.', ''),
 
                 'Description' => $row->keperluan ?? '',

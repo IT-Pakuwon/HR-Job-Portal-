@@ -86,7 +86,7 @@
                 <svg class="h-3.5 w-3.5 shrink-0 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
                 </svg>
-                <select id="filterDivision" name="division" onchange="this.form.submit()"
+                <select id="filterDivision" data-fancy-select name="division" onchange="this.form.submit()"
                     class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                     <option value="">All Divisions</option>
                     @foreach($divisions as $div)
@@ -416,7 +416,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
-                    <select id="gmCompanyFilter"
+                    <select id="gmCompanyFilter" data-fancy-select
                         class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                         <option value="">All Companies</option>
                     </select>
@@ -430,7 +430,7 @@
                     <svg class="h-3.5 w-3.5 shrink-0 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                     </svg>
-                    <select id="gmTicketTypeFilter"
+                    <select id="gmTicketTypeFilter" data-fancy-select
                         class="max-w-44 cursor-pointer appearance-none truncate border-0 bg-transparent py-0 pl-0 pr-1 text-xs font-semibold text-slate-700 outline-none focus:ring-0 dark:text-slate-200">
                         @foreach($ticketTypes as $tt)
                             @if(isset($tt['group']))
@@ -568,3 +568,138 @@
         </div>
     </div>
 @endif
+
+{{-- Styled dropdown for the filter selects (data-fancy-select). The native <select> stays as the
+     hidden source of truth, so scripts that read .value / listen for "change" keep working. --}}
+@once
+<script>
+(function () {
+    var CHEV = '<svg class="h-3 w-3 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
+    var CHECK = '<svg class="h-3.5 w-3.5 shrink-0 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>';
+    var OPT = 'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition ';
+    var OPT_ON = 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300';
+    var OPT_OFF = 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/50';
+    var open = null;
+
+    function closeOpen() {
+        if (open) { open.classList.add('hidden'); open = null; }
+    }
+
+    function enhance(sel) {
+        if (sel.dataset.fancyReady) return;
+        sel.dataset.fancyReady = '1';
+
+        var seg = sel.parentElement;
+        seg.classList.add('relative');
+        sel.style.display = 'none';
+
+        // the template's own chevron (the svg after the select) becomes part of the segment
+        var btn = document.createElement('span');
+        btn.className = 'max-w-44 truncate text-xs font-semibold text-slate-700 dark:text-slate-200';
+        btn.style.whiteSpace = 'nowrap';
+        sel.parentNode.insertBefore(btn, sel);
+
+        var panel = document.createElement('div');
+        panel.className = 'hidden absolute left-0 top-full z-50 mt-1.5 w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700/60 dark:bg-slate-900';
+        panel.addEventListener('click', function (e) { e.stopPropagation(); });
+        seg.appendChild(panel);
+
+        var search = null;
+        var list = document.createElement('div');
+        list.className = 'max-h-64 space-y-0.5 overflow-y-auto';
+
+        function label() {
+            var o = sel.options[sel.selectedIndex];
+            btn.textContent = o ? o.text : '';
+        }
+
+        function item(o) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.text = o.text.toLowerCase();
+            var on = o.value === sel.value;
+            b.className = OPT + (on ? OPT_ON : OPT_OFF);
+            var t = document.createElement('span');
+            t.className = 'truncate';
+            t.textContent = o.text;
+            b.appendChild(t);
+            if (on) { var c = document.createElement('span'); c.innerHTML = CHECK; b.appendChild(c); }
+            b.addEventListener('click', function () {
+                closeOpen();
+                if (sel.value !== o.value) {
+                    sel.value = o.value;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                label();
+                build();
+            });
+            return b;
+        }
+
+        function build() {
+            list.innerHTML = '';
+            Array.prototype.forEach.call(sel.children, function (node) {
+                if (node.tagName === 'OPTGROUP') {
+                    var h = document.createElement('p');
+                    h.className = 'px-2.5 pb-1 pt-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500';
+                    h.textContent = node.label;
+                    h.dataset.group = '1';
+                    list.appendChild(h);
+                    Array.prototype.forEach.call(node.children, function (o) { list.appendChild(item(o)); });
+                } else if (node.tagName === 'OPTION') {
+                    list.appendChild(item(node));
+                }
+            });
+            if (search) search.parentNode.style.display = sel.options.length > 8 ? '' : 'none';
+        }
+
+        // search box for long lists (e.g. companies)
+        var sw = document.createElement('div');
+        sw.className = 'pb-1.5';
+        search = document.createElement('input');
+        search.type = 'text';
+        search.placeholder = 'Search…';
+        search.className = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
+        search.addEventListener('input', function () {
+            var q = search.value.toLowerCase();
+            Array.prototype.forEach.call(list.children, function (el) {
+                if (el.dataset.group) { el.style.display = q ? 'none' : ''; return; }
+                el.style.display = !q || el.dataset.text.indexOf(q) !== -1 ? '' : 'none';
+            });
+        });
+        sw.appendChild(search);
+        panel.appendChild(sw);
+        panel.appendChild(list);
+
+        seg.addEventListener('click', function () {
+            var wasOpen = !panel.classList.contains('hidden');
+            closeOpen();
+            if (!wasOpen) {
+                panel.classList.remove('hidden');
+                open = panel;
+                search.value = '';
+                search.dispatchEvent(new Event('input'));
+                if (sw.style.display !== 'none') search.focus();
+            }
+        });
+
+        // company options are filled in later by the dashboard script
+        new MutationObserver(function () { label(); build(); }).observe(sel, { childList: true, subtree: true });
+        sel.addEventListener('change', function () { label(); build(); });
+
+        label();
+        build();
+    }
+
+    function init() { document.querySelectorAll('select[data-fancy-select]').forEach(enhance); }
+
+    document.addEventListener('click', function (e) {
+        if (open && !open.parentElement.contains(e.target)) closeOpen();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeOpen(); });
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();
+</script>
+@endonce

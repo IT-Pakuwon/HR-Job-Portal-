@@ -146,6 +146,12 @@ class ReportCanvassSheetController extends Controller
                 'h.vendorname4',
                 'h.vendorname5',
                 'h.vendorname6',
+
+                // header totals, used to get the real tax rate of the selected vendor
+                'h.totalselectedvendor1', 'h.totalselectedvendor2', 'h.totalselectedvendor3',
+                'h.totalselectedvendor4', 'h.totalselectedvendor5', 'h.totalselectedvendor6',
+                'h.taxselectedvendor1', 'h.taxselectedvendor2', 'h.taxselectedvendor3',
+                'h.taxselectedvendor4', 'h.taxselectedvendor5', 'h.taxselectedvendor6',
             ])
 
             ->where(function ($q) {
@@ -1012,8 +1018,10 @@ class ReportCanvassSheetController extends Controller
             $vendor = '';
             $unitPrice = 0;
             $dpp = 0;
+            $sel = 0;
             for ($i = 1; $i <= 6; ++$i) {
                 if ($row->{"vendor{$i}selected"}) {
+                    $sel = $i;
                     $vendor = $row->{"vendorname{$i}"};
                     $unitPrice = $row->{"vendorprice{$i}"};
                     $dpp = (float) ($row->{"vendortotalprice{$i}"} ?? 0);
@@ -1021,7 +1029,14 @@ class ReportCanvassSheetController extends Controller
                 }
             }
 
-            $tax = $dpp * 0.11;   // adjust if tax code dynamic
+            // Real tax of the selected vendor: its tax / its total on the CS, applied to this line.
+            // (Was a fixed 11%, which is wrong for CS with another tax code.)
+            $tax = 0.0;
+            if ($sel) {
+                $vendorTotal = (float) ($row->{"totalselectedvendor{$sel}"} ?? 0);
+                $vendorTax = (float) ($row->{"taxselectedvendor{$sel}"} ?? 0);
+                $tax = $vendorTotal > 0 ? $dpp * ($vendorTax / $vendorTotal) : 0.0;
+            }
             $total = $dpp + $tax;
 
             return [

@@ -863,6 +863,13 @@ class ReportWarehouseController extends Controller
 
                 'Issue No' => $row->issueid,
 
+                // same labels as the Type column on screen
+                'Type' => match ($row->issuetype ?? null) {
+                    'IS' => 'Issue',
+                    'RT' => 'Return Issue',
+                    default => $row->issuetype ?? ''
+                },
+
                 'Inventory ID' => $row->inventoryid,
 
                 'Description' => $row->inventory_descr,
