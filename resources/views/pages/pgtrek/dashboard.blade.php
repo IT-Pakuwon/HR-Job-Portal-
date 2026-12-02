@@ -71,7 +71,7 @@
                         <div x-show="dateOpen" x-cloak
                             class="absolute right-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700/60 dark:bg-slate-900">
 
-                            <p class="mb-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Quick Select</p>
+                            <p class="mb-2.5 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Quick Select</p>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <template x-for="preset in presets" :key="preset.id">
                                     <button type="button" @click="applyPreset(preset.id)"
@@ -84,15 +84,15 @@
                             </div>
 
                             <div class="mt-3 border-t border-slate-100 pt-3 dark:border-slate-700/60">
-                                <p class="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Custom Range</p>
+                                <p class="mb-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Custom Range</p>
                                 <div class="flex flex-col gap-2">
                                     <div>
-                                        <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">From</p>
+                                        <p class="mb-1 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">From</p>
                                         <input type="date" x-model="filters.start"
                                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                                     </div>
                                     <div>
-                                        <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">To</p>
+                                        <p class="mb-1 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">To</p>
                                         <input type="date" x-model="filters.end"
                                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                                     </div>
@@ -246,7 +246,7 @@
                         <td class="border-r border-slate-200 px-3 py-2 text-center text-slate-400 dark:border-slate-700">2</td>
                         <td class="border-r border-slate-200 px-4 py-2 text-slate-400 dark:border-slate-700 dark:text-slate-500">
                             Substitute Used
-                            <span class="ml-1 text-[10px] italic text-slate-400 dark:text-slate-500">(no reliable source found)</span>
+                            <span class="ml-1 text-[0.625rem] italic text-slate-400 dark:text-slate-500">(no reliable source found)</span>
                         </td>
                         <td class="border-r border-slate-200 px-4 py-2 text-right text-slate-300 dark:border-slate-700 dark:text-slate-600">—</td>
                         <td class="border-r border-slate-200 px-4 py-2 text-right text-slate-300 dark:border-slate-700 dark:text-slate-600">—</td>

@@ -11,6 +11,7 @@ use App\Models\SysUserRole;
 use App\Models\TrAgreement;
 use App\Models\TrAgreementActivity;
 use App\Models\TrAgreementAttachment;
+use App\Models\TrAgreementContact;
 use App\Models\TrAgreementHist;
 use App\Models\TrMessage;
 use App\Models\User;
@@ -32,7 +33,7 @@ class LegalAgreementController extends Controller
     // Activity types written when a PSM / OLA becomes a follow-up and when that is undone.
     protected const ACTIVITY_FU_START = 'FU_START';
 
-    protected const ACTIVITY_FU_REVERT = 'FU_REVERT';
+    protected const ACTIVITY_FU_REVERT = TrAgreement::ACTIVITY_FU_REVERT;
 
     protected $notificationService;
 
@@ -326,6 +327,8 @@ class LegalAgreementController extends Controller
 
         $username = $user->username ?? 'system';
 
+        $contacts = TrAgreementContact::prepare($request);
+
         $request->validate([
             'source_eid' => 'required|string',
             // business_id / tenant_no / unit_id / property_cd follow the PSM / OLA and are not read.
@@ -422,6 +425,8 @@ class LegalAgreementController extends Controller
                 'updated_user' => $username,
             ]);
 
+            $agreement->syncContacts($contacts, $username);
+
             // This row is also how the follow-up knows who owns it (created_by) and which step the
             // PSM / OLA was in (the part after the colon), so Revert can put it back exactly.
             TrAgreementActivity::create([
@@ -509,6 +514,8 @@ class LegalAgreementController extends Controller
             403
         );
 
+        $contacts = TrAgreementContact::prepare($request);
+
         $request->validate([
             'business_id' => 'required',
             'business_name' => 'required|max:255',
@@ -565,6 +572,8 @@ class LegalAgreementController extends Controller
 
                 'updated_user' => auth()->user()->username,
             ]);
+
+            $agreement->syncContacts($contacts, auth()->user()->username);
 
             $this->createActivity([
                 'agreement_id' => $agreement->agreement_id,
@@ -725,6 +734,8 @@ class LegalAgreementController extends Controller
 
                     'pic_email_penyewa' => $agreement->pic_email_penyewa,
 
+                    'contacts' => $agreement->contactList(),
+
                     'pic_legal' => $agreement->pic_legal,
 
                     'pic_legal_list' => $agreement->picLegalList(),
@@ -866,6 +877,9 @@ class LegalAgreementController extends Controller
         $agreement = TrAgreement::followUp()->findOrFail($id);
 
         $username = auth()->user()->username;
+
+        // Hold is only left for older follow-ups that have no agreement to revert to.
+        abort_if(in_array($agreement->agreement_type, TrAgreement::FU_TYPES, true), 403, 'Use Revert for this follow-up.');
 
         abort_unless(
             $this->isManagerRole()
@@ -1583,8 +1597,8 @@ class LegalAgreementController extends Controller
     }
 
     /**
-     * Agreement FU's Job tab: PSM / OLA agreements (Active or Completed) that
-     * have no follow-up yet. Visibility follows New Agreement: managers and
+     * Agreement FU's Job tab: agreements still in Process (step ACTIVE) that
+     * have no follow-up yet; completed ones are not listed. Visibility follows New Agreement: managers and
      * full-data-scope users see all, everyone else what they created or are PIC on.
      */
     public function fuJobsQuery()
@@ -1593,11 +1607,10 @@ class LegalAgreementController extends Controller
 
         $query = TrAgreement::query()
             ->whereNull('deleted_at')
-            // PSM / OLA / Addendum (Active or Completed) get a follow-up. An Others agreement is listed only while
-            // Active: it can get a follow-up too, or be completed (with notes) straight from the list.
-            ->where(fn ($q) => $q
-                ->where(fn ($q2) => $q2->whereIn('agreement_type', TrAgreement::FU_SOURCE_TYPES)->whereIn('agreement_step_id', ['ACTIVE', 'COMPLETED']))
-                ->orWhere(fn ($q2) => $q2->where('agreement_type', TrAgreement::TYPE_OTHERS)->where('agreement_step_id', 'ACTIVE')))
+            // PSM / OLA / Addendum / Others get a follow-up while Active. An Others agreement
+            // can also be completed (with notes) straight from the list.
+            ->whereIn('agreement_type', TrAgreement::FU_SOURCE_TYPES)
+            ->where('agreement_step_id', 'ACTIVE')
             // No second follow-up: skip a PSM / OLA whose tenant + unit already has a live one
             // (a follow-up that is Active, on Hold or Escalated). An Addendum is its own document with its
             // own single follow-up, so it neither blocks nor is blocked by its PSM / OLA's (FU_ADDENDUM is left
@@ -1807,9 +1820,9 @@ class LegalAgreementController extends Controller
     // serves both; the extras carry what the follow-up form prefills.
     protected function fuJobsJson(Request $request)
     {
-        $query = $this->fuJobsQuery()->select([
+        $query = $this->fuJobsQuery()->with('contacts')->select([
             'id', 'agreement_id', 'agreement_type', 'cpny_id', 'business_id', 'tenant_no', 'trade_name', 'property_cd',
-            'pic_penyewa', 'pic_phonenumber_penyewa', 'pic_legal', 'pic_leasing',
+            'pic_penyewa', 'pic_phonenumber_penyewa', 'pic_email_penyewa', 'pic_legal', 'pic_leasing',
             'no_psm_or_addendum as contract_no',
             'business_name as name',
             'floor_id as level_no',
@@ -1837,6 +1850,7 @@ class LegalAgreementController extends Controller
             ->filterColumn('contract_no', fn ($q, $kw) => $q->where('no_psm_or_addendum', 'ilike', "%{$kw}%"))
             ->filterColumn('status', fn ($q, $kw) => $q->where('agreement_step_id', 'ilike', "%{$kw}%"))
             ->addColumn('eid', fn ($row) => Hashids::encode($row->id))
+            ->addColumn('contacts', fn (TrAgreement $row) => $row->contactList())
             ->addColumn('pic_legal_options', fn ($row) => $picOptions($row->pic_legal)->all())
             ->addColumn('pic_leasing_options', fn ($row) => $picOptions($row->pic_leasing)->all())
             ->rawColumns(['pic_legal_options', 'pic_leasing_options'])
@@ -1883,7 +1897,7 @@ class LegalAgreementController extends Controller
                 $a->tenant_no,
                 $a->trade_name,
                 $a->property_cd,
-                $a->agreement_step_id === 'COMPLETED' ? 'Completed' : 'Active',
+                'Process',
             ]);
 
             return Excel::download(
@@ -2273,9 +2287,8 @@ class LegalAgreementController extends Controller
     }
 
     /**
-     * Revert is only offered while the follow-up has not really begun: still Active in its first
-     * cycle (no Surat 1 sent, never put on hold), so nothing already sent to the tenant is undone.
-     * Only the follow-up's creator or a legal manager may revert it.
+     * Revert is how a converted follow-up is put on Hold (it replaces the Hold action): whenever it is
+     * Active or Escalated, in any cycle, by its creator, a PIC or a legal manager.
      */
     protected function canRevert(TrAgreement $agreement, bool $isManager): bool
     {
@@ -2283,13 +2296,13 @@ class LegalAgreementController extends Controller
             return false;
         }
 
-        if (! $isManager && $this->fuCreator($agreement) !== auth()->user()->username) {
+        $username = auth()->user()->username;
+
+        if (! $isManager && ! $agreement->hasPic($username) && $this->fuCreator($agreement) !== $username) {
             return false;
         }
 
-        return $agreement->agreement_step_id === 'ACTIVE'
-            && (int) $agreement->renewal_sequence === 1
-            && ($this->agreementCycleInfo($agreement)['cycle'] ?? null) === 'AWAL';
+        return $this->canTransition($agreement->agreement_step_id, 'hold');
     }
 
     /**
@@ -2350,10 +2363,20 @@ class LegalAgreementController extends Controller
         ]);
     }
 
+    // "PSM / OLA", "Addendum" or "Others": the New Agreement menu a follow-up came from.
+    protected function revertTarget(TrAgreement $agreement): string
+    {
+        return match ($agreement->agreement_type) {
+            'FU_ADDENDUM' => 'Addendum',
+            'FU_OTHERS' => 'Others',
+            default => 'PSM / OLA',
+        };
+    }
+
     /**
-     * Undo the conversion: FU_PSM / FU_OLA goes back to PSM / OLA, in the step it was in before
-     * (Active or Completed, read from its 'Follow Up Started' row). The follow-up's own data
-     * (delivery date, proof of delivery) is kept, and the staging job is untouched.
+     * Revert puts the follow-up on Hold and opens its data for editing in the New Agreement menu it came
+     * from (same row, so changes show here at once). Activate here ends that. See
+     * TrAgreement::scopeRevertedOnHold().
      */
     public function revertAgreement(Request $request, $hash)
     {
@@ -2368,27 +2391,20 @@ class LegalAgreementController extends Controller
         $request->validate(['response_descr' => 'required|string|max:2000']);
 
         $username = auth()->user()->username;
-        $start = $this->fuStartActivity($agreement);
-        // 'FU_START:<step>' -> <step>; anything unexpected falls back to Active.
-        $cameFrom = $start ? substr((string) $start->agreement_activity_type, strlen(self::ACTIVITY_FU_START) + 1) : '';
-        $toStep = in_array($cameFrom, ['ACTIVE', 'COMPLETED'], true) ? $cameFrom : 'ACTIVE';
-        $toType = TrAgreement::FU_SOURCE_BY_TYPE[$agreement->agreement_type] ?? null;
+        $target = $this->revertTarget($agreement);
 
         DB::connection('pgsql5')->beginTransaction();
 
         try {
-            // The conversion row must not keep marking this agreement as a follow-up's owner.
-            if ($start) {
-                $start->update(['agreement_activity_type' => self::ACTIVITY_FU_START.'_UNDONE:'.$toStep, 'updated_by' => $username]);
-            }
+            // Snapshot before anyone edits the data, same as a normal Hold.
+            $this->archiveAgreementRevision($agreement, $username);
 
             $agreement->update([
-                'agreement_type' => $toType,
-                'agreement_step_id' => $toStep,
+                'agreement_step_id' => 'HOLD',
                 'agreement_step_order' => ((int) $agreement->agreement_step_order) + 1,
                 'agreement_step_created_user' => $username,
                 'agreement_step_created_at' => now(),
-                'status' => $toStep === 'COMPLETED' ? 'C' : 'P',
+                'status' => 'P',
                 'updated_user' => $username,
             ]);
 
@@ -2396,12 +2412,12 @@ class LegalAgreementController extends Controller
                 'agreement_id' => $agreement->agreement_id,
                 'cpny_id' => $agreement->cpny_id,
                 'agreement_activity_type' => self::ACTIVITY_FU_REVERT,
-                'agreement_step_id' => $toStep,
+                'agreement_step_id' => 'HOLD',
                 'agreement_step_order' => $agreement->agreement_step_order,
                 'response_date' => now(),
                 'response_summary' => 'Follow Up Reverted',
-                'response_descr' => 'Back to '.$toType.' ('.$toStep.')'."\n".$request->response_descr,
-                'status_pekerjaan' => $toStep,
+                'response_descr' => 'Reverted to '.$target.' (On Hold)'."\n".$request->response_descr,
+                'status_pekerjaan' => 'HOLD',
                 'status' => 'A',
                 'created_by' => $username,
             ]);
@@ -2416,9 +2432,12 @@ class LegalAgreementController extends Controller
             ], 500);
         }
 
+        // Same Hold email the replaced Hold action sent (creator, PIC Legal, PIC Leasing).
+        $this->notificationService->agreementHeld($agreement->refresh(), $request->response_descr);
+
         return response()->json([
             'success' => true,
-            'message' => "Reverted to {$toType}.",
+            'message' => "Reverted to {$target}. The follow-up is on Hold until it is activated.",
         ]);
     }
 
@@ -2435,12 +2454,15 @@ class LegalAgreementController extends Controller
 
         return [
             'can_revert' => $this->canRevert($agreement, $isManager),
+            'revert_label' => 'Revert to '.$this->revertTarget($agreement),
 
             'can_edit' => $isRequester
                 && $agreement->status === 'P'
                 && $agreement->agreement_step_id === 'ACTIVE',
 
+            // Converted follow-ups use Revert instead; Hold stays only for older ones that can't be reverted.
             'can_hold' => $canAct
+                && ! in_array($agreement->agreement_type, TrAgreement::FU_TYPES, true)
                 && $this->canTransition($agreement->agreement_step_id, 'hold'),
 
             'can_activate' => $canAct

@@ -46,7 +46,7 @@
                     <table id="tenantWoTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="px-4 py-3 text-left font-medium">Complaint No</th>
                                 <th class="px-4 py-3 text-left font-medium">Complaint Date</th>
                                 <th class="px-4 py-3 text-left font-medium">Site</th>
@@ -73,7 +73,7 @@
                 <table id="wosTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th class="w-32 px-4 py-3 text-left font-medium">
                                 DocID</th>
@@ -112,7 +112,7 @@
 
                 <!-- Header -->
                 <div class="app-head flex flex-row items-start justify-between gap-4 sm:flex-row sm:items-center">
-                    <h3 class="text-[12px] font-semibold text-gray-800 dark:text-white">
+                    <h3 class="text-[0.75rem] font-semibold text-gray-800 dark:text-white">
                         WO Tracking <span id="trackDoc" class="font-bold text-indigo-600"></span>
                     </h3>
                     <button aria-label="Close" type="button" id="closeTracking"
@@ -193,7 +193,7 @@
                                 return `
                                 <div class="flex items-center gap-2 my-3">
                                     <div class="flex-1 h-px bg-gray-200"></div>
-                                    <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                                    <div class="text-[0.6875rem] font-semibold text-gray-400 uppercase tracking-wide">
                                         ${s.title}
                                     </div>
                                     <div class="flex-1 h-px bg-gray-200"></div>
@@ -266,7 +266,7 @@
                                     <div class="text-xs font-medium ${badgeClass}">
                                         ${badge}
                                     </div>
-                                    <div class="text-[11px] text-gray-400">
+                                    <div class="text-[0.6875rem] text-gray-400">
                                         ${s.at || '-'}
                                     </div>
                                 </div>
@@ -510,7 +510,7 @@
                     order: [[6, 'desc']],
                     dom: '<"dt-toolbar"l f>rtip',
                     columns: [
-                        { data: 'complaintnbr', render: v => `<span class="inline-flex whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-[13px] font-semibold tabular-nums text-slate-700">${esc(v)}</span>` },
+                        { data: 'complaintnbr', render: v => `<span class="inline-flex whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-[0.8125rem] font-semibold tabular-nums text-slate-700">${esc(v)}</span>` },
                         { data: 'complaintdate' },
                         { data: 'sitename', defaultContent: '-' },
                         { data: 'storename', render: (v, t, r) => esc(v || '-') + (r.unit ? `<div class="text-xs text-gray-500">${esc(r.unit)}</div>` : '') },
@@ -518,7 +518,7 @@
                         { data: 'description', className: 'whitespace-normal break-words min-w-[220px]', render: v => esc(v) },
                         { data: 'transferred_at', render: (v, t, r) => esc(v) + `<div class="text-xs text-gray-500">${esc(r.transferred_by)}</div>` },
                         { data: 'woid', render: (v, t, r) => !v ? '-' : (r.wo_eid
-                            ? `<a href="/showwos/${r.wo_eid}" class="group/doc inline-flex min-w-[130px] items-center gap-2 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold tabular-nums text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span>${esc(v)}</a>`
+                            ? `<a href="/showwos/${r.wo_eid}" class="group/doc inline-flex min-w-[130px] items-center gap-2 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold tabular-nums text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span>${esc(v)}</a>`
                             : esc(v)) },
                         { data: 'wo_status', render: v => badge(woStatus, v) },
                         { data: 'wo_job_status', render: v => badge(jobStatus, v) },

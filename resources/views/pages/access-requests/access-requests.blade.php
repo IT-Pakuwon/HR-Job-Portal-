@@ -51,7 +51,7 @@
                         <thead>
 
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
 
                                 <th class="w-10 px-4 py-3"></th>
 
@@ -306,7 +306,7 @@
                                 <button type="button" id="btnAddDetail"
                                     class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white transition-all duration-200 hover:scale-[1.02] hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500">
 
-                                    <i class="fa-solid fa-plus text-[11px]"></i>
+                                    <i class="fa-solid fa-plus text-[0.6875rem]"></i>
 
                                     Add Item
 
@@ -323,17 +323,17 @@
                                         <tr>
 
                                             <th
-                                                class="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                                                class="px-4 py-3 text-left text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                                                 Category
                                             </th>
 
                                             <th
-                                                class="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                                                class="px-4 py-3 text-left text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                                                 Group
                                             </th>
 
                                             <th
-                                                class="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                                                class="px-4 py-3 text-right text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                                                 Action
                                             </th>
 

@@ -18,9 +18,9 @@
 
                 <div class="relative">
                     <button type="button" id="agreementActionBtn" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                        <i class="fa-solid fa-bolt text-[15px]"></i>
+                        <i class="fa-solid fa-bolt text-[0.9375rem]"></i>
                         <span>Actions</span>
-                        <i class="fa-solid fa-chevron-down text-[12px]"></i>
+                        <i class="fa-solid fa-chevron-down text-[0.75rem]"></i>
                     </button>
 
                     <div id="agreementActionDropdown" class="absolute right-0 top-[calc(100%+10px)] z-50 hidden w-[260px] overflow-hidden rounded-lg border border-slate-200/80 bg-white/95 shadow-xl dark:border-white/[0.06] dark:bg-slate-800/95">
@@ -29,7 +29,7 @@
                 </div>
 
                 <a id="detail_print_link" href="#" target="_blank" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                    <i class="fa-solid fa-print text-[15px]"></i>
+                    <i class="fa-solid fa-print text-[0.9375rem]"></i>
                     <span>Print</span>
                 </a>
 
@@ -52,7 +52,7 @@
                 {{-- Agreement --}}
                 <div class="agr-section rounded-xl border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-slate-800/60">
                     <div class="agr-section-head">
-                        <span class="agr-section-badge"><i class="fa-solid fa-file-signature text-[11px]"></i></span>
+                        <span class="agr-section-badge"><i class="fa-solid fa-file-signature text-[0.6875rem]"></i></span>
                         <p class="agr-section-title">Agreement</p>
                     </div>
                     <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
@@ -67,7 +67,7 @@
                 {{-- Property & Tenant --}}
                 <div class="agr-section rounded-xl border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-slate-800/60">
                     <div class="agr-section-head">
-                        <span class="agr-section-badge"><i class="fa-solid fa-building text-[11px]"></i></span>
+                        <span class="agr-section-badge"><i class="fa-solid fa-building text-[0.6875rem]"></i></span>
                         <p class="agr-section-title">Property &amp; Tenant</p>
                     </div>
                     <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -85,15 +85,13 @@
                 {{-- PIC / Parties --}}
                 <div class="agr-section rounded-xl border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-slate-800/60">
                     <div class="agr-section-head">
-                        <span class="agr-section-badge"><i class="fa-solid fa-users text-[11px]"></i></span>
+                        <span class="agr-section-badge"><i class="fa-solid fa-users text-[0.6875rem]"></i></span>
                         <p class="agr-section-title">PIC &amp; Parties</p>
                     </div>
                     <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                         <div><label class="text-xs text-slate-400">PIC Legal</label><p id="detail_pic_legal" class="mt-1 text-sm font-medium text-slate-800 dark:text-white">-</p></div>
                         <div><label class="text-xs text-slate-400">PIC Leasing</label><p id="detail_pic_leasing" class="mt-1 text-sm font-medium text-slate-800 dark:text-white">-</p></div>
-                        <div><label class="text-xs text-slate-400">PIC Penyewa</label><p id="detail_pic_penyewa" class="mt-1 text-sm font-medium text-slate-800 dark:text-white">-</p></div>
-                        <div><label class="text-xs text-slate-400">PIC Penyewa Phone</label><p id="detail_pic_phone_penyewa" class="mt-1 text-sm font-medium text-slate-800 dark:text-white">-</p></div>
-                        <div><label class="text-xs text-slate-400">PIC Penyewa Email</label><p id="detail_pic_email_penyewa" class="mt-1 text-sm font-medium text-slate-800 dark:text-white break-all">-</p></div>
+                        <div class="sm:col-span-2"><label class="text-xs text-slate-400">Tenant Contacts</label><div id="detail_tenant_contacts" class="mt-1"></div></div>
                     </div>
                 </div>
 
@@ -106,10 +104,10 @@
                 <div class="border-b border-slate-200 bg-slate-50/70 px-6 py-2 dark:border-white/[0.06] dark:bg-slate-900/60">
                     <div class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1.5 shadow-sm dark:border-white/[0.08] dark:bg-slate-800">
                         <button type="button" class="agr-detail-tab active inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200" data-tab="tracking">
-                            <i class="fa-solid fa-clock-rotate-left text-[12px]"></i> Tracking
+                            <i class="fa-solid fa-clock-rotate-left text-[0.75rem]"></i> Tracking
                         </button>
                         <button type="button" class="agr-detail-tab inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200" data-tab="attachments">
-                            <i class="fa-solid fa-paperclip text-[12px]"></i> Attachments
+                            <i class="fa-solid fa-paperclip text-[0.75rem]"></i> Attachments
                         </button>
                     </div>
                 </div>

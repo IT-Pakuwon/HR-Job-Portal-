@@ -25,12 +25,12 @@
 
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPB ID</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPB ID</label>
                                 <input type="text" value="{{ $spb->spbid }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPB
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPB
                                     Date</label>
                                 <input type="text"
                                     value="{{ \Carbon\Carbon::parse($spb->spbdate)->format('Y-m-d') }}" readonly
@@ -38,13 +38,13 @@
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <input type="text" value="{{ $spb->cpny_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                                 <input type="text" value="{{ $spb->department_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -52,7 +52,7 @@
 
                         {{-- <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             <div class="flex flex-col gap-2 lg:col-span-2">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Keperluan</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Keperluan</label>
                                 <input type="text" value="{{ $spb->keperluan }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -62,7 +62,7 @@
                             {{-- ===== Keperluan ===== --}}
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Keperluan</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Keperluan</label>
                                 <textarea type="text" readonly rows="3"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">{{ $spb->keperluan }}</textarea>
                             </div>
@@ -70,7 +70,7 @@
                             {{-- ===== Header Issue Note ===== --}}
                             <div class="flex flex-col gap-1.5">
                                 <label for="issuenote"
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Issue Note
                                 </label>
                                 <textarea id="issuenote" name="issuenote" rows="3"
@@ -105,31 +105,31 @@
                                         <thead class="bg-gray-50/70 dark:bg-white/[0.02]">
                                             <tr>
                                                 <th
-                                                    class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Inventory ID</th>
                                                 <th
-                                                    class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Description</th>
                                                 <th
-                                                    class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Stock</th>
                                                 <th
-                                                    class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Qty</th>
                                                 <th
-                                                    class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Qty (Open)</th>
                                                 <th
-                                                    class="px-4 py-3 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-center text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     UoM</th>
                                                 <th
-                                                    class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Qty Issue <span class="font-bold text-red-600">*</span></th>
                                                 <th
-                                                    class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Note</th> {{-- NEW --}}
                                                 <th
-                                                    class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Site<span class="font-bold text-red-600">*</span></th>
                                             </tr>
                                         </thead>

@@ -157,7 +157,7 @@
     }
     function cardHead(title, subtitle) {
         return '<div class="px-5 pt-5 pb-1 shrink-0">' +
-            (subtitle ? '<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">' + esc(subtitle) + '</p>' : '') +
+            (subtitle ? '<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">' + esc(subtitle) + '</p>' : '') +
             '<h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">' + esc(title) + '</h3>' +
             '</div>';
     }
@@ -199,7 +199,7 @@
             var html = '<div class="relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-900" data-chart-key="stat-card" data-chart-color="' + color + '">' +
                 gradBar(color) +
                 '<div class="px-5 pt-5">' +
-                '<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Sample KPI</p>' +
+                '<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Sample KPI</p>' +
                 '<p class="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">1,248</p>' +
                 '<p class="mt-0.5 text-sm font-semibold text-slate-600 dark:text-slate-300">Total Records</p>' +
                 '</div>' +
@@ -218,7 +218,7 @@
             var html = '<div class="relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-900" data-chart-key="kpi-card" data-chart-color="' + color + '">' +
                 gradBar(color) +
                 '<div class="px-5 pt-5">' +
-                '<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Sales · Target</p>' +
+                '<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Sales · Target</p>' +
                 '<p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">Rp 84.5M</p>' +
                 '<p class="mt-0.5 text-sm font-semibold text-slate-600 dark:text-slate-300">vs target Rp 120M</p>' +
                 '</div>' +
@@ -239,7 +239,7 @@
                 gradBar(color) +
                 '<div class="px-5 pt-5 pb-1">' +
                 '<div class="flex items-start justify-between gap-3">' +
-                '<div><p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Finance</p>' +
+                '<div><p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Finance</p>' +
                 '<p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">Rp 128M</p>' +
                 '<p class="mt-0.5 text-sm font-semibold text-slate-600 dark:text-slate-300">Monthly Revenue</p></div>' +
                 '<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style="background:rgba(139,92,246,0.12)"><span style="color:' + c[0] + ';font-size:1.25rem">💰</span></div>' +
@@ -813,9 +813,9 @@
                     ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
                     : 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400';
                 return '<div class="p-4 border-r border-b border-slate-100 dark:border-slate-700/60">' +
-                    '<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">' + esc(it.label) + '</p>' +
+                    '<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">' + esc(it.label) + '</p>' +
                     '<p class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">' + esc(it.value) + '</p>' +
-                    '<span class="mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ' + tcls + '">' +
+                    '<span class="mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-bold ' + tcls + '">' +
                     (it.up ? '▲' : '▼') + ' ' + esc(it.trend) + '</span>' +
                     '</div>';
             }).join('');
@@ -833,17 +833,17 @@
             var pct = 72;
             var html = '<div class="relative flex flex-col justify-center h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-slate-900" data-chart-key="split-stat" data-chart-color="' + color + '">' +
                 gradBar(color) +
-                '<div class="px-5 pt-5 pb-2"><p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Budget Overview</p></div>' +
+                '<div class="px-5 pt-5 pb-2"><p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Budget Overview</p></div>' +
                 '<div class="flex items-center justify-between gap-4 px-5 py-3">' +
-                '<div><p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Total</p>' +
+                '<div><p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Total</p>' +
                 '<p class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">Rp 500M</p>' +
-                '<p class="mt-0.5 text-[10px] text-slate-400">FY 2026</p></div>' +
+                '<p class="mt-0.5 text-[0.625rem] text-slate-400">FY 2026</p></div>' +
                 '<div class="h-10 w-px bg-slate-100 dark:bg-slate-700/60"></div>' +
-                '<div class="text-right"><p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Remaining</p>' +
+                '<div class="text-right"><p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Remaining</p>' +
                 '<p class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">Rp 140M</p>' +
-                '<span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">28%</span>' +
+                '<span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">28%</span>' +
                 '</div></div>' +
-                '<div class="px-5 pb-5"><div class="flex justify-between mb-1.5"><span class="text-[10px] font-bold uppercase text-slate-400">Utilization</span>' +
+                '<div class="px-5 pb-5"><div class="flex justify-between mb-1.5"><span class="text-[0.625rem] font-bold uppercase text-slate-400">Utilization</span>' +
                 '<span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">' + pct + '%</span></div>' +
                 '<div class="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">' +
                 '<div class="h-full rounded-full" style="width:' + pct + '%;background:linear-gradient(90deg,' + c[0] + ',' + c[1] + ')"></div>' +
@@ -993,7 +993,7 @@
                     '<div class="absolute -left-2 flex h-4 w-4 items-center justify-center rounded-full" style="background:' + (it.done ? dc : 'white') + ';' + outline + '">' +
                     (it.done ? '<svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
                     '</div>' +
-                    '<p class="mb-0.5 text-[10px] font-bold text-slate-400 dark:text-slate-500">' + esc(it.date) + '</p>' +
+                    '<p class="mb-0.5 text-[0.625rem] font-bold text-slate-400 dark:text-slate-500">' + esc(it.date) + '</p>' +
                     '<p class="text-sm font-bold text-slate-800 dark:text-white">' + esc(it.label) + '</p>' +
                     '<p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">' + esc(it.desc) + '</p>' +
                     '</li>';
@@ -1031,10 +1031,10 @@
                 '<div class="flex-1 overflow-auto">' +
                 '<table class="w-full text-left">' +
                 '<thead><tr class="border-b border-slate-200 dark:border-slate-700">' +
-                '<th class="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Name</th>' +
-                '<th class="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Dept</th>' +
-                '<th class="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Role</th>' +
-                '<th class="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Score</th>' +
+                '<th class="px-4 py-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400">Name</th>' +
+                '<th class="px-4 py-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400">Dept</th>' +
+                '<th class="px-4 py-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400">Role</th>' +
+                '<th class="px-4 py-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400">Score</th>' +
                 '</tr></thead>' +
                 '<tbody>' + trows + '</tbody>' +
                 '</table></div></div>';
@@ -1095,7 +1095,7 @@
             '<svg class="h-5 w-5 text-slate-300 dark:text-slate-600 group-hover:text-violet-500 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>' +
             '</div>' +
             '<div class="text-center"><p class="text-xs font-semibold text-slate-400 group-hover:text-violet-500 dark:group-hover:text-violet-400 transition">Add Chart</p>' +
-            '<p class="text-[10px] text-slate-300 dark:text-slate-600">Click to choose</p></div>' +
+            '<p class="text-[0.625rem] text-slate-300 dark:text-slate-600">Click to choose</p></div>' +
             '</div>';
     }
 
@@ -1119,7 +1119,7 @@
 
         sec.innerHTML =
             '<div class="flex items-center justify-between mb-2 px-0.5">' +
-            '<span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Section ' + sectionIdx + ' — ' + layout.label + '</span>' +
+            '<span class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Section ' + sectionIdx + ' — ' + layout.label + '</span>' +
             '<button class="dbd-remove-sec flex h-6 w-6 items-center justify-center rounded-lg text-slate-300 hover:bg-red-50 hover:text-red-400 dark:hover:bg-red-900/20 transition text-xs" title="Remove section">✕</button>' +
             '</div>' +
             '<div class="grid grid-cols-12 gap-3">' + slotDivs + '</div>';
@@ -1238,7 +1238,7 @@
             return '<button class="dbd-pick-layout flex flex-col items-center gap-3 rounded-xl border-2 border-slate-200 bg-slate-50 p-4 text-center hover:border-violet-400 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-violet-600 dark:hover:bg-violet-900/20 transition group" data-layout-key="' + l.key + '">' +
                 '<div class="w-full">' + l.preview + '</div>' +
                 '<div><p class="text-xs font-bold text-slate-700 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition">' + l.label + '</p>' +
-                '<p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">' + l.desc + '</p></div>' +
+                '<p class="text-[0.625rem] text-slate-400 dark:text-slate-500 mt-0.5">' + l.desc + '</p></div>' +
                 '</button>';
         }).join('');
 
@@ -1283,7 +1283,7 @@
                     '</button>';
             }).join('');
             return '<div class="mb-4">' +
-                '<p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">' + cat + '</p>' +
+                '<p class="px-3 mb-1.5 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">' + cat + '</p>' +
                 btns + '</div>';
         }).join('');
 
@@ -1330,7 +1330,7 @@
                 'data-tpl-key="' + t.key + '">' +
                 '<div class="flex w-full items-center justify-between gap-2">' +
                 '<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl font-bold leading-none" style="background:' + t.accent + '20;color:' + t.accent + '">' + t.icon + '</div>' +
-                '<span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">' + secBadge + '</span>' +
+                '<span class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">' + secBadge + '</span>' +
                 '</div>' +
                 '<div class="min-w-0">' +
                 '<p class="text-sm font-bold text-slate-800 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition leading-snug break-words">' + esc(t.label) + '</p>' +

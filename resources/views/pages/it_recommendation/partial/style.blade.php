@@ -113,7 +113,7 @@
 
         margin-bottom: 10px;
 
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 700;
 
         letter-spacing: .08em;
@@ -133,7 +133,7 @@
 
         border-radius: 14px;
 
-        font-size: 14px;
+        font-size: 0.875rem;
 
         color: var(--ticket-text);
 

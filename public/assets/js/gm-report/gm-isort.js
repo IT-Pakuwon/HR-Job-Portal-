@@ -106,8 +106,8 @@
 
             var html = '<div style="background:' + bg + ';border-radius:10px;padding:11px 14px;min-width:230px;'
                      + 'box-shadow:0 4px 20px rgba(0,0,0,.2);font-family:Inter,sans-serif;border-left:3px solid ' + hovClr + ';">'
-                     + '<div style="font-weight:700;font-size:12px;color:' + text + ';margin-bottom:2px;">' + utils.escHtml(label) + '</div>'
-                     + '<div style="font-size:11px;color:' + sub + ';margin-bottom:8px;">Total <b style="color:' + text + ';font-size:13px;">'
+                     + '<div style="font-weight:700;font-size:0.75rem;color:' + text + ';margin-bottom:2px;">' + utils.escHtml(label) + '</div>'
+                     + '<div style="font-size:0.6875rem;color:' + sub + ';margin-bottom:8px;">Total <b style="color:' + text + ';font-size:0.8125rem;">'
                      +   Number(total).toLocaleString('id-ID') + '</b> ' + (unitLabel || 'case(s)') + '</div>'
                      + '<div style="height:1px;background:' + divider + ';margin-bottom:8px;"></div>';
 
@@ -118,8 +118,8 @@
                 html += '<div style="display:flex;align-items:center;gap:8px;padding:2px 4px;border-radius:4px;'
                       +   'background:' + (isHov ? (dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.04)') : 'transparent') + ';">'
                       + '<span style="width:8px;height:8px;border-radius:50%;background:' + clr + ';display:inline-block;flex-shrink:0;"></span>'
-                      + '<span style="font-size:11px;font-weight:' + (isHov ? '700' : '400') + ';color:' + (isHov ? text : sub) + ';flex:1;">' + utils.escHtml(site) + '</span>'
-                      + '<span style="font-size:11px;font-weight:700;color:' + clr + ';">' + Number(cnt).toLocaleString('id-ID') + '</span>'
+                      + '<span style="font-size:0.6875rem;font-weight:' + (isHov ? '700' : '400') + ';color:' + (isHov ? text : sub) + ';flex:1;">' + utils.escHtml(site) + '</span>'
+                      + '<span style="font-size:0.6875rem;font-weight:700;color:' + clr + ';">' + Number(cnt).toLocaleString('id-ID') + '</span>'
                       + '</div>';
             });
 
@@ -287,13 +287,13 @@
         var col = function (title, color, items, nameKey) {
             if (!items || !items.length) return '<div></div>';
             var h = '<div>'
-                  + '<div style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:'
+                  + '<div style="font-size:0.5625rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:'
                   + color + ';margin-bottom:6px;border-bottom:1px solid ' + color + '33;padding-bottom:3px;">' + title + '</div>';
             items.slice(0, 3).forEach(function (item) {
                 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0;">'
-                   + '<span style="color:' + sub + ';font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'
+                   + '<span style="color:' + sub + ';font-size:0.6875rem;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'
                    + esc(item[nameKey] || '—') + '</span>'
-                   + '<span style="font-weight:800;font-size:12px;color:' + text + ';flex-shrink:0;">' + Number(item.count).toLocaleString('id-ID') + '</span>'
+                   + '<span style="font-weight:800;font-size:0.75rem;color:' + text + ';flex-shrink:0;">' + Number(item.count).toLocaleString('id-ID') + '</span>'
                    + '</div>';
             });
             return h + '</div>';
@@ -304,7 +304,7 @@
         var bySite = dept.by_site;
         if (bySite && currentAllSites.length > 0) {
             siteSection = '<div style="margin-bottom:10px;">'
-                + '<div style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--color-sky-700, #06b6d4);'
+                + '<div style="font-size:0.5625rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--color-sky-700, #06b6d4);'
                 +   'margin-bottom:6px;border-bottom:1px solid color-mix(in srgb, var(--color-sky-700, #06b6d4) 20%, transparent);padding-bottom:3px;">By Company</div>';
             currentAllSites.forEach(function (site, si) {
                 var cnt      = bySite[site] || 0;
@@ -314,8 +314,8 @@
                 var weight   = isHov ? '800' : '500';
                 siteSection += '<div style="display:flex;align-items:center;gap:8px;padding:2px 4px;border-radius:4px;background:' + rowBg + ';">'
                     + '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + clr + ';flex-shrink:0;"></span>'
-                    + '<span style="font-size:11px;font-weight:' + weight + ';color:' + (isHov ? text : sub) + ';flex:1;">' + esc(site) + '</span>'
-                    + '<span style="font-size:11px;font-weight:800;color:' + clr + ';">' + Number(cnt).toLocaleString('id-ID') + '</span>'
+                    + '<span style="font-size:0.6875rem;font-weight:' + weight + ';color:' + (isHov ? text : sub) + ';flex:1;">' + esc(site) + '</span>'
+                    + '<span style="font-size:0.6875rem;font-weight:800;color:' + clr + ';">' + Number(cnt).toLocaleString('id-ID') + '</span>'
                     + '</div>';
             });
             siteSection += '</div>'
@@ -326,9 +326,9 @@
 
         return '<div style="background:' + bg + ';border-radius:12px;padding:12px 15px;min-width:300px;'
              + 'box-shadow:0 8px 24px rgba(0,0,0,.2);font-family:Inter,sans-serif;border-left:3px solid ' + accent + ';">'
-             + '<div style="font-weight:800;font-size:14px;color:' + text + ';margin-bottom:2px;">' + esc(dept.department) + '</div>'
-             + '<div style="font-size:11px;color:' + sub + ';margin-bottom:10px;">'
-             +   'Total <b style="color:' + accent + ';font-size:13px;">' + Number(dept.total).toLocaleString('id-ID') + '</b> Issue</div>'
+             + '<div style="font-weight:800;font-size:0.875rem;color:' + text + ';margin-bottom:2px;">' + esc(dept.department) + '</div>'
+             + '<div style="font-size:0.6875rem;color:' + sub + ';margin-bottom:10px;">'
+             +   'Total <b style="color:' + accent + ';font-size:0.8125rem;">' + Number(dept.total).toLocaleString('id-ID') + '</b> Issue</div>'
              + siteSection
              + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">'
              + col('By Kaizen Type', '#8B5CF6', dept.by_type, 'kaizen_type')
@@ -419,7 +419,7 @@
         var closureClr = closureRate < 90 ? '#EF4444' : '#06B6D4';
         var rowCls = isTotal ? 'bg-slate-50 dark:bg-slate-800/60' : '';
         var leadCls = isTotal
-            ? 'text-[11px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400'
+            ? 'text-[0.6875rem] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400'
             : 'font-semibold text-slate-700 dark:text-slate-200';
         var leadInner = isTotal
             ? utils.escHtml(label)

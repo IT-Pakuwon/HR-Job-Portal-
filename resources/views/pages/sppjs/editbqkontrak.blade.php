@@ -30,19 +30,19 @@
             {{-- Header info --}}
             <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div>
-                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">BQ ID</label>
+                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">BQ ID</label>
                     <div class="flex min-h-[40px] items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100">
                         {{ $bq->bqid }}
                     </div>
                 </div>
                 <div>
-                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                     <div class="flex min-h-[40px] items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100">
                         {{ $bq->cpny_id }}
                     </div>
                 </div>
                 <div>
-                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPJ</label>
+                    <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">SPPJ</label>
                     <div class="flex min-h-[40px] items-center rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100">
                         {{ $bq->sppjtid }}
                     </div>
@@ -51,7 +51,7 @@
 
             {{-- Category picker --}}
             <div class="mt-6">
-                <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Category Kontrak</label>
+                <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Category Kontrak</label>
                 <div class="flex items-center gap-2">
                     <input id="kontrakcategory" type="text" readonly
                         class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 cursor-pointer"
@@ -67,7 +67,7 @@
                 <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
                     <span class="font-semibold">Mode:</span>
                     <span id="modeBadge"
-                        class="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-[11px] font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-100">
+                        class="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-[0.6875rem] font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-100">
                         Update Qty (Direct)
                     </span>
                 </div>
@@ -229,11 +229,11 @@
             if (useTemp) {
                 badge.textContent = 'Ganti Category (TEMP)';
                 badge.className =
-                    'inline-flex items-center rounded-md bg-indigo-100 px-2 py-1 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-200';
+                    'inline-flex items-center rounded-md bg-indigo-100 px-2 py-1 text-[0.6875rem] font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-200';
             } else {
                 badge.textContent = 'Update Qty (Direct)';
                 badge.className =
-                    'inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-[11px] font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-100';
+                    'inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-[0.6875rem] font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-100';
             }
         }
 

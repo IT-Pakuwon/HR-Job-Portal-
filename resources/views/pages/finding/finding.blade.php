@@ -64,7 +64,7 @@
             <div class="overflow-x-auto">
                 <table id="findingTable" class="w-full min-w-[1100px] border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-left font-medium">Finding ID</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Company</th>

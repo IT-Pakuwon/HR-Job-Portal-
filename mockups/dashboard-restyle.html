@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Restyle</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root { --bg:#f6f8fb; --card:#fff; --fg:#0f172a; --muted:#64748b; --faint:#94a3b8; --line:#e6ebf2; --soft:#f1f5f9;
+        --accent:#3193da; --accent-soft:#eaf5fe; --warn:#b45309; --warn-soft:#fef3e2; --ok:#15803d; --ok-soft:#e8f7ee;
+        --age1:#9fd0f5; --age2:#4ea6e4; --age3:#1c6aa6; }
+    .dark { --bg:#0f172a; --card:#1b2537; --fg:#f1f5f9; --muted:#94a3b8; --faint:#64748b; --line:#2b374b; --soft:#243047;
+        --accent:#6cc0ff; --accent-soft:#143150; --warn:#fbbf24; --warn-soft:#3a2d12; --ok:#4ade80; --ok-soft:#12321f;
+        --age1:#24557d; --age2:#3b8bc9; --age3:#8fd0ff; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--fg); font:14px/1.45 Inter, system-ui, sans-serif; padding:24px 16px 60px; }
+    button, input, select { font:inherit; color:inherit; }
+    button { cursor:pointer; background:none; border:0; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .wrap { max-width:1080px; margin:0 auto; }
+    .top { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:6px; }
+    .top h1 { font-size:18px; }
+    .pick { display:flex; gap:2px; padding:3px; background:var(--soft); border-radius:10px; flex-wrap:wrap; }
+    .pick button { padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); }
+    .pick button.on { background:var(--card); color:var(--fg); box-shadow:0 1px 2px #0f172a1f; }
+    .note { color:var(--muted); font-size:13px; margin-bottom:20px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+    .gap { margin-bottom:14px; }
+    .num { font-variant-numeric:tabular-nums; letter-spacing:-.03em; font-weight:700; }
+    .lbl { font-size:12px; color:var(--muted); font-weight:500; }
+    svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+    /* A: one strip, each number is the tab */
+    .strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); border-bottom:1px solid var(--line); }
+    .strip button { position:relative; text-align:left; padding:18px 20px 16px; border-right:1px solid var(--line); transition:background .15s; }
+    .strip button:last-child { border-right:0; }
+    .strip button:hover { background:var(--soft); }
+    .strip .num { display:block; font-size:30px; line-height:1.15; color:var(--faint); transition:color .2s; }
+    .strip button.on .num { color:var(--fg); }
+    .strip button.on .lbl { color:var(--accent); font-weight:600; }
+    .strip button::after { content:""; position:absolute; left:20px; right:20px; bottom:-1px; height:2px; border-radius:2px; background:var(--accent); transform:scaleX(0); transition:transform .25s; }
+    .strip button.on::after { transform:scaleX(1); }
+
+    /* B: tiles + sliding segmented tabs */
+    .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:12px; }
+    .tile { text-align:left; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; gap:14px; align-items:center; transition:border-color .15s, transform .15s; }
+    .tile:hover { transform:translateY(-2px); border-color:var(--accent); }
+    .tile.on { border-color:var(--accent); background:var(--accent-soft); }
+    .ico { width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center; background:var(--soft); color:var(--muted); }
+    .tile.on .ico { background:var(--accent); color:#fff; }
+    .tile .num { display:block; font-size:24px; line-height:1.1; }
+    .seg { position:relative; display:inline-flex; gap:2px; padding:3px; background:var(--soft); border-radius:999px; max-width:100%; overflow-x:auto; }
+    .seg button { position:relative; z-index:1; white-space:nowrap; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; color:var(--muted); }
+    .seg button.on { color:var(--fg); }
+    .seg i { position:absolute; top:3px; bottom:3px; left:0; border-radius:999px; background:var(--card); box-shadow:0 1px 3px #0f172a26; transition:transform .25s, width .25s; }
+
+    /* C: focus number */
+    .focus { display:grid; grid-template-columns:1.5fr 1fr; }
+    @media (max-width:720px) { .focus { grid-template-columns:1fr; } }
+    .hero { padding:22px 24px; border-right:1px solid var(--line); }
+    .hero .num { font-size:56px; line-height:1.05; }
+    .age { display:flex; gap:2px; height:8px; margin:14px 0 10px; }
+    .age span { border-radius:4px; transition:flex-grow .6s; }
+    .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:12px; color:var(--muted); }
+    .legend b { color:var(--fg); }
+    .legend i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; }
+    .side button { display:flex; width:100%; justify-content:space-between; align-items:center; padding:0 22px; height:33.33%; min-height:48px; border-bottom:1px solid var(--line); }
+    .side button:last-child { border-bottom:0; }
+    .side button:hover, .side button.on { background:var(--soft); }
+    .side button.on .lbl { color:var(--accent); font-weight:600; }
+    .side .num { font-size:20px; }
+    .tabs { position:relative; display:flex; gap:4px; padding:0 12px; border-bottom:1px solid var(--line); overflow-x:auto; }
+    .tabs button { white-space:nowrap; padding:13px 10px 11px; font-size:13px; font-weight:600; color:var(--muted); }
+    .tabs button.on { color:var(--fg); }
+    .tabs i { position:absolute; bottom:0; left:0; height:2px; background:var(--accent); transition:transform .25s, width .25s; }
+    .group { padding:14px 20px 4px; font-size:12px; font-weight:600; color:var(--faint); }
+
+    /* shared: filter bar, list rows, pager */
+    .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+    .bar input, .bar select { height:34px; border:1px solid transparent; background:var(--soft); border-radius:10px; padding:0 12px; font-size:12.5px; }
+    .bar input { flex:1; min-width:180px; }
+    .btn { height:34px; padding:0 14px; border-radius:10px; font-size:12.5px; font-weight:600; border:1px solid var(--line); }
+    .btn.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .live { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); }
+    .live::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--ok); animation:pulse 2s infinite; }
+    @keyframes pulse { 50% { opacity:.35; } }
+    .row { display:grid; grid-template-columns:40px minmax(0,1fr) auto auto 18px; gap:14px; align-items:center; padding:12px 20px; border-top:1px solid var(--line); text-decoration:none; color:inherit; animation:in .3s both; }
+    .row:first-child { border-top:0; }
+    .row:hover { background:var(--soft); }
+    .mono { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:11px; font-weight:700; background:var(--accent-soft); color:var(--accent); }
+    .t { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .s { font-size:12px; color:var(--muted); }
+    .s code { font-family:ui-monospace, Consolas, monospace; color:var(--accent); font-weight:600; }
+    .chip { font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--soft); color:var(--muted); white-space:nowrap; }
+    .chip.warn { background:var(--warn-soft); color:var(--warn); }
+    .chip.ok { background:var(--ok-soft); color:var(--ok); }
+    .avs { display:flex; }
+    .avs span { width:26px; height:26px; margin-left:-7px; border-radius:50%; border:2px solid var(--card); background:var(--soft); font-size:10px; font-weight:700; display:grid; place-items:center; }
+    .arrow { color:var(--accent); opacity:0; transform:translateX(-6px); transition:.18s; }
+    .row:hover .arrow { opacity:1; transform:none; }
+    @media (max-width:620px) { .row { grid-template-columns:40px minmax(0,1fr) auto; } .avs, .arrow { display:none; } }
+    @keyframes in { from { opacity:0; transform:translateY(5px); } }
+    .pager { display:flex; justify-content:space-between; align-items:center; padding:10px 20px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+
+    /* current look, for comparison */
+    .old .tiles2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:12px; margin-bottom:14px; }
+    .old .k { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .old .k .num { display:block; font-size:28px; }
+    .old .panel { border-radius:8px; }
+    .old .tabs button.on { color:var(--accent); }
+    .old table { width:100%; border-collapse:collapse; font-size:13px; }
+    .old th { text-align:left; font-size:11px; text-transform:uppercase; color:var(--muted); padding:10px 12px; border-bottom:1px solid var(--line); }
+    .old td { padding:9px 12px; border-bottom:1px solid var(--line); }
+    .old .id { background:#374151; color:#fff; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:700; }
+    .scroll { overflow-x:auto; }
+
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top">
+        <h1>Dashboard restyle (sample data)</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="pick" id="pick"></div>
+            <div class="pick"><button id="mode">Dark mode</button></div>
+        </div>
+    </div>
+    <p class="note" id="note"></p>
+    <div id="stage"></div>
+</div>
+
+<script>
+const ICONS = {
+    check: '<svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    taxi:  '<svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4z"/></svg>',
+    car:   '<svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3M5 11h14"/></svg>',
+    park:  '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 010 5h-3"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+const TABS = [
+    { id: 'wait', label: 'Waiting Approval', count: 14, icon: 'check' },
+    { id: 'hist', label: 'Approval History', count: 128, icon: 'clock' },
+    { id: 'taxi', label: 'Voucher Taxi', count: 6, icon: 'taxi' },
+    { id: 'car',  label: 'Booking Car', count: 3, icon: 'car' },
+    { id: 'park', label: 'Free Parking', count: 9, icon: 'park' }
+];
+const AGE = [ ['0 to 2 days', 8, '--age1'], ['3 to 7 days', 4, '--age2'], ['Over 7 days', 2, '--age3'] ];
+// id, short description, company, department, days old
+const DOCS = {
+    wait: [ ['VCR-2612-0041','Taxi voucher for site visit','ABC','GA',11], ['BCR-2612-0017','Car booking to client office','ABC','Finance',5],
+            ['VCR-2612-0038','Airport transfer','XYZ','HR',4], ['BCR-2612-0022','Pool car for event setup','XYZ','Marketing',1], ['VCR-2612-0044','Late shift transport','ABC','IT',0] ],
+    hist: [ ['VCR-2611-0390','Taxi voucher for audit visit','ABC','Finance',2], ['BCR-2611-0188','Car booking to supplier','XYZ','Purchasing',3], ['VCR-2611-0377','Training transport','ABC','HR',6] ],
+    taxi: [ ['VCR-2612-0030','Waiting for voucher number','ABC','Legal',2], ['VCR-2612-0027','Waiting for voucher number','XYZ','GA',3] ],
+    car:  [ ['BCR-2612-0012','Driver not assigned','ABC','GA',1], ['BCR-2612-0009','Driver not assigned','XYZ','IT',2] ],
+    park: [ ['FPK-2612-0071','Guest parking, 2 vehicles','ABC','GA',0], ['FPK-2612-0066','Vendor parking','XYZ','Operations',1] ]
+};
+const NOTES = {
+    now: 'Roughly what the dashboards look like today.',
+    a: 'A. Strip: the numbers become the tabs, so cards and tab bar merge into one panel. Cleanest and shortest, but needs changes to every dashboard and to Dashboard Setup.',
+    b: 'B. Tiles: icon tiles, a sliding pill tab bar and list rows. Friendly, and keeps today\'s layout.',
+    c: 'C. Focus: your waiting count is the headline, split by document age. Rows are grouped by age.'
+};
+let look = 'a', tab = 'wait', first = true;
+const $ = s => document.querySelector(s);
+
+const ageChip = d => tab === 'hist' ? '<span class="chip ok">Approved</span>'
+    : `<span class="chip ${d > 7 ? 'warn' : ''}">${d === 0 ? 'Today' : d + (d === 1 ? ' day' : ' days')}</span>`;
+const row = (r, i) => `<a class="row" href="#" onclick="return false" style="animation-delay:${i * 40}ms">
+    <span class="mono">${r[0].slice(0, 3)}</span>
+    <span style="min-width:0"><div class="t">${r[1]}</div><div class="s"><code>${r[0]}</code> · ${r[2]} · ${r[3]}</div></span>
+    <span class="avs"><span>AB</span><span>CD</span></span>${ageChip(r[4])}<span class="arrow">${ICONS.arrow}</span></a>`;
+
+const filters = `<div class="bar"><select><option>All Doctype</option></select><input placeholder="Search document...">
+    <select><option>10 entries</option></select><span class="live">Updates in 20s</span><button class="btn main">Open All</button></div>`;
+const pager = () => `<div class="pager"><span>Showing ${DOCS[tab].length} of ${TABS.find(t => t.id === tab).count}</span><span><button class="btn">Previous</button> <button class="btn">Next</button></span></div>`;
+const list = () => DOCS[tab].map(row).join('');
+const num = n => `<span class="num" data-n="${n}">${first ? 0 : n}</span>`;
+
+function grouped() {
+    if (tab === 'hist') return list();
+    return [['Over 7 days', d => d > 7], ['3 to 7 days', d => d > 2 && d <= 7], ['0 to 2 days', d => d <= 2]]
+        .map(([name, test]) => { const g = DOCS[tab].filter(r => test(r[4])); return g.length ? `<div class="group">${name}</div>${g.map(row).join('')}` : ''; }).join('');
+}
+
+const VIEWS = {
+    now: () => `<div class="old"><div class="tiles2">${TABS.filter(t => t.id !== 'hist').map(t => `<div class="k"><span class="lbl">${t.label}</span>${num(t.count)}</div>`).join('')}</div>
+        <div class="panel"><div class="tabs">${TABS.map(t => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}">${t.label}</button>`).join('')}<i></i></div>${filters}
+        <div class="scroll"><table><tr><th>Doc ID</th><th>Company</th><th>Dept</th><th>Desc</th><th>Status</th></tr>
+        ${DOCS[tab].map(r => `<tr><td><span class="id">${r[0]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[1]}</td><td>${tab === 'hist' ? 'Approved' : 'Waiting Approval'}</td></tr>`).join('')}</table></div>${pager()}</div></div>`,
+    a: () => `<div class="panel"><div class="strip">${TABS.map(t => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}">${num(t.count)}<span class="lbl">${t.label}</span></button>`).join('')}</div>${filters}<div>${list()}</div>${pager()}</div>`,
+    b: () => `<div class="tiles gap">${TABS.filter(t => t.id !== 'hist').map(t => `<button data-tab="${t.id}" class="tile ${t.id === tab ? 'on' : ''}"><span class="ico">${ICONS[t.icon]}</span><span>${num(t.count)}<span class="lbl">${t.label}</span></span></button>`).join('')}</div>
+        <div class="gap"><div class="seg">${TABS.map(t => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}">${t.label}</button>`).join('')}<i></i></div></div>
+        <div class="panel">${filters}<div>${list()}</div>${pager()}</div>`,
+    c: () => `<div class="panel gap"><div class="focus"><div class="hero"><span class="lbl">Waiting for your approval</span><div>${num(14)}</div>
+        <div class="age">${AGE.map(a => `<span style="flex:${a[1]};background:var(${a[2]})" title="${a[0]}: ${a[1]}"></span>`).join('')}</div>
+        <div class="legend">${AGE.map(a => `<span><i style="background:var(${a[2]})"></i>${a[0]} <b>${a[1]}</b></span>`).join('')}</div></div>
+        <div class="side">${TABS.slice(2).map(t => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}"><span class="lbl">${t.label}</span>${num(t.count)}</button>`).join('')}</div></div></div>
+        <div class="panel"><div class="tabs">${TABS.map(t => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}">${t.label}</button>`).join('')}<i></i></div>${filters}<div>${grouped()}</div>${pager()}</div>`
+};
+
+// the pill / underline slides from the previous tab to the new one
+const marks = {};
+function slide() {
+    document.querySelectorAll('.seg, .tabs').forEach(bar => {
+        const on = bar.querySelector('button.on'), i = bar.querySelector('i'), key = look + bar.className;
+        const to = { w: on.offsetWidth + 'px', t: `translateX(${on.offsetLeft}px)` };
+        if (marks[key]) { i.style.width = marks[key].w; i.style.transform = marks[key].t; i.offsetWidth; }
+        i.style.width = to.w; i.style.transform = to.t; marks[key] = to;
+    });
+}
+function countUp() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.querySelectorAll('[data-n]').forEach(e => e.textContent = e.dataset.n); return; }
+    const start = performance.now();
+    (function step(now) {
+        const p = Math.min(1, Math.max(0, (now - start) / 600));
+        document.querySelectorAll('[data-n]').forEach(e => e.textContent = Math.round(e.dataset.n * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+    })(start);
+}
+function draw() {
+    $('#pick').innerHTML = [['now', 'Today'], ['a', 'A. Strip'], ['b', 'B. Tiles'], ['c', 'C. Focus']]
+        .map(([id, l]) => `<button data-look="${id}" class="${id === look ? 'on' : ''}">${l}</button>`).join('');
+    $('#note').textContent = NOTES[look];
+    $('#stage').innerHTML = VIEWS[look]();
+    slide();
+    if (first) { countUp(); first = false; }
+}
+document.addEventListener('click', e => {
+    const l = e.target.closest('[data-look]'), t = e.target.closest('[data-tab]');
+    if (l) { look = l.dataset.look; first = true; draw(); }
+    else if (t) { tab = t.dataset.tab; draw(); }
+    else if (e.target.id === 'mode') { const d = document.documentElement.classList.toggle('dark'); e.target.textContent = d ? 'Light mode' : 'Dark mode'; }
+});
+draw();
+</script>
+</body>
+</html>

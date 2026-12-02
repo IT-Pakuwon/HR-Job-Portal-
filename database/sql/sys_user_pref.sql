@@ -3,6 +3,7 @@
 -- Run against the PGSQL2 connection (the database that holds ms_user).
 -- One row per setting; no row = the default. Safe to run more than once.
 --   theme_color : sky (default), teal, indigo, purple, rose, slate
+--   font_size   : default, large, xlarge
 --   notif_panel : default, right
 -- =====================================================================
 CREATE TABLE IF NOT EXISTS sys_user_pref (

@@ -117,7 +117,6 @@
     }
 
     .dsh-id {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: .75rem;
         font-weight: 600;
         color: var(--dsh-accent);

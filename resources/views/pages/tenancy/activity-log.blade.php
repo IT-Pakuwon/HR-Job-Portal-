@@ -52,7 +52,7 @@
             <div class="relative overflow-x-auto" x-ignore>
                 <table id="activityLogTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Tenant Name</th>
                             <th class="px-4 py-3 text-left font-medium">Floor</th>
@@ -76,7 +76,7 @@
             ];
             $card = 'itm-card border bg-white p-4 dark:bg-white/[0.02]';
             $badge = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm text-blue-600 dark:bg-blue-500/10 dark:text-blue-300';
-            $caption = 'text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
+            $caption = 'text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
             $tile = 'flex items-center gap-3 rounded-xl border p-3 text-left transition';
             $tileOn = 'border-blue-500 bg-blue-50 ring-2 ring-blue-100 dark:bg-blue-500/10 dark:ring-blue-500/20';
             $tileOff = 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 dark:border-white/10 dark:bg-transparent dark:hover:bg-white/5';
@@ -105,7 +105,7 @@
                             <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400" x-text="current.tenant_info"></p>
                             <div class="mt-2 flex flex-wrap items-center gap-2">
                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-200">
-                                    <i class="fa-solid fa-tag text-[10px] text-gray-400"></i><span x-text="current.activity_type || '-'"></span>
+                                    <i class="fa-solid fa-tag text-[0.625rem] text-gray-400"></i><span x-text="current.activity_type || '-'"></span>
                                 </span>
                                 <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset" :class="period(current)[1]" x-text="period(current)[0]"></span>
                             </div>
@@ -213,7 +213,7 @@
                                     <div class="sm:col-span-2">
                                         <label for="talDescription" class="mb-1.5 block">Activity Description</label>
                                         <textarea id="talDescription" x-model="form.description" rows="4" maxlength="5000" class="w-full px-3 py-2" placeholder="Ceritakan kegiatan yang dilakukan tenant..."></textarea>
-                                        <p class="mt-1 text-right text-[11px] text-gray-400" x-text="(form.description || '').length + ' / 5000'"></p>
+                                        <p class="mt-1 text-right text-[0.6875rem] text-gray-400" x-text="(form.description || '').length + ' / 5000'"></p>
                                     </div>
                                 </div>
                             </div>
@@ -235,7 +235,7 @@
                                                 :class="form.chargeable === '{{ $key }}' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-300'"><i class="fa-solid {{ $tiles['chargeable'][$key][0] }}"></i></span>
                                             <span class="min-w-0 flex-1">
                                                 <span class="block text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $label }}</span>
-                                                <span class="block text-[11px] text-gray-400">{{ $tiles['chargeable'][$key][1] }}</span>
+                                                <span class="block text-[0.6875rem] text-gray-400">{{ $tiles['chargeable'][$key][1] }}</span>
                                             </span>
                                             <i class="fa-solid fa-circle-check text-blue-600 dark:text-blue-300" x-show="form.chargeable === '{{ $key }}'"></i>
                                         </button>
@@ -254,7 +254,7 @@
                                                         :class="form.charge_type === '{{ $key }}' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-300'"><i class="fa-solid {{ $tiles['charge_type'][$key][0] }}"></i></span>
                                                     <span class="min-w-0 flex-1">
                                                         <span class="block text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $label }}</span>
-                                                        <span class="block text-[11px] text-gray-400">{{ $tiles['charge_type'][$key][1] }}</span>
+                                                        <span class="block text-[0.6875rem] text-gray-400">{{ $tiles['charge_type'][$key][1] }}</span>
                                                     </span>
                                                     <i class="fa-solid fa-circle-check text-blue-600 dark:text-blue-300" x-show="form.charge_type === '{{ $key }}'"></i>
                                                 </button>
@@ -304,7 +304,7 @@
                                     <template x-for="d in form.dates" :key="d">
                                         <span class="inline-flex items-center gap-1.5 rounded-md bg-blue-50 py-1 pl-2 pr-1 text-xs font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
                                             <span x-text="pretty(d)"></span>
-                                            <button type="button" @click="removeDate(d)" :aria-label="'Hapus ' + pretty(d)" class="flex h-4 w-4 items-center justify-center rounded text-[10px] transition hover:bg-blue-600 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                                            <button type="button" @click="removeDate(d)" :aria-label="'Hapus ' + pretty(d)" class="flex h-4 w-4 items-center justify-center rounded text-[0.625rem] transition hover:bg-blue-600 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
                                         </span>
                                     </template>
                                 </div>
@@ -390,7 +390,7 @@
                 }
                 const today = runsToday(r) ? '<span class="rounded-full bg-green-100 px-2 py-0.5 font-semibold text-green-700 dark:bg-green-500/10 dark:text-green-300">Hari ini</span>' : '';
                 return `<span class="${window.listCls.doc}">${window.listDocText(esc(text))}</span>`
-                    + `<span class="mt-1 flex items-center gap-2 whitespace-nowrap text-[11px] text-gray-400"><span>${dayCount(r)} hari</span>${today}</span>`;
+                    + `<span class="mt-1 flex items-center gap-2 whitespace-nowrap text-[0.6875rem] text-gray-400"><span>${dayCount(r)} hari</span>${today}</span>`;
             };
 
             return {
@@ -439,7 +439,7 @@
                             { data: 'visitor_count', render: v => v === null ? '—' : thousands(v) },
                             { data: 'chargeable', render: (v, t, r) => !v ? '—'
                                 : window.listBadge(v === 'C' ? 'green' : 'sky', esc(r.chargeable_label), true)
-                                    + (v === 'C' ? `<span class="mt-1 block whitespace-nowrap text-[11px] text-gray-400">${esc(r.charge_type_label)} · Rp ${thousands(r.nominal)}</span>` : '') },
+                                    + (v === 'C' ? `<span class="mt-1 block whitespace-nowrap text-[0.6875rem] text-gray-400">${esc(r.charge_type_label)} · Rp ${thousands(r.nominal)}</span>` : '') },
                             { data: 'created_by', render: v => esc(v || '—') },
                         ],
                     });

@@ -61,7 +61,7 @@
                 <table id="attachmentTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th class="w-24 px-4 py-3 text-left font-medium">Actions</th>
                             <th class="px-4 py-3 text-left font-medium">Ref Nbr</th>
@@ -215,7 +215,7 @@
                         render: function(data, type, row) {
                             if (type !== 'display') return data;
                             return row.source === 'legacy' ?
-                                `${data} <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">Legacy</span>` :
+                                `${data} <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-amber-700">Legacy</span>` :
                                 data;
                         }
                     },

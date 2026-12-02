@@ -87,7 +87,7 @@
 
                         <thead>
 
-                            <tr class="bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
 
                                 <th>No</th>
                                 <th>Vehicle License Plate</th>
@@ -134,7 +134,7 @@
 
                         <thead>
 
-                            <tr class="bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
 
                                 <th>No</th>
                                 <th>Driver Name</th>
@@ -175,7 +175,7 @@
                     <table id="categoryTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
 
                         <thead>
-                            <tr class="bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:bg-white/[0.02] dark:text-gray-400">
                                 <th>No</th>
                                 <th>Category ID</th>
                                 <th>Category Name</th>

@@ -90,24 +90,6 @@ class MeetingController extends Controller
             ->orderBy('acc_name')
             ->get();
 
-        $users = User::query()
-            ->where('status', 'A')
-            ->orderBy('name')
-            ->get()
-
-            ->map(function ($user) {
-                $user->meeting_email =
-                    $user->notification_email ?: $user->email;
-
-                return $user;
-            })
-
-            ->filter(function ($user) {
-                return !empty($user->meeting_email);
-            })
-
-            ->values();
-
         $date_block = MsDasSetting::query()
             ->where('status', 'A')
             ->first();
@@ -138,8 +120,6 @@ class MeetingController extends Controller
             'selectedDate' => $date,
 
             'rooms' => $rooms,
-
-            'users' => $users,
 
             'dateblock' => $dateblock,
 
@@ -194,19 +174,6 @@ class MeetingController extends Controller
             return true;
         })->values();
 
-        $users = User::query()
-            ->where('status', 'A')
-            ->orderBy('name')
-            ->get()
-            ->map(function ($user) {
-                $user->meeting_email = $user->notification_email ?: $user->email;
-
-                return $user;
-            })
-            ->filter(function ($user) {
-                return !empty($user->meeting_email);
-            })
-            ->values();
         $accessories = MsMeetingAccessories::query()
         ->where('status', 'A')
         ->orderBy('acc_name')
@@ -230,12 +197,31 @@ class MeetingController extends Controller
         return view('pages.meeting.meetingteams', [
             'selectedDate' => $date,
             'rooms' => $rooms,
-            'users' => $users,
             'dateblock' => $dateblock,
             'user' => $user,
             'hasCsAccess' => $roleIds->isNotEmpty(),
             'accessories' => $accessories, // ✅ ADD THIS
         ]);
+    }
+
+    /**
+     * "Email To" options for the booking popup. Fetched when the popup opens so
+     * the calendar page doesn't carry every active user in its HTML.
+     */
+    public function participants()
+    {
+        $participants = User::query()
+            ->where('status', 'A')
+            ->orderBy('name')
+            ->get(['name', 'email', 'notification_email'])
+            ->map(fn ($user) => [
+                'name' => $user->name,
+                'email' => $user->notification_email ?: $user->email,
+            ])
+            ->filter(fn ($user) => !empty($user['email']))
+            ->values();
+
+        return response()->json($participants);
     }
 
     public function getRoom($id)

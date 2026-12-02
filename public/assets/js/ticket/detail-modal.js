@@ -195,7 +195,7 @@ function renderTicketInformation(ticket) {
                 items-center
                 rounded-lg
                 px-2.5 py-1
-                text-[11px]
+                text-[0.6875rem]
                 font-semibold
                 ${priorityBadgeClass(ticket.priority_name)}
             ">
@@ -397,7 +397,7 @@ function renderTicketActions(ticket) {
                     <i class="
                         ${action.icon}
 
-                        text-[15px]
+                        text-[0.9375rem]
                     "></i>
 
                 </div>
@@ -410,7 +410,7 @@ function renderTicketActions(ticket) {
                     <div class="
                         truncate
 
-                        text-[13px]
+                        text-[0.8125rem]
                         font-medium
                     ">
 
@@ -424,7 +424,7 @@ function renderTicketActions(ticket) {
                     ti
                     ti-chevron-right
 
-                    text-[14px]
+                    text-[0.875rem]
 
                     text-gray-300
                     dark:text-gray-600
@@ -811,7 +811,7 @@ function renderTicketTimeline(timelines = []) {
         //                 fa-solid
         //                 fa-check
 
-        //                 text-[9px]
+        //                 text-[0.5625rem]
         //             "></i>
 
         //         </div>
@@ -884,7 +884,7 @@ function renderTicketTimeline(timelines = []) {
         //                         <div class="
         //                             truncate
 
-        //                             text-[12px]
+        //                             text-[0.75rem]
         //                             font-semibold
 
         //                             text-gray-800
@@ -914,7 +914,7 @@ function renderTicketTimeline(timelines = []) {
 
         //                         gap-1.5
 
-        //                         text-[10px]
+        //                         text-[0.625rem]
 
         //                         text-gray-400
         //                         dark:text-gray-500
@@ -954,7 +954,7 @@ function renderTicketTimeline(timelines = []) {
 
         //                                     px-2.5 py-2
 
-        //                                     text-[11px]
+        //                                     text-[0.6875rem]
         //                                     leading-5
 
         //                                     text-gray-600
@@ -1038,7 +1038,7 @@ container.append(`
             <i class="
                 ${iconStyle.icon}
 
-                text-[11px]
+                text-[0.6875rem]
             "></i>
 
         </div>
@@ -1120,7 +1120,7 @@ container.append(`
                             <div class="
                                 truncate
 
-                                text-[13px]
+                                text-[0.8125rem]
                                 font-semibold
 
                                 text-gray-800
@@ -1140,7 +1140,7 @@ container.append(`
 
                                 gap-1.5
 
-                                text-[10px]
+                                text-[0.625rem]
 
                                 text-gray-400
                                 dark:text-gray-500
@@ -1151,7 +1151,7 @@ container.append(`
                                 </span>
 
                                 ${assignedTo ? `
-                                    <i class="fa-solid fa-arrow-right text-[8px] opacity-50"></i>
+                                    <i class="fa-solid fa-arrow-right text-[0.5rem] opacity-50"></i>
                                     <span class="truncate max-w-[130px] text-blue-500 dark:text-blue-400 font-medium">
                                         ${assignedTo}
                                     </span>
@@ -1535,7 +1535,7 @@ function renderTicketComments(comments = []) {
                             </div>
 
                             <div class="
-                                text-[11px]
+                                text-[0.6875rem]
                                 text-gray-400
                             ">
 

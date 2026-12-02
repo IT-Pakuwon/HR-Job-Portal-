@@ -33,7 +33,7 @@
             </svg>
         </button>
 
-        <kbd x-show="q.length === 0" class="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-gray-400 sm:inline-block dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500">Ctrl K</kbd>
+        <kbd x-show="q.length === 0" class="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[0.625rem] font-medium text-gray-400 sm:inline-block dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500">Ctrl K</kbd>
     </div>
 
     {{-- Results Panel --}}
@@ -82,10 +82,10 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
                                 <span x-text="item.docid" class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100"></span>
-                                <span x-text="item.label" class="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"></span>
+                                <span x-text="item.label" class="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"></span>
                             </div>
                             <p x-show="item.infohd" x-text="item.infohd" class="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400"></p>
-                            <div class="mt-1 flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500">
+                            <div class="mt-1 flex items-center gap-1.5 text-[0.6875rem] text-gray-400 dark:text-gray-500">
                                 <span x-text="item.cpnyid"></span>
                                 <template x-if="item.department"><span><span class="mx-1">·</span><span x-text="item.department"></span></span></template>
                             </div>

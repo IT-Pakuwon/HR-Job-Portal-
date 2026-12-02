@@ -34,7 +34,7 @@
         }
 
         .loading-text {
-            font-size: 14px;
+            font-size: 0.875rem;
             letter-spacing: 0.3px;
         }
 
@@ -94,7 +94,7 @@
 
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 RCA ID
                             </label>
                             <input type="text" value="{{ $header->rfpnonpurchaseid }}" readonly
@@ -102,7 +102,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Date
                             </label>
                             <input type="text"
@@ -112,7 +112,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Company
                             </label>
                             <input type="text" value="{{ $header->cpny_id }}" readonly
@@ -120,7 +120,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Department
                             </label>
                             <input type="text" value="{{ $header->department_id }}" readonly
@@ -128,7 +128,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 User Peminta
                             </label>
                             <input type="text" value="{{ $header->user_peminta ?? '-' }}" readonly
@@ -136,7 +136,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Group Biaya
                             </label>
                             <input type="text"
@@ -146,7 +146,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Please Pay To
                             </label>
                             <input type="text" value="{{ $header->pleasepayto ?? '-' }}" readonly
@@ -154,7 +154,7 @@
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Amount RCA
                             </label>
                             <input type="text" id="amountRfpDisplay"
@@ -166,7 +166,7 @@
                         
 
                         <div class="flex flex-col gap-2 lg:col-span-2">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Keperluan
                             </label>
                             <textarea rows="3" readonly
@@ -189,12 +189,12 @@
                             <table class="mb-4 w-full">
                                 <thead class="bg-gray-50 dark:bg-gray-900/40">
                                     <tr>
-                                        <th class="w-12 border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
-                                        <th class="req border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
-                                        <th class="w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Amount DPP</th>
-                                        <th class="req w-[220px] text-left border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Tax</th>
-                                        <th class="req w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Amount</th>
-                                        <th class="w-16 border-b border-gray-200 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
+                                        <th class="w-12 border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">No</th>
+                                        <th class="req border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Description</th>
+                                        <th class="w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Amount DPP</th>
+                                        <th class="req w-[220px] text-left border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Tax</th>
+                                        <th class="req w-[220px] text-right border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Total Amount</th>
+                                        <th class="w-16 border-b border-gray-200 px-3 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center"></th>
                                     </tr>
                                 </thead>
 
@@ -438,7 +438,7 @@
 
                         <!-- Cancel Button-->
                         <div class="flex flex-row flex-wrap items-center gap-3">
-                            <button id="cancelBtn"
+                            <button type="button" id="cancelBtn"
                                 class="flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-700 shadow-sm transition hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-300 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                                 <span id="cancelText">Cancel</span>
                                 <svg id="cancelSpinner" class="hidden h-5 w-5 animate-spin text-white"
@@ -980,14 +980,34 @@
         });
 
         // ===== Cancel Button =====
-        $('#cancelBtn').click(function() {
-            const confirmed = confirm("Are you sure you want to cancel? Unsaved changes will be lost.");
-            if (confirmed) {
-                $('#cancelBtn').prop('disabled', true);
-                $('#cancelText').text('Cancelling...');
-                $('#cancelSpinner').removeClass('hidden');
-                window.location.href = "{{ route('imbudgets') }}";
-            }
+        $('#cancelBtn').on('click', async function() {
+            const result = await Swal.fire({
+                title: 'Yakin membatalkan CALR?',
+                text: 'CALR akan dibatalkan dan RCA dapat diproses kembali di CALR Jobs.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, batalkan CALR',
+                cancelButtonText: 'Kembali',
+                confirmButtonColor: '#dc2626'
+            });
+            if (!result.isConfirmed) return;
+
+            $('#cancelBtn, #submitBtn').prop('disabled', true);
+            $('#cancelText').text('Cancelling...');
+            $('#cancelSpinner').removeClass('hidden');
+            $.ajax({
+                url: @json(route('calrnonpurch.cancel', $calr_eid)),
+                method: 'POST',
+                data: { _token: @json(csrf_token()) }
+            }).done(async function(response) {
+                await Swal.fire({ icon: 'success', title: 'Berhasil', text: response.message });
+                window.location.href = @json(route('calrnonpurch'));
+            }).fail(function(xhr) {
+                Swal.fire({ icon: 'error', title: 'Gagal membatalkan CALR', text: xhr.responseJSON?.message || 'Silakan coba kembali.' });
+                $('#cancelBtn, #submitBtn').prop('disabled', false);
+                $('#cancelText').text('Cancel');
+                $('#cancelSpinner').addClass('hidden');
+            });
         });
     </script>
 

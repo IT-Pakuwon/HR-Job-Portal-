@@ -49,22 +49,22 @@
             total += val;
             var color = w.globals.colors[i];
             return '<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;padding:3px 0;">'
-                + '<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:' + labelText + ';white-space:nowrap;">'
+                + '<span style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:' + labelText + ';white-space:nowrap;">'
                 + '<span style="width:8px;height:8px;min-width:8px;border-radius:9999px;background:' + color + ';display:inline-block;"></span>'
                 + esc(name) + '</span>'
-                + '<span style="font-size:12px;font-weight:700;color:' + valueText + ';">' + (+val).toLocaleString() + '</span>'
+                + '<span style="font-size:0.75rem;font-weight:700;color:' + valueText + ';">' + (+val).toLocaleString() + '</span>'
                 + '</div>';
         }).join('');
 
         var totalRow = (stacked && w.globals.seriesNames.length > 1)
             ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:4px;padding-top:6px;border-top:1px solid ' + border + ';">'
-                + '<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:' + headText + ';">Total</span>'
-                + '<span style="font-size:12px;font-weight:700;color:' + valueText + ';">' + total.toLocaleString() + '</span>'
+                + '<span style="font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:' + headText + ';">Total</span>'
+                + '<span style="font-size:0.75rem;font-weight:700;color:' + valueText + ';">' + total.toLocaleString() + '</span>'
                 + '</div>'
             : '';
 
         return '<div style="min-width:150px;padding:10px 12px;border-radius:12px;background:' + bg + ';border:1px solid ' + border + ';box-shadow:0 10px 25px -5px rgba(0,0,0,.18);font-family:Inter, sans-serif;">'
-            + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:' + headText + ';margin-bottom:6px;">' + esc(category) + '</div>'
+            + '<div style="font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:' + headText + ';margin-bottom:6px;">' + esc(category) + '</div>'
             + rows + totalRow
             + '</div>';
     }

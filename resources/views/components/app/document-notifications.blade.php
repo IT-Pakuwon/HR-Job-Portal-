@@ -31,7 +31,7 @@
 
         {{-- Badge --}}
         <span x-show="otherItems.length > 0" x-text="otherItems.length > 9 ? '9+' : otherItems.length"
-            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
+            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
         </span>
     </button>
 
@@ -193,16 +193,16 @@
                                 <span x-text="item.docid" class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100"></span>
                                 <span x-text="item.label"
                                     :class="docNotifStatusCfg(item.status).badge"
-                                    class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                                    class="shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide">
                                 </span>
                             </div>
                             <template x-if="!item.comment">
                                 <p x-text="item.message" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed"></p>
                             </template>
                             <template x-if="item.comment">
-                                <p x-text="'“' + item.comment + '”'" class="mt-1 whitespace-pre-wrap wrap-break-word rounded-md bg-gray-50 px-2 py-1 text-[11px] italic text-gray-500 dark:bg-gray-700/40 dark:text-gray-400"></p>
+                                <p x-text="'“' + item.comment + '”'" class="mt-1 whitespace-pre-wrap wrap-break-word rounded-md bg-gray-50 px-2 py-1 text-[0.6875rem] italic text-gray-500 dark:bg-gray-700/40 dark:text-gray-400"></p>
                             </template>
-                            <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-gray-400 dark:text-gray-500">
+                            <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.6875rem] text-gray-400 dark:text-gray-500">
                                 <template x-if="item.cpnyid">
                                     <span x-text="item.cpnyid"
                                         class="inline-flex items-center rounded bg-gray-100 px-1.5 py-0.5 font-semibold tracking-wide text-gray-500 dark:bg-gray-700/60 dark:text-gray-400">
@@ -260,7 +260,7 @@
 
         {{-- Badge --}}
         <span x-show="mailItems.length > 0" x-text="mailItems.length > 9 ? '9+' : mailItems.length"
-            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
+            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[0.625rem] font-bold leading-none text-white ring-2 ring-white dark:ring-gray-800">
         </span>
     </button>
 
@@ -341,11 +341,11 @@
                             <div class="flex items-center gap-2">
                                 <span x-text="item.docid" class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100"></span>
                                 <span x-text="item.label"
-                                    class="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                                    class="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
                                 </span>
                             </div>
                             <p x-text="item.message" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed"></p>
-                            <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-gray-400 dark:text-gray-500">
+                            <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.6875rem] text-gray-400 dark:text-gray-500">
                                 <template x-if="item.by">
                                     <span>by <span x-text="item.by" class="font-medium text-gray-500 dark:text-gray-400"></span></span>
                                 </template>
@@ -483,7 +483,7 @@
                         <p x-text="$store.docNotifToast.item?.message" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed"></p>
                     </template>
                     <template x-if="$store.docNotifToast.item?.comment">
-                        <p x-text="'“' + $store.docNotifToast.item.comment + '”'" class="mt-1 line-clamp-2 rounded-md bg-gray-50 px-2 py-1 text-[11px] italic text-gray-500 dark:bg-gray-700/40 dark:text-gray-400"></p>
+                        <p x-text="'“' + $store.docNotifToast.item.comment + '”'" class="mt-1 line-clamp-2 rounded-md bg-gray-50 px-2 py-1 text-[0.6875rem] italic text-gray-500 dark:bg-gray-700/40 dark:text-gray-400"></p>
                     </template>
                     <a :href="$store.docNotifToast.item ? ($store.docNotifToast.item.href || `${$store.docNotifToast.item.url}/${$store.docNotifToast.item.hid}`) : '#'"
                         @click="markRead($store.docNotifToast.item); $store.docNotifToast.show = false"

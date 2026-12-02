@@ -33,26 +33,26 @@
 
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Receipt
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Receipt
                                     Nbr</label>
                                 <input type="text" value="{{ $rcp->receiptnbr }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Receipt
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Receipt
                                     Date</label>
                                 <input type="text"
                                     value="{{ \Carbon\Carbon::parse($rcp->receiptdate)->format('Y-m-d') }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
+                                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">PO Nbr</label>
                                 <input type="text" value="{{ $rcp->ponbr }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label
-                                    class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                    class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <input type="text" value="{{ $rcp->cpny_id }}" readonly
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
                             </div>
@@ -78,26 +78,26 @@
                                         <thead class="bg-gray-50/70 dark:bg-white/[0.02]">
                                             <tr>
                                                 <th
-                                                    class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Line</th>
                                                 <th
-                                                    class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Inventory ID</th>
                                                 <th
-                                                    class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Description</th>
                                                 <th
-                                                    class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     {{ $isReturn ? 'Qty Return (Current)' : 'Qty Received (Current)' }}
                                                 </th>
                                                 <th
-                                                    class="px-4 py-3 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-center text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     UoM</th>
                                                 <th
-                                                    class="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-right text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     {{ $isReturn ? 'Qty Return Edit' : 'Qty Received Edit' }}</th>
                                                 <th
-                                                    class="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
+                                                    class="px-4 py-3 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                                     Site</th>
                                             </tr>
                                         </thead>

@@ -49,7 +49,7 @@
             <div class="relative overflow-hidden">
 
                 <table id="spbsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
-                    <thead id="spbsHead" class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400"></thead>
+                    <thead id="spbsHead" class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400"></thead>
                     <tbody>
                         {{-- Table rows will be populated here by JavaScript/DataTables --}}
                     </tbody>
@@ -66,7 +66,7 @@
 
                 <!-- Header -->
                 <div class="app-head flex flex-row items-start justify-between gap-4 sm:flex-row sm:items-center">
-                    <h3 class="text-[12px] font-semibold text-gray-800 dark:text-white">
+                    <h3 class="text-[0.75rem] font-semibold text-gray-800 dark:text-white">
                         SPB Tracking <span id="trackDoc" class="font-bold text-indigo-600"></span>
                     </h3>
                     <button aria-label="Close" type="button" id="closeTracking"
@@ -220,7 +220,7 @@
                                 return `
                                 <div class="flex items-center gap-2 my-3">
                                     <div class="flex-1 h-px bg-gray-200"></div>
-                                    <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                                    <div class="text-[0.6875rem] font-semibold text-gray-400 uppercase tracking-wide">
                                         ${s.title}
                                     </div>
                                     <div class="flex-1 h-px bg-gray-200"></div>
@@ -293,7 +293,7 @@
                                     <div class="text-xs font-medium ${badgeClass}">
                                         ${badge}
                                     </div>
-                                    <div class="text-[11px] text-gray-400">
+                                    <div class="text-[0.6875rem] text-gray-400">
                                         ${s.at || '-'}
                                     </div>
                                 </div>

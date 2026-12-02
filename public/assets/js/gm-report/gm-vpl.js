@@ -209,9 +209,9 @@
             var total = row.total || 0;
 
             var html = '<div style="' + tooltipShell(theme, 230) + '">'
-                     + '<div style="font-weight:800;font-size:12.5px;color:' + theme.text + ';margin-bottom:2px;">' + utils.escHtml(row.label || '') + '</div>'
-                     + (row.type ? '<div style="font-size:10px;font-weight:700;color:' + theme.sub + ';margin-bottom:6px;">' + (row.type === 'V' ? 'Voucher' : 'Product') + '</div>' : '')
-                     + '<div style="font-size:18px;font-weight:800;color:' + hovClr + ';margin-bottom:8px;">' + fmt(total) + ' ' + unitLabel + '</div>';
+                     + '<div style="font-weight:800;font-size:0.78125rem;color:' + theme.text + ';margin-bottom:2px;">' + utils.escHtml(row.label || '') + '</div>'
+                     + (row.type ? '<div style="font-size:0.625rem;font-weight:700;color:' + theme.sub + ';margin-bottom:6px;">' + (row.type === 'V' ? 'Voucher' : 'Product') + '</div>' : '')
+                     + '<div style="font-size:1.125rem;font-weight:800;color:' + hovClr + ';margin-bottom:8px;">' + fmt(total) + ' ' + unitLabel + '</div>';
 
             allSites.forEach(function (site, si) {
                 var v = (row.by_company && row.by_company[site]) || 0;
@@ -220,8 +220,8 @@
                 html += '<div style="display:flex;align-items:center;gap:8px;padding:4px 6px;margin:0 -6px;border-radius:7px;'
                       +   'background:' + (isHov ? theme.chipBgHover : 'transparent') + ';">'
                       + '<span style="width:7px;height:7px;border-radius:50%;background:' + clr + ';display:inline-block;flex-shrink:0;"></span>'
-                      + '<span style="font-size:11.5px;font-weight:' + (isHov ? '700' : '500') + ';color:' + (isHov ? theme.text : theme.sub) + ';flex:1;">' + utils.escHtml(companyLabel(site)) + '</span>'
-                      + '<span style="font-size:11.5px;font-weight:800;color:' + clr + ';">' + fmt(v) + '</span>'
+                      + '<span style="font-size:0.71875rem;font-weight:' + (isHov ? '700' : '500') + ';color:' + (isHov ? theme.text : theme.sub) + ';flex:1;">' + utils.escHtml(companyLabel(site)) + '</span>'
+                      + '<span style="font-size:0.71875rem;font-weight:800;color:' + clr + ';">' + fmt(v) + '</span>'
                       + '</div>';
             });
 
@@ -236,9 +236,9 @@
             var clr = row.type === 'V' ? '#8B5CF6' : '#06B6D4';
 
             return '<div style="' + tooltipShell(theme, 210) + '">'
-                 + '<div style="font-weight:800;font-size:12.5px;color:' + theme.text + ';">' + utils.escHtml(row.label || '') + '</div>'
-                 + '<div style="font-size:10px;font-weight:700;color:' + theme.sub + ';margin-bottom:6px;">' + (row.type === 'V' ? 'Voucher' : 'Product') + '</div>'
-                 + '<div style="font-size:18px;font-weight:800;color:' + clr + ';">' + fmt(row.total) + ' pcs out</div>'
+                 + '<div style="font-weight:800;font-size:0.78125rem;color:' + theme.text + ';">' + utils.escHtml(row.label || '') + '</div>'
+                 + '<div style="font-size:0.625rem;font-weight:700;color:' + theme.sub + ';margin-bottom:6px;">' + (row.type === 'V' ? 'Voucher' : 'Product') + '</div>'
+                 + '<div style="font-size:1.125rem;font-weight:800;color:' + clr + ';">' + fmt(row.total) + ' pcs out</div>'
                  + '</div>';
         };
     }
@@ -350,22 +350,22 @@
             var total = row[key] || 0;
 
             var html = '<div style="' + tooltipShell(theme, 230) + '">'
-                     + '<div style="font-weight:800;font-size:12.5px;color:' + theme.text + ';margin-bottom:2px;">' + utils.escHtml(row[labelKey] || '') + '</div>'
-                     + '<div style="font-size:10px;font-weight:700;color:' + theme.sub + ';margin-bottom:6px;">' + label + '</div>'
-                     + '<div style="font-size:18px;font-weight:800;color:' + clr + ';margin-bottom:8px;">' + fmt(total) + '</div>';
+                     + '<div style="font-weight:800;font-size:0.78125rem;color:' + theme.text + ';margin-bottom:2px;">' + utils.escHtml(row[labelKey] || '') + '</div>'
+                     + '<div style="font-size:0.625rem;font-weight:700;color:' + theme.sub + ';margin-bottom:6px;">' + label + '</div>'
+                     + '<div style="font-size:1.125rem;font-weight:800;color:' + clr + ';margin-bottom:8px;">' + fmt(total) + '</div>';
 
             var byCompany = row.by_company || {};
             var sites = Object.keys(byCompany);
             if (sites.length > 1) {
                 sites.sort();
-                html += '<div style="font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:' + theme.sub + ';margin:6px 0 4px;">By Company</div>';
+                html += '<div style="font-size:0.59375rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:' + theme.sub + ';margin:6px 0 4px;">By Company</div>';
                 sites.forEach(function (site, si) {
                     var v = (byCompany[site] && byCompany[site][key]) || 0;
                     var sClr = companyColor(site, si);
                     html += '<div style="display:flex;align-items:center;gap:8px;padding:3px 6px;margin:0 -6px;">'
                           + '<span style="width:7px;height:7px;border-radius:50%;background:' + sClr + ';display:inline-block;flex-shrink:0;"></span>'
-                          + '<span style="font-size:11px;color:' + theme.sub + ';flex:1;">' + utils.escHtml(companyLabel(site)) + '</span>'
-                          + '<span style="font-size:11px;font-weight:700;color:' + theme.text + ';">' + fmt(v) + '</span>'
+                          + '<span style="font-size:0.6875rem;color:' + theme.sub + ';flex:1;">' + utils.escHtml(companyLabel(site)) + '</span>'
+                          + '<span style="font-size:0.6875rem;font-weight:700;color:' + theme.text + ';">' + fmt(v) + '</span>'
                           + '</div>';
                 });
             }

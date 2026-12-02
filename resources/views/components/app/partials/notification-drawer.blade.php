@@ -27,7 +27,7 @@
                     <span x-text="option.label"></span>
                     <span x-show="inTab(otherItems, option.key).length" x-text="inTab(otherItems, option.key).length"
                         :class="tab === option.key ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500 dark:bg-white/10 dark:text-gray-300'"
-                        class="flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums"></span>
+                        class="flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold tabular-nums"></span>
                 </button>
             </template>
         </div>
@@ -78,8 +78,8 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
                             <span x-text="item.label" :class="docNotifStatusCfg(item.status).badge"
-                                class="min-w-0 truncate rounded-full px-2 py-0.5 text-[11px] font-semibold"></span>
-                            <span x-text="timeAgo(item.updated_at)" class="ml-auto shrink-0 text-[11px] text-gray-400 dark:text-gray-500"></span>
+                                class="min-w-0 truncate rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"></span>
+                            <span x-text="timeAgo(item.updated_at)" class="ml-auto shrink-0 text-[0.6875rem] text-gray-400 dark:text-gray-500"></span>
                         </div>
 
                         {{-- Subject (the document number when there is none) --}}
@@ -90,15 +90,15 @@
                             <span x-text="item.type || ''"></span>
                         </p>
 
-                        <p x-show="!item.comment" x-text="item.message" class="mt-2 line-clamp-3 wrap-break-word text-[13px] leading-relaxed text-gray-600 dark:text-gray-300"></p>
+                        <p x-show="!item.comment" x-text="item.message" class="mt-2 line-clamp-3 wrap-break-word text-[0.8125rem] leading-relaxed text-gray-600 dark:text-gray-300"></p>
                         <template x-if="item.comment">
-                            <p x-text="item.comment" class="mt-2 line-clamp-4 whitespace-pre-wrap wrap-break-word rounded-2xl rounded-tl-md bg-gray-100 px-3 py-2 text-[13px] leading-relaxed text-gray-700 dark:bg-white/[0.06] dark:text-gray-200"></p>
+                            <p x-text="item.comment" class="mt-2 line-clamp-4 whitespace-pre-wrap wrap-break-word rounded-2xl rounded-tl-md bg-gray-100 px-3 py-2 text-[0.8125rem] leading-relaxed text-gray-700 dark:bg-white/[0.06] dark:text-gray-200"></p>
                         </template>
 
                         {{-- Details as icon + value; the label shows on hover. Without details: company and sender --}}
                         <div class="mt-3 flex flex-wrap gap-1.5">
                             <template x-for="row in metaRows(item)" :key="row.label">
-                                <span :title="row.label" class="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-gray-50 px-2.5 py-1 text-[11px] font-medium text-gray-500 ring-1 ring-inset ring-gray-200/70 dark:bg-white/[0.04] dark:text-gray-400 dark:ring-white/10">
+                                <span :title="row.label" class="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-gray-50 px-2.5 py-1 text-[0.6875rem] font-medium text-gray-500 ring-1 ring-inset ring-gray-200/70 dark:bg-white/[0.04] dark:text-gray-400 dark:ring-white/10">
                                     <svg class="h-3 w-3 shrink-0 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="metaIcon(row.label)"/>
                                     </svg>

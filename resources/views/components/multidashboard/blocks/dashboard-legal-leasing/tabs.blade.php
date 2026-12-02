@@ -24,7 +24,7 @@
 <style>
     /* plain CSS on purpose: these must win over the display the other tabs' scripts put on the card's children */
     [data-lgl-hide], .lgl-sec[hidden] { display: none !important; }
-    .lgl-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: .125rem .625rem; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .lgl-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: .125rem .625rem; font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
     .lgl-late { color: #b45309; background: rgba(245, 158, 11, .12); }
     .lgl-ok { color: #475569; background: rgba(100, 116, 139, .12); }
     .dark .lgl-late { color: #fbbf24; background: rgba(245, 158, 11, .15); }

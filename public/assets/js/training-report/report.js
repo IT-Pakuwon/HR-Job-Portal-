@@ -214,7 +214,7 @@
 
         var total = entries.reduce(function (sum, e) { return sum + e[1]; }, 0);
 
-        return '<div style="background:' + bg + ';border:1px solid ' + border + ';border-radius:8px;padding:8px 10px;font-size:11px;min-width:170px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
+        return '<div style="background:' + bg + ';border:1px solid ' + border + ';border-radius:8px;padding:8px 10px;font-size:0.6875rem;min-width:170px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'
             + '<div style="font-weight:700;color:' + text + ';margin-bottom:4px;white-space:nowrap">' + utils.escHtml(category) + '</div>'
             + (rowsHtml || '<div style="color:' + muted + '">No data</div>')
             + '<div style="border-top:1px solid ' + border + ';margin-top:4px;padding-top:4px;display:flex;justify-content:space-between;gap:14px;font-weight:700;color:' + text + '">'

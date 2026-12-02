@@ -200,7 +200,7 @@
 
                 <div x-show="open" x-cloak @click.outside="open = false"
                     class="absolute right-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700/60 dark:bg-slate-900">
-                    <p class="mb-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Quick Select</p>
+                    <p class="mb-2.5 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Quick Select</p>
                     <div class="grid grid-cols-2 gap-1.5">
                         <template x-for="opt in [
                             ['today', 'Today'], ['this-week', 'This Week'], ['this-month', 'This Month'],
@@ -214,15 +214,15 @@
                         </template>
                     </div>
                     <div class="mt-3 border-t border-slate-100 pt-3 dark:border-slate-700/60">
-                        <p class="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Custom Range</p>
+                        <p class="mb-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Custom Range</p>
                         <div class="flex flex-col gap-2">
                             <div>
-                                <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">From</p>
+                                <p class="mb-1 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">From</p>
                                 <input type="date" x-model="from"
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 [color-scheme:light] dark:[color-scheme:dark]">
                             </div>
                             <div>
-                                <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">To</p>
+                                <p class="mb-1 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">To</p>
                                 <input type="date" x-model="to"
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 [color-scheme:light] dark:[color-scheme:dark]">
                             </div>
@@ -292,7 +292,7 @@
         #recruitmentFilterWrap .select2-selection--single .select2-selection__clear {
             position: absolute !important; right: 18px !important;
             top: 50% !important; transform: translateY(-50%) !important;
-            margin: 0 !important; font-size: 15px !important;
+            margin: 0 !important; font-size: 0.9375rem !important;
             font-weight: 400 !important; color: #94a3b8 !important;
             z-index: 1; display: none;
         }
@@ -377,17 +377,17 @@
             cursor: pointer; flex-shrink: 0;
         }
         .gm-dept-item .dn {
-            flex: 1; font-size: 11px; font-weight: 600;
+            flex: 1; font-size: 0.6875rem; font-weight: 600;
             color: #374151; line-height: 1.3;
         }
-        .gm-dept-item .di { font-size: 10px; font-family: monospace; color: #94A3B8; }
+        .gm-dept-item .di { font-size: 0.625rem; font-family: monospace; color: #94A3B8; }
         .gm-dept-scroll::-webkit-scrollbar { width: 4px; }
         .gm-dept-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
         .gm-page-btn {
             display: flex; align-items: center; justify-content: center;
             height: 28px; min-width: 28px; padding: 0 6px;
             border-radius: 8px; border: 1px solid #E2E8F0;
-            font-size: 11px; font-weight: 600; color: #64748B;
+            font-size: 0.6875rem; font-weight: 600; color: #64748B;
             background: white; cursor: pointer; transition: all 0.12s;
         }
         .gm-page-btn:hover  { background: #F8FAFC; }
@@ -467,7 +467,7 @@
 
                     <div id="gmDatePanel"
                         class="absolute left-0 top-full z-50 mt-1.5 hidden w-72 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:right-0 sm:left-auto dark:border-slate-700/60 dark:bg-slate-900">
-                        <p class="mb-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Quick Select</p>
+                        <p class="mb-2.5 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Quick Select</p>
                         <div class="grid grid-cols-2 gap-1.5">
                             <button type="button" data-preset="today" class="gmPreset rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Today</button>
                             <button type="button" data-preset="this-week" class="gmPreset rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">This Week</button>
@@ -477,15 +477,15 @@
                             <button type="button" data-preset="last-year" class="gmPreset rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Last Year</button>
                         </div>
                         <div class="mt-3 border-t border-slate-100 pt-3 dark:border-slate-700/60">
-                            <p class="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Custom Range</p>
+                            <p class="mb-2 text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Custom Range</p>
                             <div class="flex flex-col gap-2">
                                 <div>
-                                    <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">From</p>
+                                    <p class="mb-1 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">From</p>
                                     <input type="date" id="gmDateFrom"
                                         class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                                 </div>
                                 <div>
-                                    <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">To</p>
+                                    <p class="mb-1 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">To</p>
                                     <input type="date" id="gmDateTo"
                                         class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-violet-400 focus:ring-1 focus:ring-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                                 </div>

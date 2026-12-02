@@ -42,7 +42,7 @@
                     <thead>
 
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
 
                             <th class="w-10 px-4 py-3"></th>
 
@@ -472,7 +472,7 @@
                                     <table class="w-full text-sm">
 
                                         <thead
-                                            class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-[0.15em] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+                                            class="border-b border-slate-200 bg-slate-50 text-[0.6875rem] uppercase tracking-[0.15em] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
 
                                             <tr>
 
@@ -819,7 +819,7 @@
                                     <button type="button" id="btnAddItem"
                                         class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700">
 
-                                        <i class="fa-solid fa-plus text-[10px]"></i>
+                                        <i class="fa-solid fa-plus text-[0.625rem]"></i>
 
                                         Add Item
 
@@ -832,7 +832,7 @@
                                     <table class="w-full text-sm">
 
                                         <thead
-                                            class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-[0.15em] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+                                            class="border-b border-slate-200 bg-slate-50 text-[0.6875rem] uppercase tracking-[0.15em] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
 
                                             <tr>
 
@@ -1121,7 +1121,7 @@
                                         <button type="button" id="btnAddEditItem"
                                             class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700">
 
-                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                            <i class="fa-solid fa-plus text-[0.625rem]"></i>
 
                                             Add Item
 

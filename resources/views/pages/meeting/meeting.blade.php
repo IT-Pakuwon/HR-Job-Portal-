@@ -327,15 +327,8 @@
                                         <label class="req mt-3 block text-xs font-medium text-gray-500 dark:text-gray-400">
                                             Email To
                                         </label>
-                                        <select id="username" name="username[]" multiple>
-                                            @foreach ($users as $u)
-                                                <option value="{{ $u->name }}|{{ $u->meeting_email }}"
-                                                    data-email="{{ $u->meeting_email }}"
-                                                    data-name="{{ $u->name }}">
-                                                    {{ $u->name }} ({{ $u->meeting_email }})
-                                                </option>
-                                            @endforeach
-                                        </select>
+                                        {{-- options are fetched when the popup opens --}}
+                                        <select id="username" name="username[]" multiple></select>
                                     </div>
                                 </div>
 
@@ -440,48 +433,48 @@
                         <div class="space-y-5 md:col-span-3">
 
                             <div>
-                                <p class="text-[11px] uppercase text-gray-400">Title</p>
+                                <p class="text-[0.6875rem] uppercase text-gray-400">Title</p>
                                 <p id="view_title" class="text-lg font-semibold"></p>
                             </div>
 
                             <div class="grid grid-cols-2 gap-4 text-sm">
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Time</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Time</p>
                                     <p id="view_time"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Room</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Room</p>
                                     <p id="view_room"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">PIC</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">PIC</p>
                                     <p id="view_pic"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Type</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Type</p>
                                     <p id="view_type"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Participants</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Participants</p>
                                     <p id="view_count"></p>
                                 </div>
 
                                 <div>
-                                    <p class="text-[11px] uppercase text-gray-400">Meeting Type</p>
+                                    <p class="text-[0.6875rem] uppercase text-gray-400">Meeting Type</p>
                                     <p id="view_teams"></p>
                                 </div>
 
                             </div>
 
                             <div>
-                                <p class="text-[11px] uppercase text-gray-400">Description</p>
+                                <p class="text-[0.6875rem] uppercase text-gray-400">Description</p>
                                 <p id="view_descr"
-                                    class="whitespace-pre-line text-[11px] text-gray-700 dark:text-gray-300">
+                                    class="whitespace-pre-line text-[0.6875rem] text-gray-700 dark:text-gray-300">
                                 </p>
                             </div>
 
@@ -499,11 +492,11 @@
 
                                 <div class="grid grid-cols-2 gap-3 text-sm">
                                     <div>
-                                        <p class="text-[11px] uppercase text-gray-400">Meeting ID</p>
+                                        <p class="text-[0.6875rem] uppercase text-gray-400">Meeting ID</p>
                                         <p id="view_zoom_id" class="font-mono"></p>
                                     </div>
                                     <div>
-                                        <p class="text-[11px] uppercase text-gray-400">Passcode</p>
+                                        <p class="text-[0.6875rem] uppercase text-gray-400">Passcode</p>
                                         <p id="view_zoom_password" class="font-mono"></p>
                                     </div>
                                 </div>
@@ -775,11 +768,11 @@
                         html: `
                         <div class="px-1 leading-tight">
 
-                            <div class="font-medium text-[11px] whitespace-normal break-words">
+                            <div class="font-medium text-[0.6875rem] whitespace-normal break-words">
                                 ${title}
                             </div>
 
-                            <div class="text-[10px] opacity-80 whitespace-normal break-words">
+                            <div class="text-[0.625rem] opacity-80 whitespace-normal break-words">
                                 ${user || ''}
                             </div>
 
@@ -850,7 +843,7 @@
                     <div>📍 ${p.room || '-'}</div>
                     <div>👤 ${p.user || '-'}</div>
 
-                    <div class="text-[11px] px-2 py-1 rounded bg-gray-100 inline-block dark:bg-gray-900">
+                    <div class="text-[0.6875rem] px-2 py-1 rounded bg-gray-100 inline-block dark:bg-gray-900">
                         ${status}
                     </div>
 
@@ -959,30 +952,7 @@
                     };
                 });
 
-                // 🔥 SPLIT INTERNAL / EXTERNAL
-                const internal = participantsList.filter(p => p.type === 'internal');
                 const external = participantsList.filter(p => p.type === 'external');
-
-                // ==========================
-                // INTERNAL (TomSelect)
-                // ==========================
-                if (window.userTom) {
-                    window.userTom.clear(true);
-
-                    internal.forEach(p => {
-                        const match = Object.keys(window.userTom.options).find(v => {
-                            return window.userTom.options[v].$option.dataset
-                                .email === p.email;
-                        });
-
-                        if (match) {
-                            window.userTom.addItem(match, true);
-                        }
-                    });
-
-                    document.getElementById('internal_pic').value =
-                        props.internal_pic || "{{ auth()->user()->name }}";
-                }
 
                 // ==========================
                 // EXTERNAL (TABLE)
@@ -1139,8 +1109,8 @@
                         const initials = displayName.charAt(0).toUpperCase();
 
                         const badge = p.type === 'external' ?
-                            `<span class="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-600">External</span>` :
-                            `<span class="text-[10px] px-2 py-0.5 rounded bg-gray-200 text-gray-700 dark:text-gray-300">Internal</span>`;
+                            `<span class="text-[0.625rem] px-2 py-0.5 rounded bg-blue-100 text-blue-600">External</span>` :
+                            `<span class="text-[0.625rem] px-2 py-0.5 rounded bg-gray-200 text-gray-700 dark:text-gray-300">Internal</span>`;
 
                         container.innerHTML += `
                 <div class="flex items-center gap-3 bg-white dark:bg-gray-900 p-2 rounded-lg border">
@@ -1813,6 +1783,65 @@
 
     });
 
+    // "Email To" dropdown, shared by the Create and Edit popups. The user list
+    // is fetched on the first open and kept for the rest of the page visit.
+    let participantsRequest = null;
+
+    function initParticipantSelect() {
+        if (!window.userTom) {
+            const el = document.querySelector('#username');
+            if (!el) return;
+
+            window.userTom = new TomSelect(el, {
+                plugins: ['remove_button'],
+                create: false,
+                persist: false,
+                maxOptions: 1000,
+                placeholder: 'Search participants...',
+                searchField: ['text', 'value'],
+                openOnFocus: true
+            });
+        }
+
+        loadParticipants();
+    }
+
+    function loadParticipants() {
+        if (participantsRequest) return;
+
+        const tom = window.userTom;
+        const setPlaceholder = text => {
+            tom.settings.placeholder = text;
+            tom.inputState();
+        };
+
+        setPlaceholder('Loading users...');
+
+        participantsRequest = fetch('/meeting-participants', {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load users');
+                return res.json();
+            })
+            .then(users => {
+                // options already added by Edit mode are skipped, selections stay
+                tom.addOptions(users.map(u => ({
+                    value: `${u.name}|${u.email}`,
+                    text: `${u.name} (${u.email})`
+                })));
+                setPlaceholder('Search participants...');
+                tom.refreshOptions(false);
+            })
+            .catch(() => {
+                participantsRequest = null; // next popup open retries
+                setPlaceholder('Could not load users, close and reopen');
+            });
+    }
+
     function openModal(start, end, resourceId) {
 
         window.isEditMode = false;
@@ -1829,20 +1858,7 @@
 
 
 
-        if (!window.userTom) {
-            const el = document.querySelector('#username');
-            if (el) {
-                window.userTom = new TomSelect(el, {
-                    plugins: ['remove_button'],
-                    create: false,
-                    persist: false,
-                    maxOptions: 1000,
-                    placeholder: 'Search participants...',
-                    searchField: ['text', 'value'],
-                    openOnFocus: true
-                });
-            }
-        }
+        initParticipantSelect();
 
         if (!window.accTom) {
             const el = document.querySelector('#acc_id');
@@ -2000,16 +2016,7 @@
 
         document.querySelector('#schedule-show h2').innerText = 'Edit Meeting';
 
-        if (!window.userTom) {
-            const el = document.querySelector('#username');
-            if (el) {
-                window.userTom = new TomSelect(el, {
-                    plugins: ['remove_button'],
-                    create: false,
-                    persist: false,
-                });
-            }
-        }
+        initParticipantSelect();
 
         if (!window.accTom) {
             const el = document.querySelector('#acc_id');

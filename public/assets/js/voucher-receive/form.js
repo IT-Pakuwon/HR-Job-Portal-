@@ -294,36 +294,36 @@ const VplReceiveForm = {
             grandTotal += total;
             return `
             <tr style="border-bottom:1px solid #e2e8f0">
-                <td style="padding:6px 10px;text-align:left;font-size:12px">${esc(r.product)}</td>
-                <td style="padding:6px 10px;text-align:right;font-size:12px">${esc(r.price)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px">${esc(r.qty)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px">${esc(r.uom)}</td>
-                <td style="padding:6px 10px;text-align:right;font-size:12px;font-weight:600">${esc(fmt(total))}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px">${esc(r.exp)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px;font-weight:600">${esc(r.whs)}</td>
+                <td style="padding:6px 10px;text-align:left;font-size:0.75rem">${esc(r.product)}</td>
+                <td style="padding:6px 10px;text-align:right;font-size:0.75rem">${esc(r.price)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem">${esc(r.qty)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem">${esc(r.uom)}</td>
+                <td style="padding:6px 10px;text-align:right;font-size:0.75rem;font-weight:600">${esc(fmt(total))}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem">${esc(r.exp)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem;font-weight:600">${esc(r.whs)}</td>
             </tr>`;
         }).join('');
 
         const html = `
-            <p style="margin-bottom:12px;font-size:13px;color:#475569">Please review before submitting for approval:</p>
+            <p style="margin-bottom:12px;font-size:0.8125rem;color:#475569">Please review before submitting for approval:</p>
             <div style="overflow-x:auto;border-radius:8px;border:1px solid #e2e8f0">
                 <table style="width:100%;border-collapse:collapse">
                     <thead>
                         <tr style="background:#f8fafc">
-                            <th style="padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;color:#64748b">Product</th>
-                            <th style="padding:8px 10px;text-align:right;font-size:11px;text-transform:uppercase;color:#64748b">Price</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">Qty</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">UOM</th>
-                            <th style="padding:8px 10px;text-align:right;font-size:11px;text-transform:uppercase;color:#64748b">Total Price</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">Expired Date</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">Dest. WHS</th>
+                            <th style="padding:8px 10px;text-align:left;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Product</th>
+                            <th style="padding:8px 10px;text-align:right;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Price</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Qty</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">UOM</th>
+                            <th style="padding:8px 10px;text-align:right;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Total Price</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Expired Date</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Dest. WHS</th>
                         </tr>
                     </thead>
                     <tbody>${tableRows}</tbody>
                     <tfoot>
                         <tr style="background:#f8fafc">
-                            <td colspan="4" style="padding:8px 10px;text-align:right;font-size:12px;font-weight:700;color:#334155">Grand Total</td>
-                            <td style="padding:8px 10px;text-align:right;font-size:12px;font-weight:700;color:#334155">${esc(fmt(grandTotal))}</td>
+                            <td colspan="4" style="padding:8px 10px;text-align:right;font-size:0.75rem;font-weight:700;color:#334155">Grand Total</td>
+                            <td style="padding:8px 10px;text-align:right;font-size:0.75rem;font-weight:700;color:#334155">${esc(fmt(grandTotal))}</td>
                             <td colspan="2"></td>
                         </tr>
                     </tfoot>

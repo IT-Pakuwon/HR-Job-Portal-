@@ -59,7 +59,7 @@
                         <div class="sm:col-span-2">
                             <div class="mb-2.5 flex items-center justify-between">
                                 <label class="agr-label mb-0!">Company <span class="text-red-500">*</span></label>
-                                <span id="create_cpny_lock_note" class="hidden flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                                <span id="create_cpny_lock_note" class="hidden flex items-center gap-1 text-[0.6875rem] font-medium text-slate-400 dark:text-slate-500">
                                     <i class="fa-solid fa-lock"></i> Set from selected data
                                 </span>
                             </div>
@@ -111,21 +111,10 @@
                             <textarea name="business_address" rows="2" class="agr-textarea" placeholder="Correspondence address"></textarea>
                         </div>
 
-                        <div class="grid grid-cols-1 gap-5 sm:col-span-2 sm:grid-cols-3">
-                            <div>
-                                <label class="agr-label">Tenant PIC Name   <span class="text-red-500">*</span></label>
-                                <input type="text" name="pic_penyewa" class="agr-input" required placeholder="Tenant PIC name  " />
-                            </div>
-
-                            <div>
-                                <label class="agr-label">Tenant Phone Number <span class="text-red-500">*</span></label>
-                                <input type="text" name="pic_phonenumber_penyewa" class="agr-input" required placeholder="Phone number" />
-                            </div>
-
-                            <div>
-                                <label class="agr-label">Tenant Email <span class="text-red-500">*</span></label>
-                                <input type="email" name="pic_email_penyewa" class="agr-input" required placeholder="email@example.com" />
-                            </div>
+                        <div class="sm:col-span-2">
+                            <label class="agr-label">Tenant Contacts (PIC)</label>
+                            <p class="mb-2 text-xs text-slate-400">Surat 1 and Surat 2 are emailed to all of them.</p>
+                            @include('pages.legal-agreement.partial.contact-rows', ['primaryRequired' => true])
                         </div>
 
                     </div>

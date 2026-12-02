@@ -21,7 +21,7 @@
             <div class="flex items-center gap-2">
                 <template x-if="googleConnected">
                     <div
-                        class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+                        class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[0.6875rem] font-medium text-emerald-700">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                         Google connected
 
@@ -36,14 +36,14 @@
                 <template x-if="!googleConnected">
                     <div class="flex items-center gap-2">
                         <div
-                            class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:bg-gray-900 dark:text-gray-400">
+                            class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[0.6875rem] font-medium text-gray-600 dark:bg-gray-900 dark:text-gray-400">
                             <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                             Google disconnected
                         </div>
 
                         <!-- 🔑 CONNECT BUTTON -->
                         <button @click="connectGoogle()"
-                            class="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700">
+                            class="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-1 text-[0.6875rem] font-semibold text-white hover:bg-indigo-700">
                             Connect
                         </button>
                     </div>
@@ -53,7 +53,7 @@
             <!-- RIGHT: Primary Action -->
             <button @click="showModal = true"
                 class="inline-flex items-center gap-2 rounded-lg bg-gray-600 px-4 py-1 text-xs font-semibold text-white shadow-sm hover:bg-gray-700 active:scale-[0.98]">
-                <span class="text-[11px]">＋</span>
+                <span class="text-[0.6875rem]">＋</span>
                 task
             </button>
         </div>

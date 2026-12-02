@@ -64,7 +64,7 @@
                     if (!o) return '';
                     var up = o.y[3] >= o.y[0];
                     var col = up ? '#10B981' : '#EF4444';
-                    return '<div style="padding:8px 12px;font-size:12px;font-family:Inter,sans-serif">'
+                    return '<div style="padding:8px 12px;font-size:0.75rem;font-family:Inter,sans-serif">'
                         + '<div style="font-weight:700;color:' + col + '">' + (up ? '▲' : '▼') + ' ' + o.y[3] + '</div>'
                         + '<div>O: ' + o.y[0] + ' H: ' + o.y[1] + '</div>'
                         + '<div>L: ' + o.y[2] + ' C: ' + o.y[3] + '</div>'

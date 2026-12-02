@@ -154,7 +154,7 @@
                             <div class="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
                                 <div class="flex-1">
                                     <label for="bqAttachFiles"
-                                        class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                        class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Upload Attachment
                                     </label>
                                     <div class="flex items-center gap-3">
@@ -311,8 +311,8 @@
                     ${name}${ext ? `<span class="text-gray-400">.${ext}</span>` : ''}
                     </div>
                     <div class="mt-0.5 space-y-0.5">
-                    <div class="truncate text-[11px] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
-                    <div class="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
+                    <div class="truncate text-[0.6875rem] text-gray-500 dark:text-gray-400" title="${by}">${by}</div>
+                    <div class="text-[0.6875rem] text-gray-500 dark:text-gray-400 whitespace-nowrap">${dateStr}</div>
                     </div>
                 </div>
                 </div>

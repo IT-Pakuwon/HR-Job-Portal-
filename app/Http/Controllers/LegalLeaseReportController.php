@@ -723,7 +723,8 @@ class LegalLeaseReportController extends Controller
 
             $hold = null;
             if ($step === 'HOLD') {
-                $h = $mine->filter(fn ($x) => $x->agreement_step_id === 'HOLD')->last();
+                $h = $mine->filter(fn ($x) => $x->agreement_step_id === 'HOLD'
+                    && (! $x->agreement_activity_type || $x->agreement_activity_type === TrAgreement::ACTIVITY_FU_REVERT))->last();
                 $hold = [
                     'reason' => trim((string) ($h->response_descr ?? '')) ?: 'No reason recorded',
                     'days' => $h?->response_date ? (int) Carbon::parse($h->response_date)->diffInDays($now) : null,

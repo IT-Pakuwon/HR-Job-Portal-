@@ -133,7 +133,7 @@
                             <span class="hidden sm:block">{{ $when->diffForHumans() }}</span>
                         </time>
                     </div>
-                    <div class="min-w-0 flex-1 space-y-3 text-[15px] leading-6 text-slate-600 dark:text-slate-300">
+                    <div class="min-w-0 flex-1 space-y-3 text-[0.9375rem] leading-6 text-slate-600 dark:text-slate-300">
                         @foreach($paragraphs as $para)
                             <p>{!! nl2br(preg_replace(['/\*\*(.+?)\*\*/s', '/\*(.+?)\*/s'], ['<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>', '<em>$1</em>'], e($para))) !!}</p>
                         @endforeach

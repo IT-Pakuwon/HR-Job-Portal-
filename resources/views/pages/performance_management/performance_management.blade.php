@@ -56,7 +56,7 @@
                         <div class="relative overflow-x-auto">
                             <table id="liveTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                                 <thead>
-                                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                         <th class="px-3 py-2 text-left font-medium">Status</th>
                                         <th class="px-3 py-2 text-left font-medium">Name</th>
                                         <th class="px-3 py-2 text-left font-medium">NPK</th>
@@ -86,7 +86,7 @@
                         <div class="relative overflow-x-auto">
                             <table id="localTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                                 <thead>
-                                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                    <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                         <th class="px-3 py-2 text-left font-medium">Status</th>
                                         <th class="px-3 py-2 text-left font-medium">Name</th>
                                         <th class="px-3 py-2 text-left font-medium">NPK</th>
@@ -114,7 +114,7 @@
                 <div class="relative overflow-x-auto">
                     <table id="candidatesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-8 px-2 py-3 text-center"></th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                                 <th class="px-4 py-3 text-left font-medium">Name</th>
@@ -135,7 +135,7 @@
                 <div class="relative overflow-x-auto">
                     <table id="resignedUsersTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-8 px-2 py-3 text-center"></th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                                 <th class="px-4 py-3 text-left font-medium">Name</th>
@@ -158,7 +158,7 @@
                 <div class="relative overflow-x-auto">
                     <table id="missingLinkTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-8 px-2 py-3 text-center"></th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                                 <th class="px-4 py-3 text-left font-medium">Name</th>
@@ -184,7 +184,7 @@
                 <div class="relative overflow-x-auto">
                     <table id="dupLocalTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="px-3 py-2 text-left font-medium">Group</th>
                                 <th class="px-3 py-2 text-left font-medium">Name</th>
                                 <th class="px-3 py-2 text-left font-medium">Birth Date</th>
@@ -208,7 +208,7 @@
                 <div class="relative overflow-x-auto">
                     <table id="dupLiveTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="px-3 py-2 text-left font-medium">Group</th>
                                 <th class="px-3 py-2 text-left font-medium">Name</th>
                                 <th class="px-3 py-2 text-left font-medium">Birth Date</th>

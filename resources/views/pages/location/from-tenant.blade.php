@@ -86,7 +86,7 @@
                         <col>
                     </colgroup>
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50 text-left text-[11px] uppercase tracking-wider text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50 text-left text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-400">
                             <th class="px-5 py-3">
                                 <input type="checkbox" class="h-4 w-4 cursor-pointer rounded disabled:cursor-not-allowed disabled:opacity-40" :checked="pageAllSelected" :disabled="!pageSelectable.length"
                                     @change="select(pageSelectable, $event.target.checked)" title="Select the ready rows on this page">
@@ -186,7 +186,7 @@
                         <col style="width: 140px">
                     </colgroup>
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50 text-left text-[11px] uppercase tracking-wider text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50 text-left text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-400">
                             <th class="px-5 py-3 font-semibold">Tenant</th>
                             <th class="px-3 py-3 font-semibold">Location</th>
                             <th class="px-3 py-3 font-semibold">Sub Location</th>
@@ -407,11 +407,11 @@
                 changeLocation(r, s) {
                     Swal.fire({
                         title: 'Change location',
-                        html: `<p style="font-size:13px;color:#6b7280"><b style="color:#1f2937">${this.safe(s.label)}</b> · ${this.safe(s.id)}<br>
+                        html: `<p style="font-size:0.8125rem;color:#6b7280"><b style="color:#1f2937">${this.safe(s.label)}</b> · ${this.safe(s.id)}<br>
                                 now in ${this.safe(s.location)}<br>Tenant <b>${this.safe(r.store)}</b> is on ${this.safe(r.floor || 'no floor')}</p>
                             <label class="${this.labelCss}" for="move-location">New Location</label>
                             <select id="move-location" class="${this.fieldCss}">${this.locationOptions(r, s.location_id)}</select>
-                            <p style="margin-top:12px;font-size:12px;color:#b45309;text-align:left">The record moves out of its current Location and keeps its ID. Existing documents keep the old Location.
+                            <p style="margin-top:12px;font-size:0.75rem;color:#b45309;text-align:left">The record moves out of its current Location and keeps its ID. Existing documents keep the old Location.
                                 If the store is on both floors, cancel and use "Add new".</p>`,
                         showCancelButton: true,
                         confirmButtonText: 'Move and use',
@@ -432,7 +432,7 @@
                 addNew(r) {
                     Swal.fire({
                         title: 'Add new Sub Location',
-                        html: `<p style="font-size:13px;color:#6b7280">For tenant <b>${this.safe(r.store)}</b> · ${this.safe(r.floor || 'No floor')}</p>
+                        html: `<p style="font-size:0.8125rem;color:#6b7280">For tenant <b>${this.safe(r.store)}</b> · ${this.safe(r.floor || 'No floor')}</p>
                             <label class="${this.labelCss}" for="new-sub-location">Location</label>
                             <select id="new-sub-location" class="${this.fieldCss}">${this.locationOptions(r)}</select>
                             <label class="${this.labelCss}" for="new-sub-name">Sub Location name</label>
@@ -467,7 +467,7 @@
 
                     Swal.fire({
                         title: 'Rename existing Sub Location',
-                        html: `<b>${safe(s.label)}</b><br><span style="color:#6b7280;font-size:13px">${safe(s.location)}<br>Work Orders and other documents that use it will show the new name.</span>`,
+                        html: `<b>${safe(s.label)}</b><br><span style="color:#6b7280;font-size:0.8125rem">${safe(s.location)}<br>Work Orders and other documents that use it will show the new name.</span>`,
                         input: 'text',
                         inputValue: r.name.trim().toUpperCase(),
                         showCancelButton: true,
@@ -538,7 +538,7 @@
                     }
 
                     const safe = (s) => $('<div>').text(s).html();
-                    const list = (items) => `<div style="max-height:220px;overflow:auto;text-align:left;font-size:13px">${items.map(i => `<div style="padding:4px 0;border-bottom:1px solid #f1f5f9">${i}</div>`).join('')}</div>`;
+                    const list = (items) => `<div style="max-height:220px;overflow:auto;text-align:left;font-size:0.8125rem">${items.map(i => `<div style="padding:4px 0;border-bottom:1px solid #f1f5f9">${i}</div>`).join('')}</div>`;
 
                     Swal.fire({
                         icon: 'question',
@@ -567,7 +567,7 @@
                                 icon: res.added ? 'success' : 'info',
                                 title: `${res.added} Sub Location(s) added`,
                                 // the new IDs first, then anything that was not added
-                                html: `<div style="max-height:260px;overflow:auto;text-align:left;font-size:13px">${[
+                                html: `<div style="max-height:260px;overflow:auto;text-align:left;font-size:0.8125rem">${[
                                     ...res.created.map(safe),
                                     ...(res.skipped.length ? ['<b>Skipped:</b>', ...res.skipped.map(safe)] : []),
                                 ].join('<br>')}</div>`,

@@ -568,26 +568,26 @@ const VplTransferForm = {
         const esc = VplTransferForm._escape;
         const tableRows = rows.map(r => `
             <tr style="border-bottom:1px solid #e2e8f0">
-                <td style="padding:6px 10px;text-align:left;font-size:12px">${esc(r.product)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px">${esc(r.fromWhs)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px">${esc(r.toWhs)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px">${esc(r.exp)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px">${esc(r.avail)}</td>
-                <td style="padding:6px 10px;text-align:center;font-size:12px;font-weight:600">${esc(r.qty)}</td>
+                <td style="padding:6px 10px;text-align:left;font-size:0.75rem">${esc(r.product)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem">${esc(r.fromWhs)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem">${esc(r.toWhs)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem">${esc(r.exp)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem">${esc(r.avail)}</td>
+                <td style="padding:6px 10px;text-align:center;font-size:0.75rem;font-weight:600">${esc(r.qty)}</td>
             </tr>`).join('');
 
         const html = `
-            <p style="margin-bottom:12px;font-size:13px;color:#475569">Please review the ${typeLabel.toLowerCase()} items below before submitting for approval:</p>
+            <p style="margin-bottom:12px;font-size:0.8125rem;color:#475569">Please review the ${typeLabel.toLowerCase()} items below before submitting for approval:</p>
             <div style="overflow-x:auto;border-radius:8px;border:1px solid #e2e8f0">
                 <table style="width:100%;border-collapse:collapse">
                     <thead>
                         <tr style="background:#f8fafc">
-                            <th style="padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;color:#64748b">Product</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">From WHS</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">To WHS</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">Expired Date</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">Avail. Qty</th>
-                            <th style="padding:8px 10px;text-align:center;font-size:11px;text-transform:uppercase;color:#64748b">Transfer Qty</th>
+                            <th style="padding:8px 10px;text-align:left;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Product</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">From WHS</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">To WHS</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Expired Date</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Avail. Qty</th>
+                            <th style="padding:8px 10px;text-align:center;font-size:0.6875rem;text-transform:uppercase;color:#64748b">Transfer Qty</th>
                         </tr>
                     </thead>
                     <tbody>${tableRows}</tbody>

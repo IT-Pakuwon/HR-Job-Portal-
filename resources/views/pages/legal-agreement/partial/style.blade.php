@@ -57,7 +57,7 @@
     .agr-label {
         display: block;
         margin-bottom: 6px;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 600;
         letter-spacing: .05em;
         text-transform: uppercase;
@@ -87,12 +87,12 @@
         border-radius: 999px;
         background: var(--agr-primary-soft);
         color: var(--agr-primary);
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 700;
     }
 
     .agr-section-title {
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .03em;
@@ -111,7 +111,7 @@
         border-radius: 8px;
         background: var(--agr-card);
         color: var(--agr-muted-2);
-        font-size: 14px;
+        font-size: 0.875rem;
         transition: all .18s ease;
     }
 
@@ -129,7 +129,7 @@
         flex: 1;
         border: none;
         background: transparent;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: var(--agr-text);
         padding: 10px 0;
     }
@@ -141,7 +141,7 @@
         border-radius: 6px;
         background: var(--agr-primary-soft);
         color: var(--agr-primary);
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 600;
         cursor: pointer;
         transition: all .18s ease;
@@ -158,7 +158,7 @@
         border: 1px solid var(--agr-field-border);
         background: var(--agr-card);
         border-radius: 8px;
-        font-size: 14px;
+        font-size: 0.875rem;
         color: var(--agr-text);
         box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
         transition: all .18s ease;
@@ -178,7 +178,7 @@
     .agr-input.proc-field {
         height: 34px;
         padding: 0 10px;
-        font-size: 12px;
+        font-size: 0.75rem;
         border-radius: 8px;
     }
 
@@ -191,7 +191,7 @@
         align-items: center;
         gap: 6px;
         margin-bottom: 4px;
-        font-size: 10px;
+        font-size: 0.625rem;
         font-weight: 600;
         letter-spacing: .04em;
         text-transform: uppercase;
@@ -271,7 +271,7 @@
         border-radius: 999px;
         border: 2px solid var(--agr-border);
         background: var(--agr-card);
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 700;
         color: var(--agr-muted-2);
         transition: all .18s ease;
@@ -279,11 +279,11 @@
 
     .agr-step-circle i {
         display: none;
-        font-size: 13px;
+        font-size: 0.8125rem;
     }
 
     .agr-step-label {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: .03em;
@@ -339,7 +339,7 @@
         align-items: center;
         gap: 8px;
         margin: 0;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: var(--agr-muted-2);
     }
 
@@ -349,7 +349,7 @@
         border: 1px solid var(--agr-border);
         background: var(--agr-card);
         border-radius: 8px;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: var(--agr-text);
         outline: none;
     }
@@ -385,7 +385,7 @@
         display: flex;
         align-items: center;
         padding: 0 12px;
-        font-size: 14px;
+        font-size: 0.875rem;
         transition: all .18s ease;
     }
 
@@ -416,7 +416,7 @@
         background: var(--agr-card);
         box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
         padding: 2px 8px 6px;
-        font-size: 14px;
+        font-size: 0.875rem;
         transition: all .18s ease;
     }
 
@@ -470,7 +470,7 @@
 
     .select2-results__option {
         padding: 8px 14px !important;
-        font-size: 14px;
+        font-size: 0.875rem;
     }
 
     .select2-container--default .select2-results__option--highlighted[aria-selected] {
@@ -532,13 +532,39 @@
         background-color: color-mix(in srgb, currentColor 14%, transparent);
     }
 
+    /* Header filters open the shared list-filter dropdown; undo the popup dropdown rules above for them. */
+    .select2-dropdown.sppb-s2-dropdown {
+        border-color: #e5e7eb !important;
+        border-radius: .75rem !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .10);
+    }
+
+    .sppb-s2-dropdown .select2-results .select2-results__option {
+        padding: .5rem .875rem !important;
+        font-size: .8125rem;
+    }
+
+    .select2-dropdown.sppb-s2-dropdown .select2-results .select2-results__option--highlighted {
+        background-color: var(--color-sky-50) !important;
+        color: var(--color-sky-800) !important;
+    }
+
+    .sppb-s2-dropdown .select2-search--dropdown .select2-search__field {
+        border-radius: .5rem !important;
+        padding: .35rem .6rem !important;
+    }
+
+    .dark .select2-dropdown.sppb-s2-dropdown {
+        border-color: #374151 !important;
+    }
+
     /* ---- List tables (cards tagged dt-pretty) ---- */
     .dt-pretty table.dataTable thead th,
     .dt-pretty table thead th {
         padding: 10px 14px;
         background: #f9fafb;
         border-bottom: 1px solid #e5e7eb;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 600;
         letter-spacing: .05em;
         text-transform: uppercase;
@@ -548,7 +574,7 @@
     .dt-pretty table tbody td {
         padding: 10px 14px;
         border-bottom: 1px solid #f1f5f9;
-        font-size: 13px;
+        font-size: 0.8125rem;
         color: #374151;
         vertical-align: middle;
     }
@@ -582,7 +608,7 @@
         border-radius: 6px;
         background: var(--color-sky-50, #eff6ff);
         color: var(--color-sky-800, #1d4ed8);
-        font-size: 13px;
+        font-size: 0.8125rem;
         white-space: nowrap;
     }
 

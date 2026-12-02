@@ -100,7 +100,7 @@ function initSOTable() {
                 className: 'px-4 py-3 whitespace-nowrap align-middle',
                 render: function (data) {
                     return data
-                        ? `<span class="inline-flex whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">${data}</span>`
+                        ? `<span class="inline-flex whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">${data}</span>`
                         : '<span class="text-gray-400">-</span>';
                 },
             },
@@ -138,7 +138,7 @@ function initSOTable() {
                     if (!data) return '<span class="text-gray-400">-</span>';
                     return `<div class="flex flex-col leading-tight">
                         <span class="text-sm text-gray-700 dark:text-gray-200">${formatDate(data)}</span>
-                        <span class="text-[11px] text-gray-400">${formatTime(data)}</span>
+                        <span class="text-[0.6875rem] text-gray-400">${formatTime(data)}</span>
                     </div>`;
                 },
             },

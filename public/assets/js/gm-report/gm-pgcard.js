@@ -71,7 +71,7 @@
             btn.dataset.code  = code;
             btn.title         = data[code].mall_name || code;
             btn.textContent   = code;
-            btn.className     = 'rounded-lg px-2 py-1 text-[10px] font-semibold transition '
+            btn.className     = 'rounded-lg px-2 py-1 text-[0.625rem] font-semibold transition '
                               + (code === activeCode ? 'pgcard-tab-active' : 'pgcard-tab-idle');
             btn.addEventListener('click', function () { onTabClick(code); });
             container.appendChild(btn);
@@ -201,16 +201,16 @@
                     var divider = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid ' + (dark ? '#334155' : '#e2e8f0') + ';">';
                     var extraHtml = extraValue
                         ? divider
-                          + '<div style="font-size:10px;color:' + sub + ';margin-bottom:2px;">' + extraLabel + '</div>'
-                          + '<div style="font-size:11px;font-weight:700;color:' + color + ';white-space:normal;word-break:break-word;">' + extraValue + '</div>'
+                          + '<div style="font-size:0.625rem;color:' + sub + ';margin-bottom:2px;">' + extraLabel + '</div>'
+                          + '<div style="font-size:0.6875rem;font-weight:700;color:' + color + ';white-space:normal;word-break:break-word;">' + extraValue + '</div>'
                           + '</div>'
                         : '';
                     return '<div style="padding:10px 14px;background:' + bg + ';border-radius:10px;min-width:180px;">'
-                        + '<div style="font-size:11px;font-weight:700;color:' + text + ';margin-bottom:6px;white-space:normal;word-break:break-word;">' + name + '</div>'
-                        + '<div style="font-size:10px;color:' + sub + ';margin-bottom:2px;">Transactions</div>'
-                        + '<div style="font-size:13px;font-weight:700;color:' + color + ';margin-bottom:6px;">' + txn + ' Transactions</div>'
-                        + '<div style="font-size:10px;color:' + sub + ';margin-bottom:2px;">Total Spending</div>'
-                        + '<div style="font-size:13px;font-weight:700;color:' + text + ';">' + amt + '</div>'
+                        + '<div style="font-size:0.6875rem;font-weight:700;color:' + text + ';margin-bottom:6px;white-space:normal;word-break:break-word;">' + name + '</div>'
+                        + '<div style="font-size:0.625rem;color:' + sub + ';margin-bottom:2px;">Transactions</div>'
+                        + '<div style="font-size:0.8125rem;font-weight:700;color:' + color + ';margin-bottom:6px;">' + txn + ' Transactions</div>'
+                        + '<div style="font-size:0.625rem;color:' + sub + ';margin-bottom:2px;">Total Spending</div>'
+                        + '<div style="font-size:0.8125rem;font-weight:700;color:' + text + ';">' + amt + '</div>'
                         + extraHtml
                         + '</div>';
                 },
@@ -473,7 +473,7 @@
             var label = STATUS_LABELS[item.status] || item.status;
             var pill  = document.createElement('span');
             pill.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:2px 8px;'
-                + 'border-radius:9999px;font-size:10px;font-weight:600;'
+                + 'border-radius:9999px;font-size:0.625rem;font-weight:600;'
                 + 'background:' + col + '1a;color:' + col + ';';
             pill.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:' + col + ';display:inline-block;"></span>'
                 + utils.escHtml(label) + ' · ' + Number(item.count).toLocaleString('id-ID');
@@ -582,20 +582,20 @@
                     var divider = '<div style="height:1px;background:' + (dark ? '#334155' : '#e2e8f0') + ';margin:8px 0;"></div>';
                     var html = '<div style="padding:10px 14px;background:' + bg + ';border-radius:10px;'
                              + 'min-width:230px;box-shadow:0 4px 16px rgba(0,0,0,.14);">'
-                             + '<div style="font-size:10px;font-weight:600;color:' + sub + ';margin-bottom:2px;">' + name + '</div>'
-                             + '<div style="font-size:15px;font-weight:800;color:' + clr + ';line-height:1.1;">'
+                             + '<div style="font-size:0.625rem;font-weight:600;color:' + sub + ';margin-bottom:2px;">' + name + '</div>'
+                             + '<div style="font-size:0.9375rem;font-weight:800;color:' + clr + ';line-height:1.1;">'
                              +   Number(v).toLocaleString('id-ID') + ' ' + metricLbl + '</div>'
-                             + '<div style="font-size:10px;color:' + sub + ';">(' + pct + '%)</div>';
+                             + '<div style="font-size:0.625rem;color:' + sub + ';">(' + pct + '%)</div>';
                     if (!isCustomer && topMerchant) {
                         html += divider
-                             + '<div style="font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:' + sub + ';margin-bottom:3px;">Top Merchant</div>'
-                             + '<div style="font-size:12px;font-weight:700;color:' + text + ';white-space:normal;word-break:break-word;">' + topMerchant + '</div>';
+                             + '<div style="font-size:0.5625rem;text-transform:uppercase;letter-spacing:.06em;color:' + sub + ';margin-bottom:3px;">Top Merchant</div>'
+                             + '<div style="font-size:0.75rem;font-weight:700;color:' + text + ';white-space:normal;word-break:break-word;">' + topMerchant + '</div>';
                     }
                     if (isCustomer && topCustomer) {
                         html += divider
-                             + '<div style="font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:' + sub + ';margin-bottom:3px;">Top Customer</div>'
-                             + '<div style="font-size:12px;font-weight:700;color:' + text + ';margin-bottom:4px;white-space:normal;word-break:break-word;">' + topCustomer + '</div>'
-                             + '<div style="font-size:10px;color:' + sub + ';">Total Transactions: <span style="font-weight:700;color:' + clr + ';">' + Number(topCustomerTxnCount).toLocaleString('id-ID') + '</span></div>';
+                             + '<div style="font-size:0.5625rem;text-transform:uppercase;letter-spacing:.06em;color:' + sub + ';margin-bottom:3px;">Top Customer</div>'
+                             + '<div style="font-size:0.75rem;font-weight:700;color:' + text + ';margin-bottom:4px;white-space:normal;word-break:break-word;">' + topCustomer + '</div>'
+                             + '<div style="font-size:0.625rem;color:' + sub + ';">Total Transactions: <span style="font-weight:700;color:' + clr + ';">' + Number(topCustomerTxnCount).toLocaleString('id-ID') + '</span></div>';
                     }
                     return html + '</div>';
                 },
@@ -688,9 +688,9 @@
                         var clr = MALL_CLR[m.mall_code] || '#64748B';
                         return '<div style="display:flex;align-items:center;gap:5px;margin-top:2px;">'
                             + '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + clr + ';flex-shrink:0;"></span>'
-                            + '<span style="font-size:10px;font-weight:600;color:' + clr + ';flex:1;">' + utils.escHtml(m.mall_code) + '</span>'
-                            + '<span style="font-size:10px;font-weight:700;color:' + textClr + ';">' + formatFn(val) + '</span>'
-                            + '<span style="font-size:9px;color:' + subClr + ';min-width:26px;text-align:right;">' + (total > 0 ? pct + '%' : '') + '</span>'
+                            + '<span style="font-size:0.625rem;font-weight:600;color:' + clr + ';flex:1;">' + utils.escHtml(m.mall_code) + '</span>'
+                            + '<span style="font-size:0.625rem;font-weight:700;color:' + textClr + ';">' + formatFn(val) + '</span>'
+                            + '<span style="font-size:0.5625rem;color:' + subClr + ';min-width:26px;text-align:right;">' + (total > 0 ? pct + '%' : '') + '</span>'
                             + '</div>';
                     }).join('');
                 }
@@ -741,11 +741,11 @@
                         el.innerHTML = '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed ' + borderClr + ';">'
                             + rows.map(function (r) {
                                 return '<div style="display:flex;align-items:baseline;gap:4px;margin-bottom:5px;">'
-                                    + '<span style="font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:' + labelClr + ';flex-shrink:0;min-width:68px;">' + utils.escHtml(r.label) + '</span>'
+                                    + '<span style="font-size:0.5625rem;text-transform:uppercase;letter-spacing:.05em;color:' + labelClr + ';flex-shrink:0;min-width:68px;">' + utils.escHtml(r.label) + '</span>'
                                     + (r.name
-                                        ? '<span style="font-size:10px;font-weight:600;color:' + nameClr + ';flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + utils.escHtml(r.name) + '">' + utils.escHtml(r.name) + '</span>'
+                                        ? '<span style="font-size:0.625rem;font-weight:600;color:' + nameClr + ';flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + utils.escHtml(r.name) + '">' + utils.escHtml(r.name) + '</span>'
                                         : '<span style="flex:1;"></span>')
-                                    + '<span style="font-size:10px;font-weight:700;color:' + valClr + ';white-space:nowrap;margin-left:4px;">' + utils.escHtml(r.value) + '</span>'
+                                    + '<span style="font-size:0.625rem;font-weight:700;color:' + valClr + ';white-space:nowrap;margin-left:4px;">' + utils.escHtml(r.value) + '</span>'
                                     + '</div>';
                             }).join('')
                             + '</div>';
@@ -996,7 +996,7 @@
             var label = STATUS_LABELS[item.status] || item.status;
             var pill = document.createElement('span');
             pill.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:2px 8px;'
-                + 'border-radius:9999px;font-size:10px;font-weight:600;'
+                + 'border-radius:9999px;font-size:0.625rem;font-weight:600;'
                 + 'background:' + col + '1a;color:' + col + ';';
             pill.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:' + col + ';display:inline-block;"></span>'
                 + utils.escHtml(label) + ' · ' + Number(item.count).toLocaleString('id-ID');

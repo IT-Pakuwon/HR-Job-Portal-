@@ -22,7 +22,7 @@
                                     : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'">
                                 <span x-show="opt.dot" class="h-1.5 w-1.5 rounded-full" :class="opt.dot"></span>
                                 <span x-text="opt.label"></span>
-                                <span class="rounded-full px-1.5 text-[10px] font-semibold tabular-nums"
+                                <span class="rounded-full px-1.5 text-[0.625rem] font-semibold tabular-nums"
                                     :class="kind === opt.value ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300' : 'bg-gray-200/70 text-gray-500 dark:bg-white/10 dark:text-gray-400'"
                                     x-text="count('kind', opt.value)"></span>
                             </button>
@@ -37,7 +37,7 @@
                                 :class="source === opt.value
                                     ? 'bg-white text-gray-800 shadow-sm dark:bg-gray-700 dark:text-gray-100'
                                     : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'">
-                                <i x-show="opt.icon" class="fas text-[10px]" :class="opt.icon"></i>
+                                <i x-show="opt.icon" class="fas text-[0.625rem]" :class="opt.icon"></i>
                                 <span x-text="opt.label"></span>
                             </button>
                         </template>
@@ -58,7 +58,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[760px] text-sm">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-5 py-3 font-semibold">Task</th>
                             <th class="px-5 py-3 font-semibold">Team / Project</th>
                             <th class="px-5 py-3 font-semibold">Status</th>
@@ -74,19 +74,19 @@
                                     <p class="font-medium text-gray-800 dark:text-gray-100" x-text="t.task_name"></p>
                                     <p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-gray-400">
                                         <span x-text="t.task_id"></span>
-                                        <span x-show="t.is_subtask" class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:bg-white/10 dark:text-gray-400">Subtask</span>
+                                        <span x-show="t.is_subtask" class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-gray-500 dark:bg-white/10 dark:text-gray-400">Subtask</span>
                                         <span x-show="t.subtask_count > 0" x-text="`+ ${t.subtask_count} subtask(s)`"></span>
                                     </p>
                                 </td>
                                 <td class="px-5 py-3">
-                                    <span class="mr-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                                    <span class="mr-1.5 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold uppercase"
                                         :class="t.source === 'TEAM' ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300'"
                                         x-text="t.source === 'TEAM' ? 'Team' : 'Project'"></span>
                                     <span class="text-gray-700 dark:text-gray-200" x-text="t.container_name"></span>
                                     <span x-show="t.container_archived" class="ml-1 text-xs text-red-500" title="This Team/Project is itself archived — the task won't be visible until it's restored too.">(archived)</span>
                                 </td>
                                 <td class="px-5 py-3">
-                                    <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                                    <span class="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold uppercase"
                                         :class="t.kind === 'CANCELLED' ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300'"
                                         x-text="t.kind === 'CANCELLED' ? 'Cancelled' : 'Archived'"></span>
                                 </td>
@@ -95,7 +95,7 @@
                                 <td class="px-5 py-3 text-right">
                                     <button type="button" @click="restore(t)"
                                         class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-500/30 dark:text-emerald-300 dark:hover:bg-emerald-900/20">
-                                        <i class="fas fa-rotate-left text-[10px]"></i> Restore
+                                        <i class="fas fa-rotate-left text-[0.625rem]"></i> Restore
                                     </button>
                                 </td>
                             </tr>

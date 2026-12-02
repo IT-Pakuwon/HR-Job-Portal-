@@ -9,6 +9,7 @@ use App\Models\MsCompany;
 use App\Models\StagingContractAgreement;
 use App\Models\TrAgreement;
 use App\Models\TrAgreementActivity;
+use App\Models\TrAgreementContact;
 use App\Models\TrAgreementDocument;
 use App\Models\User;
 use Carbon\Carbon;
@@ -45,6 +46,10 @@ class LegalNewAgreementController extends Controller
     // id (type PROCESS). Pengumpulan Dokumen is the one the system adds itself; see processesFor().
     protected const PROCESS_PREFIX = 'PROCESS:';
 
+    // Process rows wiped by a Revoke are kept for history under this prefix. Same length as PROCESS_PREFIX
+    // (agreement_activity_type is varchar(25)), and still starts with 'PROCESS' for withoutProcessRows().
+    protected const PROCESS_REVOKED_PREFIX = 'PROCESS~';
+
     protected const PROCESS_DOC = 'DOC_COMPLETENESS';
 
     // "Process PSM / OLA": added when the agreement is Processed, Start = the day Process was clicked.
@@ -67,6 +72,8 @@ class LegalNewAgreementController extends Controller
     protected const ACTIVITY_CANCEL = 'CANCEL_PEMBUATAN';
 
     protected const ACTIVITY_REOPEN = 'REOPEN_PEMBUATAN';
+
+    protected const ACTIVITY_REVOKE = 'REVOKE_PEMBUATAN';
 
     protected const STEP_CANCELLED = 'CANCELLED';
 
@@ -119,6 +126,8 @@ class LegalNewAgreementController extends Controller
                     'jobs_json' => $p.'.jobs.json',
                     'jobs_export' => $p.'.jobs.export',
                     'active_json' => $p.'.active.json',
+                    'routing_json' => $p.'.routing.json',
+                    'routing_export' => $p.'.routing.export',
                     'completed_json' => $p.'.completed.json',
                     'cancelled_json' => $p.'.cancelled.json',
                     'draft_json' => $p.'.draft.json',
@@ -140,6 +149,7 @@ class LegalNewAgreementController extends Controller
                     'activate' => $p.'.activate',
                     'cancel' => $p.'.cancel',
                     'reopen' => $p.'.reopen',
+                    'revoke' => $p.'.revoke',
                     'attachment_delete' => $p.'.attachment.delete',
                     'documents' => $p.'.documents',
                     'pic_search' => $p.'.pic-search',
@@ -165,6 +175,8 @@ class LegalNewAgreementController extends Controller
                 'jobs_json' => 'legal-new-agreement.jobs.json',
                 'jobs_export' => 'legal-new-agreement.jobs.export',
                 'active_json' => 'legal-new-agreement.active.json',
+                'routing_json' => 'legal-new-agreement.routing.json',
+                'routing_export' => 'legal-new-agreement.routing.export',
                 'completed_json' => 'legal-new-agreement.completed.json',
                 'cancelled_json' => 'legal-new-agreement.cancelled.json',
                 'draft_json' => 'legal-new-agreement.draft.json',
@@ -184,6 +196,7 @@ class LegalNewAgreementController extends Controller
                 'activate' => 'legal-new-agreement.psm-ola.activate',
                 'cancel' => 'legal-new-agreement.psm-ola.cancel',
                 'reopen' => 'legal-new-agreement.psm-ola.reopen',
+                'revoke' => 'legal-new-agreement.psm-ola.revoke',
                 'attachment_delete' => 'legal-new-agreement.psm-ola.attachment.delete',
                 'create_link' => 'create-agreement',
                 'follow_up_json' => 'legal-new-agreement.follow-up.json',
@@ -241,7 +254,8 @@ class LegalNewAgreementController extends Controller
 
         $counts = [
             'jobs_pending' => $jobs,
-            'active' => $this->activeQuery()->count(),
+            'active' => $this->processQuery()->count(),
+            'routing' => $this->routingQuery()->count(),
             'completed' => $this->activeQuery(self::STEP_COMPLETED)->count(),
             'cancelled' => $this->activeQuery(self::STEP_CANCELLED)->count(),
             'draft' => $this->activeQuery(self::STEP_DRAFT)->count(),
@@ -299,18 +313,24 @@ class LegalNewAgreementController extends Controller
 
         // This page's own follow-ups (FU_PSM / FU_OLA, FU_ADDENDUM) still open here, read-only, on the Follow Up tab.
         $elsewhere = array_values(array_diff(TrAgreement::FU_TYPES, $this->followUpViewTypes()));
+        // One reverted from Agreement FU is edited here again.
+        $reverted = $id && TrAgreement::query()->whereKey($id)
+            ->whereIn('agreement_type', $this->kind()['follow_up_types'] ?: ['NONE'])->revertedOnHold()->exists();
 
-        if ($id && TrAgreement::query()->whereKey($id)->whereIn('agreement_type', $elsewhere)->exists()) {
+        if ($id && !$reverted && TrAgreement::query()->whereKey($id)->whereIn('agreement_type', $elsewhere)->exists()) {
             return redirect('/show-legal-agreement/'.$eid);
         }
 
         $agreement = $this->viewableAgreementOrFail($eid);
 
-        if (in_array($agreement->agreement_type, TrAgreement::FU_TYPES, true)) {
+        if (!$reverted && in_array($agreement->agreement_type, TrAgreement::FU_TYPES, true)) {
             return $this->psmOla(null, $eid, 'followup');
         }
 
-        return $this->psmOla(null, $eid, ['COMPLETED' => 'completed', 'CANCELLED' => 'cancelled', 'DRAFT' => 'draft'][$agreement->agreement_step_id] ?? 'active');
+        $tab = ['COMPLETED' => 'completed', 'CANCELLED' => 'cancelled', 'DRAFT' => 'draft'][$agreement->agreement_step_id] ?? null;
+        $tab ??= $this->routingQuery()->whereKey($agreement->id)->exists() ? 'routing' : 'active';
+
+        return $this->psmOla(null, $eid, $tab);
     }
 
     /**
@@ -319,14 +339,27 @@ class LegalNewAgreementController extends Controller
      * full-data-scope users see everything, everyone else sees what they
      * created or are PIC on.
      */
-    protected function activeQuery(string|array $step = self::STEP_ACTIVE, string|array|null $type = null)
+    protected function activeQuery(string|array $step = self::STEP_ACTIVE, string|array|null $type = null, ?bool $withReverted = null)
     {
         $user = auth()->user();
+        $steps = (array) $step;
+        // The page's own Process / Routing lists also carry its follow-ups reverted from Agreement FU
+        // (on Hold there, editable here).
+        $withReverted ??= $type === null && in_array(self::STEP_ACTIVE, $steps, true);
 
         $query = TrAgreement::query()
             ->whereNull('deleted_at')
-            ->whereIn('agreement_type', (array) ($type ?? $this->kind()['type']))
-            ->whereIn('agreement_step_id', (array) $step);
+            ->where(function ($q) use ($steps, $type, $withReverted) {
+                $q->where(fn ($own) => $own
+                    ->whereIn('agreement_type', (array) ($type ?? $this->kind()['type']))
+                    ->whereIn('agreement_step_id', $steps));
+
+                if ($withReverted) {
+                    $q->orWhere(fn ($fu) => $fu
+                        ->whereIn('agreement_type', $this->kind()['follow_up_types'] ?: ['NONE'])
+                        ->revertedOnHold());
+                }
+            });
 
         if (!app(LegalAgreementController::class)->isManagerRole() && !$user->hasFullDataScope()) {
             $query->where(function ($q) use ($user) {
@@ -338,9 +371,79 @@ class LegalNewAgreementController extends Controller
         return $query;
     }
 
+    // An ACTIVE agreement is in one of two tabs: Routing once its process sheet has a routing
+    // row (Marketing/Leasing, Tenant ...), otherwise Process.
+    protected function processQuery()
+    {
+        return $this->activeQuery()->whereDoesntHave('activities', $this->routingRows());
+    }
+
+    protected function routingQuery()
+    {
+        return $this->activeQuery()->whereHas('activities', $this->routingRows());
+    }
+
+    // Constraint matching the live routing rows ("PROCESS:<routing id>", or "...#2" for a repeat).
+    protected function routingRows(): \Closure
+    {
+        $types = array_map(fn ($id) => $this->processType($id), array_keys($this->routingNames()));
+
+        return fn ($q) => $q->whereNull('deleted_at')->where(function ($w) use ($types) {
+            $w->whereIn('agreement_activity_type', $types);
+
+            foreach ($types as $type) {
+                $w->orWhere('agreement_activity_type', 'like', $type.'#%');
+            }
+        });
+    }
+
+    // [ms_agreement_category id => name] of the ROUTING steps.
+    protected function routingNames(): array
+    {
+        return $this->processCategories()
+            ->where('agreementcategory_type', 'ROUTING')
+            ->map(fn ($c) => $c->agreementcategory_descr)
+            ->all();
+    }
+
+    /**
+     * Where each agreement's routing currently is, for the Routing list / export:
+     * [agreement_id => ['name' => ..., 'done' => bool]]. Every step still without an
+     * End date is named; when all have ended, the last one added, marked done.
+     */
+    protected function routingPositions(array $agreementIds): array
+    {
+        $names = $this->routingNames();
+
+        return TrAgreementActivity::query()
+            ->whereIn('agreement_id', $agreementIds)
+            ->where($this->routingRows())
+            ->orderBy('id')
+            ->get(['agreement_id', 'agreement_activity_type', 'working_end_date'])
+            ->groupBy('agreement_id')
+            ->map(function ($rows) use ($names) {
+                $name = function ($row) use ($names) {
+                    $key = substr($row->agreement_activity_type, strlen(self::PROCESS_PREFIX));
+
+                    return $names[$this->processBaseId($key)] ?? $key;
+                };
+                $open = $rows->filter(fn ($row) => !$row->working_end_date);
+
+                return $open->isEmpty()
+                    ? ['name' => $name($rows->last()), 'done' => true]
+                    : ['name' => $open->map($name)->unique()->implode(', '), 'done' => false];
+            })
+            ->all();
+    }
+
     public function activeJson(Request $request)
     {
-        return $this->listJson($request, $this->activeQuery());
+        return $this->listJson($request, $this->processQuery());
+    }
+
+    public function routingJson(Request $request)
+    {
+        return $this->listJson($request, $this->routingQuery(), true);
     }
 
     public function completedJson(Request $request)
@@ -359,7 +462,7 @@ class LegalNewAgreementController extends Controller
         return $this->activeQuery(
             [self::STEP_ACTIVE, 'HOLD', 'ESCALATED', self::STEP_COMPLETED, self::STEP_CANCELLED],
             $this->kind()['follow_up_types'] ?: ['NONE']
-        );
+        )->whereNotIn('id', TrAgreement::query()->revertedOnHold()->select('id'));
     }
 
     public function followUpJson(Request $request)
@@ -400,22 +503,29 @@ class LegalNewAgreementController extends Controller
         }
     }
 
-    protected function listJson(Request $request, $query)
+    protected function listJson(Request $request, $query, bool $routing = false)
     {
         $this->applyListFilters($request, $query);
 
         $companyNames = MsCompany::query()->pluck('cpny_name', 'cpny_id');
+        $positions = $routing ? $this->routingPositions((clone $query)->pluck('agreement_id')->all()) : [];
 
         return DataTables::of($query)
             ->addColumn('eid', fn ($row) => Hashids::encode($row->id))
             ->addColumn('cpny_name', fn ($row) => $companyNames->get($row->cpny_id, $row->cpny_id))
             ->addColumn('can_edit', fn ($row) => $row->canBeUpdatedBy((string) auth()->user()->username))
+            ->addColumn('routing_in', fn ($row) => $positions[$row->agreement_id] ?? null)
             ->make(true);
     }
 
     public function activeExport(Request $request)
     {
-        return $this->listExport($request, self::STEP_ACTIVE, 'active');
+        return $this->listExport($request, self::STEP_ACTIVE, 'process');
+    }
+
+    public function routingExport(Request $request)
+    {
+        return $this->listExport($request, self::STEP_ACTIVE, 'routing');
     }
 
     public function completedExport(Request $request)
@@ -432,11 +542,17 @@ class LegalNewAgreementController extends Controller
     protected function listExport(Request $request, string $step, string $name)
     {
         $kind = $this->kind();
-        $query = $this->activeQuery($step);
+        $routing = $name === 'routing';
+        $query = match ($name) {
+            'process' => $this->processQuery(),
+            'routing' => $this->routingQuery(),
+            default => $this->activeQuery($step),
+        };
         $this->applyListFilters($request, $query);
+        $positions = $routing ? $this->routingPositions((clone $query)->pluck('agreement_id')->all()) : [];
 
         $companyNames = MsCompany::query()->pluck('cpny_name', 'cpny_id');
-        $statusLabel = ['COMPLETED' => 'Completed', 'CANCELLED' => 'Cancelled'][$step] ?? 'Active';
+        $statusLabel = ['COMPLETED' => 'Completed', 'CANCELLED' => 'Cancelled'][$step] ?? ($routing ? 'Routing' : 'Process');
 
         $rows = $query->orderBy('agreement_date', 'desc')->orderBy('id', 'desc')->get()->map(fn (TrAgreement $a) => [
             $a->agreement_id,
@@ -456,12 +572,13 @@ class LegalNewAgreementController extends Controller
             implode(', ', $this->picLabels($a->picLegalList())),
             implode(', ', $this->picLabels($a->picLeasingList())),
             $a->created_user,
-            $statusLabel,
+            $a->agreement_step_id === 'HOLD' ? 'FU on Hold' : $statusLabel,
             $a->prev_agreement_id,
+            ...($routing ? [($positions[$a->agreement_id]['name'] ?? null)] : []),
         ]);
 
         return Excel::download(
-            new \App\Exports\PsmOlaAgreementsExport($rows),
+            new \App\Exports\PsmOlaAgreementsExport($rows, $routing),
             str_replace(' / ', '-', strtolower($kind['label'])).'-'.$name.'-'.now()->format('YmdHis').'.xlsx'
         );
     }
@@ -673,7 +790,7 @@ class LegalNewAgreementController extends Controller
                 'values' => $a->only([
                     'business_id', 'tenant_no', 'trade_name', 'business_name', 'property_cd', 'floor_id', 'unit_id',
                     'floor_loi', 'unit_loi', 'business_address', 'pic_penyewa', 'pic_phonenumber_penyewa', 'pic_email_penyewa',
-                ]) + ['no_psm_or_addendum' => null, 'psm_or_addendum_date' => null],
+                ]) + ['no_psm_or_addendum' => null, 'psm_or_addendum_date' => null, 'contacts' => $a->contactList()],
                 'pic_legal' => $a->picLegalList(),
                 'pic_leasing' => $a->picLeasingList(),
             ];
@@ -700,6 +817,8 @@ class LegalNewAgreementController extends Controller
                 'pic_penyewa' => null,
                 'pic_phonenumber_penyewa' => null,
                 'pic_email_penyewa' => trim((string) $job->email_addr) ?: trim((string) $job->email_addr2),
+                'contacts' => ($email = trim((string) $job->email_addr) ?: trim((string) $job->email_addr2))
+                    ? [['name' => null, 'phone' => null, 'email' => $email, 'primary' => true]] : [],
                 'no_psm_or_addendum' => null,
                 'psm_or_addendum_date' => null,
             ],
@@ -740,7 +859,10 @@ class LegalNewAgreementController extends Controller
             'values' => $agreement->only([
                 'business_id', 'tenant_no', 'trade_name', 'business_name', 'property_cd', 'floor_id', 'unit_id',
                 'floor_loi', 'unit_loi', 'business_address', 'pic_penyewa', 'pic_phonenumber_penyewa', 'pic_email_penyewa', 'no_psm_or_addendum',
-            ]) + ['psm_or_addendum_date' => substr((string) $agreement->psm_or_addendum_date, 0, 10) ?: null],
+            ]) + [
+                'psm_or_addendum_date' => substr((string) $agreement->psm_or_addendum_date, 0, 10) ?: null,
+                'contacts' => $agreement->contactList(),
+            ],
             'picLegalSelected' => $this->picLabels($agreement->picLegalList()),
             'picLeasingSelected' => $this->picLabels($agreement->picLeasingList()),
             'cpnyId' => $agreement->cpny_id,
@@ -767,6 +889,7 @@ class LegalNewAgreementController extends Controller
         $request->merge(Arr::only($source['values'], self::LOCKED_FIELDS));
 
         $validDocIds = $this->checklistDocuments()->pluck('agreementdocument_id')->all();
+        $contacts = TrAgreementContact::prepare($request);
 
         $request->validate([
             'business_id' => 'required|integer',
@@ -875,6 +998,8 @@ class LegalNewAgreementController extends Controller
                 'created_user' => $username,
             ]);
 
+            $agreement->syncContacts($contacts, $username);
+
             TrAgreementActivity::create([
                 'agreement_id' => $agreement->agreement_id,
                 'cpny_id' => $agreement->cpny_id,
@@ -882,7 +1007,7 @@ class LegalNewAgreementController extends Controller
                 'agreement_step_id' => $step,
                 'agreement_step_order' => 1,
                 'response_date' => now(),
-                'response_summary' => ($isDraft ? 'Agreement Saved as Draft (' : 'Agreement Created (').$kind['label'].')',
+                'response_summary' => ($isDraft ? 'Agreement Saved as Uncompleted (' : 'Agreement Created (').$kind['label'].')',
                 'response_descr' => $agreement->business_name,
                 'status_pekerjaan' => $step,
                 'status' => 'A',
@@ -956,7 +1081,7 @@ class LegalNewAgreementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $isDraft ? "Draft {$agreement->agreement_id} saved." : "Agreement {$agreement->agreement_id} created.",
+            'message' => $isDraft ? "Agreement {$agreement->agreement_id} saved as Uncompleted." : "Agreement {$agreement->agreement_id} created.",
             // Fresh tab badges so the page can update without a reload.
             'counts' => $this->tabCounts(),
         ]);
@@ -973,7 +1098,8 @@ class LegalNewAgreementController extends Controller
 
         return $this->activeQuery(
             [self::STEP_ACTIVE, self::STEP_COMPLETED, self::STEP_CANCELLED, self::STEP_DRAFT, 'HOLD', 'ESCALATED'],
-            [...(array) $this->kind()['type'], ...$this->followUpViewTypes()]
+            [...(array) $this->kind()['type'], ...$this->followUpViewTypes()],
+            true
         )->findOrFail($id);
     }
 
@@ -1002,13 +1128,15 @@ class LegalNewAgreementController extends Controller
         return $agreement;
     }
 
-    protected function activeAgreementOrFail(string $eid): TrAgreement
+    // $allowReverted: a follow-up reverted from Agreement FU may have its data and process sheet updated,
+    // but not be completed, cancelled or revoked from here.
+    protected function activeAgreementOrFail(string $eid, bool $allowReverted = false): TrAgreement
     {
         $id = Hashids::decode($eid)[0] ?? null;
 
         abort_if(!$id, 404);
 
-        return $this->activeQuery()->findOrFail($id);
+        return $this->activeQuery(self::STEP_ACTIVE, null, $allowReverted)->findOrFail($id);
     }
 
     // Read-only modal body for /legal-new-agreement/{eid}.
@@ -1018,8 +1146,10 @@ class LegalNewAgreementController extends Controller
         $completed = $agreement->agreement_step_id === self::STEP_COMPLETED;
         $cancelled = $agreement->agreement_step_id === self::STEP_CANCELLED;
         $draft = $agreement->agreement_step_id === self::STEP_DRAFT;
-        // Moved on to Agreement FU: read-only here, with a button to its FU screen.
-        $followUp = in_array($agreement->agreement_type, TrAgreement::FU_TYPES, true);
+        // Moved on to Agreement FU: read-only here, with a button to its FU screen. One reverted from there
+        // is editable again while it waits on Hold.
+        $reverted = $agreement->isRevertedOnHold();
+        $followUp = !$reverted && in_array($agreement->agreement_type, TrAgreement::FU_TYPES, true);
 
         $company = MsCompany::query()->where('cpny_id', $agreement->cpny_id)->first(['cpny_id', 'cpny_name']);
 
@@ -1027,6 +1157,7 @@ class LegalNewAgreementController extends Controller
 
         return view('pages.legal-new-agreement.psm-ola-agreement-form', [
             'followUp' => $followUp,
+            'reverted' => $reverted,
             'draft' => $draft,
             'kind' => $kind,
             'psmOlaNo' => $this->psmOlaNoFor($agreement),
@@ -1049,6 +1180,12 @@ class LegalNewAgreementController extends Controller
             'canUpdateDocs' => !$followUp && !$completed && !$cancelled && $agreement->canBeUpdatedBy((string) auth()->user()->username),
             'canManage' => !$followUp && $agreement->canBeUpdatedBy((string) auth()->user()->username),
             'processes' => $this->processesFor($agreement, (bool) $draft),
+            'revokes' => TrAgreementActivity::query()
+                ->where('agreement_id', $agreement->agreement_id)
+                ->where('agreement_activity_type', self::ACTIVITY_REVOKE)
+                ->whereNull('deleted_at')
+                ->orderByDesc('id')
+                ->get(),
             'picLegalNames' => array_values($this->picLabels($agreement->picLegalList())),
             'picLeasingNames' => array_values($this->picLabels($agreement->picLeasingList())),
             'attachments' => app(LegalAgreementController::class)->agreementAttachments($agreement),
@@ -1127,7 +1264,9 @@ class LegalNewAgreementController extends Controller
      *    Neither Start is editable; the creator sets their End (Process) or may override it. Agreements Processed
      *    before this existed show both too (Process starting on its activation date).
      *  - Everything else is added by the creator with "Add Process" from the
-     *    PROCESS rows of ms_agreement_category, in the order they were added.
+     *    PROCESS rows of ms_agreement_category, in the order they were added. Process
+     *    PSM / OLA can be added again too: the copies ("PROCESS#2" ...) are ordinary
+     *    rows (Start picked, removable).
      */
     protected function processesFor(TrAgreement $agreement, bool $draft = false)
     {
@@ -1150,13 +1289,16 @@ class LegalNewAgreementController extends Controller
             $nth = str_contains($key, '#') ? (int) substr($key, strpos($key, '#') + 1) : 1;
             $type = $categories[$id]->agreementcategory_type ?? 'PROCESS';
             $isDoc = $id === self::PROCESS_DOC;
-            $isStart = $id === self::PROCESS_START;
+            $isStart = $key === self::PROCESS_START; // the system row only, not an added copy
             $legacy = !$isDoc && !$isStart && $row && !$row->working_start_date && !$row->working_end_date;
+            $name = $id === self::PROCESS_START
+                ? $this->processStartLabel()
+                : ($categories[$id]->agreementcategory_descr ?? $row?->response_summary ?? $id);
 
             return (object) [
                 'type' => $type,
                 'process_id' => $key,
-                'descr' => $isStart ? $this->processStartLabel() : (($categories[$id]->agreementcategory_descr ?? $row?->response_summary ?? $id).($nth > 1 ? " #{$nth}" : '')),
+                'descr' => $name.($nth > 1 ? " #{$nth}" : ''),
                 'editable' => true,
                 'removable' => !$isDoc && !$isStart,
                 'start_locked' => $isDoc || $isStart,
@@ -1190,6 +1332,16 @@ class LegalNewAgreementController extends Controller
         $used = $rows->pluck('process_id')->map(fn ($k) => $this->processBaseId($k))->all();
         $routing = $rows->where('type', 'ROUTING')->values();
 
+        $available = $categories
+            ->reject(fn ($c) => $c->agreementcategory_system)
+            ->groupBy('agreementcategory_type')
+            ->sortKeys()
+            ->map(fn ($group) => $group->pluck('agreementcategory_descr', 'agreementcategory_id')->all())
+            ->all();
+
+        // Process PSM / OLA is a system row, but can be added again; listed first.
+        $available['PROCESS'] = [self::PROCESS_START => $this->processStartLabel()] + ($available['PROCESS'] ?? []);
+
         return (object) [
             'rows' => $rows->where('type', '!=', 'ROUTING')->values(),
             'routing' => $routing,
@@ -1198,12 +1350,7 @@ class LegalNewAgreementController extends Controller
             'routingVisible' => $this->kind()['routing'] && ($routing->isNotEmpty() || (!($this->kind()['routing_optional'] ?? false) && in_array('PRINT', $used, true))),
             // For the Add Process dropdown: [type => [id => name]], PROCESS before ROUTING.
             // A process can be added more than once (Cetak, Konfirmasi, Review ...), so used ones stay.
-            'available' => $categories
-                ->reject(fn ($c) => $c->agreementcategory_system)
-                ->groupBy('agreementcategory_type')
-                ->sortKeys()
-                ->map(fn ($group) => $group->pluck('agreementcategory_descr', 'agreementcategory_id')->all())
-                ->all(),
+            'available' => $available,
         ];
     }
 
@@ -1315,13 +1462,16 @@ class LegalNewAgreementController extends Controller
 
         $baseActive = $types->contains(fn ($t) => $t->agreement_activity_type === $this->processType($id) && !$t->deleted_at);
 
-        if (!$baseActive) {
+        // The plain Process key always belongs to the system row, saved yet or not.
+        $isStart = $id === self::PROCESS_START;
+
+        if (!$baseActive && !$isStart) {
             return $id;
         }
 
         $max = $types->map(fn ($t) => str_contains($t->agreement_activity_type, '#') ? (int) substr($t->agreement_activity_type, strpos($t->agreement_activity_type, '#') + 1) : 1)->max();
 
-        return $id.'#'.($max + 1);
+        return $id.'#'.max($isStart ? 2 : 1, (int) $max + 1);
     }
 
     /**
@@ -1331,7 +1481,7 @@ class LegalNewAgreementController extends Controller
      */
     public function updatePsmOlaProcess(Request $request, string $eid)
     {
-        $agreement = $this->activeAgreementOrFail($eid);
+        $agreement = $this->activeAgreementOrFail($eid, true);
         $username = $request->user()->username ?? 'system';
 
         if (!$agreement->canBeUpdatedBy($username)) {
@@ -1359,7 +1509,7 @@ class LegalNewAgreementController extends Controller
             ->map(fn ($t) => substr($t, strlen(self::PROCESS_PREFIX)))
             ->all();
 
-        $known = array_merge($categories->keys()->all(), array_map(fn ($k) => $this->processBaseId($k), $existing));
+        $known = array_merge([self::PROCESS_START], $categories->keys()->all(), array_map(fn ($k) => $this->processBaseId($k), $existing));
 
         if (array_diff(array_map(fn ($k) => $this->processBaseId((string) $k), array_keys($submitted)), $known)) {
             return response()->json(['success' => false, 'message' => 'Unknown process.'], 422);
@@ -1375,15 +1525,16 @@ class LegalNewAgreementController extends Controller
                 $id = $this->processBaseId($key);
 
                 // "Add Process" on one already on the sheet adds another copy of it (Cetak #2 ...).
-                if (!empty($input['add']) && !in_array($id, [self::PROCESS_DOC, self::PROCESS_START], true)) {
+                if (!empty($input['add']) && $id !== self::PROCESS_DOC) {
                     $key = $this->nextProcessKey($agreement, $id);
                 }
 
                 $isDoc = $id === self::PROCESS_DOC;
-                $isStart = $id === self::PROCESS_START;
+                $isStart = $key === self::PROCESS_START; // the system row only, not an added copy
                 $system = $isDoc || $isStart;
                 $nth = str_contains($key, '#') ? (int) substr($key, strpos($key, '#') + 1) : 1;
-                $descr = $isStart ? $this->processStartLabel() : (($categories[$id]->agreementcategory_descr ?? $id).($nth > 1 ? " #{$nth}" : ''));
+                $name = $id === self::PROCESS_START ? $this->processStartLabel() : ($categories[$id]->agreementcategory_descr ?? $id);
+                $descr = $name.($nth > 1 ? " #{$nth}" : '');
                 $note = filled($input['note'] ?? null) ? $input['note'] : null;
                 $start = !$system && !empty($input['date_start']) ? Carbon::parse($input['date_start'])->startOfDay() : null;
                 $end = !empty($input['date_end']) ? Carbon::parse($input['date_end'])->startOfDay() : null;
@@ -1499,7 +1650,8 @@ class LegalNewAgreementController extends Controller
             ], 500);
         }
 
-        return response()->json(['success' => true, 'message' => $changed ? 'Process updated.' : 'No changes.']);
+        // Counts: adding or removing a routing row moves the agreement between Process and Routing.
+        return response()->json(['success' => true, 'message' => $changed ? 'Process updated.' : 'No changes.', 'counts' => $this->tabCounts()]);
     }
 
     /**
@@ -1520,7 +1672,7 @@ class LegalNewAgreementController extends Controller
         $username = $request->user()->username ?? 'system';
 
         if (!$agreement->canBeUpdatedBy($username)) {
-            return response()->json(['success' => false, 'message' => 'Only the creator or PIC Legal can process this draft.'], 403);
+            return response()->json(['success' => false, 'message' => 'Only the creator or PIC Legal can process this agreement.'], 403);
         }
 
         $request->merge($agreement->only(['no_psm_or_addendum', 'tenant_no', 'unit_id']));
@@ -1549,7 +1701,7 @@ class LegalNewAgreementController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => config('app.debug') ? $e->getMessage() : 'Failed to process the draft.',
+                'message' => config('app.debug') ? $e->getMessage() : 'Failed to process the agreement.',
             ], 500);
         }
 
@@ -1557,7 +1709,7 @@ class LegalNewAgreementController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Agreement {$agreement->agreement_id} processed and now Active.",
+            'message' => "Agreement {$agreement->agreement_id} processed and now in Process.",
             'counts' => $this->tabCounts(),
         ]);
     }
@@ -1641,7 +1793,7 @@ class LegalNewAgreementController extends Controller
         if ($addendums = TrAgreement::activeAddendumIds($agreement->agreement_id)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cancel its Active addendum(s) first: '.implode(', ', $addendums).'.',
+                'message' => 'Cancel its addendum(s) still in Process first: '.implode(', ', $addendums).'.',
             ], 422);
         }
 
@@ -1682,6 +1834,65 @@ class LegalNewAgreementController extends Controller
         return response()->json([
             'success' => true,
             'message' => "Agreement {$agreement->agreement_id} cancelled.",
+            'counts' => $this->tabCounts(),
+        ]);
+    }
+
+    /**
+     * Take an agreement in Process back to Uncompleted (creator / PIC Legal, with a note kept in
+     * the activity log). The process sheet and routing are wiped, leaving only Pengumpulan
+     * Dokumen; they start again when it is Processed. Documents and attachments stay, and the
+     * IFCA job stays On Progress, as for any Uncompleted agreement.
+     */
+    public function revokePsmOla(Request $request, string $eid)
+    {
+        $agreement = $this->activeAgreementOrFail($eid);
+        $username = $request->user()->username ?? 'system';
+
+        if (!$agreement->canBeUpdatedBy($username)) {
+            return response()->json(['success' => false, 'message' => 'Only the creator or PIC Legal can revoke the agreement.'], 403);
+        }
+
+        $request->validate(['reason' => 'required|string|max:500'], ['reason.required' => 'A note is required.']);
+
+        DB::connection('pgsql5')->beginTransaction();
+
+        try {
+            $agreement->update([
+                'agreement_step_id' => self::STEP_DRAFT,
+                'agreement_step_order' => $agreement->agreement_step_order + 1,
+                'agreement_step_created_user' => $username,
+                'agreement_step_created_at' => now(),
+                'updated_user' => $username,
+            ]);
+
+            // Renamed as well as soft-deleted, so a later "Add Process" can't bring an old row back
+            // (updatePsmOlaProcess revives retired rows) and numbering starts over.
+            TrAgreementActivity::query()
+                ->where('agreement_id', $agreement->agreement_id)
+                ->where('agreement_activity_type', 'like', self::PROCESS_PREFIX.'%')
+                ->get()
+                ->each(fn (TrAgreementActivity $row) => $row->update([
+                    'agreement_activity_type' => self::PROCESS_REVOKED_PREFIX.substr($row->agreement_activity_type, strlen(self::PROCESS_PREFIX)),
+                    'deleted_by' => $row->deleted_by ?: $username,
+                    'deleted_at' => $row->deleted_at ?: now(),
+                ]));
+
+            $this->logActivity($agreement, self::ACTIVITY_REVOKE, self::STEP_DRAFT, 'Agreement Revoked', $request->reason, $username);
+
+            DB::connection('pgsql5')->commit();
+        } catch (\Throwable $e) {
+            DB::connection('pgsql5')->rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => config('app.debug') ? $e->getMessage() : 'Failed to revoke agreement.',
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Agreement {$agreement->agreement_id} revoked and now Uncompleted.",
             'counts' => $this->tabCounts(),
         ]);
     }
@@ -1806,7 +2017,6 @@ class LegalNewAgreementController extends Controller
             'business_id' => 'Business ID', 'business_name' => 'Tenant Company Name', 'tenant_no' => 'Tenant No',
             'trade_name' => 'Tenant Name', 'floor_id' => 'Floor', 'unit_id' => 'Unit',
             'floor_loi' => 'Floor LOI', 'unit_loi' => 'Unit LOI', 'business_address' => 'Address',
-            'pic_penyewa' => 'PIC Name', 'pic_phonenumber_penyewa' => 'PIC Phone', 'pic_email_penyewa' => 'Email',
             'no_psm_or_addendum' => $no,
             'psm_or_addendum_date' => $dateLabel,
             'pic_legal' => 'PIC Legal', 'pic_leasing' => 'PIC Leasing',
@@ -1818,6 +2028,10 @@ class LegalNewAgreementController extends Controller
             $value = $agreement->{$field};
             $out[$label] = str_contains($field, '_date') ? substr((string) $value, 0, 10) : trim((string) $value);
         }
+
+        $out['Tenant Contacts'] = collect($agreement->contactList())
+            ->map(fn ($c) => implode(' / ', array_filter([$c['name'], $c['phone'], $c['email']])))
+            ->implode('; ');
 
         return $out;
     }
@@ -1870,7 +2084,7 @@ class LegalNewAgreementController extends Controller
                 ->where('cpny_id', $cpnyId)->where('tenant_no', $tenant)->where('unit_id', $unit)->first();
 
             if ($hit) {
-                return "An active {$kind['label']} ({$hit->agreement_id}) already exists for this tenant and unit.";
+                return "{$kind['label']} {$hit->agreement_id} is already in Process for this tenant and unit.";
             }
         }
 
@@ -2046,6 +2260,8 @@ class LegalNewAgreementController extends Controller
     {
         $agreement = $this->updatableAgreementOrFail($eid, true);
 
+        $contacts = TrAgreementContact::prepare($request);
+
         // Company and Property Type are intentionally not accepted here.
         // Business ID, Tenant No, Unit and Company/Property are fixed; they are not read from the request.
         $request->validate([
@@ -2113,6 +2329,8 @@ class LegalNewAgreementController extends Controller
                 'updated_user' => $username,
             ]);
 
+            $agreement->syncContacts($contacts, $username);
+
             $saved = TrAgreementDocument::query()
                 ->where('agreement_id', $agreement->agreement_id)
                 ->whereNull('deleted_at')
@@ -2177,7 +2395,7 @@ class LegalNewAgreementController extends Controller
                 'response_date' => now(),
                 'response_summary' => $processing
                     ? 'Agreement Processed ('.$kind['label'].')'
-                    : ($wasDraft ? 'Draft Updated ('.$kind['label'].')' : 'Agreement Updated ('.$kind['label'].')'),
+                    : ($wasDraft ? 'Uncompleted Agreement Updated ('.$kind['label'].')' : 'Agreement Updated ('.$kind['label'].')'),
                 'response_descr' => $this->changeSummary($before, $this->trackedValues($agreement)) ?: $agreement->business_name,
                 'status_pekerjaan' => $agreement->agreement_step_id,
                 'status' => 'A',
@@ -2204,8 +2422,8 @@ class LegalNewAgreementController extends Controller
         return response()->json([
             'success' => true,
             'message' => $processing
-                ? "Agreement {$agreement->agreement_id} processed and now Active."
-                : ($wasDraft ? "Draft {$agreement->agreement_id} saved." : "Agreement {$agreement->agreement_id} updated."),
+                ? "Agreement {$agreement->agreement_id} processed and now in Process."
+                : ($wasDraft ? "Agreement {$agreement->agreement_id} saved as Uncompleted." : "Agreement {$agreement->agreement_id} updated."),
             'counts' => $this->tabCounts(),
         ]);
     }

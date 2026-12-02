@@ -28,10 +28,11 @@
                 $statusCards = [
                     ['key' => '', 'label' => 'All', 'icon' => '📄', 'count' => 'all', 'color' => 'slate'],
                     ['key' => 'MY_AGREEMENT', 'label' => 'My Agreement', 'icon' => '👤', 'count' => 'my_agreement', 'color' => 'indigo'],
-                    ['key' => 'ACTIVE', 'label' => 'Active', 'icon' => '✅', 'count' => 'active', 'color' => 'green'],
+                    // Real purple needs hex classes: the theme turns purple-* into the blue accent (app.css).
+                    ['key' => 'ACTIVE', 'label' => 'Follow Up Process', 'icon' => '✅', 'count' => 'active', 'tone' => 'border-[#7e22ce] bg-[#e9d5ff]/20 text-[#9333ea] hover:bg-[#f3e8ff]'],
                     ['key' => 'HOLD', 'label' => 'Hold', 'icon' => '⏸️', 'count' => 'hold', 'color' => 'yellow'],
                     ['key' => 'ESCALATED', 'label' => 'Escalated', 'icon' => '🚨', 'count' => 'escalated', 'color' => 'red'],
-                    ['key' => 'COMPLETED', 'label' => 'Completed', 'icon' => '🏁', 'count' => 'completed', 'color' => 'slate'],
+                    ['key' => 'COMPLETED', 'label' => 'Completed', 'icon' => '🏁', 'count' => 'completed', 'color' => 'green'],
                     ['key' => 'CANCELLED', 'label' => 'Cancelled', 'icon' => '🚫', 'count' => 'cancelled', 'color' => 'red'],
                 ];
             @endphp
@@ -39,7 +40,10 @@
             @foreach ($statusCards as $card)
                 <button type="button" class="text-left">
                     <a href="#" class="legal-nav-card group block h-full" data-view="agreements" data-status="{{ $card['key'] }}">
-                        <div class="agreement-status-card flex h-full items-center gap-3 rounded-lg border border-{{ $card['color'] }}-700 bg-{{ $card['color'] }}-200/20 p-3 text-{{ $card['color'] }}-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-{{ $card['color'] }}-100 hover:shadow-md active:scale-95">
+                        @php
+                            $tone = $card['tone'] ?? "border-{$card['color']}-700 bg-{$card['color']}-200/20 text-{$card['color']}-600 hover:bg-{$card['color']}-100";
+                        @endphp
+                        <div class="agreement-status-card flex h-full items-center gap-3 rounded-lg border {{ $tone }} p-3 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md active:scale-95">
                             <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">
                                 {{ $card['icon'] }}
                             </div>
@@ -64,14 +68,14 @@
             <div class="dt-pretty overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/[0.06] dark:bg-white/[0.02]">
 
             <x-list-page-header title="Agreements" subtitle="Follow up and track agreement progress">
-                <div class="w-full sm:w-60">
-                    <select id="agr_cpny_filter" class="agr-input agr-select2">
+                <x-ts-filter icon="fa-building" class="w-full sm:w-60">
+                    <select id="agr_cpny_filter">
                         <option value="">All Companies</option>
                         @foreach ($allCompanies as $c)
                             <option value="{{ $c->cpny_id }}">{{ $c->cpny_name }}</option>
                         @endforeach
                     </select>
-                </div>
+                </x-ts-filter>
 
                 @if ($isManager ?? false)
                 <a href="{{ route('legal-agreement.export') }}" class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 text-sm font-semibold text-green-700 transition hover:bg-green-100 dark:border-green-800/60 dark:bg-green-900/20 dark:text-green-300 dark:hover:bg-green-900/30">
@@ -146,6 +150,7 @@
             };
         </script>
 
+        <script src="{{ asset('assets/js/legal-agreement/contacts.js') }}?v={{ filemtime(public_path('assets/js/legal-agreement/contacts.js')) }}"></script>
         <script src="{{ asset('assets/js/legal-agreement/agreement.js') }}?v={{ filemtime(public_path('assets/js/legal-agreement/agreement.js')) }}"></script>
         <script src="{{ asset('assets/js/legal-agreement/jobs.js') }}?v={{ filemtime(public_path('assets/js/legal-agreement/jobs.js')) }}"></script>
 

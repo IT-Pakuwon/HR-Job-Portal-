@@ -60,7 +60,7 @@
             <div class="border-b border-gray-100 bg-gray-50/60 px-5 py-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
                     <div>
-                        <label for="filter_type" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Type</label>
+                        <label for="filter_type" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Type</label>
                         <select id="filter_type" class="sf-select h-10 px-3 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             <option value="">All Types</option>
                             <option value="V">Voucher</option>
@@ -68,7 +68,7 @@
                         </select>
                     </div>
                     <div>
-                        <label for="filter_doc_id" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Doc ID</label>
+                        <label for="filter_doc_id" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Doc ID</label>
                         <div class="sppb-f relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-gray-400"><i class="fa-solid fa-hashtag text-xs"></i></span>
                             <select id="filter_doc_id" style="width:100%">
@@ -77,7 +77,7 @@
                         </div>
                     </div>
                     <div>
-                        <label for="filter_category" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Category</label>
+                        <label for="filter_category" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Category</label>
                         <div class="sppb-f relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-gray-400"><i class="fa-solid fa-tags text-xs"></i></span>
                             <select id="filter_category" style="width:100%">
@@ -89,7 +89,7 @@
                         </div>
                     </div>
                     <div>
-                        <label for="filter_source" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Source</label>
+                        <label for="filter_source" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Source</label>
                         <div class="sppb-f relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-gray-400"><i class="fa-solid fa-location-arrow text-xs"></i></span>
                             <select id="filter_source" style="width:100%">
@@ -101,7 +101,7 @@
                         </div>
                     </div>
                     <div>
-                        <label for="filter_product_name" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Name</label>
+                        <label for="filter_product_name" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Name</label>
                         <input type="text" id="filter_product_name" placeholder="Search product name..." class="h-10 px-3 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                     </div>
                 </div>
@@ -123,7 +123,7 @@
             <div class="relative overflow-hidden">
                 <table id="masterTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 font-medium text-left">Doc No</th>
                             <th class="px-4 py-3 font-medium text-left">Company</th>
                             <th class="px-4 py-3 font-medium text-left">Type</th>
@@ -168,7 +168,7 @@
                     <h3 class="mb-4 flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-circle-info"></i></span><span>Stock Identity</span></h3>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
-                            <label for="cpnyidx" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                            <label for="cpnyidx" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                             <select id="cpnyidx" name="cpnyid" class="select2 vpl-select w-full">
                                 <option value="">Select Company</option>
                                 @foreach ($usercpny as $c)
@@ -180,7 +180,7 @@
                             </select>
                         </div>
                         <div>
-                            <label for="product_typex" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Type</label>
+                            <label for="product_typex" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Type</label>
                             <select id="product_typex" name="product_type" class="select2 vpl-select w-full">
                                 <option value="">Select Type</option>
                                 <option value="V">Voucher</option>
@@ -188,17 +188,17 @@
                             </select>
                         </div>
                         <div class="md:col-span-2">
-                            <label for="product_name" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Name</label>
+                            <label for="product_name" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Name</label>
                             <input type="text" id="product_name" name="product_name" class="h-10 px-3 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" placeholder="Enter product name...">
                         </div>
                         <div>
-                            <label for="categoryx" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Category</label>
+                            <label for="categoryx" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Category</label>
                             <select id="categoryx" name="product_category" class="select2 vpl-select w-full">
                                 <option value="">select type first</option>
                             </select>
                         </div>
                         <div>
-                            <label for="product_uom" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">UOM</label>
+                            <label for="product_uom" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">UOM</label>
                             <select id="product_uom" name="product_uom" class="select2 vpl-select w-full">
                                 <option value="">Select UOM</option>
                                 @foreach ($uomList as $uom)
@@ -207,7 +207,7 @@
                             </select>
                         </div>
                         <div id="photoFieldWrap" class="hidden md:col-span-2">
-                            <label for="product_photo" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Photo</label>
+                            <label for="product_photo" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Photo</label>
                             <div class="flex items-center gap-4">
                                 <img id="photoPreview" src="" alt="Preview" class="hidden h-20 w-20 shrink-0 rounded-lg border border-gray-200 object-cover dark:border-gray-700">
                                 <input type="file" id="product_photo" name="product_photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="w-full rounded-lg border border-dashed border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-600 transition file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:border-blue-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
@@ -221,15 +221,15 @@
                     <h3 class="mb-4 flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-location-arrow"></i></span><span>Source Information</span></h3>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div>
-                            <label for="product_source_company" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nama PT</label>
+                            <label for="product_source_company" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nama PT</label>
                             <input type="text" id="product_source_company" name="product_source_company" class="h-10 px-3 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" placeholder="Nama perusahaan...">
                         </div>
                         <div>
-                            <label for="product_source_tenant" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nama Tenant / Event</label>
+                            <label for="product_source_tenant" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nama Tenant / Event</label>
                             <input type="text" id="product_source_tenant" name="product_source_tenant" class="h-10 px-3 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" placeholder="Tenant or event name...">
                         </div>
                         <div>
-                            <label for="product_value" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Value</label>
+                            <label for="product_value" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Value</label>
                             <input type="text" id="product_value" name="product_value" class="h-10 px-3 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" value="0" placeholder="0">
                         </div>
                     </div>
@@ -239,7 +239,7 @@
                     <h3 class="mb-4 flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-note-sticky"></i></span><span>Additional</span></h3>
                     <div class="space-y-4">
                         <div>
-                            <label for="product_remark" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Remarks</label>
+                            <label for="product_remark" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Remarks</label>
                             <textarea id="product_remark" name="product_remark" rows="2" class="min-h-[4.5rem] px-3 py-2 w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" placeholder="Optional remarks..."></textarea>
                         </div>
                         <div class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 transition has-[:checked]:border-blue-200 has-[:checked]:bg-blue-50 dark:border-gray-600 dark:bg-gray-700/40 dark:has-[:checked]:border-blue-500/30 dark:has-[:checked]:bg-blue-500/10">
@@ -273,7 +273,7 @@
     <div id="totalStockTooltip"
         class="fixed z-[9999] hidden max-w-xs rounded-xl border border-gray-200 bg-white p-3 shadow-xl dark:border-gray-700 dark:bg-gray-800"
         style="min-width:220px">
-        <div class="mb-1.5 border-b border-gray-100 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:border-gray-700">Stock by Warehouse</div>
+        <div class="mb-1.5 border-b border-gray-100 pb-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:border-gray-700">Stock by Warehouse</div>
         <div id="totalStockTooltipBody" class="space-y-1 text-xs text-gray-700 dark:text-gray-200"></div>
     </div>
 
@@ -290,7 +290,7 @@
                 <div class="flex items-center gap-3">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><i class="fa-solid fa-box-open"></i></span>
                     <div>
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Master Stock</div>
+                        <div class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Master Stock</div>
                         <div class="flex items-center gap-2.5">
                             <h2 id="viewModal_productId" class="text-base font-bold text-gray-800 dark:text-white">-</h2>
                             <div id="viewModal_status"></div>
@@ -309,15 +309,15 @@
                             <div class="border-b border-gray-100 px-5 py-3 dark:border-gray-700"><h3 class="flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-building"></i></span><span>Tenant Information</span></h3></div>
                             <dl class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Site</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Site</dt>
                                     <dd id="viewModal_cpnyid" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Nama PT</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Nama PT</dt>
                                     <dd id="viewModal_sourcePT" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Nama Tenant / Event</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Nama Tenant / Event</dt>
                                     <dd id="viewModal_tenant" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                             </dl>
@@ -330,35 +330,35 @@
                                     <img id="viewModal_photo" src="" alt="Product Photo" class="hidden h-28 w-28 rounded-xl border border-gray-200 object-cover dark:border-gray-700">
                                 </div>
                                 <div class="col-span-2">
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Product Name</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Product Name</dt>
                                     <dd id="viewModal_productName" class="mt-1 break-words text-base font-bold text-gray-900 dark:text-white">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Type</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Type</dt>
                                     <dd id="viewModal_type" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Category</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Category</dt>
                                     <dd id="viewModal_category" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Product Source</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Product Source</dt>
                                     <dd id="viewModal_sourceType" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">UOM</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">UOM</dt>
                                     <dd id="viewModal_uom" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Value</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Value</dt>
                                     <dd id="viewModal_value" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Check Expired Date</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Check Expired Date</dt>
                                     <dd id="viewModal_checkExp" class="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-gray-100">-</dd>
                                 </div>
                                 <div class="col-span-2">
-                                    <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Remarks</dt>
+                                    <dt class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Remarks</dt>
                                     <dd id="viewModal_remarks" class="mt-1 break-words whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-gray-300">-</dd>
                                 </div>
                             </dl>
@@ -382,9 +382,9 @@
                                 <table class="min-w-full">
                                     <thead class="border-b border-gray-100 bg-gray-50 dark:border-gray-700 dark:bg-white/[0.03]">
                                         <tr>
-                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Expired Date</th>
-                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse</th>
-                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
+                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Expired Date</th>
+                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse</th>
+                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
                                         </tr>
                                     </thead>
                                     <tbody id="viewStockBody" class="divide-y divide-gray-100 dark:divide-gray-700"></tbody>
@@ -400,10 +400,10 @@
                                 <table class="min-w-full">
                                     <thead class="border-b border-gray-100 bg-gray-50 dark:border-gray-700 dark:bg-white/[0.03]">
                                         <tr>
-                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Type</th>
-                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Doc No</th>
-                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse</th>
-                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
+                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Type</th>
+                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Doc No</th>
+                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Warehouse</th>
+                                            <th class="whitespace-nowrap px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Qty</th>
                                         </tr>
                                     </thead>
                                     <tbody id="viewRelatedTrxBody" class="divide-y divide-gray-100 dark:divide-gray-700"></tbody>

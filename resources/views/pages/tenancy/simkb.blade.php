@@ -39,7 +39,7 @@
             <div class="relative overflow-x-auto" x-ignore>
                 <table id="simkbTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-left font-medium">SIMKB No</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Site</th>
@@ -81,7 +81,7 @@
                                 <div class="relative" x-data="{ pdfMenu: false }" @click.outside="pdfMenu = false" @keydown.escape.stop="pdfMenu = false">
                                     <button type="button" @click="pdfMenu = !pdfMenu" title="Print PDF"
                                         class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white">
-                                        <i class="fa-solid fa-print text-base"></i><i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                        <i class="fa-solid fa-print text-base"></i><i class="fa-solid fa-chevron-down text-[0.625rem]"></i>
                                     </button>
                                     <div x-show="pdfMenu" x-cloak x-transition class="absolute right-0 top-12 z-40 w-64 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-[#0f172a]">
                                         <a :href="permitUrl()" target="_blank" @click="pdfMenu = false" class="flex items-start gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5">
@@ -101,7 +101,7 @@
                                 <button type="button" @click="showChat = !showChat" title="Messages"
                                     class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white">
                                     <i class="fa-regular fa-comments text-base"></i>
-                                    <span x-show="detail.messages.length" x-text="detail.messages.length" class="absolute -right-1 -top-1 min-w-4 rounded-full bg-blue-500 px-1 text-center text-[10px] font-semibold leading-4 text-white"></span>
+                                    <span x-show="detail.messages.length" x-text="detail.messages.length" class="absolute -right-1 -top-1 min-w-4 rounded-full bg-blue-500 px-1 text-center text-[0.625rem] font-semibold leading-4 text-white"></span>
                                 </button>
                                 <button type="button" @click="closeDetail()"
                                     class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:border-white/10 dark:bg-white/[0.05]">
@@ -121,7 +121,7 @@
                                         <div class="flex min-w-0 items-center gap-4">
                                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-base font-bold uppercase text-white shadow-sm" x-text="(detail.data.created_user || '?').charAt(0)"></div>
                                             <div class="min-w-0">
-                                                <div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Created By</div>
+                                                <div class="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-slate-400">Created By</div>
                                                 <div class="truncate text-base font-semibold text-slate-900 dark:text-white" x-text="detail.data.created_user || '—'"></div>
                                                 <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><i class="fa-regular fa-clock mr-1"></i><span x-text="String(detail.data.simkbdate || '').substring(0, 16)"></span></div>
                                             </div>
@@ -136,7 +136,7 @@
                                         <template x-for="g in infoGroups(detail.data)" :key="g.title">
                                             <div class="px-5 py-4">
                                                 <div class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                                    <span class="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-blue-500 dark:bg-blue-500/10"><i class="fa-solid text-[11px]" :class="g.icon"></i></span>
+                                                    <span class="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-blue-500 dark:bg-blue-500/10"><i class="fa-solid text-[0.6875rem]" :class="g.icon"></i></span>
                                                     <span x-text="g.title"></span>
                                                 </div>
                                                 <div class="grid grid-cols-1 gap-y-2.5">
@@ -144,7 +144,7 @@
                                                         <div class="flex items-start gap-3">
                                                             <i class="fa-solid mt-0.5 w-4 shrink-0 text-center text-xs text-slate-300 dark:text-slate-500" :class="icon"></i>
                                                             <div class="min-w-0">
-                                                                <div class="text-[11px] uppercase tracking-wide text-slate-400 dark:text-slate-500" x-text="label"></div>
+                                                                <div class="text-[0.6875rem] uppercase tracking-wide text-slate-400 dark:text-slate-500" x-text="label"></div>
                                                                 <div class="mt-0.5 break-words text-sm font-medium text-slate-800 dark:text-slate-100" x-text="val || '—'"></div>
                                                             </div>
                                                         </div>
@@ -157,11 +157,11 @@
                                         <div class="grid grid-cols-1 gap-3 px-5 py-4 lg:grid-cols-2">
                                             <template x-for="[label, val, icon] in textFields(detail.data)" :key="label">
                                                 <div class="rounded-lg bg-slate-50 px-3.5 py-3 dark:bg-white/[0.03]">
-                                                    <div class="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"><i class="fa-solid text-blue-400" :class="icon"></i><span x-text="label"></span></div>
+                                                    <div class="mb-2 flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"><i class="fa-solid text-blue-400" :class="icon"></i><span x-text="label"></span></div>
                                                     <template x-if="label === 'Workers' && val">
                                                         <ol class="flex flex-wrap gap-x-4 gap-y-1">
                                                             <template x-for="(w, wi) in splitList(val)" :key="wi">
-                                                                <li class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-600 dark:bg-blue-500/20" x-text="wi + 1"></span><span x-text="w"></span></li>
+                                                                <li class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[0.625rem] font-bold text-blue-600 dark:bg-blue-500/20" x-text="wi + 1"></span><span x-text="w"></span></li>
                                                             </template>
                                                         </ol>
                                                     </template>
@@ -253,7 +253,7 @@
                                                 <div class="min-w-0 flex-1 pb-6" :class="i === detail.approvals.length - 1 ? 'pb-0!' : ''">
                                                     <div class="flex items-start justify-between gap-3">
                                                         <div class="min-w-0">
-                                                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" x-text="levelLabel(i)"></p>
+                                                            <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" x-text="levelLabel(i)"></p>
                                                             <p class="mt-1 break-words text-sm font-semibold text-slate-700 dark:text-slate-200" x-text="a.username"></p>
                                                             <p class="mt-1 text-xs text-slate-400 dark:text-slate-500" x-show="a.aprvdateafter" x-text="a.aprvdateafter"></p>
                                                         </div>
@@ -285,7 +285,7 @@
                                     <div>
                                         <div class="flex items-center gap-2 text-xs">
                                             <span class="font-semibold text-slate-700 dark:text-slate-200" x-text="m.name || m.created_user"></span>
-                                            <span x-show="m.messagetype !== 'Message'" class="rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                                            <span x-show="m.messagetype !== 'Message'" class="rounded px-1.5 py-0.5 text-[0.625rem] font-semibold"
                                                 :class="m.messagetype === 'Reject' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-700'" x-text="m.messagetype"></span>
                                             <span class="text-slate-400" x-text="String(m.created_datetime || '').substring(0, 16)"></span>
                                         </div>
@@ -304,9 +304,9 @@
                                             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold uppercase text-blue-600" x-text="p.username.charAt(0)"></span>
                                             <span class="min-w-0 flex-1">
                                                 <span class="block truncate font-medium text-slate-800 dark:text-slate-100" x-text="p.name"></span>
-                                                <span class="block truncate text-[11px] text-slate-400" x-text="'@' + p.username"></span>
+                                                <span class="block truncate text-[0.6875rem] text-slate-400" x-text="'@' + p.username"></span>
                                             </span>
-                                            <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold" :class="p.role === 'Creator' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'" x-text="p.role"></span>
+                                            <span class="shrink-0 rounded px-1.5 py-0.5 text-[0.625rem] font-semibold" :class="p.role === 'Creator' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'" x-text="p.role"></span>
                                         </button>
                                     </template>
                                 </div>
@@ -504,26 +504,26 @@
                         confirmButtonColor: 'var(--color-sky-600, #56b1f3)', cancelButtonColor: '#94a3b8', reverseButtons: true, focusConfirm: false,
                         showLoaderOnConfirm: true, allowOutsideClick: () => !Swal.isLoading(),
                         html: `<style>
-                                .apv{text-align:left}.apv-hint{margin:0 0 12px;font-size:13px;line-height:1.5;color:#64748b;text-align:center}
+                                .apv{text-align:left}.apv-hint{margin:0 0 12px;font-size:0.8125rem;line-height:1.5;color:#64748b;text-align:center}
                                 .apv-hint b{color:var(--color-sky-700, #3193da)}
-                                .apv-search{position:relative;margin-bottom:8px}.apv-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px}
-                                .apv-search input{width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px 10px 34px;font-size:14px;outline:none;color:#334155;background:#fff}
+                                .apv-search{position:relative;margin-bottom:8px}.apv-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:0.8125rem}
+                                .apv-search input{width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px 10px 34px;font-size:0.875rem;outline:none;color:#334155;background:#fff}
                                 .apv-search input:focus{border-color:var(--color-sky-600, #56b1f3);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent)}
                                 .apv-list{max-height:320px;overflow-y:auto;overflow-x:hidden;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:4px}
-                                .apv-grp{position:sticky;top:-4px;z-index:1;background:#f1f5f9;border-radius:8px;margin:4px 0;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b;display:flex;justify-content:space-between;gap:8px}
+                                .apv-grp{position:sticky;top:-4px;z-index:1;background:#f1f5f9;border-radius:8px;margin:4px 0;padding:6px 10px;font-size:0.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b;display:flex;justify-content:space-between;gap:8px}
                                 .apv-grp span{font-weight:600;letter-spacing:0;text-transform:none;color:var(--color-sky-700, #3193da)}
                                 .apv-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;transition:background .12s}
                                 .apv-item:hover{background:#fff;border-color:#e2e8f0}.apv-item.on{background:var(--color-sky-50, #e3f3ff);border-color:var(--color-sky-300, #a0d7ff)}
-                                .apv-av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--color-sky-100, #d1ecff);color:var(--color-sky-800, #1c71ae);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+                                .apv-av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--color-sky-100, #d1ecff);color:var(--color-sky-800, #1c71ae);font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center}
                                 .apv-item.on .apv-av{background:var(--color-sky-700, #3193da);color:#fff}
-                                .apv-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.apv-tx b{font-size:14px;color:#1e293b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-                                .apv-tx small{font-size:12px;color:#94a3b8}
-                                .apv-dp{flex:none;max-width:200px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                                .apv-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.apv-tx b{font-size:0.875rem;color:#1e293b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                                .apv-tx small{font-size:0.75rem;color:#94a3b8}
+                                .apv-dp{flex:none;max-width:200px;font-size:0.6875rem;font-weight:600;padding:3px 9px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
                                 .apv-dp.same{background:#dcfce7;color:#166534}
-                                .apv-ck{flex:none;color:var(--color-sky-700, #3193da);font-size:16px;display:none}.apv-item.on .apv-ck{display:inline-block}
-                                .apv-none{padding:22px;text-align:center;font-size:13px;color:#94a3b8;display:none}
-                                .apv-chosen{margin:10px 0 8px;font-size:13px;color:#64748b;min-height:20px}.apv-chosen b{color:var(--color-sky-800, #1c71ae)}
-                                .apv-notes{width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;min-height:72px;resize:vertical;outline:none;font-family:inherit;color:#334155;background:#fff}
+                                .apv-ck{flex:none;color:var(--color-sky-700, #3193da);font-size:1rem;display:none}.apv-item.on .apv-ck{display:inline-block}
+                                .apv-none{padding:22px;text-align:center;font-size:0.8125rem;color:#94a3b8;display:none}
+                                .apv-chosen{margin:10px 0 8px;font-size:0.8125rem;color:#64748b;min-height:20px}.apv-chosen b{color:var(--color-sky-800, #1c71ae)}
+                                .apv-notes{width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:0.875rem;min-height:72px;resize:vertical;outline:none;font-family:inherit;color:#334155;background:#fff}
                                 .apv-notes:focus{border-color:var(--color-sky-600, #56b1f3);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent)}
                                </style>
                                <div class="apv">

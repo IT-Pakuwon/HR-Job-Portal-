@@ -47,7 +47,7 @@
     .app-popup table { width: 100%; }
     .app-popup table thead th {
         padding: .625rem .875rem; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
-        font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280;
+        font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280;
     }
     .app-popup table tbody td { padding: .625rem .875rem; border-bottom: 1px solid #f1f5f9; font-size: .8125rem; color: #374151; }
     .app-popup table tbody tr:hover td { background: #f8fafc; }
@@ -57,7 +57,7 @@
         box-shadow: 0 1px 2px rgba(0, 0, 0, .05); transition: border-color .15s, box-shadow .15s;
     }
     .app-popup .app-body input:focus, .app-popup .app-body select:focus { outline: none; border-color: var(--color-blue-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
-    .app-popup .app-body label:not(.dataTables_wrapper label) { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+    .app-popup .app-body label:not(.dataTables_wrapper label) { font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
 
     /* tracking tabs as pills */
     .app-popup .app-tabs .track-tab, .app-popup .app-tabs .track-tab-sppb {

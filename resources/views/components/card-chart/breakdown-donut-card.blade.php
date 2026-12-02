@@ -54,7 +54,7 @@
 
     {{-- Header --}}
     <div class="px-5 pt-5 pb-0">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+        <p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
             {{ $subtitle }}
         </p>
         <h3 class="mt-0.5 text-sm font-bold text-slate-800 dark:text-white">{{ $titleStr }}</h3>

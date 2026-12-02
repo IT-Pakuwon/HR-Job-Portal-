@@ -191,7 +191,7 @@
                     @endphp
 
                     <span
-                        style="background-color: {{ $bgColor }}; color: {{ $textColor }}; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 13px;">
+                        style="background-color: {{ $bgColor }}; color: {{ $textColor }}; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.8125rem;">
                         {{ $statusText }}
                     </span>
                 </td> --}}

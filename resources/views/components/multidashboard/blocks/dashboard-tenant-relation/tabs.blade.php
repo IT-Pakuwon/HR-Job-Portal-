@@ -45,7 +45,7 @@
     /* used by dashtenantrelation.js: it lives in /public, so Tailwind never scans it */
     .tr-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 14rem; max-width: 28rem; }
     .tr-dot { display: inline-block; width: .625rem; height: .625rem; margin-right: .375rem; border-radius: 9999px; }
-    .tr-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: .125rem .625rem; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .tr-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: .125rem .625rem; font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
     .tr-late { color: #b45309; background: rgba(245, 158, 11, .12); }
     .tr-ok { color: #475569; background: rgba(100, 116, 139, .12); }
     .tr-blue { color: var(--color-sky-800, #1d4ed8); background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 12%, transparent); }

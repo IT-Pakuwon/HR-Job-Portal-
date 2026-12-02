@@ -1,7 +1,9 @@
 @php($isEmbed = request()->boolean('embed') || request()->routeIs('my-page') || request()->header('Sec-Fetch-Dest') === 'iframe')
 <!DOCTYPE html>
-{{-- data-accent = the user's theme color (resources/css/additional-styles/accent-themes.css) --}}
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-accent="{{ auth()->user()?->pref('theme_color') ?? 'sky' }}">
+{{-- data-accent = the user's theme color (resources/css/additional-styles/accent-themes.css),
+     data-font = the user's text size (resources/css/additional-styles/text-size.css) --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-accent="{{ auth()->user()?->pref('theme_color') ?? 'sky' }}"
+    data-font="{{ auth()->user()?->pref('font_size') ?? 'default' }}">
 
 <head>
     <meta charset="utf-8">
@@ -198,7 +200,7 @@
 
 
     <!-- ================= MAIN CONTENT ================= -->
-    <main class="{{ $isEmbed ? 'h-screen' : 'min-h-[calc(100dvh-56px)]' }} overflow-y-auto p-2">
+    <main class="{{ $isEmbed ? 'h-screen' : 'min-h-[calc(100dvh-3.5rem)]' }} overflow-y-auto p-2">
         {{ $slot }}
     </main>
 
@@ -265,6 +267,8 @@
     </script>
 
     @stack('scripts')
+
+    @include('layouts.partials.pdf-viewer-links')
 
     @unless ($isEmbed)
         @include('layouts.partials.myapp-qr-modal')

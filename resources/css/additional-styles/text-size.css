@@ -1,0 +1,45 @@
+/* Text size picked on the Profile page (<html data-font="...">). Sizes across the app are in rem,
+   so scaling the root grows them (and the spacing) together. "default" sets nothing.
+   Keys must match App\Models\SysUserPref::OPTIONS. */
+html[data-font="large"] { font-size: 112.5%; }
+html[data-font="xlarge"] { font-size: 125%; }
+
+/* ---------------------------------------------------------------------------
+   Layout adjustments for the larger sizes only. Screen breakpoints don't move
+   with the text size, so fixed column counts and side-by-side rows get too
+   narrow. Nothing below applies to the default size.
+   --------------------------------------------------------------------------- */
+
+/* Status filter cards (<x-status-filter-cards>): as many per row as fit, instead of a fixed count */
+html:is([data-font="large"], [data-font="xlarge"]) .grid:has(> .group\/sf) {
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+}
+
+/* Document detail pages ($row / $label / $value): the value moves under its label when it doesn't fit */
+@media (min-width: 640px) {
+    html:is([data-font="large"], [data-font="xlarge"]) .flex:has(> [class*="sm:min-w-4"]):has(> .sm\:flex-1) {
+        flex-wrap: wrap;
+        row-gap: .25rem;
+    }
+
+    html:is([data-font="large"], [data-font="xlarge"]) [class*="sm:min-w-4"] ~ .sm\:flex-1 {
+        flex-basis: min(10rem, 100%);
+    }
+}
+
+/* Table headings and pill badges keep whole words (layouts/datatable lets every element break mid-word) */
+html:is([data-font="large"], [data-font="xlarge"]) :is(th, span.inline-flex[class*="rounded"]) {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+/* Shared popups scroll when they are taller than the screen */
+html:is([data-font="large"], [data-font="xlarge"]) .app-popup .app-dialog {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+}
+
+/* My APP quick-action tiles: let the title use two lines (buttons don't wrap by default) */
+html:is([data-font="large"], [data-font="xlarge"]) .mp-tile {
+    white-space: normal;
+}

@@ -56,7 +56,7 @@
                 <div class="flex border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-700" role="tablist" aria-label="Informasi penilaian">
                     <button type="button" @click="tab = 'notes'" :aria-selected="tab === 'notes'" :class="tab === 'notes' ? 'border-indigo-600 text-indigo-600' : 'border-transparent'" class="flex-1 border-b-2 px-4 py-4 text-sm" role="tab">Catatan Vendor</button>
                     <button type="button" @click="tab = 'approval'" :aria-selected="tab === 'approval'" :class="tab === 'approval' ? 'border-indigo-600 text-indigo-600' : 'border-transparent'" class="flex-1 border-b-2 px-4 py-4 text-sm" role="tab">Approval Details</button>
-                    <button type="button" @click="tab = 'comments'; $dispatch('load-vendor-comments')" :aria-selected="tab === 'comments'" :class="tab === 'comments' ? 'border-indigo-600 text-indigo-600' : 'border-transparent'" class="flex-1 border-b-2 px-4 py-4 text-sm" role="tab">Comments <span id="vendor-comment-count" hidden style="margin-left:4px;padding:2px 5px;border-radius:999px;background:#4f35ff;color:white;font-size:10px;font-weight:700;line-height:1"></span></button>
+                    <button type="button" @click="tab = 'comments'; $dispatch('load-vendor-comments')" :aria-selected="tab === 'comments'" :class="tab === 'comments' ? 'border-indigo-600 text-indigo-600' : 'border-transparent'" class="flex-1 border-b-2 px-4 py-4 text-sm" role="tab">Comments <span id="vendor-comment-count" hidden style="margin-left:4px;padding:2px 5px;border-radius:999px;background:var(--color-sky-700, #4f35ff);color:white;font-size:0.625rem;font-weight:700;line-height:1"></span></button>
                 </div>
                 <div x-show="tab === 'approval'" class="overflow-x-auto p-4" role="tabpanel">
                     <table class="w-full text-left text-sm">
@@ -167,21 +167,21 @@
     <style>
         .vendor-attachment-dialog { position: fixed; inset: 0; margin: auto; width: min(32rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
         .vendor-detail-score{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
-        .vendor-detail-predicate{display:inline-block;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:600;line-height:1.3}
-        .vendor-note-box{border:1px solid #e2e8f0;border-left:3px solid #56b1f3;border-radius:8px;padding:14px 16px;background:#f8fafc}
+        .vendor-detail-predicate{display:inline-block;padding:4px 8px;border-radius:999px;font-size:0.625rem;font-weight:600;line-height:1.3}
+        .vendor-note-box{border:1px solid #e2e8f0;border-left:3px solid var(--color-sky-600, #56b1f3);border-radius:8px;padding:14px 16px;background:#f8fafc}
         .vendor-note-recommendation{border-left-color:#0d9488;background:#f0fdfa}
-        .vendor-note-heading{margin:0;padding-bottom:8px;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700;color:#334155}
-        .vendor-note-content{margin:10px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.65;color:#0f172a}
-        .dark .vendor-note-box{background:#1f2937;border-color:#475569;border-left-color:#7bc8ff}.dark .vendor-note-recommendation{border-left-color:#2dd4bf}
+        .vendor-note-heading{margin:0;padding-bottom:8px;border-bottom:1px solid #e2e8f0;font-size:0.875rem;font-weight:700;color:#334155}
+        .vendor-note-content{margin:10px 0 0;font-size:0.875rem;white-space:pre-line;overflow-wrap:anywhere;line-height:1.65;color:#0f172a}
+        .dark .vendor-note-box{background:#1f2937;border-color:#475569;border-left-color:var(--color-sky-400, #7bc8ff)}.dark .vendor-note-recommendation{border-left-color:#2dd4bf}
         .dark .vendor-note-heading{color:#e2e8f0;border-bottom-color:#475569}.dark .vendor-note-content{color:#f1f5f9}
         .vendor-kpi-summary{display:flex;align-items:center;gap:12px;min-width:210px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--kpi-accent) 18%,transparent);border-left:4px solid var(--kpi-accent);border-radius:10px;background:linear-gradient(120deg,var(--kpi-tint),#fff);box-shadow:0 4px 16px color-mix(in srgb,var(--kpi-accent) 8%,transparent)}
-        .vendor-kpi-label{display:block;color:#64748b;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-        .vendor-kpi-value{display:block;margin-top:2px;color:var(--kpi-accent);font-size:24px;font-weight:800;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+        .vendor-kpi-label{display:block;color:#64748b;font-size:0.625rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+        .vendor-kpi-value{display:block;margin-top:2px;color:var(--kpi-accent);font-size:1.5rem;font-weight:800;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
         .vendor-kpi-result{max-width:230px;border-left:1px solid color-mix(in srgb,var(--kpi-accent) 20%,transparent);padding-left:12px}
-        .vendor-kpi-predicate{display:inline-block;margin-top:3px;border-radius:999px;padding:3px 9px;background:var(--kpi-accent);color:#fff;font-size:12px;font-weight:700;line-height:1.4}
+        .vendor-kpi-predicate{display:inline-block;margin-top:3px;border-radius:999px;padding:3px 9px;background:var(--kpi-accent);color:#fff;font-size:0.75rem;font-weight:700;line-height:1.4}
         .dark .vendor-kpi-summary{background:linear-gradient(120deg,color-mix(in srgb,var(--kpi-accent) 16%,#111827),#1f2937);border-color:#374151;border-left-color:var(--kpi-accent)}
         .dark .vendor-kpi-label{color:#cbd5e1}.dark .vendor-kpi-value{color:color-mix(in srgb,var(--kpi-accent) 40%,#fff)}
-        @media(max-width:640px){.vendor-kpi-summary{width:100%;min-width:0;gap:12px;padding:6px 10px}.vendor-kpi-value{font-size:24px}.vendor-kpi-result{padding-left:12px}}
+        @media(max-width:640px){.vendor-kpi-summary{width:100%;min-width:0;gap:12px;padding:6px 10px}.vendor-kpi-value{font-size:1.5rem}.vendor-kpi-result{padding-left:12px}}
     </style>
     <script>
         document.addEventListener('DOMContentLoaded', function () {

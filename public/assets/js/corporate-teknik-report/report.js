@@ -125,7 +125,7 @@
             CANCEL: 'bg-slate-200 text-slate-700 border-slate-300',
         };
         var cls = styles[status] || 'bg-slate-100 text-slate-700 border-slate-200';
-        return '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ' + cls + '">' + utils.escHtml(status || '-') + '</span>';
+        return '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[0.625rem] font-semibold whitespace-nowrap ' + cls + '">' + utils.escHtml(status || '-') + '</span>';
     }
 
     function applyTableSearch() {
@@ -158,7 +158,7 @@
                     + '<td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">' + utils.escHtml(r.issue || '-') + '</td>'
                     + '<td class="whitespace-nowrap px-4 py-2.5">' + statusBadge(r.status) + '</td>'
                     + '<td class="whitespace-nowrap px-5 py-2.5 text-center">'
-                    + '<a href="/showoprtekticket/' + r.eid + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">View</a>'
+                    + '<a href="/showoprtekticket/' + r.eid + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2.5 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">View</a>'
                     + '</td>'
                     + '</tr>';
             }).join('');

@@ -6,7 +6,7 @@
 
         {{-- Tabs — same card style as Agreement FU. Job is the landing tab; the
              agreement-status tabs get added here as New Agreement is built out. --}}
-        <div class="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 {{ $kind['follow_up_types'] ? 'xl:grid-cols-6' : 'xl:grid-cols-5' }}">
+        <div class="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 {{ $kind['follow_up_types'] ? 'xl:grid-cols-7' : 'xl:grid-cols-6' }}">
 
             <button type="button" class="w-full text-left">
                 <a href="#" class="new-agr-tab group block h-full" data-tab="jobs">
@@ -31,7 +31,7 @@
                             📝
                         </div>
                         <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="whitespace-normal break-words text-sm font-medium">Draft</p>
+                            <p class="whitespace-normal break-words text-sm font-medium">Uncompleted</p>
                         </div>
                         <p class="shrink-0 text-base font-bold" data-count="draft">
                             {{ $counts['draft'] ?? 0 }}
@@ -42,12 +42,12 @@
 
             <button type="button" class="w-full text-left">
                 <a href="#" class="new-agr-tab group block h-full" data-tab="active">
-                    <div class="agreement-status-card flex h-full items-center gap-3 rounded-lg border border-green-700 bg-green-200/20 p-3 text-green-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-green-100 hover:shadow-md active:scale-95">
+                    <div class="agreement-status-card flex h-full items-center gap-3 rounded-lg border border-yellow-700 bg-yellow-200/20 p-3 text-yellow-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-yellow-100 hover:shadow-md active:scale-95">
                         <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">
                             ✅
                         </div>
                         <div class="flex min-w-0 flex-grow flex-col leading-tight">
-                            <p class="whitespace-normal break-words text-sm font-medium">Active</p>
+                            <p class="whitespace-normal break-words text-sm font-medium">Process</p>
                         </div>
                         <p class="shrink-0 text-base font-bold" data-count="active">
                             {{ $counts['active'] ?? 0 }}
@@ -57,8 +57,24 @@
             </button>
 
             <button type="button" class="w-full text-left">
+                <a href="#" class="new-agr-tab group block h-full" data-tab="routing">
+                    <div class="agreement-status-card flex h-full items-center gap-3 rounded-lg border border-cyan-700 bg-cyan-200/20 p-3 text-cyan-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-cyan-100 hover:shadow-md active:scale-95">
+                        <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">
+                            🔀
+                        </div>
+                        <div class="flex min-w-0 flex-grow flex-col leading-tight">
+                            <p class="whitespace-normal break-words text-sm font-medium">Routing</p>
+                        </div>
+                        <p class="shrink-0 text-base font-bold" data-count="routing">
+                            {{ $counts['routing'] ?? 0 }}
+                        </p>
+                    </div>
+                </a>
+            </button>
+
+            <button type="button" class="w-full text-left">
                 <a href="#" class="new-agr-tab group block h-full" data-tab="completed">
-                    <div class="agreement-status-card flex h-full items-center gap-3 rounded-lg border border-blue-700 bg-blue-200/20 p-3 text-blue-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-blue-100 hover:shadow-md active:scale-95">
+                    <div class="agreement-status-card flex h-full items-center gap-3 rounded-lg border border-green-700 bg-green-200/20 p-3 text-green-600 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-green-100 hover:shadow-md active:scale-95">
                         <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">
                             🏁
                         </div>
@@ -113,12 +129,12 @@
             @if ($kind['from_psm'])
                 <div class="mt-4 flex w-full gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-white/[0.06] dark:bg-white/[0.02]">
                     <button type="button" class="adn-source-tab inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200" data-source="ifca">
-                        <i class="fa-solid fa-database text-[12px]"></i> IFCA Jobs
-                        <span class="rounded-full bg-slate-500/20 px-2 py-0.5 text-[11px]" data-count="ifca_jobs">{{ $counts['ifca_jobs'] ?? 0 }}</span>
+                        <i class="fa-solid fa-database text-[0.75rem]"></i> IFCA Jobs
+                        <span class="rounded-full bg-slate-500/20 px-2 py-0.5 text-[0.6875rem]" data-count="ifca_jobs">{{ $counts['ifca_jobs'] ?? 0 }}</span>
                     </button>
                     <button type="button" class="adn-source-tab inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200" data-source="psmola">
-                        <i class="fa-solid fa-file-signature text-[12px]"></i> From PSM / OLA
-                        <span class="rounded-full bg-slate-500/20 px-2 py-0.5 text-[11px]" data-count="psm_ola">{{ $counts['psm_ola'] ?? 0 }}</span>
+                        <i class="fa-solid fa-file-signature text-[0.75rem]"></i> From PSM / OLA
+                        <span class="rounded-full bg-slate-500/20 px-2 py-0.5 text-[0.6875rem]" data-count="psm_ola">{{ $counts['psm_ola'] ?? 0 }}</span>
                     </button>
                 </div>
 
@@ -157,7 +173,7 @@
         {{-- Draft tab: saved from Review with "Save as Draft". Edit, then Process to make it Active. --}}
         <div data-tab-panel="draft" class="mt-4 hidden">
             <div class="dt-pretty mt-4 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/[0.06] dark:bg-white/[0.02]">
-                @include('pages.legal-new-agreement.partial.list-filters', ['prefix' => 'draft', 'title' => 'Draft ' . $kind['label'], 'subtitle' => 'Saved drafts. Edit, then process to make them active', 'noExport' => true])
+                @include('pages.legal-new-agreement.partial.list-filters', ['prefix' => 'draft', 'title' => 'Uncompleted ' . $kind['label'], 'subtitle' => 'Saved, not processed yet. Edit, then Process', 'noExport' => true])
                 <div class="overflow-x-auto">
                 <table id="draftTable" class="w-full text-sm">
                     <thead>
@@ -183,7 +199,7 @@
         {{-- Active tab: saved PSM/OLA Pembuatan agreements at step ACTIVE --}}
         <div data-tab-panel="active" class="mt-4 hidden">
             <div class="dt-pretty mt-4 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/[0.06] dark:bg-white/[0.02]">
-                @include('pages.legal-new-agreement.partial.list-filters', ['prefix' => 'active', 'title' => 'Active ' . $kind['label'], 'subtitle' => 'Agreements in progress'])
+                @include('pages.legal-new-agreement.partial.list-filters', ['prefix' => 'active', 'title' => 'Process ' . $kind['label'], 'subtitle' => 'Agreements in progress'])
                 <div class="overflow-x-auto">
                 <table id="activeTable" class="w-full text-sm">
                     <thead>
@@ -196,6 +212,33 @@
                             <th class="px-4 py-3 text-left">Floor - Unit LOI</th>
                             <th class="px-4 py-3 text-left">Tenant Name</th>
                             <th class="px-4 py-3 text-left">Created By</th>
+                            <th class="px-4 py-3 text-left">Status</th>
+                            <th class="px-4 py-3 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            </div>
+        </div>
+
+        {{-- Routing tab: agreements in Process whose routing has started, with where it is now. --}}
+        <div data-tab-panel="routing" class="mt-4 hidden">
+            <div class="dt-pretty mt-4 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/[0.06] dark:bg-white/[0.02]">
+                @include('pages.legal-new-agreement.partial.list-filters', ['prefix' => 'routing', 'title' => 'Routing ' . $kind['label'], 'subtitle' => 'Agreements being routed'])
+                <div class="overflow-x-auto">
+                <table id="routingTable" class="w-full text-sm">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3 text-left">Agreement No</th>
+                            <th class="px-4 py-3 text-left">{{ $kind['no_label'] }}</th>
+                            <th class="px-4 py-3 text-left">Date</th>
+                            <th class="px-4 py-3 text-left">Company</th>
+                            <th class="px-4 py-3 text-left">Tenant Company Name</th>
+                            <th class="px-4 py-3 text-left">Floor - Unit LOI</th>
+                            <th class="px-4 py-3 text-left">Tenant Name</th>
+                            <th class="px-4 py-3 text-left">Created By</th>
+                            <th class="px-4 py-3 text-left">Routing In</th>
                             <th class="px-4 py-3 text-left">Status</th>
                             <th class="px-4 py-3 text-center">Action</th>
                         </tr>
@@ -327,6 +370,7 @@
 
     @push('scripts')
         <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+        <script src="{{ asset('assets/js/legal-agreement/contacts.js') }}?v={{ filemtime(public_path('assets/js/legal-agreement/contacts.js')) }}"></script>
 
         <script>
             // The "+" button on each job. Its click flow is New Agreement's own
@@ -401,7 +445,7 @@
             }
 
             // The create/edit form always opens on step 1 with its fields locked.
-            function initStepForm() { setStep1Editing(false); initPicSelects(); initAgreementDate(); goToStep(1); }
+            function initStepForm() { AgrContacts.init($newAgrBody.find('[data-agr-contacts]')); setStep1Editing(false); initPicSelects(); initAgreementDate(); goToStep(1); }
 
             // The hidden Y-m-d input is what posts; the visible box shows dd-mm-yyyy.
             function initAgreementDate() {
@@ -583,6 +627,13 @@
                     data: data,
                     headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}", 'Accept': 'application/json' },
                 }).done(function (res) {
+                    Object.keys(res.counts || {}).forEach((key) => {
+                        $(`[data-count="${key}"]`).text(res.counts[key]);
+                    });
+
+                    if (activeTable) activeTable.ajax.reload(null, false);
+                    if (routingTable) routingTable.ajax.reload(null, false);
+
                     Swal.close();
                     openViewModal(eid, false, 'timeline');
                     Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 1800 });
@@ -791,6 +842,7 @@
 
                     if (window.jobsTable) window.jobsTable.ajax.reload(null, false);
                     if (typeof activeTable !== 'undefined' && activeTable) activeTable.ajax.reload(null, false);
+                    if (typeof routingTable !== 'undefined' && routingTable) routingTable.ajax.reload(null, false);
                     if (typeof draftTable !== 'undefined' && draftTable) draftTable.ajax.reload(null, false);
                     if (typeof completedTable !== 'undefined' && completedTable) completedTable.ajax.reload(null, false);
                     if (typeof cancelledTable !== 'undefined' && cancelledTable) cancelledTable.ajax.reload(null, false);
@@ -830,12 +882,35 @@
                 });
             });
 
+            // Revoke: back to Uncompleted with a required note; the process sheet and routing start over.
+            $(document).on('click', '.btn-revoke-agr', function () {
+                const url = $(this).data('url');
+                const eid = $viewAgrBody.find('.btn-view-fullscreen').first().data('eid');
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Revoke this agreement?',
+                    text: 'It goes back to Uncompleted. Process and routing steps are cleared, leaving only Pengumpulan Dokumen.',
+                    input: 'textarea',
+                    inputPlaceholder: 'Note',
+                    inputAttributes: { maxlength: 500 },
+                    showCancelButton: true,
+                    confirmButtonText: 'Revoke',
+                    cancelButtonText: 'Back',
+                    confirmButtonColor: '#d97706',
+                    reverseButtons: true,
+                    inputValidator: (v) => (String(v || '').trim() ? null : 'A note is required'),
+                }).then((r) => {
+                    if (r.isConfirmed) postAgreementAction(url, { reason: r.value }, () => openViewModal(eid, false, 'timeline'));
+                });
+            });
+
             $(document).on('click', '.btn-reopen-agr', function () {
                 const url = $(this).data('url');
                 const eid = $viewAgrBody.find('.btn-view-fullscreen').first().data('eid');
 
                 Swal.fire({
-                    icon: 'question', title: 'Reopen this agreement?', text: 'It goes back to the Active list.',
+                    icon: 'question', title: 'Reopen this agreement?', text: 'It goes back to the Process list, or Routing if it was routed.',
                     showCancelButton: true, confirmButtonText: 'Reopen', cancelButtonText: 'Back', reverseButtons: true,
                 }).then((r) => {
                     if (r.isConfirmed) postAgreementAction(url, {}, () => openViewModal(eid, false));
@@ -861,7 +936,7 @@
                 Swal.fire({
                     icon: 'question',
                     title: 'Process this agreement?',
-                    text: 'It will be set to Active and the creator and PIC Legal will be notified.',
+                    text: 'It will be set to Process and the creator and PIC Legal will be notified.',
                     showCancelButton: true,
                     confirmButtonText: 'Yes, Process',
                     confirmButtonColor: '#16a34a',
@@ -904,8 +979,8 @@
                     icon: 'question',
                     title: 'Complete this agreement?',
                     text: missing
-                        ? `${missing} required document(s) are still not received. It will be marked completed and leave the Active list.`
-                        : 'It will be marked completed and leave the Active list.',
+                        ? `${missing} required document(s) are still not received. It will be marked completed.`
+                        : 'It will be marked completed.',
                     showCancelButton: true,
                     confirmButtonText: 'Complete',
                 }).then((result) => {
@@ -928,6 +1003,7 @@
                         });
 
                         if (activeTable) activeTable.ajax.reload(null, false);
+                        if (routingTable) routingTable.ajax.reload(null, false);
                         if (completedTable) completedTable.ajax.reload(null, false);
 
                         Swal.fire({ icon: 'success', title: 'Success', text: res.message, timer: 1800, showConfirmButton: false });
@@ -1064,40 +1140,16 @@
                     if (empty) ok = false;
                 });
 
-                const emailOk = validatePicEmail();
+                const contactError = AgrContacts.validate($newAgrBody.find('[data-agr-contacts]'));
 
                 if (!ok) {
                     Swal.fire({ icon: 'error', title: 'Error', text: 'Tenant Company Name is required.' });
-                } else if (!emailOk) {
-                    Swal.fire({ icon: 'error', title: 'Invalid email', text: 'Please enter a valid email address, e.g. name@company.com.' });
-                    $newAgrBody.find('#pic_email_penyewa').trigger('focus');
+                } else if (contactError) {
+                    Swal.fire({ icon: 'error', title: 'Tenant contacts', text: contactError });
                 }
 
-                return ok && emailOk;
+                return ok && !contactError;
             }
-
-            // Optional field: empty is fine, anything typed must look like name@domain.tld.
-            const EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
-
-            function validatePicEmail() {
-                const $el = $newAgrBody.find('#pic_email_penyewa');
-                const v = String($el.val() || '').trim();
-                const bad = v !== '' && !EMAIL_RE.test(v);
-
-                $el.toggleClass('agr-input-error', bad);
-                $newAgrBody.find('#pic_email_error').toggleClass('hidden', !bad);
-
-                return !bad;
-            }
-
-            $newAgrBody.on('blur', '#pic_email_penyewa', validatePicEmail);
-            $newAgrBody.on('input', '#pic_email_penyewa', function () {
-                if ($(this).hasClass('agr-input-error')) validatePicEmail();
-            });
-            // Phone: digits and the usual separators only.
-            $newAgrBody.on('input', '#pic_phonenumber_penyewa', function () {
-                this.value = this.value.replace(/[^0-9+\-()\s]/g, '');
-            });
 
             // Read-only summary of the form for the Review step. Values are read
             // from the live form (so edits made on steps 1-2 are what's shown) and
@@ -1119,7 +1171,7 @@
                 // One label / value cell. Empty values read as a muted dash.
                 const row = (label, value, wide = false) => `
                     <div class="min-w-0 ${wide ? 'sm:col-span-2' : ''}">
-                        <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">${esc(label)}</dt>
+                        <dt class="text-[0.6875rem] font-medium uppercase tracking-wide text-slate-400">${esc(label)}</dt>
                         <dd class="mt-0.5 whitespace-pre-line break-words text-sm font-medium text-slate-800 dark:text-slate-100">${dash(value)}</dd>
                     </div>`;
 
@@ -1132,13 +1184,13 @@
                             ${badge}
                             <span class="ml-auto flex items-center gap-4">
                                 <button type="button" class="rv-goto text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400" data-step="${step}"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
-                                <i class="fa-solid fa-chevron-down rv-chev text-[11px] text-slate-400 transition-transform duration-200"></i>
+                                <i class="fa-solid fa-chevron-down rv-chev text-[0.6875rem] text-slate-400 transition-transform duration-200"></i>
                             </span>
                         </summary>
                         <div class="border-t border-slate-100 px-4 py-4 dark:border-white/[0.06]">${body}</div>
                     </details>`;
 
-                const pill = (text, cls) => `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${cls}">${esc(text)}</span>`;
+                const pill = (text, cls) => `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold ${cls}">${esc(text)}</span>`;
 
                 const hero = `
                     <div class="flex flex-wrap items-center gap-4 rounded-xl bg-slate-50 p-4 dark:bg-white/[0.03]">
@@ -1163,11 +1215,7 @@
                     ${row('Address', val('business_address'), true)}
                 </dl>`;
 
-                const contactBody = `<dl class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
-                    ${row('PIC Name', val('pic_penyewa'))}
-                    ${row('PIC Phone Number', val('pic_phonenumber_penyewa'))}
-                    ${row('Email', val('pic_email_penyewa'))}
-                </dl>`;
+                const contactBody = AgrContacts.reviewHtml(AgrContacts.read($f.find('[data-agr-contacts]')));
 
                 const agreementBody = `<dl class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                     ${$f.find('#psm_ola_no').length ? row('No. PSM / OLA', $f.find('#psm_ola_no').val()) : ''}
@@ -1189,12 +1237,12 @@
 
                     return `
                         <li class="flex items-start gap-3 py-2.5">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${received ? 'bg-green-500 text-white' : 'bg-slate-200 text-slate-400 dark:bg-white/10'}"><i class="fa-solid ${received ? 'fa-check' : 'fa-minus'}"></i></span>
+                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.625rem] ${received ? 'bg-green-500 text-white' : 'bg-slate-200 text-slate-400 dark:bg-white/10'}"><i class="fa-solid ${received ? 'fa-check' : 'fa-minus'}"></i></span>
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm text-slate-800 dark:text-slate-100">${esc(docName)}</p>
                                 ${note ? `<p class="mt-0.5 whitespace-pre-line break-words text-xs text-slate-500 dark:text-slate-400">${esc(note)}</p>` : ''}
                             </div>
-                            <span class="shrink-0 text-[11px] font-semibold ${received ? 'text-green-600' : 'text-slate-400'}">${received ? 'Received' : 'Not received'}</span>
+                            <span class="shrink-0 text-[0.6875rem] font-semibold ${received ? 'text-green-600' : 'text-slate-400'}">${received ? 'Received' : 'Not received'}</span>
                         </li>`;
                 }).get();
 
@@ -1205,7 +1253,7 @@
                 $('#newAgrReview').html(
                     hero
                     + card('fa-building', 'Tenant Information', 1, tenantBody)
-                    + card('fa-users', 'Tenant Contact', 1, contactBody)
+                    + card('fa-users', 'Tenant Contacts', 1, contactBody)
                     + card('fa-file-signature', `${esc(KIND_LABEL)} &amp; PIC`, 3, agreementBody)
                     + (!HAS_DOCS ? '' : card('fa-list-check', 'Documents', 2,
                         `<ul class="divide-y divide-slate-100 dark:divide-white/[0.06]">${docItems.join('')}</ul>`, docsBadge))
@@ -1224,9 +1272,10 @@
                Save at Review — not to the IFCA staging row, which the nightly
                sync would overwrite). */
             let newAgrSnapshot = null;
+            let newAgrContactsSnapshot = null;
 
             function step1Fields() {
-                return $newAgrBody.find('[data-step-panel="1"]').find('input, select, textarea').not('[data-fixed], [data-always-locked]');
+                return $newAgrBody.find('[data-step-panel="1"]').find('input, select, textarea').not('[data-fixed], [data-always-locked], [data-agr-contacts] input');
             }
 
             function setStep1Editing(editing) {
@@ -1243,6 +1292,8 @@
                     }
                 });
 
+                AgrContacts.setLocked($newAgrBody.find('[data-agr-contacts]'), !editing);
+
                 $('#btnNewAgrEdit').toggleClass('hidden', editing).toggleClass('inline-flex', !editing);
                 $('#btnNewAgrEditCancel, #btnNewAgrEditSave').toggleClass('hidden', !editing).toggleClass('inline-flex', editing);
                 $('#newAgrEditHint').text(editing ? 'Editing — click Save to keep your changes.' : 'Click Edit to change the tenant details.');
@@ -1252,6 +1303,7 @@
             $(document).on('click', '#btnNewAgrEdit', function () {
                 newAgrSnapshot = {};
                 step1Fields().each(function () { newAgrSnapshot[this.name] = $(this).val(); });
+                newAgrContactsSnapshot = AgrContacts.read($newAgrBody.find('[data-agr-contacts]'));
 
                 setStep1Editing(true);
                 step1Fields().filter(':visible').first().trigger('focus');
@@ -1261,6 +1313,8 @@
                 step1Fields().each(function () {
                     if (newAgrSnapshot && this.name in newAgrSnapshot) $(this).val(newAgrSnapshot[this.name]);
                 }).removeClass('agr-input-error');
+
+                if (newAgrContactsSnapshot) AgrContacts.fill($newAgrBody.find('[data-agr-contacts]'), newAgrContactsSnapshot);
 
                 setStep1Editing(false);
             });
@@ -1338,12 +1392,12 @@
 
                 Swal.fire({
                     icon: 'question',
-                    title: draft ? 'Save as Draft?' : 'Process this agreement?',
+                    title: draft ? 'Save as Uncompleted?' : 'Process this agreement?',
                     text: draft
-                        ? 'It will be saved with status Draft. Nobody is notified until you Process it, and you can keep editing it from the Draft tab.'
-                        : 'It will be saved with status Active and the creator and PIC Legal will be notified.',
+                        ? 'It will be saved with status Uncompleted. Nobody is notified until you Process it, and you can keep editing it from the Uncompleted tab.'
+                        : 'It will be saved with status Process and the creator and PIC Legal will be notified.',
                     showCancelButton: true,
-                    confirmButtonText: draft ? 'Yes, save as Draft' : 'Yes, Process',
+                    confirmButtonText: draft ? 'Yes, save as Uncompleted' : 'Yes, Process',
                     cancelButtonText: 'Cancel',
                     confirmButtonColor: draft ? '#d97706' : '#16a34a',
                 }).then((r) => {
@@ -1386,6 +1440,7 @@
 
                     if (window.jobsTable) window.jobsTable.ajax.reload(null, false);
                     if (typeof activeTable !== 'undefined' && activeTable) activeTable.ajax.reload(null, false);
+                    if (typeof routingTable !== 'undefined' && routingTable) routingTable.ajax.reload(null, false);
                     if (typeof draftTable !== 'undefined' && draftTable) draftTable.ajax.reload(null, false);
 
                     Swal.fire({ icon: 'success', title: 'Success', text: res.message, timer: 1800, showConfirmButton: false });
@@ -1424,6 +1479,7 @@
                 jobs: 'border-2! p-[11px]! font-bold! bg-purple-100! border-purple-700! text-purple-700! shadow-[0_4px_14px_-4px_rgba(49,147,218,.55)]! -translate-y-px dark:bg-purple-500/20! dark:border-purple-400! dark:text-purple-200!',
                 draft: 'border-2! p-[11px]! font-bold! bg-pink-100! border-pink-700! text-pink-700! shadow-[0_4px_14px_-4px_rgba(219,39,119,.55)]! -translate-y-px dark:bg-pink-500/20! dark:border-pink-400! dark:text-pink-200!',
                 active: 'border-2! p-[11px]! font-bold! bg-green-100! border-green-700! text-green-700! shadow-[0_4px_14px_-4px_rgba(22,163,74,.55)]! -translate-y-px dark:bg-green-500/20! dark:border-green-400! dark:text-green-200!',
+                routing: 'border-2! p-[11px]! font-bold! bg-cyan-100! border-cyan-700! text-cyan-700! shadow-[0_4px_14px_-4px_rgba(8,145,178,.55)]! -translate-y-px dark:bg-cyan-500/20! dark:border-cyan-400! dark:text-cyan-200!',
                 completed: 'border-2! p-[11px]! font-bold! bg-blue-100! border-blue-700! text-blue-700! shadow-[0_4px_14px_-4px_rgba(49,147,218,.55)]! -translate-y-px dark:bg-blue-500/20! dark:border-blue-400! dark:text-blue-200!',
                 followup: 'border-2! p-[11px]! font-bold! bg-indigo-100! border-indigo-700! text-indigo-700! shadow-[0_4px_14px_-4px_rgba(49,147,218,.55)]! -translate-y-px dark:bg-indigo-500/20! dark:border-indigo-400! dark:text-indigo-200!',
                 cancelled: 'border-2! p-[11px]! font-bold! bg-red-100! border-red-700! text-red-700! shadow-[0_4px_14px_-4px_rgba(220,38,38,.55)]! -translate-y-px dark:bg-red-500/20! dark:border-red-400! dark:text-red-200!',
@@ -1462,6 +1518,10 @@
 
                 if (tab === 'active') {
                     initActiveTable();
+                }
+
+                if (tab === 'routing') {
+                    initRoutingTable();
                 }
 
                 if (tab === 'completed') {
@@ -1517,18 +1577,18 @@
                     const word = step.charAt(0) + step.slice(1).toLowerCase();
 
                     if (fu) {
-                        return `<span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Follow Up · ${esc(word)}</span>`;
+                        return `<span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Follow Up · ${esc(word)}</span>`;
                     }
 
                     return step === 'COMPLETED'
-                        ? '<span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Completed</span>'
-                        : '<span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-300">Active</span>';
+                        ? '<span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-300">Completed</span>'
+                        : '<span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300">Process</span>';
                 };
 
                 psmOlaSourceTable = $('#psmOlaSourceTable').DataTable({
                     processing: true,
                     serverSide: true,
-                    dom: '<"flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
+                    dom: '<"dt-toolbar"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
                     ajax: { url: "{{ $kind['r']['source_json'] ? route($kind['r']['source_json'], [], false) : '' }}" },
                     order: [],
                     columns: [
@@ -1556,14 +1616,15 @@
 
             // Active / Completed tables are built on first open, then just reloaded.
             let activeTable = null;
+            let routingTable = null;
             let completedTable = null;
             let cancelledTable = null;
             let draftTable = null;
             let followupTable = null;
-            const listTable = (tab) => ({ active: activeTable, completed: completedTable, cancelled: cancelledTable, draft: draftTable, followup: followupTable })[tab];
+            const listTable = (tab) => ({ active: activeTable, routing: routingTable, completed: completedTable, cancelled: cancelledTable, draft: draftTable, followup: followupTable })[tab];
 
-            // statusHtml is a string, or a function of (step, row).
-            function buildAgreementTable(selector, url, statusHtml, withAction) {
+            // statusHtml is a string, or a function of (step, row). extraColumns sit just before Status.
+            function buildAgreementTable(selector, url, statusHtml, withAction, extraColumns = []) {
                 const esc = (s) => $('<div>').text(s ?? '').html();
 
                 const columns = [
@@ -1578,6 +1639,7 @@
                     { data: 'floor_loi', render: (d, type, row) => esc([row.floor_loi, row.unit_loi].filter(Boolean).join(' - ')) || '-' },
                     { data: 'trade_name', render: (d) => esc(d) || '-' },
                     { data: 'created_user', render: (d) => esc(d) || '-' },
+                    ...extraColumns,
                     { data: 'agreement_step_id', render: (d, type, row) => typeof statusHtml === 'function' ? statusHtml(d, row) : statusHtml },
                 ];
 
@@ -1594,7 +1656,7 @@
                 return $(selector).DataTable({
                     processing: true,
                     serverSide: true,
-                    dom: '<"flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
+                    dom: '<"dt-toolbar"lf>rt<"flex flex-wrap items-center justify-between gap-3 px-4 py-3"ip>',
                     ajax: {
                         url,
                         data: (d) => {
@@ -1623,6 +1685,7 @@
 
                 const base = {
                     active: "{{ route($kind['r']['active_export'], [], false) }}",
+                    routing: "{{ route($kind['r']['routing_export'], [], false) }}",
                     completed: "{{ route($kind['r']['completed_export'], [], false) }}",
                     cancelled: "{{ route($kind['r']['cancelled_export'], [], false) }}",
                 }[tab];
@@ -1636,6 +1699,11 @@
                 if (table) table.ajax.reload();
             });
 
+            // Process / Routing also list follow-ups reverted from Agreement FU (step HOLD).
+            const revertedOr = (badge) => (step) => step === 'HOLD'
+                ? '<span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Reverted · FU Hold</span>'
+                : badge;
+
             function initActiveTable() {
                 if (activeTable) {
                     activeTable.ajax.reload();
@@ -1646,8 +1714,33 @@
                 activeTable = buildAgreementTable(
                     '#activeTable',
                     "{{ route($kind['r']['active_json'], [], false) }}",
-                    '<span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-300">Active</span>',
+                    revertedOr('<span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300">Process</span>'),
                     true
+                );
+            }
+
+            function initRoutingTable() {
+                if (routingTable) {
+                    routingTable.ajax.reload();
+                    routingTable.columns.adjust();
+                    return;
+                }
+
+                const esc = (s) => $('<div>').text(s ?? '').html();
+
+                routingTable = buildAgreementTable(
+                    '#routingTable',
+                    "{{ route($kind['r']['routing_json'], [], false) }}",
+                    revertedOr('<span class="inline-flex items-center rounded-full bg-cyan-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300">Routing</span>'),
+                    true,
+                    [{
+                        data: 'routing_in',
+                        orderable: false,
+                        searchable: false,
+                        render: (d) => !d ? '-' : (d.done
+                            ? `<span class="inline-flex items-center gap-1.5 text-green-700 dark:text-green-300"><i class="fa-solid fa-circle-check"></i> ${esc(d.name)}</span>`
+                            : `<span class="font-semibold">${esc(d.name)}</span>`),
+                    }]
                 );
             }
 
@@ -1661,7 +1754,7 @@
                 draftTable = buildAgreementTable(
                     '#draftTable',
                     "{{ route($kind['r']['draft_json'], [], false) }}",
-                    '<span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Draft</span>',
+                    '<span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Uncompleted</span>',
                     true
                 );
             }
@@ -1676,7 +1769,7 @@
                 completedTable = buildAgreementTable(
                     '#completedTable',
                     "{{ route($kind['r']['completed_json'], [], false) }}",
-                    '<span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Completed</span>',
+                    '<span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-300">Completed</span>',
                     false
                 );
             }
@@ -1694,7 +1787,7 @@
                 followupTable = buildAgreementTable(
                     '#followupTable',
                     "{{ ($kind['r']['follow_up_json'] ?? null) ? route($kind['r']['follow_up_json'], [], false) : '' }}",
-                    (d) => `<span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Follow Up · ${$('<div>').text(stepWord(d)).html()}</span>`,
+                    (d) => `<span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Follow Up · ${$('<div>').text(stepWord(d)).html()}</span>`,
                     false
                 );
             }
@@ -1709,13 +1802,13 @@
                 cancelledTable = buildAgreementTable(
                     '#cancelledTable',
                     "{{ route($kind['r']['cancelled_json'], [], false) }}",
-                    '<span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Cancelled</span>',
+                    '<span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-1 text-[0.6875rem] font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Cancelled</span>',
                     false
                 );
             }
 
             $(function () {
-                $('[data-list-filter]').select2({ width: '100%', minimumResultsForSearch: 0 });
+                $('[data-list-filter]').select2({ width: '100%', minimumResultsForSearch: 8, dropdownCssClass: 'sppb-s2-dropdown' });
                 if (IS_ADDENDUM) showAdnSource(currentAdnSource);
             });
         </script>

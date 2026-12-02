@@ -124,7 +124,7 @@
     function approvalStatusBadge(row) {
         const isDark = document.documentElement.classList.contains("dark");
         const badge = (text, bg, color) =>
-            `<span style="background:${bg};color:${color};border:1px solid ${color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[11px] font-semibold whitespace-nowrap">${text}</span>`;
+            `<span style="background:${bg};color:${color};border:1px solid ${color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap">${text}</span>`;
         const doctype = (row.docid || "").match(/^[A-Z]+/)?.[0];
         if (["CS", "RP", "RFP", "RCA", "KO"].includes(doctype) && row.flag_imbudget && row.imbudgetid && row.status_imbudget !== "C") {
             return isDark
@@ -149,11 +149,11 @@
             P: ["On Progress", "bg-blue-100 text-blue-700 border-blue-200"],
         };
         const [label, cls] = map[status] ?? [status, "bg-slate-100 text-slate-600 border-slate-200"];
-        return `<span class="inline-block shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[11px] font-semibold whitespace-nowrap ${cls}">${label}</span>`;
+        return `<span class="inline-block shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap ${cls}">${label}</span>`;
     }
 
     function poStatusBadge(row) {
-        return `<span class="inline-block shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[11px] font-semibold whitespace-nowrap ${row.po_status_cls}">${row.po_status_label}</span>`;
+        return `<span class="inline-block shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap ${row.po_status_cls}">${row.po_status_label}</span>`;
     }
 
     function formatCurrency(value) {
@@ -229,7 +229,7 @@
                 { label: "Since", value: row.docdate },
                 { label: "Desc", value: row.infohd },
             ],
-            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd],
+            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd, row.created_name],
         },
         "approval-history": {
             icon: "📋", badgeBg: "bg-slate-100 dark:bg-slate-700",
@@ -242,7 +242,7 @@
                 { label: "Date", value: row.docdate },
                 { label: "Desc", value: row.infohd },
             ],
-            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd],
+            searchFields: row => [row.docid, row.cpnyid, row.departementid, row.infohd, row.created_name],
         },
         cs: {
             icon: "📄", badgeBg: "bg-amber-100 dark:bg-amber-900/30",
@@ -312,7 +312,7 @@
         const active = sortColumn === col;
         const icon = active ? (sortDirection === "asc" ? "▲" : "▼") : "⇅";
         const iconClass = active ? "text-slate-700 dark:text-slate-200" : "text-slate-300 dark:text-slate-600";
-        return `<th class="cursor-pointer select-none px-3 py-2 font-semibold transition-colors hover:text-slate-700 dark:hover:text-slate-300" data-sort="${col}">${label}<span class="ml-1 inline-block text-[10px] ${iconClass}">${icon}</span></th>`;
+        return `<th class="cursor-pointer select-none px-3 py-2 font-semibold transition-colors hover:text-slate-700 dark:hover:text-slate-300" data-sort="${col}">${label}<span class="ml-1 inline-block text-[0.625rem] ${iconClass}">${icon}</span></th>`;
     }
 
     function compareSortValues(a, b) {
@@ -328,6 +328,8 @@
             case "dept":    return field("Dept");
             case "date":    return field(dateLabel);
             case "desc":    return field("Desc");
+            case "creator": return (row.created_name || "").toString();
+            case "created": return (row.created_at || "").toString();
             case "status":  return (cfg.status ? cfg.status(row) : "").replace(/<[^>]*>/g, "").trim();
             default:        return "";
         }
@@ -349,7 +351,7 @@
         return `
             <div class="desc-cell">
                 <div class="desc-collapsed line-clamp-2">${raw}</div>
-                <button type="button" class="desc-toggle mt-1 hidden text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">See more detail</button>
+                <button type="button" class="desc-toggle mt-1 hidden text-[0.6875rem] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">See more detail</button>
             </div>
         `;
     }
@@ -371,16 +373,18 @@
             const get = label => (fields.find(f => f.label === label) || {}).value || "-";
 
             const titleCell = href
-                ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${title}</a>`
-                : `<span class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[11px] font-bold text-white dark:bg-blue-700">${title}</span>`;
+                ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">${title}</a>`
+                : `<span class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white dark:bg-blue-700">${title}</span>`;
 
             return `
                 <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30">
                     <td class="whitespace-nowrap px-3 py-2 align-top">${titleCell}</td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${row.created_label || "-"}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${get("Company")}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${get("Dept")}</td>
-                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${get(dateLabel)}</td>
                     <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">${renderDescCell(get("Desc"))}</td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${$("<i>").text(row.created_name || "").html()}</td>
+                    <td class="whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300">${get(dateLabel)}</td>
                     <td class="whitespace-nowrap px-3 py-2 align-top">${statusHtml}</td>
                 </tr>
             `;
@@ -392,10 +396,12 @@
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400">
                         <tr>
                             ${sortableHeader("docid", "Doc ID")}
+                            ${sortableHeader("created", "Created At")}
                             ${sortableHeader("company", "Company")}
                             ${sortableHeader("dept", "Dept")}
-                            ${sortableHeader("date", dateLabel)}
-                            ${sortableHeader("desc", "Desc")}
+                            ${sortableHeader("desc", "Purpose")}
+                            ${sortableHeader("creator", "Created By")}
+                            ${sortableHeader("date", dateLabel === "Since" ? "Waiting Since" : dateLabel)}
                             ${sortableHeader("status", "Status")}
                         </tr>
                     </thead>

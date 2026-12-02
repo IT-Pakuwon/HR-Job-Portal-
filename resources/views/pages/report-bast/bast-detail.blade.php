@@ -94,7 +94,7 @@
 
             <table id="bastTable" class="min-w-full text-sm text-gray-700 dark:text-gray-300">
 
-                <thead class="bg-gray-50 text-[11px] uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                <thead class="bg-gray-50 text-[0.6875rem] uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
                     <tr>
                         <th>Date</th>
                         <th>CS No</th>
@@ -221,7 +221,7 @@
                 </div>
 
                 ${data.sub ? `
-                    <div class="text-[11px] text-gray-500 text-left dark:text-gray-400">
+                    <div class="text-[0.6875rem] text-gray-500 text-left dark:text-gray-400">
                         ${data.sub}
                     </div>
                 ` : ''}

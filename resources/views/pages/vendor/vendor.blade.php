@@ -31,7 +31,7 @@
                 <table id="vendorsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             @if ($isAdmin)
                                 <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
@@ -79,7 +79,7 @@
                                 </div>
                                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
                                     <div class="sm:col-span-2">
-                                        <label for="vendor_id" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor ID</label>
+                                        <label for="vendor_id" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor ID</label>
                                         <div class="relative">
                                             <input type="text" id="vendor_id" name="vendor_id" placeholder="e.g. V0001"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500" required>
@@ -87,7 +87,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-4">
-                                        <label for="vendor_name" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor Name</label>
+                                        <label for="vendor_name" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendor Name</label>
                                         <div class="relative">
                                             <input type="text" id="vendor_name" name="vendor_name" placeholder="Registered company name"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500" required>
@@ -95,7 +95,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <label for="npwp" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">NPWP</label>
+                                        <label for="npwp" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">NPWP</label>
                                         <div class="relative">
                                             <input type="text" id="npwp" name="npwp" placeholder="Tax identification number"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -103,7 +103,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <label for="email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Email</label>
+                                        <label for="email" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Email</label>
                                         <div class="relative">
                                             <input type="email" id="email" name="email" placeholder="name@company.com"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -123,7 +123,7 @@
                                 </div>
                                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
                                     <div class="sm:col-span-6">
-                                        <label for="vendor_addr1" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Address Line 1</label>
+                                        <label for="vendor_addr1" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Address Line 1</label>
                                         <div class="relative">
                                             <input type="text" id="vendor_addr1" name="vendor_addr1" placeholder="Street, building, number"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -131,7 +131,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-4">
-                                        <label for="vendor_addr2" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Address Line 2</label>
+                                        <label for="vendor_addr2" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Address Line 2</label>
                                         <div class="relative">
                                             <input type="text" id="vendor_addr2" name="vendor_addr2" placeholder="District, city, province"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -139,7 +139,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-2">
-                                        <label for="post_cd" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Postal Code</label>
+                                        <label for="post_cd" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Postal Code</label>
                                         <div class="relative">
                                             <input type="text" id="post_cd" name="post_cd" placeholder="e.g. 12345"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -159,7 +159,7 @@
                                 </div>
                                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
                                     <div class="sm:col-span-3">
-                                        <label for="contact_person" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Person</label>
+                                        <label for="contact_person" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Person</label>
                                         <div class="relative">
                                             <input type="text" id="contact_person" name="contact_person" placeholder="Full name"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -167,7 +167,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <label for="contact_email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Email</label>
+                                        <label for="contact_email" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Email</label>
                                         <div class="relative">
                                             <input type="email" id="contact_email" name="contact_email" placeholder="name@company.com"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -175,7 +175,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <label for="contact_number1" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Number 1</label>
+                                        <label for="contact_number1" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Number 1</label>
                                         <div class="relative">
                                             <input type="text" id="contact_number1" name="contact_number1" placeholder="Mobile number"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -183,7 +183,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <label for="contact_number2" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Number 2</label>
+                                        <label for="contact_number2" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contact Number 2</label>
                                         <div class="relative">
                                             <input type="text" id="contact_number2" name="contact_number2" placeholder="Other mobile number"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -191,7 +191,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <label for="phone_number" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Phone Number</label>
+                                        <label for="phone_number" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Phone Number</label>
                                         <div class="relative">
                                             <input type="text" id="phone_number" name="phone_number" placeholder="Office phone"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">
@@ -199,7 +199,7 @@
                                         </div>
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <label for="fax_no" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Fax No</label>
+                                        <label for="fax_no" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Fax No</label>
                                         <div class="relative">
                                             <input type="text" id="fax_no" name="fax_no" placeholder="Fax number"
                                                 class="peer h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-300 hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-500">

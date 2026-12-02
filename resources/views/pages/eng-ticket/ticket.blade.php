@@ -18,7 +18,7 @@
         #ticketCalendar .fc-button-primary:focus, #ticketCalendar .fc-button-primary:not(:disabled):active:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #3b82f6) 20%, transparent); }
         #ticketCalendar .fc-button-primary:disabled { background: #f9fafb; border-color: #e5e7eb; color: #9ca3af; }
         #ticketCalendar .fc-col-header-cell { background: #f9fafb; }
-        #ticketCalendar .fc-col-header-cell-cushion { padding: .5rem; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+        #ticketCalendar .fc-col-header-cell-cushion { padding: .5rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
         #ticketCalendar .fc-day-today { background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 8%, transparent) !important; }
         #ticketCalendar .fc-event { border-radius: .375rem; cursor: pointer; }
         .dark #ticketCalendar .fc-toolbar-title { color: #f3f4f6; }
@@ -52,7 +52,7 @@
         }
 
         .ectk-tip-title {
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 700;
             color: #0f172a;
             margin-bottom: 6px;
@@ -63,7 +63,7 @@
             margin-bottom: 6px;
             padding: 2px 9px;
             border-radius: 9999px;
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 700;
             letter-spacing: 0.02em;
             text-transform: uppercase;
@@ -73,7 +73,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 12px;
+            font-size: 0.75rem;
             color: #475569;
             margin-bottom: 4px;
         }
@@ -157,7 +157,7 @@
                     {{-- Search --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Search
 
@@ -171,7 +171,7 @@
                     {{-- Status --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Status
 
@@ -193,7 +193,7 @@
                     {{-- Workflow --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Workflow
 
@@ -222,7 +222,7 @@
                     {{-- Category --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Category
 
@@ -248,7 +248,7 @@
                     {{-- Ticket Type --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Ticket Type
 
@@ -272,7 +272,7 @@
                     {{-- Company --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Company
 
@@ -298,7 +298,7 @@
                     {{-- Date From --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Date From
 
@@ -312,7 +312,7 @@
                     {{-- Date To --}}
                     <div>
 
-                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 
                             Date To
 
@@ -413,7 +413,7 @@
                     <thead>
 
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
 
                             <th class="px-4 py-3 text-left font-medium">
                                 No
@@ -506,7 +506,7 @@
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">
                                     Pending My Approval
                                 </h3>
-                                <p class="text-[11px] text-gray-400 dark:text-gray-500">
+                                <p class="text-[0.6875rem] text-gray-400 dark:text-gray-500">
                                     Tickets waiting for your decision
                                 </p>
                             </div>
@@ -992,13 +992,13 @@
                                 <button type="button" id="ticketActionBtn"
                                     class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-gray-300 hover:bg-gray-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-[#111827] dark:text-gray-200 dark:hover:bg-[#182132]">
 
-                                    <i class="ti ti-bolt text-[17px]"></i>
+                                    <i class="ti ti-bolt text-[1.0625rem]"></i>
 
                                     <span>
                                         Actions
                                     </span>
 
-                                    <i class="ti ti-chevron-down text-[15px]"></i>
+                                    <i class="ti ti-chevron-down text-[0.9375rem]"></i>
 
                                 </button>
 
@@ -1014,7 +1014,7 @@
                             <button type="button" id="btn_print_ticket"
                                 class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-gray-300 hover:bg-gray-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-[#111827] dark:text-gray-200 dark:hover:bg-[#182132]">
 
-                                <i class="ti ti-printer text-[16px]"></i>
+                                <i class="ti ti-printer text-[1rem]"></i>
 
                                 <span>
                                     Print
@@ -1025,7 +1025,7 @@
                             <button type="button"
                                 class="itm-close btn-close-modal inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 hover:shadow-lg dark:border-white/[0.06] dark:bg-[#111827] dark:text-gray-300 dark:hover:bg-rose-500/10">
 
-                                <i class="ti ti-x text-[18px]"></i>
+                                <i class="ti ti-x text-[1.125rem]"></i>
 
                             </button>
 
@@ -1331,7 +1331,7 @@
                                         class="ticket-detail-tab active inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200"
                                         data-tab="tracking">
 
-                                        <i class="fa-solid fa-clock-rotate-left text-[12px]"></i>
+                                        <i class="fa-solid fa-clock-rotate-left text-[0.75rem]"></i>
 
                                         Tracking
 
@@ -1341,7 +1341,7 @@
                                         class="ticket-detail-tab inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200"
                                         data-tab="discussion">
 
-                                        <i class="fa-solid fa-comments text-[12px]"></i>
+                                        <i class="fa-solid fa-comments text-[0.75rem]"></i>
 
                                         Discussion
 
@@ -1351,7 +1351,7 @@
                                         class="ticket-detail-tab inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200"
                                         data-tab="attachments">
 
-                                        <i class="fa-solid fa-paperclip text-[12px]"></i>
+                                        <i class="fa-solid fa-paperclip text-[0.75rem]"></i>
 
                                         Attachments
 
@@ -1361,7 +1361,7 @@
                                         class="ticket-detail-tab inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200"
                                         data-tab="approval">
 
-                                        <i class="fa-solid fa-stamp text-[12px]"></i>
+                                        <i class="fa-solid fa-stamp text-[0.75rem]"></i>
 
                                         Approval
 

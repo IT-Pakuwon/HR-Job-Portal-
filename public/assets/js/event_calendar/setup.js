@@ -151,7 +151,7 @@ const EventLocationSetupApp = {
                         if (type !== 'display') return data;
 
                         const chips = data.split(',').map((v) => v.trim()).filter(Boolean)
-                            .map((name) => `<span class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">${EventLocationSetupApp.escapeHtml(name)}</span>`)
+                            .map((name) => `<span class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">${EventLocationSetupApp.escapeHtml(name)}</span>`)
                             .join('');
 
                         return `<div class="flex flex-wrap gap-1">${chips}</div>`;

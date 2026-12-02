@@ -19,6 +19,7 @@ use App\Models\ViewDasAll;
 use App\Models\ViewJobApply;
 use App\Models\ViewtrPurch;
 use App\Models\Viewtrxall;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -28,6 +29,54 @@ use Vinkla\Hashids\Facades\Hashids;
 
 class ApprovalDashboardController extends Controller
 {
+    // doctype => [document table, number column, screen url, requester column, description column]
+    // SIA has no requestname / workdescription: the PIC and the event type fill those two slots
+    private const TENANCY_SOURCES = [
+        'SIK' => ['trsik', 'siknbr', '/tenant-support/sik', 'requestname', 'workdescription'],
+        'SIMKB' => ['trsimkb', 'simkbnbr', '/tenant-support/simkb', 'requestname', 'workdescription'],
+        'SIA' => ['trsia', 'sianbr', '/tenant-support/sia', 'requestpenanggungjawab', 'eventtype'],
+    ];
+
+    // screen url of a list row => [connection, table] that holds its creation time (the list views carry none)
+    private const CREATED_SOURCES = [
+        '/showpersonnels' => ['pgsql3', 'hr_trx_prf'],
+        '/shownews' => ['pgsql3', 'trx_news'],
+        '/showtasks' => ['pgsql3', 'task_trx_task'],
+        '/showstos' => ['pgsql3', 'hr_ms_sto'],
+        '/showchangestos' => ['pgsql3', 'hr_ms_request_change_sto'],
+        '/showcareers' => ['mysql3', 'hr_trx_job_apply'],
+        '/showsppbs' => ['pgsql', 'tr_sppb'],
+        '/showsppjs' => ['pgsql', 'tr_sppj'],
+        '/showsppks' => ['pgsql', 'tr_sppk'],
+        '/showsppts' => ['pgsql', 'tr_sppt'],
+        '/showcs' => ['pgsql', 'tr_cs'],
+        '/showbudgets' => ['pgsql', 'ms_budget_hd'],
+        '/showwos' => ['pgsql', 'tr_wo'],
+        '/showspbs' => ['pgsql', 'tr_spb'],
+        '/showreceipt' => ['pgsql', 'tr_receipt'],
+        '/showbast' => ['pgsql', 'tr_bast'],
+        '/showcalr' => ['pgsql', 'tr_calr'],
+        '/showissue' => ['pgsql', 'tr_issue'],
+        '/showitemreq' => ['pgsql', 'tr_item_req'],
+        '/showimbudgets' => ['pgsql', 'tr_imbudget'],
+        '/showrfp' => ['pgsql', 'tr_rfp'],
+        '/showrfpnonpurch' => ['pgsql', 'tr_rfp_nonpurchase'],
+        '/showimbudgetnonpurch' => ['pgsql', 'tr_imbudget_nonpurchase'],
+        '/showcalrnonpurch' => ['pgsql', 'tr_calr_nonpurchase'],
+        '/showitrecommendation' => ['pgsql5', 'tr_itrecommend'],
+        '/showaccessrequest' => ['pgsql5', 'tr_access'],
+        '/showticket' => ['pgsql5', 'tr_ticket'],
+        '/showoprtekticket' => ['pgsql5', 'tr_ticket'],
+        '/showparkingregistration' => ['pgsql5', 'tr_parking_registration'],
+        '/showbookingcar' => ['pgsql5', 'tr_booking_car'],
+        '/showvouchertaxi' => ['pgsql5', 'tr_voucher_taxi'],
+        '/showtransfervp' => ['pgsql5', 'tr_vpl_transfer'],
+        '/showreceivevp' => ['pgsql5', 'tr_vpl_receive'],
+        '/showusagevp' => ['pgsql5', 'tr_vpl_usage'],
+        '/showsettlementvp' => ['pgsql5', 'tr_vpl_settlement'],
+        '/training-list/my' => ['pgsql5', 'tr_lnd_training_registration'],
+    ];
+
     public function summaryJson(Request $request)
     {
         abort_unless($request->ajax(), 404);
@@ -208,6 +257,10 @@ class ApprovalDashboardController extends Controller
      * Same rules the Tenant Support screens use: a pending step is accesstype=Approve, progressapproval=1,
      * aprvresult=P on an active (status A) line; an approved step is progressapproval=2, aprvresult=A.
      * The username column can hold a comma-separated list, hence FIND_IN_SET.
+     *
+     * The user's lines are read first, on their own: joining them straight to the document tables is slow, and most
+     * users have no line at all. Documents are looked up only for the lines found, and the finished list is kept for
+     * a minute under a fingerprint of those lines (same idea as the tr_approval list).
      */
     private function getTenancyApprovals(Request $request, string $status): Collection
     {
@@ -224,80 +277,154 @@ class ApprovalDashboardController extends Controller
         }
 
         $username = strtolower(trim((string) $user->username));
-        $out = collect();
+        $types = array_keys(self::TENANCY_SOURCES);
 
-        $sources = [
-            'SIK' => ['trsik', 'siknbr', '/tenant-support/sik'],
-            'SIMKB' => ['trsimkb', 'simkbnbr', '/tenant-support/simkb'],
-            'SIA' => ['trsia', 'sianbr', '/tenant-support/sia'],
-        ];
-        // SIA has no requestname / workdescription: the PIC and the event type fill those two slots
-        $infoCols = ['SIA' => ['requestpenanggungjawab', 'eventtype']];
+        if ($doctype !== '') {
+            $types = array_values(array_intersect($types, [$doctype]));
+        }
+
+        if (!$types) {
+            return collect();
+        }
+
+        try {
+            $lines = $this->tenancyApprovalLines($username, $types, $status);
+        } catch (\Throwable $e) {
+            Log::warning('approvalDashboard tenancy lines failed', ['err' => $e->getMessage()]);
+
+            return collect();
+        }
+
+        if ($lines->isEmpty()) {
+            return collect();
+        }
+
+        $key = 'apprten:'.md5($username.'|'.$status.'|'.$doctype.'|'.json_encode($lines));
+
+        if (!$request->boolean('fresh') && ($cached = Cache::get($key)) !== null) {
+            return $cached;
+        }
+
+        [$built, $complete] = $this->buildTenancyApprovals($lines, $status);
+
+        // a list with a failed lookup is shown once but not kept, so the next request tries again
+        if ($complete) {
+            Cache::put($key, $built, 60);
+        }
+
+        return $built;
+    }
+
+    // The tenancy approval lines naming this user for one status (the cheap first step).
+    private function tenancyApprovalLines(string $username, array $types, string $status): Collection
+    {
+        return DB::connection('mysql5')
+            ->table('trapproval')
+            ->whereIn('doctype', $types)
+            ->where('accesstype', 'Approve')
+            ->where('status', 'A')
+            ->where('progressapproval', $status === 'P' ? 1 : 2)
+            ->where('aprvresult', $status === 'P' ? 'P' : 'A')
+            ->whereRaw("FIND_IN_SET(?, REPLACE(username, ' ', '')) > 0", [$username])
+            ->orderBy('id')
+            ->get(['doctype', 'refnbr', 'siteid', 'aprvdatebefore', 'aprvdateafter']);
+    }
+
+    /** @return array{0: Collection, 1: bool} the list rows, and false when a document lookup failed */
+    private function buildTenancyApprovals(Collection $lines, string $status): array
+    {
+        $out = collect();
+        $complete = true;
 
         // msdepartment has one row per doctype/site; collapse to one name per department+site
         $deptNames = DB::connection('mysql5')->table('msdepartment')
             ->selectRaw('departmentid, siteid, min(departmentname) as departmentname')
             ->groupBy('departmentid', 'siteid');
 
-        foreach ($sources as $type => [$docTable, $nbrCol, $url]) {
-            if ($doctype !== '' && $doctype !== $type) {
+        // the database compares these codes ignoring case and trailing spaces, so the PHP match must too
+        $docKey = fn ($nbr, $site) => strtoupper(rtrim((string) $nbr)).'|'.strtoupper(rtrim((string) $site));
+        $linesByType = $lines->groupBy(fn ($l) => strtoupper(rtrim((string) $l->doctype)));
+
+        foreach (self::TENANCY_SOURCES as $type => [$docTable, $nbrCol, $url, $nameCol, $descCol]) {
+            $typeLines = $linesByType->get($type);
+
+            if (!$typeLines) {
                 continue;
             }
-
-            [$nameCol, $descCol] = $infoCols[$type] ?? ['requestname', 'workdescription'];
 
             try {
-                $q = DB::connection('mysql5')
-                    ->table('trapproval as t')
-                    ->join("{$docTable} as d", function ($j) use ($nbrCol) {
-                        $j->on("d.{$nbrCol}", '=', 't.refnbr')->on('d.siteid', '=', 't.siteid');
-                    })
-                    ->leftJoin('mscompany as c', 'c.id', '=', 'd.companyid')
-                    ->leftJoin('mstenant as tn', 'tn.id', '=', 'd.tenantid')
-                    ->leftJoinSub($deptNames, 'dp', function ($j) {
-                        $j->on('dp.departmentid', '=', 'd.departmentid')->on('dp.siteid', '=', 'd.siteid');
-                    })
-                    ->where('t.doctype', $type)
-                    ->where('t.accesstype', 'Approve')
-                    ->where('t.status', 'A')
-                    ->whereRaw("FIND_IN_SET(?, REPLACE(t.username, ' ', '')) > 0", [$username]);
+                $docs = collect();
 
-                if ($status === 'P') {
-                    $q->where('t.progressapproval', 1)->where('t.aprvresult', 'P');
-                } else {
-                    $q->where('t.progressapproval', 2)->where('t.aprvresult', 'A');
+                foreach ($typeLines->pluck('refnbr')->unique()->chunk(900) as $chunk) {
+                    $docs = $docs->concat(
+                        DB::connection('mysql5')
+                            ->table("{$docTable} as d")
+                            ->leftJoin('mscompany as c', 'c.id', '=', 'd.companyid')
+                            ->leftJoin('mstenant as tn', 'tn.id', '=', 'd.tenantid')
+                            ->leftJoinSub($deptNames, 'dp', function ($j) {
+                                $j->on('dp.departmentid', '=', 'd.departmentid')->on('dp.siteid', '=', 'd.siteid');
+                            })
+                            ->whereIn("d.{$nbrCol}", $chunk->values()->all())
+                            ->select([
+                                'd.id', "d.{$nbrCol} as docid", 'd.siteid', 'd.companyid', 'c.companyname', 'd.departmentid', 'dp.departmentname', 'tn.storename',
+                                "d.{$nameCol} as requestname", "d.{$descCol} as workdescription", 'd.created_user', 'd.created_datetime',
+                            ])
+                            ->get()
+                    );
                 }
-
-                $rows = $q->select([
-                    'd.id', "d.{$nbrCol} as docid", 'd.companyid', 'c.companyname', 'd.departmentid', 'dp.departmentname', 'tn.storename',
-                    "d.{$nameCol} as requestname", "d.{$descCol} as workdescription", 't.aprvdatebefore', 't.aprvdateafter',
-                ])->get();
             } catch (\Throwable $e) {
                 Log::warning('approvalDashboard tenancy fetch failed', ['type' => $type, 'err' => $e->getMessage()]);
+                $complete = false;
 
                 continue;
             }
 
-            foreach ($rows as $r) {
-                $info = trim((string) $r->requestname);
-                $desc = trim(preg_replace('/\s+/', ' ', (string) $r->workdescription));
+            // documents raised by a tenant account show the tenant's name, not the login
+            $userKey = fn ($username) => strtolower(trim((string) $username));
+            $tenantUsers = collect();
 
-                $out->push([
-                    'hid' => Hashids::encode($r->id),
-                    'docid' => $r->docid,
-                    'docdate' => $status === 'P' ? $r->aprvdatebefore : $r->aprvdateafter,
-                    'cpnyid' => trim((string) ($r->companyname ?: $r->companyid)),
-                    'departementid' => trim((($r->departmentname ?: $r->departmentid).' - '.trim((string) $r->storename)), ' -'),
-                    'infohd' => trim($info.($desc !== '' ? ' - '.mb_strimwidth($desc, 0, 120, '…') : ''), ' -'),
-                    'url' => $url,
-                    'query' => null,
-                    'status' => $status,
-                ]);
+            try {
+                foreach ($docs->pluck('created_user')->filter()->unique()->chunk(900) as $chunk) {
+                    $tenantUsers = $tenantUsers->union(
+                        DB::connection('mysql5')->table('msusertenant')
+                            ->whereIn('username', $chunk->values()->all())
+                            ->get(['username', 'name'])
+                            ->mapWithKeys(fn ($u) => [$userKey($u->username) => trim((string) $u->name)])
+                    );
+                }
+            } catch (\Throwable $e) {
+                Log::warning('approvalDashboard tenant users failed', ['type' => $type, 'err' => $e->getMessage()]);
+                $complete = false;
+            }
+
+            $docsByKey = $docs->groupBy(fn ($d) => $docKey($d->docid, $d->siteid));
+
+            foreach ($typeLines as $line) {
+                foreach ($docsByKey->get($docKey($line->refnbr, $line->siteid), []) as $r) {
+                    $info = trim((string) $r->requestname);
+                    $desc = trim(preg_replace('/\s+/', ' ', (string) $r->workdescription));
+
+                    $out->push([
+                        'hid' => Hashids::encode($r->id),
+                        'docid' => $r->docid,
+                        'docdate' => $status === 'P' ? $line->aprvdatebefore : $line->aprvdateafter,
+                        'cpnyid' => trim((string) ($r->companyname ?: $r->companyid)),
+                        'departementid' => trim((($r->departmentname ?: $r->departmentid).' - '.trim((string) $r->storename)), ' -'),
+                        'infohd' => trim($info.($desc !== '' ? ' - '.mb_strimwidth($desc, 0, 120, '…') : ''), ' -'),
+                        'created_user' => $r->created_user ?? null,
+                        'created_name' => $tenantUsers->has($userKey($r->created_user))
+                            ? (trim((string) $r->storename) ?: $tenantUsers->get($userKey($r->created_user)))
+                            : null,
+                        'url' => $url,
+                        'query' => null,
+                        'status' => $status,
+                    ] + $this->createdFields($r->created_datetime));
+                }
             }
         }
 
         // one document may match several lines of the same user (e.g. extra approver levels)
-        return $out->unique(fn ($r) => $r['docid'])->values();
+        return [$this->attachCreatorNames($out->unique(fn ($r) => $r['docid'])->values()), $complete];
     }
 
     private function getPgApprovalCollection(Request $request, string $status): Collection
@@ -453,6 +580,7 @@ class ApprovalDashboardController extends Controller
             'infohd',
             'url',
             'docid',
+            'created_user',
         ];
 
         $fetch = function (
@@ -522,7 +650,8 @@ class ApprovalDashboardController extends Controller
                                 'cpny_id_site as cpnyid',
                                 'department_id as departementid',
                                 'purpose_descr as infohd',
-                                'docid'
+                                'docid',
+                                'created_by as created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showbookingcar']))
@@ -555,7 +684,8 @@ class ApprovalDashboardController extends Controller
                                 'cpny_id as cpnyid',
                                 'department_id as departementid',
                                 'purpose_descr as infohd',
-                                'docid'
+                                'docid',
+                                'created_by as created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showvouchertaxi']))
@@ -583,7 +713,7 @@ class ApprovalDashboardController extends Controller
                             ->table($csFetchTable)
                             ->whereIn('csid', $chunk->all())
                             ->whereNull('deleted_at')
-                            ->select('id', 'csdate as docdate', 'cpny_id as cpnyid', 'department_id as departementid', 'keperluan as infohd', 'csid as docid')
+                            ->select('id', 'csdate as docdate', 'cpny_id as cpnyid', 'department_id as departementid', 'keperluan as infohd', 'csid as docid', 'created_by as created_user')
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showcs']))
                     );
@@ -615,7 +745,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'transfer_remark as infohd',
-                                'transfer_id as docid'
+                                'transfer_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showtransfervp']))
@@ -648,7 +779,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'receive_remark as infohd',
-                                'receive_id as docid'
+                                'receive_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showreceivevp']))
@@ -681,7 +813,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'usage_remark as infohd',
-                                'usage_id as docid'
+                                'usage_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showusagevp']))
@@ -714,7 +847,8 @@ class ApprovalDashboardController extends Controller
                                 'cpnyid',
                                 'department as departementid',
                                 'settlement_remark as infohd',
-                                'settlement_id as docid'
+                                'settlement_id as docid',
+                                'created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showsettlementvp']))
@@ -749,7 +883,8 @@ class ApprovalDashboardController extends Controller
                                 'tr.cpny_id as cpnyid',
                                 'tr.department_id as departementid',
                                 DB::raw("coalesce(evt.training_name, 'Training') || ' - ' || tr.user_registration as infohd"),
-                                'tr.training_regist_id as docid'
+                                'tr.training_regist_id as docid',
+                                'tr.created_by as created_user'
                             )
                             ->get()
                             ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/training-list/my']))
@@ -796,12 +931,14 @@ class ApprovalDashboardController extends Controller
                 $query = str_starts_with($docidKey, 'TRN') ? '?tab=approvals' : null;
 
                 return [
+                    '_id' => $r->id,
                     'hid' => Hashids::encode($r->id),
                     'docid' => $r->docid,
                     'docdate' => $approval['aprv_datebefore'] ?? null,
                     'cpnyid' => $r->cpnyid,
                     'departementid' => $r->departementid,
                     'infohd' => $r->infohd,
+                    'created_user' => $r->created_user ?? null,
                     'url' => $url,
                     'query' => $query,
                     'status' => $status,
@@ -830,7 +967,8 @@ class ApprovalDashboardController extends Controller
             ->sortByDesc(fn ($r) => $r['docdate'] ?? '')
             ->values();
 
-        $data = $this->attachIMBudgetInfo($data);
+        $data = $this->attachCreatorNames($this->attachIMBudgetInfo($this->attachCreatedAt($data)));
+        $data = $this->attachBudgetPurpose($data, $purchConn);
 
         if ($status === 'P') {
             $data = $this->attachWaitingApprovers($data, $aprConn, $tblApr, $resolveGroup);
@@ -845,6 +983,117 @@ class ApprovalDashboardController extends Controller
         ]);
 
         return $data;
+    }
+
+    /** Budget documents (BD) have no purpose text of their own: "Budget Department <budget's department> <perpost>". */
+    private function attachBudgetPurpose(Collection $data, string $conn): Collection
+    {
+        $key = fn ($docid) => strtoupper(trim((string) $docid));
+        $docids = $data->pluck('docid')->filter(fn ($id) => preg_match('/^BD\d/', $key($id)))->values();
+
+        if ($docids->isEmpty()) {
+            return $data;
+        }
+
+        try {
+            $budgets = collect();
+
+            foreach ($docids->chunk(1000) as $chunk) {
+                $budgets = $budgets->concat(
+                    DB::connection($conn)
+                        ->table('ms_budget_hd')
+                        ->whereIn('budget_id', $chunk->values()->all())
+                        ->whereNull('deleted_at')
+                        ->get(['budget_id', 'department_fin_id', 'perpost'])
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalDashboard budget purpose failed', ['err' => $e->getMessage()]);
+
+            return $data;
+        }
+
+        $budgets = $budgets->keyBy(fn ($b) => $key($b->budget_id));
+
+        return $data->map(function ($r) use ($budgets, $key) {
+            if ($budget = $budgets->get($key($r['docid']))) {
+                $r['infohd'] = implode(' ', array_filter(['Budget Department', trim((string) $budget->department_fin_id), trim((string) $budget->perpost)]));
+            }
+
+            return $r;
+        });
+    }
+
+    /** Adds `created_at` / `created_label` from each document's own table, and drops the temporary `_id`. */
+    private function attachCreatedAt(Collection $data): Collection
+    {
+        $found = [];
+
+        foreach ($data->groupBy('url') as $url => $rows) {
+            if (!isset(self::CREATED_SOURCES[$url])) {
+                continue;
+            }
+
+            [$conn, $table] = self::CREATED_SOURCES[$url];
+
+            try {
+                foreach ($rows->pluck('_id')->unique()->chunk(1000) as $chunk) {
+                    $docs = DB::connection($conn)->table($table)->whereIn('id', $chunk->values()->all())->get(['id', 'created_at']);
+
+                    foreach ($docs as $doc) {
+                        $found[$url][$doc->id] = $doc->created_at;
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning('approvalDashboard created at failed', ['table' => $table, 'err' => $e->getMessage()]);
+            }
+        }
+
+        return $data->map(function ($r) use ($found) {
+            $createdAt = $found[$r['url']][$r['_id']] ?? null;
+            unset($r['_id']);
+
+            return $r + $this->createdFields($createdAt);
+        });
+    }
+
+    /** `created_at` sorts as text, `created_label` is what the list shows. */
+    private function createdFields($value): array
+    {
+        $at = substr((string) $value, 0, 16);
+
+        return [
+            'created_at' => $at ?: null,
+            'created_label' => $at ? Carbon::parse($at)->format('d M Y H:i') : null,
+        ];
+    }
+
+    /** Adds `created_name` (unless already set): the full name of the document's creator, or the username when there is no such portal user. */
+    private function attachCreatorNames(Collection $data): Collection
+    {
+        $key = fn ($username) => strtolower(trim((string) $username));
+        $usernames = $data->pluck('created_user')->map($key)->filter()->unique()->values();
+        $names = collect();
+
+        try {
+            foreach ($usernames->chunk(1000) as $chunk) {
+                $names = $names->union(
+                    \App\Models\User::query()
+                        ->whereIn(DB::raw('lower(username)'), $chunk->values()->all())
+                        ->get(['username', 'name'])
+                        ->mapWithKeys(fn ($u) => [$key($u->username) => $u->name])
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalDashboard creator names failed', ['err' => $e->getMessage()]);
+        }
+
+        return $data->map(function ($r) use ($names, $key) {
+            $r['created_name'] = ($r['created_name'] ?? null)
+                ?: ($names->get($key($r['created_user'] ?? '')) ?: trim((string) ($r['created_user'] ?? '')));
+
+            return $r;
+        });
     }
 
     /**

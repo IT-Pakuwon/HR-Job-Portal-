@@ -7,9 +7,9 @@ use App\Models\MsProject;
 use App\Models\MsProjectStatus;
 use App\Models\MsTaskTag;
 use App\Models\MsTeam;
-use App\Models\SysUserRole;
 use App\Models\TrFavorite;
 use App\Models\TrProject;
+use App\Models\TrProjectMessage;
 use App\Models\TrProjectPic;
 use App\Models\TrProjectStatusTeam;
 use App\Models\TrProjectTag;
@@ -17,7 +17,6 @@ use App\Models\TrProjectTask;
 use App\Models\TrProjectTeam;
 use App\Models\TrTeamMember;
 use App\Models\User;
-use App\Models\TrProjectMessage;
 use App\Services\PmActivityLogger;
 use App\Services\PmChatNotify;
 use App\Services\PmChatUnread;
@@ -37,7 +36,7 @@ class PmProjectController extends Controller
 
     private function hasProjectAccess(): bool
     {
-        return (bool) Auth::user()?->hasRole('PROJECTACCESS');
+        return (bool) Auth::user()?->hasProjectAccess();
     }
 
     // PROADMINACCESS holders see every Team/Project module-wide, bypassing
@@ -52,9 +51,9 @@ class PmProjectController extends Controller
         return $this->hasProjectAccess() || $this->hasAdminAccess();
     }
 
-    // Creating Projects and managing them (edit, stage, link, archive,
-    // portfolio stages) is PROADMINACCESS work. PROJECTACCESS holders work
-    // on Tasks only (see RequiresTaskAccess).
+    // Anyone with Project access can create a Project. Managing one (edit, stage,
+    // link, archive, portfolio stages) is PROADMINACCESS work; otherwise
+    // the others work on Tasks (see RequiresTaskAccess).
     private function canManageProjects(): bool
     {
         return $this->hasAdminAccess();
@@ -62,11 +61,11 @@ class PmProjectController extends Controller
 
     private function assertCanManageProjects(): void
     {
-        abort_unless($this->canManageProjects(), 403, 'Only Project admins (PROADMINACCESS) can create or change projects.');
+        abort_unless($this->canManageProjects(), 403, 'Only Project admins (PROADMINACCESS) can change projects.');
     }
 
     // Teams the current user can see Projects for. PROADMINACCESS holders
-    // get every active Team; everyone else must hold PROJECTACCESS (module
+    // get every active Team; everyone else must have Project access (module
     // access) and be an explicit tr_team_member (Captain or Member) of the
     // Team — Teams are not department-scoped like the old ms_group.
     private function myTeams()
@@ -162,14 +161,14 @@ class PmProjectController extends Controller
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects(), ...$this->guessLanding()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canBrowse(), ...$this->guessLanding()]);
     }
 
     public function kanban()
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canManageProjects(), ...$this->guessLanding()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'kanban', 'canCreateProject' => $this->canBrowse(), ...$this->guessLanding()]);
     }
 
     // What the page will most likely land on: the user's first starred Team,
@@ -194,7 +193,7 @@ class PmProjectController extends Controller
     {
         abort_unless($this->canBrowse(), 403);
 
-        return view('pages.projectmanagement.projects', ['initialTab' => 'calendar','canCreateProject' => $this->canManageProjects()]);
+        return view('pages.projectmanagement.projects', ['initialTab' => 'calendar', 'canCreateProject' => $this->canBrowse()]);
     }
 
     // Starred Teams/Projects (username-scoped) — drives the sidebar's "pin
@@ -299,7 +298,7 @@ class PmProjectController extends Controller
                 continue;
             }
 
-            $dedupeKey = $picType . ':' . strtolower($refId);
+            $dedupeKey = $picType.':'.strtolower($refId);
             if ($seen->contains($dedupeKey)) {
                 continue;
             }
@@ -325,25 +324,13 @@ class PmProjectController extends Controller
         }
     }
 
-    // Every ms_user holding the PROJECTACCESS role — the People half of
-    // the Team(s) & PIC picker is org-wide (any project-access holder),
-    // not limited to members of the Project's own linked Teams.
-    private function projectAccessUsernames()
-    {
-        return SysUserRole::where('role_id', 'PROJECTACCESS')
-            ->where('status', 'A')
-            ->pluck('username')
-            ->map(fn ($u) => strtolower(trim($u)))
-            ->unique();
-    }
-
     // Validates a raw pic entries payload against the Project's own
     // (about-to-be-saved) team_ids: a TEAM entry must be one of those
-    // teams, a USER entry must hold PROJECTACCESS (org-wide, not
-    // constrained to those teams' membership — see projectAccessUsernames()).
+    // teams, a USER entry must have Project access (org-wide, not
+    // constrained to those teams' membership — see User::projectAccessUsernames()).
     private function validatePicEntries($entries, array $teamIds): void
     {
-        $accessUsernames = $this->projectAccessUsernames();
+        $accessUsernames = User::projectAccessUsernames();
 
         foreach ($entries as $entry) {
             $picType = strtoupper((string) ($entry['pic_type'] ?? ''));
@@ -366,12 +353,13 @@ class PmProjectController extends Controller
     }
 
     // People half of the Team(s) & PIC picker (New/Edit Project modal) —
-    // every user with PROJECTACCESS, org-wide.
+    // every active user with Project access, org-wide.
     public function picUsers()
     {
         abort_unless($this->canBrowse(), 403);
 
-        $users = User::whereIn(DB::raw('lower(username)'), $this->projectAccessUsernames()->all())
+        $users = User::whereIn(DB::raw('lower(username)'), User::projectAccessUsernames()->all())
+            ->where('status', 'A')
             ->orderBy('name')
             ->get(['username', 'name']);
 
@@ -610,9 +598,9 @@ class PmProjectController extends Controller
         abort_unless($this->canBrowse(), 403);
 
         $request->validate([
-            'doctype' => ['required', 'string', 'in:' . implode(',', TrProjectMessage::DOCTYPES)],
+            'doctype' => ['required', 'string', 'in:'.implode(',', TrProjectMessage::DOCTYPES)],
             'refnbr' => ['required', 'string', 'max:20'],
-            'level' => ['required', 'string', 'in:' . implode(',', PmChatNotify::LEVELS)],
+            'level' => ['required', 'string', 'in:'.implode(',', PmChatNotify::LEVELS)],
         ]);
         TrProjectTask::abortUnlessAccessible($request->doctype, $request->refnbr);
 
@@ -627,7 +615,7 @@ class PmProjectController extends Controller
         }
 
         // Rebuild the bell now instead of after its cache expires.
-        Cache::forget('doc_notif_' . $username);
+        Cache::forget('doc_notif_'.$username);
 
         return response()->json(['success' => true]);
     }
@@ -638,7 +626,7 @@ class PmProjectController extends Controller
         abort_unless($this->canBrowse(), 403);
 
         $request->validate([
-            'doctype' => ['required', 'string', 'in:' . implode(',', TrProjectMessage::DOCTYPES)],
+            'doctype' => ['required', 'string', 'in:'.implode(',', TrProjectMessage::DOCTYPES)],
             'refnbr' => ['required', 'string', 'max:20'],
             'last_id' => ['required', 'integer', 'min:1'],
         ]);
@@ -691,7 +679,7 @@ class PmProjectController extends Controller
 
     public function store(Request $request)
     {
-        $this->assertCanManageProjects();
+        abort_unless($this->canBrowse(), 403);
 
         $request->validate([
             'team_ids' => ['nullable', 'array'],
@@ -722,7 +710,7 @@ class PmProjectController extends Controller
             ?? (MsProjectStatus::where('status_id', 'NOTSTARTED')->exists() ? 'NOTSTARTED' : null);
 
         $auto = $this->nextAutonbr('PRJ', (int) $now->year, $now->format('m'), $username, 'Project');
-        $projectId = 'PRJ' . substr((string) $now->year, 2) . $now->format('m') . sprintf('%04d', $auto['next']);
+        $projectId = 'PRJ'.substr((string) $now->year, 2).$now->format('m').sprintf('%04d', $auto['next']);
 
         $project = DB::connection('pgsql5')->transaction(function () use ($request, $projectId, $username, $now, $statusId, $teamIds, $picEntries) {
             $project = MsProject::create([
@@ -807,7 +795,7 @@ class PmProjectController extends Controller
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
-            'canCreateProject' => $this->canManageProjects(),
+            'canCreateProject' => $this->canBrowse(),
             ...$scope,
         ]);
     }
@@ -827,7 +815,7 @@ class PmProjectController extends Controller
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'message',
-            'canCreateProject' => $this->canManageProjects(),
+            'canCreateProject' => $this->canBrowse(),
             'openProjectBoardId' => $project->project_id,
         ]);
     }

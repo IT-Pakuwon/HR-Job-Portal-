@@ -65,7 +65,7 @@
     .itm button.bg-slate-900:hover:not(:disabled) { background-color: var(--color-blue-700); }
 
     /* fields */
-    .itm label:not(:has(input, div, p, i, svg)):not(.dataTables_wrapper label) { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+    .itm label:not(:has(input, div, p, i, svg)):not(.dataTables_wrapper label) { font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
     .itm input:is(:not([type]), [type="text"], [type="search"], [type="date"], [type="datetime-local"], [type="time"], [type="number"], [type="password"], [type="email"], [type="tel"]):not(.select2-search__field):not(.ql-tooltip input):not(.dataTables_filter input),
     .itm select:not(.select2-hidden-accessible):not(.dataTables_length select), .itm textarea:not(.select2-search__field) {
         border: 1px solid #d1d5db; border-radius: .5rem; background-color: #fff; font-size: .875rem; color: #1f2937;
@@ -83,7 +83,7 @@
     .itm input.is-invalid, .itm textarea.is-invalid { border-color: #ef4444; }
 
     /* field titles written as divs */
-    .itm .itm-dialog div.mb-2.text-sm.font-medium { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+    .itm .itm-dialog div.mb-2.text-sm.font-medium { font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
 
     /* text editor */
     .itm .ql-toolbar.ql-snow { border-color: #d1d5db; border-radius: .5rem .5rem 0 0; background: #f9fafb; }
@@ -94,7 +94,7 @@
     .itm .itm-dialog label.border-dashed:hover, .itm .itm-dialog div.border-dashed.cursor-pointer:hover { border-color: var(--color-sky-400); background-color: var(--color-sky-50); }
 
     /* tables, including the ones the scripts build */
-    .itm .itm-dialog table:not(.ql-editor table) thead th { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+    .itm .itm-dialog table:not(.ql-editor table) thead th { font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
 
     /* ticket detail tabs */
     .itm .ticket-detail-tab.active { background: var(--color-blue-600); border-color: var(--color-blue-600); color: #fff; }

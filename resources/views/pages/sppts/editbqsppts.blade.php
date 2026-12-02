@@ -55,7 +55,7 @@
 
                     <div class="flex items-end gap-4">
                         <div class="flex-1">
-                            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <label class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 Import Excel
                             </label>
 

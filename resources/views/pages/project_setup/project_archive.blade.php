@@ -25,7 +25,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[720px] text-sm">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-5 py-3 font-semibold">Project</th>
                             <th class="px-5 py-3 font-semibold">Team(s)</th>
                             <th class="px-5 py-3 font-semibold">Created by</th>
@@ -53,7 +53,7 @@
                                 <td class="px-5 py-3 text-right">
                                     <button type="button" @click="restore(p)"
                                         class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-500/30 dark:text-emerald-300 dark:hover:bg-emerald-900/20">
-                                        <i class="fas fa-rotate-left text-[10px]"></i> Restore
+                                        <i class="fas fa-rotate-left text-[0.625rem]"></i> Restore
                                     </button>
                                 </td>
                             </tr>

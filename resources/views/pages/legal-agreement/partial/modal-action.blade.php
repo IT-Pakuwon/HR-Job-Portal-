@@ -32,11 +32,11 @@
                 <div class="agr-section rounded-xl border border-gray-100 p-5 dark:border-white/[0.06]">
                     <div class="agr-section-head justify-between">
                         <div class="flex items-center gap-2.5">
-                            <span class="agr-section-badge"><i class="fa-solid fa-users text-[11px]"></i></span>
+                            <span class="agr-section-badge"><i class="fa-solid fa-users text-[0.6875rem]"></i></span>
                             <p class="agr-section-title">PIC Assignment</p>
                         </div>
-                        <button type="button" class="agr-edit-toggle text-[11px] font-semibold text-blue-600 dark:text-blue-400" data-target="#action_pic_fields">
-                            <i class="fa-solid fa-pen text-[10px]"></i> Edit
+                        <button type="button" class="agr-edit-toggle text-[0.6875rem] font-semibold text-blue-600 dark:text-blue-400" data-target="#action_pic_fields">
+                            <i class="fa-solid fa-pen text-[0.625rem]"></i> Edit
                         </button>
                     </div>
                     <div id="action_pic_fields" class="mt-4 space-y-5">
@@ -55,7 +55,7 @@
             <div id="action_psm_step" class="agr-step hidden" data-step-key="psm">
                 <div class="agr-section rounded-xl border border-gray-100 p-5 dark:border-white/[0.06]">
                     <div class="agr-section-head">
-                        <span class="agr-section-badge"><i class="fa-solid fa-file-signature text-[11px]"></i></span>
+                        <span class="agr-section-badge"><i class="fa-solid fa-file-signature text-[0.6875rem]"></i></span>
                         <p class="agr-section-title">Document Info</p>
                     </div>
                     <p id="action_psm_hint" class="hidden mb-4 mt-3 text-xs text-slate-400"></p>
@@ -63,8 +63,8 @@
                         <div>
                             <div class="mb-2.5 flex items-center justify-between">
                                 <label class="agr-label mb-0!">No. PSM / Addendum</label>
-                                <button type="button" class="agr-edit-toggle text-[11px] font-semibold text-blue-600 dark:text-blue-400" data-target="#action_no_psm_or_addendum">
-                                    <i class="fa-solid fa-pen text-[10px]"></i> Edit
+                                <button type="button" class="agr-edit-toggle text-[0.6875rem] font-semibold text-blue-600 dark:text-blue-400" data-target="#action_no_psm_or_addendum">
+                                    <i class="fa-solid fa-pen text-[0.625rem]"></i> Edit
                                 </button>
                             </div>
                             <input type="text" id="action_no_psm_or_addendum" name="no_psm_or_addendum" class="agr-input agr-locked" readonly />
@@ -86,7 +86,7 @@
             <div id="action_notes_step" class="agr-step hidden" data-step-key="notes">
                 <div class="agr-section rounded-xl border border-gray-100 p-5 dark:border-white/[0.06]">
                     <div class="agr-section-head">
-                        <span class="agr-section-badge"><i class="fa-solid fa-message text-[11px]"></i></span>
+                        <span class="agr-section-badge"><i class="fa-solid fa-message text-[0.6875rem]"></i></span>
                         <p id="action_descr_label" class="agr-section-title">Notes</p>
                     </div>
                     <textarea id="action_response_descr" name="response_descr" rows="4" class="agr-textarea mt-4" placeholder="Notes..."></textarea>
@@ -96,7 +96,7 @@
             <div id="action_attachment_step" class="agr-step hidden" data-step-key="attachments">
                 <div class="agr-section rounded-xl border border-gray-100 p-5 dark:border-white/[0.06]">
                     <div class="agr-section-head">
-                        <span class="agr-section-badge"><i class="fa-solid fa-paperclip text-[11px]"></i></span>
+                        <span class="agr-section-badge"><i class="fa-solid fa-paperclip text-[0.6875rem]"></i></span>
                         <p id="action_attachment_label" class="agr-section-title">Attachments</p>
                     </div>
                     <div class="mt-4">

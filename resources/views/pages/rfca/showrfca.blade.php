@@ -370,7 +370,7 @@
                                             'border-b-2 border-transparent text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100'"
                                         class="flex-1 px-4 py-2 text-center text-sm font-medium">Comments
                                         <span id="commentCountBadge"
-                                            class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-indigo-500">0</span>
+                                            class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-white dark:bg-indigo-500">0</span>
                                     </button>
                                 </nav>
                             </header>

@@ -144,7 +144,7 @@
                 ])->filter(fn ($v, $k) => $menuItems->contains(fn ($i) => ($i['kind'] ?? 'panel') === $k));
             @endphp
             @if ($legend->count() > 1)
-                <div x-show="expanded" x-cloak class="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-400">
+                <div x-show="expanded" x-cloak class="flex items-center gap-3 text-[0.6875rem] text-gray-500 dark:text-gray-400">
                     @foreach ($legend as [$label, $dot])
                         <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full {{ $dot }}"></span>{{ $label }}</span>
                     @endforeach
@@ -182,11 +182,11 @@
                         </span>
                         @if (!empty($item['badge']))
                             <span x-show="badges['{{ $item['badge'] }}'] > 0" x-cloak x-text="badgeText('{{ $item['badge'] }}')"
-                                class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white shadow ring-2 ring-white dark:ring-gray-800"></span>
+                                class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-bold leading-none text-white shadow ring-2 ring-white dark:ring-gray-800"></span>
                         @endif
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-xs font-semibold text-gray-700 dark:text-gray-200">{{ $item['name'] }}</span>
-                            <span class="block truncate text-[11px] text-gray-400 dark:text-gray-500">{{ $item['desc'] }}</span>
+                            <span class="block truncate text-[0.6875rem] text-gray-400 dark:text-gray-500">{{ $item['desc'] }}</span>
                         </span>
                     @if (!empty($item['panel']))
                         </button>

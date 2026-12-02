@@ -206,7 +206,7 @@ class LegalAgreementNotificationService
         $this->sendAgreementMail(
             $agreement,
             new AgreementSurat1Mail($agreement),
-            $agreement->pic_email_penyewa,
+            $agreement->contactEmails(),
             array_merge($this->picLegalEmails($agreement), $this->picLeasingEmails($agreement)),
             array_filter([$this->creatorEmail($agreement)]),
             'Agreement Surat 1 Mail'
@@ -225,7 +225,7 @@ class LegalAgreementNotificationService
         $this->sendAgreementMail(
             $agreement,
             new AgreementSurat2Mail($agreement, $surat1SentDate),
-            $agreement->pic_email_penyewa,
+            $agreement->contactEmails(),
             array_merge($this->picLegalEmails($agreement), $this->picLeasingEmails($agreement)),
             array_filter([$this->creatorEmail($agreement)]),
             'Agreement Surat 2 Mail'

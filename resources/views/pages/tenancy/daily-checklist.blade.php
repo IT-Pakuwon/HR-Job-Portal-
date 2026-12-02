@@ -53,7 +53,7 @@
             <div class="relative overflow-x-auto" x-ignore>
                 <table id="checklistTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-center font-medium" style="text-align:center">Action</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Subject</th>
@@ -112,7 +112,7 @@
                                     <div>
                                         <div class="mb-1.5 flex items-center justify-between">
                                             <label class="text-xs font-semibold text-gray-600 dark:text-gray-300"><i class="fa-regular fa-comment-dots mr-1.5 text-gray-400"></i>Note <span class="font-normal text-gray-400">(optional)</span></label>
-                                            <span class="text-[11px] text-gray-400" x-text="note.length + ' / 1000'"></span>
+                                            <span class="text-[0.6875rem] text-gray-400" x-text="note.length + ' / 1000'"></span>
                                         </div>
                                         <textarea x-model="note" x-ref="askNote" rows="4" maxlength="1000" :placeholder="ask === 'cancel' ? 'Kenapa dibatalkan?' : 'Catatan untuk update ini…'"
                                             class="w-full resize-none rounded-xl border border-gray-200 bg-white p-3.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:focus:ring-blue-500/10"></textarea>
@@ -146,7 +146,7 @@
                                 <div class="relative" x-show="detail.can_status || detail.can_edit || detail.can_cancel">
                                     <button type="button" :disabled="busy" @click="menu = !menu"
                                         class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50">
-                                        <i class="fa-solid fa-bolt text-[14px]"></i><span>Actions</span><i class="fa-solid fa-chevron-down text-[11px] transition" :class="menu && 'rotate-180'"></i>
+                                        <i class="fa-solid fa-bolt text-[0.875rem]"></i><span>Actions</span><i class="fa-solid fa-chevron-down text-[0.6875rem] transition" :class="menu && 'rotate-180'"></i>
                                     </button>
                                     <div x-show="menu" x-cloak x-transition.opacity class="absolute right-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-white/[0.06] dark:bg-[#111827]">
                                         <button type="button" x-show="detail.can_status && detail.status !== 'P'" @click="menu = false; openAsk('status', 'P')" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-yellow-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-yellow-100 text-xs text-yellow-600 dark:bg-yellow-500/20"><i class="fa-solid fa-play"></i></span>In Progress</button>
@@ -157,7 +157,7 @@
                                         <button type="button" x-show="detail.can_cancel" @click="menu = false; openAsk('cancel')" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-red-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-xs text-red-600 dark:bg-red-500/20"><i class="fa-solid fa-ban"></i></span>Batalkan</button>
                                     </div>
                                 </div>
-                                <button type="button" @click="detail = null; ask = null" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200" aria-label="Close"><i class="fa-solid fa-xmark text-[16px]"></i></button>
+                                <button type="button" @click="detail = null; ask = null" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200" aria-label="Close"><i class="fa-solid fa-xmark text-[1rem]"></i></button>
                             </div>
                         </div>
 
@@ -180,7 +180,7 @@
                                             </div>
                                         </template>
                                     </div>
-                                    <p x-show="detail.can_status" class="mt-3 text-center text-[11px] text-gray-400">Klik status lain untuk memperbarui</p>
+                                    <p x-show="detail.can_status" class="mt-3 text-center text-[0.6875rem] text-gray-400">Klik status lain untuk memperbarui</p>
                                 </section>
                                 <section x-show="detail.status === 'X'" class="flex items-start gap-3 rounded-2xl border border-rose-100 bg-rose-50 px-5 py-4 text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
                                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white"><i class="fa-solid fa-ban"></i></span>
@@ -200,7 +200,7 @@
                                         <div class="flex min-w-0 items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0f172a]">
                                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid" :class="f[1]"></i></span>
                                             <div class="min-w-0">
-                                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400" x-text="f[0]"></p>
+                                                <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400" x-text="f[0]"></p>
                                                 <p class="mt-0.5 break-words text-sm font-semibold text-gray-800 dark:text-white" x-text="f[2]"></p>
                                             </div>
                                         </div>
@@ -230,10 +230,10 @@
                                 <div class="flex items-center gap-1 border-b border-gray-100 px-5 py-2.5 dark:border-white/10">
                                     <template x-for="t in [['activity', 'Tracking', 'fa-clock-rotate-left'], ['files', 'Attachments', 'fa-paperclip']]" :key="t[0]">
                                         <button type="button" @click="tab = t[0]"
-                                            class="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200"
+                                            class="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[0.8125rem] font-semibold transition-all duration-200"
                                             :class="tab === t[0] ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white'">
-                                            <i class="fa-solid text-[12px]" :class="t[2]"></i><span x-text="t[1]"></span>
-                                            <span class="rounded-full px-1.5 text-[10px]" :class="tab === t[0] ? 'bg-white/20' : 'bg-slate-100 dark:bg-white/10'"
+                                            <i class="fa-solid text-[0.75rem]" :class="t[2]"></i><span x-text="t[1]"></span>
+                                            <span class="rounded-full px-1.5 text-[0.625rem]" :class="tab === t[0] ? 'bg-white/20' : 'bg-slate-100 dark:bg-white/10'"
                                                 x-text="(t[0] === 'activity' ? (detail.activities || []) : (detail.attachments || [])).length"></span>
                                         </button>
                                     </template>
@@ -256,7 +256,7 @@
                                                         </div>
                                                         <div class="px-3 py-2">
                                                             <p class="truncate text-xs font-semibold text-gray-800 dark:text-white" :title="a.name" x-text="a.name"></p>
-                                                            <p class="truncate text-[11px] text-gray-400" x-text="a.user + ' · ' + a.time"></p>
+                                                            <p class="truncate text-[0.6875rem] text-gray-400" x-text="a.user + ' · ' + a.time"></p>
                                                         </div>
                                                     </a>
                                                     <button type="button" x-show="a.can_delete" @click="removeFile(a)" :disabled="busy" title="Hapus file" aria-label="Hapus file"
@@ -273,7 +273,7 @@
                                             <i class="fa-solid text-xs" :class="uploading ? 'fa-circle-notch fa-spin' : 'fa-plus'"></i><span x-text="uploading ? 'Mengunggah…' : 'Upload attachment'"></span>
                                             <input type="file" class="hidden" multiple accept=".jpg,.jpeg,.png,video/*" @change="addToDetail($event)">
                                         </label>
-                                        <p class="mt-2 text-center text-[11px] text-gray-400">JPG, JPEG, PNG atau video · maks. 5 MB per file</p>
+                                        <p class="mt-2 text-center text-[0.6875rem] text-gray-400">JPG, JPEG, PNG atau video · maks. 5 MB per file</p>
                                     </div>
                                 </div>
 
@@ -290,9 +290,9 @@
                                                     <div class="flex items-start justify-between gap-3">
                                                         <div class="min-w-0">
                                                             <div class="text-sm font-semibold text-gray-900 dark:text-white" x-text="tl(a).title"></div>
-                                                            <div class="mt-0.5 text-[11px] text-gray-400"><span x-text="a.user"></span> <span class="mx-1">•</span> <span x-text="a.time"></span></div>
+                                                            <div class="mt-0.5 text-[0.6875rem] text-gray-400"><span x-text="a.user"></span> <span class="mx-1">•</span> <span x-text="a.time"></span></div>
                                                         </div>
-                                                        <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-bold uppercase" :class="badge(a.status)" x-text="a.to"></span>
+                                                        <span class="shrink-0 rounded-full px-3 py-1 text-[0.6875rem] font-bold uppercase" :class="badge(a.status)" x-text="a.to"></span>
                                                     </div>
                                                     <div x-show="a.note" class="mt-3 whitespace-pre-line break-words rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200" x-text="a.note"></div>
                                                 </div>
@@ -359,7 +359,7 @@
                             <div class="flex min-h-[12rem] flex-1 flex-col">
                                 <div class="mb-1.5 flex items-center justify-between gap-2">
                                     <label for="dclDescription">Deskripsi</label>
-                                    <span class="text-[11px] text-gray-400" x-text="(form.description || '').length + ' / 5000'"></span>
+                                    <span class="text-[0.6875rem] text-gray-400" x-text="(form.description || '').length + ' / 5000'"></span>
                                 </div>
                                 <textarea id="dclDescription" x-model="form.description" maxlength="5000" class="w-full flex-1 resize-none px-3.5 py-2.5 leading-relaxed" placeholder="Detail hasil pengecekan…"></textarea>
                             </div>
@@ -402,7 +402,7 @@
                                 </div>
 
                                 <div>
-                                    <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">Status <span x-show="!form.eid" class="text-red-500">*</span></span>
+                                    <span class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Status <span x-show="!form.eid" class="text-red-500">*</span></span>
                                     <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Status">
                                         <template x-for="s in statusChoices" :key="s.key">
                                             <button type="button" role="radio" :aria-checked="form.status === s.key" @click="form.status = s.key; formErr = ''" :disabled="!!form.eid"
@@ -417,7 +417,7 @@
                                 <div>
                                     <div class="mb-1.5 flex items-center justify-between gap-2">
                                         <label for="dclRemarks">Remarks</label>
-                                        <span class="text-[11px] text-gray-400" x-text="(form.remarks || '').length + ' / 5000'"></span>
+                                        <span class="text-[0.6875rem] text-gray-400" x-text="(form.remarks || '').length + ' / 5000'"></span>
                                     </div>
                                     <textarea id="dclRemarks" x-model="form.remarks" rows="3" maxlength="5000" class="w-full resize-none px-3.5 py-2.5 leading-relaxed" placeholder="Catatan tambahan…"></textarea>
                                 </div>
@@ -440,7 +440,7 @@
                                 role="button" tabindex="0" @click="$refs.picker.click()" @keydown.enter.prevent="$refs.picker.click()">
                                 <i class="fa-solid fa-cloud-arrow-up text-xl text-blue-500"></i>
                                 <p class="text-sm font-semibold text-gray-700 dark:text-gray-200">Klik atau tarik file ke sini</p>
-                                <p class="text-[11px] text-gray-400">JPG, JPEG, PNG atau video · maks. 5 MB per file</p>
+                                <p class="text-[0.6875rem] text-gray-400">JPG, JPEG, PNG atau video · maks. 5 MB per file</p>
                             </div>
                             <input x-ref="picker" type="file" class="hidden" multiple accept=".jpg,.jpeg,.png,video/*" @change="pickFiles($event.target.files); $event.target.value = ''">
                         </div>
@@ -454,7 +454,7 @@
                                     </span>
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate text-xs font-semibold text-gray-800 dark:text-gray-100" :title="f.file.name" x-text="f.file.name"></p>
-                                        <p class="text-[11px] text-gray-400" x-text="fileSize(f.file.size)"></p>
+                                        <p class="text-[0.6875rem] text-gray-400" x-text="fileSize(f.file.size)"></p>
                                     </div>
                                     <button type="button" @click="dropFile(i)" :disabled="busy" aria-label="Buang file" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
@@ -614,7 +614,7 @@
                         },
                         columns: [
                             { data: null, orderable: false, className: 'text-center dt-body-center', render: (v, t, r) => r.can_status
-                                ? `<button type="button" class="js-update ${window.listCls.action.blue}"><i class="fa-solid fa-arrows-rotate text-[10px]"></i>Update</button>` : '' },
+                                ? `<button type="button" class="js-update ${window.listCls.action.blue}"><i class="fa-solid fa-arrows-rotate text-[0.625rem]"></i>Update</button>` : '' },
                             { data: 'date', render: v => `<span class="${window.listCls.doc}">${window.listDocText(esc(pretty(v)))}</span>` },
                             { data: 'subject', render: v => `<span class="block max-w-xs truncate" title="${esc(v)}">${esc(v)}</span>` },
                             { data: 'tenant', render: v => esc(v || '—') },

@@ -19,26 +19,38 @@ class TeamController extends Controller
 {
     use HasAutonbr;
 
-    // Only Captains-to-be and the Project admin can create a Team.
-    private function hasCaptainAccess(): bool
+    // Only the Project admin can create a Team.
+    private function canCreateTeam(): bool
     {
-        $user = Auth::user();
-
-        return (bool) $user?->hasRole('CAPTACCESS') || (bool) $user?->hasRole('PROADMINACCESS');
+        return (bool) Auth::user()?->hasRole('PROADMINACCESS');
     }
 
-    // Anyone reaching the module (Captain, Project admin or existing Project
-    // users) can browse.
+    // Project users and the Project admin can browse.
     private function canView(): bool
     {
-        return $this->hasCaptainAccess() || (bool) Auth::user()?->hasRole('PROJECTACCESS');
+        return $this->canCreateTeam() || (bool) Auth::user()?->hasProjectAccess();
     }
 
+    // Editing a Team (members, Captain, archive): its Captain or the Project
+    // admin.
     private function canManage(MsTeam $team): bool
     {
         $user = Auth::user();
 
         return $team->isCaptain($user->username) || $user->hasRole('PROADMINACCESS');
+    }
+
+    // Only people with Project access can be put in a Team. People already in
+    // the Team may stay even if they lost it, so an old Team can still be saved.
+    private function assertCanJoinTeam($members, $current = []): void
+    {
+        $lower = fn ($list) => collect($list)->map(fn ($u) => strtolower(trim($u)));
+
+        $missing = $lower($members)
+            ->diff($lower($current))
+            ->diff(User::projectAccessUsernames());
+
+        abort_if($missing->isNotEmpty(), 422, 'These people need Project access: ' . $missing->implode(', '));
     }
 
     // The Teams listed on All Team: the ones the user is a Captain or Member
@@ -61,7 +73,7 @@ class TeamController extends Controller
     {
         abort_unless($this->canView(), 403);
 
-        $canCreate = $this->hasCaptainAccess();
+        $canCreate = $this->canCreateTeam();
 
         return view('pages.team.all-team', compact('canCreate'));
     }
@@ -79,7 +91,7 @@ class TeamController extends Controller
         $team = MsTeam::where('id', $id)->where('status', 'A')->firstOrFail();
         abort_unless($team->isAccessibleBy(Auth::user()), 403);
 
-        $canCreate = $this->hasCaptainAccess();
+        $canCreate = $this->canCreateTeam();
 
         return view('pages.team.all-team', ['canCreate' => $canCreate, 'openTeamId' => $team->team_id]);
     }
@@ -156,10 +168,10 @@ class TeamController extends Controller
         abort_unless($this->canView(), 403);
 
         $term = trim((string) $request->query('q', ''));
-        $excludeUsername = strtolower(trim((string) Auth::user()->username));
 
+        // Only people with Project access can be picked.
         $query = User::where('status', 'A')
-            ->whereRaw('lower(username) <> ?', [$excludeUsername]);
+            ->whereIn(DB::raw('lower(trim(username))'), User::projectAccessUsernames()->all());
 
         if ($term !== '') {
             $like = '%' . strtolower($term) . '%';
@@ -177,16 +189,64 @@ class TeamController extends Controller
         return response()->json(['data' => $users, 'total' => $total]);
     }
 
-    public function store(Request $request)
+    // The Captain is optional: a Team may have members and no Captain, or
+    // nobody at all. Only the Project admin can then manage it.
+    private function validateTeam(Request $request): void
     {
-        abort_unless($this->hasCaptainAccess(), 403);
-
         $request->validate([
             'team_name' => ['required', 'string', 'max:255'],
             'team_description' => ['nullable', 'string'],
+            'captain' => ['nullable', 'string', 'exists:pgsql2.ms_user,username'],
             'members' => ['nullable', 'array'],
             'members.*' => ['string', 'exists:pgsql2.ms_user,username'],
         ]);
+    }
+
+    // Everyone in the Team, the chosen Captain included, without duplicates.
+    private function memberList(Request $request, string $captain)
+    {
+        return collect([$captain])
+            ->merge($request->input('members', []))
+            ->map(fn ($u) => trim((string) $u))
+            ->filter()
+            ->unique(fn ($u) => strtolower($u))
+            ->values();
+    }
+
+    // Makes the Team's active rows match $members. Everything is deactivated
+    // first so there is never a second active Captain (unique index).
+    private function syncMembers(string $teamId, $members, string $captain, string $by, $now): void
+    {
+        TrTeamMember::where('team_id', $teamId)->update(['status' => 'X']);
+
+        foreach ($members as $memberUsername) {
+            $role = strtolower($memberUsername) === strtolower($captain) ? 'CAPTAIN' : 'MEMBER';
+
+            $existing = TrTeamMember::where('team_id', $teamId)
+                ->whereRaw('lower(trim(username)) = ?', [strtolower($memberUsername)])
+                ->first();
+
+            if ($existing) {
+                $existing->update(['status' => 'A', 'member_role' => $role]);
+            } else {
+                TrTeamMember::create([
+                    'team_id' => $teamId,
+                    'username' => $memberUsername,
+                    'member_role' => $role,
+                    'added_by' => $by,
+                    'added_at' => $now,
+                    'status' => 'A',
+                ]);
+            }
+        }
+    }
+
+    public function store(Request $request)
+    {
+        abort_unless($this->canCreateTeam(), 403);
+
+        $this->validateTeam($request);
+        $this->assertCanJoinTeam($this->memberList($request, trim((string) $request->captain)));
 
         $username = Auth::user()->username;
         $now = now();
@@ -194,12 +254,10 @@ class TeamController extends Controller
         $auto = $this->nextAutonbr('TEAM', (int) $now->year, $now->format('m'), $username, 'Team');
         $teamId = 'TEAM' . substr((string) $now->year, 2) . $now->format('m') . sprintf('%04d', $auto['next']);
 
-        $members = collect($request->input('members', []))
-            ->map(fn ($u) => trim($u))
-            ->reject(fn ($u) => strtolower($u) === strtolower($username))
-            ->unique(fn ($u) => strtolower($u));
+        $captain = trim((string) $request->captain);
+        $members = $this->memberList($request, $captain);
 
-        DB::connection('pgsql5')->transaction(function () use ($request, $teamId, $username, $now, $members) {
+        DB::connection('pgsql5')->transaction(function () use ($request, $teamId, $username, $now, $members, $captain) {
             MsTeam::create([
                 'team_id' => $teamId,
                 'team_name' => $request->team_name,
@@ -209,25 +267,7 @@ class TeamController extends Controller
                 'created_at' => $now,
             ]);
 
-            TrTeamMember::create([
-                'team_id' => $teamId,
-                'username' => $username,
-                'member_role' => 'CAPTAIN',
-                'added_by' => $username,
-                'added_at' => $now,
-                'status' => 'A',
-            ]);
-
-            foreach ($members as $memberUsername) {
-                TrTeamMember::create([
-                    'team_id' => $teamId,
-                    'username' => $memberUsername,
-                    'member_role' => 'MEMBER',
-                    'added_by' => $username,
-                    'added_at' => $now,
-                    'status' => 'A',
-                ]);
-            }
+            $this->syncMembers($teamId, $members, $captain, $username, $now);
 
             // Give the new Team the standard Kanban columns to start with —
             // mirrors the default Task-board statuses seeded per Project.
@@ -258,7 +298,10 @@ class TeamController extends Controller
         });
 
         PmActivityLogger::log('TEAM', $teamId, null, 'created', 'created the team',
-            PmActivityLogger::diff([], ['members' => PmActivityLogger::userNames($members)], ['members' => 'Members']));
+            PmActivityLogger::diff([], [
+                'captain' => PmActivityLogger::userNames([$captain]),
+                'members' => PmActivityLogger::userNames($members),
+            ], ['captain' => 'Captain', 'members' => 'Members']));
 
         return response()->json([
             'success' => true,
@@ -272,12 +315,17 @@ class TeamController extends Controller
         $team = MsTeam::where('team_id', $teamId)->firstOrFail();
         abort_unless($this->canView() && $team->isAccessibleBy(Auth::user()), 403);
 
+        $names = $team->memberUsers()->keyBy(fn ($u) => strtolower(trim($u->username)));
+
         return response()->json([
             'team_id' => $team->team_id,
             'team_name' => $team->team_name,
             'team_description' => $team->team_description,
             'captain_username' => $team->captain()?->username,
-            'members' => $team->members()->where('member_role', 'MEMBER')->pluck('username'),
+            'members' => $team->members()->pluck('username')->map(fn ($u) => [
+                'username' => $u,
+                'name' => $names->get(strtolower(trim($u)))->name ?? $u,
+            ]),
             'can_manage' => $this->canManage($team),
         ]);
     }
@@ -287,30 +335,23 @@ class TeamController extends Controller
         $team = MsTeam::where('team_id', $teamId)->firstOrFail();
         abort_unless($this->canManage($team), 403);
 
-        $request->validate([
-            'team_name' => ['required', 'string', 'max:255'],
-            'team_description' => ['nullable', 'string'],
-            'members' => ['nullable', 'array'],
-            'members.*' => ['string', 'exists:pgsql2.ms_user,username'],
-        ]);
+        $this->validateTeam($request);
 
         $username = Auth::user()->username;
         $now = now();
-        $captainUsername = $team->captain()?->username;
-
-        $members = collect($request->input('members', []))
-            ->map(fn ($u) => trim($u))
-            ->reject(fn ($u) => strtolower($u) === strtolower((string) $captainUsername))
-            ->unique(fn ($u) => strtolower($u));
+        $captain = trim((string) $request->captain);
+        $members = $this->memberList($request, $captain);
+        $this->assertCanJoinTeam($members, $team->members()->pluck('username'));
 
         $snapshot = fn (MsTeam $t) => [
             'team_name' => $t->team_name,
             'team_description' => $t->team_description,
+            'captain' => PmActivityLogger::userNames($t->members()->where('member_role', 'CAPTAIN')->pluck('username')),
             'members' => PmActivityLogger::userNames($t->members()->pluck('username')),
         ];
         $before = $snapshot($team);
 
-        DB::connection('pgsql5')->transaction(function () use ($team, $request, $username, $now, $members) {
+        DB::connection('pgsql5')->transaction(function () use ($team, $request, $username, $now, $members, $captain) {
             $team->update([
                 'team_name' => $request->team_name,
                 'team_description' => $request->team_description,
@@ -318,33 +359,11 @@ class TeamController extends Controller
                 'updated_at' => $now,
             ]);
 
-            // Keep the Captain row untouched — only resync regular Members.
-            TrTeamMember::where('team_id', $team->team_id)
-                ->where('member_role', 'MEMBER')
-                ->update(['status' => 'X']);
-
-            foreach ($members as $memberUsername) {
-                $existing = TrTeamMember::where('team_id', $team->team_id)
-                    ->where('username', $memberUsername)
-                    ->first();
-
-                if ($existing) {
-                    $existing->update(['status' => 'A', 'member_role' => 'MEMBER']);
-                } else {
-                    TrTeamMember::create([
-                        'team_id' => $team->team_id,
-                        'username' => $memberUsername,
-                        'member_role' => 'MEMBER',
-                        'added_by' => $username,
-                        'added_at' => $now,
-                        'status' => 'A',
-                    ]);
-                }
-            }
+            $this->syncMembers($team->team_id, $members, $captain, $username, $now);
         });
 
         $changes = PmActivityLogger::diff($before, $snapshot($team->fresh()),
-            ['team_name' => 'Name', 'team_description' => 'Description', 'members' => 'Members'], ['team_description']);
+            ['team_name' => 'Name', 'team_description' => 'Description', 'captain' => 'Captain', 'members' => 'Members'], ['team_description']);
         if ($changes) {
             PmActivityLogger::log('TEAM', $team->team_id, null, 'updated', 'updated the team', $changes);
         }

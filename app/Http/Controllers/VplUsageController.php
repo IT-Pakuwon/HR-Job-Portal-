@@ -374,6 +374,10 @@ class VplUsageController extends Controller
             return response()->json(['error' => 'Remark is required.'], 422);
         }
 
+        if ($uploadError = $this->vplAttachmentUploadError($request)) {
+            return response()->json(['error' => $uploadError], 422);
+        }
+
         $hasValidAttachment = collect($request->file('attachment', []))->filter(fn ($f) => $f && $f->isValid())->isNotEmpty();
         if (!$hasValidAttachment) {
             return response()->json(['error' => 'Attachment is required.'], 422);
@@ -556,6 +560,10 @@ class VplUsageController extends Controller
         }
 
         $existingAttachCount = Attachment::where('docid', $usage->usage_id)->where('status', 'A')->count();
+        if ($uploadError = $this->vplAttachmentUploadError($request)) {
+            return response()->json(['error' => $uploadError], 422);
+        }
+
         $hasValidAttachment = collect($request->file('attachment', []))->filter(fn ($f) => $f && $f->isValid())->isNotEmpty();
         if ($existingAttachCount === 0 && !$hasValidAttachment) {
             return response()->json(['error' => 'Attachment is required.'], 422);
@@ -1078,6 +1086,10 @@ class VplUsageController extends Controller
         }
         if ($usage->created_user !== $user->name || in_array($usage->status, ['X', 'R', 'D'], true)) {
             return response()->json(['error' => 'You are not allowed to modify this document.'], 403);
+        }
+
+        if ($uploadError = $this->vplAttachmentUploadError($request)) {
+            return response()->json(['error' => $uploadError], 422);
         }
 
         $hasValidAttachment = collect($request->file('attachment', []))->filter(fn ($f) => $f && $f->isValid())->isNotEmpty();

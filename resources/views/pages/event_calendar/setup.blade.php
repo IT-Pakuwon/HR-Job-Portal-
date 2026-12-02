@@ -35,7 +35,7 @@
             <div class="relative overflow-hidden">
                 <table id="locationTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
-                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                        <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-left font-medium">Location ID</th>
                             <th class="px-4 py-3 text-left font-medium">Location Name</th>
                             <th class="px-4 py-3 text-left font-medium">Total Area (m²)</th>
@@ -84,7 +84,7 @@
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
                             <div class="sf-field sm:col-span-2">
-                                <label for="cpny_id" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                                <label for="cpny_id" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                                 <select id="cpny_id" name="cpny_id" required class="select2 w-full">
                                     <option value="">Select Company</option>
                                     @foreach ($companies as $c)
@@ -94,25 +94,25 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="event_location_name" class="req mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location Name</label>
+                                <label for="event_location_name" class="req mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location Name</label>
                                 <input type="text" id="event_location_name" name="event_location_name" required placeholder="e.g. Ground Floor Atrium"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
 
                             <div>
-                                <label for="event_location_id" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location ID</label>
+                                <label for="event_location_id" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Location ID</label>
                                 <input type="text" id="event_location_id" name="event_location_id" readonly placeholder="Auto-generated on save"
                                     class="h-10 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 text-sm text-gray-500 shadow-sm dark:border-gray-700 dark:bg-white/[0.04] dark:text-gray-400">
                             </div>
 
                             <div>
-                                <label for="event_total_area" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Area (m²)</label>
+                                <label for="event_total_area" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Area (m²)</label>
                                 <input type="number" step="0.01" min="0" id="event_total_area" name="event_total_area" placeholder="0.00"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition placeholder:text-gray-400 hover:border-blue-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                             </div>
 
                             <div class="ev-ts sm:col-span-2">
-                                <label for="event_department_id" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                                <label for="event_department_id" class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                                 <select id="event_department_id" name="event_department_id[]" multiple class="w-full">
                                     @foreach ($departments as $d)
                                         <option value="{{ $d->department_id }}">{{ $d->department_name }}</option>

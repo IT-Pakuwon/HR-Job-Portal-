@@ -354,7 +354,7 @@ class TeamTaskController extends Controller
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
-            'canCreateProject' => false,
+            'canCreateProject' => Auth::user()->hasProjectAccess() || Auth::user()->hasRole('PROADMINACCESS'),
             'openTeamId' => $task->team_id,
             'openTaskEid' => $eid,
         ]);
@@ -372,7 +372,7 @@ class TeamTaskController extends Controller
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'message',
-            'canCreateProject' => false,
+            'canCreateProject' => Auth::user()->hasProjectAccess() || Auth::user()->hasRole('PROADMINACCESS'),
             'openTeamId' => $team->team_id,
         ]);
     }

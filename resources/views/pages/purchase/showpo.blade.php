@@ -486,7 +486,7 @@
                                     class="flex-1 px-4 py-2 text-center text-sm font-medium transition-colors duration-200">
                                     Comments
                                     <span id="commentCountBadge"
-                                        class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-indigo-500">0</span>
+                                        class="ml-1 hidden rounded-full bg-indigo-600 px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-white dark:bg-indigo-500">0</span>
                                 </button>
                             </nav>
                         </header>
@@ -903,7 +903,7 @@
 
                                                                 <div>
                                                                     <p
-                                                                        class="text-[11px] uppercase tracking-wide text-gray-400">
+                                                                        class="text-[0.6875rem] uppercase tracking-wide text-gray-400">
                                                                         Execution Date</p>
                                                                     <p
                                                                         class="mt-1 font-medium text-gray-900 dark:text-gray-100">
@@ -913,7 +913,7 @@
 
                                                                 <div>
                                                                     <p
-                                                                        class="text-[11px] uppercase tracking-wide text-gray-400">
+                                                                        class="text-[0.6875rem] uppercase tracking-wide text-gray-400">
                                                                         Duration</p>
 
                                                                     <div class="mt-1 flex items-center gap-2">
@@ -930,7 +930,7 @@
 
                                                                 <div>
                                                                     <p
-                                                                        class="text-[11px] uppercase tracking-wide text-gray-400">
+                                                                        class="text-[0.6875rem] uppercase tracking-wide text-gray-400">
                                                                         Man Power</p>
                                                                     <p
                                                                         class="mt-1 font-medium text-gray-900 dark:text-gray-100">
@@ -951,7 +951,7 @@
 
                                                                 <div>
                                                                     <p
-                                                                        class="text-[11px] uppercase tracking-wide text-gray-400">
+                                                                        class="text-[0.6875rem] uppercase tracking-wide text-gray-400">
                                                                         Work Schedule</p>
                                                                     <p
                                                                         class="mt-1 font-medium text-gray-900 dark:text-gray-100">
@@ -961,7 +961,7 @@
 
                                                                 <div>
                                                                     <p
-                                                                        class="text-[11px] uppercase tracking-wide text-gray-400">
+                                                                        class="text-[0.6875rem] uppercase tracking-wide text-gray-400">
                                                                         Warranty</p>
                                                                     <p
                                                                         class="mt-1 font-medium text-gray-900 dark:text-gray-100">
@@ -1081,7 +1081,7 @@
 
                                                                 <div>
                                                                     <p
-                                                                        class="text-[11px] uppercase tracking-wide text-gray-400">
+                                                                        class="text-[0.6875rem] uppercase tracking-wide text-gray-400">
                                                                         Payment Method
                                                                     </p>
 
@@ -1093,7 +1093,7 @@
 
                                                                 <div>
                                                                     <p
-                                                                        class="text-[11px] uppercase tracking-wide text-gray-400">
+                                                                        class="text-[0.6875rem] uppercase tracking-wide text-gray-400">
                                                                         Term of Payment
                                                                     </p>
 

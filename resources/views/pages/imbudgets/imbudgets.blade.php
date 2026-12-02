@@ -25,7 +25,7 @@
                 <table id="imbudgetsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
-                            class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
                             <th class="w-32 px-4 py-3 text-left font-medium">
                                 DocID</th>
@@ -138,7 +138,7 @@
                                 return `
                                 <div class="flex items-center gap-2 my-3">
                                     <div class="flex-1 h-px bg-gray-200"></div>
-                                    <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                                    <div class="text-[0.6875rem] font-semibold text-gray-400 uppercase tracking-wide">
                                         ${s.title}
                                     </div>
                                     <div class="flex-1 h-px bg-gray-200"></div>
@@ -211,7 +211,7 @@
                                     <div class="text-xs font-medium ${badgeClass}">
                                         ${badge}
                                     </div>
-                                    <div class="text-[11px] text-gray-400">
+                                    <div class="text-[0.6875rem] text-gray-400">
                                         ${s.at || '-'}
                                     </div>
                                 </div>

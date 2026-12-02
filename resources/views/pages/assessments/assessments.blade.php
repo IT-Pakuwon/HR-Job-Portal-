@@ -17,7 +17,7 @@
                     <table id="assessmentsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                 <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                                 <th class="px-4 py-3 text-left font-medium">AssessmentID</th>
                                 <th class="px-4 py-3 text-left font-medium">AssessmentGroup</th>
@@ -35,7 +35,7 @@
 
             <!-- Modal -->
             <div id="appModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50">
-                <div class="relative w-1/3 rounded-lg bg-white p-4 dark:bg-gray-700">
+                <div class="relative max-h-[calc(100dvh-2rem)] w-1/3 overflow-y-auto rounded-lg bg-white p-4 dark:bg-gray-700">
                     <h2 id="modalTitle" class="mb-4 text-base font-bold text-gray-800 dark:text-white">Add Assessment
                     </h2>
                     <form id="appForm">

@@ -3,7 +3,7 @@
     <div class="max-w-9xl mx-auto w-full space-y-4 p-2">
         @php
             $creating = !$evaluation->exists;
-            $lbl = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
+            $lbl = 'flex flex-col gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
             $ctl = 'block w-full rounded-lg border border-gray-300 bg-white text-sm font-normal normal-case tracking-normal text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-100 disabled:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100';
             $box = 'height:2.5rem;line-height:1.25rem;padding:0 .75rem;';
             $sel = $box . "appearance:none;-webkit-appearance:none;padding-right:2.25rem;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right .75rem center;background-size:1rem;";
@@ -25,13 +25,13 @@
                         <p class="text-xs text-gray-500 dark:text-gray-400">Informasi dokumen yang dinilai</p>
                     </div>
                 </div>
-                <span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">{{ $evaluation->vendor_perfomance_type }}</span>
+                <span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[0.6875rem] font-bold tracking-wide text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">{{ $evaluation->vendor_perfomance_type }}</span>
             </div>
             <dl class="grid grid-cols-1 gap-x-6 gap-y-4 p-5 text-sm sm:grid-cols-2 xl:grid-cols-3">
-                <div><dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">No. Dokumen</dt><dd class="mt-1 font-semibold">{{ $evaluation->ponbr }}</dd></div>
-                <div><dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Company / Department</dt><dd class="mt-1">{{ $evaluation->cpny_id }} <span class="text-gray-400">/</span> {{ $evaluation->department_id ?: '—' }}</dd></div>
-                <div><dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Vendor</dt><dd class="mt-1 font-semibold">{{ $evaluation->vendorname }}</dd></div>
-                <div class="sm:col-span-2 xl:col-span-3"><dt class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Pekerjaan</dt><dd class="mt-1 whitespace-pre-line text-gray-700 dark:text-gray-300">{{ $evaluation->keperluan }}</dd></div>
+                <div><dt class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500">No. Dokumen</dt><dd class="mt-1 font-semibold">{{ $evaluation->ponbr }}</dd></div>
+                <div><dt class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500">Company / Department</dt><dd class="mt-1">{{ $evaluation->cpny_id }} <span class="text-gray-400">/</span> {{ $evaluation->department_id ?: '—' }}</dd></div>
+                <div><dt class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500">Vendor</dt><dd class="mt-1 font-semibold">{{ $evaluation->vendorname }}</dd></div>
+                <div class="sm:col-span-2 xl:col-span-3"><dt class="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500">Pekerjaan</dt><dd class="mt-1 whitespace-pre-line text-gray-700 dark:text-gray-300">{{ $evaluation->keperluan }}</dd></div>
             </dl>
         </section>
         <form method="POST" id="evaluation-form" action="{{ $creating ? route('evaluasivendor.store') : route('evaluasivendor.update', $evaluation->id) }}" class="space-y-4">
@@ -86,11 +86,11 @@
                             <col style="width:22%">
                             <col style="width:8%">
                         </colgroup>
-                        <thead class="border-b border-gray-200 bg-white text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:bg-gray-900"><tr><th class="px-4 py-3">Aspek / Subaspek</th><th class="px-3 py-3 text-center">Bobot %</th><th class="px-3 py-3">Kriteria Penilaian</th><th class="px-3 py-3">Skor</th><th class="px-3 py-3 text-center">Nilai Terbobot</th><th class="px-3 py-3">Catatan</th><th class="px-3 py-3 text-center">Attachment</th></tr></thead>
+                        <thead class="border-b border-gray-200 bg-white text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:bg-gray-900"><tr><th class="px-4 py-3">Aspek / Subaspek</th><th class="px-3 py-3 text-center">Bobot %</th><th class="px-3 py-3">Kriteria Penilaian</th><th class="px-3 py-3">Skor</th><th class="px-3 py-3 text-center">Nilai Terbobot</th><th class="px-3 py-3">Catatan</th><th class="px-3 py-3 text-center">Attachment</th></tr></thead>
                         <tbody id="rating-body"></tbody>
                     </table></div>
                     <div class="border-t border-gray-100 px-5 py-5 dark:border-gray-700">
-                        <label class="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"><span>Catatan Evaluasi <span class="text-red-500">*</span></span><textarea name="vendor_perfomance_note" rows="3" maxlength="10000" required placeholder="Tulis catatan umum hasil evaluasi…" class="kpi-text" style="min-height:5.5rem;text-transform:none;letter-spacing:normal;font-weight:400">{{ old('vendor_perfomance_note', $evaluation->vendor_perfomance_note) }}</textarea></label>
+                        <label class="flex flex-col gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"><span>Catatan Evaluasi <span class="text-red-500">*</span></span><textarea name="vendor_perfomance_note" rows="3" maxlength="10000" required placeholder="Tulis catatan umum hasil evaluasi…" class="kpi-text" style="min-height:5.5rem;text-transform:none;letter-spacing:normal;font-weight:400">{{ old('vendor_perfomance_note', $evaluation->vendor_perfomance_note) }}</textarea></label>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-4 border-t border-blue-100 bg-blue-50 px-6 py-4 text-blue-900 dark:border-gray-700 dark:bg-blue-500/10 dark:text-blue-200">
                         <span class="text-sm font-semibold uppercase tracking-wide">Total Nilai KPI</span>
@@ -118,7 +118,7 @@
             <form method="POST" action="{{ route('evaluasivendor.status', $evaluation->id) }}" class="space-y-4 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 p-6">
                 @csrf
                 <h2 class="-mx-6 -mt-6 border-b border-gray-100 px-6 py-4 text-base font-bold text-gray-800 dark:border-gray-700 dark:text-white">Proses Penilaian</h2>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Komentar Proses (wajib untuk Rejected / Revised)<textarea name="comment" maxlength="10000" rows="2" class="mt-1.5 w-full rounded-lg border-gray-300 text-sm font-normal normal-case tracking-normal text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100">{{ old('comment') }}</textarea></label>
+                <label class="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Komentar Proses (wajib untuk Rejected / Revised)<textarea name="comment" maxlength="10000" rows="2" class="mt-1.5 w-full rounded-lg border-gray-300 text-sm font-normal normal-case tracking-normal text-gray-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100">{{ old('comment') }}</textarea></label>
                 <p class="text-xs text-gray-500">Simpan perubahan skor terlebih dahulu. Completed dan Rejected akan mengunci penilaian.</p>
                 <div class="flex flex-wrap justify-end gap-2">
                     <button name="status" value="R" class="rounded-lg border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-700 transition hover:bg-red-600 hover:text-white dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">Rejected</button>
@@ -141,7 +141,7 @@
     <style>
         .kpi-score{display:flex;gap:.3rem}
         .kpi-score-btn{flex:1;height:2.25rem;min-width:0;border:1px solid #d1d5db;border-radius:.5rem;background:#fff;color:#6b7280;font-size:.85rem;font-weight:700;transition:all .15s}
-        .kpi-score-btn:hover:not(:disabled){border-color:#7bc8ff;color:#1c71ae;background:#e3f3ff;transform:translateY(-1px)}
+        .kpi-score-btn:hover:not(:disabled){border-color:var(--color-sky-400, #7bc8ff);color:var(--color-sky-800, #1c71ae);background:var(--color-sky-50, #e3f3ff);transform:translateY(-1px)}
         .kpi-score-btn:disabled{cursor:not-allowed;opacity:.6}
         .kpi-score-btn.is-active{color:#fff;border-color:transparent;box-shadow:0 2px 6px rgb(0 0 0/.18)}
         .kpi-score[data-score="1"] .is-active{background:#ef4444}
@@ -152,45 +152,45 @@
         html.dark .kpi-score-btn{background:#1f2937;border-color:#4b5563;color:#9ca3af}
         .kpi-select-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
         #rating-table td{position:relative}
-        #rating-table .kpi-aspect th{padding:0;background:#e3f3ff;border-top:1px solid #d1ecff;border-bottom:1px solid #d1ecff}
+        #rating-table .kpi-aspect th{padding:0;background:var(--color-sky-50, #e3f3ff);border-top:1px solid var(--color-sky-100, #d1ecff);border-bottom:1px solid var(--color-sky-100, #d1ecff)}
         #rating-table .kpi-aspect th>span{display:inline-block;padding:.6rem 1rem}
-        .kpi-aspect-title{font-size:.8rem;font-weight:700;color:#124d79;border-left:4px solid #56b1f3}
-        .kpi-aspect-weight{float:right;font-size:.7rem;font-weight:600;color:#3193da}
-        html.dark #rating-table .kpi-aspect th{background:rgb(86 177 243/.12);border-color:#374151}
-        html.dark .kpi-aspect-title{color:#b6e1ff}
+        .kpi-aspect-title{font-size:.8rem;font-weight:700;color:var(--color-sky-900, #124d79);border-left:4px solid var(--color-sky-600, #56b1f3)}
+        .kpi-aspect-weight{float:right;font-size:.7rem;font-weight:600;color:var(--color-sky-700, #3193da)}
+        html.dark #rating-table .kpi-aspect th{background:color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);border-color:#374151}
+        html.dark .kpi-aspect-title{color:var(--color-sky-200, #b6e1ff)}
         .kpi-score{display:flex;gap:.3rem}
         .kpi-score-label{min-width:0;font-size:.7rem}
-        .kpi-aspect-title{font-size:.8rem;font-weight:700;color:#124d79}
-        .kpi-aspect-weight{float:right;font-size:.7rem;font-weight:600;color:#3193da}
-        html.dark .kpi-aspect-title{color:#b6e1ff}
+        .kpi-aspect-title{font-size:.8rem;font-weight:700;color:var(--color-sky-900, #124d79)}
+        .kpi-aspect-weight{float:right;font-size:.7rem;font-weight:600;color:var(--color-sky-700, #3193da)}
+        html.dark .kpi-aspect-title{color:var(--color-sky-200, #b6e1ff)}
         .kpi-weight{display:inline-block;min-width:3.25rem;padding:.15rem .5rem;border-radius:999px;background:#f3f4f6;color:#374151;font-size:.75rem;font-weight:600}
         html.dark .kpi-weight{background:#374151;color:#e5e7eb}
         .kpi-aspect{cursor:pointer;user-select:none}
-        .kpi-aspect:hover th{background:#d1ecff}
+        .kpi-aspect:hover th{background:var(--color-sky-100, #d1ecff)}
         .kpi-chevron{display:inline-block;vertical-align:-2px;margin-right:.45rem;transition:transform .2s}
         .kpi-aspect[aria-expanded="false"] .kpi-chevron{transform:rotate(-90deg)}
-        .kpi-aspect-progress{float:right;margin-right:1rem;padding:.15rem .5rem;border-radius:999px;background:#fff;color:#1c71ae;font-size:.65rem;font-weight:600;margin-top:.5rem}
+        .kpi-aspect-progress{float:right;margin-right:1rem;padding:.15rem .5rem;border-radius:999px;background:#fff;color:var(--color-sky-800, #1c71ae);font-size:.65rem;font-weight:600;margin-top:.5rem}
         .kpi-aspect-weight{margin-top:.7rem}
         .kpi-text{field-sizing:content;overflow:hidden;display:block;width:100%;min-height:4.5rem;padding:.5rem .65rem;border:1px solid #e5e7eb;border-radius:.5rem;background:#fff;color:#374151;font-size:.8rem;line-height:1.35;resize:vertical;transition:border-color .15s,box-shadow .15s}
-        .kpi-text:focus{outline:none;border-color:#56b1f3;box-shadow:0 0 0 2px rgb(86 177 243/.25)}
+        .kpi-text:focus{outline:none;border-color:var(--color-sky-600, #56b1f3);box-shadow:0 0 0 2px color-mix(in srgb, var(--color-sky-600, #56b1f3) 25%, transparent)}
         .kpi-text:disabled{background:#f9fafb;color:#6b7280}
         html.dark .kpi-text{background:#1f2937;border-color:#4b5563;color:#e5e7eb}
         .kpi-select{display:block;width:100%;height:2.5rem;padding:0 2rem 0 .65rem;border:1px solid #d1d5db;border-radius:.5rem;background-color:#fff;color:#374151;font-size:.8rem;font-weight:600;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .55rem center;background-size:1rem;transition:border-color .15s,box-shadow .15s,background-color .15s}
-        .kpi-select:focus{outline:none;border-color:#56b1f3;box-shadow:0 0 0 2px rgb(86 177 243/.25)}
+        .kpi-select:focus{outline:none;border-color:var(--color-sky-600, #56b1f3);box-shadow:0 0 0 2px color-mix(in srgb, var(--color-sky-600, #56b1f3) 25%, transparent)}
         .kpi-select[data-score="1"]{background-color:#fef2f2;border-color:#fca5a5;color:#b91c1c}
         .kpi-select[data-score="2"]{background-color:#fff7ed;border-color:#fdba74;color:#c2410c}
         .kpi-select[data-score="3"]{background-color:#fefce8;border-color:#fde047;color:#a16207}
         .kpi-select[data-score="4"]{background-color:#f0fdf4;border-color:#86efac;color:#15803d}
         .kpi-select[data-score="5"]{background-color:#ecfdf5;border-color:#34d399;color:#047857}
         html.dark .kpi-select{background-color:#1f2937;border-color:#4b5563;color:#e5e7eb}
-        .kpi-clip{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .7rem;border:1px solid #b6e1ff;border-radius:.5rem;background:#e3f3ff;color:#1c71ae;font-size:.75rem;font-weight:600;transition:background .15s}
-        .kpi-clip:hover{background:#d1ecff}
-        html.dark .kpi-clip{background:rgb(86 177 243/.15);border-color:rgb(86 177 243/.4);color:#b6e1ff}
+        .kpi-clip{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .7rem;border:1px solid var(--color-sky-200, #b6e1ff);border-radius:.5rem;background:var(--color-sky-50, #e3f3ff);color:var(--color-sky-800, #1c71ae);font-size:.75rem;font-weight:600;transition:background .15s}
+        .kpi-clip:hover{background:var(--color-sky-100, #d1ecff)}
+        html.dark .kpi-clip{background:color-mix(in srgb, var(--color-sky-600, #56b1f3) 15%, transparent);border-color:color-mix(in srgb, var(--color-sky-600, #56b1f3) 40%, transparent);color:var(--color-sky-200, #b6e1ff)}
         .sf-field .select2-container{text-transform:none;letter-spacing:normal;font-weight:400}
         #kpi-attachment-dialog { position: fixed; inset: 0; margin: auto; width: min(36rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
-        .kpi-file-picker { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 14px; border: 1px solid #3193da; border-radius: 8px; background: #e3f3ff; color: #1c71ae; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .kpi-file-picker:hover { background: #d1ecff; }
-        .kpi-file-picker:focus-within { outline: 2px solid #56b1f3; outline-offset: 2px; }
+        .kpi-file-picker { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 14px; border: 1px solid var(--color-sky-700, #3193da); border-radius: 8px; background: var(--color-sky-50, #e3f3ff); color: var(--color-sky-800, #1c71ae); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+        .kpi-file-picker:hover { background: var(--color-sky-100, #d1ecff); }
+        .kpi-file-picker:focus-within { outline: 2px solid var(--color-sky-600, #56b1f3); outline-offset: 2px; }
         .kpi-file-picker input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
         .kpi-file-remove { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; border: 0; border-radius: 7px; background: #fef2f2; color: #dc2626; cursor: pointer; }
         .kpi-file-remove:hover { background: #fee2e2; }
@@ -330,7 +330,7 @@
                         <td class="px-4 py-3 font-medium text-gray-800 dark:text-gray-100">${escape(detail.template_vpe_subaspect_descr)}</td>
                         <td class="px-3 py-3 text-center"><span class="kpi-weight">${Number(detail.template_vpe_subaspect_bobot).toFixed(2)}</span></td>
                         <td class="whitespace-pre-line px-3 py-3">${escape(criteriaText)}</td>
-                        <td class="px-3 py-3"><div class="kpi-score" data-score="${escape(selected)}">${[1,2,3,4,5].map(n => `<button type="button" class="kpi-score-btn" data-value="${n}" title="${n} — ${labels[n]}" aria-label="Skor ${n} — ${labels[n]}" ${editable ? '' : 'disabled'}>${n}</button>`).join('')}</div><div class="kpi-score-label mt-1 text-center text-[11px] font-medium text-gray-500">${selected ? labels[selected] : 'Belum dinilai'}</div><select class="rating-input kpi-select-hidden" tabindex="-1" aria-label="Skor ${escape(id)}" name="ratings[${escape(id)}]" data-aspect="${escape(detail.template_vpe_aspect_id)}" data-weight="${Number(detail.template_vpe_subaspect_bobot)}" required ${editable ? '' : 'disabled'}><option value="">—</option>${options}</select></td>
+                        <td class="px-3 py-3"><div class="kpi-score" data-score="${escape(selected)}">${[1,2,3,4,5].map(n => `<button type="button" class="kpi-score-btn" data-value="${n}" title="${n} — ${labels[n]}" aria-label="Skor ${n} — ${labels[n]}" ${editable ? '' : 'disabled'}>${n}</button>`).join('')}</div><div class="kpi-score-label mt-1 text-center text-[0.6875rem] font-medium text-gray-500">${selected ? labels[selected] : 'Belum dinilai'}</div><select class="rating-input kpi-select-hidden" tabindex="-1" aria-label="Skor ${escape(id)}" name="ratings[${escape(id)}]" data-aspect="${escape(detail.template_vpe_aspect_id)}" data-weight="${Number(detail.template_vpe_subaspect_bobot)}" required ${editable ? '' : 'disabled'}><option value="">—</option>${options}</select></td>
                         <td class="weighted-score px-3 py-3 text-center text-base font-bold text-indigo-700 dark:text-indigo-300">${detail.template_vpe_subaspect_nilai ?? '—'}</td>
                         <td class="px-3 py-3"><textarea name="notes[${escape(id)}]" rows="3" maxlength="10000" aria-label="Catatan ${escape(id)}" class="kpi-text" ${editable ? '' : 'disabled'}>${escape(oldNotes[id] ?? detail.template_vpe_subaspect_note)}</textarea></td>
                         <td class="px-3 py-3 text-center"><button type="button" class="kpi-attachment-open kpi-clip" data-subaspect="${escape(id)}" data-detail="${escape(detail.id ?? '')}" data-label="${escape(detail.template_vpe_subaspect_descr)}" aria-label="Attachment ${escape(detail.template_vpe_subaspect_descr)}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.3-8.3"/></svg><span class="kpi-attachment-count"></span></button></td></tr>`);

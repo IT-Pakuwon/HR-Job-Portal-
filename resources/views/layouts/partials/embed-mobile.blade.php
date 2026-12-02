@@ -379,7 +379,7 @@
         html.mp-frame input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
         html.mp-frame select,
         html.mp-frame textarea {
-            font-size: 16px !important;
+            font-size: 1rem !important;
             min-height: 2.5rem;
             max-width: 100%;
         }
@@ -516,7 +516,7 @@
         html.mp-frame .swal2-input {
             width: 100% !important;
             margin: .5rem 0 0 !important;
-            font-size: 16px !important;
+            font-size: 1rem !important;
         }
 
         /* the page's own modals (fixed overlay + centred panel): panel never taller than the screen, scrolls inside */
@@ -1054,7 +1054,7 @@
             border-radius: 9999px;
             background: linear-gradient(to bottom, var(--color-sky-300), var(--color-sky-400), var(--color-sky-600));
             color: var(--color-sky-950);
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 700;
             line-height: 1;
             box-shadow: 0 1px 2px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 1px rgba(0, 0, 0, .15);

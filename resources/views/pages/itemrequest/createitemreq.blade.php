@@ -18,7 +18,7 @@
 
                     {{-- Company --}}
                     <div class="sf-field flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Company</label>
                         <select name="cpny_id" class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" required>
                             @foreach ($usercpny as $p)
                                 <option value="{{ $p->cpny_id }}" {{ $p->cpny_id == $usercpny2->cpny_id ? 'selected' : '' }}>
@@ -30,7 +30,7 @@
 
                     {{-- Department --}}
                     <div class="sf-field flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Department</label>
                         <select name="department_id" id="department_id" class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" required>
                             @foreach ($userdept as $p)
                                 <option value="{{ $p->department_id }}" {{ $p->department_id == $userdept2->department_id ? 'selected' : '' }}>
@@ -42,7 +42,7 @@
 
                     {{-- Inventory Type --}}
                     <div class="sf-field flex flex-col gap-1.5">
-                        <label class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory Type</label>
+                        <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory Type</label>
                         <select name="inventory_type" class="sf-select h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" required>
                             <option value="">Select Type</option>
                             <option value="STOCK">STOCK</option>
@@ -52,7 +52,7 @@
 
                     {{-- Inventory Description --}}
                     <div class="flex flex-col gap-1.5">
-                        <label for="inventory_descr_req" class="req block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory Description</label>
+                        <label for="inventory_descr_req" class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Inventory Description</label>
                         <textarea name="inventory_descr_req" id="inventory_descr_req" rows="1" required
                             class="min-h-10 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"></textarea>
                     </div>

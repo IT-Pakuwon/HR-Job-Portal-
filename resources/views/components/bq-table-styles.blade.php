@@ -4,9 +4,9 @@
     #bqTable { border-collapse: separate; border-spacing: 0; }
     #bqTable thead th {
         border: 0; border-bottom: 1px solid #e5e7eb; background: #f9fafb; padding: .75rem; vertical-align: top;
-        font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280;
+        font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280;
     }
-    #bqTable thead th .text-sm { font-size: 12px; color: #374151; }
+    #bqTable thead th .text-sm { font-size: 0.75rem; color: #374151; }
     #bqTable tbody td { border: 0; border-bottom: 1px solid #f1f5f9; padding: .625rem .75rem; }
     #bqTable thead th + th, #bqTable tbody td + td, #bqTable tfoot td + td { border-left: 1px solid #f1f5f9; }
     #bqTable tfoot { background: var(--color-sky-50); }

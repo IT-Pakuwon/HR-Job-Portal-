@@ -28,10 +28,10 @@
 
     <div class="flex items-start justify-between px-5 pt-5 pb-2">
         <div>
-            @if($subtitle)<p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
+            @if($subtitle)<p class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ $subtitle }}</p>@endif
             <h3 class="mt-0.5 text-base font-bold text-slate-800 dark:text-white">{{ $title }}</h3>
         </div>
-        <span class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-700/60 dark:text-slate-300">
+        <span class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[0.625rem] font-semibold text-slate-500 dark:bg-slate-700/60 dark:text-slate-300">
             <svg class="h-3 w-3" fill="none" viewBox="0 0 16 16"><path d="M2 8h4m4 0h4M6 5l2 3-2 3M10 5l2 3-2 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Sankey Flow
         </span>

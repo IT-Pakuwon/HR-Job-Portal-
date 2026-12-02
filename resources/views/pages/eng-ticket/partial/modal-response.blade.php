@@ -54,7 +54,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 dark:border-white/[0.06] dark:bg-white/[0.03] sm:px-4">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
                                 Category
                             </div>
 
@@ -69,7 +69,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 dark:border-white/[0.06] dark:bg-white/[0.03] sm:px-4">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
                                 Sub Category
                             </div>
 
@@ -84,7 +84,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 dark:border-white/[0.06] dark:bg-white/[0.03] sm:px-4">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
                                 Location
                             </div>
 
@@ -99,7 +99,7 @@
                             class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 dark:border-white/[0.06] dark:bg-white/[0.03] sm:px-4">
 
                             <div
-                                class="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
+                                class="text-[0.625rem] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500 sm:text-xs">
                                 Sub Location
                             </div>
 

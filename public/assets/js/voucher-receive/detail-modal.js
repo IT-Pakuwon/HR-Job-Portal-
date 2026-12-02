@@ -153,7 +153,7 @@ const VplReceiveDetailModal = {
                         ${isMine
                             ? 'rounded-br-md bg-blue-600 text-white'
                             : 'rounded-bl-md border border-gray-200 bg-white text-gray-700 dark:border-white/6 dark:bg-white/6 dark:text-gray-200'}">
-                        <div class="mb-0 flex items-center gap-2 text-[11px] font-medium ${isMine ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}">
+                        <div class="mb-0 flex items-center gap-2 text-[0.6875rem] font-medium ${isMine ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}">
                             <span>${m.name ?? '-'}</span>
                             <span>•</span>
                             <span>${m.created_at ?? ''}</span>

@@ -19,6 +19,7 @@ class TenantSupportCheckerController extends Controller
     private const IMAGE_EXT = ['jpg', 'jpeg', 'png'];
     private const VIDEO_EXT = ['mp4', 'mov', 'webm', 'm4v', '3gp'];
     private const MEDIA_MAX_BYTES = 5 * 1024 * 1024;   // the browser shrinks photos / videos to fit; a video is at most 15 s (checked in the browser)
+    private const CHECKIN_MAX_FILES = 10;              // photos / videos sent with one Security Check In
 
     /** Same bucket as the SIK / SIMKB / SIA attachments (GCS_BUCKET). */
     private function mediaBucket()
@@ -172,11 +173,56 @@ class TenantSupportCheckerController extends Controller
             return response()->json(['message' => 'Not checked in yet.'], 422);
         }
 
-        DB::connection('mysql5')->table('tr_ts_checkinout')->insert([
+        $entry = [
             'doctype' => $type, 'ref_id' => $row->id, 'ref_nbr' => $nbr, 'action' => $request->action, 'post' => $post,
             'checked_by' => Auth::user()->username, 'checked_at' => now('Asia/Jakarta')->format('Y-m-d H:i:s'),
             'notes' => $request->input('notes') ?: null,
-        ]);
+        ];
+
+        // Security Check In also records the PIC on site and at least one photo / video.
+        if ($post === 'SECURITY' && $request->action === 'IN') {
+            $request->validate([
+                'pic_name'    => 'required|string|max:100',
+                'pic_company' => 'required|string|max:150',
+                'files'       => 'required|array|max:' . self::CHECKIN_MAX_FILES,
+                'files.*'     => 'required|file',
+            ], [
+                'files.required' => 'Add at least one photo or video.',
+                'files.max'      => 'Up to ' . self::CHECKIN_MAX_FILES . ' photos / videos per Check In.',
+            ], ['pic_name' => 'PIC Name', 'pic_company' => 'PIC Company']);
+
+            $files = array_values($request->file('files'));
+            foreach ($files as $file) {
+                if ($error = $this->mediaError($file)) return response()->json(['message' => $error], 422);
+            }
+
+            // All files go to the bucket first; the rows are written only when every upload worked.
+            $attachments = [];
+            try {
+                foreach ($files as $file) $attachments[] = $this->putMedia($file, $row, $nbr);
+
+                $db = DB::connection('mysql5');
+                $db->transaction(function () use ($db, $attachments, $entry, $request) {
+                    $ids = array_map(fn ($a) => $db->table('msattachment')->insertGetId($a), $attachments);
+                    $db->table('tr_ts_checkinout')->insert($entry + [
+                        'pic_name' => $request->input('pic_name'), 'pic_company' => $request->input('pic_company'), 'media_ids' => implode(',', $ids),
+                    ]);
+                });
+            } catch (\Throwable $e) {
+                report($e);
+                foreach ($attachments as $a) {
+                    try {
+                        $this->mediaBucket()->object($this->mediaObject((object) $a))->delete();
+                    } catch (\Throwable $ignored) {
+                        // bucket unreachable: the file stays, but no row points to it
+                    }
+                }
+
+                return response()->json(['message' => 'Check In was not saved. Please try again or contact IT.'], 500);
+            }
+        } else {
+            DB::connection('mysql5')->table('tr_ts_checkinout')->insert($entry);
+        }
 
         return response()->json($this->payload($type, $row, $post));
     }
@@ -242,36 +288,47 @@ class TenantSupportCheckerController extends Controller
         if ($row->status !== 'C') return response()->json(['message' => 'Permit is not approved.'], 422);
 
         $file = $request->file('file');
-        $ext  = strtolower($file->getClientOriginalExtension());
-        $isImage = in_array($ext, self::IMAGE_EXT, true);
-        if (! $isImage && ! in_array($ext, self::VIDEO_EXT, true)) {
-            return response()->json(['message' => 'Only image (JPG, JPEG, PNG) or video (MP4, MOV, WEBM) files are allowed.'], 422);
-        }
-        if ($file->getSize() > self::MEDIA_MAX_BYTES) {
-            return response()->json(['message' => 'File is too large (max 5 MB).'], 422);
-        }
+        if ($error = $this->mediaError($file)) return response()->json(['message' => $error], 422);
 
-        $type   = $permit['type'];
-        $nbr    = $row->{self::TYPES[$type]['nbr']};
-        $period = now('Asia/Jakarta')->year;
-        $stored = Str::random(32) . '.' . $ext;
+        $type = $permit['type'];
+        $nbr  = $row->{self::TYPES[$type]['nbr']};
         try {
-            $this->mediaBucket()->upload(fopen($file->getRealPath(), 'r'), ['name' => $this->mediaObject((object) ['siteid' => $row->siteid, 'period' => $period, 'refnbr' => $nbr, 'filename' => $stored])]);
+            $attachment = $this->putMedia($file, $row, $nbr);
         } catch (\Throwable $e) {
             report($e);
 
             return response()->json(['message' => 'Could not save the file to the storage bucket. Please try again or contact IT.'], 500);
         }
-
-        $user = Auth::user()->username;
-        $now  = now('Asia/Jakarta')->format('Y-m-d H:i:s');
-        DB::connection('mysql5')->table('msattachment')->insert([
-            'refnbr' => $nbr, 'doctype' => self::MEDIA_DOCTYPE, 'siteid' => $row->siteid, 'period' => $period,
-            'name' => Str::limit(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 200, ''), 'filename' => $stored, 'fileextension' => $ext, 'status' => 'A',
-            'created_user' => $user, 'created_datetime' => $now, 'lastupdate_user' => $user, 'lastupdate_datetime' => $now,
-        ]);
+        DB::connection('mysql5')->table('msattachment')->insert($attachment);
 
         return response()->json($this->payload($type, $row, 'SECURITY'));
+    }
+
+    /** Why a photo / video cannot be accepted, or null. */
+    private function mediaError($file): ?string
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+        if (! in_array($ext, self::IMAGE_EXT, true) && ! in_array($ext, self::VIDEO_EXT, true)) {
+            return 'Only image (JPG, JPEG, PNG) or video (MP4, MOV, WEBM) files are allowed.';
+        }
+
+        return $file->getSize() > self::MEDIA_MAX_BYTES ? 'File is too large (max 5 MB).' : null;
+    }
+
+    /** Upload one photo / video to the bucket and return its msattachment row (the caller inserts it). */
+    private function putMedia($file, $permitRow, string $nbr): array
+    {
+        $ext  = strtolower($file->getClientOriginalExtension());
+        $user = Auth::user()->username;
+        $now  = now('Asia/Jakarta')->format('Y-m-d H:i:s');
+        $row  = [
+            'refnbr' => $nbr, 'doctype' => self::MEDIA_DOCTYPE, 'siteid' => $permitRow->siteid, 'period' => now('Asia/Jakarta')->year,
+            'name' => Str::limit(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 200, ''), 'filename' => Str::random(32) . '.' . $ext, 'fileextension' => $ext, 'status' => 'A',
+            'created_user' => $user, 'created_datetime' => $now, 'lastupdate_user' => $user, 'lastupdate_datetime' => $now,
+        ];
+        $this->mediaBucket()->upload(fopen($file->getRealPath(), 'r'), ['name' => $this->mediaObject((object) $row)]);
+
+        return $row;
     }
 
     /** Short-lived signed link to one Security photo / video. */
@@ -376,6 +433,7 @@ class TenantSupportCheckerController extends Controller
         $today = now('Asia/Jakarta')->toDateString();
         $start = $r->startdate;
         $end   = max($r->enddate, $r->extendenddate ?? '');
+        $media = $this->media($nbr);
 
         return [
             'type' => $type, 'number' => $nbr, 'status' => $r->status, 'approved' => $r->status === 'C',
@@ -385,12 +443,18 @@ class TenantSupportCheckerController extends Controller
             // IN = inside now; STALE = checked in on an earlier day and never checked out (new day may Check In again).
             'state' => ! $last ? 'NONE' : ($last->action === 'OUT' ? 'OUT' : (substr($last->checked_at, 0, 10) === $today ? 'IN' : 'STALE')),
             'post' => $post, 'post_label' => self::POSTS[$post],
-            'can_upload' => $post === 'SECURITY' && $r->status === 'C', 'media' => $this->media($nbr),
+            'can_upload' => $post === 'SECURITY' && $r->status === 'C', 'media' => $media,
             'warning' => $this->tenantWarning($r->tenantid ?? null),
-            // PIC on the tenant master vs the PIC written on this request
-            'pic_master'  => $this->tenantPic($r->tenantid ?? null),
-            'pic_request' => ['name' => trim((string) ($r->requestpenanggungjawab ?? '')) ?: (trim((string) ($r->requestname ?? '')) ?: null), 'phone' => trim((string) ($r->requestphone ?? '')) ?: null],
-            'log' => $log->map(fn ($l) => ['action' => $l->action, 'post' => $l->post, 'post_label' => self::POSTS[$l->post] ?? $l->post, 'at' => substr($l->checked_at, 0, 16), 'by' => $l->checked_by, 'notes' => $l->notes])->values(),
+            'pic' => $this->tenantPic($r->tenantid ?? null),
+            'log' => $log->map(function ($l) use ($media) {
+                $ids = array_map(fn ($id) => Hashids::encode((int) $id), array_filter(explode(',', (string) ($l->media_ids ?? ''))));
+
+                return [
+                    'action' => $l->action, 'post' => $l->post, 'post_label' => self::POSTS[$l->post] ?? $l->post, 'at' => substr($l->checked_at, 0, 16), 'by' => $l->checked_by, 'notes' => $l->notes,
+                    'pic_name' => $l->pic_name ?? null, 'pic_company' => $l->pic_company ?? null,
+                    'media' => array_values(array_filter($media, fn ($m) => in_array($m['id'], $ids, true))),
+                ];
+            })->values(),
         ];
     }
 

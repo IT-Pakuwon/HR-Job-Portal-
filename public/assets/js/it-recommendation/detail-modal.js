@@ -222,7 +222,7 @@ function renderTimeline(tracking = []) {
                 <div class="min-w-0 flex-1 ${(isLast || isLastVisible) ? 'pb-0' : 'pb-6'}${isLastVisible ? ' tl-last-visible-content' : ''}">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                 ${row.title || '-'}
                             </p>
                             ${row.description ? `<p class="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-200">${row.description}</p>` : ''}
@@ -243,7 +243,7 @@ function renderTimeline(tracking = []) {
     const showMoreBtn = hasMore ? `
         <button id="timelineToggle" type="button" data-expanded="false" data-count="${hiddenCount}"
             class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-400 dark:hover:bg-white/[0.05]">
-            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+            <i class="fa-solid fa-chevron-down text-[0.625rem]"></i>
             ${hiddenCount} more
         </button>
     ` : '';
@@ -259,13 +259,13 @@ $(document).on("click", "#timelineToggle", function () {
         $(".tl-extra").addClass("hidden");
         $(".tl-last-visible-content").removeClass("pb-6").addClass("pb-0");
         $(this).data("expanded", false).html(
-            `<i class="fa-solid fa-chevron-down text-[10px]"></i> ${count} more`
+            `<i class="fa-solid fa-chevron-down text-[0.625rem]"></i> ${count} more`
         );
     } else {
         $(".tl-extra").removeClass("hidden");
         $(".tl-last-visible-content").removeClass("pb-0").addClass("pb-6");
         $(this).data("expanded", true).html(
-            `<i class="fa-solid fa-chevron-up text-[10px]"></i> Show less`
+            `<i class="fa-solid fa-chevron-up text-[0.625rem]"></i> Show less`
         );
     }
 });
@@ -316,7 +316,7 @@ $(document).on("click", "#timelineToggle", function () {
 //                             <div class="
 //                                 truncate
 
-//                                 text-[11px]
+//                                 text-[0.6875rem]
 //                                 font-semibold
 //                                 uppercase
 //                                 tracking-wide
@@ -332,7 +332,7 @@ $(document).on("click", "#timelineToggle", function () {
 //                         <div class="
 //                             shrink-0
 
-//                             text-[10px]
+//                             text-[0.625rem]
 
 //                             text-slate-400
 //                         ">
@@ -771,7 +771,7 @@ function renderDiscussionMessages(messages = []) {
                         mb-1
                         px-1
 
-                        text-[10px]
+                        text-[0.625rem]
                         font-semibold
                         uppercase
                         tracking-wide
@@ -813,7 +813,7 @@ function renderDiscussionMessages(messages = []) {
                         mt-1
                         px-1
 
-                        text-[10px]
+                        text-[0.625rem]
                         text-slate-400
 
                         ${mine ? "text-right" : ""}

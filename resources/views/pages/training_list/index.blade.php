@@ -86,7 +86,7 @@
                     <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-white/[0.06]">
                         <table class="responsive-table min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                             <thead>
-                                <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                     <th class="px-4 py-3">Doc ID</th>
                                     <th class="px-4 py-3">Participant</th>
                                     <th class="px-4 py-3">Training</th>
@@ -156,7 +156,7 @@
                     <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-white/[0.06]">
                         <table class="responsive-table min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                             <thead>
-                                <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                     <th class="approvalSortTh px-4 py-3" data-field="docid">Doc ID</th>
                                     <th class="approvalSortTh px-4 py-3" data-field="name">Employee</th>
                                     <th class="px-4 py-3">Company / Dept</th>
@@ -285,7 +285,7 @@
                     <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-white/[0.06]">
                         <table class="responsive-table min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                             <thead>
-                                <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                                     <th class="allRegsSortTh px-4 py-3" data-field="docid">Doc ID</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="name">Employee</th>
                                     <th class="px-4 py-3">Company / Dept</th>
@@ -314,7 +314,7 @@
 
         {{-- Training Detail modal --}}
         <div id="detailModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div class="relative flex max-h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800 sm:min-h-180 sm:flex-row">
+            <div class="relative flex max-h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800 sm:min-h-[min(45rem,94vh)] sm:flex-row">
                 <button type="button" id="closeDetailModalX"
                     class="absolute right-4 top-4 z-20 rounded-lg bg-white/90 p-1.5 text-gray-500 shadow transition hover:bg-white hover:text-gray-900 dark:bg-gray-900/80 dark:text-gray-300">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -410,7 +410,7 @@
             .responsive-table td[data-label]::before {
                 content: attr(data-label);
                 display: block;
-                font-size: 10px;
+                font-size: 0.625rem;
                 font-weight: 700;
                 text-transform: uppercase;
                 letter-spacing: .03em;
@@ -447,7 +447,7 @@
                 width: 100%;
                 padding-top: 11px;
                 padding-bottom: 11px;
-                font-size: 13px;
+                font-size: 0.8125rem;
                 text-align: center;
             }
         }
@@ -470,7 +470,7 @@
             display: inline-block;
             margin-left: 3px;
             opacity: .3;
-            font-size: 10px;
+            font-size: 0.625rem;
         }
         .allRegsSortTh.sortActive .sortArrow,
         .approvalSortTh.sortActive .sortArrow {
@@ -483,8 +483,8 @@
             padding: 4px 0;
         }
         .select2-container--default .select2-selection--single .select2-selection__rendered {
-            font-size: 13px;
-            line-height: 28px;
+            font-size: 0.8125rem;
+            line-height: 1.75rem;
             color: #111827;
         }
         .select2-container--default .select2-selection--single .select2-selection__arrow {
@@ -504,8 +504,8 @@
             border-color: #9ca3af;
         }
         .select2-filter .select2-selection--single .select2-selection__rendered {
-            font-size: 13px !important;
-            line-height: 36px !important;
+            font-size: 0.8125rem !important;
+            line-height: 2.25rem !important;
             padding-left: 12px;
             padding-right: 36px;
         }
@@ -578,7 +578,7 @@
             border: none !important;
             padding: 11px 0 !important;
             width: 100%;
-            font-size: 13px !important;
+            font-size: 0.8125rem !important;
             font-weight: 600 !important;
             border-radius: 8px !important;
             box-shadow: none !important;
@@ -591,7 +591,7 @@
             color: #6b7280 !important;
             box-shadow: none !important;
             font-weight: 500 !important;
-            font-size: 12.5px !important;
+            font-size: 0.78125rem !important;
             padding: 4px 0 !important;
             margin: 0 !important;
         }
@@ -644,10 +644,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
+            font-size: 1.375rem;
         }
         .ticketModal-title {
-            font-size: 15px;
+            font-size: 0.9375rem;
             font-weight: 700;
             color: #111827;
             margin: 0;
@@ -655,7 +655,7 @@
             word-break: break-word;
         }
         .ticketModal-subtitle {
-            font-size: 11px;
+            font-size: 0.6875rem;
             color: #6b7280;
             margin: 3px 0 0;
         }
@@ -670,7 +670,7 @@
             align-items: center;
             border-radius: 9999px;
             padding: 2px 9px;
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 600;
         }
         .ticketModal-badge.neutral {
@@ -693,7 +693,7 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 700;
             letter-spacing: .03em;
             text-transform: uppercase;
@@ -735,7 +735,7 @@
             border: 1px solid #d1d5db;
             border-radius: 8px;
             padding: 9px 12px;
-            font-size: 13px;
+            font-size: 0.8125rem;
             color: #111827;
             background: #fff;
         }
@@ -759,18 +759,18 @@
             flex-shrink: 0;
         }
         .ticketModal-colleagueToggle-icon {
-            font-size: 15px;
+            font-size: 0.9375rem;
             line-height: 1;
         }
         .ticketModal-colleagueToggle-text {
-            font-size: 12.5px;
+            font-size: 0.78125rem;
             font-weight: 700;
             color: #111827;
         }
         .ticketModal-colleagueToggle-hint {
             display: block;
             margin-top: 1px;
-            font-size: 10.5px;
+            font-size: 0.65625rem;
             font-weight: 500;
             color: #6b7280;
         }
@@ -813,7 +813,7 @@
             box-shadow: 0 0 0 1px #111827;
         }
         .ticketModal-scopeOption-icon {
-            font-size: 16px;
+            font-size: 1rem;
             line-height: 1;
             flex-shrink: 0;
         }
@@ -824,16 +824,16 @@
             min-width: 0;
         }
         .ticketModal-scopeOption-text strong {
-            font-size: 11.5px;
+            font-size: 0.71875rem;
             font-weight: 700;
             color: #111827;
         }
         .ticketModal-scopeOption-text small {
-            font-size: 10px;
+            font-size: 0.625rem;
             color: #6b7280;
         }
         .ticketModal-colleagueHint {
-            font-size: 11px;
+            font-size: 0.6875rem;
             color: #6b7280;
             margin-top: 8px;
         }
@@ -859,7 +859,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 700;
             color: #fff;
             background: linear-gradient(135deg, #374151, #111827);
@@ -871,7 +871,7 @@
             flex: 1;
         }
         .ticketModal-participantName {
-            font-size: 12px;
+            font-size: 0.75rem;
             font-weight: 600;
             color: #111827;
             overflow: hidden;
@@ -879,7 +879,7 @@
             white-space: nowrap;
         }
         .ticketModal-participantMeta {
-            font-size: 10px;
+            font-size: 0.625rem;
             color: #6b7280;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -887,7 +887,7 @@
         }
         .ticketModal-participantBadge {
             flex-shrink: 0;
-            font-size: 9.5px;
+            font-size: 0.59375rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: .02em;
@@ -901,7 +901,7 @@
             color: var(--color-sky-800, #1c71ae);
         }
         .ticketModal-participantEmpty {
-            font-size: 11px;
+            font-size: 0.6875rem;
             color: #9ca3af;
             margin: 6px 0 0;
         }
@@ -923,7 +923,7 @@
             border: 1px solid #e5e7eb !important;
             border-radius: 6px !important;
             color: #111827 !important;
-            font-size: 12px !important;
+            font-size: 0.75rem !important;
             padding: 2px 8px !important;
             margin: 3px 4px 3px 0 !important;
         }
@@ -935,7 +935,7 @@
             color: #111827 !important;
         }
         .select2-filter-multi .select2-search__field {
-            font-size: 13px !important;
+            font-size: 0.8125rem !important;
         }
         .posterPreviewPopup {
             padding: 0 !important;
@@ -983,7 +983,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 1.625rem;
             font-weight: 700;
             margin-bottom: 14px;
         }
@@ -996,7 +996,7 @@
             color: #dc2626;
         }
         .approveModal-title {
-            font-size: 17px;
+            font-size: 1.0625rem;
             font-weight: 700;
             color: #111827;
             margin: 0;
@@ -1020,7 +1020,7 @@
             border-top: 1px solid #eef0f2;
         }
         .approveModal-key {
-            font-size: 10.5px;
+            font-size: 0.65625rem;
             font-weight: 700;
             letter-spacing: .03em;
             text-transform: uppercase;
@@ -1028,7 +1028,7 @@
             flex-shrink: 0;
         }
         .approveModal-value {
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 600;
             color: #111827;
             text-align: right;
@@ -1041,7 +1041,7 @@
             border: none !important;
             padding: 11px 0 !important;
             width: 100%;
-            font-size: 13px !important;
+            font-size: 0.8125rem !important;
             font-weight: 600 !important;
             border-radius: 8px !important;
             box-shadow: none !important;
@@ -1055,7 +1055,7 @@
             border: none !important;
             padding: 11px 0 !important;
             width: 100%;
-            font-size: 13px !important;
+            font-size: 0.8125rem !important;
             font-weight: 600 !important;
             border-radius: 8px !important;
             box-shadow: none !important;
@@ -1100,10 +1100,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+            font-size: 1.25rem;
         }
         .feedbackModal-title {
-            font-size: 15px;
+            font-size: 0.9375rem;
             font-weight: 700;
             color: #111827;
             margin: 0;
@@ -1112,7 +1112,7 @@
             word-break: break-word;
         }
         .feedbackModal-subtitle {
-            font-size: 11px;
+            font-size: 0.6875rem;
             color: #6b7280;
             margin: 3px 0 0;
         }
@@ -1131,7 +1131,7 @@
             background: #fffbeb;
             border: 1px solid #fde68a;
             color: #92400e;
-            font-size: 12px;
+            font-size: 0.75rem;
             margin-bottom: 16px;
         }
         .feedbackModal-question {
@@ -1158,13 +1158,13 @@
             border-radius: 50%;
             background: #111827;
             color: #fff;
-            font-size: 10.5px;
+            font-size: 0.65625rem;
             font-weight: 700;
             flex-shrink: 0;
             margin-top: 1px;
         }
         .feedbackModal-qText {
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 600;
             color: #111827;
             line-height: 1.4;
@@ -1184,7 +1184,7 @@
             border-radius: 8px;
             border: 1px solid #d1d5db;
             background: #fff;
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 600;
             color: #374151;
             cursor: pointer;
@@ -1221,7 +1221,7 @@
             border-radius: 8px;
             border: 1px solid #d1d5db;
             background: #fff;
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 700;
             color: #374151;
             cursor: pointer;
@@ -1248,7 +1248,7 @@
             display: flex;
             justify-content: space-between;
             margin-top: 6px;
-            font-size: 10.5px;
+            font-size: 0.65625rem;
             color: #9ca3af;
         }
         .feedbackModal-textarea {
@@ -1258,7 +1258,7 @@
             border: 1px solid #d1d5db;
             border-radius: 8px;
             padding: 9px 12px;
-            font-size: 13px;
+            font-size: 0.8125rem;
             color: #111827;
             background: #fff;
             resize: vertical;
@@ -1281,7 +1281,7 @@
             border: none !important;
             padding: 11px 0 !important;
             width: 100%;
-            font-size: 13px !important;
+            font-size: 0.8125rem !important;
             font-weight: 600 !important;
             border-radius: 8px !important;
             box-shadow: none !important;
@@ -1325,10 +1325,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+            font-size: 1.25rem;
         }
         .viewModal-title {
-            font-size: 15px;
+            font-size: 0.9375rem;
             font-weight: 700;
             color: #111827;
             margin: 0;
@@ -1337,7 +1337,7 @@
             word-break: break-word;
         }
         .viewModal-subtitle {
-            font-size: 11px;
+            font-size: 0.6875rem;
             color: #6b7280;
             margin: 3px 0 0;
             text-align: left;
@@ -1366,7 +1366,7 @@
             border-top: 1px solid #eef0f2;
         }
         .viewModal-key {
-            font-size: 10.5px;
+            font-size: 0.65625rem;
             font-weight: 700;
             letter-spacing: .03em;
             text-transform: uppercase;
@@ -1374,7 +1374,7 @@
             flex-shrink: 0;
         }
         .viewModal-value {
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 600;
             color: #111827;
             text-align: right;
@@ -1383,7 +1383,7 @@
         }
         .viewModal-sectionTitle {
             margin: 20px 0 10px;
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 700;
             letter-spacing: .03em;
             text-transform: uppercase;
@@ -1406,7 +1406,7 @@
             flex-shrink: 0;
             background: linear-gradient(135deg, var(--color-sky-600, #56b1f3), var(--color-sky-600, #56b1f3));
             color: #fff;
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -1414,14 +1414,14 @@
         }
         .viewModal-participant-name {
             margin: 0;
-            font-size: 13.5px;
+            font-size: 0.84375rem;
             font-weight: 700;
             color: #111827;
             text-align: left;
         }
         .viewModal-participant-label {
             margin: 2px 0 0;
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 700;
             letter-spacing: .04em;
             text-transform: uppercase;
@@ -1442,13 +1442,13 @@
             min-width: 0;
         }
         .viewModal-gridIcon {
-            font-size: 15px;
+            font-size: 0.9375rem;
             line-height: 1.4;
             flex-shrink: 0;
         }
         .viewModal-gridKey {
             margin: 0;
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 700;
             letter-spacing: .03em;
             text-transform: uppercase;
@@ -1457,7 +1457,7 @@
         }
         .viewModal-gridValue {
             margin: 2px 0 0;
-            font-size: 12.5px;
+            font-size: 0.78125rem;
             font-weight: 600;
             color: #111827;
             text-align: left;
@@ -1475,7 +1475,7 @@
         .viewModal-actionsRow button {
             flex: 1;
             padding: 11px 0;
-            font-size: 13.5px;
+            font-size: 0.84375rem;
             font-weight: 600;
             border-radius: 8px;
             border: none;
@@ -1522,7 +1522,7 @@
             flex-shrink: 0;
             background: linear-gradient(135deg, #f59e0b, #d97706);
             color: #fff;
-            font-size: 15px;
+            font-size: 0.9375rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1530,7 +1530,7 @@
         }
         .viewModal-offerText {
             margin: 0;
-            font-size: 12px;
+            font-size: 0.75rem;
             font-weight: 600;
             color: #92400e;
             text-align: left;
@@ -1572,7 +1572,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
+            font-size: 0.75rem;
             font-weight: 700;
             z-index: 1;
             border: 2px solid #fff;
@@ -1609,14 +1609,14 @@
             gap: 8px;
         }
         .approvalStep-level {
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 700;
             letter-spacing: .04em;
             text-transform: uppercase;
             color: #9ca3af;
         }
         .approvalStep-badge {
-            font-size: 10px;
+            font-size: 0.625rem;
             font-weight: 700;
             letter-spacing: .02em;
             text-transform: uppercase;
@@ -1629,7 +1629,7 @@
         .approvalStep-badge.neutral { background: #f3f4f6; color: #6b7280; }
         .approvalStep-name {
             margin-top: 4px;
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 600;
             color: #111827;
         }
@@ -1640,7 +1640,7 @@
             margin-top: 5px;
         }
         .approvalStep-nameChip {
-            font-size: 11.5px;
+            font-size: 0.71875rem;
             font-weight: 600;
             color: #111827;
             background: #fff;
@@ -1650,7 +1650,7 @@
         }
         .approvalStep-when {
             margin-top: 5px;
-            font-size: 11px;
+            font-size: 0.6875rem;
             color: #9ca3af;
         }
 
@@ -2787,14 +2787,14 @@
                 // about your own status) — flag it so it's not mistaken for an
                 // open slot for yourself.
                 const myStatusLabel = s.my_status
-                    ? '<div style="font-size:11px;font-weight:700;color:var(--color-sky-700, #3193da);margin-top:2px;">✓ You\'re already registered</div>'
+                    ? '<div style="font-size:0.6875rem;font-weight:700;color:var(--color-sky-700, #3193da);margin-top:2px;">✓ You\'re already registered</div>'
                     : '';
 
                 return `
                     <div class="dateCardOption${idx === 0 ? ' selected' : ''}" data-id="${s.id}">
-                        <div style="font-size:13px;font-weight:700;color:#111827;">${fmtDate(s.schedule_date)}</div>
-                        <div style="font-size:11px;color:#6b7280;margin-top:1px;">${s.start_time ?? ''}-${s.end_time ?? ''} · ${s.grade_name ?? ''}</div>
-                        <div style="font-size:11px;font-weight:700;margin-top:5px;">${availLabel}</div>
+                        <div style="font-size:0.8125rem;font-weight:700;color:#111827;">${fmtDate(s.schedule_date)}</div>
+                        <div style="font-size:0.6875rem;color:#6b7280;margin-top:1px;">${s.start_time ?? ''}-${s.end_time ?? ''} · ${s.grade_name ?? ''}</div>
+                        <div style="font-size:0.6875rem;font-weight:700;margin-top:5px;">${availLabel}</div>
                         ${myStatusLabel}
                     </div>
                 `;
@@ -3032,7 +3032,7 @@
 
                 $body.append(`
                     <tr class="transition-colors hover:bg-gray-50/70 dark:hover:bg-white/[0.03]">
-                        <td class="px-4 py-3" data-label="Doc ID"><button type="button" class="viewRegBtn group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" data-id="${r.id}"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${r.docid}</span></button></td>
+                        <td class="px-4 py-3" data-label="Doc ID"><button type="button" class="viewRegBtn group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" data-id="${r.id}"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${r.docid}</span></button></td>
                         <td class="px-4 py-3 whitespace-nowrap" data-label="Participant">${participantHtml}</td>
                         <td class="px-4 py-3 wrap-break-word text-sm text-gray-800 dark:text-gray-100" data-label="Training">${r.training_name ?? '-'}</td>
                         <td class="px-4 py-3 wrap-break-word" data-label="Level">${r.grade_name ?? '-'}</td>
@@ -3244,7 +3244,7 @@
 
                 $body.append(`
                     <tr class="transition-colors hover:bg-gray-50/70 dark:hover:bg-white/[0.03]">
-                        <td class="px-4 py-3" data-label="Doc ID"><button type="button" class="viewRegBtn group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" data-id="${r.id}"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${r.docid}</span></button></td>
+                        <td class="px-4 py-3" data-label="Doc ID"><button type="button" class="viewRegBtn group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" data-id="${r.id}"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${r.docid}</span></button></td>
                         <td class="px-4 py-3" data-label="Employee">
                             <span class="block text-sm font-semibold text-gray-800 dark:text-gray-100">${r.name ?? r.username}</span>
                             <span class="block text-sm text-gray-400">${r.username}</span>
@@ -3595,7 +3595,7 @@
                             <div class="approveModal-row"><span class="approveModal-key">Training</span><span class="approveModal-value">${r.training_name ?? '-'}</span></div>
                             <div class="approveModal-row"><span class="approveModal-key">Date</span><span class="approveModal-value">${fmtDate(r.schedule_date)}</span></div>
                         </div>
-                        ${!accept ? `<p style="font-size:12px;color:#6b7280;margin-top:8px;">This frees the slot for the next person on the waiting list.</p>` : ''}
+                        ${!accept ? `<p style="font-size:0.75rem;color:#6b7280;margin-top:8px;">This frees the slot for the next person on the waiting list.</p>` : ''}
                     ` : ''}
                 `,
                 showCancelButton: true,
@@ -4000,7 +4000,7 @@
 
                 $body.append(`
                     <tr class="transition-colors hover:bg-gray-50/70 dark:hover:bg-white/[0.03]">
-                        <td class="px-4 py-3" data-label="Doc ID"><button type="button" class="allRegsViewBtn group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" data-id="${r.id}" title="View"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${r.docid}</span></button></td>
+                        <td class="px-4 py-3" data-label="Doc ID"><button type="button" class="allRegsViewBtn group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" data-id="${r.id}" title="View"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${r.docid}</span></button></td>
                         <td class="px-4 py-3" data-label="Employee">
                             <span class="block text-sm font-semibold text-gray-800 dark:text-gray-100">${r.name ?? r.username}</span>
                             <span class="block text-sm text-gray-400">${r.username}</span>
@@ -4133,17 +4133,17 @@
                     <div class="ticketModal-body">
                         <div class="ticketModal-card">
                             <label class="ticketModal-label">📅 Schedule</label>
-                            <p style="margin:0;font-size:13px;color:#111827;">${fmtDate(r.schedule_date)}</p>
+                            <p style="margin:0;font-size:0.8125rem;color:#111827;">${fmtDate(r.schedule_date)}</p>
                         </div>
                         <div class="ticketModal-card">
                             <label class="ticketModal-label">🏢 Use Quota From</label>
                             <select id="swalAllRegsAcceptCpny" class="ticketModal-select">${opts}</select>
-                            <p style="font-size:11px;color:#6b7280;margin-top:8px;">
+                            <p style="font-size:0.6875rem;color:#6b7280;margin-top:8px;">
                                 Defaults to ${r.registration_cpny_id && r.registration_cpny_id !== r.cpny_id ? `the quota already reserved (${r.registration_cpny_name ?? r.registration_cpny_id})` : `the participant's own company (${r.cpny_id})`}. Pick another company to consume its quota instead.
                             </p>
                         </div>
                         ${r.approval_status === 'P' ? `
-                        <p style="font-size:11px;color:#b45309;margin-top:8px;">
+                        <p style="font-size:0.6875rem;color:#b45309;margin-top:8px;">
                             ⚠️ Approval for this participant is still pending — that continues independently and isn't affected by seating them now.
                         </p>` : ''}
                     </div>
@@ -4224,20 +4224,20 @@
                     <div class="ticketModal-body">
                         <div class="ticketModal-card">
                             <label class="ticketModal-label">📅 Schedule</label>
-                            <p style="margin:0;font-size:13px;color:#111827;">${fmtDate(r.schedule_date)}</p>
-                            <p style="margin:8px 0 0;font-size:12px;color:#6b7280;">${r.status_registration === 'W' || r.status_registration === 'X'
+                            <p style="margin:0;font-size:0.8125rem;color:#111827;">${fmtDate(r.schedule_date)}</p>
+                            <p style="margin:8px 0 0;font-size:0.75rem;color:#6b7280;">${r.status_registration === 'W' || r.status_registration === 'X'
                                 ? 'Sends a fresh 24h accept/decline offer (same as the automatic waitlist promotion).'
                                 : 'This participant already holds a seat/offer — this only moves which company\'s quota it counts against, no new offer is sent.'}</p>
                         </div>
                         <div class="ticketModal-card">
                             <label class="ticketModal-label">🏢 Use Quota From</label>
                             <select id="swalAllRegsOfferCpny" class="ticketModal-select">${opts}</select>
-                            <p style="font-size:11px;color:#6b7280;margin-top:8px;">
+                            <p style="font-size:0.6875rem;color:#6b7280;margin-top:8px;">
                                 Defaults to ${r.registration_cpny_id && r.registration_cpny_id !== r.cpny_id ? `the quota already reserved (${r.registration_cpny_name ?? r.registration_cpny_id})` : `the participant's own company (${r.cpny_id})`}. Companies with no seats left are disabled — you can't exceed a company's quota.
                             </p>
                         </div>
                         ${r.approval_status === 'P' ? `
-                        <p style="font-size:11px;color:#b45309;margin-top:8px;">
+                        <p style="font-size:0.6875rem;color:#b45309;margin-top:8px;">
                             ⚠️ Approval for this participant is still pending — that continues independently and isn't affected by offering them a slot now.
                         </p>` : ''}
                     </div>

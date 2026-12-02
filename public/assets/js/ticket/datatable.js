@@ -155,7 +155,7 @@ const ticketTable = $("#ticketTable").DataTable({
                                 ${data ?? "-"}
                             </span>
 
-                            <span class="mt-1 text-[11px] text-gray-400">
+                            <span class="mt-1 text-[0.6875rem] text-gray-400">
                                 ${row.ticket_subcategory ?? "-"}
                             </span>
 
@@ -352,19 +352,19 @@ const ticketTable = $("#ticketTable").DataTable({
 
                             <div class="mt-1 flex items-center gap-2">
 
-                                <span class="text-[11px] text-gray-400">
+                                <span class="text-[0.6875rem] text-gray-400">
                                     ${formatTime(data)}
                                 </span>
 
                                 ${
                                     isOverdue
                                         ? `
-                                            <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-red-600 dark:bg-red-900/30 dark:text-red-400">
+                                            <span class="rounded-full bg-red-100 px-2 py-0.5 text-[0.625rem] font-medium uppercase tracking-wide text-red-600 dark:bg-red-900/30 dark:text-red-400">
                                                 Late
                                             </span>
                                         `
                                         : `
-                                            <span class="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-green-600 dark:bg-green-900/30 dark:text-green-400">
+                                            <span class="rounded-full bg-green-100 px-2 py-0.5 text-[0.625rem] font-medium uppercase tracking-wide text-green-600 dark:bg-green-900/30 dark:text-green-400">
                                                 On Time
                                             </span>
                                         `
@@ -456,7 +456,7 @@ function renderTicketActionDropdown(row) {
                 class="ticket-action-btn ${listCls.view}"
             >
 
-                <i class="ti ti-dots text-[18px]"></i>
+                <i class="ti ti-dots text-[1.125rem]"></i>
 
             </button>
 

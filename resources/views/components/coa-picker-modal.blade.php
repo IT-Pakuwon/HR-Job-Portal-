@@ -9,7 +9,7 @@
     #coaPickerModal table { width: 100%; }
     #coaPickerModal table thead th {
         position: sticky; top: 0; z-index: 1; padding: .625rem .875rem; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
-        font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; white-space: nowrap;
+        font-size: 0.6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; white-space: nowrap;
     }
     #coaPickerModal table tbody tr { border: 0; }
     #coaPickerModal table tbody td { padding: .625rem .875rem; border-bottom: 1px solid #f1f5f9; font-size: .8125rem; color: #374151; word-break: normal; }
@@ -33,7 +33,7 @@
 </style>
 
 @php
-    $label = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
+    $label = 'mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400';
     $select = 'h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-white/10 dark:bg-[#111827] dark:text-gray-100';
     $pageBtn = 'inline-flex h-9 items-center rounded-lg border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-100 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10';
 @endphp
