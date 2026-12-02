@@ -195,7 +195,9 @@ class GradingController extends Controller
     public function storeSub(Request $request)
     {
         $request->validate([
-            'subgrade_id'          => 'required|string|max:50|unique:pgsql3.hr_ms_sto_subgrading,subgrade_id',
+            'subgrade_id'          => ['required', 'string', 'max:50',
+                \Illuminate\Validation\Rule::unique('pgsql3.hr_ms_sto_subgrading', 'subgrade_id')
+                    ->where(fn ($q) => $q->where('group_cpny_id', strtoupper((string) $request->group_cpny_id)))],
             'subgrade_name'        => 'required|string|max:200',
             'subgrade_color_code'  => 'nullable|string|max:20',
             'grade_id'             => 'required|string|max:50',
@@ -261,7 +263,10 @@ class GradingController extends Controller
         $subgrade = StoSubGrading::findOrFail($id);
 
         $request->validate([
-            'subgrade_id'          => 'required|string|max:50|unique:pgsql3.hr_ms_sto_subgrading,subgrade_id,' . $subgrade->id,
+            'subgrade_id'          => ['required', 'string', 'max:50',
+                \Illuminate\Validation\Rule::unique('pgsql3.hr_ms_sto_subgrading', 'subgrade_id')
+                    ->where(fn ($q) => $q->where('group_cpny_id', strtoupper((string) $request->group_cpny_id)))
+                    ->ignore($subgrade->id)],
             'subgrade_name'        => 'required|string|max:200',
             'subgrade_color_code'  => 'nullable|string|max:20',
             'grade_id'             => 'required|string|max:50',

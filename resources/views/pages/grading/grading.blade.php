@@ -187,7 +187,7 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-3 prf-select2">
                         <label class="block text-gray-700 dark:text-white">Exclude Job Step</label>
                         <select id="subgrade_exclude_job_step" name="exclude_job_step[]" multiple
                             class="w-full rounded-lg border px-3 py-2 dark:bg-gray-700">
@@ -685,6 +685,7 @@
                 placeholder: 'Select Job Step (can select more than one)',
                 multiple: true,
                 closeOnSelect: false,
+                dropdownCssClass: 'prf-select2-dropdown',
                 width: '100%'
             });
 
