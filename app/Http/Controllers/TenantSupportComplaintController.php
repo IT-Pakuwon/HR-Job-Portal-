@@ -107,8 +107,9 @@ class TenantSupportComplaintController extends Controller
         if ($request->filled('status') && $request->status !== 'ALL') $q->where('c.status', $request->status);
 
         $total   = (clone $q)->count();
-        $perPage = min(max((int) $request->input('per_page', 15), 10), 100);
-        $page    = max((int) $request->input('page', 1), 1);
+        $all     = (int) $request->input('per_page') === -1; // "All"
+        $perPage = $all ? 1000000 : min(max((int) $request->input('per_page', 10), 10), 100);
+        $page    = $all ? 1 : max((int) $request->input('page', 1), 1);
 
         $sortable = ['complaintnbr' => 'c.complaintnbr', 'complaintdate' => 'c.complaintdate', 'sitename' => 's.sitename', 'storename' => 't.storename',
             'category' => 'k.name', 'description' => 'c.description', 'created_user' => 'c.created_user', 'status' => 'c.status'];

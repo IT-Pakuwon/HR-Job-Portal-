@@ -53,7 +53,7 @@
                     }
                 });
             },
-            processing:true,serverSide:false,scrollX:true,autoWidth:false,pageLength:10,lengthMenu:[10,25,50,100],order:[],columns:cols,
+            processing:true,serverSide:false,scrollX:true,autoWidth:false,pageLength:10,lengthMenu:[[10,25,50,100,-1],[10,25,50,100,'All']],order:[],columns:cols,
             language:{search:'',searchPlaceholder:'Cari vendor...',lengthMenu:'Tampilkan _MENU_',info:'Menampilkan _START_–_END_ dari _TOTAL_ vendor',infoEmpty:'Belum ada vendor',zeroRecords:'Vendor tidak ditemukan',emptyTable:'Belum ada data vendor',paginate:{previous:'Sebelumnya',next:'Berikutnya'}},
             dom:'<"dt-toolbar"lBf>rtip',buttons:[{extend:'excelHtml5',text:'Excel',title:'List Vendor - '+tab,exportOptions},{extend:'csvHtml5',text:'CSV',title:'List Vendor - '+tab,exportOptions}]
         });

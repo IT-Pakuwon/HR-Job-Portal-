@@ -93,6 +93,7 @@ class MappingPoERPController extends Controller
             'order_no',
             'order_date',
             'supplier_cd',
+            'remark',
             'ref_no_sppbjkt',
             'ref_no_cs',
             'status'

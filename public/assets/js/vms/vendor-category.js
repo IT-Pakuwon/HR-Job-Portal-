@@ -32,7 +32,7 @@
         tables[kind] = window.jQuery(`#category-table-${kind}`).DataTable({
             ajax: {url: `${base}/${kind}/json${root.dataset.parent ? "?parent="+root.dataset.parent : ""}`, error: xhr => notify('error', 'Data belum dapat dimuat', [401, 419].includes(xhr.status) ? 'Sesi login berakhir. Silakan login kembali.' : 'Terjadi kesalahan saat membaca data kategori. Silakan coba kembali.')},
             processing: true, serverSide: false, autoWidth: false, scrollX: true,
-            order: [[1, 'desc']], pageLength: 10, lengthMenu: [10, 25, 50, 100],
+            order: [[1, 'desc']], pageLength: 10, lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
             dom: '<"dt-toolbar"lBf>rtip',
             buttons: [{extend: 'excelHtml5', text: '↓ Excel', title: parent ? 'Kategori Vendor' : 'Bidang Usaha', exportOptions}, {extend: 'csvHtml5', text: '↓ CSV', title: parent ? 'Kategori Vendor' : 'Bidang Usaha', exportOptions}],
             columns: [

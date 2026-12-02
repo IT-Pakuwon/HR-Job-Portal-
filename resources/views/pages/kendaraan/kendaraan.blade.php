@@ -18,8 +18,7 @@
             </div>
 
             <div class="px-5 py-3">
-                <select id="filterCompany"
-                    class="h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 dark:border-white/10 dark:bg-[#0b1220] dark:text-slate-100">
+                <select id="filterCompany" class="w-64">
                     <option value="">All Company</option>
                     @foreach ($companies as $company)
                         <option value="{{ $company->cpny_id }}">{{ $company->cpny_id }} - {{ $company->cpny_name }}</option>
@@ -49,7 +48,7 @@
             </div>
         </div>
 
-        <div id="kendaraanModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div id="kendaraanModal" class="set-pop fixed inset-0 z-50 hidden items-center justify-center p-4">
 
             <div class="absolute inset-0 bg-slate-900/60 dark:bg-black/70" id="kendaraanModalBackdrop"></div>
 
@@ -225,8 +224,19 @@
             });
 
             $('#btnResetFilter').click(function() {
-                $('#filterCompany').val('');
+                $('#filterCompany').val('').trigger('change.select2');
                 table.ajax.reload(null, true);
+            });
+
+            $('#filterCompany').select2({
+                width: '16rem',
+                placeholder: 'All Company',
+                allowClear: true,
+            });
+
+            $('#cpny_id').select2({
+                width: '100%',
+                dropdownParent: $('#kendaraanModal'),
             });
 
             $('#typekendaraan').select2({
@@ -250,7 +260,7 @@
                 $.get(`/kendaraan/${id}/edit`, function(c) {
                     $('#modalTitle').text("Edit Kendaraan");
                     $('#id').val(c.id);
-                    $('#cpny_id').val(c.cpny_id);
+                    $('#cpny_id').val(c.cpny_id).trigger('change');
                     $('#no_polisi').val(c.no_polisi);
                     $('#namakendaraan').val(c.namakendaraan);
                     $('#kategori_kendaraan').val(c.kategori_kendaraan);

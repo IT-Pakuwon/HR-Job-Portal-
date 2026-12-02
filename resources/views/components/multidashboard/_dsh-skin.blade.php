@@ -38,7 +38,8 @@
     }
     .dsh-ico svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .dsh-kpi > .dsh-kpi-n { grid-column: 2; grid-row: 1; font-size: 1.5rem; min-width: 0; overflow-wrap: anywhere; } /* long money values wrap */
-    .dsh-kpi > .dsh-kpi-l { grid-column: 2; grid-row: 2; line-height: 1.3; }
+    .dsh-kpi > .dsh-kpi-l { grid-column: 2; grid-row: 2; line-height: 1.3; min-width: 0; white-space: normal; overflow-wrap: anywhere; } /* long labels wrap inside the card */
+    .dsh-kpi { min-width: 0; overflow: hidden; }
     .dsh-kpis .dsh-kpi.dsh-kpi-on { background: var(--dsh-accent-soft); box-shadow: none; }
     .dsh-kpi.dsh-kpi-on > .dsh-ico { background: var(--dsh-accent); color: #fff; }
     .dark .dsh-kpi.dsh-kpi-on > .dsh-ico { color: #0f172a; }
@@ -184,6 +185,18 @@
         #myActivityRoot tr.ma-r-msg { grid-template-columns: 2.5rem max-content max-content minmax(0, 1fr); grid-template-areas: "mono text text text" "mono id co dept" "mono date date date"; }
         #myActivityRoot tr.ma-r-file { grid-template-columns: max-content max-content minmax(0, 1fr); grid-template-areas: "file file file" "id co dept" "date date date"; }
     }
+
+    /* ── long text stays inside its container ── */
+    .dsh-tab { white-space: nowrap; }
+    .dsh-tabbar { overflow-x: auto; scrollbar-width: none; }
+    .dsh-tabbar::-webkit-scrollbar { display: none; }
+    .dsh-mark { z-index: 1; }
+    #myActivityRoot .ma-tile { min-width: 0; overflow: hidden; }
+    #myActivityRoot .ma-tile :is(span, div, p) { min-width: 0; overflow-wrap: anywhere; }
+    #myActivityRoot tr.ma-r > td { overflow-wrap: anywhere; }
+    #myActivityRoot tr.ma-r > td:not(:nth-child(1)) { text-overflow: ellipsis; }
+    :is(#dashboardCardList, #whCardList) > :is(a, div) > div:not(:first-child) { min-width: 0; overflow-wrap: anywhere; }
+    .dsh-panel .tr-sec td { overflow-wrap: anywhere; }
 
     @media (prefers-reduced-motion: reduce) {
         .dsh-kpi, .dsh-mark, #myActivityRoot .ma-tile { transition: none !important; }

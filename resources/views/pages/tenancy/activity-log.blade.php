@@ -53,6 +53,7 @@
                 <table id="activityLogTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                            <th class="px-4 py-3 text-left font-medium">Doc ID</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Tenant Name</th>
                             <th class="px-4 py-3 text-left font-medium">Floor</th>
@@ -60,6 +61,7 @@
                             <th class="px-4 py-3 text-left font-medium">Activity Description</th>
                             <th class="px-4 py-3 text-left font-medium">Pengunjung</th>
                             <th class="px-4 py-3 text-left font-medium">Chargeable</th>
+                            <th class="px-4 py-3 text-center font-medium">Duration</th>
                             <th class="px-4 py-3 text-left font-medium">Created By</th>
                         </tr>
                     </thead>
@@ -103,6 +105,7 @@
                         <div class="min-w-0 flex-1">
                             <p class="break-words text-lg font-bold leading-6 text-gray-900 dark:text-white" x-text="current.tenant_name || '-'"></p>
                             <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400" x-text="current.tenant_info"></p>
+                            <p x-show="current.docnbr" class="mt-1 text-xs font-semibold text-blue-600 dark:text-blue-300" x-text="current.docnbr"></p>
                             <div class="mt-2 flex flex-wrap items-center gap-2">
                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-200">
                                     <i class="fa-solid fa-tag text-[0.625rem] text-gray-400"></i><span x-text="current.activity_type || '-'"></span>
@@ -333,11 +336,12 @@
 
                 <div class="itm-foot flex items-center justify-between gap-3 px-5 py-3.5">
                     <div class="min-w-0">
-                        <button type="button" x-show="mode === 'view' && current.can_edit" @click="remove()" :disabled="busy"
+                        <button type="button" x-show="mode === 'view' && current.can_delete" @click="remove()" :disabled="busy"
                             class="inline-flex items-center gap-2 border border-red-200 bg-red-50 px-4 text-sm text-red-700 transition hover:bg-red-100 disabled:opacity-60 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                             <i class="fa-solid fa-trash"></i> Hapus
                         </button>
                         <p x-show="mode === 'view' && !current.can_edit" class="text-xs text-gray-400"><i class="fa-solid fa-lock mr-1.5"></i>Hanya pembuat yang dapat mengubah atau menghapus</p>
+                        <p x-show="mode === 'view' && current.can_edit && !current.can_delete" class="text-xs text-gray-400"><i class="fa-solid fa-lock mr-1.5"></i>Tidak dapat dihapus setelah tanggal kegiatan terlewati</p>
                         <p x-show="mode === 'form'" class="text-xs text-gray-400"><span class="text-red-500">*</span> Wajib diisi</p>
                     </div>
                     <div class="flex items-center gap-2">
@@ -355,8 +359,9 @@
     <script>
         function tenantActivityLog() {
             const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const cols = ['date', 'tenant', 'floor', 'activity_type', '', 'visitor_count', 'chargeable', 'created_by'];
+            const cols = ['docnbr', 'date', 'tenant', 'floor', 'activity_type', '', 'visitor_count', 'chargeable', '', 'created_by'];
             const baseUrl = '{{ route('tenantsupport.activitylog') }}';
+            const showUrl = '{{ url('showactivity') }}'; // the address of one entry: showUrl/eid
             const dataUrl = '{{ route('tenantsupport.activitylog.data') }}';
             const tenantUrl = '{{ route('tenantsupport.activitylog.tenants') }}';
             const csrf = '{{ csrf_token() }}';
@@ -388,9 +393,13 @@
                 } else if (r.end_date !== r.start_date) {
                     text += ' - ' + pretty(r.end_date);
                 }
-                const today = runsToday(r) ? '<span class="rounded-full bg-green-100 px-2 py-0.5 font-semibold text-green-700 dark:bg-green-500/10 dark:text-green-300">Hari ini</span>' : '';
-                return `<span class="${window.listCls.doc}">${window.listDocText(esc(text))}</span>`
-                    + `<span class="mt-1 flex items-center gap-2 whitespace-nowrap text-[0.6875rem] text-gray-400"><span>${dayCount(r)} hari</span>${today}</span>`;
+                return esc(text);
+            };
+
+            // the Duration cell: number of days, plus a "Hari ini" pill while it is running
+            const durationCell = (r) => {
+                const today = runsToday(r) ? '<span class="rounded-full bg-green-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-green-700 dark:bg-green-500/10 dark:text-green-300">Hari ini</span>' : '';
+                return `<span class="flex items-center justify-center gap-2 whitespace-nowrap"><span>${dayCount(r)} hari</span>${today}</span>`;
             };
 
             return {
@@ -408,8 +417,8 @@
                         serverSide: true,
                         processing: true,
                         searchDelay: 400,
-                        pageLength: 15,
-                        lengthMenu: [[15, 25, 50, 100], [15, 25, 50, 100]],
+                        pageLength: 10,
+                        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                         order: [], // the server default: nearest upcoming first
                         dom: '<"dt-toolbar"l f>rtip',
                         ajax(d, cb) {
@@ -419,7 +428,7 @@
                                 search: d.search.value || '',
                                 sort: o ? cols[o.column] : '',
                                 dir: o ? o.dir : '',
-                                page: Math.floor(d.start / d.length) + 1,
+                                page: d.length > 0 ? Math.floor(d.start / d.length) + 1 : 1,
                                 per_page: d.length,
                             });
                             fetch(dataUrl + '?' + p, { headers: { Accept: 'application/json' } })
@@ -431,6 +440,7 @@
                                 .catch(() => cb({ draw: d.draw, recordsTotal: 0, recordsFiltered: 0, data: [], error: 'Failed to load' }));
                         },
                         columns: [
+                            { data: 'docnbr', render: (v, t, r) => `<a href="${showUrl}/${r.eid}" class="doc-link"><span class="${window.listCls.doc}">${window.listDocText(esc(v || '—'))}</span></a>` },
                             { data: null, render: (v, t, r) => dateCell(r) },
                             { data: 'tenant', render: v => esc(v || '—') },
                             { data: 'floor', render: v => esc(v || '—') },
@@ -440,14 +450,26 @@
                             { data: 'chargeable', render: (v, t, r) => !v ? '—'
                                 : window.listBadge(v === 'C' ? 'green' : 'sky', esc(r.chargeable_label), true)
                                     + (v === 'C' ? `<span class="mt-1 block whitespace-nowrap text-[0.6875rem] text-gray-400">${esc(r.charge_type_label)} · Rp ${thousands(r.nominal)}</span>` : '') },
+                            { data: null, orderable: false, render: (v, t, r) => durationCell(r) },
                             { data: 'created_by', render: v => esc(v || '—') },
                         ],
                     });
-                    $('#activityLogTable tbody').on('click', 'tr', function () {
+                    $('#activityLogTable tbody').on('click', 'tr', function (e) {
+                        const link = e.target.closest('a.doc-link');
+                        if (link && (e.ctrlKey || e.metaKey || e.shiftKey || e.button)) return; // new tab / window: let the link work
+                        if (link) e.preventDefault();
                         const r = dt.row(this).data();
                         if (r) self.openView(r);
                     });
                     this.$nextTick(() => this.initSelects());
+                    // the address follows the popup: the entry's own link while it is open
+                    this.$watch('mode', (m) => {
+                        const eid = m === 'view' ? this.current.eid : (m === 'form' ? this.form.eid : '');
+                        const url = eid ? showUrl + '/' + eid : baseUrl;
+                        if (location.href.split(/[?#]/)[0] !== url) history.replaceState(null, '', url);
+                    });
+                    const opened = @json($openEntry ?? null);
+                    if (opened) this.openView(opened);
                 },
                 reload(keepPage = false) { dt && dt.ajax.reload(null, !keepPage); },
                 setStatus(s) { this.f.status = s; this.reload(); },

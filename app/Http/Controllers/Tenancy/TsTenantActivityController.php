@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenancy;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Traits\NumbersTrLog;
 use App\Http\Controllers\Traits\PicksTenants;
 use App\Models\Tenancy\TsCategory;
 use App\Models\Tenancy\TsFloor;
@@ -21,7 +22,7 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class TsTenantActivityController extends Controller
 {
-    use PicksTenants;
+    use PicksTenants, NumbersTrLog;
 
     /** List tabs; the first one is the default. */
     private const PERIODS = ['upcoming', 'past', 'all'];
@@ -34,6 +35,19 @@ class TsTenantActivityController extends Controller
     public function index()
     {
         $this->authorizeLog();
+        return $this->page();
+    }
+
+    /** The entry's own address: the list with its popup already open. */
+    public function show(string $eid)
+    {
+        $this->authorizeLog();
+
+        return $this->page()->with('openEntry', $this->detail($this->find($eid)->id));
+    }
+
+    private function page()
+    {
 
         return view('pages.tenancy.activity-log', [
             // retired types and floors stay in the list so older entries still show theirs
@@ -74,6 +88,12 @@ class TsTenantActivityController extends Controller
         return strcasecmp(trim((string) $row->created_user), trim((string) Auth::user()->username)) === 0;
     }
 
+    /** An activity can be deleted until its last date has passed. */
+    private function canDelete(TsTenantActivity $row): bool
+    {
+        return substr((string) $row->end_date, 0, 10) >= today()->toDateString();
+    }
+
     private function shapeAll($rows)
     {
         $dates = TsTenantActivity::specificDates($rows);
@@ -84,6 +104,7 @@ class TsTenantActivityController extends Controller
 
         return $rows->map(fn (TsTenantActivity $r) => [
             'eid'              => Hashids::encode($r->id),
+            'docnbr'           => (string) $r->docnbr,
             'date_mode'        => $r->date_mode,
             'start_date'       => substr((string) $r->start_date, 0, 10),
             'end_date'         => substr((string) $r->end_date, 0, 10),
@@ -109,6 +130,7 @@ class TsTenantActivityController extends Controller
             'updated_by'       => $r->lastupdate_user ? ($names[$r->lastupdate_user] ?? $r->lastupdate_user) : null,
             'updated_at'       => $r->lastupdate_datetime ? substr((string) $r->lastupdate_datetime, 0, 16) : null,
             'can_edit'         => $this->isCreator($r),
+            'can_delete'       => $this->isCreator($r) && $this->canDelete($r),
         ])->values();
     }
 
@@ -138,7 +160,7 @@ class TsTenantActivityController extends Controller
         }
         if ($request->filled('search')) {
             $term = '%' . trim($request->search) . '%';
-            $q->where(fn ($w) => $w->where('mstenant.storename', 'like', $term)->orWhere('mstenant.unit', 'like', $term)
+            $q->where(fn ($w) => $w->where('tr_tenantactivity.docnbr', 'like', $term)->orWhere('mstenant.storename', 'like', $term)->orWhere('mstenant.unit', 'like', $term)
                 ->orWhere('mscategory.name', 'like', $term)->orWhere('tr_tenantactivity.description', 'like', $term)
                 ->orWhere('tr_tenantactivity.remarks', 'like', $term)->orWhere('tr_tenantactivity.created_user', 'like', $term));
         }
@@ -149,11 +171,12 @@ class TsTenantActivityController extends Controller
         $period = in_array($request->status, self::PERIODS, true) ? $request->status : self::PERIODS[0];
         $this->inPeriod($q, $period);
 
-        $perPage = min(max((int) $request->input('per_page', 15), 10), 100);
-        $page    = max((int) $request->input('page', 1), 1);
+        $all     = (int) $request->input('per_page', 10) === -1; // "All"
+        $perPage = $all ? PHP_INT_MAX : min(max((int) $request->input('per_page', 10), 10), 100);
+        $page    = $all ? 1 : max((int) $request->input('page', 1), 1);
 
         $sortable = [
-            'date' => 'tr_tenantactivity.start_date', 'tenant' => 'mstenant.storename', 'floor' => 'msfloor.order',
+            'docnbr' => 'tr_tenantactivity.docnbr', 'date' => 'tr_tenantactivity.start_date', 'tenant' => 'mstenant.storename', 'floor' => 'msfloor.order',
             'activity_type' => 'mscategory.name', 'visitor_count' => 'tr_tenantactivity.visitor_count',
             'chargeable' => 'tr_tenantactivity.chargeable', 'created_by' => 'tr_tenantactivity.created_user',
         ];
@@ -172,7 +195,11 @@ class TsTenantActivityController extends Controller
             $q->orderByDesc('tr_tenantactivity.start_date');
         }
 
-        $rows = $this->withNames($q)->orderByDesc('tr_tenantactivity.id')->forPage($page, $perPage)->get();
+        $rows = $this->withNames($q)->orderByDesc('tr_tenantactivity.id')->when(
+            $all,
+            fn ($query) => $query,
+            fn ($query) => $query->forPage($page, $perPage)
+        )->get();
 
         return response()->json([
             'data'   => $this->shapeAll($rows),
@@ -298,6 +325,7 @@ class TsTenantActivityController extends Controller
 
         $id = DB::connection('mysql5')->transaction(function () use ($columns, $dates) {
             $row = TsTenantActivity::create($columns + [
+                'docnbr'           => $this->nextDocnbr('tr_tenantactivity', 'TAC'),
                 'status'           => 'A',
                 'created_user'     => Auth::user()->username,
                 'created_datetime' => now(),
@@ -331,7 +359,10 @@ class TsTenantActivityController extends Controller
     {
         $this->authorizeLog();
 
-        $this->findOwn($eid)->update([
+        $row = $this->findOwn($eid);
+        abort_unless($this->canDelete($row), 403, 'Activity tidak dapat dihapus setelah tanggal kegiatan terlewati.');
+
+        $row->update([
             'status'              => 'X',
             'lastupdate_user'     => Auth::user()->username,
             'lastupdate_datetime' => now(),

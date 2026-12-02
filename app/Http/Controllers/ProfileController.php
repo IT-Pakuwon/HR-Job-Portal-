@@ -8,6 +8,7 @@ use App\Models\MsDepartment;
 use App\Models\SysUserPref;
 use App\Models\TrAttachment;
 use App\Models\User;
+use App\Models\Users_talenta;
 use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Writer;
 use Illuminate\Http\Request;
@@ -31,10 +32,11 @@ class ProfileController extends Controller
         $notifPanel = $user->notifPanel();
         $themeColor = $user->pref('theme_color');
         $fontSize = $user->pref('font_size');
+        $sidebarStyle = $user->pref('sidebar_style');
 
         $companyAccess = $this->companyAccess($talenta);
 
-        return view('profile.show', compact('talenta', 'originCpnyName', 'originDepartmentName', 'notifPanel', 'themeColor', 'fontSize', 'companyAccess'));
+        return view('profile.show', compact('talenta', 'originCpnyName', 'originDepartmentName', 'notifPanel', 'themeColor', 'fontSize', 'sidebarStyle', 'companyAccess'));
     }
 
     /**
@@ -179,8 +181,20 @@ class ProfileController extends Controller
             'EMAIL;TYPE=INTERNET:' . $escape((string) $user->email),
         ];
 
-        if (!empty($user->phonenumber)) {
-            $lines[] = 'TEL;TYPE=WORK:' . $escape($user->phonenumber);
+        // Phone comes from the Talenta record (matched by NPK); falls back to the user's own number.
+        $phone = null;
+        if (!empty($user->npk)) {
+            try {
+                $t = Users_talenta::where('employee_id', $user->npk)->first();
+                $phone = $t?->mobile_phone ?: $t?->phone;
+            } catch (\Throwable $e) {
+                $phone = null;
+            }
+        }
+        $phone = $phone ?: $user->phonenumber;
+
+        if (!empty($phone)) {
+            $lines[] = 'TEL;TYPE=CELL:' . $escape((string) $phone);
         }
 
         if ($originDepartmentName) {

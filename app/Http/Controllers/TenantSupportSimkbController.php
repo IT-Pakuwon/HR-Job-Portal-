@@ -141,8 +141,9 @@ class TenantSupportSimkbController extends Controller
         if ($request->filled('status') && $request->status !== 'ALL') $q->where('s.status', $request->status);
 
         $total   = (clone $q)->count();
-        $perPage = min(max((int) $request->input('per_page', 15), 10), 100);
-        $page    = max((int) $request->input('page', 1), 1);
+        $all     = (int) $request->input('per_page') === -1; // "All"
+        $perPage = $all ? 1000000 : min(max((int) $request->input('per_page', 10), 10), 100);
+        $page    = $all ? 1 : max((int) $request->input('page', 1), 1);
 
         $rows = $this->simkbSorted($q, $request)->forPage($page, $perPage)->get([
             's.id', 's.simkbnbr', 's.simkbdate', 's.sitename', 's.companyname', 's.locationname', 's.storename', 's.floor', 's.unit',

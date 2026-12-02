@@ -491,6 +491,24 @@
         select:not([multiple]):not([size]) {
             cursor: pointer;
             transition: border-color .15s, box-shadow .15s;
+            /* Long option text must not wrap inside the fixed-height box
+               (it spilled out of the field): keep one line and truncate. */
+            white-space: nowrap;
+            min-width: 0;
+            align-items: center;
+        }
+
+        select:not([multiple]):not([size]) > button,
+        select:not([multiple]):not([size]) selectedcontent {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        select:not([multiple]):not([size]) selectedcontent {
+            display: block;
+            flex: 1 1 auto;
         }
 
         select:not([multiple]):not([size])::picker-icon {

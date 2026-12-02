@@ -1753,6 +1753,7 @@ Route::middleware(['auth'])->group(function () {
             Route::put('/{eid}', 'update')->name('tenantsupport.activitylog.update');
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.activitylog.destroy');
         });
+        Route::get('showactivity/{eid}', [App\Http\Controllers\Tenancy\TsTenantActivityController::class, 'show'])->name('tenantsupport.activitylog.show');
         Route::controller(App\Http\Controllers\Tenancy\TsViolationLogController::class)->prefix('tenant-support/violation-log')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.violationlog');
             Route::get('/data', 'data')->name('tenantsupport.violationlog.data');
@@ -1762,6 +1763,7 @@ Route::middleware(['auth'])->group(function () {
             Route::put('/{eid}', 'update')->name('tenantsupport.violationlog.update');
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.violationlog.destroy');
         });
+        Route::get('showviolation/{eid}', [App\Http\Controllers\Tenancy\TsViolationLogController::class, 'show'])->name('tenantsupport.violationlog.show');
         Route::controller(App\Http\Controllers\Tenancy\TsTenantEventController::class)->prefix('tenant-support/calendar')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.calendar');
             Route::get('/data', 'data')->name('tenantsupport.calendar.data');

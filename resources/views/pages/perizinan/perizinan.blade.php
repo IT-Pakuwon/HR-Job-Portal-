@@ -633,7 +633,7 @@
                 processing: true,
                 serverSide: true,
                 responsive: true,
-                pageLength: 25,
+                pageLength: 10,
                 columnDefs: [
                     { targets: 1, visible: hasGaAccess },
                     { targets: -1, visible: false }

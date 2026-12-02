@@ -27,7 +27,7 @@
     const exportOptions = {columns:fields.map((_,i) => i+1), format:{body:exportText}};
     const table = jQuery('#vms-master-table').DataTable({
         ajax:{url:base+'/json', error:() => notify('error','Data belum dapat dimuat','Muat ulang halaman atau periksa sesi login Anda.')},
-        processing:true, serverSide:false, autoWidth:false, scrollX:true, pageLength:10, lengthMenu:[10,25,50,100], order:[[1,users ? 'desc' : 'asc']],
+        processing:true, serverSide:false, autoWidth:false, scrollX:true, pageLength:10, lengthMenu:[[10,25,50,100,-1],[10,25,50,100,'All']], order:[[1,users ? 'desc' : 'asc']],
         dom:'<"dt-toolbar"lBf>rtip',buttons:[{extend:'excelHtml5',text:'Excel',title:root.dataset.title,exportOptions},{extend:'csvHtml5',text:'CSV',title:root.dataset.title,exportOptions}],
         columns:[{data:null,orderable:false,searchable:false,render:(_,type,row) => type === 'display' ? actions(row) : ''},...fields.map(data => ({data, render:(value,type) => {
             if(data === 'status') {

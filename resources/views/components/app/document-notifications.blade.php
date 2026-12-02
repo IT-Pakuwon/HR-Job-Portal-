@@ -184,6 +184,12 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.42A12.083 12.083 0 0121 12.5c0 2.485-4.03 4.5-9 4.5s-9-2.015-9-4.5c0-.83.264-1.607.836-2.42L12 14z"/>
                                     </svg>
                                 </template>
+                                {{-- Any status without its own icon: document icon, so no row is left blank --}}
+                                <template x-if="docNotifStatusCfg(item.status).cat === 'default'">
+                                    <svg :class="docNotifStatusCfg(item.status).iconText" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                </template>
                             </div>
                         </div>
 
@@ -264,16 +270,35 @@
         </span>
     </button>
 
-    {{-- Email Dropdown --}}
-    <div x-show="mailOpen" @click.outside="mailOpen = false" x-transition:enter="transition ease-out duration-150"
-        x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
-        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-        x-transition:leave="transition ease-in duration-100"
-        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-        x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-        class="absolute right-0 z-50 mt-2 w-96 max-w-[calc(100vw-1rem)] origin-top-right overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800"
+    @if ($notifFromRight)
+        {{-- Backdrop (clicking it counts as "outside" the drawer, which closes it) --}}
+        <div x-show="mailOpen" x-transition.opacity class="fixed inset-0 z-[60] bg-gray-900/30 backdrop-blur-[2px]" style="display: none;"></div>
+    @endif
+
+    {{-- Email Dropdown, or right drawer (same Profile setting as the bell) --}}
+    <div x-show="mailOpen" @click.outside="mailOpen = false" @keydown.escape.window="mailOpen = false"
+        @if ($notifFromRight)
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="translate-x-[110%]"
+            x-transition:enter-end="translate-x-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="translate-x-0"
+            x-transition:leave-end="translate-x-[110%]"
+            class="fixed right-0 top-0 z-[70] flex h-[100dvh] w-[28rem] max-w-full flex-col overflow-hidden bg-white shadow-2xl dark:bg-gray-900 sm:right-3 sm:top-3 sm:h-[calc(100dvh-1.5rem)] sm:rounded-3xl sm:ring-1 sm:ring-gray-900/10 sm:dark:ring-white/10"
+        @else
+            x-transition:enter="transition ease-out duration-150"
+            x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-100"
+            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+            x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+            class="absolute right-0 z-50 mt-2 w-96 max-w-[calc(100vw-1rem)] origin-top-right overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800"
+        @endif
         style="display: none;">
 
+        @if ($notifFromRight)
+            @include('components.app.partials.mail-drawer')
+        @else
         {{-- Header --}}
         <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-gray-700">
             <div class="flex items-center gap-2">
@@ -373,6 +398,7 @@
                 Refreshes automatically every 30 seconds
             </p>
         </div>
+        @endif
 
   </div>
   @endif
@@ -578,6 +604,8 @@ function docNotifStatusCfg(status) {
         'AGR_SURAT2':    { iconBg: 'bg-orange-100 dark:bg-orange-900/30', iconText: 'text-orange-600 dark:text-orange-400', badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400', bar: 'bg-orange-500', cat: 'warn' },
         'AGR_DOCS':      { iconBg: 'bg-amber-100 dark:bg-amber-900/30',  iconText: 'text-amber-600 dark:text-amber-400',  badge: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',  bar: 'bg-amber-500',  cat: 'warn' },
         'AGR_ESCALATED': { iconBg: 'bg-red-100 dark:bg-red-900/30',      iconText: 'text-red-600 dark:text-red-400',      badge: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',          bar: 'bg-red-500',    cat: 'cancel' },
+        // RCA Non Purchase: Tanggal Realisasi passed, CALR still to be created
+        'RCA_CALR_DUE':  { iconBg: 'bg-amber-100 dark:bg-amber-900/30',  iconText: 'text-amber-600 dark:text-amber-400',  badge: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',  bar: 'bg-amber-500',  cat: 'warn' },
     };
     return map[status] || { iconBg: 'bg-gray-100 dark:bg-gray-700', iconText: 'text-gray-500 dark:text-gray-400', badge: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400', bar: 'bg-gray-500', cat: 'default' };
 }
@@ -621,10 +649,12 @@ function docNotifications(mailboxConnected = false) {
         init() {
             @if ($notifFromRight)
             // The sticky header is its own z-30 layer; lift it while the drawer is open so nothing on the page covers it.
-            this.$watch('open', open => {
+            const liftHeader = () => {
                 const header = this.$root.closest('header');
-                if (header) header.style.zIndex = open ? '60' : '';
-            });
+                if (header) header.style.zIndex = (this.open || this.mailOpen) ? '60' : '';
+            };
+            this.$watch('open', liftHeader);
+            this.$watch('mailOpen', liftHeader);
             @endif
             this.load();
             this._timer = setInterval(() => {

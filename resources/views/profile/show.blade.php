@@ -12,6 +12,17 @@
         $selectedCpny = $companyAccess->firstWhere('id', $homeCpny)['id'] ?? ($companyAccess->first()['id'] ?? null);
         $firstName = \Illuminate\Support\Str::title(strtok(trim((string) Auth::user()->name), ' ') ?: '');
 
+        // Phone for the ID card: Talenta record (by NPK), falling back to the user's own number.
+        $cardPhone = null;
+        if (!empty($talenta->npk)) {
+            try {
+                $cardTalenta = \App\Models\Users_talenta::where('employee_id', $talenta->npk)->first();
+                $cardPhone = $cardTalenta?->mobile_phone ?: $cardTalenta?->phone;
+            } catch (\Throwable $e) {
+            }
+        }
+        $cardPhone = $cardPhone ?: ($talenta->phonenumber ?? null);
+
         $stats = [
             'Companies' => $companyAccess->where('granted', true)->count(),
             'Business units' => $splitList($talenta->business_unit_id)->count(),
@@ -154,6 +165,10 @@
                                             {{ $originDepartmentName ?? '-' }}</p>
                                         <p class="wrap-anywhere mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                                             {{ Auth::user()->email }}</p>
+                                        @if ($cardPhone)
+                                            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                                                <i class="fa-solid fa-phone mr-1 text-[0.625rem]"></i>{{ $cardPhone }}</p>
+                                        @endif
 
                                         <div class="mt-4 w-full border-t border-dashed border-gray-200 pt-4 dark:border-gray-700">
                                             <button type="button" id="btnZoomBarcode" aria-haspopup="dialog"
@@ -185,7 +200,7 @@
                                         @foreach (['checkin' => 'Check-in', 'contact' => 'Name card'] as $key => $label)
                                             <button type="button" data-qr="{{ $key }}"
                                                 aria-pressed="{{ $key === 'checkin' ? 'true' : 'false' }}"
-                                                class="rounded-full px-4 py-1.5 text-xs font-semibold text-gray-500 transition aria-pressed:bg-blue-600 aria-pressed:text-white dark:text-gray-400">{{ $label }}</button>
+                                                class="rounded-full px-4 py-1.5 text-xs font-semibold text-gray-500 transition aria-pressed:bg-blue-600 aria-pressed:text-white dark:text-gray-400 dark:aria-pressed:text-white">{{ $label }}</button>
                                         @endforeach
                                     </div>
 
@@ -659,8 +674,42 @@
                     </div>
                 </section>
 
-                {{-- The My Page app has its own notification screen, so this only applies to the web header bell --}}
+                {{-- The My Page app has its own menu and notification screens, so these only apply to the web layout --}}
                 @if (!request()->boolean('embed'))
+                    <section>
+                        <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Sidebar style</h3>
+                        <div id="sidebarStyleChoice" role="radiogroup" aria-label="Sidebar style" class="grid grid-cols-2 gap-3">
+                            @foreach (['default' => 'Slide-out menu', 'rail' => 'Docked sidebar'] as $val => $label)
+                                <button type="button" role="radio" data-sidebar="{{ $val }}" data-label="{{ $label }}"
+                                    class="{{ $prefCard }}">
+                                    <span
+                                        class="relative block h-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-900"
+                                        aria-hidden="true">
+                                        <span class="absolute inset-x-0 top-0 h-3.5 bg-gray-200 dark:bg-gray-700"></span>
+                                        @if ($val === 'rail')
+                                            <span class="absolute bottom-1 left-1 top-4.5 flex w-1/4 flex-col gap-1 rounded bg-white p-1 dark:bg-gray-700">
+                                                <span class="h-1.5 w-full rounded-full bg-sky-200"></span>
+                                                <span class="h-1 w-full rounded-full bg-gray-300 dark:bg-gray-500"></span>
+                                                <span class="h-1 w-3/4 rounded-full bg-gray-300 dark:bg-gray-500"></span>
+                                            </span>
+                                            <span class="absolute bottom-1 left-[32%] right-1 top-4.5 rounded bg-gray-200 dark:bg-gray-800"></span>
+                                        @else
+                                            <span class="absolute inset-y-0 left-0 w-2/5 border-r border-gray-300 bg-white p-1.5 dark:border-gray-600 dark:bg-gray-700">
+                                                <span class="mt-4 flex flex-col gap-1">
+                                                    <span class="h-1.5 w-full rounded-full bg-sky-200"></span>
+                                                    <span class="h-1 w-full rounded-full bg-gray-300 dark:bg-gray-500"></span>
+                                                    <span class="h-1 w-3/4 rounded-full bg-gray-300 dark:bg-gray-500"></span>
+                                                </span>
+                                            </span>
+                                        @endif
+                                    </span>
+                                    <span class="{{ $prefCardName }}">{{ $label }} <i class="{{ $prefTick }}"></i></span>
+                                </button>
+                            @endforeach
+                        </div>
+                        <p class="mt-2 text-xs text-gray-400">Docked sidebar stays beside the page on large screens and can shrink to icons. Phones and tablets keep the slide-out menu.</p>
+                    </section>
+
                     <section>
                         <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Notification panel</h3>
                         <div id="notifPanelChoice" role="radiogroup" aria-label="Notification panel" class="grid grid-cols-2 gap-3">
@@ -937,7 +986,7 @@
                 success: function(response) {
                     toastr.success('Profile photo updated');
                     $('#profilePhotoPreview').attr('src', response.url);
-                    $('#headerAvatarImg').attr('src', response.url);
+                    $('#headerAvatarImg, .js-user-avatar').attr('src', response.url);
                 },
                 error: function(xhr) {
                     const res = xhr.responseJSON;
@@ -960,9 +1009,11 @@
                 mode: { title: 'Appearance', selector: '#themeChoice [data-theme]', attr: 'theme' },
                 theme_color: { title: 'Theme color', selector: '#themeColorChoice [data-color]', attr: 'color' },
                 font_size: { title: 'Text size', selector: '#fontSizeChoice [data-size]', attr: 'size' },
-                notif_panel: { title: 'Notification panel', selector: '#notifPanelChoice [data-panel]', attr: 'panel' }
+                notif_panel: { title: 'Notification panel', selector: '#notifPanelChoice [data-panel]', attr: 'panel' },
+                sidebar_style: { title: 'Sidebar style', selector: '#sidebarStyleChoice [data-sidebar]', attr: 'sidebar' }
             };
             let notifPanel = '{{ $notifPanel }}';
+            let sidebarStyle = '{{ $sidebarStyle }}';
             let saved = null;   // what is stored now
             let draft = null;   // what the popup shows
 
@@ -972,7 +1023,8 @@
                     : (root.classList.contains('dark') ? 'dark' : 'light'),
                 theme_color: root.getAttribute('data-accent'),
                 font_size: root.getAttribute('data-font'),
-                notif_panel: notifPanel
+                notif_panel: notifPanel,
+                sidebar_style: sidebarStyle
             });
             const changedKeys = () => Object.keys(controls).filter(k => draft[k] !== saved[k]);
             const labelOf = (key, value) =>
@@ -1029,6 +1081,7 @@
                 if (changed.includes('theme_color')) data.theme_color = draft.theme_color;
                 if (changed.includes('font_size')) data.font_size = draft.font_size;
                 if (changed.includes('notif_panel')) data.notif_panel = draft.notif_panel;
+                if (changed.includes('sidebar_style')) data.sidebar_style = draft.sidebar_style;
                 // "Device" is remembered by this browser only; Light and Dark are also saved to the account
                 if (changed.includes('mode') && draft.mode !== 'system') data.is_darkmode = draft.mode === 'dark' ? 1 : 0;
 
@@ -1045,11 +1098,12 @@
                             if (draft.mode !== 'system') localStorage.setItem('dark-mode', draft.mode === 'dark' ? 'true' : 'false');
                         }
                         notifPanel = draft.notif_panel;
+                        sidebarStyle = draft.sidebar_style;
                         saved = Object.assign({}, draft);
                         toggle(false);
                         toastr.success('Preferences saved');
-                        // the header bell is rendered by the server, so reload to apply the new position
-                        if (changed.includes('notif_panel')) setTimeout(() => window.location.reload(), 800);
+                        // the header bell and the sidebar are rendered by the server, so reload to apply them
+                        if (changed.includes('notif_panel') || changed.includes('sidebar_style')) setTimeout(() => window.location.reload(), 800);
                     },
                     error: function (xhr) {
                         render();

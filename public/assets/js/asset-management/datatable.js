@@ -255,7 +255,7 @@ function initAssignedTable() {
 
         autoWidth:  false,
         pageLength: 10,
-        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
         order:      [[1, 'asc']],
 
         ajax: {

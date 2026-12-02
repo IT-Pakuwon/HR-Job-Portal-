@@ -5,6 +5,14 @@
     $visitor     = json_decode((string) request()->cookie('login_visitor'), true);
     $visitorName = $visitor['name'] ?? '';
     $hasApproval = !empty($visitor['user']);
+    // Last sign-in time comes from the database (any device); the cookie time is only a fallback.
+    $lastAt = (int) ($visitor['at'] ?? 0);
+    if ($hasApproval) {
+        $dbLast = \App\Models\User::where('username', $visitor['user'])->value('last_login_at');
+        if ($dbLast) {
+            $lastAt = \Illuminate\Support\Carbon::parse($dbLast)->timestamp;
+        }
+    }
     $apprText    = $hasApproval ? 'Checking your pending approvals…' : 'Sign in to check your pending approvals.';
 @endphp
 
@@ -15,7 +23,7 @@
     <h1 class="sl-title">Welcome back{{ $visitorName ? ', ' . $visitorName : '' }}</h1>
     @if ($visitorName)
         {{-- The script swaps this text for the last sign-in time --}}
-        <p class="sl-lead" id="slLast" data-at="{{ $visitor['at'] ?? '' }}">Sign in with your company account.</p>
+        <p class="sl-lead" id="slLast" data-at="{{ $lastAt ?: '' }}">Sign in with your company account.</p>
         <p class="sl-notyou">
             <a href="{{ route('login', ['forget' => 1]) }}" onclick="localStorage.removeItem('app_saved_login')">Not {{ $visitorName }}?</a>
         </p>

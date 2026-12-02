@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar Styles</title>
+<style>
+:root{--s50:#f0f9ff;--s100:#e0f2fe;--s200:#bae6fd;--s400:#38bdf8;--s500:#0ea5e9;--s600:#0284c7;--s700:#0369a1;--s800:#075985;--s900:#0c4a6e;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,Segoe UI,sans-serif;background:#eef0f4;color:#1f2430;padding:28px;font-size:13px}
+h1{font-size:18px;margin-bottom:4px}
+.lead{color:#6b7385;margin-bottom:22px;max-width:760px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px}
+.demo h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#4b5465;margin-bottom:4px}
+.demo p{font-size:12.5px;color:#6b7385;margin-bottom:10px;line-height:1.45}
+.stage{position:relative;height:700px;border-radius:14px;overflow:hidden;background:#dfe3ea;box-shadow:0 0 0 1px #d3d8e0}
+.page{position:absolute;inset:0;padding:24px 24px 24px 330px}
+.page i{display:block;height:14px;border-radius:7px;background:#cdd3dd;margin-bottom:14px}
+.dim{position:absolute;inset:0;background:#0006}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+a{color:inherit;text-decoration:none;cursor:pointer}
+
+/* ---------- shared drawer structure (matches the real one: w-72, header, search, nav, footer) ---------- */
+.dr{position:absolute;left:0;top:0;bottom:0;width:288px;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--tx);border-right:1px solid var(--bd)}
+.dr .hd{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.dr .logo{width:34px;height:34px;border-radius:9px;background:#e11d2e;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.dr .hd b{font-weight:600;font-size:13.5px;color:var(--strong)}
+.dr .sr{position:relative;margin:14px 16px 6px}
+.dr .sr input{width:100%;height:40px;border:1px solid transparent;background:var(--field);color:var(--tx);border-radius:12px;padding:0 14px 0 38px;font:inherit;outline:none}
+.dr .sr input::placeholder{color:var(--mu)}
+.dr .sr input:focus{border-color:var(--s500);box-shadow:0 0 0 4px #0ea5e91f}
+.dr .sr svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--mu)}
+.dr nav{flex:1;overflow-y:auto;padding:6px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.dr .ft{padding:13px;text-align:center;border-top:1px solid var(--bd);font-size:11px;color:var(--mu);letter-spacing:.03em}
+.gh{display:flex;align-items:center;width:100%;gap:10px}
+.gh .n{display:none}
+.C .gh .n{display:block}
+.gh .ch,.it .ch{margin-left:auto;width:14px;height:14px;color:var(--mu);transition:transform .2s}
+.grp.closed>.gh .ch,.par.closed>.it .ch,.ns.closed>.nh .ch{transform:rotate(-90deg)}
+.grp.closed>.gl,.par.closed>.sub,.ns.closed>.nl{display:none}
+.it{display:flex;align-items:center;gap:12px;width:100%;position:relative}
+.it span.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it svg.i{color:var(--mu)}
+.st{width:16px;height:16px;margin-left:auto;color:#cbd2dc;opacity:0;transition:.15s}
+.it:hover .st,.sb:hover .st{opacity:1}
+.st.on{opacity:1;color:var(--amber);fill:var(--amber);stroke:var(--amber)}
+.sub{display:flex;flex-direction:column;gap:2px}
+.sb{display:flex;align-items:center;position:relative;color:var(--mu)}
+.sb:hover{color:var(--tx)}
+.sb.act{color:var(--ax);font-weight:600}
+.cas{display:block;margin:2px 0 8px;padding:10px 14px;border-radius:12px;background:var(--s50);color:var(--s700);font-weight:600}
+.nh{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mu)}
+.nh svg{width:15px;height:15px}
+.nl a{display:block;padding:7px 10px 7px 33px;color:var(--mu);font-size:12px;border-radius:8px}
+.nl a:hover{color:var(--tx);background:var(--hv)}
+
+/* =========== A  SOFT FLAT =========== */
+.A{--bg:#fff;--bd:#eceef2;--tx:#334155;--strong:#0f172a;--mu:#7b8598;--field:#f1f4f8;--hv:#f3f6fa;--ax:var(--s700)}
+.A .grp{margin-top:6px}
+.A .gh{padding:14px 10px 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--mu)}
+.A .gh svg:not(.ch){width:15px;height:15px}
+.A .gh.fav{color:var(--amber)}
+.A .it{height:38px;padding:0 10px;border-radius:10px;font-size:12.5px}
+.A .it:hover{background:var(--hv)}
+.A .it.act{background:var(--s50);color:var(--s700);font-weight:600}
+.A .it.act svg.i{color:var(--s600)}
+.A .it.act::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--s500)}
+.A .sub{margin:2px 0 6px 20px;padding-left:10px;border-left:1px solid var(--bd)}
+.A .sb{height:34px;padding:0 8px 0 12px;border-radius:9px;font-size:12px}
+.A .sb:hover{background:var(--hv)}
+.A .sb.act{background:var(--s50)}
+
+/* =========== B  MIDNIGHT =========== */
+.B{--bg:#0d1829;--bd:#ffffff12;--tx:#c3cddd;--strong:#fff;--mu:#7d8aa0;--field:#ffffff0f;--hv:#ffffff0d;--ax:#fff}
+.B .grp{margin-top:8px}
+.B .gh{padding:14px 10px 6px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:#5d6b84}
+.B .gh svg:not(.ch){display:none}
+.B .gh.fav{color:var(--amber)}
+.B .gh.fav svg:not(.ch){display:block;width:13px;height:13px}
+.B .it{height:38px;padding:0 10px;border-radius:10px;font-size:12.5px}
+.B .it:hover{background:var(--hv);color:#fff}
+.B .it:hover svg.i{color:var(--s400)}
+.B .it.act{background:linear-gradient(90deg,#0ea5e926,#0ea5e90a);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px #38bdf82e}
+.B .it.act svg.i{color:var(--s400)}
+.B .it.act::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--s400);box-shadow:0 0 12px var(--s400)}
+.B .sub{margin:2px 0 6px 21px;padding-left:10px;border-left:1px solid #ffffff14}
+.B .sb{height:34px;padding:0 8px 0 12px;border-radius:9px;font-size:12px}
+.B .sb:hover{background:var(--hv)}
+.B .sb.act{background:#0ea5e91f}
+.B .sb.act::before{content:"";position:absolute;left:-11px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--s400);box-shadow:0 0 10px var(--s400)}
+.B .cas{background:#0ea5e91a;color:var(--s200)}
+.B .st{color:#4a566c}
+
+/* =========== C  ACCORDION TILES =========== */
+.C{--bg:#fff;--bd:#eceef2;--tx:#334155;--strong:#0f172a;--mu:#7b8598;--field:#f4f6f9;--hv:#f5f7fa;--ax:var(--s700)}
+.C nav{padding-top:10px}
+.C .grp{margin-bottom:2px;border-radius:14px}
+.C .gh{height:46px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:600;color:var(--strong)}
+.C .gh:hover{background:var(--hv)}
+.C .gh .tile{width:30px;height:30px;border-radius:9px;background:var(--s50);color:var(--s600);display:grid;place-items:center}
+.C .gh .tile svg{width:16px;height:16px}
+.C .gh.fav .tile{background:#fef3c7;color:var(--amber)}
+.C .gh .n{margin-left:auto;font-size:11px;font-weight:500;color:var(--mu);background:var(--hv);border-radius:20px;padding:1px 8px}
+.C .gh .ch{margin-left:6px}
+.C .grp:not(.closed){background:#f8fafc}
+.C .gl{padding:0 6px 8px}
+.C .it{height:36px;padding:0 10px 0 50px;border-radius:9px;font-size:12.5px;color:#4b5567}
+.C .it svg.i{display:none}
+.C .it:hover{background:#fff;color:var(--strong)}
+.C .it.act{background:#fff;color:var(--s700);font-weight:600;box-shadow:0 0 0 1px var(--s200)}
+.C .it.act::after{content:"";position:absolute;left:25px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--s500)}
+.C .par>.it .ch{display:block}
+.C .sub{margin:0 0 4px 0}
+.C .sb{height:32px;padding:0 8px 0 66px;border-radius:9px;font-size:12px}
+.C .sb:hover{background:#fff}
+.C .sb.act{background:#fff;box-shadow:0 0 0 1px var(--s200)}
+.C .cas{margin:4px 6px 8px}
+
+/* =========== D  FLOATING CARD =========== */
+.D-wrap{position:absolute;left:0;top:0;bottom:0;width:312px;padding:12px}
+.D{--bg:#fff;--bd:#eef0f4;--tx:#3a4455;--strong:#0f172a;--mu:#8a93a5;--field:#f3f5f8;--hv:#f5f7fa;--ax:var(--s700);
+  position:absolute;inset:12px;width:auto;border-radius:22px;border:0;box-shadow:0 2px 4px #0000000d,0 18px 40px #0f172a2e}
+.D .hd{border:0;padding:20px 22px 8px}
+.D .logo{border-radius:50%}
+.D .sr input{border-radius:999px;height:42px}
+.D nav{padding:4px 14px 12px}
+.D .grp{margin-top:10px}
+.D .gh{padding:6px 10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--s700);}
+.D .gh svg:not(.ch){display:none}
+.D .gh::after{content:"";order:2;flex:1;height:1px;background:var(--bd);margin-left:6px}
+.D .gh .ch{order:3;margin-left:6px}
+.D .gh.fav{color:#b45309}
+.D .it{height:40px;padding:0 12px;border-radius:999px;font-size:12.5px}
+.D .it:hover{background:var(--hv)}
+.D .it.act{background:var(--s600);color:#fff;font-weight:600;box-shadow:0 6px 14px -4px #0284c780}
+.D .it.act svg.i{color:#fff}
+.D .it.act .st{color:#ffffffb0}
+.D .sub{margin:2px 0 6px 28px;padding-left:12px;border-left:1.5px dashed #dbe0e8}
+.D .sb{height:34px;padding:0 8px 0 10px;border-radius:999px;font-size:12px}
+.D .sb:hover{background:var(--hv)}
+.D .sb.act{color:var(--s700);background:var(--s50)}
+.D .ft{border:0;padding:12px 0 16px}
+.D .cas{border-radius:999px;padding:10px 16px}
+</style>
+</head>
+<body>
+<h1>Sidebar styles — based on the real off-canvas drawer</h1>
+<p class="lead">Same structure as the current <b>sidebar_menu.blade.php</b>: slide-in drawer (w-72) over a dimmed page, logo header, search, Favorites (star toggle), module groups, rows with sub-menus and a hover star, admin Global Settings, copyright footer. Only the look changes. Click rows to set active, click titles to collapse.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const P={
+ star:'<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',
+ dash:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ user:'<circle cx="12" cy="9" r="3.5"/><circle cx="12" cy="12" r="9"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.500 4"/>',
+ bars:'<path d="M5 21V10M12 21V4M19 21v-8"/>',
+ grid:'<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>',
+ book:'<path d="M3 5h6a3 3 0 013 3v12a2 2 0 00-2-2H3zM21 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z"/>',
+ doc:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h4"/>',
+ db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/>',
+ board:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21l4-5 4 5"/>',
+ head:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>',
+ ticket:'<path d="M3 9a2 2 0 002-2V6h14v1a2 2 0 002 2v6a2 2 0 00-2 2v1H5v-1a2 2 0 00-2-2z"/>',
+ phone:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 18h4"/>',
+ screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M3 19c0-3 2.700-5 6-5s6 2 6 5M16 14c3 0 5 1.500 5 4"/>',
+ proj:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M9 10h6"/>',
+ build:'<path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/>',
+ room:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-5h6v5M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/>',
+ car:'<path d="M5 16l1.500-5a2 2 0 011.900-1.400h7.200A2 2 0 0117.500 11L19 16M4 16h16v3H4zM7 19v2M17 19v2"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>',
+ org:'<path d="M5 21V4a1 1 0 011-1h10a1 1 0 011 1v17M3 21h18M9 7h2M13 7h2M9 11h2M13 11h2"/>',
+ flow:'<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M8 6h4l6 6M8 18h4l6-6"/>'
+};
+const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24">${P[k]}</svg>`;
+const star=on=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24">${P.star}</svg>`;
+
+// item: [label, icon, {sub:[...] , fav:bool, act:bool}]
+const FAV=[['All Project','proj'],['Mailbox','mail']];
+const MENU=[
+ {t:'Dashboard',i:'dash',items:[['Overview','dash',{act:1}],['All Report','clock'],['Career Portal','user'],['Corporate Teknik','bars'],['Catalog Chart','grid'],['IT Support','bars'],['Training Report','book'],['Legal Lease','doc']]},
+ {t:'Data Hub',i:'db',items:[['All Data','grid'],['OM Dashboard','board']]},
+ {t:'IT Support',i:'head',items:[['Ticket Support','ticket',{sub:['All Tickets','My Tickets','Reports']}],['IT Recommendation','phone'],['Access Request','screen']]},
+ {t:'Project',i:'proj',items:[['All Team','team'],['All Project','proj',{fav:1}]]},
+ {t:'GA Support',i:'build',items:[['Meeting Room','room'],['Voucher Taxi','car'],['Booking Car','car',{sub:['New Booking','My Booking','GA Process']}]]}
+];
+const SET=[['Organization Setup','org',['Users','Companies','Locations','Department']],['Workflow','flow',['Approvals','Manage Approval','Send Email']]];
+
+function item(it){
+  const [n,k,o={}]=it;
+  if(o.sub) return `<div class="par closed"><button class="it">${ic(k,'i')}<span class="t">${n}</span>${ic('chev','ch')}</button><div class="sub">${o.sub.map((s,i)=>`<a class="sb${i===0&&n==='Booking Car'?' act':''}"><span style="flex:1">${s}</span>${star(0)}</a>`).join('')}</div></div>`;
+  return `<a class="it${o.act?' act':''}">${ic(k,'i')}<span class="t">${n}</span>${star(o.fav)}</a>`;
+}
+function group(g,cls=''){
+  return `<div class="grp${cls}"><button class="gh">${C_TILE(g.i)}<span>${g.t}</span><span class="n">${g.items.length}</span>${ic('chev','ch')}</button><div class="gl">${g.items.map(item).join('')}</div></div>`;
+}
+let C_TILE=k=>ic(k);
+function build(cls,opts={}){
+  const tile=opts.tile?(k=>`<span class="tile">${ic(k)}</span>`):(k=>ic(k));
+  C_TILE=tile;
+  const fav=`<div class="grp"><button class="gh fav">${opts.tile?`<span class="tile">${ic('star')}</span>`:`<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none">${P.star}</svg>`}<span>Favorites</span><span class="n">${FAV.length}</span>${ic('chev','ch')}</button><div class="gl">${FAV.map(f=>`<a class="it">${ic(f[1],'i')}<span class="t">${f[0]}</span>${star(1)}</a>`).join('')}</div></div>`;
+  const settings=`<div class="grp"><button class="gh">${tile('gear')}<span>Global Settings</span><span class="n">8</span>${ic('chev','ch')}</button><div class="gl">
+     <a class="cas">Access Control Studio</a>
+     ${SET.map(s=>`<div class="ns closed"><button class="nh">${ic(s[1])}<span>${s[0]}</span>${ic('chev','ch')}</button><div class="nl">${s[2].map(x=>`<a>${x}</a>`).join('')}</div></div>`).join('')}
+  </div></div>`;
+  const body=`<div class="hd"><div class="logo">P</div><b>Pakuwon System</b></div>
+   <div class="sr">${ic('search')}<input placeholder="Search menu..."></div>
+   <nav>${fav}${MENU.map(g=>group(g)).join('')}${settings}</nav>
+   <div class="ft">© 2026, Pakuwon Group.</div>`;
+  return body;
+}
+const VARIANTS=[
+ ['A · Soft Flat','Calm light list. Group titles are plain labels (no bordered card), tinted active row with a slim marker, tree line for sub-menus.','A',{}],
+ ['B · Midnight','Deep navy, glowing sky marker. Same look as your dark mode but pushed further; titles are tiny spaced caps.','B',{}],
+ ['C · Accordion Tiles','Each module is one tidy row with an icon tile and item count; the open one gets a soft panel. Items drop their icons so long lists stay quiet.','C',{tile:1}],
+ ['D · Floating Card','The drawer floats inset from the screen edge with rounded corners and shadow; pill search and pill rows, solid sky active pill.','D',{}]
+];
+document.getElementById('grid').innerHTML=VARIANTS.map(([t,d,c,o])=>`
+ <div class="demo"><h2>${t}</h2><p>${d}</p>
+  <div class="stage"><div class="page"><i style="width:40%"></i><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div><div class="dim"></div>
+  ${c==='D'?`<aside class="dr ${c}">${build(c,o)}</aside>`:`<aside class="dr ${c}">${build(c,o)}</aside>`}
+  </div></div>`).join('');
+
+document.querySelectorAll('.gh').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
+document.querySelectorAll('.par>.it').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
+document.querySelectorAll('.nh').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
+document.querySelectorAll('a.it').forEach(a=>a.onclick=e=>{const d=a.closest('.dr');d.querySelectorAll('a.it.act,a.sb.act').forEach(x=>x.classList.remove('act'));a.classList.add('act')});
+document.querySelectorAll('a.sb').forEach(a=>a.onclick=e=>{const d=a.closest('.dr');d.querySelectorAll('a.it.act,a.sb.act').forEach(x=>x.classList.remove('act'));a.classList.add('act')});
+document.querySelectorAll('.st').forEach(s=>s.onclick=e=>{e.stopPropagation();e.preventDefault();s.classList.toggle('on')});
+// open Booking Car by default so the sub-menu look is visible
+document.querySelectorAll('.par').forEach(p=>{if(p.textContent.includes('Booking Car')||p.textContent.includes('Ticket Support'))p.classList.remove('closed')});
+// C: accordion — only one group open at a time
+document.querySelectorAll('.dr.C .grp').forEach((g,i,all)=>{
+  if(i!==1)g.classList.add('closed');
+  g.querySelector('.gh').addEventListener('click',()=>{if(!g.classList.contains('closed'))all.forEach(o=>{if(o!==g)o.classList.add('closed')})});
+});
+// D/A/B: collapse some groups so the whole structure fits
+document.querySelectorAll('.dr.A,.dr.B,.dr.D').forEach(d=>d.querySelectorAll('.grp').forEach((g,i)=>{if(i>=2&&i<=3||i===5)g.classList.add('closed')}));
+</script>
+</body>
+</html>

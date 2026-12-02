@@ -159,7 +159,7 @@
                 const table = $('#weeklyMeetingTable').DataTable({
                     processing: true,
                     serverSide: true,
-                    pageLength: 25,
+                    pageLength: 10,
                     order: [[1, 'desc']],
                     ajax: @json(route('weekly-meeting.json')),
                     columns: [

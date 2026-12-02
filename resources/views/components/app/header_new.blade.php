@@ -1,8 +1,51 @@
+<style>
+    /* header icon buttons: a little life on hover (search, bell, mail, sign out) */
+    body > header button > svg,
+    body > header a > svg { transition: transform .3s cubic-bezier(.34, 1.56, .5, 1), color .15s ease; }
+
+    body > header button:hover > svg,
+    body > header a:hover > svg { transform: translateY(-2px) scale(1.12); }
+
+    body > header button:active > svg,
+    body > header a:active > svg { transform: scale(.9); }
+
+    /* search: tilts like a magnifier being lifted */
+    body > header button:hover > svg:has(path[d^="M21 21l-4.35"]) { transform: scale(1.15) rotate(-14deg); }
+
+    /* bell: rings */
+    body > header button:hover > svg:has(path[d^="M15 17h5"]) { transform: none; animation: hdrRing .8s ease-in-out; transform-origin: 50% 8%; }
+
+    @keyframes hdrRing {
+        0%, 100% { transform: rotate(0); }
+        15% { transform: rotate(16deg); }
+        30% { transform: rotate(-14deg); }
+        45% { transform: rotate(10deg); }
+        60% { transform: rotate(-8deg); }
+        75% { transform: rotate(4deg); }
+    }
+
+    /* sign out: the arrow slides out of the door */
+    body > header .hdr-out:hover > svg { transform: none; }
+    body > header .hdr-out:hover > svg { animation: hdrOut .6s ease; }
+
+    @keyframes hdrOut {
+        0%   { transform: translateX(0); }
+        40%  { transform: translateX(5px); }
+        70%  { transform: translateX(-1px); }
+        100% { transform: translateX(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        body > header button > svg, body > header a > svg { transition: none; animation: none !important; }
+        body > header button:hover > svg, body > header a:hover > svg { transform: none !important; }
+    }
+</style>
+
 <header
-    class="sticky top-0 z-30 flex h-14 items-center gap-2 bg-white px-2 sm:gap-3 sm:px-4 dark:bg-gray-800">
+    class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-gray-50 px-2 sm:gap-3 sm:px-4 dark:border-gray-700/60 dark:bg-gray-900">
 
     <!-- SIDEBAR BUTTON -->
-    <button @click="sidebarOpen = true"
+    <button @click="menuButton()" data-rail-toggle
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
         <span class="sr-only">Open menu</span>
         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -189,25 +232,19 @@
         <!-- Document status notifications (revised / rejected) -->
         <x-app.document-notifications />
 
-        <a href="{{ route('manual') }}"
-            class="relative hidden h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 sm:flex dark:text-gray-300 dark:hover:bg-gray-700"
-            title="Manual Book"
-            x-data="{ seen: localStorage.getItem('manualBookSeen') === 'true' }"
-            @click="seen = true; localStorage.setItem('manualBookSeen', 'true')">
-            <i class="fas fa-book text-lg"></i>
-            <span x-show="!seen" class="absolute right-2 top-2 flex h-2 w-2">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75"></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-indigo-500 ring-2 ring-white dark:ring-gray-800"></span>
-            </span>
-        </a>
-        <!-- Dark mode toggle -->
-        <div class="relative z-[50]">
-            <x-theme-toggle />
-        </div>
+        {{-- Manual Book, dark mode and the full profile menu live in the sidebar; the top-right button signs out --}}
+        @auth
+            <hr class="h-6 w-px border-none bg-gray-200 dark:bg-gray-700/60" />
 
-        <hr class="hidden h-6 w-px border-none bg-gray-200 sm:block dark:bg-gray-700/60" />
-
-        <x-dropdown-profile align="right" />
-
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" title="Sign out" aria-label="Sign out"
+                    class="hdr-out group flex h-11 w-11 items-center justify-center rounded-full text-sm font-medium text-gray-600 transition hover:bg-red-50 hover:text-red-600 dark:text-gray-300 dark:hover:bg-red-500/10 dark:hover:text-red-400">
+                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg>
+                </button>
+            </form>
+        @endauth
     </div>
 </header>

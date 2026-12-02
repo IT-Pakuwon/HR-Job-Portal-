@@ -60,15 +60,15 @@
             <div class="sf-field grid grid-cols-1 items-end gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.2fr_auto] dark:border-white/10 dark:bg-[#0f172a]">
                 <div class="min-w-0">
                     <label class="{{ $label }}" for="fCpny">Company</label>
-                    <select id="fCpny" class="{{ $select }}"><option value="">-- pilih --</option></select>
+                    <select id="fCpny" class="{{ $select }}"><option value="">-Select-</option></select>
                 </div>
                 <div class="min-w-0">
                     <label class="{{ $label }}" for="fBu">Business Unit</label>
-                    <select id="fBu" class="{{ $select }}"><option value="">-- pilih --</option></select>
+                    <select id="fBu" class="{{ $select }}"><option value="">-Select-</option></select>
                 </div>
                 <div class="min-w-0">
                     <label class="{{ $label }}" for="fDeptFin">Department Fin</label>
-                    <select id="fDeptFin" class="{{ $select }}"><option value="">-- pilih --</option></select>
+                    <select id="fDeptFin" class="{{ $select }}"><option value="">-Select-</option></select>
                 </div>
                 <div class="min-w-0">
                     <label class="{{ $label }}" for="fSearch">Search</label>
