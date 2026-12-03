@@ -198,7 +198,7 @@
             @endforeach
         </tr>
         <tr>
-            <td class="small">Nama : {{ $name($sia->created_user) }}</td>
+            <td class="small">Nama : {{ $createdName ?? $name($sia->created_user) }}</td>
             @foreach ($approverColumns as $step)
                 <td class="small">Nama : {{ $stepActor($step) ? $name($stepActor($step)) : '' }}</td>
             @endforeach

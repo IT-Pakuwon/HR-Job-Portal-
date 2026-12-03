@@ -3147,6 +3147,8 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/documents', 'documents')->name('documents');
             Route::get('/messages', 'messages')->name('messages');
             Route::get('/files', 'files')->name('files');
+            Route::get('/waiting-count', 'waitingCount')->name('waiting-count');
+            Route::get('/track', 'track')->name('track');
         });
 
         Route::prefix('todo')->controller(TodoController::class)->name('todo.')->group(function () {

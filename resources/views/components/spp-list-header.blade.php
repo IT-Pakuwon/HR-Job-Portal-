@@ -15,9 +15,9 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch">
             {{-- FILTER SECTION (ONLY FOR ALL MODE) --}}
-            <div id="allFilters" class="hidden items-center gap-2 flex">
+            <div id="allFilters" class="hidden items-center gap-2 flex max-sm:flex-col max-sm:items-stretch max-sm:*:w-full!">
 
                 {{-- Status Filter --}}
                 <div class="sppb-f relative w-40">
@@ -48,7 +48,7 @@
             </div>
 
             <a id="createBtn" href="{{ $createUrl }}"
-                class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
+                class="inline-flex h-10 items-center max-sm:justify-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
                 <i class="fa-solid fa-plus mr-2 text-xs"></i>Create
             </a>
         </div>

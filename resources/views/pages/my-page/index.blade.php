@@ -44,6 +44,19 @@
     @include('components.multidashboard._dsh-theme')
 
     <style>
+        /* Header / button gradients follow the user's theme color (the --color-sky-* scale, swapped by html[data-accent]) */
+        :root {
+            --mp-g1: var(--color-sky-500, #06b6d4);
+            --mp-g2: var(--color-sky-700, #3b82f6);
+            --mp-g3: var(--color-sky-600, #56b1f3);
+        }
+
+        .dark {
+            --mp-g1: var(--color-sky-700, #0e7490);
+            --mp-g2: var(--color-sky-900, #1d4ed8);
+            --mp-g3: var(--color-sky-800, #1c71ae);
+        }
+
         .mp-hero {
             position: relative;
             overflow: hidden;
@@ -930,7 +943,7 @@
             display: none !important;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 768px), (pointer: coarse) {
             .mp-wrap {
                 padding-bottom: 0 !important;
             }
@@ -1608,7 +1621,7 @@
             display: none;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 768px), (pointer: coarse) {
             .mp-nav-blur {
                 display: block;
                 position: fixed;
@@ -1695,7 +1708,7 @@
             display: none;
         }
 
-        @media (max-width: 768px), (display-mode: standalone) {
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             .mp-wrap:not(.mp-home)>.mp-hero,
             .mp-wrap:not(.mp-home)>.mp-sec,
             .mp-wrap:not(.mp-home)>.mp-tiles {
@@ -1842,7 +1855,7 @@
         }
 
         /* ===== Home, slimmed: the approvals should start on the first screen ===== */
-        @media (max-width: 768px), (display-mode: standalone) {
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             /* quick actions: one slim row (icon + title) */
             .mp-wrap.mp-home>.mp-sec {
                 display: none;
@@ -2021,7 +2034,7 @@
             display: none;
         }
 
-        @media (max-width: 768px), (display-mode: standalone) {
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             #myActivityRoot .border-b.p-4[data-mp-f="1"]>.grid {
                 display: flex !important;
                 flex-wrap: wrap;
@@ -2123,7 +2136,7 @@
            side padding is .5rem, its top padding max(.5rem, safe-area), so the negative margins cancel exactly);
            only the bottom corners are rounded. Also keyed on standalone, so "Request Desktop Site" (a ~980px
            layout width that fails max-width) cannot turn it back into a floating card. ===== */
-        @media (max-width: 768px), (display-mode: standalone) {
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             .mp-hero {
                 border-radius: 0 0 2rem 2rem;
                 margin: calc(-1 * max(.5rem, env(safe-area-inset-top))) -.5rem 1rem;
@@ -2169,8 +2182,125 @@
             }
         }
 
+        /* ===== Hero polish (phone / installed app): ring decor, glass chips, avatar with presence dot ===== */
+        .mp-hero-stats {
+            display: none;
+        }
+
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            .mp-hero {
+                background:
+                    radial-gradient(60% 80% at 100% 0%, #ffffff33 0%, transparent 60%),
+                    radial-gradient(70% 60% at 0% 100%, #00000026 0%, transparent 65%),
+                    linear-gradient(135deg, var(--mp-g1) 0%, var(--mp-g2) 55%, var(--mp-g3) 100%);
+            }
+
+            /* concentric rings top right */
+            .mp-hero::before {
+                width: 13rem;
+                height: 13rem;
+                right: -4.5rem;
+                top: -6rem;
+                background: transparent;
+                border: 1.5px solid #ffffff38;
+                box-shadow: 0 0 0 1.75rem #ffffff0f, 0 0 0 3.5rem #ffffff0a;
+            }
+
+            .mp-hero::after {
+                width: 9rem;
+                height: 9rem;
+                right: auto;
+                left: -3.5rem;
+                bottom: -5.5rem;
+                background: #ffffff12;
+            }
+
+            .mp-hero .mp-avatar {
+                width: 3.75rem;
+                height: 3.75rem;
+                position: relative;
+            }
+
+            .mp-hero .mp-hello {
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .1em;
+                font-size: .625rem;
+                opacity: .85;
+            }
+
+            .mp-hero .mp-name {
+                font-size: 1.1875rem;
+                margin-top: .0625rem;
+            }
+
+            .mp-hero-stats {
+                position: relative;
+                z-index: 1;
+                display: grid;
+                grid-template-columns: 1fr 1.25fr;
+                gap: .625rem;
+                margin-top: 1rem;
+            }
+
+            .mp-hstat {
+                display: flex;
+                align-items: center;
+                gap: .625rem;
+                min-width: 0;
+                padding: .625rem .75rem;
+                border-radius: 1rem;
+                text-align: left;
+                color: #fff;
+                background: #ffffff24;
+                border: 1px solid #ffffff3d;
+                -webkit-backdrop-filter: blur(10px);
+                backdrop-filter: blur(10px);
+                box-shadow: inset 0 1px 0 #ffffff33;
+                touch-action: manipulation;
+            }
+
+            button.mp-hstat:active {
+                transform: scale(.97);
+            }
+
+            .mp-hstat>i {
+                flex: none;
+                width: 2rem;
+                height: 2rem;
+                display: grid;
+                place-items: center;
+                border-radius: .75rem;
+                font-size: .8125rem;
+                background: #ffffff2e;
+            }
+
+            .mp-hstat>span {
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                line-height: 1.2;
+            }
+
+            .mp-hstat b {
+                font-size: .9375rem;
+                font-weight: 800;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .mp-hstat small {
+                font-size: .625rem;
+                opacity: .85;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
         /* ===== Phone lists: flat rows with a thin divider (no card background) + a tidy pager ===== */
-        @media (max-width: 768px), (display-mode: standalone) {
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             #myActivityRoot tr.ma-r,
             .mp-wrap #approvalCardList>a {
                 margin: 0 !important;
@@ -2456,7 +2586,7 @@
             // and left a gap on iOS; measuring is exact whatever the wrappers are.
             const hero = document.querySelector('.mp-wrap > .mp-hero');
             if (!hero) return;
-            const mq = window.matchMedia('(max-width: 768px), (display-mode: standalone)');
+            const mq = window.matchMedia('(max-width: 768px), (display-mode: standalone), (pointer: coarse)');
             const fit = () => {
                 hero.style.marginTop = hero.style.marginLeft = hero.style.marginRight = '';
                 if (!mq.matches) return;
@@ -2516,6 +2646,17 @@
                     <span class="mp-hero-bell-bdg" id="mpHeroBellBdg" hidden></span>
                 </button>
             </div>
+            {{-- Glass chips under the name: live waiting-approval count (tap = Home) and the user's company / department --}}
+            <div class="mp-hero-stats">
+                <button type="button" class="mp-hstat" id="mpHeroWaiting" aria-label="Waiting approval">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    <span><b id="mpHeroWaitingN">-</b><small>Waiting approval</small></span>
+                </button>
+                <div class="mp-hstat">
+                    <i class="fa-solid fa-building"></i>
+                    <span><b>{{ $originCpnyName ?? '-' }}</b><small>{{ $originDepartmentName ?? '-' }}</small></span>
+                </div>
+            </div>
         </div>
 
         {{-- Profile opens inside the app (full-screen ?embed=1 frame); Business Card / Checkin Training are full-screen QR modals so they can be scanned. --}}
@@ -2532,6 +2673,74 @@
             </button>
         </div>
         <div class="mp-pagehead" id="mpPageHead"><i class="fa-solid"></i><span><b></b><small></small></span></div>
+        {{-- My File = Documents + Files in one menu; this switches between the two (they drive the hidden my-tab-* buttons) --}}
+        <div class="mp-segc" id="mpFileSwitch" role="tablist" aria-label="My File" hidden style="margin:.5rem .25rem 0">
+            <button type="button" role="tab" data-target="my-tab-document"><i class="fa-solid fa-file-lines"></i> Documents</button>
+            <button type="button" role="tab" data-target="my-tab-files"><i class="fa-solid fa-paperclip"></i> Files</button>
+        </div>
+
+        {{-- Apps: every menu the user can open except Purchasing (PURCH); each opens inside the app in the review sheet --}}
+        <?php
+            $mpApps = app(\App\Services\SidebarMenuVisibility::class)
+                ->tree(collect($rootMenus ?? []), collect($allowedMenuIds ?? []))
+                ->reject(fn($m) => $m->menu_id === 'PURCH')
+                ->values();
+            $mpAppPath = function ($url) {
+                $p = parse_url((string) $url);
+                return ($p['path'] ?? '/') . (isset($p['query']) ? '?' . $p['query'] : '');
+            };
+        ?>
+        <div class="mp-apps" id="mpApps" hidden>
+            <input type="search" id="mpAppsSearch" class="mp-apps-search" placeholder="Search apps..." autocomplete="off">
+            {{-- filter by parent menu --}}
+            <div class="mp-apps-chips" id="mpAppsChips" role="tablist" aria-label="Filter by menu">
+                <button type="button" class="on" data-parent="">All</button>
+                <button type="button" data-parent="__fav">&#9733; Favourites</button>
+                @foreach ($mpApps as $root)
+                    <button type="button" data-parent="{{ $root->menu_id }}">{{ $root->menu_name }}</button>
+                @endforeach
+            </div>
+            {{-- Favourites live in their own container above the rest; the script moves tiles between the two --}}
+            <section class="mp-apps-box mp-apps-favbox" id="mpAppsFavBox" hidden>
+                <h3><i class="mp-favhead"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.5l2.29 4.64 5.12.74-3.7 3.61.87 5.1L10 14.9l-4.58 2.4.87-5.1-3.7-3.61 5.12-.74L10 2.5z" /></svg></i> Favourites <span class="mp-favn" id="mpAppsFavN">0</span></h3>
+                <div class="mp-apps-list" id="mpAppsFavList"></div>
+            </section>
+            <h3 class="mp-apps-sub" id="mpAppsAllHead" hidden>All apps</h3>
+            <div class="mp-apps-list" id="mpAppsList">
+            @forelse ($mpApps as $root)
+                    <?php $mpFallbackIcon = $root->menu_icon ?: 'M3.75 6.75A2.25 2.25 0 0 1 6 4.5h12a2.25 2.25 0 0 1 2.25 2.25v10.5A2.25 2.25 0 0 1 18 19.5H6a2.25 2.25 0 0 1-2.25-2.25z'; ?>
+                    <div style="display:contents" data-parent="{{ $root->menu_id }}">
+                        @foreach ($root->children->isEmpty() ? collect([$root]) : $root->children as $lvl1)
+                            @if ($lvl1->children->isNotEmpty())
+                                @foreach ($lvl1->children as $leaf)
+                                    @if ($leaf->_sidebar_url)
+                                        <button type="button" class="mp-app" data-app-path="{{ $mpAppPath($leaf->_sidebar_url) }}"
+                                            data-parent="{{ $root->menu_id }}" data-screen="{{ $leaf->screen_id }}" data-application="{{ $leaf->application_id }}"
+                                            data-fav="{{ $leaf->screen_id && in_array($leaf->screen_id . '|' . $leaf->application_id, $favouriteKeys ?? []) ? '1' : '0' }}"
+                                            data-name="{{ strtolower($leaf->menu_name . ' ' . $lvl1->menu_name . ' ' . $root->menu_name) }}">
+                                            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $leaf->menu_icon ?: ($lvl1->menu_icon ?: $mpFallbackIcon) }}" /></svg></i>
+                                            @if ($leaf->screen_id)<span class="mp-fav" role="button" aria-label="Favourite"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path stroke-linejoin="round" d="M10 2.5l2.29 4.64 5.12.74-3.7 3.61.87 5.1L10 14.9l-4.58 2.4.87-5.1-3.7-3.61 5.12-.74L10 2.5z" /></svg></span>@endif
+                                            <b>{{ $leaf->menu_name }}</b>
+                                        </button>
+                                    @endif
+                                @endforeach
+                            @elseif ($lvl1->_sidebar_url)
+                                <button type="button" class="mp-app" data-app-path="{{ $mpAppPath($lvl1->_sidebar_url) }}"
+                                    data-parent="{{ $root->menu_id }}" data-screen="{{ $lvl1->screen_id }}" data-application="{{ $lvl1->application_id }}"
+                                    data-fav="{{ $lvl1->screen_id && in_array($lvl1->screen_id . '|' . $lvl1->application_id, $favouriteKeys ?? []) ? '1' : '0' }}"
+                                    data-name="{{ strtolower($lvl1->menu_name . ' ' . $root->menu_name) }}">
+                                    <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $lvl1->menu_icon ?: $mpFallbackIcon }}" /></svg></i>
+                                    @if ($lvl1->screen_id)<span class="mp-fav" role="button" aria-label="Favourite"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path stroke-linejoin="round" d="M10 2.5l2.29 4.64 5.12.74-3.7 3.61.87 5.1L10 14.9l-4.58 2.4.87-5.1-3.7-3.61 5.12-.74L10 2.5z" /></svg></span>@endif
+                                    <b>{{ $lvl1->menu_name }}</b>
+                                </button>
+                            @endif
+                        @endforeach
+                    </div>
+            @empty
+                <p class="mp-apps-empty">No apps available.</p>
+            @endforelse
+            </div>
+        </div>
 
         <div class="mp-scroll" id="mpScroll">
             {{-- Training feedback reminders: the script lists the user's pending feedback and opens the form
@@ -2574,6 +2783,17 @@
                 @json((string) auth()->id()); // last list is kept on this phone, per user, so the screen fills instantly
             </script>
             @include('components.multidashboard.dashboard-approval', ['myPage' => true])
+
+            {{-- Home, when nothing waits for the user: their own documents still in approval, each with a Track button.
+             Sits under the search / filter bar, which stays on top. --}}
+            <div class="mp-track" id="mpTrack" hidden>
+                <div class="mp-track-list" id="mpTrackList"></div>
+                <div class="mp-trk-pager" id="mpTrackPager" hidden>
+                    <button type="button" data-pg="prev" aria-label="Previous page">&lsaquo; Prev</button>
+                    <span data-pg="info">1 / 1</span>
+                    <button type="button" data-pg="next" aria-label="Next page">Next &rsaquo;</button>
+                </div>
+            </div>
             @include('components.multidashboard.my-activity', ['combined' => false])
         </div>
     </div>
@@ -2587,12 +2807,14 @@
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
                 <path d="M14 3v5h5M9 13h6M9 17h4" />
-            </svg><span>Docs</span></button>
-        <button type="button" data-target="my-tab-files"><svg viewBox="0 0 24 24" fill="none"
+            </svg><span>My File</span></button>
+        <button type="button" data-target="my-tab-apps"><svg viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path
-                    d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.4 3.4 0 0 1 5 5l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9" />
-            </svg><span>Files</span></button>
+                <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+                <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+                <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+            </svg><span>Apps</span></button>
         <button type="button" data-target="tab-waiting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 11l9-8 9 8" />
@@ -2651,18 +2873,16 @@
                 </div>
             </div>
 
-            <p class="mp-label">Appearance</p>
-            <div class="mp-segc" id="mpThemeChoice" role="radiogroup" aria-label="Appearance">
-                <button type="button" role="radio" data-theme="light"><i class="fa-solid fa-sun"></i>
-                    Light</button>
-                <button type="button" role="radio" data-theme="dark"><i class="fa-solid fa-moon"></i>
-                    Dark</button>
-                <button type="button" role="radio" data-theme="system"><i class="fa-solid fa-mobile-screen"></i>
-                    Device</button>
-            </div>
-
             <p class="mp-label">Settings</p>
             <div class="mp-group">
+                <button type="button" id="mpPrefBtn" class="mp-row">
+                    <i class="fa-solid fa-sliders" style="background:linear-gradient(135deg,var(--color-sky-500, #3b82f6),var(--color-sky-700, #1d4ed8))"></i>
+                    <span class="t"><b>Preferences</b><small>Appearance, theme color, text size</small></span>
+                    <svg class="mp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 6l6 6-6 6" />
+                    </svg>
+                </button>
                 <button type="button" id="mpPushSettingsBtn" class="mp-row" hidden>
                     <i class="fa-solid fa-bell" style="background:linear-gradient(135deg,#f59e0b,#d97706)"></i>
                     <span class="t"><b>Notifications</b><small>What to push, quiet hours</small></span>
@@ -2705,6 +2925,67 @@
                 <button type="submit" class="mp-signout"><i class="fa-solid fa-right-from-bracket"></i> Sign
                     out</button>
             </form>
+        </div>
+    </div>
+
+    {{-- Preferences: appearance, theme color and text size (applied and saved as soon as one is picked) --}}
+    <div id="mpPrefSheet" class="mp-sheet-bd" hidden>
+        <div class="mp-sheet" role="dialog" aria-label="Preferences">
+            <div class="mp-sheet-h">
+                <b>Preferences</b>
+                <button type="button" id="mpPrefClose" class="mp-obtn" aria-label="Close"><svg viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg></button>
+            </div>
+            <div style="display:grid;gap:.875rem;padding-bottom:.5rem">
+            <p class="mp-label">Appearance</p>
+            <div class="mp-segc" id="mpThemeChoice" role="radiogroup" aria-label="Appearance">
+                <button type="button" role="radio" data-theme="light"><i class="fa-solid fa-sun"></i>
+                    Light</button>
+                <button type="button" role="radio" data-theme="dark"><i class="fa-solid fa-moon"></i>
+                    Dark</button>
+                <button type="button" role="radio" data-theme="system"><i class="fa-solid fa-mobile-screen"></i>
+                    Device</button>
+            </div>
+
+            <p class="mp-label">Theme color</p>
+            <div class="mp-swatches" id="mpAccentChoice" role="radiogroup" aria-label="Theme color">
+                @foreach (\App\Models\SysUserPref::THEME_COLORS as $key => [$label, $hex])
+                    <button type="button" role="radio" data-accent="{{ $key }}" aria-label="{{ $label }}"
+                        title="{{ $label }}" style="--sw: {{ $hex }}"></button>
+                @endforeach
+            </div>
+
+            <p class="mp-label">Text size</p>
+            <div class="mp-segc" id="mpFontChoice" role="radiogroup" aria-label="Text size">
+                @foreach (\App\Models\SysUserPref::FONT_SIZES as $key => [$label, $cls])
+                    <button type="button" role="radio" data-font="{{ $key }}">{{ $label }}</button>
+                @endforeach
+            </div>
+
+            </div>
+        </div>
+    </div>
+
+    {{-- Track: where one of my documents is in its approval chain --}}
+    <div id="mpTrackSheet" class="mp-sheet-bd" hidden>
+        <div class="mp-sheet" role="dialog" aria-label="Approval tracking">
+            <div class="mp-sheet-h">
+                <div class="mp-trk-hd">
+                    <b id="mpTrackTitle">Tracking</b>
+                    <small id="mpTrackSub"></small>
+                </div>
+                <button type="button" id="mpTrackClose" class="mp-obtn" aria-label="Close"><svg viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg></button>
+            </div>
+            <div class="mp-trk-sum" id="mpTrackSum" hidden>
+                <div class="mp-trk-sum-t"><span id="mpTrackSumTxt"></span><span id="mpTrackSumPct"></span></div>
+                <div class="mp-trk-bar"><i id="mpTrackBar"></i></div>
+            </div>
+            <ol class="mp-steps" id="mpTrackSteps"></ol>
         </div>
     </div>
 
@@ -3056,8 +3337,11 @@
             const ind = document.getElementById('mpInd');
             const nav = document.getElementById('mpNav');
             let current = 'tab-waiting';
+            // My File covers two hidden tabs (Documents and Files); the bar shows one button for both
+            const navKey = () => current === 'my-tab-files' ? 'my-tab-document' : current;
+            const fileSwitch = document.getElementById('mpFileSwitch');
             const place = () => {
-                const b = items.find(x => x.dataset.target === current);
+                const b = items.find(x => x.dataset.target === navKey());
                 if (!b || !b.offsetWidth) return;
                 ind.style.width = b.offsetWidth + 'px';
                 ind.style.transform = 'translateX(' + b.offsetLeft + 'px)';
@@ -3066,17 +3350,32 @@
             const wrap = document.querySelector('.mp-wrap');
             const head = document.getElementById('mpPageHead');
             const sync = () => {
-                items.forEach(b => b.classList.toggle('on', b.dataset.target === current));
+                items.forEach(b => b.classList.toggle('on', b.dataset.target === navKey()));
+                // Apps is its own panel: it replaces the scrolling list area while selected
+                const appsOn = current === 'my-tab-apps';
+                const appsEl = document.getElementById('mpApps');
+                const scrollEl = document.getElementById('mpScroll');
+                if (appsEl) appsEl.hidden = !appsOn;
+                if (scrollEl) scrollEl.style.display = appsOn ? 'none' : '';
+                const isFile = navKey() === 'my-tab-document';
+                if (fileSwitch) {
+                    fileSwitch.hidden = !isFile;
+                    fileSwitch.querySelectorAll('button').forEach(s => {
+                        s.classList.toggle('on', s.dataset.target === current);
+                        s.setAttribute('aria-selected', s.dataset.target === current ? 'true' : 'false');
+                    });
+                }
                 // the greeting card and quick actions are Home only; the other tabs get a plain page title
                 const home = current === 'tab-waiting';
                 if (wrap) wrap.classList.toggle('mp-home', home);
-                const on = items.find(b => b.dataset.target === current);
+                if (window.mpTrackSync) window.mpTrackSync(home);
+                const on = items.find(b => b.dataset.target === navKey());
                 if (head && on) {
                     const info = {
-                        'my-tab-document': ['fa-file-lines', 'Every document you created and where it stands'],
+                        'my-tab-document': ['fa-folder-open', 'Your documents and their attachments'],
                         'my-tab-message': ['fa-comments', 'Comments and mentions on your documents'],
-                        'my-tab-files': ['fa-paperclip', 'Attachments across your documents']
-                    } [current] || ['fa-circle', ''];
+                        'my-tab-apps': ['fa-table-cells-large', 'Everything you can open, except Purchasing']
+                    } [navKey()] || ['fa-circle', ''];
                     head.querySelector('i').className = 'fa-solid ' + info[0];
                     head.querySelector('b').textContent = on.querySelector('span').textContent;
                     head.querySelector('small').textContent = info[1];
@@ -3106,6 +3405,269 @@
                     });
                 }
             }));
+            // hero chip: how many documents wait for this user; tapping it goes Home
+            {
+                const n = document.getElementById('mpHeroWaitingN');
+                const chip = document.getElementById('mpHeroWaiting');
+                if (n) fetch(@json(route('my-activity.waiting-count')), {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(r => {
+                        if (r && typeof r.count === 'number') n.textContent = r.count;
+                    })
+                    .catch(() => {});
+                if (chip) chip.addEventListener('click', () => {
+                    const home = items.find(b => b.dataset.target === 'tab-waiting');
+                    if (home) home.click();
+                });
+            }
+            // Home with nothing waiting: show my own documents still in approval, each with a Track button that opens the chain
+            {
+                const box = document.getElementById('mpTrack');
+                const list = document.getElementById('mpTrackList');
+                const sheet = document.getElementById('mpTrackSheet');
+                const steps = document.getElementById('mpTrackSteps');
+                const title = document.getElementById('mpTrackTitle');
+                const get = url => fetch(url, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                }).then(r => r.ok ? r.json() : null);
+                let docs = [];
+                let onHome = true;
+                // the list takes the place of the empty approval list: same spot, no "No data available" / empty pager
+                const empty = document.getElementById('approvalEmptyState');
+                const apprFoot = document.getElementById('approvalPaginationInfo')?.parentElement;
+                if (empty) empty.after(box);
+                const show = () => {
+                    const on = !!(onHome && docs.length);
+                    box.hidden = !on;
+                    if (empty) empty.style.display = on ? 'none' : '';
+                    const cl = document.getElementById('approvalCardList');
+                    if (cl && on && !cl.children.length) cl.style.display = 'none';
+                    else if (cl) cl.style.display = '';
+                    if (apprFoot) apprFoot.style.display = on ? 'none' : '';
+                };
+                window.mpTrackSync = h => {
+                    onHome = h;
+                    show();
+                };
+                const el = (tag, cls, text) => {
+                    const n = document.createElement(tag);
+                    if (cls) n.className = cls;
+                    if (text !== undefined) n.textContent = text;
+                    return n;
+                };
+                // 4 documents per page, with a small pager
+                const PER = 4;
+                let page = 1;
+                const pager = document.getElementById('mpTrackPager');
+                const render = () => {
+                    const last = Math.max(1, Math.ceil(docs.length / PER));
+                    page = Math.min(Math.max(page, 1), last);
+                    list.replaceChildren(...docs.slice((page - 1) * PER, page * PER).map(x => {
+                            const row = el('div', 'mp-trk');
+                            const ic = el('span', 'mp-trk-ic', (x.doctype || x.type || '?').slice(0, 3));
+                            const t = el('div', 'mp-trk-t');
+                            const top = el('div', 'mp-trk-top');
+                            top.append(el('b', '', x.type), el('em', '', x.docid));
+                            const meta = el('div', 'mp-trk-meta');
+                            meta.append(el('span', 'mp-trk-pill', x.status || 'In Approval'));
+                            if (x.date) meta.append(el('span', '', String(x.date).slice(0, 10)));
+                            t.append(top, el('small', '', x.info || '-'), meta);
+                            const b = el('button');
+                            b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg><span>Track</span>';
+                            b.type = 'button';
+                            b.addEventListener('click', () => openTrack(x));
+                            row.append(ic, t, b);
+                            return row;
+                        }));
+                    pager.hidden = docs.length <= PER;
+                    pager.querySelector('[data-pg="info"]').textContent = page + ' / ' + last;
+                    pager.querySelector('[data-pg="prev"]').disabled = page <= 1;
+                    pager.querySelector('[data-pg="next"]').disabled = page >= last;
+                    show();
+                };
+                pager.addEventListener('click', e => {
+                    const b = e.target.closest('button[data-pg]');
+                    if (!b || b.disabled) return;
+                    page += b.dataset.pg === 'next' ? 1 : -1;
+                    render();
+                });
+                const load = () => get(@json(route('my-activity.waiting-count'))).then(w => {
+                    if (!w || w.count !== 0) { // something waits (or unknown): Home stays as it is
+                        docs = [];
+                        show();
+                        return;
+                    }
+                    return get(@json(route('my-activity.documents')) + '?status=P&per_page=100').then(d => {
+                        docs = (d && d.data) || [];
+                        page = 1;
+                        render();
+                        show();
+                    });
+                }).catch(() => {});
+                const sum = document.getElementById('mpTrackSum');
+                const fmt = v => {
+                    if (!v) return '';
+                    const d = new Date(String(v).replace(' ', 'T'));
+                    if (isNaN(d)) return String(v).slice(0, 16);
+                    return d.toLocaleDateString('en-GB', {
+                        day: '2-digit',
+                        month: 'short'
+                    }) + ' · ' + d.toLocaleTimeString('en-GB', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                };
+                const openTrack = x => {
+                    title.textContent = x.type;
+                    document.getElementById('mpTrackSub').textContent = x.docid;
+                    sum.hidden = true;
+                    steps.replaceChildren(el('li', '', 'Loading...'));
+                    sheet.hidden = false;
+                    get(@json(route('my-activity.track')) + '?docid=' + encodeURIComponent(x.docid)).then(r => {
+                        const s = (r && r.steps) || [];
+                        if (!s.length) {
+                            steps.replaceChildren(el('li', '',
+                                'No approval steps to show for this document.'));
+                            return;
+                        }
+                        const done = s.filter(p => p.code === 'A').length;
+                        const rej = s.some(p => p.code === 'R');
+                        document.getElementById('mpTrackSumTxt').textContent = rej ? 'Rejected' :
+                            done === s.length ? 'Fully approved' : done + ' of ' + s.length + ' approved';
+                        document.getElementById('mpTrackSumPct').textContent = Math.round(done / s.length *
+                            100) + '%';
+                        document.getElementById('mpTrackBar').style.width = Math.round(done / s.length *
+                            100) + '%';
+                        sum.classList.toggle('bad', rej);
+                        sum.hidden = false;
+                        steps.replaceChildren(...s.map((p, i) => {
+                            const li = el('li', p.current ? 'now' : p.code === 'A' ? 'done' : p.code === 'R' ?
+                                'bad' : '');
+                            li.append(el('span', 'dot', p.code === 'A' ? '✓' : p.code === 'R' ? '✕' : String(i + 1)));
+                            const c = el('div', 'c');
+                            const st = p.current ? 'Waiting now' : p.status;
+                            const when = p.code === 'P' ? (p.current ? fmt(p.since) : '') : fmt(p.date);
+                            c.append(el('div', 'who', p.name || '-'), el('div', 'st', st + (when ? ' · ' + when :
+                                '')));
+                            li.append(c);
+                            return li;
+                        }));
+                    }).catch(() => steps.replaceChildren(el('li', '', 'Could not load tracking.')));
+                };
+                document.getElementById('mpTrackClose').addEventListener('click', () => {
+                    sheet.hidden = true;
+                });
+                sheet.addEventListener('click', e => {
+                    if (e.target === sheet) sheet.hidden = true;
+                });
+                load();
+                // the list refreshes when the app comes back to the foreground
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) load();
+                });
+            }
+            // Apps: tap opens the page in the in-app sheet; the search box filters by name / group
+            {
+                const box = document.getElementById('mpApps');
+                if (box) {
+                    const list = document.getElementById('mpAppsList');
+                    const favList = document.getElementById('mpAppsFavList');
+                    const favBox = document.getElementById('mpAppsFavBox');
+                    const allHead = document.getElementById('mpAppsAllHead');
+                    const apps = [...box.querySelectorAll('.mp-app')];
+                    apps.forEach((a, i) => a.dataset.i = i);
+                    const csrfTok = () => (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+                    // favourites sit in their own container (same favourites as the desktop sidebar's stars); both keep menu order
+                    const place = () => {
+                        apps.forEach(a => (a.dataset.fav === '1' ? favList : list).append(a)); // apps is in menu order
+                    };
+                    place();
+                    box.addEventListener('click', e => {
+                        const star = e.target.closest('.mp-fav');
+                        if (star) {
+                            e.stopPropagation();
+                            const a = star.closest('.mp-app');
+                            const on = a.dataset.fav !== '1';
+                            a.dataset.fav = on ? '1' : '0'; // optimistic; undone if the save fails
+                            place();
+                            fetch(@json(route('menu-favourites.toggle')), {
+                                    method: 'POST',
+                                    credentials: 'same-origin',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': csrfTok(),
+                                        'X-Requested-With': 'XMLHttpRequest'
+                                    },
+                                    body: JSON.stringify({
+                                        screen_id: a.dataset.screen,
+                                        application_id: a.dataset.application
+                                    })
+                                })
+                                .then(r => {
+                                    if (!r.ok) throw 0;
+                                })
+                                .catch(() => {
+                                    a.dataset.fav = on ? '0' : '1';
+                                    place();
+                                })
+                                .finally(() => {
+                                    filter();
+                                });
+                            filter();
+                            return;
+                        }
+                        const a = e.target.closest('.mp-app');
+                        if (!a || !window.mpOpenDoc) return;
+                        window.mpOpenDoc(a.dataset.appPath, a.querySelector('b').textContent.trim());
+                    });
+                    const q = document.getElementById('mpAppsSearch');
+                    const chips = document.getElementById('mpAppsChips');
+                    let parent = '';
+                    // search text AND the chosen parent menu
+                    const filter = () => {
+                        const v = q.value.trim().toLowerCase();
+                        box.querySelectorAll('.mp-app').forEach(a => {
+                            const inParent = !parent || (parent === '__fav' ? a.dataset.fav === '1' : a.dataset
+                                .parent === parent);
+                            a.hidden = !(inParent && (!v || a.dataset.name.includes(v)));
+                        });
+                        // each container shows only while it has a visible tile
+                        const anyFav = !!favList.querySelector('.mp-app:not([hidden])');
+                        favBox.hidden = !anyFav;
+                        document.getElementById('mpAppsFavN').textContent = favList.querySelectorAll('.mp-app:not([hidden])').length;
+                        allHead.hidden = !(anyFav && list.querySelector('.mp-app:not([hidden])'));
+                    };
+                    q.addEventListener('input', filter);
+                    filter();
+                    chips.addEventListener('click', e => {
+                        const c = e.target.closest('button[data-parent]');
+                        if (!c) return;
+                        parent = c.dataset.parent;
+                        chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === c));
+                        filter();
+                    });
+                }
+            }
+            if (fileSwitch) fileSwitch.addEventListener('click', e => {
+                const s = e.target.closest('button[data-target]');
+                if (!s) return;
+                const t = document.getElementById(s.dataset.target);
+                if (t) t.click();
+                current = s.dataset.target;
+                sync();
+                setTimeout(slimFilters, 60);
+            });
             window.addEventListener('resize', place);
             window.addEventListener('orientationchange', place);
             window.addEventListener('load', place);
@@ -3192,7 +3754,7 @@
             // Phone: endless scroll instead of pagination, 10 more rows at a time, for every list (Home approvals + history,
             // Docs, Messages, Files). The pagers are hidden by CSS; the components themselves are not changed, so desktop is untouched.
             const endlessScroll = () => {
-                if (!window.matchMedia('(max-width: 768px), (display-mode: standalone)').matches) return;
+                if (!window.matchMedia('(max-width: 768px), (display-mode: standalone), (pointer: coarse)').matches) return;
                 const scroller = document.getElementById('mpScroll');
                 if (!scroller) return;
                 const checks = [];
@@ -3607,6 +4169,44 @@
                     .catch(() => toast('error', 'Failed to save theme preference'));
             });
 
+            // --- Theme color + text size (same sys_user_pref settings as the main app's Profile) ---
+            const savePref = (key, value) => fetch(@json(route('profile.preference.update')), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        [key]: value
+                    })
+                })
+                .then(r => toast(r.ok ? 'success' : 'error', r.ok ? 'Saved' : 'Could not save'))
+                .catch(() => toast('error', 'Could not save'));
+            const markPref = (boxId, attr, val) => document.querySelectorAll('#' + boxId + ' button').forEach(b => {
+                const on = b.dataset[attr] === val;
+                b.classList.toggle('on', on);
+                b.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+            markPref('mpAccentChoice', 'accent', root.dataset.accent || 'sky');
+            markPref('mpFontChoice', 'font', root.dataset.font || 'default');
+            $('mpAccentChoice').addEventListener('click', e => {
+                const b = e.target.closest('button[data-accent]');
+                if (!b) return;
+                root.dataset.accent = b.dataset.accent;
+                markPref('mpAccentChoice', 'accent', b.dataset.accent);
+                savePref('theme_color', b.dataset.accent);
+            });
+            $('mpFontChoice').addEventListener('click', e => {
+                const b = e.target.closest('button[data-font]');
+                if (!b) return;
+                root.dataset.font = b.dataset.font;
+                markPref('mpFontChoice', 'font', b.dataset.font);
+                savePref('font_size', b.dataset.font);
+            });
+
             // --- Photo ---
             const input = $('mpProfPhotoInput');
             $('mpProfPhotoBtn').addEventListener('click', () => input.click());
@@ -3643,6 +4243,20 @@
                 }
                 input.value = '';
             });
+
+            // --- Preferences sheet (Appearance / Theme color / Text size live inside it) ---
+            {
+                const ps = $('mpPrefSheet');
+                $('mpPrefBtn').addEventListener('click', () => {
+                    ps.hidden = false;
+                });
+                $('mpPrefClose').addEventListener('click', () => {
+                    ps.hidden = true;
+                });
+                ps.addEventListener('click', e => {
+                    if (e.target === ps) ps.hidden = true;
+                });
+            }
 
             // --- Password ---
             const sheet = $('mpPwSheet'),
@@ -4817,6 +5431,600 @@
         .dark .mp-segc button.on {
             background: #1e293b;
             color: var(--color-sky-500, #22d3ee);
+        }
+
+        .mp-track[hidden] {
+            display: none;
+        }
+
+        .mp-track {
+            padding: 0 0 .5rem;
+        }
+
+        .mp-track-list {
+            margin-top: 0;
+            display: grid;
+            gap: .625rem;
+        }
+
+        .mp-trk {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .75rem .75rem .75rem .75rem;
+            border-radius: 1.125rem;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 6px 14px -12px #0f172a66;
+        }
+
+        .dark .mp-trk {
+            background: #1e293b;
+            border-color: #334155;
+            box-shadow: none;
+        }
+
+        .mp-trk-ic {
+            flex: none;
+            width: 2.75rem;
+            height: 2.75rem;
+            display: grid;
+            place-items: center;
+            border-radius: .875rem;
+            font-size: .6875rem;
+            font-weight: 800;
+            letter-spacing: .02em;
+            text-transform: uppercase;
+            color: var(--color-sky-700, #2563eb);
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, transparent);
+        }
+
+        .dark .mp-trk-ic {
+            color: var(--color-sky-300, #93c5fd);
+        }
+
+        .mp-trk-t {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: .125rem;
+        }
+
+        .mp-trk-top {
+            display: flex;
+            align-items: baseline;
+            gap: .5rem;
+            min-width: 0;
+        }
+
+        .mp-trk-top b {
+            font-size: .8125rem;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .dark .mp-trk-top b {
+            color: #f1f5f9;
+        }
+
+        .mp-trk-top em {
+            font-style: normal;
+            font-size: .6875rem;
+            font-weight: 600;
+            color: #94a3b8;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mp-trk-t small {
+            font-size: .75rem;
+            line-height: 1.3;
+            color: #64748b;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .dark .mp-trk-t small {
+            color: #94a3b8;
+        }
+
+        .mp-trk-meta {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-top: .125rem;
+            font-size: .6875rem;
+            color: #94a3b8;
+        }
+
+        .mp-trk-pill {
+            padding: .0625rem .5rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            color: #b45309;
+            background: #f59e0b1f;
+        }
+
+        .mp-trk>button {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: .375rem;
+            min-height: 2.25rem;
+            padding: 0 .75rem;
+            border-radius: 9999px;
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--color-sky-700, #2563eb);
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, transparent);
+            border: 0;
+        }
+
+        .dark .mp-trk>button {
+            color: var(--color-sky-300, #93c5fd);
+        }
+
+        .mp-trk>button:active {
+            transform: scale(.95);
+        }
+
+        .mp-trk>button svg {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .mp-trk-pager {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: .625rem;
+            font-size: .75rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+
+        .mp-trk-pager[hidden] {
+            display: none;
+        }
+
+        .mp-trk-pager button {
+            min-height: 2.25rem;
+            padding: 0 .875rem;
+            border-radius: 9999px;
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--color-sky-700, #2563eb);
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, transparent);
+            border: 0;
+        }
+
+        .mp-trk-pager button:disabled {
+            opacity: .4;
+        }
+
+        .mp-trk-hd {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .mp-trk-hd small {
+            font-size: .75rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .mp-trk-sum {
+            margin: .25rem .25rem .875rem;
+        }
+
+        .mp-trk-sum[hidden] {
+            display: none;
+        }
+
+        .mp-trk-sum-t {
+            display: flex;
+            justify-content: space-between;
+            font-size: .75rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: .375rem;
+        }
+
+        .mp-trk-bar {
+            height: 6px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .mp-trk-bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 9999px;
+            background: #10b981;
+            transition: width .4s ease;
+        }
+
+        .mp-trk-sum.bad .mp-trk-bar i {
+            background: #ef4444;
+        }
+
+        .dark .mp-trk-bar {
+            background: #334155;
+        }
+
+        .mp-steps {
+            list-style: none;
+            margin: 0;
+            padding: .25rem .25rem 1rem;
+        }
+
+        .mp-steps li {
+            position: relative;
+            display: flex;
+            gap: .75rem;
+            padding: 0 0 1.125rem;
+        }
+
+        .mp-steps li:not(:last-child)::before {
+            content: "";
+            position: absolute;
+            left: .6875rem;
+            top: 1.5rem;
+            bottom: 0;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+        .dark .mp-steps li:not(:last-child)::before {
+            background: #334155;
+        }
+
+        .mp-steps .dot {
+            flex: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 9999px;
+            display: grid;
+            place-items: center;
+            font-size: .625rem;
+            font-weight: 800;
+            color: #64748b;
+            background: #e2e8f0;
+        }
+
+        .mp-steps li.done .dot {
+            color: #fff;
+            background: #10b981;
+        }
+
+        .mp-steps li.bad .dot {
+            color: #fff;
+            background: #ef4444;
+        }
+
+        .mp-steps li.now .dot {
+            color: #fff;
+            background: var(--color-sky-600, #3b82f6);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sky-600, #3b82f6) 25%, transparent);
+        }
+
+        .mp-steps .who {
+            font-size: .8125rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .dark .mp-steps .who {
+            color: #f1f5f9;
+        }
+
+        .mp-steps .st {
+            font-size: .6875rem;
+            color: #94a3b8;
+        }
+
+        .mp-steps li.now .st {
+            color: var(--color-sky-700, #2563eb);
+            font-weight: 700;
+        }
+
+        .mp-apps {
+            padding: .5rem .25rem 6rem;
+        }
+
+        .mp-apps[hidden],
+        .mp-apps [hidden] {
+            display: none !important;
+        }
+
+        .mp-apps-search {
+            width: 100%;
+            min-height: 2.75rem;
+            padding: 0 1rem;
+            border-radius: 9999px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            font-size: .875rem;
+        }
+
+        .dark .mp-apps-search {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        .mp-apps-chips {
+            display: flex;
+            gap: .5rem;
+            margin: .75rem -.25rem 1rem;
+            padding: 0 .25rem .25rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .mp-apps-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .mp-apps-chips button {
+            flex: none;
+            min-height: 2.25rem;
+            padding: 0 .875rem;
+            border-radius: 9999px;
+            font-size: .75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            color: #475569;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+        }
+
+        .dark .mp-apps-chips button {
+            color: #cbd5e1;
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .mp-apps-chips button.on {
+            color: #fff;
+            background: var(--color-sky-600, #3b82f6);
+            border-color: var(--color-sky-600, #3b82f6);
+        }
+
+        /* Favourites container: its own soft card above the rest of the apps */
+        .mp-apps-box {
+            margin-bottom: 1.25rem;
+            padding: .25rem .5rem 1rem;
+            border-radius: 1.25rem;
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 9%, #fff);
+            border: 1px solid color-mix(in srgb, var(--color-sky-500, #3b82f6) 25%, transparent);
+        }
+
+        .dark .mp-apps-box {
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, #1e293b);
+            border-color: #334155;
+        }
+
+        .mp-apps-box h3,
+        .mp-apps-sub {
+            display: flex;
+            align-items: center;
+            gap: .375rem;
+            margin: .875rem 0 .75rem;
+            font-size: .6875rem;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .mp-apps-box h3 {
+            color: #b45309;
+        }
+
+        .mp-favhead {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: grid;
+            place-items: center;
+            border-radius: .5rem;
+            color: #fff;
+            background: linear-gradient(145deg, #fbbf24, #f59e0b);
+            box-shadow: 0 4px 8px -4px #f59e0b;
+        }
+
+        .mp-favhead svg {
+            width: .8125rem;
+            height: .8125rem;
+        }
+
+        .mp-favn {
+            margin-left: auto;
+            min-width: 1.375rem;
+            padding: .0625rem .4rem;
+            border-radius: 9999px;
+            text-align: center;
+            font-size: .6875rem;
+            letter-spacing: 0;
+            color: #b45309;
+            background: #f59e0b24;
+        }
+
+        /* favourites sit left to right in a row (wrapping) instead of spreading over the 3 columns */
+        #mpAppsFavList {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .875rem .25rem;
+        }
+
+        #mpAppsFavList .mp-app {
+            width: calc(100% / 5 - .2rem);
+        }
+
+        #mpAppsFavList .mp-app i {
+            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #fbbf2499, 0 10px 18px -10px var(--color-sky-700, #3193da);
+        }
+
+        .dark #mpAppsFavList .mp-app i {
+            box-shadow: 0 0 0 2px #1e293b, 0 0 0 4px #fbbf2480;
+        }
+
+        .mp-apps-sub {
+            margin: 0 .25rem .75rem;
+        }
+
+        .mp-apps-grp h3 {
+            display: none;
+            margin: .875rem 0 .75rem;
+            font-size: .6875rem;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        /* app-launcher grid: icon chip over a short label */
+        .mp-apps-list {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr)); /* 5 per row, max */
+            gap: .875rem .25rem;
+        }
+
+        .mp-app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .5rem;
+            min-width: 0;
+            padding: .25rem 0;
+            text-align: center;
+            background: transparent;
+            border: 0;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mp-app {
+            position: relative;
+        }
+
+        /* favourite star: top right of the icon chip; filled amber when favourited */
+        .mp-fav {
+            position: absolute;
+            top: -.125rem;
+            right: calc(50% - 2rem);
+            width: 1.25rem;
+            height: 1.25rem;
+            display: grid;
+            place-items: center;
+            border-radius: 9999px;
+            color: #cbd5e1;
+            background: #ffffffd9;
+            box-shadow: 0 1px 4px #0f172a33;
+        }
+
+        .dark .mp-fav {
+            background: #0f172acc;
+            color: #64748b;
+        }
+
+        .mp-fav svg {
+            width: .75rem;
+            height: .75rem;
+            fill: none;
+        }
+
+        .mp-app[data-fav="1"] .mp-fav {
+            color: #f59e0b;
+        }
+
+        .mp-app[data-fav="1"] .mp-fav svg {
+            fill: currentColor;
+        }
+
+        .mp-app i {
+            width: 3rem;
+            height: 3rem;
+            display: grid;
+            place-items: center;
+            border-radius: 1rem;
+            color: #fff;
+            background: linear-gradient(145deg, var(--color-sky-400, #56b1f3), var(--color-sky-700, #3193da));
+            box-shadow: 0 10px 18px -10px var(--color-sky-700, #3193da), inset 0 1px 0 #ffffff55;
+            transition: transform .12s;
+        }
+
+        .mp-app:nth-child(3n+2) i {
+            background: linear-gradient(145deg, var(--color-sky-500, #3b9fe6), var(--color-sky-800, #2a7ab8));
+        }
+
+        .mp-app:nth-child(3n) i {
+            background: linear-gradient(145deg, var(--color-sky-300, #8ccaff), var(--color-sky-600, #3b9fe6));
+        }
+
+        .mp-app i svg {
+            width: 1.375rem;
+            height: 1.375rem;
+        }
+
+        .mp-app:active i {
+            transform: scale(.92);
+        }
+
+        .mp-app b {
+            width: 100%;
+            font-size: .625rem;
+            font-weight: 600;
+            line-height: 1.2;
+            color: #334155;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+        }
+
+        .dark .mp-app b {
+            color: #e2e8f0;
+        }
+
+        .mp-apps-empty {
+            padding: 2rem 0;
+            text-align: center;
+            font-size: .8125rem;
+            color: #94a3b8;
+        }
+
+        .mp-swatches {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap;
+            padding: .25rem .25rem 0;
+        }
+
+        .mp-swatches button {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            background: var(--sw);
+            border: 0;
+            cursor: pointer;
+        }
+
+        .mp-swatches button[aria-checked="true"] {
+            box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--sw);
+        }
+
+        .dark .mp-swatches button[aria-checked="true"] {
+            box-shadow: 0 0 0 3px #0f172a, 0 0 0 5px var(--sw);
         }
 
         .mp-signout {

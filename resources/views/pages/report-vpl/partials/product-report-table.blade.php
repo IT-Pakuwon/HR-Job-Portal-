@@ -27,7 +27,7 @@
     @endunless
 
     <div class="max-h-[70vh] overflow-auto">
-        <table class="min-w-full divide-y divide-gray-100 text-sm dark:divide-gray-700">
+        <table data-cards class="min-w-full divide-y divide-gray-100 text-sm dark:divide-gray-700">
             <thead class="sticky top-0 z-10 border-b-2 border-sky-100 bg-linear-to-b from-gray-50 to-gray-100/60 text-xs uppercase tracking-wide text-gray-500 shadow-sm dark:border-sky-900/40 dark:from-gray-900 dark:to-gray-900 dark:text-gray-400">
                 <tr>
                     <th class="px-3 py-3 text-left font-semibold">No</th>

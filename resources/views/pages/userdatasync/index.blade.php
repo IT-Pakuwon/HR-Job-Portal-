@@ -39,7 +39,7 @@
                     </select>
                 </div>
                 <div class="max-h-[60vh] overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
-                    <table class="w-full text-xs">
+                    <table data-cards class="w-full text-xs">
                         <thead class="sticky top-0 bg-gray-50 text-left dark:bg-gray-900">
                             <tr>
                                 <th class="px-2 py-2">NPK</th>
@@ -96,7 +96,7 @@
                     </select>
                 </div>
                 <div class="max-h-[60vh] overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
-                    <table class="w-full text-xs">
+                    <table data-cards class="w-full text-xs">
                         <thead class="sticky top-0 bg-gray-50 text-left dark:bg-gray-900">
                             <tr>
                                 <th class="px-2 py-2">Username</th>
@@ -205,7 +205,7 @@
 
             {{-- Worklist --}}
             <div class="max-h-[65vh] overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
-                <table class="w-full text-xs">
+                <table data-cards class="w-full text-xs">
                     <thead class="sticky top-0 z-10 bg-gray-50 text-left dark:bg-gray-900">
                         <tr>
                             <th class="w-8 px-2 py-2"><input type="checkbox" class="form-checkbox" @change="selectAll($event.target.checked)" :checked="allSelected"></th>

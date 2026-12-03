@@ -236,7 +236,7 @@
                                 <div class="muted">{{ $shortDate($submittedAt) }} {{ $time($submittedAt) }}</div>
                                 <div class="gap"></div>
                                 <div class="line"></div>
-                                <div class="who">{{ $name($sik->created_user) }}</div>
+                                <div class="who">{{ $createdName ?? $name($sik->created_user) }}</div>
                                 <div class="muted">(Tenant / Kontraktor)</div>
                             </td>
                         </tr>

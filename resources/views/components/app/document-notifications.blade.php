@@ -38,6 +38,9 @@
     @if ($notifFromRight)
         {{-- Backdrop (clicking it counts as "outside" the drawer, which closes it) --}}
         <div x-show="open" x-transition.opacity class="fixed inset-0 z-[60] bg-gray-900/30 backdrop-blur-[2px]" style="display: none;"></div>
+    @else
+        {{-- Mobile only: dim backdrop behind the centered panel --}}
+        <div x-show="open" x-transition.opacity class="fixed inset-0 z-[60] bg-gray-900/30 sm:hidden" style="display: none;"></div>
     @endif
 
     {{-- Dropdown, or right drawer --}}
@@ -57,7 +60,7 @@
             x-transition:leave="transition ease-in duration-100"
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-            class="absolute right-0 z-50 mt-2 w-96 max-w-[calc(100vw-1rem)] origin-top-right overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800"
+            class="fixed inset-0 z-[70] flex h-[100dvh] w-full origin-center flex-col overflow-hidden rounded-none border-0 border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800 sm:absolute sm:inset-auto sm:right-0 sm:z-50 sm:mt-2 sm:block sm:rounded-2xl sm:border sm:h-auto sm:w-96 sm:max-w-[calc(100vw-1rem)] sm:origin-top-right"
         @endif
         style="display: none;">
 
@@ -85,7 +88,7 @@
             </div>
 
         {{-- List --}}
-        <ul class="max-h-[420px] overflow-y-auto divide-y divide-gray-50 dark:divide-gray-700/50">
+        <ul class="min-h-0 flex-1 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-700/50 sm:max-h-[420px] sm:flex-none">
 
             <template x-if="otherItems.length === 0">
                 <li class="flex flex-col items-center gap-2 px-4 py-10 text-center">

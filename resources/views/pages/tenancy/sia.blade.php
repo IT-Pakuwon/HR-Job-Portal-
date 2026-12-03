@@ -120,10 +120,10 @@
                                     {{-- Hero --}}
                                     <div class="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-3 dark:border-white/10">
                                         <div class="flex min-w-0 items-center gap-4">
-                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-base font-bold uppercase text-white shadow-sm" x-text="(detail.data.created_user || '?').charAt(0)"></div>
+                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-base font-bold uppercase text-white shadow-sm" x-text="(detail.data.created_name || detail.data.created_user || '?').charAt(0)"></div>
                                             <div class="min-w-0">
                                                 <div class="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-slate-400">Created By</div>
-                                                <div class="truncate text-base font-semibold text-slate-900 dark:text-white" x-text="detail.data.created_user || '—'"></div>
+                                                <div class="truncate text-base font-semibold text-slate-900 dark:text-white" x-text="detail.data.created_name || detail.data.created_user || '—'"></div>
                                                 <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><i class="fa-regular fa-clock mr-1"></i><span x-text="String(detail.data.siadate || '').substring(0, 16)"></span></div>
                                             </div>
                                         </div>

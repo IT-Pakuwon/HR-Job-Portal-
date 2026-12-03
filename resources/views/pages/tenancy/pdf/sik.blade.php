@@ -32,7 +32,7 @@
     <tr><th>Work Description</th><td colspan="3">{{ $s['workdescription'] }}</td></tr>
     <tr><th>Workers</th><td colspan="3">{{ $s['workerdescription'] }}</td></tr>
     <tr><th>Notes</th><td colspan="3">{{ $s['catatan'] ?: '-' }}</td></tr>
-    <tr><th>Created By</th><td colspan="3">{{ $s['created_user'] }}</td></tr>
+    <tr><th>Created By</th><td colspan="3">{{ $s['created_name'] ?? $s['created_user'] }}</td></tr>
 </table>
 
 @if (!empty($d['reason']))

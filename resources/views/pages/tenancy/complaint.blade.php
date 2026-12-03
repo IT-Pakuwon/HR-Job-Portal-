@@ -166,7 +166,7 @@
                         </div>
 
                         {{-- Header --}}
-                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3.5 dark:border-white/[0.06]">
+                        <div class="flex flex-nowrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5 sm:flex-wrap sm:px-6 dark:border-white/[0.06]">
                             <div class="flex min-w-0 items-center gap-3">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><i class="fa-solid fa-triangle-exclamation"></i></span>
                                 <div class="min-w-0">
@@ -177,11 +177,11 @@
                                     <p class="text-xs text-gray-500 dark:text-gray-400" x-text="[detail.category, detail.storename].filter(Boolean).join(' · ') || '-'"></p>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap items-center justify-end gap-2" x-data="{ menu: false }" @click.outside="menu = false">
+                            <div class="flex shrink-0 items-center justify-end gap-1 sm:gap-2" x-data="{ menu: false }" @click.outside="menu = false">
                                 <div class="relative" x-show="['C','P'].includes(detail.status)">
                                     <button type="button" :disabled="busy" @click="menu = !menu"
-                                        class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50">
-                                        <i class="fa-solid fa-bolt text-[0.875rem]"></i><span>Actions</span><i class="fa-solid fa-chevron-down text-[0.6875rem] transition" :class="menu && 'rotate-180'"></i>
+                                        aria-label="Actions" class="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-lg text-gray-500 transition hover:bg-gray-100 disabled:opacity-50 sm:w-auto sm:bg-blue-600 sm:px-4 sm:text-sm sm:font-semibold sm:text-white sm:shadow-sm sm:hover:bg-blue-700 dark:text-gray-300 dark:hover:bg-white/10 sm:dark:text-white">
+                                        <span class="sm:hidden"><i class="fa-solid fa-ellipsis-vertical text-base"></i></span><span class="hidden items-center gap-2 sm:inline-flex"><i class="fa-solid fa-bolt text-[0.875rem]"></i><span>Actions</span><i class="fa-solid fa-chevron-down text-[0.6875rem] transition" :class="menu && 'rotate-180'"></i></span>
                                     </button>
                                     <div x-show="menu" x-cloak x-transition.opacity class="absolute right-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-white/[0.06] dark:bg-[#111827]">
                                         <button type="button" x-show="detail.status === 'C'" @click="menu = false; ask = 'process'; err = ''; actDate = ''; notes = ''; $nextTick(() => $refs.askNotes && $refs.askNotes.focus())" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-blue-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-xs text-blue-600 dark:bg-blue-500/20"><i class="fa-solid fa-play"></i></span>Process Complaint</button>
@@ -197,9 +197,9 @@
                         </div>
 
                         {{-- Body --}}
-                        <div class="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto xl:grid-cols-12 xl:overflow-hidden">
+                        <div class="grid min-h-0 flex-1 grid-cols-1 auto-rows-max overflow-y-auto xl:auto-rows-auto xl:grid-cols-12 xl:overflow-hidden">
                             {{-- Left: information --}}
-                            <div class="min-h-0 space-y-4 border-b border-gray-100 bg-slate-50 p-4 xl:col-span-7 xl:overflow-y-auto xl:border-b-0 xl:border-r dark:border-white/[0.06] dark:bg-[#0b1220]">
+                            <div class="space-y-4 border-b border-gray-100 bg-slate-50 p-4 xl:min-h-0 xl:col-span-7 xl:overflow-y-auto xl:border-b-0 xl:border-r dark:border-white/[0.06] dark:bg-[#0b1220]">
                                 <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f172a]">
                                 <div class="flex items-center gap-2.5 border-b border-gray-100 px-5 py-3 dark:border-white/10">
                                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-xs text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-circle-info"></i></span>
@@ -236,10 +236,10 @@
                             {{-- Right: Tracking / Discussion / Attachments --}}
                             <div class="flex min-h-[480px] min-w-0 flex-col xl:col-span-5 xl:min-h-0">
                                 <div class="border-b border-gray-100 px-5 py-2.5 dark:border-white/[0.06]">
-                                    <div class="flex max-w-full items-center gap-1 overflow-x-auto">
+                                    <div class="flex w-full items-center gap-1">
                                         <template x-for="t in [['activity', 'Tracking', 'fa-clock-rotate-left'], ['messages', 'Discussion', 'fa-comments'], ['files', 'Attachments', 'fa-paperclip']]" :key="t[0]">
                                             <button type="button" @click="tab = t[0]; $nextTick(() => scrollChat())"
-                                                class="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[0.8125rem] font-semibold transition-all duration-200"
+                                                class="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition-all duration-200 sm:flex-none sm:gap-2 sm:px-4 sm:text-[0.8125rem]"
                                                 :class="tab === t[0] ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white'">
                                                 <i class="fa-solid text-[0.75rem]" :class="t[2]"></i><span x-text="t[1]"></span>
                                                 <span class="rounded-full px-1.5 text-[0.625rem]" :class="tab === t[0] ? 'bg-white/20' : 'bg-slate-100 dark:bg-white/10'"

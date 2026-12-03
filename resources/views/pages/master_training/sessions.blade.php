@@ -946,7 +946,7 @@
                             <span class="text-xs text-gray-500 dark:text-gray-400">${group.rows.length} schedule(s)</span>
                         </button>
                         <div class="level-body overflow-x-auto border-t border-gray-100 dark:border-gray-700">
-                            <table class="w-full text-left">
+                            <table data-cards class="w-full text-left">
                                 <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
                                     <tr>
                                         <th class="px-3 py-2">Schedule ID</th>

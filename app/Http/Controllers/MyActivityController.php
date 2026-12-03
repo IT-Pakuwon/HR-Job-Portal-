@@ -99,6 +99,7 @@ class MyActivityController extends Controller
 
         $all = $rows->unique('docid')->map(fn ($r) => [
             'docid'  => $r->docid,
+            'doctype' => strtoupper(trim((string) $r->doctype)),
             'company' => $r->cpnyid,
             'dept'   => $r->departementid,
             'type'   => self::URL_LABELS[$r->url] ?? $r->doctype,
@@ -126,6 +127,101 @@ class MyActivityController extends Controller
             'types' => $types,
             'statuses' => $statuses,
         ] + $this->pageMeta($page, $total));
+    }
+
+    // GET /my-activity/track?docid= — where one of the user's OWN documents sits in its approval chain.
+    // Only the creator can ask. Reads the modern approval lines (tr_approval); a document handled by the legacy
+    // engine has none, so the answer is simply an empty list.
+    public function track(Request $request)
+    {
+        $username = $this->username($request);
+        if (!$username) return response()->json(['steps' => []], 401);
+
+        $docid = trim((string) $request->query('docid'));
+        if ($docid === '') return response()->json(['steps' => []], 422);
+
+        $own = false;
+        foreach (self::VIEWS as $view) {
+            try {
+                $own = DB::connection($view['connection'])->table($view['table'])
+                    ->where('docid', $docid)
+                    ->whereRaw("lower(trim(coalesce(created_user,''))) = ?", [$username])
+                    ->exists();
+            } catch (\Throwable $e) {
+                Log::warning('MyActivityController: track lookup failed', ['table' => $view['table'], 'err' => $e->getMessage()]);
+            }
+            if ($own) break;
+        }
+        if (!$own) return response()->json(['steps' => []], 404);
+
+        $labels = ['P' => 'Waiting', 'A' => 'Approved', 'R' => 'Rejected', 'D' => 'Revised'];
+
+        try {
+            $lines = \App\Models\TrApproval::where('refnbr', $docid)
+                ->where('status', '<>', 'X')
+                ->orderBy('aprv_leveling')->orderBy('id')
+                ->get();
+        } catch (\Throwable $e) {
+            Log::warning('MyActivityController: track failed', ['docid' => $docid, 'err' => $e->getMessage()]);
+
+            return response()->json(['steps' => []]);
+        }
+
+        $currentFound = false;
+        $steps = $lines->map(function ($l) use ($labels, &$currentFound) {
+            $code = strtoupper(trim((string) $l->status));
+            // the first pending line that has already been handed to its approver is "where the document is now"
+            $current = !$currentFound && $code === 'P' && !empty($l->aprv_datebefore);
+            if ($current) $currentFound = true;
+
+            return [
+                'level'   => $l->aprv_leveling,
+                'name'    => $l->aprv_name ?: $l->aprv_username,
+                'status'  => $labels[$code] ?? ($code ?: '-'),
+                'code'    => $code,
+                'current' => $current,
+                'since'   => $l->aprv_datebefore,
+                'date'    => $l->aprv_dateafter,
+            ];
+        })->values();
+
+        return response()->json(['docid' => $docid, 'steps' => $steps]);
+    }
+
+    // GET /my-activity/waiting-count — does anything wait for this user's approval? Decides the dashboards' default tab.
+    // Deliberately NOT the full Waiting Approval list (that looks documents up across several big views): it only asks
+    // whether the user has a pending approval line, which is one indexed query per source, so it never slows the page.
+    public function waitingCount(Request $request)
+    {
+        $user = $request->user();
+        if (!$user) return response()->json(['count' => null], 401);
+
+        $username = strtolower(trim((string) $user->username));
+
+        try {
+            $apr = new \App\Models\TrApproval();
+            $has = DB::connection($apr->getConnectionName() ?: config('database.default'))
+                ->table($apr->getTable())
+                ->whereRaw("(',' || lower(regexp_replace(coalesce(aprv_username,''), '\s+', '', 'g')) || ',') like ?", ['%,' . $username . ',%'])
+                ->whereNotNull('aprv_datebefore')
+                ->where('status', 'P')
+                ->exists();
+
+            // Tenant Support SIK / SIMKB / SIA keep their lines in the Tenancy schema
+            if (!$has) {
+                $has = DB::connection('mysql5')->table('trapproval')
+                    ->whereIn('doctype', ['SIK', 'SIMKB', 'SIA'])
+                    ->where('accesstype', 'Approve')->where('status', 'A')
+                    ->where('progressapproval', 1)->where('aprvresult', 'P')
+                    ->whereRaw("FIND_IN_SET(?, REPLACE(username, ' ', '')) > 0", [$username])
+                    ->exists();
+            }
+        } catch (\Throwable $e) {
+            Log::warning('MyActivityController: waiting check failed', ['err' => $e->getMessage()]);
+            return response()->json(['count' => null]);
+        }
+
+        return response()->json(['count' => $has ? 1 : 0]);
     }
 
     // GET /my-activity/messages?q=&scope=mine|others

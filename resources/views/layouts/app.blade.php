@@ -59,6 +59,112 @@
         // every list: 10 per page, with an "All" choice (a page's own lengthMenu still wins)
         $.extend(true, $.fn.dataTable.defaults, { pageLength: 10, lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']] });
     </script>
+    <script>
+        // Phone view: every list row becomes a card (label : value pairs). This only tags the cells;
+        // the card layout itself is CSS under "DATATABLE CARDS" in layouts/datatable.blade.php (<= 640px).
+        // DataTables are tagged on every draw. A plain / Alpine table opts in with the attribute data-cards
+        // (re-tagged whenever its rows change). Opt out of either with class "no-cards".
+        (function ($) {
+            var LIMIT = 5; // fields shown before "View more"
+            var NUM = /^(no\.?|#)$/i;
+            var NAME = /^(action|actions|aksi|option|options|opsi|manage|tools?|operation|process|detail|details|view|edit|delete|menu)$/i;
+            function isMsgRow(tds) { return tds.length === 1 && (tds.hasClass('dataTables_empty') || +tds.attr('colspan') > 1); }
+
+            function tagTable(table, heads, rows) {
+                try {
+                    if (table.hasClass('no-cards')) return;
+                    var ok = heads.length > 1;
+                    rows.each(function () {
+                        var tds = $(this).children('td');
+                        if (isMsgRow(tds)) return;
+                        if (tds.length !== heads.length) { ok = false; return false; }
+                    });
+                    if (!ok) { table.removeClass('dt-cards'); return; }
+                    // Action columns: by header name, or a column whose cells hold only buttons / links / icons
+                    // and no text of their own (header blank or very short). Checkbox columns are not actions.
+                    var chk = [];
+                    var isAction = heads.map(function (h, i) {
+                        var withBtn = 0, textual = 0;
+                        rows.each(function () {
+                            var tds = $(this).children('td');
+                            if (isMsgRow(tds)) return;
+                            var td = tds.eq(i);
+                            if (!td.length) return;
+                            if (td.find('input[type=checkbox]').length) { textual += 1000; chk[i] = true; return; }
+                            if (td.find('button, a, .btn').length) {
+                                var c = td.clone(); c.find('button, a, .btn, i, svg, span.sr-only').remove();
+                                if ($.trim(c.text()) === '') withBtn++; else textual++;
+                            } else if ($.trim(td.text()) !== '') textual++;
+                        });
+                        if (textual >= 1000) return false;
+                        if (NAME.test(h)) return true;
+                        return h.length <= 2 && withBtn > 0 && textual === 0;
+                    });
+                    var titleIdx = -1;
+                    heads.forEach(function (h, i) {
+                        if (titleIdx < 0 && !isAction[i] && h !== '' && !NUM.test(h)) titleIdx = i;
+                    });
+                    rows.each(function () {
+                        var tds = $(this).children('td');
+                        if (isMsgRow(tds)) return;
+                        var shown = 0;
+                        tds.each(function (i) {
+                            var td = $(this).removeClass('dt-c dt-title dt-actions dt-extra dt-skip dt-check');
+                            td.addClass('dt-c').attr('data-label', heads[i] || '');
+                            if (chk[i]) { td.addClass('dt-check'); return; }
+                            if (isAction[i]) { td.addClass('dt-actions'); return; }
+                            if (i === titleIdx) { td.addClass('dt-title'); return; }
+                            if (heads[i] === '' || NUM.test(heads[i])) { td.addClass('dt-skip'); return; }
+                            shown++;
+                            if (shown > LIMIT) td.addClass('dt-extra');
+                        });
+                        $(this).toggleClass('dt-collapsible', shown > LIMIT);
+                    });
+                    table.addClass('dt-cards');
+                } catch (e) { if (window.console) console.warn('card view skipped:', e); /* leave the normal table in place */ }
+            }
+            function clean(t) { return $(t).text().replace(/\s+/g, ' ').trim(); }
+
+            // DataTables
+            function tagDT(settings) {
+                var api = new $.fn.dataTable.Api(settings);
+                tagTable($(api.table().node()), api.columns(':visible').header().toArray().map(clean), $(api.table().body()).children('tr'));
+            }
+            $(document).on('draw.dt', function (e, settings) { tagDT(settings); });
+            $(function () { $.fn.dataTable.tables().forEach(function (t) { tagDT($(t).DataTable().settings()[0]); }); });
+
+            // plain / Alpine tables: <table data-cards>
+            function tagPlain(t) {
+                t = $(t);
+                var ths = t.find('> thead > tr').last().children('th, td').toArray();
+                tagTable(t, ths.map(clean), t.children('tbody').children('tr'));
+            }
+            var queued = false;
+            function tagAllPlain() {
+                queued = false;
+                document.querySelectorAll('table[data-cards], table.dataTable').forEach(tagPlain);
+            }
+            function queue() { if (!queued) { queued = true; requestAnimationFrame(tagAllPlain); } }
+            $(function () {
+                tagAllPlain();
+                new MutationObserver(function (ms) {
+                    for (var i = 0; i < ms.length; i++) {
+                        var t = ms[i].target;
+                        if (t.closest && t.closest('table[data-cards], table.dataTable')) { queue(); return; }
+                        for (var j = 0; j < ms[i].addedNodes.length; j++) {
+                            var n = ms[i].addedNodes[j];
+                            if (n.nodeType === 1 && ((n.matches && n.matches('table[data-cards], table.dataTable')) || (n.querySelector && n.querySelector('table[data-cards], table.dataTable')))) { queue(); return; }
+                        }
+                    }
+                }).observe(document.body, { childList: true, subtree: true });
+            });
+
+            // tap the "View more / View less" line (it is the row's ::after, so the click target is the row itself)
+            $(document).on('click', 'table.dt-cards tr.dt-collapsible', function (e) {
+                if (e.target === this) $(this).toggleClass('dt-open');
+            });
+        })(jQuery);
+    </script>
 
     <!-- Export dependencies -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>

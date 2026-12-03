@@ -65,10 +65,8 @@
         {{-- Actions: Active = Edit / Complete / Cancel; Completed or Cancelled = Reopen. Creator and PIC Legal only. --}}
         @if ($canManage)
         <div class="relative">
-            <button type="button" id="viewAgrActionBtn" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                <i class="fa-solid fa-bolt text-[0.9375rem]"></i>
-                <span>Actions</span>
-                <i class="fa-solid fa-chevron-down text-[0.75rem]"></i>
+            <button type="button" id="viewAgrActionBtn" class="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-0 sm:w-auto sm:px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg dark:border-white/[0.06] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                <span class="sm:hidden"><i class="fa-solid fa-ellipsis-vertical text-base"></i></span><span class="hidden items-center gap-2 sm:inline-flex"><i class="fa-solid fa-bolt text-[0.9375rem]"></i><span>Actions</span><i class="fa-solid fa-chevron-down text-[0.75rem]"></i></span>
             </button>
 
             <div id="viewAgrActionDropdown" class="absolute right-0 top-[calc(100%+10px)] z-50 hidden w-[220px] overflow-hidden rounded-lg border border-slate-200/80 bg-white/95 shadow-xl dark:border-white/[0.06] dark:bg-slate-800/95">

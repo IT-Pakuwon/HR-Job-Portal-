@@ -78,7 +78,7 @@
 
                     <div class="overflow-hidden rounded-xl border border-gray-100 shadow-sm dark:border-white/[0.06]">
                         <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                            <table data-cards class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                                 <thead class="bg-gray-50/70 dark:bg-white/[0.02]">
                                     <tr class="text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                         <th class="px-4 py-3">Doc ID</th>
@@ -176,7 +176,7 @@
 
                 <div class="overflow-hidden rounded-xl border border-gray-100 shadow-sm dark:border-white/[0.06]">
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                        <table data-cards class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                             <thead class="bg-gray-50/70 dark:bg-white/[0.02]">
                                 <tr class="text-left text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
                                     <th class="px-4 py-3">NPK</th>

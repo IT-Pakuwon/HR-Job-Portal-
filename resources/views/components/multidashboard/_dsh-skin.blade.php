@@ -12,6 +12,20 @@
         --dsh-warn-soft: #3a2d12;
     }
 
+    /* ── white glass: a soft accent-tinted backdrop, and the cards become frosted panes over it ── */
+    :root { --dsh-glass: rgba(255, 255, 255, .58); --dsh-glass-edge: rgba(255, 255, 255, .7); --dsh-glass-blur: blur(14px) saturate(1.5); }
+    .dark { --dsh-glass: rgba(30, 41, 59, .55); --dsh-glass-edge: rgba(148, 163, 184, .18); }
+    .dsh-glass-root { position: relative; isolation: isolate; min-height: calc(100vh - 4rem); }
+    .dsh-glass-root :is(.rounded-xl, .rounded-2xl, .rounded-lg).bg-white,
+    .dsh-glass-root .dsh-kpi {
+        background-color: var(--dsh-glass) !important;
+        border-color: var(--dsh-glass-edge) !important;
+        -webkit-backdrop-filter: var(--dsh-glass-blur); backdrop-filter: var(--dsh-glass-blur);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12);
+    }
+    .dsh-glass-root .dsh-kpis .dsh-kpi { border: 1px solid var(--dsh-line) !important; }
+    .dsh-glass-root .dsh-kpis .dsh-kpi.dsh-kpi-on { background-color: color-mix(in srgb, var(--dsh-accent) 14%, var(--dsh-glass)) !important; border-color: color-mix(in srgb, var(--dsh-accent) 70%, var(--dsh-card)) !important; }
+
     /* ── KPI tiles: icon | number over label ── */
     .dsh-kpis { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 
@@ -47,13 +61,37 @@
     /* ── tab panel ── */
     .dsh-panel { border-radius: 1rem !important; box-shadow: none !important; }
 
-    .dsh-tabbar { position: relative; }
-    .dsh-tab { padding: .8125rem .625rem .6875rem; }
-    .dsh-tab-on, .dsh-tab-on:hover { color: var(--dsh-fg); border-bottom-color: transparent; }
+    /* folder-style tabs: .dsh-mark is the raised tab that slides under the active label (sized by dsh-skin.js) */
+    .dsh-tabbar { position: relative; padding: .5rem .5rem 0; gap: .125rem; border-bottom: 1px solid var(--dsh-line); --dsh-tabfill: color-mix(in srgb, var(--dsh-accent) 7%, transparent); --dsh-tabedge: color-mix(in srgb, var(--dsh-accent) 35%, var(--dsh-card)); }
+    .dsh-tab { position: relative; z-index: 1; padding: .6875rem .875rem .625rem; border-bottom: 0; transition: color .2s, transform .2s; }
+    .dsh-tab:not(.dsh-tab-on):hover { transform: translateY(-1px); }
+    .dsh-tab { font-weight: 500 !important; }
+    .dsh-tab-on, .dsh-tab-on:hover { color: var(--dsh-accent); border-bottom-color: transparent; font-weight: 600 !important; }
     .dsh-mark {
-        position: absolute; top: 0; left: 0; width: 0; height: 2px; border-radius: 2px;
-        background: var(--dsh-accent); pointer-events: none;
-        transition: transform .25s, width .25s;
+        position: absolute; top: 0; left: 0; width: 0; height: 0;
+        background: var(--dsh-tabfill); pointer-events: none; z-index: 0;
+        border: 1px solid var(--dsh-tabedge); border-radius: .75rem .75rem 0 0;
+        transition: transform .42s cubic-bezier(.22, 1.25, .36, 1), width .42s cubic-bezier(.22, 1.25, .36, 1), height .3s;
+    }
+    /* no white card behind the tab row: the page shows through, the body below stays a white card */
+    .dsh-fold { position: relative; overflow: clip; border-radius: 1rem; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+    .dsh-fold::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 1px solid var(--dsh-line); border-radius: 1rem; }
+    /* frosted-glass tab row */
+    .dsh-fold > .dsh-fold-head {
+        background: var(--dsh-glass);
+        -webkit-backdrop-filter: var(--dsh-glass-blur); backdrop-filter: var(--dsh-glass-blur);
+        border: 0; border-bottom: 1px solid var(--dsh-line);
+    }
+    .dark .dsh-fold > .dsh-fold-head { background: rgba(30, 41, 59, .55); }
+    .dsh-fold > :not(.dsh-fold-head) { background: var(--dsh-glass); -webkit-backdrop-filter: var(--dsh-glass-blur); backdrop-filter: var(--dsh-glass-blur); }
+    /* the panel content eases in when a tab opens */
+    @keyframes dsh-pane-in { from { opacity: 0; transform: translateX(calc(var(--dsh-dir, 0) * 18px)) translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes dsh-ico-pop { 0% { transform: scale(.6) rotate(-12deg); } 60% { transform: scale(1.2) rotate(4deg); } 100% { transform: none; } }
+    .dsh-tab-on svg, .dsh-tab-on i { animation: dsh-ico-pop .45s cubic-bezier(.34, 1.56, .64, 1); }
+    :is(#dashboardCardList, #whCardList, #approvalCardList, #myActivityRoot) { animation: dsh-pane-in .4s cubic-bezier(.22, 1, .36, 1); }
+    @media (prefers-reduced-motion: reduce) {
+        .dsh-mark, .dsh-tab { transition: none; }
+        :is(#dashboardCardList, #whCardList, #approvalCardList, #myActivityRoot) { animation: none; }
     }
 
     /* filters */
@@ -132,6 +170,7 @@
 
     /* ── My Activity ── */
     #myActivityRoot .ma-tile { border-width: 1px; border-radius: 1rem; }
+    #myActivityRoot .ma-tile[aria-selected="false"] { background: transparent !important; } /* same pane colour as the table */
     #myActivityRoot .ma-tile:hover { transform: translateY(-2px); box-shadow: none; border-color: var(--dsh-accent); }
     #myActivityRoot .ma-tile[aria-selected="true"] { border-color: var(--dsh-accent); background: var(--dsh-accent-soft); }
     #myActivityRoot .ma-ic { border-radius: .75rem; }
@@ -153,7 +192,7 @@
         background: var(--dsh-accent-soft); color: var(--dsh-accent);
         font-size: .6875rem; font-weight: 700;
     }
-    #myActivityRoot a.dsh-id, #myActivityRoot span.dsh-id { background: none; }
+    #myActivityRoot a.dsh-id:not(.dsh-id-btn), #myActivityRoot span.dsh-id { background: none; }
 
     /* documents (combined view: title cell, company, dept, date, status) */
     #myActivityRoot[data-combined="1"] tr.ma-r-doc { grid-template-columns: 2.5rem minmax(0, 1fr) auto auto auto minmax(6rem, auto); grid-template-areas: "mono main co dept date status"; }
@@ -190,7 +229,6 @@
     .dsh-tab { white-space: nowrap; }
     .dsh-tabbar { overflow-x: auto; scrollbar-width: none; }
     .dsh-tabbar::-webkit-scrollbar { display: none; }
-    .dsh-mark { z-index: 1; }
     #myActivityRoot .ma-tile { min-width: 0; overflow: hidden; }
     #myActivityRoot .ma-tile :is(span, div, p) { min-width: 0; overflow-wrap: anywhere; }
     #myActivityRoot tr.ma-r > td { overflow-wrap: anywhere; }

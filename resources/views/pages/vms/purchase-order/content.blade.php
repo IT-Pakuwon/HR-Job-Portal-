@@ -14,7 +14,7 @@
 <a class="vms-vendor-link" href="{{ route('vms.purchase-orders.index',['type'=>$type]) }}">Reset filter</a>
 <noscript><button type="submit">Terapkan</button></noscript>
 </form>
-<div class="vms-order-table"><table><thead><tr>
+<div class="vms-order-table"><table data-cards><thead><tr>
 @if($type==='kontrak')<th>Nomor Kontrak</th><th>Nomor SK</th><th>Sub Department</th><th>Kontrak Date</th><th>Company / Vendor</th><th>Purchaser</th><th>Periode Start</th><th>Periode End</th><th>E-Kontrak</th>
 @else<th>{{ $type==='po'?'PO':'SPK' }} Number</th><th>Date</th><th>Type</th><th>Company / Vendor</th><th>Purchaser</th><th>Total Amount (Rp)</th><th>Status Receipt</th><th>Status Payment</th><th>E-{{ strtoupper($type) }}</th>@endif
 </tr></thead><tbody>

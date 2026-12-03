@@ -110,9 +110,25 @@
         if (!mark) return;
         const on = bar.querySelector(':scope > .dsh-tab-on');
         const width = on ? on.offsetWidth + 'px' : '0px';
-        const move = on ? `translate(${on.offsetLeft}px, ${on.offsetTop + on.offsetHeight - 2}px)` : mark.style.transform;
-        if (mark.style.width !== width) mark.style.width = width;
-        if (mark.style.transform !== move) mark.style.transform = move;
+        const height = on ? on.offsetHeight + 1 + 'px' : '0px'; // +1 covers the bar's baseline under the active tab
+        const move = on ? `translate(${on.offsetLeft}px, ${on.offsetTop}px)` : mark.style.transform;
+        if (mark.style.height !== height) mark.style.height = height;
+        // switching tabs: the tab first stretches across both labels, then snaps onto the new one (liquid slide),
+        // and the panel content slides in from the side the new tab is on
+        const prev = bar._dshPrev;
+        if (on && prev && prev.el !== on && prev.el.isConnected && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const from = Math.min(prev.left, on.offsetLeft);
+            const to = Math.max(prev.left + prev.width, on.offsetLeft + on.offsetWidth);
+            mark.style.transform = `translate(${from}px, ${on.offsetTop}px)`;
+            mark.style.width = to - from + 'px';
+            document.documentElement.style.setProperty('--dsh-dir', on.offsetLeft > prev.left ? 1 : -1);
+            clearTimeout(bar._dshT);
+            bar._dshT = setTimeout(() => moveMark(bar), 150);
+        } else {
+            if (mark.style.width !== width) mark.style.width = width;
+            if (mark.style.transform !== move) mark.style.transform = move;
+        }
+        if (on && !(prev && prev.el === on)) bar._dshPrev = { el: on, left: on.offsetLeft, width: on.offsetWidth };
     }
 
     const resized = new ResizeObserver(list => list.forEach(e => moveMark(e.target.closest('.dsh-tabbar'))));
@@ -124,6 +140,12 @@
             if (!bar.querySelector(':scope > .dsh-mark')) {
                 bar.insertAdjacentHTML('beforeend', '<i class="dsh-mark" aria-hidden="true"></i>');
                 resized.observe(bar); // also fires when a hidden panel is opened
+            }
+            // the card behind the tabs goes transparent so only the tab itself is coloured; its body keeps the white card look
+            const head = bar.closest('[class*="border-b"]');
+            if (head && head.parentElement && !head.classList.contains('dsh-fold-head')) {
+                head.classList.add('dsh-fold-head');
+                head.parentElement.classList.add('dsh-fold');
             }
             bar.querySelectorAll(':scope > button').forEach(b => {
                 if (!b.dataset.dshSized) { b.dataset.dshSized = '1'; resized.observe(b); }

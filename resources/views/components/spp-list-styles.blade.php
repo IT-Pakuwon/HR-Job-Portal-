@@ -101,6 +101,16 @@
             .dt-pretty .dt-toolbar { flex-wrap: wrap; }
             .dt-pretty .dataTables_filter { margin-left: 0 !important; width: 100%; }
             .dt-pretty .dataTables_filter input { width: 100% !important; }
+
+            /* phone: every control full width, 40px high, same 10px corners */
+            .dt-pretty .dataTables_wrapper .dataTables_filter input,
+            .dt-pretty .dataTables_wrapper .dataTables_filter input:focus { height: 40px !important; border-radius: 10px !important; width: 100% !important; }
+            .dt-pretty .dt-buttons { margin: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+            .dt-pretty .dt-button { height: 40px; width: 100%; justify-content: center; margin: 0 !important; }
+            .dt-pretty .dataTables_length { width: 100%; }
+            .dt-pretty .dataTables_length label { width: 100%; box-sizing: border-box; height: 40px; justify-content: center; border-radius: 10px; }
+            .dt-pretty .dataTables_info { padding: 12px 0 !important; text-align: center; }
+            .dt-pretty .dataTables_paginate { padding: 8px 0 !important; display: flex; justify-content: center; }
         }
 
         /* ---- Legacy row buttons inside .dt-pretty tables (pages that still render grey/yellow doc links) ---- */

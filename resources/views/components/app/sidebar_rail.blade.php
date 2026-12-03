@@ -206,30 +206,18 @@
         if (!header) return;
 
         function paint() {
-            const r = header.getBoundingClientRect();
-            // Skip overlays (fixed/absolute-positioned backdrops, modals, loaders) and any translucent colour:
-            // copying a "black at 40%" backdrop made the header look permanently dimmed.
-            const stack = document.elementsFromPoint(r.left + 3, Math.min(window.innerHeight - 1, r.bottom + 3));
+            // Read the colour from the page container itself (main, then body), never from whatever is on screen
+            // at some point: that picked up modal/loader backdrops (e.g. black at 55%) and dimmed the header.
             const main = document.querySelector('body > main');
-            for (const start of stack) {
-                if (main && !main.contains(start) && start !== document.body) continue;
-                let el = start, overlay = false;
-                for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
-                    if (getComputedStyle(n).position === 'fixed') { overlay = true; break; }
-                }
-                if (overlay) continue;
-                while (el && el !== document.documentElement) {
-                    const c = getComputedStyle(el).backgroundColor;
-                    const m = c && c.match(/^rgba?\(([^)]+)\)$/);
-                    if (m) {
-                        const p = m[1].split(/[,/\s]+/).filter(Boolean);
-                        const alpha = p.length > 3 ? parseFloat(p[3]) : 1;
-                        if (alpha >= 1) {
-                            header.style.setProperty('background-color', c, 'important');
-                            return;
-                        }
-                    }
-                    el = el.parentElement;
+            for (const el of [main, document.body]) {
+                if (!el) continue;
+                const c = getComputedStyle(el).backgroundColor;
+                const m = c.match(/^rgba?\(([^)]+)\)$/);
+                if (!m) continue;
+                const p = m[1].split(/[,/\s]+/).filter(Boolean);
+                if ((p.length > 3 ? parseFloat(p[3]) : 1) >= 1) {
+                    header.style.setProperty('background-color', c, 'important');
+                    return;
                 }
             }
             header.style.removeProperty('background-color');   // nothing painted: the stylesheet fallback applies
