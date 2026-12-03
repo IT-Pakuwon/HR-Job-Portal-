@@ -898,6 +898,26 @@ class ApprovalDashboardController extends Controller
             ]);
         }
 
+        // Planning headers live in pgsql5 and are not guaranteed to be in the shared views.
+        try {
+            $planningDocids = $docids->filter(fn ($id) => preg_match('/^PLN[0-9]+$/', $id))->values();
+            if ($planningDocids->isNotEmpty()) {
+                $headers = DB::connection('pgsql5')->table('ms_hr_targetappraisal_hdr')
+                    ->whereIn('template_id', $planningDocids)->where('status', $status === 'P' ? 'P' : 'C')
+                    ->get(['id', 'template_id', 'periode', 'created_user']);
+                foreach ($headers as $header) {
+                    $line = $approvalRows->first(fn ($r) => strtoupper(trim((string) $r->refnbr)) === strtoupper(trim((string) $header->template_id)));
+                    if (!$line) continue;
+                    $data->push((object) ['id' => $header->id, 'docid' => $header->template_id,
+                        'cpnyid' => $line->aprv_cpnyid, 'departementid' => $line->aprv_departementid,
+                        'infohd' => 'Performance Planning '.$header->periode, 'created_user' => $header->created_user,
+                        'url' => '/showplanning']);
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalJson planning fetch failed', ['err' => $e->getMessage()]);
+        }
+
         $data = $data
             ->map(function ($r) use ($approvalMap, $status, $resolveGroup) {
                 $docidKey = strtoupper(
