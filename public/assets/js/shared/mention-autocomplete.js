@@ -68,7 +68,23 @@ function attachMentionAutocomplete({ inputSelector, fetchUrlFn }) {
         $dd.removeClass('hidden');
     }
 
+    // contenteditable inputs: the token is looked for in the text node the
+    // caret is in (a mention never spans formatting boundaries).
+    function currentTokenEditable() {
+        const sel = document.getSelection();
+        if (!sel || !sel.rangeCount || !sel.isCollapsed) return null;
+        const node = sel.anchorNode;
+        if (!node || node.nodeType !== 3) return null;
+        const upToCaret = node.nodeValue.slice(0, sel.anchorOffset);
+        const at = upToCaret.lastIndexOf('@');
+        if (at === -1) return null;
+        const token = upToCaret.slice(at + 1);
+        if (/\s/.test(token)) return null;
+        return { start: at, query: token, node, caret: sel.anchorOffset };
+    }
+
     function currentToken(el) {
+        if (el.isContentEditable) return currentTokenEditable();
         const value = el.value;
         const caret = el.selectionStart;
         const upToCaret = value.slice(0, caret);
@@ -113,10 +129,23 @@ function attachMentionAutocomplete({ inputSelector, fetchUrlFn }) {
         const token = currentToken(el);
         if (!token) return;
 
+        const insertion = '@' + matches[index].username + ' ';
+
+        if (el.isContentEditable) {
+            const range = document.createRange();
+            range.setStart(token.node, token.start);
+            range.setEnd(token.node, token.caret);
+            const sel = document.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand('insertText', false, insertion);
+            hideDropdown();
+            return;
+        }
+
         const value = el.value;
         const before = value.slice(0, token.start);
         const after = value.slice(el.selectionStart);
-        const insertion = '@' + matches[index].username + ' ';
 
         el.value = before + insertion + after;
 

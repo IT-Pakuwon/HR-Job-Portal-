@@ -350,6 +350,9 @@
     .sbr-fly__title svg { width: 1.125rem; height: 1.125rem; flex: none; color: var(--r-act-ic); }
 
     .sbr-fly__group {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
         padding: .75rem .625rem .25rem;
         font-size: .6875rem;
         font-weight: 600;
@@ -357,6 +360,10 @@
         text-transform: uppercase;
         color: var(--r-mu);
     }
+
+    .sbr-fly__group svg { width: 1rem; height: 1rem; flex: none; color: var(--r-act-ic); }
+    /* children of a group sit indented under its heading, so parent and child read differently */
+    .sbr-fly__group ~ .sbr-fly__link { margin-left: 1.5rem; }
 
     .sbr-fly__link {
         display: flex;

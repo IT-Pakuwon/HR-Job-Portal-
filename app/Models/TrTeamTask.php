@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LocksSubtree;
 use Illuminate\Database\Eloquent\Model;
 
 class TrTeamTask extends Model
 {
+    use LocksSubtree;
+
     protected $connection = 'pgsql5';
     protected $table = 'tr_team_task';
 
@@ -20,6 +23,9 @@ class TrTeamTask extends Model
         'status_id',
         'progress_percent',
         'status',
+        'is_locked',
+        'locked_by',
+        'locked_at',
         'cover_attachment_id',
         'created_by',
         'created_at',
@@ -32,6 +38,8 @@ class TrTeamTask extends Model
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
+        'is_locked' => 'boolean',
+        'locked_at' => 'datetime',
     ];
 
     public function team()
@@ -64,5 +72,21 @@ class TrTeamTask extends Model
     {
         return $this->hasMany(TrTeamTaskAssignee::class, 'task_id', 'task_id')
             ->where('status', 'A');
+    }
+
+    // task_id => lowercase usernames who count as assigned. A Team Task is
+    // assigned to people only (no PIC Teams). A caller that already loaded the
+    // assignee rows (grouped by task_id) can pass them in.
+    public static function effectiveAssigneeMap($taskIds, $direct = null)
+    {
+        $taskIds = collect($taskIds)->values();
+
+        $direct ??= $taskIds->isEmpty() ? collect() : TrTeamTaskAssignee::whereIn('task_id', $taskIds)->where('status', 'A')
+            ->get(['task_id', 'username'])->groupBy('task_id');
+
+        return $taskIds->mapWithKeys(fn ($id) => [$id => ($direct->get($id) ?? collect())
+            ->pluck('username')
+            ->map(fn ($u) => strtolower(trim($u)))
+            ->filter()->unique()->values()]);
     }
 }

@@ -83,7 +83,7 @@ class TenantSupportComplaintController extends Controller
     private function cols(): array
     {
         return ['c.id', 'c.complaintnbr', 'c.complaintdate', 'c.siteid', 's.sitename', 't.storename', 'tc.tenantcompanyname', 't.unit',
-            'f.floor', 'k.name as category', 'c.description', 'c.action', 'c.status', 'c.created_user', 'c.resolved_date'];
+            'f.floor', 'c.categoryid', 'k.name as category', 'c.description', 'c.action', 'c.woid', 'c.status', 'c.created_user', 'c.resolved_date'];
     }
 
     private function shape($r)
@@ -104,7 +104,15 @@ class TenantSupportComplaintController extends Controller
         $counts = (clone $q)->selectRaw('c.status, count(*) n')->groupBy('c.status')->pluck('n', 'status');
         $counts = ['ALL' => (int) $counts->sum()] + collect(self::STATUS)->mapWithKeys(fn ($l, $k) => [$k => (int) ($counts[$k] ?? 0)])->all();
 
-        if ($request->filled('status') && $request->status !== 'ALL') $q->where('c.status', $request->status);
+        // "Transfer to WO" is not a header status: it is every complaint that has a WO (activity status W)
+        $wq = (clone $q)->whereExists(fn ($s) => $s->selectRaw('1')->from('tr_complaint_activity as wa')->whereColumn('wa.complaintnbr', 'c.complaintnbr')->where('wa.status', 'W'));
+        $counts['W'] = (int) $wq->count();
+
+        if ($request->status === 'W') {
+            $q = $wq;
+        } elseif ($request->filled('status') && $request->status !== 'ALL') {
+            $q->where('c.status', $request->status);
+        }
 
         $total   = (clone $q)->count();
         $all     = (int) $request->input('per_page') === -1; // "All"
@@ -112,7 +120,7 @@ class TenantSupportComplaintController extends Controller
         $page    = $all ? 1 : max((int) $request->input('page', 1), 1);
 
         $sortable = ['complaintnbr' => 'c.complaintnbr', 'complaintdate' => 'c.complaintdate', 'sitename' => 's.sitename', 'storename' => 't.storename',
-            'category' => 'k.name', 'description' => 'c.description', 'created_user' => 'c.created_user', 'status' => 'c.status'];
+            'category' => 'k.name', 'description' => 'c.description', 'created_user' => 'c.created_user', 'woid' => 'c.woid', 'status' => 'c.status'];
         if (isset($sortable[$request->sort])) {
             $q->orderBy($sortable[$request->sort], $request->dir === 'asc' ? 'asc' : 'desc')->orderByDesc('c.id');
         } else {
@@ -122,6 +130,17 @@ class TenantSupportComplaintController extends Controller
         $rows = $q->forPage($page, $perPage)->get($this->cols())
             ->map(fn ($r) => $this->shape($r));
 
+        // WO hashid per row so the WO No column can link to the WO detail (WOs live in another connection).
+        $woEids = [];
+        if ($ids = $rows->pluck('woid')->filter()->unique()->values()->all()) {
+            try {
+                foreach (\App\Models\TrWO::whereIn('woid', $ids)->get(['id', 'woid']) as $w) $woEids[$w->woid] = Hashids::encode($w->id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+        $rows->each(fn ($r) => $r->wo_eid = $woEids[$r->woid] ?? null);
+
         return response()->json(['data' => $rows, 'counts' => $counts, 'total' => $total, 'page' => $page, 'per_page' => $perPage]);
     }
 
@@ -130,6 +149,12 @@ class TenantSupportComplaintController extends Controller
         $this->authorizeLog();
         $id = Hashids::decode($eid)[0] ?? null;
         abort_unless($id, 404);
+
+        // Direct browser visit (shared / reloaded link): render the page, the popup opens from the URL.
+        if (! request()->expectsJson()) {
+            return $this->index();
+        }
+
         $row = $this->base()->where('c.id', $id)->first($this->cols());
         abort_unless($row, 404);
 
@@ -166,6 +191,32 @@ class TenantSupportComplaintController extends Controller
 
         $error = $this->transition($id, $from, $to, $label, $notes, null, $actDate);
         if ($error) return response()->json(['message' => $error], 409);
+
+        return $this->show($eid);
+    }
+
+    /** Update Data: change the complaint's Category (only while Submitted / On Progress); logged in the activity timeline. */
+    public function updateData(Request $request, string $eid)
+    {
+        $this->authorizeLog();
+        $in = $request->validate(['category' => 'required|integer']);
+        $id = Hashids::decode($eid)[0] ?? null;
+        abort_unless($id, 404);
+        $row = $this->base()->where('c.id', $id)->first(['c.id', 'c.complaintnbr', 'c.siteid', 'c.status', 'c.categoryid', 'k.name as category']);
+        abort_unless($row, 404);
+
+        if (! in_array($row->status, ['C', 'P'])) {
+            return response()->json(['message' => 'Only Submitted or On Progress complaints can be updated.'], 409);
+        }
+        $new = $this->db()->table('mscategory')->where('type', 'Complaint')->where('id', (int) $in['category'])->first(['id', 'name']);
+        if (! $new) {
+            return response()->json(['message' => 'Category not found.'], 422);
+        }
+        if ((int) $row->categoryid !== (int) $new->id) {
+            $u = Auth::user();
+            $this->db()->table('tr_complaint')->where('id', $id)->update(['categoryid' => $new->id, 'lastupdate_user' => $u->username, 'lastupdate_datetime' => $this->nowJkt()]);
+            $this->logActivity($this->db(), $row->complaintnbr, $row->siteid, 'Update', $row->status, 'Update Data', 'Category: ' . ($row->category ?: '-') . ' → ' . $new->name);
+        }
 
         return $this->show($eid);
     }
@@ -281,7 +332,19 @@ class TenantSupportComplaintController extends Controller
             $company = $m ? trim($m->cpny_id . ' · ' . $m->cpny_name) : $cands[0];
         }
 
-        return ['company' => $company, 'activities' => $this->activities($c), 'messages' => $this->messages($c), 'attachments' => $this->attachments($c), 'mentionable' => $this->mentionable($c)];
+        // WO numbers mentioned in the timeline notes -> hashid, so the view can link them to the WO detail.
+        $activities = $this->activities($c);
+        $woIds = collect($activities)->flatMap(fn ($a) => preg_match_all('/WO\d+/i', (string) $a['note'], $m) ? $m[0] : [])->map('strtoupper')->unique()->values()->all();
+        $woEids = [];
+        if ($woIds) {
+            try {
+                foreach (\App\Models\TrWO::whereIn('woid', $woIds)->get(['id', 'woid']) as $w) $woEids[$w->woid] = Hashids::encode($w->id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return ['wo_eids' => $woEids, 'company' => $company, 'activities' => $activities, 'messages' => $this->messages($c), 'attachments' => $this->attachments($c), 'mentionable' => $this->mentionable($c)];
     }
 
     public function message(Request $request, string $eid)
@@ -488,6 +551,14 @@ class TenantSupportComplaintController extends Controller
         $id = Hashids::decode($eid)[0] ?? null;
 
         return $id ? DB::connection('mysql5')->table('tr_complaint')->where('id', $id)->value('complaintnbr') : null;
+    }
+
+    /** Hashid of a complaint by its number (for links); null when unknown. */
+    public static function eidForNumber(string $nbr): ?string
+    {
+        $id = DB::connection('mysql5')->table('tr_complaint')->where('complaintnbr', $nbr)->value('id');
+
+        return $id ? Hashids::encode($id) : null;
     }
 
     /** Called by the WO form once a WO was saved from a complaint: tr_complaint.woid + activity W in the log; header becomes/stays P. */

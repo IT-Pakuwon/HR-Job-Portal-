@@ -551,6 +551,12 @@ class WoController extends Controller
                 } catch (\Throwable $e) {
                     report($e);
                 }
+                // WhatsApp the company's group (never blocks the WO).
+                try {
+                    app(\App\Services\TicketNotificationService::class)->woFromComplaintWhatsapp($wo, (string) $wo->complaint_id);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
                 // Bring the complaint's own attachments along (separate try: a failed log entry must not skip the files).
                 try {
                     \App\Http\Controllers\TenantSupportComplaintController::copyAttachmentsToWo(

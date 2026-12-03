@@ -206,6 +206,22 @@
                                         </a>
                                     @endforeach
 
+                                    {{-- COMPLAINT (only for a WO transferred from a complaint) --}}
+                                    @if (filled($wo->complaint_id))
+                                        @php
+                                            $totalDocs++;
+                                            $cmpEid = \App\Http\Controllers\TenantSupportComplaintController::canSeeTenantWoJobs()
+                                                ? \App\Http\Controllers\TenantSupportComplaintController::eidForNumber((string) $wo->complaint_id) : null;
+                                        @endphp
+                                        @if ($cmpEid)
+                                            <a href="{{ url('/tenant-support/complaint/' . $cmpEid) }}" target="_blank" class="badge-doc bg-amber-100 text-amber-700">
+                                                Complaint: {{ $wo->complaint_id }}
+                                            </a>
+                                        @else
+                                            <span class="badge-doc bg-amber-100 text-amber-700">Complaint: {{ $wo->complaint_id }}</span>
+                                        @endif
+                                    @endif
+
                                     {{-- EMPTY --}}
                                     @if ($totalDocs === 0)
                                         <span>-</span>

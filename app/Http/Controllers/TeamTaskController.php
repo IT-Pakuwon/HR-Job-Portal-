@@ -19,6 +19,7 @@ use App\Models\TrTeamTaskTag;
 use App\Models\User;
 use App\Services\PmActivityLogger;
 use App\Services\PmChatAccess;
+use App\Services\PrivateChatAudience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -196,7 +197,11 @@ class TeamTaskController extends Controller
     {
         $this->team($teamId);
 
-        $tasks = TrTeamTask::where('team_id', $teamId)->get(['task_id', 'parent_task_id', 'task_name'])
+        $all = TrTeamTask::where('team_id', $teamId)->get(['task_id', 'parent_task_id', 'task_name', 'is_locked']);
+        $canOpen = TrTeamTask::accessMap($all, Auth::user());
+
+        // Tasks behind a private task the viewer can't open stay out of the feed.
+        $tasks = $all->filter(fn ($t) => $canOpen[$t->task_id])
             ->mapWithKeys(fn ($t) => [$t->task_id => ['name' => $t->task_name, 'parent' => (bool) $t->parent_task_id]])
             ->all();
 
@@ -208,12 +213,13 @@ class TeamTaskController extends Controller
     public function activity(string $teamId, string $taskId)
     {
         $this->team($teamId);
-        TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->firstOrFail();
+        $this->accessibleTask($teamId, $taskId);
 
-        $all = TrTeamTask::where('team_id', $teamId)->get(['task_id', 'parent_task_id', 'task_name']);
+        $all = TrTeamTask::where('team_id', $teamId)->get(['task_id', 'parent_task_id', 'task_name', 'is_locked']);
+        $canOpen = TrTeamTask::accessMap($all, Auth::user());
         $subtree = PmActivityLogger::subtree($all, $taskId);
 
-        $tasks = $all->whereIn('task_id', $subtree)
+        $tasks = $all->whereIn('task_id', $subtree)->filter(fn ($t) => $canOpen[$t->task_id])
             ->mapWithKeys(fn ($t) => [$t->task_id => ['name' => $t->task_name, 'parent' => $t->task_id !== $taskId]])
             ->all();
 
@@ -291,25 +297,50 @@ class TeamTaskController extends Controller
             })->values();
         };
 
+        // Lock visibility: a private task (and everything beneath it) is hidden
+        // from anyone who isn't assigned; PROADMINACCESS always sees everything.
+        $me = strtolower(trim(Auth::user()->username));
+        $canOpen = TrTeamTask::accessMap($tasks, Auth::user());
+        // A private task (or anything under one) the viewer can't open is left
+        // out of the board entirely, unless they can open something under it:
+        // then it stays as a masked card leading to their own task.
+        $byId = $tasks->keyBy('task_id');
+        $onBoard = [];
+        foreach ($tasks->filter(fn ($t) => $canOpen[$t->task_id]) as $openTask) {
+            for ($node = $openTask; $node && !isset($onBoard[$node->task_id]); $node = $byId->get($node->parent_task_id)) {
+                $onBoard[$node->task_id] = true;
+            }
+        }
+        $tasks = $tasks->filter(fn ($t) => isset($onBoard[$t->task_id]));
+
         [$fileCounts, $commentCounts] = $this->taskCardCounts('TTK', $tasks->pluck('task_id'));
 
         // Chat and files are narrower than the card: see PmChatAccess.
         $audiences = PmChatAccess::audiences('TTK', $tasks,
             $assignees->map(fn ($rows) => $rows->map(fn ($a) => strtolower(trim($a->username)))));
 
-        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $fileCounts, $commentCounts, $audiences) {
-            $canChat = PmChatAccess::includes($audiences->get($t->task_id), Auth::user());
+        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $fileCounts, $commentCounts, $audiences, $canOpen, $me) {
+            $canAccess = $canOpen[$t->task_id];
+            $canChat = $canAccess && PmChatAccess::includes($audiences->get($t->task_id), Auth::user());
 
             return [
                 'can_chat' => $canChat,
+                // A private Task's admins / creator manage it without its chat.
+                'can_assign' => $canAccess && PmChatAccess::canAssign($audiences->get($t->task_id), $t, Auth::user()),
+                'chat_private' => $audiences->get($t->task_id) instanceof PrivateChatAudience,
+                'is_locked' => (bool) $t->is_locked,
+                'locked_by' => $t->locked_by,
+                'can_access' => $canAccess,
+                'is_assignee' => ($assignees->get($t->task_id) ?? collect())
+                    ->contains(fn ($a) => strtolower(trim($a->username)) === $me),
                 'task_id' => $t->task_id,
                 // Hashids-encoded ms id (not the task_id business key) — the
                 // /task/{eid} deep-link URL, same convention as Projects.
                 'eid' => Hashids::encode($t->id),
-                'cover_url' => self::coverUrl($t->cover_attachment_id),
+                'cover_url' => $canAccess ? self::coverUrl($t->cover_attachment_id) : null,
                 'parent_task_id' => $t->parent_task_id,
                 'task_name' => $t->task_name,
-                'task_description' => $t->task_description,
+                'task_description' => $canAccess ? $t->task_description : null,
                 'start_date' => optional($t->start_date)->toDateString(),
                 'end_date' => optional($t->end_date)->toDateString(),
                 'status_id' => $t->status_id,
@@ -321,10 +352,10 @@ class TeamTaskController extends Controller
                 'created_at' => optional($t->created_at)->toDateTimeString(),
                 'assignees' => ($assignees->get($t->task_id) ?? collect())->pluck('username'),
                 'assignee_people' => $withPeople($assignees->get($t->task_id) ?? collect()),
-                'tags' => ($taskTags->get($t->task_id) ?? collect())
+                'tags' => $canAccess ? ($taskTags->get($t->task_id) ?? collect())
                     ->map(fn ($tt) => $tagMaster->get($tt->tag_id))
                     ->filter()
-                    ->values(),
+                    ->values() : [],
             ];
         });
 
@@ -351,6 +382,8 @@ class TeamTaskController extends Controller
 
         $task = TrTeamTask::whereIn('status', ['A', 'C'])->findOrFail($parts[0]);
         $this->team($task->team_id);
+
+        abort_unless($task->isAccessibleBy(Auth::user()), 403, 'This task is private. Only its assignees can open it.');
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
@@ -401,6 +434,8 @@ class TeamTaskController extends Controller
                 422,
                 'Parent task must belong to the same team.'
             );
+
+            $this->accessibleTask($teamId, $request->parent_task_id);
 
             // Task → Subtask → Checklist item: nothing nests below level 3.
             $parents = $this->parentMap($teamId);
@@ -475,7 +510,7 @@ class TeamTaskController extends Controller
     {
         $this->assertCanEditTasks();
         $team = $this->team($teamId);
-        $task = TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->firstOrFail();
+        $task = $this->accessibleTask($teamId, $taskId);
 
         // Checklist item (level 3): only its name and checkbox can change.
         if ($this->isChecklistItemIn($this->parentMap($teamId), $taskId)) {
@@ -523,6 +558,13 @@ class TeamTaskController extends Controller
                 'Assignee must be a member of the Team.'
             );
         }
+
+        abort_if(
+            $task->is_locked && ($request->has('assignees') || $request->boolean('pic_submitted'))
+                && empty(array_filter($request->input('assignees', []))),
+            422,
+            'A private task needs at least one PIC — make it public first.'
+        );
 
         // Saving the form with the assignees untouched stays open to every
         // task editor.
@@ -593,7 +635,7 @@ class TeamTaskController extends Controller
     {
         $this->assertCanEditTasks();
         $this->team($teamId);
-        $task = TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->firstOrFail();
+        $task = $this->accessibleTask($teamId, $taskId);
 
         $this->abortIfChecklistItem($this->parentMap($teamId), $taskId, 'board status');
         $request->validate(['status_id' => ['required', 'string']]);
@@ -627,9 +669,17 @@ class TeamTaskController extends Controller
         $this->assertCanMoveUnder($this->parentMap($teamId), $taskId, $parentId);
         $oldParentId = $task->parent_task_id;
 
+        // Taking a task out from under a private parent would drop that privacy.
+        abort_if(
+            $oldParentId && $parentId !== $oldParentId
+                && TrTeamTask::where('task_id', $oldParentId)->first()?->isAccessibleBy(Auth::user()) === false,
+            403,
+            'This task is under a private task. Only someone who can open that task can move it out.'
+        );
+
         abort_if(
             PmChatAccess::moveWouldOpen('TTK',
-                TrTeamTask::where('team_id', $teamId)->whereIn('status', ['A', 'C'])->get(['task_id', 'parent_task_id', 'created_by']),
+                TrTeamTask::where('team_id', $teamId)->whereIn('status', ['A', 'C'])->get(['task_id', 'parent_task_id', 'created_by', 'is_locked']),
                 $taskId, $parentId, Auth::user()),
             403,
             'This move would open a task chat you are not part of. Ask an assignee, the creator or a project admin.'
@@ -660,6 +710,45 @@ class TeamTaskController extends Controller
         $this->refreshCompleteTags($teamId);
 
         return response()->json(['success' => true, 'changed' => true]);
+    }
+
+    // Lock/unlock toggle in the Task detail header — same as
+    // PmTaskController::toggleLock(). Only someone assigned to the task (or
+    // PROADMINACCESS) may flip it, so nobody can lock a task they'd
+    // immediately be locked out of, and a lock always has an assignee who can
+    // still get in.
+    public function toggleLock(Request $request, string $teamId, string $taskId)
+    {
+        $this->assertCanEditTasks();
+        $this->team($teamId);
+        $task = $this->accessibleTask($teamId, $taskId);
+
+        $this->abortIfChecklistItem($this->parentMap($teamId), $taskId, 'privacy setting');
+        $request->validate(['locked' => ['required', 'boolean']]);
+
+        $me = strtolower(trim(Auth::user()->username));
+        $effective = TrTeamTask::effectiveAssigneeMap([$task->task_id])->get($task->task_id);
+
+        abort_unless($effective->contains($me) || TrTeamTask::bypassesLock(Auth::user()), 403, 'Only people assigned to this task can change its privacy.');
+
+        $locked = $request->boolean('locked');
+        abort_if($locked && $effective->isEmpty(), 422, 'Assign at least one person before making this task private.');
+
+        $task->update([
+            'is_locked' => $locked,
+            'locked_by' => $locked ? Auth::user()->username : null,
+            'locked_at' => $locked ? now() : null,
+            'updated_by' => Auth::user()->username,
+            'updated_at' => now(),
+        ]);
+
+        $this->logTask($task, $locked ? 'locked' : 'unlocked', 'made the ' . $this->noun($task) . ($locked ? ' private' : ' public'));
+
+        return response()->json([
+            'success' => true,
+            'is_locked' => $locked,
+            'message' => $locked ? 'Task is now private — only its assignees can open it.' : 'Task is now public.',
+        ]);
     }
 
     // Detail header → "+" next to the PIC avatars — same as
@@ -705,7 +794,23 @@ class TeamTaskController extends Controller
 
     private function liveTask(string $teamId, string $taskId): TrTeamTask
     {
-        return TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->whereIn('status', ['A', 'C'])->firstOrFail();
+        $task = TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->whereIn('status', ['A', 'C'])->firstOrFail();
+
+        abort_unless($task->isAccessibleBy(Auth::user()), 403, 'This task is private. Only its assignees can open it.');
+
+        return $task;
+    }
+
+    // A Task of this Team the current user is allowed into — a private task
+    // (or anything under one) is assignees-only. Any status, like the direct
+    // lookups it replaces.
+    private function accessibleTask(string $teamId, string $taskId): TrTeamTask
+    {
+        $task = TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->firstOrFail();
+
+        abort_unless($task->isAccessibleBy(Auth::user()), 403, 'This task is private. Only its assignees can open it.');
+
+        return $task;
     }
 
     // Toggle a single task's 'C' (cancelled) flag — distinct from status_id
@@ -718,7 +823,7 @@ class TeamTaskController extends Controller
     {
         $this->assertCanEditTasks();
         $this->team($teamId);
-        $task = TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->firstOrFail();
+        $task = $this->accessibleTask($teamId, $taskId);
 
         abort_if($task->status === 'X', 404);
         // Checklist items are checked or archived, never cancelled.
@@ -745,7 +850,7 @@ class TeamTaskController extends Controller
     {
         $this->assertCanEditTasks();
         $this->team($teamId);
-        $task = TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->firstOrFail();
+        $task = $this->accessibleTask($teamId, $taskId);
 
         $now = now();
         $username = Auth::user()->username;
@@ -906,9 +1011,10 @@ class TeamTaskController extends Controller
 
         // Cancelled ('C') tasks stay on the board, so their chats stay listed.
         $all = TrTeamTask::where('team_id', $teamId)->whereIn('status', ['A', 'C'])
-            ->get(['task_id', 'parent_task_id', 'task_name', 'created_by']);
+            ->get(['task_id', 'parent_task_id', 'task_name', 'is_locked', 'created_by']);
 
-        return response()->json($this->buildChatThreads('TEAM', $teamId, 'TTK', $all));
+        return response()->json($this->buildChatThreads('TEAM', $teamId, 'TTK', $all,
+            TrTeamTask::accessMap($all, Auth::user())));
     }
 
     // @mention autocomplete for a Team Task's chat — eligible members of the Team.
@@ -929,9 +1035,14 @@ class TeamTaskController extends Controller
             $audience = PmChatAccess::audience('TTK', $task);
         }
 
-        $users = $team->memberUsers()
-            ->reject(fn ($u) => strtolower(trim($u->username)) === strtolower(Auth::user()->username))
-            ->filter(fn ($u) => PmChatAccess::includes($audience, $u))
+        $people = $team->memberUsers()
+            ->reject(fn ($u) => strtolower(trim($u->username)) === strtolower(Auth::user()->username));
+
+        // Same rule as the thread's own guard, answered in bulk: past the
+        // task's locks and in its chat audience.
+        $openers = isset($task) ? $task->usersWhoCanOpen($people)->pluck('username')->flip() : null;
+        $users = $people
+            ->filter(fn ($u) => (!$openers || $openers->has($u->username)) && PmChatAccess::includes($audience, $u))
             ->values();
 
         return response()->json($users->map(fn ($u) => ['username' => $u->username, 'name' => $u->name]));

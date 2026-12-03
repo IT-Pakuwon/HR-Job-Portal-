@@ -41,9 +41,9 @@ use Illuminate\Support\Facades\DB;
 // archived ('X').
 //
 // Assignees who aren't eligible on the destination board are dropped, as
-// are PIC Teams not linked to a destination Project. Locks only exist on
-// Project Tasks, so a move to a Team clears them — which is why a subtree
-// containing a lock the mover can't open can't be moved at all.
+// are PIC Teams not linked to a destination Project. A private task stays
+// private unless that leaves nobody assigned — which is why a subtree
+// containing a private task the mover can't open can't be moved at all.
 class PmTaskMoveController extends Controller
 {
     use HasAutonbr;
@@ -217,15 +217,13 @@ class PmTaskMoveController extends Controller
         }
         $ids = $subtree->pluck('task_id');
 
-        if ($fromType === 'PROJECT') {
-            $canOpen = TrProjectTask::accessMap($boardRows, Auth::user());
-            abort_unless($canOpen[$root->task_id] ?? false, 403, 'This task is private. Only its assignees can open it.');
-            abort_if($ids->contains(fn ($id) => !($canOpen[$id] ?? false)), 403,
-                'This task has private subtasks you can\'t open, so it can\'t be moved.');
-            // Taking it out from under a private parent would drop that privacy.
-            abort_unless($canOpen[$root->parent_task_id] ?? true, 403,
-                'This task is under a private task. Only someone who can open that task can move it.');
-        }
+        $canOpen = $from['task']::accessMap($boardRows, Auth::user());
+        abort_unless($canOpen[$root->task_id] ?? false, 403, 'This task is private. Only its assignees can open it.');
+        abort_if($ids->contains(fn ($id) => !($canOpen[$id] ?? false)), 403,
+            'This task has private subtasks you can\'t open, so it can\'t be moved.');
+        // Taking it out from under a private parent would drop that privacy.
+        abort_unless($canOpen[$root->parent_task_id] ?? true, 403,
+            'This task is under a private task. Only someone who can open that task can move it.');
 
         // A move drops assignees who aren't on the destination board, which
         // would open their chats — so only someone in every chat may move it.
@@ -304,21 +302,30 @@ class PmTaskMoveController extends Controller
             if ($type === 'PROJECT') {
                 $linked = MsProject::where('project_id', $toId)->first()->teams->pluck('team_id');
                 TrProjectTaskTeam::whereIn('task_id', $ids)->where('status', 'A')->whereNotIn('team_id', $linked)->update(['status' => 'X']);
-
-                // A lock with nobody left who can get in would strand the task.
-                $locked = $subtree->where('is_locked', true)->pluck('task_id');
-                $effective = TrProjectTask::effectiveAssigneeMap($locked);
-                foreach ($locked as $id) {
-                    if ($effective->get($id)->isEmpty()) {
-                        TrProjectTask::where('task_id', $id)->update(['is_locked' => false, 'locked_by' => null, 'locked_at' => null]);
-                    }
-                }
             }
+
+            // A lock with nobody left who can get in would strand the task.
+            $this->unlockStranded($k['task'], $subtree->where('is_locked', true)->pluck('task_id'));
 
             TrPmActivity::where('scope_type', $type)->where('scope_id', $fromId)->whereIn('task_id', $ids)->update(['scope_id' => $toId]);
         });
 
         return ['root_id' => $root->task_id, 'people' => $dropped];
+    }
+
+    // Lifts the privacy of tasks that no longer have anyone assigned.
+    private function unlockStranded(string $model, Collection $lockedIds): void
+    {
+        if ($lockedIds->isEmpty()) {
+            return;
+        }
+
+        $effective = $model::effectiveAssigneeMap($lockedIds->values());
+        foreach ($lockedIds as $id) {
+            if ($effective->get($id)->isEmpty()) {
+                $model::where('task_id', $id)->update(['is_locked' => false, 'locked_by' => null, 'locked_at' => null]);
+            }
+        }
     }
 
     // Team↔Project: re-create under the other table's ids, re-point
@@ -350,6 +357,11 @@ class PmTaskMoveController extends Controller
                     // arrives active rather than vanishing.
                     'status' => $toType === 'TEAM' ? $row->status : 'A',
                     'cover_attachment_id' => $row->cover_attachment_id,
+                    // Privacy travels with the task; unlockStranded() below
+                    // lifts it where nobody is left to open it.
+                    'is_locked' => (bool) $row->is_locked,
+                    'locked_by' => $row->is_locked ? $row->locked_by : null,
+                    'locked_at' => $row->is_locked ? $row->locked_at : null,
                     'created_by' => $row->created_by,
                     'created_at' => $row->created_at,
                     'updated_by' => $username,
@@ -374,6 +386,10 @@ class PmTaskMoveController extends Controller
             foreach ($from['tag']::whereIn('task_id', $oldIds)->where('status', 'A')->get() as $t) {
                 $to['tag']::create(['task_id' => $idMap[$t->task_id], 'tag_id' => $t->tag_id, 'status' => 'A']);
             }
+
+            // A Team Task has no PIC Teams, so a private Project Task whose
+            // only PIC was a Team would be stranded here.
+            $this->unlockStranded($to['task'], $subtree->where('is_locked', true)->map(fn ($r) => $idMap[$r->task_id])->values());
 
             $from['task']::whereIn('task_id', $oldIds)->update([
                 'status' => 'X',

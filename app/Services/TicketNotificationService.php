@@ -658,6 +658,56 @@ ORDER/MONTHLY : Monthly
     }
 
     /**
+     * A WO that was submitted from a Tenant Relation complaint ("Transfer to WO") pings the WhatsApp group of the
+     * WO's company. Groups live in their own table (ms_wo_wa_setting), separate from the ticket groups: the
+     * company's row first, the 'ALL' row as fallback.
+     */
+    public function woFromComplaintWhatsapp(\App\Models\TrWO $wo, string $complaintNbr): void
+    {
+        $chatId = \App\Models\MsWoWaSetting::chatIdFor((string) $wo->cpny_id);
+
+        if (!$chatId) {
+            Log::warning('WO WA Chat Group Not Found', ['woid' => $wo->woid, 'cpny_id' => $wo->cpny_id]);
+
+            return;
+        }
+
+        $wo->loadMissing(['worktype', 'subworktype', 'location', 'sublocation']);
+
+        $date = $wo->wodate ? Carbon::parse($wo->wodate)->format('d-m-Y') : '-';
+        $purpose = trim(html_entity_decode(strip_tags((string) $wo->keperluan), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        $message = "
+PAKUWON SYSTEM
+WO FROM TENANT COMPLAINT
+=================
+STATUS : WAITING APPROVAL
+COMPANY : {$wo->cpny_id}
+DEPARTMENT : {$wo->department_id}
+LOCATION : {$wo->location?->location_name}
+SUB LOCATION : {$wo->sublocation?->sub_location_name}
+
+WO DATE : {$date}
+JENIS PEKERJAAN : {$wo->worktype?->worktype_name} / {$wo->subworktype?->subworktype_name}
+----------------------------------
+NO WO : #{$wo->woid}
+COMPLAINT : #{$complaintNbr}
+REQUESTER : {$wo->created_by}
+----------------------------------
+{$purpose}
+----------------------------------
+";
+
+        try {
+            $result = $this->whatsapp->sendText($chatId, $message);
+
+            Log::info('WO Complaint WhatsApp Success', ['woid' => $wo->woid, 'chat_id' => $chatId, 'response' => $result]);
+        } catch (\Throwable $e) {
+            Log::error('WO Complaint WhatsApp Failed', ['woid' => $wo->woid, 'chat_id' => $chatId, 'error' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * Eng/BS Ticket WhatsApp notification. Chat group is resolved from
      * ms_wa_setting scoped by the ticket's own ticket_type
      * (ENGSUPPORTTICKET / BSSUPPORTTICKET).

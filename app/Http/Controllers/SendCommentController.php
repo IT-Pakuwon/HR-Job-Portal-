@@ -206,7 +206,9 @@ class SendCommentController extends Controller
     public function storeComment(Request $request, string $doctype, $id)
     {
         $request->validate([
-            'comment'          => 'required_without:attachment_ids|nullable|string|max:500',
+            // Project chat lives in a TEXT column; other modules' tr_message keeps the old cap.
+            'comment'          => 'required_without:attachment_ids|nullable|string|max:'
+                . (in_array(strtoupper($doctype), TrProjectMessage::DOCTYPES, true) ? 20000 : 500),
             'attachment_ids'   => 'nullable|array|max:10',
             'attachment_ids.*' => 'integer',
         ]);
@@ -252,6 +254,74 @@ class SendCommentController extends Controller
             'message' => 'Comment added successfully!',
             'comment' => $comment,
         ]);
+    }
+
+    // Minutes a sender can still edit or unsend a Project-chat message.
+    private const MESSAGE_EDIT_WINDOW = 5;
+
+    // The viewer's own, still-active message in this thread — or an error
+    // response when it isn't theirs, is gone, or is past the 5-minute window.
+    private function ownEditableMessage(Request $request, string $doctype, $id, int $messageId)
+    {
+        abort_unless(in_array(strtoupper($doctype), TrProjectMessage::DOCTYPES, true), 404);
+        TrProjectTask::abortUnlessAccessible($doctype, $id);
+
+        $user = $request->user();
+        $username = $user->username ?? ($user->email ?? 'system');
+
+        $message = TrProjectMessage::where('id', $messageId)
+            ->where('doctype', $doctype)
+            ->where('refnbr', $id)
+            ->where('status', 'A')
+            ->first();
+
+        if (!$message || strcasecmp(trim((string) $message->username), trim($username)) !== 0) {
+            return response()->json(['status' => 'error', 'message' => 'You can only change your own messages.'], 403);
+        }
+
+        if (Carbon::parse($message->message_date)->addMinutes(self::MESSAGE_EDIT_WINDOW)->isPast()) {
+            return response()->json(['status' => 'error', 'message' => 'Messages can only be edited or unsent within ' . self::MESSAGE_EDIT_WINDOW . ' minutes of sending.'], 403);
+        }
+
+        return [$message, $username];
+    }
+
+    // PUT /comments/{doctype}/{id}/{messageId} — text only; shared files stay.
+    public function updateComment(Request $request, string $doctype, $id, int $messageId)
+    {
+        $request->validate(['comment' => 'nullable|string|max:20000']);
+
+        $found = $this->ownEditableMessage($request, $doctype, $id, $messageId);
+        if (!is_array($found)) {
+            return $found;
+        }
+        [$message, $username] = $found;
+
+        preg_match_all(TrMessage::FILE_MARKER_PATTERN, (string) $message->message, $files);
+        $text = trim((string) $request->comment);
+        $body = trim($text . "\n" . implode("\n", $files[0]));
+
+        if ($body === '') {
+            return response()->json(['status' => 'error', 'message' => 'Message is empty — unsend it instead.'], 422);
+        }
+
+        $message->forceFill(['message' => $body, 'updated_by' => $username, 'updated_at' => Carbon::now()])->save();
+
+        return response()->json(['status' => 'success', 'comment' => $message]);
+    }
+
+    // DELETE /comments/{doctype}/{id}/{messageId} — unsend (soft delete).
+    public function destroyComment(Request $request, string $doctype, $id, int $messageId)
+    {
+        $found = $this->ownEditableMessage($request, $doctype, $id, $messageId);
+        if (!is_array($found)) {
+            return $found;
+        }
+        [$message, $username] = $found;
+
+        $message->forceFill(['status' => 'D', 'deleted_by' => $username, 'deleted_at' => Carbon::now()])->save();
+
+        return response()->json(['status' => 'success']);
     }
 
     // GET /private-notes/{doctype}/{id}

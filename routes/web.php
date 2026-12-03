@@ -344,6 +344,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/performance-management/master-data', [PerformanceMasterDataController::class, 'index'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
         ->name('performance-management.master-data.index');
+    Route::get('/performance-management/master-data/approval-data', [PerformanceMasterDataController::class, 'approvalData'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.approval-data');
+    Route::get('/performance-management/master-data/approval-export/{type}', [PerformanceMasterDataController::class, 'approvalExport'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.approval-export');
+    Route::get('/performance-management/master-data/approval-talenta', [PerformanceMasterDataController::class, 'approvalTalenta'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.approval-talenta');
+    Route::get('/performance-management/master-data/approval-users', [PerformanceMasterDataController::class, 'approvalUsers'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.approval-users');
+    Route::post('/performance-management/master-data/approval-update', [PerformanceMasterDataController::class, 'approvalUpdate'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
+        ->name('performance-management.master-data.approval-update');
     Route::post('/performance-management/appraisals/planning/draft', [PerformanceAppraisalController::class, 'storeDraft'])
         ->name('performance-management.appraisals.planning.draft');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
@@ -1572,6 +1587,9 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/remove-attachment/{id}', [TrAttachmentController::class, 'removeAttachment']);
     Route::get('/comments/{doctype}/{id}', [SendCommentController::class, 'fetchComments']);
     Route::post('/comments/{doctype}/{id}', [SendCommentController::class, 'storeComment']);
+    // Edit / unsend your own Project-chat message within 5 minutes of sending.
+    Route::put('/comments/{doctype}/{id}/{messageId}', [SendCommentController::class, 'updateComment'])->whereNumber('messageId');
+    Route::delete('/comments/{doctype}/{id}/{messageId}', [SendCommentController::class, 'destroyComment'])->whereNumber('messageId');
     Route::get('/mentionable-users/{doctype}/{id}', [SendCommentController::class, 'mentionableUsers']);
     Route::get('/private-notes/{doctype}/{id}', [SendCommentController::class, 'fetchPrivateNotes']);
     Route::post('/private-notes/{doctype}/{id}', [SendCommentController::class, 'storePrivateNote']);
@@ -1809,6 +1827,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tenant-support/complaint/data', [App\Http\Controllers\TenantSupportComplaintController::class, 'data'])->name('tenantsupport.complaint.data');
         Route::post('/tenant-support/complaint/{eid}/action', [App\Http\Controllers\TenantSupportComplaintController::class, 'act'])->name('tenantsupport.complaint.action');
         Route::get('/tenant-support/complaint/attachment/{aeid}', [App\Http\Controllers\TenantSupportComplaintController::class, 'attachment'])->name('tenantsupport.complaint.attachment');
+        Route::post('/tenant-support/complaint/{eid}/update', [App\Http\Controllers\TenantSupportComplaintController::class, 'updateData'])->name('tenantsupport.complaint.update');
         Route::post('/tenant-support/complaint/{eid}/message', [App\Http\Controllers\TenantSupportComplaintController::class, 'message'])->name('tenantsupport.complaint.message');
         Route::post('/tenant-support/complaint/{eid}/upload', [App\Http\Controllers\TenantSupportComplaintController::class, 'upload'])->name('tenantsupport.complaint.upload');
         Route::get('/tenant-support/complaint/{eid}', [App\Http\Controllers\TenantSupportComplaintController::class, 'show'])->name('tenantsupport.complaint.show');
@@ -2027,6 +2046,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/{taskId}/activity', 'activity')->name('activity');
             Route::post('/{taskId}/status', 'updateStatus')->name('status');
             Route::post('/{taskId}/parent', 'reparent')->name('parent');
+            Route::post('/{taskId}/lock', 'toggleLock')->name('lock');
             Route::post('/{taskId}/cancel', 'cancel')->name('cancel');
             Route::post('/{taskId}/assignees', 'addAssignees')->name('assignees.add');
             Route::post('/{taskId}/cover', 'uploadCover')->name('cover.store');

@@ -284,17 +284,16 @@
                             <i class="fas fa-arrow-down text-[0.625rem]"></i> New messages
                         </button>
 
-                        <div id="boardChatStagedFiles" class="hidden shrink-0 flex-wrap gap-1.5 px-4 pt-2"></div>
+                        <div id="boardChatStagedFiles" class="hidden shrink-0 flex-wrap gap-2 px-4 pb-1 pt-3"></div>
+
+                        <div id="boardChatEditBar" class="hidden shrink-0 items-center gap-2 border-t border-gray-100 bg-indigo-50/60 px-4 py-1.5 text-xs text-indigo-700 dark:border-white/[0.06] dark:bg-indigo-500/10 dark:text-indigo-300">
+                            <i class="fas fa-pen text-[0.625rem]"></i>
+                            <span class="flex-1">Editing your message — press Send to save, Esc to cancel</span>
+                            <button type="button" id="boardChatEditCancel" class="rounded px-1.5 py-0.5 hover:bg-indigo-100 dark:hover:bg-white/10"><i class="fas fa-times"></i></button>
+                        </div>
 
                         <div class="flex shrink-0 items-end gap-2.5 border-t border-gray-100 px-4 py-3 dark:border-white/[0.06]">
-                            <div class="flex min-w-0 flex-1 items-end gap-1 rounded-2xl border border-gray-200 bg-gray-50 pl-4 pr-1.5 dark:border-white/10 dark:bg-white/[0.04]">
-                                <textarea id="boardChatInput" rows="1" maxlength="500"
-                                    placeholder="Message everyone… use @ to mention, paste a link or a file. Shift+Enter for a new line"
-                                    class="max-h-32 min-w-0 flex-1 resize-none border-none bg-transparent py-2.5 text-sm text-gray-800 placeholder:truncate focus:outline-none focus:ring-0 dark:text-white"></textarea>
-                                <button type="button" id="boardChatMentionBtn" title="Mention someone" class="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-gray-400 transition hover:bg-white hover:text-indigo-600 dark:hover:bg-white/10 dark:hover:text-indigo-400">@</button>
-                                <button type="button" id="boardChatAttachBtn" title="Attach files (max 5MB each)" class="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-white hover:text-indigo-600 dark:hover:bg-white/10 dark:hover:text-indigo-400"><i class="fas fa-paperclip text-xs"></i></button>
-                                <input type="file" id="boardChatFileInput" multiple class="hidden">
-                            </div>
+                            @include("pages.projectmanagement.partials.chat-composer", ["id" => "boardChat", "send" => "board"])
                             <button type="button" id="boardChatSendBtn" title="Send"
                                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-60"><i class="fas fa-paper-plane text-xs"></i></button>
                         </div>
@@ -4557,6 +4556,15 @@
 
         function commentItemHtml(c) {
             const timeAgo = c.message_date ? dayjs(c.message_date).fromNow() : '';
+            const edited = c.updated_at && c.created_at && dayjs(c.updated_at).diff(dayjs(c.created_at), 'second') > 2;
+            // Your own message can be edited or unsent for 5 minutes after sending.
+            const actions = isMyEditableMessage(c)
+                ? `<div class="mt-1 flex items-center gap-2 text-[0.6875rem] text-gray-400">
+                        <button type="button" class="entity-msg-edit hover:text-indigo-600" data-id="${c.id}">Edit</button>
+                        <span>·</span>
+                        <button type="button" class="entity-msg-del hover:text-red-600" data-id="${c.id}">Unsend</button>
+                   </div>`
+                : '';
             return `
                 <div class="flex items-start gap-2.5">
                     ${initialsAvatar(c.username, 30)}
@@ -4565,7 +4573,8 @@
                             <span class="text-xs font-semibold text-gray-700 dark:text-gray-200">${$('<div>').text(c.username ?? '').html()}</span>
                             <span class="text-[0.6875rem] text-gray-400">${timeAgo}</span>
                         </div>
-                        <div class="mt-0.5 text-sm text-gray-700 dark:text-gray-200">${renderChatMessage(c.message)}</div>
+                        <div class="mt-0.5 text-sm text-gray-700 dark:text-gray-200">${renderChatMessage(c.message)}${edited ? '<span class="ml-1 text-[0.625rem] italic text-gray-400">edited</span>' : ''}</div>
+                        ${actions}
                     </div>
                 </div>
             `;
@@ -4580,13 +4589,13 @@
         // like the old openTaskDetail() did.
         const PM_BYPASSES_TASK_LOCK = @json(\App\Models\TrProjectTask::bypassesLock(Auth::user()));
 
-        // Header lock button + "Locked" badge. Project Tasks (TSK) only —
-        // Team Tasks and Projects never show it. The button itself is only
-        // offered to the task's assignees (or admins), matching
-        // PmTaskController::toggleLock(); everyone else just sees the badge.
+        // Header lock button + "Locked" badge, for Project Tasks (TSK) and Team
+        // Tasks (TTK) — a Project passes no task and never shows it. The button
+        // itself is only offered to the task's assignees (or admins), matching
+        // toggleLock() on both controllers; everyone else just sees the badge.
         function renderTaskLockState(task) {
             const $btn = $('#detailLockBtn');
-            const isProjectTask = !!task && currentTaskDoctype === 'TSK';
+            const isProjectTask = !!task && ['TSK', 'TTK'].includes(currentTaskDoctype);
             const locked = isProjectTask && !!task.is_locked;
 
             $('#detailLockedBadge').toggleClass('hidden', !locked).toggleClass('inline-flex', locked);
@@ -4597,7 +4606,9 @@
             const showBtn = isProjectTask && (assigned || PM_BYPASSES_TASK_LOCK);
 
             $btn.toggleClass('hidden', !showBtn).toggleClass('inline-flex', showBtn)
-                .attr('title', locked ? 'Make task public — everyone on the project can open it' : 'Make task private — only assignees can open it');
+                .attr('title', locked
+                    ? 'Make task public — everyone on the ' + (currentTaskDoctype === 'TTK' ? 'team' : 'project') + ' can open it'
+                    : 'Make task private — only assignees can open it');
             $btn.find('i').toggleClass('fa-lock', !locked).toggleClass('fa-lock-open', locked);
             $btn.find('span').text(locked ? 'Make public' : 'Make private');
         }
@@ -4972,7 +4983,7 @@
                 }
             }
 
-            // Locked Project Task the current user isn't assigned to —
+            // Private Task the current user isn't assigned to —
             // board-data already masked it; every open path funnels through
             // here, so this one check covers cards, calendar, spreadsheet and
             // subtask rows alike. The server enforces the same rule.
@@ -5892,19 +5903,88 @@
         // ── Chat message body: links, @mentions and shared files ──
         const CHAT_FILE_MARKER = /\[\[file:(\d+)\|([^\]]*)\]\]/g;
         const CHAT_URL = /\b(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+        // [label](https://…) — a link with its own text (toolbar "Add link").
+        const CHAT_MD_LINK = /\[([^\]\n]+)\]\((https?:\/\/[^\s)"<>]+)\)/g;
+        const CHAT_LINK_CLASS = 'break-all text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-500 dark:text-indigo-400';
 
+        // Colour / size palettes the toolbar offers. Only these names render —
+        // anything else in a message is shown as plain text.
+        const CHAT_COLORS = { red: '#dc2626', orange: '#ea580c', green: '#16a34a', blue: '#2563eb', purple: '#9333ea', gray: '#6b7280' };
+        const CHAT_SIZES = { sm: '0.8125rem', lg: '1.1875rem', xl: '1.5rem' };
+
+        // Stored marks → HTML, applied to already-escaped text:
+        // **bold** *italic* __underline__ ~~strike~~ ==highlight==
+        // [c:red]colour[/c] [s:lg]size[/s]
+        function formatChatMarks(html) {
+            return html
+                .replace(/\[c:(\w+)\]([\s\S]*?)\[\/c\]/g, (m, n, t) => CHAT_COLORS[n] ? `<span style="color:${CHAT_COLORS[n]}">${t}</span>` : t)
+                .replace(/\[s:(\w+)\]([\s\S]*?)\[\/s\]/g, (m, n, t) => CHAT_SIZES[n] ? `<span style="font-size:${CHAT_SIZES[n]}">${t}</span>` : t)
+                .replace(/\*\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*\*/g, '<strong><em>$1</em></strong>')
+                .replace(/\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*/g, '<strong>$1</strong>')
+                .replace(/__(?=\S)([\s\S]+?)(?<=\S)__/g, '<u>$1</u>')
+                .replace(/~~(?=\S)([\s\S]+?)(?<=\S)~~/g, '<s>$1</s>')
+                .replace(/==(?=\S)([\s\S]+?)(?<=\S)==/g, '<mark class="rounded bg-amber-200/70 px-0.5 text-inherit dark:bg-amber-400/30">$1</mark>')
+                .replace(/(?<![*\w])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?!\*)/g, '<em>$1</em>');
+        }
+
+        // One run of message text → HTML: links (bare or [label](url)), @mentions
+        // and the marks above. Links are set aside while the marks are applied
+        // so a colour or bold can wrap a link.
         function linkifyChatText(text) {
-            let html = '', last = 0;
-            for (const m of text.matchAll(CHAT_URL)) {
-                // Trailing punctuation is almost always sentence, not URL.
-                const url = m[0].replace(/[.,;:!?)\]]+$/, '');
-                html += highlightMentions(text.slice(last, m.index));
-                const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-                const esc = s => $('<div>').text(s).html();
-                html += `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="break-all text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-500 dark:text-indigo-400">${esc(url)}</a>`;
-                last = m.index + url.length;
+            const esc = s => $('<div>').text(s).html();
+            const anchors = [];
+            const anchor = (href, labelHtml) => {
+                anchors.push(`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="${CHAT_LINK_CLASS}">${labelHtml}</a>`);
+                return `\u0000${anchors.length - 1}\u0000`;
+            };
+            let out = '', last = 0;
+            const both = new RegExp(CHAT_MD_LINK.source + '|' + CHAT_URL.source, 'gi');
+            for (const m of text.matchAll(both)) {
+                out += window.highlightMentions(text.slice(last, m.index));
+                if (m[1] !== undefined) {
+                    out += anchor(m[2], formatChatMarks(esc(m[1])));
+                    last = m.index + m[0].length;
+                } else {
+                    // Trailing punctuation is almost always sentence, not URL.
+                    const url = m[0].replace(/[.,;:!?)\]]+$/, '');
+                    out += anchor(/^https?:\/\//i.test(url) ? url : `https://${url}`, esc(url));
+                    last = m.index + url.length;
+                }
             }
-            return html + highlightMentions(text.slice(last));
+            out += window.highlightMentions(text.slice(last));
+            return formatChatMarks(out).replace(/\u0000(\d+)\u0000/g, (_, i) => anchors[i]);
+        }
+
+        // Text → paragraphs, "- " / "1. " lists and [a:center] / [a:right] lines.
+        function renderChatBlocks(text) {
+            let html = '', para = [], list = null, items = [];
+            const flushPara = () => {
+                while (para.length && !para[para.length - 1].trim()) para.pop();
+                if (para.length) html += `<p class="whitespace-pre-line break-words">${linkifyChatText(para.join('\n'))}</p>`;
+                para = [];
+            };
+            const flushList = () => {
+                if (!list) return;
+                html += `<${list} class="${list === 'ul' ? 'list-disc' : 'list-decimal'} space-y-0.5 pl-5">${items.map(i => `<li>${linkifyChatText(i)}</li>`).join('')}</${list}>`;
+                list = null; items = [];
+            };
+            text.split('\n').forEach(line => {
+                const ul = /^- (.*)$/.exec(line), ol = /^\d+\. (.*)$/.exec(line), al = /^\[a:(center|right)\] ?(.*)$/.exec(line);
+                if (ul || ol) {
+                    flushPara();
+                    const want = ul ? 'ul' : 'ol';
+                    if (list !== want) { flushList(); list = want; }
+                    items.push((ul || ol)[1]);
+                } else if (al) {
+                    flushPara(); flushList();
+                    html += `<p class="whitespace-pre-line break-words text-${al[1]}">${linkifyChatText(al[2])}</p>`;
+                } else {
+                    flushList();
+                    para.push(line);
+                }
+            });
+            flushPara(); flushList();
+            return html;
         }
 
         function chatFileChipHtml(id, fallbackName, attachmentsById = entityAttachmentsById) {
@@ -5917,6 +5997,14 @@
             const badge = fileTypeBadge(fullName);
             const isImage = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'].includes((at.extention || '').toLowerCase());
             const size = at.size ? (at.size >= 1048576 ? (at.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(at.size / 1024)) + ' KB') : '';
+            // Videos play right in the message.
+            if (at.url && ['mp4', 'webm', 'mov', 'm4v', 'ogg'].includes((at.extention || '').toLowerCase())) {
+                return `
+                    <div class="mt-1.5 block max-w-full overflow-hidden rounded-lg border border-gray-200 bg-black dark:border-white/10">
+                        <video src="${esc(at.url)}" controls preload="metadata" class="max-h-56 w-full max-w-sm"></video>
+                        <div class="truncate bg-white px-3 py-1.5 text-xs text-gray-600 dark:bg-white/[0.04] dark:text-gray-300">${esc(fullName)}${size ? ' · ' + size : ''}</div>
+                    </div>`;
+            }
             return `
                 <button type="button" class="chat-file mt-1.5 block max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white text-left transition hover:border-indigo-300 hover:shadow-sm dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-indigo-500/50" data-id="${at.id}" data-url="${esc(at.url)}" data-name="${esc(fullName)}">
                     ${isImage && at.url ? `<img src="${esc(at.url)}" alt="${esc(fullName)}" loading="lazy" class="max-h-44 w-auto max-w-full bg-gray-100 object-contain dark:bg-black/20">` : ''}
@@ -5937,30 +6025,19 @@
             let html = '', last = 0;
             for (const m of text.matchAll(CHAT_FILE_MARKER)) {
                 const before = text.slice(last, m.index).trim();
-                if (before) html += `<p class="whitespace-pre-line break-words">${linkifyChatText(before)}</p>`;
+                if (before) html += renderChatBlocks(before);
                 html += chatFileChipHtml(m[1], m[2], attachmentsById);
                 last = m.index + m[0].length;
             }
             const rest = text.slice(last).trim();
-            if (rest) html += `<p class="whitespace-pre-line break-words">${linkifyChatText(rest)}</p>`;
+            if (rest) html += renderChatBlocks(rest);
             return html;
         }
 
         // Files picked/pasted into the chat composer, uploaded on Send.
         let stagedChatFiles = [];
         function renderStagedChatFiles() {
-            const esc = s => $('<div>').text(s ?? '').html();
-            const $box = $('#chatStagedFiles').empty()
-                .toggleClass('hidden', !stagedChatFiles.length).toggleClass('flex', !!stagedChatFiles.length);
-            stagedChatFiles.forEach((f, i) => {
-                const tooBig = f.size > 5 * 1024 * 1024;
-                $box.append(`
-                    <span class="inline-flex max-w-[16rem] items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${tooBig ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300'}" title="${tooBig ? 'Over 5MB — will be skipped' : esc(f.name)}">
-                        <i class="fas ${tooBig ? 'fa-triangle-exclamation' : 'fa-paperclip'} text-[0.625rem]"></i>
-                        <span class="truncate">${esc(f.name)}</span>
-                        <button type="button" class="chat-staged-remove ml-0.5 opacity-60 hover:opacity-100" data-i="${i}"><i class="fas fa-times text-[0.625rem]"></i></button>
-                    </span>`);
-            });
+            renderStagedCards($('#chatStagedFiles'), stagedChatFiles, 'entity', 'chat-staged-remove');
         }
 
         // ── Team / Project "Message" tab ───────────────────────────────
@@ -6023,14 +6100,16 @@
 
         function selectBoardThread(doctype, id) {
             if (boardChat.doctype !== doctype || boardChat.id !== id) {
-                // Whatever is typed or attached stays with its own chat.
+                // Whatever is typed or attached stays with its own chat
+                // (an edit in progress is dropped, not kept as a draft).
+                cancelBoardEdit();
                 if (boardChatKey()) {
-                    boardThreads.drafts[boardChatKey()] = { text: $('#boardChatInput').val(), staged: boardChat.staged };
+                    boardThreads.drafts[boardChatKey()] = { text: $('#boardChatInput').html(), staged: boardChat.staged };
                 }
                 const draft = boardThreads.drafts[`${doctype}/${id}`] || { text: '', staged: [] };
 
                 Object.assign(boardChat, { doctype, id, messages: [], attachmentsById: {}, checkedFileIds: new Set(), staged: draft.staged, sig: '' });
-                $('#boardChatInput').val(draft.text);
+                $('#boardChatInput').html(draft.text);
                 autosizeBoardChatInput();
                 renderBoardChatStaged();
                 $('#boardChatPeople').empty();
@@ -6188,6 +6267,76 @@
             boardChat.timer = null;
         }
 
+        // Your own message can be edited or unsent for 5 minutes after sending
+        // (the server enforces the same window).
+        const CHAT_EDIT_MINUTES = 5;
+        function isMyEditableMessage(m) {
+            const me = (PM_CURRENT_USER.username || '').trim().toLowerCase();
+            return (m.username || '').trim().toLowerCase() === me
+                && dayjs().diff(dayjs(m.message_date), 'minute', true) < CHAT_EDIT_MINUTES;
+        }
+
+        // Stored text → editor HTML (for editing): lists, links, marks, line breaks.
+        function chatTextToHtml(text) {
+            const inline = (line) => formatChatMarks($('<div>').text(line).html()
+                .replace(CHAT_MD_LINK, '<a href="$2">$1</a>'));
+            let html = '', list = null;
+            const close = () => { if (list) { html += `</${list}>`; list = null; } };
+            String(text).split('\n').forEach((line, i, all) => {
+                const ul = line.match(/^- (.*)$/), ol = line.match(/^\d+\. (.*)$/), al = line.match(/^\[a:(center|right)\] ?(.*)$/);
+                if (al) {
+                    close();
+                    html += `<div style="text-align:${al[1]}">${inline(al[2]) || '<br>'}</div>`;
+                } else if (ul || ol) {
+                    const want = ul ? 'ul' : 'ol';
+                    if (list !== want) { close(); html += `<${want}>`; list = want; }
+                    html += `<li>${inline((ul || ol)[1])}</li>`;
+                } else {
+                    close();
+                    html += inline(line) + (i < all.length - 1 ? '<br>' : '');
+                }
+            });
+            close();
+            return html;
+        }
+
+        function startBoardEdit(messageId) {
+            const m = boardChat.messages.find(x => String(x.id) === String(messageId));
+            if (!m || !isMyEditableMessage(m)) { toastr.warning('This message can no longer be edited.'); loadBoardChat(true); return; }
+            const text = String(m.message ?? '').replace(CHAT_FILE_MARKER, '').trim();
+            boardChat.editing = { id: m.id, hasFiles: CHAT_FILE_MARKER.test(m.message ?? '') };
+            CHAT_FILE_MARKER.lastIndex = 0;
+            $('#boardChatInput').html(chatTextToHtml(text));
+            $('#boardChatEditBar').removeClass('hidden').addClass('flex');
+            autosizeBoardChatInput();
+            const el = document.getElementById('boardChatInput');
+            el.focus();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            range.collapse(false);
+            document.getSelection().removeAllRanges();
+            document.getSelection().addRange(range);
+        }
+
+        function cancelBoardEdit(clearText = true) {
+            if (!boardChat.editing) return;
+            boardChat.editing = null;
+            $('#boardChatEditBar').addClass('hidden').removeClass('flex');
+            if (clearText) { $('#boardChatInput').empty(); autosizeBoardChatInput(); }
+        }
+
+        function unsendBoardMessage(messageId) {
+            if (!confirm('Unsend this message? It will be removed for everyone.')) return;
+            const { doctype, id } = boardChat;
+            $.ajax({ url: `/comments/${doctype}/${id}/${messageId}`, method: 'DELETE', data: { _token: '{{ csrf_token() }}' } })
+                .done(() => {
+                    if (boardChat.editing && String(boardChat.editing.id) === String(messageId)) cancelBoardEdit();
+                    loadBoardThreads();
+                    loadBoardChat(true);
+                })
+                .fail(xhr => { toastr.error(xhr.responseJSON?.message || 'Could not unsend the message.'); loadBoardChat(true); });
+        }
+
         // scrollToEnd: jump to the newest message (opening the tab, or
         // after sending); otherwise only re-renders when something changed.
         function loadBoardChat(scrollToEnd) {
@@ -6200,7 +6349,10 @@
 
                 const finish = () => {
                     if ($('#boardChatList').is(':visible')) markChatRead(boardChat.doctype, boardChat.id, messages);
-                    const sig = messages.map(m => m.id).join(',');
+                    // Edits change the sig; while one of my messages can still be
+                    // edited, a 30s tick re-renders so its Edit/Unsend links expire.
+                    const sig = messages.map(m => `${m.id}:${m.updated_at || ''}`).join(',')
+                        + (messages.some(isMyEditableMessage) ? `|${Math.floor(Date.now() / 30000)}` : '');
                     if (sig === boardChat.sig && !scrollToEnd) return;
                     boardChat.sig = sig;
                     boardChat.messages = messages;
@@ -6285,8 +6437,17 @@
                     html += `<div class="my-4 flex items-center gap-3 text-[0.6875rem] font-medium text-gray-400"><span class="h-px flex-1 bg-gray-100 dark:bg-white/[0.06]"></span>${dayLabel(at)}<span class="h-px flex-1 bg-gray-100 dark:bg-white/[0.06]"></span></div>`;
                 }
 
-                const body = renderChatMessage(m.message, boardChat.attachmentsById);
-                const time = `<span class="text-[0.6875rem] text-gray-400" title="${at.format('DD MMM YYYY HH:mm')}">${at.format('HH:mm')}</span>`;
+                const edited = m.updated_at && m.created_at && dayjs(m.updated_at).diff(dayjs(m.created_at), 'second') > 2;
+                const body = renderChatMessage(m.message, boardChat.attachmentsById)
+                    + (edited ? '<span class="ml-1 text-[0.625rem] italic text-gray-400">edited</span>' : '');
+                const actions = mine && isMyEditableMessage(m)
+                    ? `<div class="mt-0.5 flex items-center gap-2 text-[0.6875rem] text-gray-400">
+                            <button type="button" class="board-msg-edit hover:text-indigo-600" data-id="${m.id}">Edit</button>
+                            <span>·</span>
+                            <button type="button" class="board-msg-del hover:text-red-600" data-id="${m.id}">Unsend</button>
+                       </div>`
+                    : '';
+                const time =`<span class="text-[0.6875rem] text-gray-400" title="${at.format('DD MMM YYYY HH:mm')}">${at.format('HH:mm')}</span>`;
 
                 if (mine) {
                     html += `
@@ -6294,6 +6455,7 @@
                             <div class="flex max-w-[75%] flex-col items-end">
                                 ${grouped ? '' : `<div class="mb-1 flex items-center gap-2">${time}<span class="text-xs font-semibold text-gray-700 dark:text-gray-200">You</span></div>`}
                                 <div class="rounded-2xl ${grouped ? '' : 'rounded-tr-sm'} bg-indigo-50 px-3.5 py-2 text-sm text-gray-800 dark:bg-indigo-500/15 dark:text-gray-100" title="${at.format('DD MMM YYYY HH:mm')}">${body}</div>
+                                ${actions}
                             </div>
                         </div>`;
                 } else {
@@ -6323,34 +6485,193 @@
         }
 
         function renderBoardChatStaged() {
+            renderStagedCards($('#boardChatStagedFiles'), boardChat.staged, 'board', 'board-chat-staged-remove');
+        }
+
+        // Staged files above a composer. Preview boxes: a thumbnail for images,
+        // a first frame for videos, a type badge for everything else.
+        function renderStagedCards($box, files, list, removeClass) {
             const esc = s => $('<div>').text(s ?? '').html();
-            const $box = $('#boardChatStagedFiles').empty()
-                .toggleClass('hidden', !boardChat.staged.length).toggleClass('flex', !!boardChat.staged.length);
-            boardChat.staged.forEach((f, i) => {
+            $box.empty().toggleClass('hidden', !files.length).toggleClass('flex', !!files.length);
+            files.forEach((f, i) => {
                 const tooBig = f.size > 5 * 1024 * 1024;
+                const isImage = /^image\//.test(f.type);
+                const isVideo = /^video\//.test(f.type);
+                const url = (isImage || isVideo) ? stagedPreviewUrl(f) : '';
+                const badge = fileTypeBadge(f.name);
+                const size = f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB';
+                const media = isImage
+                    ? `<img src="${url}" alt="" class="h-full w-full object-cover">`
+                    : isVideo
+                        ? `<video src="${url}#t=0.1" preload="metadata" muted class="h-full w-full object-cover"></video><span class="absolute inset-0 flex items-center justify-center"><i class="fas fa-circle-play text-xl text-white/90 drop-shadow"></i></span>`
+                        : `<span class="flex h-full w-full items-center justify-center text-xs font-extrabold" style="background:${badge.bg};color:${badge.color}">${esc(badge.label)}</span>`;
                 $box.append(`
-                    <span class="inline-flex max-w-[16rem] items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${tooBig ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300'}" title="${tooBig ? 'Over 5MB — will be skipped' : esc(f.name)}">
-                        <i class="fas ${tooBig ? 'fa-triangle-exclamation' : 'fa-paperclip'} text-[0.625rem]"></i>
-                        <span class="truncate">${esc(f.name)}</span>
-                        <button type="button" class="board-chat-staged-remove ml-0.5 opacity-60 hover:opacity-100" data-i="${i}"><i class="fas fa-times text-[0.625rem]"></i></button>
-                    </span>`);
+                    <div data-i="${i}" data-list="${list}" class="board-staged-card group relative w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg border ${tooBig ? 'border-red-300 dark:border-red-500/40' : 'border-gray-200 hover:border-indigo-300 dark:border-white/10'} bg-white dark:bg-white/[0.04]" title="${esc(f.name)}${tooBig ? ' — over 5MB, will be skipped' : ' — click to preview'}">
+                        <div class="relative h-16 w-full overflow-hidden bg-gray-100 dark:bg-black/20">${media}</div>
+                        <div class="px-1.5 py-1">
+                            <p class="truncate text-[0.6875rem] font-medium text-gray-700 dark:text-gray-200">${esc(f.name)}</p>
+                            <p class="text-[0.625rem] ${tooBig ? 'text-red-500' : 'text-gray-400'}">${tooBig ? 'Over 5MB' : size}</p>
+                        </div>
+                        <button type="button" class="${removeClass} absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white opacity-90 hover:bg-black/75" data-i="${i}" title="Remove"><i class="fas fa-times text-[0.5625rem]"></i></button>
+                    </div>`);
             });
         }
 
-        function autosizeBoardChatInput() {
-            const el = document.getElementById('boardChatInput');
+        // Object URLs for the staged previews, one per File.
+        const stagedPreviewUrls = new WeakMap();
+        function stagedPreviewUrl(file) {
+            if (!stagedPreviewUrls.has(file)) stagedPreviewUrls.set(file, URL.createObjectURL(file));
+            return stagedPreviewUrls.get(file);
+        }
+
+        // The composer is a contenteditable (the box grows by itself); this
+        // keeps the placeholder in step and refreshes the B/I/U highlights.
+        // Which composer's editor the toolbar acts on (last one focused or clicked).
+        let activeRte = null;
+        // Staging function per editor id — the toolbar's file/image buttons and
+        // paste hand their files to it.
+        const CHAT_STAGERS = {};
+
+        function syncChatEditor(el) {
             if (!el) return;
-            el.style.height = 'auto';
-            el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+            if (!el.textContent.length && !el.querySelector('img')) el.innerHTML = ''; // drop a stray <br>
+            el.setAttribute('data-empty', el.textContent.length ? 'false' : 'true');
+            refreshChatFmtState();
+        }
+        function autosizeBoardChatInput() { syncChatEditor(document.getElementById('boardChatInput')); }
+
+        function refreshChatFmtState() {
+            const el = activeRte;
+            const inside = el && el.contains(document.getSelection()?.anchorNode);
+            $(el ? $(el).closest('.chat-composer').find('.board-chat-fmt[data-cmd]') : []).each(function () {
+                const on = inside && document.queryCommandState($(this).attr('data-cmd'));
+                $(this).toggleClass('is-on', !!on);
+            });
+        }
+
+        // '#rrggbb' | '#rgb' | 'rgb(r, g, b)' | 'rgba(r, g, b, a)' → [r, g, b, a], or null.
+        function chatRgb(v) {
+            v = String(v || '').trim().toLowerCase();
+            let m = v.match(/^#([0-9a-f]{6})$/);
+            if (m) return [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)).concat(1);
+            m = v.match(/^#([0-9a-f]{3})$/);
+            if (m) return [...m[1]].map(c => parseInt(c + c, 16)).concat(1);
+            m = v.match(/^rgba?\(([^)]+)\)$/);
+            if (m) {
+                const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);
+                return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+            }
+            return null;
+        }
+
+        // The palette name closest to a colour; null for the default text colour.
+        function chatColorName(value) {
+            const c = chatRgb(value);
+            if (!c || c[3] === 0) return null;
+            const dist = (hex) => { const h = chatRgb(hex); return (h[0] - c[0]) ** 2 + (h[1] - c[1]) ** 2 + (h[2] - c[2]) ** 2; };
+            const defaults = ['#1f2937', '#000000', '#111827', '#ffffff', '#f3f4f6', getComputedStyle(activeRte || document.body).color];
+            let best = null, bestD = Math.min(...defaults.map(dist));
+            for (const [name, hex] of Object.entries(CHAT_COLORS)) {
+                const d = dist(hex);
+                if (d < bestD) { bestD = d; best = name; }
+            }
+            return best;
+        }
+
+        // 'sm' | 'lg' | 'xl' | null (normal) from a <font size> or CSS font-size.
+        function chatSizeName(node) {
+            const attr = node.tagName === 'FONT' ? Number(node.getAttribute('size')) : 0;
+            if (attr) return attr <= 2 ? 'sm' : attr >= 6 ? 'xl' : attr >= 4 ? 'lg' : null;
+            const fs = (node.style && node.style.fontSize) || '';
+            if (!fs) return null;
+            const kw = { 'x-small': 'sm', small: 'sm', large: 'lg', 'x-large': 'xl', 'xx-large': 'xl', 'xxx-large': 'xl' }[fs];
+            if (kw) return kw;
+            const px = fs.endsWith('rem') ? parseFloat(fs) * 16 : fs.endsWith('px') ? parseFloat(fs) : NaN;
+            if (isNaN(px)) return null;
+            return px <= 13.5 ? 'sm' : px >= 22 ? 'xl' : px >= 17 ? 'lg' : null;
+        }
+
+        // Editor DOM → the text we store: **bold** *italic* __underline__
+        // ~~strike~~ ==highlight== [c:red]colour[/c] [s:lg]size[/s]
+        // [label](url) links, "- " / "1. " lists, "[a:center] " aligned lines.
+        // Spaces at the edge of a styled run stay outside its marks so the
+        // marks still pair up when rendered.
+        function chatEditorGet(el = document.getElementById('boardChatInput')) {
+            const wrap = (open, close, inner) => {
+                const m = inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
+                return m[2] ? m[1] + open + m[2] + close + m[3] : inner;
+            };
+            const walk = (node) => {
+                if (node.nodeType === 3) return node.nodeValue.replace(/ /g, ' ');
+                if (node.nodeType !== 1) return '';
+                const tag = node.tagName;
+                if (tag === 'BR') return '\n';
+                let inner = '';
+                node.childNodes.forEach(c => { inner += walk(c); });
+                if (tag === 'UL' || tag === 'OL') {
+                    let n = 0;
+                    const items = [...node.children].filter(li => li.tagName === 'LI')
+                        .map(li => `${tag === 'OL' ? ++n + '.' : '-'} ${walk(li).replace(/\n+/g, ' ').trim()}`);
+                    return '\n' + items.join('\n') + '\n';
+                }
+                if (tag === 'A') {
+                    const href = node.getAttribute('href') || '';
+                    const label = inner.trim();
+                    return /^https?:\/\//i.test(href) && label && label !== href ? `[${label.replace(/[\[\]]/g, '')}](${href})` : inner;
+                }
+                const css = node.style || {};
+                const bold = tag === 'B' || tag === 'STRONG' || /^(bold|[6-9]00)$/.test(css.fontWeight || '');
+                const italic = tag === 'I' || tag === 'EM' || css.fontStyle === 'italic';
+                const under = tag === 'U' || /underline/.test(css.textDecoration || css.textDecorationLine || '');
+                const strike = tag === 'S' || tag === 'STRIKE' || tag === 'DEL' || /line-through/.test(css.textDecoration || css.textDecorationLine || '');
+                const bg = chatRgb(css.backgroundColor);
+                const mark = tag === 'MARK' || (bg && bg[3] > 0);
+                const size = chatSizeName(node);
+                const color = chatColorName(tag === 'FONT' && node.getAttribute('color') ? node.getAttribute('color') : css.color);
+                if (under) inner = wrap('__', '__', inner);
+                if (strike) inner = wrap('~~', '~~', inner);
+                if (italic) inner = wrap('*', '*', inner);
+                if (bold) inner = wrap('**', '**', inner);
+                if (mark) inner = wrap('==', '==', inner);
+                if (size) inner = wrap(`[s:${size}]`, '[/s]', inner);
+                if (color) inner = wrap(`[c:${color}]`, '[/c]', inner);
+                if ((tag === 'DIV' || tag === 'P') && node !== el) {
+                    const align = css.textAlign === 'center' || css.textAlign === 'right' ? css.textAlign : '';
+                    const line = inner.replace(/^\n|\n$/g, '');
+                    // Block children (Enter in some browsers) start a new line.
+                    return '\n' + (align && line.trim() ? `[a:${align}] ` : '') + line;
+                }
+                return inner;
+            };
+            return walk(el).replace(/\n{3,}/g, '\n\n').replace(/^\n+|\s+$/g, '');
         }
 
         function sendBoardChat() {
             const $btn = $('#boardChatSendBtn');
             const key = boardChatKey();
-            const val = $('#boardChatInput').val().trim();
-            if (!key || (!val && !boardChat.staged.length) || $btn.prop('disabled')) return;
+            const val = chatEditorGet();
+            if (!key || (!val && !boardChat.staged.length && !boardChat.editing) || $btn.prop('disabled')) return;
 
             const { doctype, id } = boardChat;
+
+            // Saving an edit: text only, the message's files stay.
+            if (boardChat.editing) {
+                if (!val && !boardChat.editing.hasFiles) { toastr.warning('The message is empty — use Unsend to remove it.'); return; }
+                $btn.prop('disabled', true);
+                $.ajax({ url: `/comments/${doctype}/${id}/${boardChat.editing.id}`, method: 'PUT', data: { comment: val, _token: '{{ csrf_token() }}' } })
+                    .done(() => {
+                        if (key !== boardChatKey()) return;
+                        cancelBoardEdit();
+                        loadBoardThreads();
+                        loadBoardChat(false);
+                    })
+                    .fail(xhr => {
+                        toastr.error(xhr.responseJSON?.message || 'Could not save the edit.');
+                        if (xhr.status === 403) { cancelBoardEdit(); loadBoardChat(true); }
+                    })
+                    .always(() => $btn.prop('disabled', false));
+                return;
+            }
             const tooBig = boardChat.staged.filter(f => f.size > 5 * 1024 * 1024);
             if (tooBig.length) {
                 toastr.warning(`Not sent (over 5MB): ${tooBig.map(f => f.name).join(', ')}`);
@@ -6368,7 +6689,7 @@
                         if (doctype === 'TSK' || doctype === 'TTK') boardThreads.cardsStale = true;
                         loadBoardThreads(); // moves this chat to the top
                         if (key !== boardChatKey()) return;
-                        $('#boardChatInput').val('');
+                        $('#boardChatInput').empty();
                         autosizeBoardChatInput();
                         boardChat.staged = [];
                         renderBoardChatStaged();
@@ -6387,19 +6708,47 @@
         }
 
         $(function () {
-            // Registered before the Enter-to-send keydown below, so an open
-            // @mention dropdown gets Enter first (it stops propagation).
+            // Registered before the Enter handler below, so an open @mention
+            // dropdown gets Enter first (it stops propagation).
             attachMentionAutocomplete({ inputSelector: '#boardChatInput', fetchUrlFn: boardChatMentionUrl });
+            // The task / project popup's chat — a Task has its own
+            // mentionable-users URL, a Project another.
+            attachMentionAutocomplete({
+                inputSelector: '#projectCommentInput',
+                fetchUrlFn: () => {
+                    if (!PM_ENTITY_ID) return null;
+                    return currentDetailTaskId
+                        ? `${currentTaskApiBase}/${currentDetailTaskId}/mentionable-users`
+                        : `{{ url('projects') }}/${PM_ENTITY_ID}/mentionable-users`;
+                },
+            });
 
-            $(document).on('keydown', '#boardChatInput', function (e) {
-                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            // Both composers: Enter = new line; only the send button (or
+            // Ctrl+Enter) sends. data-send says which send function is theirs.
+            $(document).on('keydown', '.chat-rte', function (e) {
+                if (e.key === 'Enter' && !e.isComposing) {
+                    if (e.ctrlKey || e.metaKey) {
+                        e.preventDefault();
+                        return this.dataset.send === 'entity' ? window.sendEntityComment() : sendBoardChat();
+                    }
+                    // Inside a list Enter adds the next item (twice leaves the list).
+                    const node = document.getSelection().anchorNode;
+                    if ((node?.nodeType === 1 ? node : node?.parentElement)?.closest('li')) return;
                     e.preventDefault();
-                    sendBoardChat();
+                    document.execCommand('insertLineBreak');
+                } else if (e.key === 'Escape') {
+                    if (this.dataset.send === 'entity') { if (window.cancelEntityEdit()) e.preventDefault(); }
+                    else if (boardChat.editing) { e.preventDefault(); cancelBoardEdit(); }
                 }
             });
-            $(document).on('input', '#boardChatInput', autosizeBoardChatInput);
+            $(document).on('input', '.chat-rte', function () { syncChatEditor(this); });
+            document.addEventListener('selectionchange', refreshChatFmtState);
+            $(document).on('focusin mousedown', '.chat-composer', function () { activeRte = $(this).find('.chat-rte')[0]; });
 
             $('#boardChatSendBtn').on('click', sendBoardChat);
+            $(document).on('click', '.board-msg-edit', function () { startBoardEdit($(this).attr('data-id')); });
+            $(document).on('click', '.board-msg-del', function () { unsendBoardMessage($(this).attr('data-id')); });
+            $('#boardChatEditCancel').on('click', () => cancelBoardEdit());
 
             $('#boardThreadList').on('click', '.board-thread', function () {
                 selectBoardThread($(this).attr('data-doctype'), $(this).attr('data-id'));
@@ -6409,32 +6758,258 @@
             $('#boardChatBackBtn').on('click', showBoardThreadPane);
             $('#boardChatOpenTaskBtn').on('click', openBoardChatTask);
 
-            $('#boardChatMentionBtn').on('click', function () {
-                const $input = $('#boardChatInput');
-                const val = $input.val();
-                $input.val(val + (val && !/\s$/.test(val) ? ' @' : '@')).trigger('input').focus();
+            // ── Composer toolbar (shared by both composers) ────────────────
+            // Mousedown on any toolbar control is cancelled so the editor
+            // keeps its selection; the action then runs on that selection.
+            const chatEditor = () => activeRte || document.getElementById('boardChatInput');
+            const chatBox = () => $(chatEditor()).closest('.chat-composer');
+            const chatEsc = s => $('<div>').text(s ?? '').html();
+            const runChatCmd = (cmd, value = null) => {
+                chatEditor().focus();
+                document.execCommand(cmd, false, value);
+                syncChatEditor(chatEditor());
+            };
+            $(document).on('mousedown', '.board-chat-fmt, .chat-menu-btn, .cc-hilite, #boardChatMenu', e => {
+                if (!$(e.target).closest('.cc-link-bar').length) e.preventDefault();
             });
 
-            const stage = (files) => {
+            // B / I / U / S / lists (Ctrl+B/I/U work natively too).
+            $(document).on('click', '.board-chat-fmt[data-cmd]', function () { runChatCmd($(this).attr('data-cmd')); });
+
+            // Highlight toggles a yellow marker on the selection.
+            $(document).on('click', '.cc-hilite', function () {
+                chatEditor().focus();
+                const now = chatRgb(document.queryCommandValue('hiliteColor') || document.queryCommandValue('backColor'));
+                runChatCmd('hiliteColor', now && now[3] > 0 ? 'transparent' : '#fde68a');
+            });
+
+            const insertChatMention = () => {
+                const el = chatEditor();
+                el.focus();
+                // Caret to the end when nothing is selected, then type the @
+                // so the mention list opens.
+                const sel = document.getSelection();
+                if (!sel.rangeCount || !el.contains(sel.anchorNode)) {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    range.collapse(false);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+                const text = el.textContent;
+                document.execCommand('insertText', false, text && !/\s$/.test(text) ? ' @' : '@');
+            };
+
+            const clearChatFormatting = () => {
+                chatEditor().focus();
+                document.execCommand('removeFormat');
+                document.execCommand('unlink');
+                document.execCommand('justifyLeft');
+                syncChatEditor(chatEditor());
+            };
+
+            // ── Link bar ──
+            let chatLinkRange = null;
+            const openChatLinkBar = () => {
+                const sel = document.getSelection();
+                chatLinkRange = sel.rangeCount && chatEditor().contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+                chatBox().find('.cc-link-bar').removeClass('hidden').addClass('flex');
+                chatBox().find('.cc-link-url').val('').trigger('focus');
+            };
+            const closeChatLinkBar = () => {
+                chatBox().find('.cc-link-bar').addClass('hidden').removeClass('flex');
+                chatEditor().focus();
+            };
+            const applyChatLink = () => {
+                let url = chatBox().find('.cc-link-url').val().trim();
+                if (!url) return closeChatLinkBar();
+                if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+                url = url.replace(/["<>\s]/g, c => encodeURIComponent(c));
+                chatBox().find('.cc-link-bar').addClass('hidden').removeClass('flex');
+                chatEditor().focus();
+                const sel = document.getSelection();
+                if (chatLinkRange) { sel.removeAllRanges(); sel.addRange(chatLinkRange); }
+                if (sel.isCollapsed) document.execCommand('insertHTML', false, `<a href="${url}">${chatEsc(url)}</a>&nbsp;`);
+                else document.execCommand('createLink', false, url);
+                syncChatEditor(chatEditor());
+            };
+            $(document).on('click', '.cc-link-apply', applyChatLink);
+            $(document).on('click', '.cc-link-cancel', closeChatLinkBar);
+            $(document).on('keydown', '.cc-link-url', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); applyChatLink(); }
+                else if (e.key === 'Escape') { e.preventDefault(); closeChatLinkBar(); }
+            });
+            $(document).on('keydown', '.chat-rte', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openChatLinkBar(); }
+            });
+
+            // ── Dropdown menus: emoji, size, colour, alignment, more ──
+            // Emoji picker: every single-codepoint emoji the browser knows,
+            // generated from Unicode ranges (first group to claim one keeps it).
+            const CHAT_EMOJI_GROUPS = [
+                ['Smileys', '😀', [[0x1F600, 0x1F644], [0x1F910, 0x1F917], [0x1F920, 0x1F925], [0x1F927, 0x1F92F], [0x1F970, 0x1F97A], [0x1F9D0, 0x1F9D0]]],
+                ['People & gestures', '👋', [[0x1F440, 0x1F450], [0x1F466, 0x1F487], [0x1F4AA, 0x1F4AA], [0x1F590, 0x1F596], [0x1F645, 0x1F64F], [0x1F918, 0x1F91F], [0x1F926, 0x1F926], [0x1F930, 0x1F939], [0x1F9B0, 0x1F9BF], [0x1F9D1, 0x1F9DF], [0x261D, 0x261D], [0x270A, 0x270D], [0x26F9, 0x26F9]]],
+                ['Animals & nature', '🐶', [[0x1F400, 0x1F43F], [0x1F980, 0x1F9AE], [0x1F300, 0x1F344], [0x1F490, 0x1F490], [0x1F4A5, 0x1F4A9]]],
+                ['Food & drink', '🍔', [[0x1F345, 0x1F37F], [0x1F32D, 0x1F32F], [0x1F950, 0x1F96F], [0x1F9C0, 0x1F9CB]]],
+                ['Activities', '⚽', [[0x1F380, 0x1F393], [0x1F3A0, 0x1F3CA], [0x1F3CF, 0x1F3D3], [0x1F3F8, 0x1F3F9], [0x1F93A, 0x1F94F], [0x1F9E8, 0x1F9E9], [0x26BD, 0x26BE], [0x265F, 0x265F], [0x1F004, 0x1F004], [0x1F0CF, 0x1F0CF]]],
+                ['Travel & places', '🚗', [[0x1F680, 0x1F6FF], [0x1F3D4, 0x1F3F0], [0x1F5FA, 0x1F5FF], [0x26F0, 0x26FA], [0x2708, 0x2708]]],
+                ['Symbols', '❤️', [[0x2600, 0x2BFF], [0x1F493, 0x1F4A0], [0x1F4AF, 0x1F4AF], [0x1F500, 0x1F506], [0x1F518, 0x1F53D], [0x1F7E0, 0x1F7EB], [0x1F170, 0x1F251], [0x203C, 0x2049], [0x2122, 0x2139], [0x2194, 0x21AA], [0x231A, 0x23FA], [0x24C2, 0x24C2], [0x25AA, 0x25FE], [0x2934, 0x2935], [0x3030, 0x303D], [0x3297, 0x3299]]],
+                ['Objects', '💡', [[0x1F4A1, 0x1F4FF], [0x1F507, 0x1F517], [0x1F5A4, 0x1F5F9], [0x1F9E0, 0x1F9FF], [0x1FA70, 0x1FAFF]]],
+            ];
+            let chatEmojiHtml = null;
+            const buildChatEmojiHtml = () => {
+                const seen = new Set();
+                let tabs = '', sections = '';
+                CHAT_EMOJI_GROUPS.forEach(([name, icon, ranges], gi) => {
+                    let buttons = '';
+                    ranges.forEach(([from, to]) => {
+                        for (let cp = from; cp <= to; cp++) {
+                            if (seen.has(cp) || cp < 0x100) continue;
+                            let ch = String.fromCodePoint(cp);
+                            if (!/\p{Emoji}/u.test(ch)) continue;
+                            seen.add(cp);
+                            if (!/\p{Emoji_Presentation}/u.test(ch)) ch += '️';
+                            buttons += `<button type="button" class="flex h-8 w-8 items-center justify-center rounded-md text-xl hover:bg-gray-100 dark:hover:bg-white/10" data-act="emoji" data-v="${ch}">${ch}</button>`;
+                        }
+                    });
+                    if (!buttons) return;
+                    tabs += `<button type="button" title="${name}" data-emoji-tab="${gi}" class="flex h-7 w-7 items-center justify-center rounded-md text-base hover:bg-gray-100 dark:hover:bg-white/10">${icon}</button>`;
+                    sections += `<div data-emoji-section="${gi}"><p class="px-1 pb-1 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-400">${name}</p><div class="grid grid-cols-8 gap-0.5">${buttons}</div></div>`;
+                });
+                return `<div class="w-80"><div class="flex items-center justify-between border-b border-gray-100 pb-1 dark:border-white/10">${tabs}</div>`
+                    + `<div id="boardChatEmojiScroll" class="custom-scrollbar relative max-h-64 overflow-y-auto pr-1">${sections}</div></div>`;
+            };
+            const menuItem = 'chat-menu-item flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/10';
+            const CHAT_MENUS = {
+                emoji: () => chatEmojiHtml ??= buildChatEmojiHtml(),
+                size: () => [['sm', 'Small', '0.8125rem'], ['normal', 'Normal', '0.875rem'], ['lg', 'Large', '1.1875rem'], ['xl', 'Huge', '1.5rem']].map(([k, label, fs]) =>
+                    `<button type="button" class="${menuItem}" data-act="size" data-v="${k}" style="font-size:${fs}">${label}</button>`).join(''),
+                color: () => `<div class="grid grid-cols-4 gap-1.5 p-1">${Object.entries(CHAT_COLORS).map(([k, hex]) =>
+                    `<button type="button" class="h-6 w-6 rounded-full ring-1 ring-black/10" style="background:${hex}" title="${k}" data-act="color" data-v="${k}"></button>`).join('')}
+                    <button type="button" class="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 text-[0.625rem] text-gray-500 ring-1 ring-black/10 dark:bg-white/10" title="Default colour" data-act="color" data-v="default"><i class="fas fa-ban"></i></button></div>`,
+                align: () => [['left', 'Align left', 'fa-align-left'], ['center', 'Center', 'fa-align-center'], ['right', 'Align right', 'fa-align-right']].map(([k, label, icon]) =>
+                    `<button type="button" class="${menuItem}" data-act="align" data-v="${k}"><i class="fas ${icon} w-4 text-gray-400"></i>${label}</button>`).join(''),
+                more: () => [['link', 'Add link', 'fa-link'], ['mention', 'Mention someone', 'fa-at'], ['clear', 'Clear formatting', 'fa-eraser']].map(([k, label, icon]) =>
+                    `<button type="button" class="${menuItem}" data-act="more" data-v="${k}"><i class="fas ${icon} w-4 text-gray-400"></i>${label}</button>`).join(''),
+            };
+            const CHAT_ACTIONS = {
+                emoji: v => runChatCmd('insertText', v),
+                size: v => runChatCmd('fontSize', { sm: '2', normal: '3', lg: '5', xl: '6' }[v]),
+                color: v => runChatCmd('foreColor', v === 'default' ? getComputedStyle(chatEditor()).color : CHAT_COLORS[v]),
+                // (chatEditor() = whichever composer the toolbar click came from)
+                align: v => runChatCmd({ left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight' }[v]),
+                more: v => ({ link: openChatLinkBar, mention: insertChatMention, clear: clearChatFormatting })[v](),
+            };
+
+            const $chatMenu = $('<div id="boardChatMenu" class="fixed z-[10060] hidden rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg dark:border-white/10 dark:bg-[#0f172a]"></div>').appendTo('body');
+            let chatMenuFor = null;
+            const closeChatMenu = () => { $chatMenu.addClass('hidden'); chatMenuFor = null; };
+            $(document).on('click', '.chat-menu-btn', function () {
+                const kind = $(this).attr('data-menu');
+                if (chatMenuFor === this) return closeChatMenu();
+                chatMenuFor = this;
+                $chatMenu.html(CHAT_MENUS[kind]()).removeClass('hidden');
+                // Above the button (the composer sits at the bottom); below when there's no room.
+                const at = this.getBoundingClientRect();
+                const w = $chatMenu.outerWidth(), h = $chatMenu.outerHeight();
+                $chatMenu.css({
+                    left: Math.max(8, Math.min(at.left, window.innerWidth - w - 8)),
+                    top: at.top - h - 6 < 8 ? at.bottom + 6 : at.top - h - 6,
+                });
+            });
+            $chatMenu.on('click', '[data-act]', function () {
+                const action = $(this).attr('data-act'), value = String($(this).attr('data-v'));
+                closeChatMenu();
+                CHAT_ACTIONS[action](value);
+            });
+            // Category tabs jump to their section of the emoji list.
+            $chatMenu.on('click', '[data-emoji-tab]', function () {
+                const $scroll = $('#boardChatEmojiScroll');
+                const section = $scroll.find(`[data-emoji-section="${$(this).attr('data-emoji-tab')}"]`)[0];
+                if (section) $scroll.stop().animate({ scrollTop: section.offsetTop }, 150);
+            });
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest('#boardChatMenu, .chat-menu-btn').length) closeChatMenu();
+            });
+            $(document).on('keydown', function (e) { if (e.key === 'Escape') closeChatMenu(); });
+            $(window).on('resize', closeChatMenu);
+
+            // Images over 5MB are shrunk (resized + re-encoded) to fit; videos
+            // and other files can't be converted in the browser and stay too big.
+            const CHAT_MAX_BYTES = 5 * 1024 * 1024;
+            const shrinkImage = (file) => new Promise(resolve => {
+                if (file.size <= CHAT_MAX_BYTES || !/^image\/(png|jpe?g|webp|bmp)$/i.test(file.type)) return resolve(file);
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    let scale = Math.min(1, 4096 / Math.max(img.width, img.height));
+                    const attempt = () => {
+                        const c = document.createElement('canvas');
+                        c.width = Math.round(img.width * scale);
+                        c.height = Math.round(img.height * scale);
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#fff';
+                        ctx.fillRect(0, 0, c.width, c.height);
+                        ctx.drawImage(img, 0, 0, c.width, c.height);
+                        c.toBlob(blob => {
+                            if (!blob) return resolve(file);
+                            if (blob.size <= CHAT_MAX_BYTES || scale < 0.2) {
+                                const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                                return resolve(blob.size <= CHAT_MAX_BYTES ? new File([blob], name, { type: 'image/jpeg' }) : file);
+                            }
+                            scale *= 0.8;
+                            attempt();
+                        }, 'image/jpeg', 0.85);
+                    };
+                    attempt();
+                };
+                img.src = url;
+            });
+
+            const stage = async (files) => {
                 if (!files.length) return;
-                boardChat.staged = boardChat.staged.concat(files).slice(0, 10);
+                const key = boardChatKey();
+                const ready = await Promise.all(files.map(shrinkImage));
+                if (key !== boardChatKey()) return; // switched chats while shrinking
+                boardChat.staged = boardChat.staged.concat(ready).slice(0, 10);
                 renderBoardChatStaged();
             };
-            $('#boardChatAttachBtn').on('click', () => $('#boardChatFileInput').trigger('click'));
-            $('#boardChatFileInput').on('change', function () {
-                stage(Array.from(this.files));
+            // Each composer hands its files to its own stager (board / popup).
+            CHAT_STAGERS.boardChatInput = stage;
+            window.chatShrinkImage = shrinkImage;
+            const stagerOf = (el) => CHAT_STAGERS[$(el).closest('.chat-composer').find('.chat-rte').attr('id')];
+            $(document).on('click', '.cc-attach', function () { $(this).closest('.chat-composer').find('.cc-file').trigger('click'); });
+            $(document).on('click', '.cc-image', function () { $(this).closest('.chat-composer').find('.cc-media').trigger('click'); });
+            $(document).on('change', '.cc-file, .cc-media', function () {
+                stagerOf(this)?.(Array.from(this.files));
                 this.value = '';
             });
-            $('#boardChatInput').on('paste', function (e) {
+            $(document).on('paste', '.chat-rte', function (e) {
                 const files = Array.from(e.originalEvent.clipboardData?.files || []);
-                if (!files.length) return; // plain text / links paste normally
                 e.preventDefault();
-                stage(files.map(f => f.name === 'image.png'
+                if (!files.length) {
+                    // Text only — drop the source's fonts/colours, keep line breaks.
+                    const text = e.originalEvent.clipboardData?.getData('text/plain') || '';
+                    if (text) document.execCommand('insertText', false, text);
+                    return;
+                }
+                // Pasted screenshots all arrive as "image.png" — give them a unique name.
+                CHAT_STAGERS[this.id]?.(files.map(f => f.name === 'image.png'
                     ? new File([f], `pasted-${dayjs().format('YYYYMMDD-HHmmss')}.png`, { type: f.type })
                     : f));
             });
+            // Click a staged file's box to preview it before sending.
+            $(document).on('click', '.board-staged-card', function (e) {
+                if ($(e.target).closest('.board-chat-staged-remove, .chat-staged-remove').length) return;
+                const list = $(this).attr('data-list') === 'entity' ? stagedChatFiles : boardChat.staged;
+                const f = list[$(this).data('i')];
+                if (f) openFilePreview(f.name, stagedPreviewUrl(f));
+            });
             $(document).on('click', '.board-chat-staged-remove', function () {
-                boardChat.staged.splice($(this).data('i'), 1);
+                const [removed] = boardChat.staged.splice($(this).data('i'), 1);
+                if (removed && stagedPreviewUrls.has(removed)) { URL.revokeObjectURL(stagedPreviewUrls.get(removed)); stagedPreviewUrls.delete(removed); }
                 renderBoardChatStaged();
             });
 
@@ -6666,7 +7241,7 @@
                 // Lets the server tell "cleared every tag" apart from "didn't send tags".
                 serialized += '&tags_submitted=1';
                 // Lets the server tell "cleared every PIC" apart from "didn't send PICs".
-                if (currentTaskDoctype === 'TSK' && !picsLocked) serialized += '&pic_submitted=1';
+                if (!picsLocked) serialized += '&pic_submitted=1';
 
                 $.ajax({
                     url, method,
@@ -6969,53 +7544,24 @@
                 $('#filePreviewBody').empty(); // stop any playing <video>
             });
 
-            // ── Chat ── mentionable-users lives at a different URL shape for
-            // a Task/Team-Task (nested under its own tasks API) than for a
-            // Project, so branch on whether a Task is currently open.
-            attachMentionAutocomplete({
-                inputSelector: '#projectCommentInput',
-                fetchUrlFn: () => {
-                    if (!PM_ENTITY_ID) return null;
-                    return currentDetailTaskId
-                        ? `${currentTaskApiBase}/${currentDetailTaskId}/mentionable-users`
-                        : `{{ url('projects') }}/${PM_ENTITY_ID}/mentionable-users`;
-                },
-            });
-
-            $('#projectMentionBtn').on('click', function () {
-                const $input = $('#projectCommentInput');
-                const val = $input.val();
-                $input.val(val + (val && !val.endsWith(' ') ? ' @' : '@')).trigger('input').focus();
-            });
-
-            // ── Chat file sharing: pick via the paperclip or paste straight
-            // into the input; files go to this item's Files tab on Send and
+            // ── Chat (task / project popup) ── Same rich composer as the Message
+            // tab (partials/chat-composer). Its @mention list and toolbar are
+            // wired in the first $(function) above; files picked, pasted or
+            // added with the toolbar go to this item's Files tab on Send and
             // the message links to them. ──
-            const stageChatFiles = (files) => {
+            const stageChatFiles = async (files) => {
                 if (!files.length) return;
-                stagedChatFiles = stagedChatFiles.concat(files).slice(0, 10);
+                const key = currentEntityKey();
+                const ready = await Promise.all(files.map(window.chatShrinkImage));
+                if (key !== currentEntityKey()) return; // switched item while shrinking
+                stagedChatFiles = stagedChatFiles.concat(ready).slice(0, 10);
                 renderStagedChatFiles();
             };
-
-            $('#projectAttachChatBtn').on('click', () => $('#chatFileInput').trigger('click'));
-
-            $('#chatFileInput').on('change', function () {
-                stageChatFiles(Array.from(this.files));
-                this.value = '';
-            });
-
-            $('#projectCommentInput').on('paste', function (e) {
-                const files = Array.from(e.originalEvent.clipboardData?.files || []);
-                if (!files.length) return; // plain text / links paste normally
-                e.preventDefault();
-                // Pasted screenshots all arrive as "image.png" — give them a unique name.
-                stageChatFiles(files.map(f => f.name === 'image.png'
-                    ? new File([f], `pasted-${dayjs().format('YYYYMMDD-HHmmss')}.png`, { type: f.type })
-                    : f));
-            });
+            CHAT_STAGERS.projectCommentInput = stageChatFiles;
 
             $(document).on('click', '.chat-staged-remove', function () {
-                stagedChatFiles.splice($(this).data('i'), 1);
+                const [removed] = stagedChatFiles.splice($(this).data('i'), 1);
+                if (removed && stagedPreviewUrls.has(removed)) { URL.revokeObjectURL(stagedPreviewUrls.get(removed)); stagedPreviewUrls.delete(removed); }
                 renderStagedChatFiles();
             });
 
@@ -7023,12 +7569,72 @@
                 openFilePreview($(this).data('name'), $(this).data('url'), $(this).data('id'));
             });
 
-            $('#projectPostCommentBtn').on('click', function () {
-                const $btn = $(this);
-                const val = $('#projectCommentInput').val().trim();
-                if ((!val && !stagedChatFiles.length) || !PM_ENTITY_ID || $btn.prop('disabled')) return;
+            // ── Edit / unsend your own message for 5 minutes ──
+            let entityEditing = null; // { id, key, hasFiles }
+            const entityEditor = () => document.getElementById('projectCommentInput');
+
+            // Returns whether an edit was open.
+            window.cancelEntityEdit = (clearText = true) => {
+                if (!entityEditing) return false;
+                entityEditing = null;
+                $('#entityChatEditBar').addClass('hidden').removeClass('flex');
+                if (clearText) { $(entityEditor()).empty(); syncChatEditor(entityEditor()); }
+                return true;
+            };
+            $('#entityChatEditCancel').on('click', () => window.cancelEntityEdit());
+
+            $(document).on('click', '.entity-msg-edit', function () {
+                const m = entityCommentsCache.find(x => String($(this).attr('data-id')) === String(x.id));
+                if (!m || !isMyEditableMessage(m)) { toastr.warning('This message can no longer be edited.'); loadEntityComments(); return; }
+                const text = String(m.message ?? '').replace(CHAT_FILE_MARKER, '').trim();
+                CHAT_FILE_MARKER.lastIndex = 0;
+                entityEditing = { id: m.id, key: currentEntityKey(), hasFiles: /\[\[file:\d+\|/.test(m.message ?? '') };
+                $(entityEditor()).html(chatTextToHtml(text));
+                $('#entityChatEditBar').removeClass('hidden').addClass('flex');
+                syncChatEditor(entityEditor());
+                const el = entityEditor();
+                el.focus();
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                range.collapse(false);
+                document.getSelection().removeAllRanges();
+                document.getSelection().addRange(range);
+            });
+
+            $(document).on('click', '.entity-msg-del', function () {
+                if (!confirm('Unsend this message? It will be removed for everyone.')) return;
+                const id = $(this).attr('data-id');
+                $.ajax({ url: `/comments/${PM_ENTITY_DOCTYPE}/${PM_ENTITY_ID}/${id}`, method: 'DELETE', data: { _token: '{{ csrf_token() }}' } })
+                    .done(() => {
+                        if (entityEditing && String(entityEditing.id) === String(id)) window.cancelEntityEdit();
+                        loadEntityComments();
+                    })
+                    .fail(xhr => { toastr.error(xhr.responseJSON?.message || 'Could not unsend the message.'); loadEntityComments(); });
+            });
+
+            window.sendEntityComment = function () {
+                const $btn = $('#projectPostCommentBtn');
+                const val = chatEditorGet(entityEditor());
+                if (!PM_ENTITY_ID || $btn.prop('disabled')) return;
 
                 const doctype = PM_ENTITY_DOCTYPE, entityId = PM_ENTITY_ID;
+
+                // Saving an edit: text only, the message's files stay.
+                if (entityEditing) {
+                    if (entityEditing.key !== currentEntityKey()) { window.cancelEntityEdit(); return; }
+                    if (!val && !entityEditing.hasFiles) { toastr.warning('The message is empty — use Unsend to remove it.'); return; }
+                    $btn.prop('disabled', true);
+                    $.ajax({ url: `/comments/${doctype}/${entityId}/${entityEditing.id}`, method: 'PUT', data: { comment: val, _token: '{{ csrf_token() }}' } })
+                        .done(() => { window.cancelEntityEdit(); loadEntityComments(); })
+                        .fail(xhr => {
+                            toastr.error(xhr.responseJSON?.message || 'Could not save the edit.');
+                            if (xhr.status === 403) { window.cancelEntityEdit(); loadEntityComments(); }
+                        })
+                        .always(() => $btn.prop('disabled', false));
+                    return;
+                }
+
+                if (!val && !stagedChatFiles.length) return;
                 const tooBig = stagedChatFiles.filter(f => f.size > 5 * 1024 * 1024);
                 if (tooBig.length) {
                     toastr.warning(`Not sent (over 5MB): ${tooBig.map(f => f.name).join(', ')}`);
@@ -7042,7 +7648,8 @@
                     if (!val && !attachmentIds.length) { $btn.prop('disabled', false); return; }
                     $.post(`/comments/${doctype}/${entityId}`, { comment: val, attachment_ids: attachmentIds, _token: '{{ csrf_token() }}' })
                         .done(() => {
-                            $('#projectCommentInput').val('');
+                            $(entityEditor()).empty();
+                            syncChatEditor(entityEditor());
                             stagedChatFiles = [];
                             renderStagedChatFiles();
                             loadEntityComments();
@@ -7058,7 +7665,8 @@
                     if (!res) { $btn.prop('disabled', false); return; } // upload failed — keep text & files staged
                     postComment(res.uploaded_ids || []);
                 });
-            });
+            };
+            $('#projectPostCommentBtn').on('click', window.sendEntityComment);
         });
     </script>
     @endpush
