@@ -1270,7 +1270,8 @@ class DocumentNotificationService
                         'message'    => $waiting->count() . ' vendor evaluation(s) are waiting for you' . ($overdue ? " ({$overdue} overdue)." : '.'),
                         'cpnyid'     => null,
                         'url'        => '/evaluasivendor',
-                        'by'         => null,
+                        'href'       => '/evaluasivendor',
+                        'by'       => null,
                         'updated_at' => $today->copy()->setTime(7, 30),
                     ]]);
                 }

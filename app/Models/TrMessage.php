@@ -46,6 +46,18 @@ class TrMessage extends Model
     // Message text with file markers turned into "📎 name" — for notifications/previews.
     public static function plainText(?string $message): string
     {
-        return trim(preg_replace(self::FILE_MARKER_PATTERN, '📎 $2', (string) $message));
+        $text = preg_replace(self::FILE_MARKER_PATTERN, '📎 $2', (string) $message);
+        // Chat formatting: [c:red]…[/c] colour, [s:lg]…[/s] size, [a:center] alignment,
+        // [label](url) links, then **bold**, __underline__, ~~strike~~, ==highlight==, *italic*.
+        $text = preg_replace('/\[(?:c|s):\w+\]|\[\/(?:c|s)\]|^\[a:(?:center|right)\] ?/m', '', $text);
+        $text = preg_replace('/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/', '$1', $text);
+        $text = preg_replace('/~~(?=\S)(.+?)(?<=\S)~~/s', '$1', $text);
+        $text = preg_replace('/==(?=\S)(.+?)(?<=\S)==/s', '$1', $text);
+        $text = preg_replace('/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/s', '$1', $text);
+        $text = preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*/s', '$1', $text);
+        $text = preg_replace('/__(?=\S)(.+?)(?<=\S)__/s', '$1', $text);
+        $text = preg_replace('/(?<![*\w])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?!\*)/u', '$1', $text);
+
+        return trim($text);
     }
 }

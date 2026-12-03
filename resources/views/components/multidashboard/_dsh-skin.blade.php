@@ -91,8 +91,8 @@
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td { padding: .625rem .75rem; vertical-align: middle; white-space: nowrap; font-size: .8125rem; color: var(--dsh-muted); }
     /* columns: 1 doc id, 2 created at, 3 company, 4 dept, 5 purpose, 6 created by, 7 date, 8 status, 9 private note */
     /* dept and creator get the width of their longest value on one line; purpose has a fixed share and wraps, so the spare width spreads over the others */
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:is(:nth-child(4), :nth-child(6)) { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
-    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) > td:nth-child(5) { width: 26%; min-width: 14rem; white-space: normal; overflow-wrap: anywhere; font-weight: 500; color: var(--dsh-fg); }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr > td:is(:nth-child(5), :nth-child(7)) { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+    :is(#dashboardCardList, #whCardList, #approvalCardList) tbody tr:not(.dsh-group) > td:nth-child(6) { width: 26%; min-width: 14rem; white-space: normal; overflow-wrap: anywhere; font-weight: 500; color: var(--dsh-fg); }
 
     /* the document number is a button in the theme color (!important: the scripts put dark pill classes on it) */
     :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > :is(a, span) {
@@ -204,4 +204,7 @@
         :is(#dashboardCardList, #whCardList, #approvalCardList) tbody td:nth-child(1) > a { transition: none !important; transform: none !important; }
     }
 </style>
+<script>
+    window.DOCTYPE_NAMES = @json(collect($doctypes ?? [])->pluck('doctype_descr', 'doctype')->all());
+</script>
 <script defer src="{{ asset('assets/js/multidashboard/dsh-skin.js') }}?v={{ file_exists(public_path('assets/js/multidashboard/dsh-skin.js')) ? filemtime(public_path('assets/js/multidashboard/dsh-skin.js')) : time() }}"></script>

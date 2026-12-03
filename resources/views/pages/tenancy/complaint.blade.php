@@ -3,6 +3,7 @@
         $cards = [
             ['C', 'Jobs', '🆕', 'yellow'],
             ['P', 'On Progress', '🛠️', 'blue'],
+            ['W', 'Transfer to WO', '🔧', 'violet'],
             ['D', 'Completed', '✅', 'green'],
             ['X', 'Cancelled', '❌', 'cancel'],
             ['ALL', 'All', '📦', 'all'],
@@ -10,7 +11,7 @@
     @endphp
 
     <div class="max-w-9xl mx-auto w-full p-2" x-data="complaintLog()">
-        <div class="mb-3 grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        <div class="mb-3 grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             @foreach ($cards as [$key, $label, $icon, $tone])
                 <x-status-card :key="$key" :label="$label" :icon="$icon" :tone="$tone" />
             @endforeach
@@ -46,6 +47,7 @@
                         <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="px-4 py-3 text-center font-medium" style="text-align:center">Action</th>
                             <th class="px-4 py-3 text-left font-medium">Complaint No</th>
+                            <th class="px-4 py-3 text-left font-medium">WO No</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Site</th>
                             <th class="px-4 py-3 text-left font-medium">Tenant</th>
@@ -135,6 +137,34 @@
                             </div>
                         </div>
 
+                        {{-- Update Data prompt (Category) --}}
+                        <div x-show="edit" x-cloak class="absolute inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" @keydown.escape.stop="edit = false; err = ''">
+                            <div class="w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#111827]" @click.outside="edit = false; err = ''">
+                                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-white/10">
+                                    <h3 class="text-base font-semibold text-gray-900 dark:text-white">Update Data</h3>
+                                    <button type="button" @click="edit = false; err = ''" class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-black/5 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                                <div class="space-y-4 px-6 py-5">
+                                    <div>
+                                        <label class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Category</label>
+                                        <select x-model="editCat" class="h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
+                                            <option value="">— Select category —</option>
+                                            @foreach ($categories as $cat)
+                                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <p x-show="err" x-text="err" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:bg-red-500/10 dark:text-red-400"></p>
+                                </div>
+                                <div class="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/70 px-6 py-4 dark:border-white/10 dark:bg-white/[0.02]">
+                                    <button type="button" @click="edit = false; err = ''" class="h-10 rounded-lg border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-transparent dark:text-gray-300">Back</button>
+                                    <button type="button" :disabled="busy" @click="saveEdit()" class="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-6 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+                                        <i class="fa-solid" :class="busy ? 'fa-circle-notch fa-spin' : 'fa-floppy-disk'"></i><span>Save</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         {{-- Header --}}
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3.5 dark:border-white/[0.06]">
                             <div class="flex min-w-0 items-center gap-3">
@@ -156,6 +186,7 @@
                                     <div x-show="menu" x-cloak x-transition.opacity class="absolute right-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-white/[0.06] dark:bg-[#111827]">
                                         <button type="button" x-show="detail.status === 'C'" @click="menu = false; ask = 'process'; err = ''; actDate = ''; notes = ''; $nextTick(() => $refs.askNotes && $refs.askNotes.focus())" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-blue-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-xs text-blue-600 dark:bg-blue-500/20"><i class="fa-solid fa-play"></i></span>Process Complaint</button>
                                         <button type="button" x-show="detail.status === 'P'" @click="menu = false; ask = 'complete'; err = ''; $nextTick(() => $refs.askNotes && $refs.askNotes.focus())" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-green-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-green-100 text-xs text-green-600 dark:bg-green-500/20"><i class="fa-solid fa-check"></i></span>Completed</button>
+                                        <button type="button" @click="menu = false; editCat = String(detail.categoryid || ''); err = ''; edit = true" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-sky-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 text-xs text-sky-600 dark:bg-sky-500/20"><i class="fa-solid fa-pen"></i></span>Update Data</button>
                                         <a x-show="!hasWo()" :href="'{{ url('/createwos') }}?complaint=' + detail.eid" target="_blank" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-violet-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-xs text-violet-600 dark:bg-violet-500/20"><i class="fa-solid fa-share-from-square"></i></span>Transfer to WO</a>
                                         <div class="my-1 border-t border-gray-100 dark:border-white/10"></div>
                                         <button type="button" @click="menu = false; ask = 'cancel'; err = ''; $nextTick(() => $refs.askNotes && $refs.askNotes.focus())" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-red-50 dark:hover:bg-white/5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-xs text-red-600 dark:bg-red-500/20"><i class="fa-solid fa-xmark"></i></span>Cancel</button>
@@ -236,7 +267,7 @@
                                                         </div>
                                                         <span class="shrink-0 rounded-full px-3 py-1 text-[0.6875rem] font-bold uppercase" :class="tl(a.type).chip" x-text="tl(a.type).tag"></span>
                                                     </div>
-                                                    <div x-show="a.note" class="mt-3 whitespace-pre-line break-words rounded-lg border px-3 py-2 text-sm" :class="tl(a.type).box" x-text="a.note"></div>
+                                                    <div x-show="a.note" class="mt-3 whitespace-pre-line break-words rounded-lg border px-3 py-2 text-sm" :class="tl(a.type).box" x-html="noteHtml(a.note)"></div>
                                                 </div>
                                             </div>
                                         </template>
@@ -313,7 +344,7 @@
     <script>
         function complaintLog() {
             const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const cols = ['', 'complaintnbr', 'complaintdate', 'sitename', 'storename', 'category', 'description', 'created_user', 'status'];
+            const cols = ['', 'complaintnbr', 'woid', 'complaintdate', 'sitename', 'storename', 'category', 'description', 'created_user', 'status'];
             // status pill colours follow the status cards (W = transferred to WO)
             const tones = { C: 'yellow', P: 'blue', W: 'purple', D: 'green', X: 'red' };
             const pills = {
@@ -343,6 +374,22 @@
                 },
 
                 nowLocal() { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); },
+                edit: false, editCat: '',
+                async saveEdit() {
+                    if (!this.editCat) { this.err = 'Please select a category.'; return; }
+                    this.err = ''; this.busy = true;
+                    try {
+                        const res = await fetch('{{ url('/tenant-support/complaint') }}/' + this.detail.eid + '/update', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                            body: JSON.stringify({ category: this.editCat }),
+                        });
+                        const j = await res.json();
+                        if (!res.ok) { this.err = j.message || 'Failed.'; return; }
+                        this.detail = j.data; this.edit = false;
+                        this.reload();
+                    } catch (e) { this.err = 'Network error.'; } finally { this.busy = false; }
+                },
                 hasWo() { return (this.detail?.activities || []).some(a => a.type === 'Transfer to WO'); },
                 async confirmAsk() {
                     if (this.ask !== 'process' && !this.notes.trim()) { this.err = 'Please fill the notes.'; return; }
@@ -363,9 +410,16 @@
                         'WO On Progress': { circle: 'bg-amber-500', icon: 'fa-screwdriver-wrench', title: 'WO On Progress', tag: 'WO', chip: 'bg-amber-100 text-amber-700', box: 'border-amber-200 bg-amber-50 text-amber-700' },
                         'WO Completed': { circle: 'bg-emerald-500', icon: 'fa-check', title: 'WO Completed', tag: 'WO', chip: 'bg-emerald-100 text-emerald-700', box: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
                         'WO Cancelled': { circle: 'bg-rose-500', icon: 'fa-ban', title: 'WO Cancelled', tag: 'WO', chip: 'bg-rose-100 text-rose-600', box: 'border-rose-200 bg-rose-50 text-rose-600' },
+                        Update: { circle: 'bg-sky-500', icon: 'fa-pen', title: 'Data Updated', tag: 'Update', chip: 'bg-sky-100 text-sky-700', box: 'border-sky-200 bg-sky-50 text-sky-700' },
                         Message: { circle: 'bg-indigo-500',icon: 'fa-comment', title: 'Message', tag: 'Message', chip: 'bg-indigo-100 text-indigo-700', box: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
                     };
                     return m[t] || { circle: 'bg-slate-400', icon: 'fa-circle-info', title: '', tag: 'Info', chip: 'bg-slate-100 text-slate-600', box: 'border-slate-200 bg-slate-50 text-slate-600' };
+                },
+                /** Timeline note with WO numbers linked to the WO detail (opens in a new tab). */
+                noteHtml(text) {
+                    const eids = this.detail?.wo_eids || {};
+                    return this.esc(text).replace(/WO\d+/gi, w => eids[w.toUpperCase()]
+                        ? `<a href="{{ url('/showwos') }}/${eids[w.toUpperCase()]}" target="_blank" class="font-semibold underline decoration-dotted underline-offset-2 hover:decoration-solid">${w}</a>` : w);
                 },
                 esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
                 msgHtml(text, mine) {
@@ -478,6 +532,9 @@
                             { data: null, orderable: false, className: 'text-center dt-body-center', render: (v, t, r) => r.status === 'C'
                                 ? `<button type="button" class="${window.listCls.action.blue}"><i class="fa-solid fa-play text-[0.625rem]"></i>Process</button>` : '' },
                             { data: 'complaintnbr', render: v => `<span class="${window.listCls.doc}">${window.listDocText(esc(v))}</span>` },
+                            { data: 'woid', render: (v, t, r) => !v ? '—' : (r.wo_eid
+                                ? `<a href="{{ url('/showwos') }}/${r.wo_eid}" target="_blank" class="wo-link ${window.listCls.doc}">${window.listDocText(esc(v))}</a>`
+                                : `<span class="${window.listCls.doc}">${window.listDocText(esc(v))}</span>`) },
                             { data: 'complaintdate', render: v => esc(String(v || '').substring(0, 16)) },
                             { data: 'sitename', render: (v, t, r) => esc(v || r.siteid || '—') },
                             { data: 'storename', render: v => esc(v || '—') },
@@ -487,12 +544,25 @@
                             { data: 'status', render: (v, t, r) => window.listBadge(tones[v] || 'slate', esc(r.status_label), true) },
                         ],
                     });
-                    $('#complaintTable tbody').on('click', 'tr', function () {
+                    $('#complaintTable tbody').on('click', 'tr', function (e) {
+                        if ($(e.target).closest('a.wo-link').length) return; // WO link opens the WO, not the popup
                         const r = dt.row(this).data();
                         if (r) self.open(r);
                     });
                     // ?open={eid} (Dashboard Tenant Relation): show that complaint's popup right away
-                    const openEid = new URLSearchParams(location.search).get('open');
+                    const base = '{{ url('/tenant-support/complaint') }}';
+                    const pathEid = location.pathname.replace(/\/+$/, '').split('/').pop();
+                    const openEid = new URLSearchParams(location.search).get('open')
+                        || (location.pathname.replace(/\/+$/, '') !== new URL(base).pathname ? pathEid : null);
+                    // Keep the address bar in step with the popup: /tenant-support/complaint/{eid} while open
+                    this.$watch('detail', d => {
+                        const want = d && d.eid ? base + '/' + d.eid : base;
+                        if (location.origin + location.pathname !== want) history.pushState({}, '', want);
+                    });
+                    window.addEventListener('popstate', () => {
+                        const p = location.pathname.replace(/\/+$/, '');
+                        if (p === new URL(base).pathname) self.detail = null;
+                    });
                     if (openEid) {
                         fetch('{{ url('/tenant-support/complaint') }}/' + encodeURIComponent(openEid), { headers: { Accept: 'application/json' } })
                             .then(r => r.ok ? r.json() : null)

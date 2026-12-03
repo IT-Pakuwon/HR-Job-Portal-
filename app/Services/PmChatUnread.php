@@ -94,7 +94,7 @@ class PmChatUnread
 
             // Whole boards: locks and chat audiences follow parent Tasks.
             foreach ($model::whereIn($boardColumn, $unreadBoards->all())->whereIn('status', $statuses)->get()->groupBy($boardColumn) as $boardId => $tasks) {
-                $canOpen = $doctype === 'TSK' ? TrProjectTask::accessMap($tasks, $user) : null;
+                $canOpen = $model::accessMap($tasks, $user);
                 $audiences = PmChatAccess::audiences($doctype, $tasks);
                 $byId = $tasks->keyBy('task_id');
 

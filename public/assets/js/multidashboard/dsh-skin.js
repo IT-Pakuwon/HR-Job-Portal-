@@ -149,6 +149,22 @@
             table.dataset.dsh = '1';
             const body = table.tBodies[0];
             if (!body) return;
+            // "Document" column (type name, e.g. CS = Budget) right after Doc ID
+            const idHead = table.querySelector('th[data-sort="docid"]');
+            if (idHead && idHead.cellIndex === 0) {
+                const th = document.createElement('th');
+                th.className = idHead.className;
+                th.textContent = 'Document';
+                idHead.after(th);
+                const names = window.DOCTYPE_NAMES || {};
+                [...body.rows].forEach(tr => {
+                    const code = (tr.cells[0]?.textContent.trim().match(/^[A-Za-z]+/) || [''])[0].toUpperCase();
+                    const td = document.createElement('td');
+                    td.className = 'whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300';
+                    td.textContent = names[code] || '-';
+                    tr.cells[0].after(td);
+                });
+            }
             const heads = [...table.querySelectorAll('th')];
             const dateHead = heads.find(th => th.dataset.sort === 'date');
             const waiting = !!dateHead && dateHead.textContent.includes('Since');

@@ -13,7 +13,7 @@
         </div>
 
         <button id="btnAddDashboardCard" class="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white">
-            + Add Card
+            + Add Task
         </button>
     </div>
 

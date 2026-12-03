@@ -32,7 +32,10 @@ class EvaluasiVendorController extends Controller
         return route('showevaluasivendor', Hashids::encode($id));
     }
 
-    public const STATUSES = ['P' => 'On Progress', 'R' => 'Rejected', 'D' => 'Revised', 'C' => 'Completed'];
+    /** Vendor Jobs only list SPK / contract periods ending on or after this date. */
+    public const JOBS_FROM = '2026-11-01';
+
+    public const STATUSES =['P' => 'On Progress', 'R' => 'Rejected', 'D' => 'Revised', 'C' => 'Completed'];
 
     private function scopeEvaluasi($query, string $prefix = '')
     {
@@ -53,23 +56,45 @@ class EvaluasiVendorController extends Controller
             .$lookup('tr_sppt', 'spptid').", {$table}.created_by) as created_by";
     }
 
-    private function sources()
+    /** Creator per SPPB/SPPJ/SPPK/SPPT number, looked up once for the rows on the page instead of per source row. */
+    private function sppbjktCreators(array $ids): array
     {
+        $ids = array_values(array_unique(array_filter($ids)));
+        $map = [];
+        if (!$ids) {
+            return $map;
+        }
+        foreach ([['tr_sppb', 'sppbid'], ['tr_sppj', 'sppjid'], ['tr_sppk', 'sppkid'], ['tr_sppt', 'spptid']] as [$table, $key]) {
+            foreach (DB::connection('pgsql')->table($table)->whereIn($key, $ids)->pluck('created_by', $key) as $id => $by) {
+                $map[$id] ??= $by;
+            }
+        }
+        return $map;
+    }
+
+    private function sources(bool $withCreator = false)
+    {
+        $creator = fn (string $table) => $withCreator ? $this->sppbjktCreator($table) : "{$table}.created_by as created_by";
         $earliestEndDate = Carbon::now('Asia/Jakarta')->subDays(30)->toDateString();
-        $po = TrPO::query()->selectRaw("id as source_id, 'SPK' as source_type, ponbr as document_no, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, spkstartworkingdate as start_date, spkendtworkingdate as end_date, ".$this->sppbjktCreator('tr_po').", status, NULL::int as period_no, NULL::int as first_period_no, spkstartworkingdate as work_start, spkendtworkingdate as work_end")
+        $po = TrPO::query()->selectRaw("id as source_id, 'SPK' as source_type, ponbr as document_no, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, spkstartworkingdate as start_date, spkendtworkingdate as end_date, ".$creator('tr_po').", status, NULL::int as period_no, NULL::int as first_period_no, spkstartworkingdate as work_start, spkendtworkingdate as work_end")
             ->where('potype', 'SPK')->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
-            ->whereDate('spkendtworkingdate', '>=', $earliestEndDate);
+            ->whereDate('spkendtworkingdate', '>=', $earliestEndDate)
+            ->whereDate('spkendtworkingdate', '>=', self::JOBS_FROM)
+            // SPK can only be evaluated once the work has ended (and up to 30 days after): not-yet-ended SPKs are not jobs.
+            ->whereDate('spkendtworkingdate', '<', Carbon::now('Asia/Jakarta')->toDateString());
         // KONTRAK: one row per already-ended, unfilled 30-day period (period_no). first_period_no is the earliest one of the
         // contract: only that one may be filled, later periods are listed but blocked until the earlier ones are done.
-        $kontrak = TrKontrak::query()->selectRaw("id, kontrakid, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, startdate::date as sd, enddate::date as ed, ".$this->sppbjktCreator('tr_kontrak').", status")
+        $kontrak = TrKontrak::query()->selectRaw("id, kontrakid, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, startdate::date as sd, enddate::date as ed, ".$creator('tr_kontrak').", status")
             ->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
             ->whereDate('enddate', '>=', $earliestEndDate);
         $contract = DB::connection('pgsql')->query()->fromSub($kontrak, 'k')
             ->crossJoin(DB::raw('LATERAL generate_series(1, CEIL((k.ed - k.sd + 1) / 30.0)::int) AS g(n)'))
             ->whereRaw('LEAST(k.sd + 30 * g.n - 1, k.ed) < CURRENT_DATE')
+            // Only periods ending on/after the cut-off; applied before the window so the earliest shown period is the one to fill.
+            ->whereRaw('LEAST(k.sd + 30 * g.n - 1, k.ed) >= ?', [self::JOBS_FROM])
             ->whereRaw("NOT EXISTS (SELECT 1 FROM tr_vendor_perfomance e WHERE e.vendor_perfomance_type = 'KONTRAK' AND e.ponbr = k.kontrakid
                 AND e.cpny_id IS NOT DISTINCT FROM k.cpny_id AND e.deleted_at IS NULL AND e.vendor_perfomance_start_date::date = k.sd + 30 * (g.n - 1))")
-            ->selectRaw("k.id as source_id, 'KONTRAK' as source_type, k.kontrakid as document_no, k.sppbjktid, k.cpny_id, k.department_id, k.vendorid, k.vendorname, k.keperluan, (k.sd + 30 * (g.n - 1)) as start_date, LEAST(k.sd + 30 * g.n - 1, k.ed) as end_date, k.created_by, k.status, g.n as period_no, MIN(g.n) OVER (PARTITION BY k.id) as first_period_no, k.sd as work_start, k.ed as work_end");
+            ->selectRaw("k.id as source_id, 'KONTRAK' as source_type, k.kontrakid as document_no, k.sppbjktid, k.cpny_id, k.department_id, k.vendorid, k.vendorname, k.keperluan, (k.sd + 30 * (g.n - 1)) as start_date, LEAST(k.sd + 30 * g.n - 1, k.ed) as end_date, k.created_by, k.status, g.n as period_no, MIN(g.n) OVER (PARTITION BY k.id, k.cpny_id, k.department_id, k.sppbjktid) as first_period_no, k.sd as work_start, k.ed as work_end");
         return $this->scopeEvaluasi(DB::connection('pgsql')->query()->fromSub($po->unionAll($contract), 'jobs'), 'jobs.');
     }
 
@@ -81,9 +106,9 @@ class EvaluasiVendorController extends Controller
             ->whereNotNull('refnbr')->distinct()->pluck('refnbr')->all();
     }
 
-    private function jobs()
+    private function jobs(bool $withCreator = false)
     {
-        $sources = $this->sources();
+        $sources = $this->sources($withCreator);
         if (!request()->user()->isPrimaryAdmin()) {
             $sources->whereIn('jobs.sppbjktid', $this->level1Sppbjkt());
         }
@@ -208,7 +233,10 @@ class EvaluasiVendorController extends Controller
             'end_date' => 'nullable|date_format:Y-m-d'.($request->filled('start_date') ? '|after_or_equal:start_date' : ''),
         ]);
         $jobs = ($filters['scope'] ?? 'jobs') === 'jobs';
-        $query = $jobs ? $this->jobs() : $this->evaluations();
+        $search = mb_substr(trim((string) $request->input('search.value', '')), 0, 200);
+        // The SPP-document creator is only needed inside the query to search/sort by it; otherwise it is resolved for the page rows below.
+        $creatorInQuery = $jobs && ($search !== '' || (int) $request->input('order.0.column', -1) === 12);
+        $query = $jobs ? $this->jobs($creatorInQuery) : $this->evaluations();
         $status = ['onprogress' => 'P', 'rejected' => 'R', 'revised' => 'D', 'completed' => 'C'][$filters['scope'] ?? 'jobs'] ?? null;
         if ($status) {
             $query->where('status', $status);
@@ -230,7 +258,7 @@ class EvaluasiVendorController extends Controller
         if (!empty($filters['end_date'])) {
             $query->whereDate($endColumn, '<=', $filters['end_date']);
         }
-        $search = mb_substr(trim((string) $request->input('search.value', '')), 0, 200);
+        $unfiltered = empty($filters['vendor']) && empty($filters['source_type']) && empty($filters['start_date']) && empty($filters['end_date']) && $search === '';
         if ($search !== '') {
             $query->where(function ($q) use ($search, $documentColumn, $jobs) {
                 if ($jobs) {
@@ -244,7 +272,7 @@ class EvaluasiVendorController extends Controller
                 }
             });
         }
-        $filtered = (clone $query)->count();
+        $filtered = $unfiltered ? $total : (clone $query)->count();
         $columns = [1 => $typeColumn, 2 => $documentColumn, 3 => $startColumn, 4 => $startColumn, 5 => $jobs ? 'sppbjktid' : $documentColumn, 6 => 'cpny_id', 7 => 'department_id', 8 => 'vendorname',
             9 => 'keperluan', 10 => $startColumn, 11 => $endColumn, 12 => 'created_by', 13 => 'status'];
         if ($jobs && !$request->has('order.0.column')) {
@@ -257,6 +285,12 @@ class EvaluasiVendorController extends Controller
         $rows = $query->orderBy($jobs ? 'source_id' : 'id')
             ->offset(max(0, (int) $request->input('start', 0)))
             ->limit(min(100, max(1, (int) $request->input('length', 10))))->get();
+        if ($jobs && !$creatorInQuery) {
+            $creators = $this->sppbjktCreators($rows->pluck('sppbjktid')->all());
+            foreach ($rows as $row) {
+                $row->created_by = $creators[$row->sppbjktid] ?? $row->created_by;
+            }
+        }
         $names = \App\Models\User::whereIn('username', $rows->pluck('created_by')->filter()->unique()->values())
             ->pluck('name', 'username');
         // Saved evaluations: derive the contract period (30-day blocks) and the contract range from the contract itself.
@@ -299,7 +333,8 @@ class EvaluasiVendorController extends Controller
             ->whereNull('deleted_at')->whereIn('status', ['P', 'C']);
         $earliestEndDate = Carbon::now('Asia/Jakarta')->subDays(30)->toDateString();
         if ($type === 'SPK') {
-            $query->where('potype', 'SPK')->whereDate('spkendtworkingdate', '>=', $earliestEndDate);
+            $query->where('potype', 'SPK')->whereDate('spkendtworkingdate', '>=', $earliestEndDate)
+                ->whereDate('spkendtworkingdate', '<', Carbon::now('Asia/Jakarta')->toDateString());
         } else {
             $query->whereDate('enddate', '>=', $earliestEndDate);
         }

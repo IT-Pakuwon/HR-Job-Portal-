@@ -993,6 +993,61 @@
             `;
         }
 
+        let feedbackAttendees = [];
+
+        // Clicking a stat card lists the people behind that number.
+        const fbTone = {
+            all: { text: 'text-sky-700 dark:text-sky-300', soft: 'bg-sky-50 dark:bg-sky-500/10', icon: '🎓' },
+            filled: { text: 'text-emerald-700 dark:text-emerald-300', soft: 'bg-emerald-50 dark:bg-emerald-500/10', icon: '📝' },
+            notfilled: { text: 'text-amber-700 dark:text-amber-300', soft: 'bg-amber-50 dark:bg-amber-500/10', icon: '⏳' },
+        };
+
+        function closeFeedbackListModal() { $('#feedbackListModal').remove(); $(document).off('keydown.fbList'); }
+
+        $(document).on('click', '[data-fb-list]', function () {
+            const kind = $(this).data('fb-list');
+            const titles = { all: 'Total Attended', filled: 'Filled Feedback', notfilled: 'Not Filled Yet' };
+            const rows = feedbackAttendees.filter((a) => kind === 'all' || (kind === 'filled' ? a.filled : !a.filled));
+            const esc = (s) => $('<div>').text(s ?? '').html();
+            const tone = fbTone[kind];
+            const initials = (n) => (n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+            const badge = (a) => kind !== 'all' ? '' : (a.filled
+                ? '<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Filled</span>'
+                : '<span class="rounded-full bg-amber-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">Not yet</span>');
+
+            const list = rows.length
+                ? rows.map((a) => `
+                    <li class="flex items-center gap-4 px-6 py-3">
+                        <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full text-sm font-bold ${tone.soft} ${tone.text}">${esc(initials(a.name))}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="truncate text-[0.9375rem] font-semibold text-gray-900 dark:text-white">${esc(a.name)}</div>
+                            <div class="truncate text-xs text-gray-400">${[a.name !== a.username ? esc(a.username) : '', esc(a.department || '')].filter(Boolean).join(' · ')}</div>
+                        </div>
+                        ${badge(a)}
+                    </li>`).join('')
+                : '<li class="px-5 py-10 text-center text-sm text-gray-400">No one in this list.</li>';
+
+            closeFeedbackListModal();
+            $('body').append(`
+                <div id="feedbackListModal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+                    <div class="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800">
+                        <div class="flex items-center justify-between gap-4 border-b border-gray-100 px-5 py-3 dark:border-gray-700">
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg text-sm ${tone.soft}">${tone.icon}</span>
+                                <h2 class="text-sm font-bold text-gray-900 dark:text-white">${titles[kind]}</h2>
+                                <span class="rounded-full px-2 py-0.5 text-xs font-bold ${tone.soft} ${tone.text}">${rows.length}</span>
+                            </div>
+                            <button type="button" data-fb-close class="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-white">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+                        </div>
+                        <ul class="divide-y divide-gray-100 overflow-y-auto dark:divide-gray-700/60">${list}</ul>
+                    </div>
+                </div>`);
+            $('#feedbackListModal').on('click', function (e) { if (e.target === this || $(e.target).closest('[data-fb-close]').length) closeFeedbackListModal(); });
+            $(document).on('keydown.fbList', function (e) { if (e.key === 'Escape') closeFeedbackListModal(); });
+        });
+
         function loadFeedback() {
             if (!selectedEventId) return;
 
@@ -1031,16 +1086,16 @@
 
                 $('#feedbackStats').html(`
                     <div class="eventStatGrid">
-                        <div class="eventStat eventStat--blue">
+                        <div class="eventStat eventStat--blue cursor-pointer" data-fb-list="all" title="Click to see the list">
                             <span class="eventStatIcon">🎓</span>
                             <div><div class="eventStatValue">${attendedTotal}</div><div class="eventStatLabel">Total Attended</div></div>
                         </div>
-                        <div class="eventStat eventStat--green">
+                        <div class="eventStat eventStat--green cursor-pointer" data-fb-list="filled" title="Click to see the list">
                             <span class="eventStatIcon">📝</span>
                             <div><div class="eventStatValue">${filled}</div><div class="eventStatLabel">Filled Feedback</div></div>
                             <span class="eventStatPct">${filledPct}%</span>
                         </div>
-                        <div class="eventStat eventStat--amber">
+                        <div class="eventStat eventStat--amber cursor-pointer" data-fb-list="notfilled" title="Click to see the list">
                             <span class="eventStatIcon">⏳</span>
                             <div><div class="eventStatValue">${notFilled}</div><div class="eventStatLabel">Not Filled Yet</div></div>
                             <span class="eventStatPct">${attendedTotal ? 100 - filledPct : 0}%</span>
@@ -1052,6 +1107,7 @@
                     </div>
                 `);
 
+                feedbackAttendees = res.attendees || [];
                 $('#exportFeedbackBtn').attr('href', routeUrl('feedbackExport', selectedEventId));
 
                 const questions = res.questions || [];

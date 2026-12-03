@@ -777,7 +777,8 @@
                     })
                     .done(function(res) {
                         toastr.success(res.message || "WO created successfully!");
-                        window.location.href = "/wos";
+                        // From a complaint: go back to that complaint (its popup opens), otherwise the WO list
+                        window.location.href = @json(!empty($complaint) ? url('/tenant-support/complaint/' . $complaint['eid']) : '/wos');
                     })
                     .fail(function(xhr) {
                         if (xhr.status === 422 && xhr.responseJSON?.errors) {
@@ -845,11 +846,15 @@
             $('#cancelBtn').on('click', function() {
                 if (confirm('Batalkan pembuatan WO ini? Perubahan belum disimpan.')) {
                     // sesuaikan: history back atau route index
+                    @if (!empty($complaint))
+                    window.location.href = @json(url('/tenant-support/complaint/' . $complaint['eid']));
+                    @elseif (true)
                     if (document.referrer) {
                         window.history.back();
                     } else {
                         window.location.href = "/wos";
                     }
+                    @endif
                 }
             });
         });

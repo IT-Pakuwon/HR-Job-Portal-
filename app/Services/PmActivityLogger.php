@@ -164,10 +164,10 @@ class PmActivityLogger
             return $taskIds;
         }
 
-        // Only Project Tasks can be private.
+        // is_locked: a private Task's chat is assignees only.
         [$model, $scopeColumn, $columns] = $scopeType === 'PROJECT'
             ? [TrProjectTask::class, 'project_id', ['task_id', 'parent_task_id', 'created_by', 'is_locked']]
-            : [TrTeamTask::class, 'team_id', ['task_id', 'parent_task_id', 'created_by']];
+            : [TrTeamTask::class, 'team_id', ['task_id', 'parent_task_id', 'created_by', 'is_locked']];
 
         // The whole board, so every task's parents are at hand.
         $audiences = PmChatAccess::audiences($taskDoctype,

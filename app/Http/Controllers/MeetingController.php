@@ -3352,4 +3352,21 @@ class MeetingController extends Controller
             'meeting2'
         ));
     }
+
+    public function showRoomTvAll($id)
+    {
+        $roommeet = MsMeetingRoom::query()
+            ->where('room_id', $id)
+            ->firstOrFail();
+
+        $meetings = TrMeeting::query()
+            ->where('room_id', $roommeet->room_id)
+            ->where('status', '!=', 'X')
+            ->whereDate('start_meeting_time', now()->format('Y-m-d'))
+            ->orderBy('start_meeting_time')
+            ->get();
+
+        return view('pages.meeting.tv-room-potrait', compact('roommeet', 'meetings'));
+    }
+
 }

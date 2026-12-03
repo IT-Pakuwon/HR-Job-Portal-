@@ -37,7 +37,7 @@
                     foreach ($kids as $kid) {
                         $children[] = ['label' => $kid->menu_name, 'url' => $railRouteUrl($kid->menu_route), 'active' => $railRouteOn($kid->menu_route), 'children' => []];
                     }
-                    $nodes[] = ['label' => $menu->menu_name, 'url' => null, 'active' => collect($children)->contains('active', true), 'children' => $children];
+                    $nodes[] = ['label' => $menu->menu_name, 'icon' => $menu->menu_icon, 'url' => null, 'active' => collect($children)->contains('active', true), 'children' => $children];
                 }
             }
 
@@ -163,7 +163,10 @@
                                                         <span>{{ $n['label'] }}</span>
                                                     </a>
                                                 @else
-                                                    <p class="sbr-fly__group">{{ $n['label'] }}</p>
+                                                    <p class="sbr-fly__group">
+                                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{ !empty($n['icon']) ? $n['icon'] : 'M3 7.5A1.5 1.5 0 0 1 4.5 6h4.38a1.5 1.5 0 0 1 1.06.44l1.12 1.12a1.5 1.5 0 0 0 1.06.44H19.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z' }}" /></svg>
+                                                        <span>{{ $n['label'] }}</span>
+                                                    </p>
                                                     @foreach ($n['children'] as $c)
                                                         <a href="{{ $c['url'] }}" class="sbr-fly__link {{ $c['active'] ? 'is-active' : '' }}"><span>{{ $c['label'] }}</span></a>
                                                     @endforeach
@@ -204,14 +207,30 @@
 
         function paint() {
             const r = header.getBoundingClientRect();
-            let el = document.elementFromPoint(r.left + 3, Math.min(window.innerHeight - 1, r.bottom + 3));
-            while (el && el !== document.documentElement) {
-                const c = getComputedStyle(el).backgroundColor;
-                if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) {
-                    header.style.setProperty('background-color', c, 'important');
-                    return;
+            // Skip overlays (fixed/absolute-positioned backdrops, modals, loaders) and any translucent colour:
+            // copying a "black at 40%" backdrop made the header look permanently dimmed.
+            const stack = document.elementsFromPoint(r.left + 3, Math.min(window.innerHeight - 1, r.bottom + 3));
+            const main = document.querySelector('body > main');
+            for (const start of stack) {
+                if (main && !main.contains(start) && start !== document.body) continue;
+                let el = start, overlay = false;
+                for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+                    if (getComputedStyle(n).position === 'fixed') { overlay = true; break; }
                 }
-                el = el.parentElement;
+                if (overlay) continue;
+                while (el && el !== document.documentElement) {
+                    const c = getComputedStyle(el).backgroundColor;
+                    const m = c && c.match(/^rgba?\(([^)]+)\)$/);
+                    if (m) {
+                        const p = m[1].split(/[,/\s]+/).filter(Boolean);
+                        const alpha = p.length > 3 ? parseFloat(p[3]) : 1;
+                        if (alpha >= 1) {
+                            header.style.setProperty('background-color', c, 'important');
+                            return;
+                        }
+                    }
+                    el = el.parentElement;
+                }
             }
             header.style.removeProperty('background-color');   // nothing painted: the stylesheet fallback applies
         }
