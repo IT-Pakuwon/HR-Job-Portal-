@@ -188,7 +188,7 @@
 
             {{-- TABS --}}
             {{-- Only a Team/Project board has views to switch between; the landing list has none. --}}
-            <div x-show="(teams.length || projects.length) && (teamId || projectId)" class="flex shrink-0 items-center gap-1 border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06]">
+            <div x-show="(teams.length || projects.length) && (teamId || projectId)" class="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06] [&>button]:shrink-0 [&>button]:whitespace-nowrap">
                 <button @click="tab = 'kanban'; renderTab()"
                     :class="tab === 'kanban' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
                     class="rounded-t-lg px-4 py-2 text-sm font-medium" x-text="(teamId || projectId) ? 'By Kanban' : 'List'">By Kanban</button>
@@ -244,9 +244,9 @@
                      Chat tab; a Task's is the same as its detail popup's.
                      Narrow screens show one of the two at a time.
                      Driven by openBoardChat() below. --}}
-                <div id="messagePanel" class="hidden h-full">
+                <div id="messagePanel" class="@container hidden h-full">
                     <div class="flex h-full overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.06] dark:bg-gray-900">
-                    <aside id="boardThreadPane" class="flex w-full shrink-0 flex-col border-gray-100 dark:border-white/[0.06] md:flex md:w-80 md:border-r">
+                    <aside id="boardThreadPane" class="flex w-full shrink-0 flex-col border-gray-100 dark:border-white/[0.06] @2xl:flex @2xl:w-80 @2xl:border-r">
                         <div class="shrink-0 border-b border-gray-100 p-3 dark:border-white/[0.06]">
                             <div class="flex items-center gap-2 rounded-full bg-gray-50 px-3 dark:bg-white/[0.04]">
                                 <i class="fas fa-magnifying-glass text-xs text-gray-400"></i>
@@ -256,9 +256,9 @@
                         </div>
                         <div id="boardThreadList" class="custom-scrollbar flex-1 overflow-y-auto"></div>
                     </aside>
-                    <div id="boardChatPane" class="relative hidden min-w-0 flex-1 flex-col md:flex">
+                    <div id="boardChatPane" class="relative hidden min-w-0 flex-1 flex-col @2xl:flex">
                         <div class="flex shrink-0 items-center gap-3 border-b border-gray-100 px-4 py-3 dark:border-white/[0.06]">
-                            <button type="button" id="boardChatBackBtn" title="Back to chats" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-50 dark:hover:bg-white/10 md:hidden">
+                            <button type="button" id="boardChatBackBtn" title="Back to chats" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-50 dark:hover:bg-white/10 @2xl:hidden">
                                 <i class="fas fa-arrow-left text-xs"></i>
                             </button>
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
@@ -6160,9 +6160,11 @@
                 }
                 renderBoardChatHeader();
                 renderBoardThreads();
-            }).fail(() => {
+            }).fail(xhr => {
                 if (stale() || boardThreads.loaded) return;
-                $('#boardThreadList').append('<p class="px-4 py-3 text-center text-xs text-red-500">Could not load task chats.</p>');
+                console.error('chat-threads failed', xhr.status, xhr.responseText?.slice(0, 500));
+                const why = xhr.responseJSON?.message || (xhr.status ? `HTTP ${xhr.status}` : 'no connection');
+                $('#boardThreadList').append(`<p class="px-4 py-3 text-center text-xs text-red-500">Could not load task chats.<br><span class="text-gray-400">${$('<div>').text(why).html()}</span></p>`);
                 boardThreads.html = '';
             });
         }

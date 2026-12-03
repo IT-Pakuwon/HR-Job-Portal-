@@ -9,9 +9,9 @@
         .chat-rte { overflow-wrap: anywhere; word-break: break-word; line-height: 1.5; }
         .chat-rte ul { list-style: disc; padding-left: 1.4rem; margin: .15rem 0; }
         .chat-rte ol { list-style: decimal; padding-left: 1.4rem; margin: .15rem 0; }
-        .chat-rte a { color: #4f46e5; text-decoration: underline; }
-        .board-chat-fmt.is-on { background: #eef2ff; color: #4f46e5; }
-        .dark .board-chat-fmt.is-on { background: rgba(99,102,241,.2); color: #a5b4fc; }
+        .chat-rte a { color: var(--color-sky-700, #4f46e5); text-decoration: underline; }
+        .board-chat-fmt.is-on { background: var(--color-sky-50, #eef2ff); color: var(--color-sky-700, #4f46e5); }
+        .dark .board-chat-fmt.is-on { background: color-mix(in srgb, var(--color-sky-600, #6366f1) 20%, transparent); color: var(--color-sky-300, #a5b4fc); }
     </style>
 @endonce
 @php
