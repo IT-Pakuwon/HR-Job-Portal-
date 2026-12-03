@@ -1674,6 +1674,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::get('/meeting-tv/{id}', [MeetingController::class, 'showRoomTv'])->name('meeting.tv')->withoutMiddleware(['auth']);
+    Route::get('/meeting-tv-potrait/{id}', [MeetingController::class, 'showRoomTvAll'])->name('meeting.tv.potrait')->withoutMiddleware(['auth']);
 
     Route::middleware(['auth'])->group(function () {
         Route::controller(VoucherTaxiController::class)->group(function () {
