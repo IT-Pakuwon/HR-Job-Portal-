@@ -356,7 +356,22 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/performance-management/master-data/approval-users', [PerformanceMasterDataController::class, 'approvalUsers'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
         ->name('performance-management.master-data.approval-users');
-    Route::post('/performance-management/master-data/approval-update', [PerformanceMasterDataController::class, 'approvalUpdate'])
+    Route::get('/performance-management/master-data/update-user-data', [PerformanceMasterDataController::class, 'updateUserData'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.update-user-data');
+    Route::get('/performance-management/master-data/update-user-history', [PerformanceMasterDataController::class, 'updateUserHistory'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.update-user-history');
+    Route::get('/performance-management/master-data/update-user-transfer-preview', [PerformanceMasterDataController::class, 'updateUserTransferPreview'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.update-user-transfer-preview');
+    Route::post('/performance-management/master-data/update-user-deactivate', [PerformanceMasterDataController::class, 'updateUserDeactivate'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
+        ->name('performance-management.master-data.update-user-deactivate');
+    Route::post('/performance-management/master-data/update-user-transfer', [PerformanceMasterDataController::class, 'updateUserTransfer'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
+        ->name('performance-management.master-data.update-user-transfer');
+    Route::post('/performance-management/master-data/approval-update',[PerformanceMasterDataController::class, 'approvalUpdate'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
         ->name('performance-management.master-data.approval-update');
     Route::post('/performance-management/appraisals/planning/draft', [PerformanceAppraisalController::class, 'storeDraft'])

@@ -6743,7 +6743,7 @@
                     else if (boardChat.editing) { e.preventDefault(); cancelBoardEdit(); }
                 }
             });
-            $(document).on('input', '.chat-rte', function () { syncChatEditor(this); });
+            $(document).on('input keyup change', '.chat-rte', function () { syncChatEditor(this); });
             document.addEventListener('selectionchange', refreshChatFmtState);
             $(document).on('focusin mousedown', '.chat-composer', function () { activeRte = $(this).find('.chat-rte')[0]; });
 
@@ -6995,6 +6995,7 @@
                     // Text only — drop the source's fonts/colours, keep line breaks.
                     const text = e.originalEvent.clipboardData?.getData('text/plain') || '';
                     if (text) document.execCommand('insertText', false, text);
+                    syncChatEditor(this); // pasted text must hide the placeholder
                     return;
                 }
                 // Pasted screenshots all arrive as "image.png" — give them a unique name.

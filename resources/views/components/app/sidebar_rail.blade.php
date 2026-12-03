@@ -207,14 +207,30 @@
 
         function paint() {
             const r = header.getBoundingClientRect();
-            let el = document.elementFromPoint(r.left + 3, Math.min(window.innerHeight - 1, r.bottom + 3));
-            while (el && el !== document.documentElement) {
-                const c = getComputedStyle(el).backgroundColor;
-                if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) {
-                    header.style.setProperty('background-color', c, 'important');
-                    return;
+            // Skip overlays (fixed/absolute-positioned backdrops, modals, loaders) and any translucent colour:
+            // copying a "black at 40%" backdrop made the header look permanently dimmed.
+            const stack = document.elementsFromPoint(r.left + 3, Math.min(window.innerHeight - 1, r.bottom + 3));
+            const main = document.querySelector('body > main');
+            for (const start of stack) {
+                if (main && !main.contains(start) && start !== document.body) continue;
+                let el = start, overlay = false;
+                for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+                    if (getComputedStyle(n).position === 'fixed') { overlay = true; break; }
                 }
-                el = el.parentElement;
+                if (overlay) continue;
+                while (el && el !== document.documentElement) {
+                    const c = getComputedStyle(el).backgroundColor;
+                    const m = c && c.match(/^rgba?\(([^)]+)\)$/);
+                    if (m) {
+                        const p = m[1].split(/[,/\s]+/).filter(Boolean);
+                        const alpha = p.length > 3 ? parseFloat(p[3]) : 1;
+                        if (alpha >= 1) {
+                            header.style.setProperty('background-color', c, 'important');
+                            return;
+                        }
+                    }
+                    el = el.parentElement;
+                }
             }
             header.style.removeProperty('background-color');   // nothing painted: the stylesheet fallback applies
         }
