@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="mx-auto w-full max-w-none p-4 sm:p-6" x-data="{ tab: 'planning', createOpen: false, detailOpen: false, detailLoading: false, detailError: '', planningDetail: null, detailRequest: 0, rows: [{id: 1, weight: 0}, {id: 2, weight: 0}], development: [{id: 1}], nextId: 3, selectedEmployees: @js($employees->where('employee_id', auth()->user()->npk)->pluck('employee_id')->map(fn ($id) => (string) $id)->values()), employeeOptions: @js($employees->map(fn ($employee) => ['id' => (string) $employee->employee_id, 'name' => trim($employee->first_name.' '.$employee->last_name), 'level' => $employee->job_level])->values()), competencies: @js($competencies), approvalLines: @js($approvalLines), year: '', saving: false }" x-init="if (@js($initialPlanningHash ?? null)) openPlanningDetail($data, window.location.href, false); window.addEventListener('popstate', () => { if (window.location.pathname.includes('/showplanning/')) openPlanningDetail($data, window.location.href, false); else { detailRequest++; detailOpen = false; } })" @keydown.escape.window="createOpen = false; if (detailOpen) closePlanningDetail($data)">
+    <div class="mx-auto w-full max-w-none p-4 sm:p-6" x-data="{ tab: @js(request('tab') === 'monitoring' ? 'monitoring' : 'planning'), createOpen: false, detailOpen: false, detailLoading: false, detailError: '', planningDetail: null, detailRequest: 0, rows: [{id: 1, weight: 0}, {id: 2, weight: 0}], development: [{id: 1}], nextId: 3, selectedEmployees: @js($employees->where('employee_id', auth()->user()->npk)->pluck('employee_id')->map(fn ($id) => (string) $id)->values()), employeeOptions: @js($employees->map(fn ($employee) => ['id' => (string) $employee->employee_id, 'name' => trim($employee->first_name.' '.$employee->last_name), 'level' => $employee->job_level])->values()), competencies: @js($competencies), approvalLines: @js($approvalLines), year: '', saving: false }" x-init="if (@js($initialPlanningHash ?? null)) openPlanningDetail($data, window.location.href, false); window.addEventListener('popstate', () => { if (window.location.pathname.includes('/showplanning/')) openPlanningDetail($data, window.location.href, false); else { detailRequest++; detailOpen = false; } })" @keydown.escape.window="createOpen = false; if (detailOpen) closePlanningDetail($data)">
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-900">
             <div class="border-b border-slate-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 px-6 py-7 dark:border-white/10 dark:from-blue-950/40 dark:via-gray-900 dark:to-indigo-950/30 sm:px-8">
                 <p class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">Performance Management</p>
@@ -49,8 +49,29 @@
                     @if (!$planningError && $planning->hasPages())<div class="mt-4">{{ $planning->links() }}</div>@endif
                 </section>
 
+                <section x-show="tab === 'monitoring'" x-cloak role="tabpanel" id="panel-monitoring" aria-labelledby="tab-monitoring" class="py-7">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">List Monitoring Performance</h2>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Daftar monitoring kinerja yang dapat Anda akses.</p>
+                    <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
+                        <table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-white/5"><tr>
+                            <th class="px-5 py-4">Doc No</th><th class="px-5 py-4">Name</th><th class="px-5 py-4">Periode</th><th class="px-5 py-4">Branch</th><th class="px-5 py-4">Dept Name</th><th class="px-5 py-4">Position</th><th class="px-5 py-4">Status</th>
+                        </tr></thead><tbody class="divide-y divide-slate-100 dark:divide-white/10">
+                            @if ($monitoringError)
+                                <tr><td colspan="7" class="px-5 py-10 text-center text-red-600">Data monitoring belum dapat dimuat. Silakan coba kembali.</td></tr>
+                            @elseif ($monitoring->isEmpty())
+                                <tr><td colspan="7" class="px-5 py-10 text-center text-slate-500">Belum ada data monitoring.</td></tr>
+                            @else
+                                @foreach ($monitoring as $item)
+                                    @php $monitoringStatus = match ($item->status) { 'P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancel', 'D' => 'Revise', default => 'Draft' }; @endphp
+                                    <tr class="text-slate-700 dark:text-slate-200"><td class="whitespace-nowrap px-5 py-4 font-semibold">{{ $item->docid }}</td><td class="px-5 py-4">{{ trim($item->first_name.' '.$item->last_name) ?: $item->employee_id }}</td><td class="px-5 py-4">{{ $item->periode }}</td><td class="px-5 py-4">{{ $item->branch }}</td><td class="px-5 py-4">{{ $item->organization_name }}</td><td class="px-5 py-4">{{ $item->job_position }}</td><td class="px-5 py-4"><span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold dark:bg-white/10">{{ $monitoringStatus }}</span></td></tr>
+                                @endforeach
+                            @endif
+                        </tbody></table>
+                    </div>
+                    @if (!$monitoringError && $monitoring->hasPages())<div class="mt-4">{{ $monitoring->links() }}</div>@endif
+                </section>
+
                 @foreach ([
-                    ['monitoring', 'Monitoring', 'Pantau perkembangan dan tindak lanjut target selama periode penilaian.'],
                     ['year-end', 'Year-End Review', 'Tinjau pencapaian dan hasil penilaian pada akhir periode.'],
                 ] as [$key, $title, $description])
                     <section x-show="tab === '{{ $key }}'" x-cloak role="tabpanel" id="panel-{{ $key }}" aria-labelledby="tab-{{ $key }}" class="py-7 sm:py-9">

@@ -197,19 +197,16 @@ class PerformanceMasterDataController extends Controller
         $personId = fn ($id) => $npkByUsername->get((string) $id, (string) $id);
         $nameOf = fn ($id) => $id && isset($people[$personId($id)]) ? trim($people[$personId($id)]->first_name.' '.$people[$personId($id)]->last_name) : '';
 
-        $taIds = collect($people)->pluck('ta_line')->filter(fn ($v) => $v !== null && $v !== '' && (string) $v !== '-1')->unique()->values();
+        $taIds = $people->pluck('approval_line')->filter(fn ($v) => $v !== null && $v !== '' && (string) $v !== '-1')->unique()->values();
         $taApprovers = $taIds->isEmpty() ? collect() : ViewUsersTalenta::whereIn('user_id', $taIds)
             ->get(['user_id', 'employee_id', 'first_name', 'last_name'])->keyBy(fn ($e) => (string) $e->user_id);
 
-        return $approvals->map(function ($r) use ($people, $nameOf, $talentaApprovers, $personId) {
+        return $approvals->map(function ($r) use ($people, $nameOf, $taApprovers, $personId) {
             $emp = $people[$personId($r->employee_id)] ?? null;
             $lineIds = array_map(fn ($v) => $v === null ? '' : $personId(trim((string) $v)), [$r->approval_line1, $r->approval_line2, $r->approval_line3, $r->approval_line4]);
             $lines = array_map(fn ($id) => $id === '' ? '' : trim($nameOf($id).' ('.$id.')'), $lineIds);
 
-                return ['name' => $p['name'], 'username' => $p['username'], 'npk' => $p['npk'], 'raw' => $v];
-            }, $raw);
-
-            $ta = $taApprovers[(string) $emp['ta_line']] ?? null;
+            $ta = $emp ? ($taApprovers[(string) $emp->approval_line] ?? null) : null;
             $talenta = $ta ? ['id' => (string) $ta->employee_id, 'name' => trim($ta->first_name.' '.$ta->last_name)] : null;
 
             return [
@@ -506,8 +503,8 @@ class PerformanceMasterDataController extends Controller
         $tokens = "? = ANY(regexp_split_to_array(COALESCE(employee_id,''), '\\s*,\\s*'))";
 
         return [
-            'approval_record' => MsHrApproval::where('employee_id', $old)->count(),
-            'new_has_approval_record' => MsHrApproval::where('employee_id', $new)->exists(),
+            'approval_record' => MsHrApproval::whereIn('employee_id', $this->identsFor([$old]))->count(),
+            'new_has_approval_record' => MsHrApproval::whereIn('employee_id', $this->identsFor([$new]))->exists(),
             'appraisals' => $db->table('tr_hr_appraisal')->where('employee_id', $old)->count(),
             'appraisals_history' => $db->table('tr_hr_appraisal_hist')->where('employee_id', $old)->count(),
             'target_templates' => $db->table('ms_hr_targetappraisal_hdr')->whereRaw($tokens, [$old])->count(),
@@ -534,6 +531,9 @@ class PerformanceMasterDataController extends Controller
         $new = $data['new'];
         $by = auth()->user()->username;
         $counts = $this->transferCounts($old, $new);
+        if ($counts['approval_record']) {
+            return response()->json(['message' => 'Transfer approval belum tersedia setelah perpindahan database. Hubungi administrator.'], 409);
+        }
         $db = DB::connection('pgsql5');
 
         $db->transaction(function () use ($db, $old, $new, $n, $o, $by, $counts, $data) {
@@ -546,13 +546,6 @@ class PerformanceMasterDataController extends Controller
                     SELECT CASE WHEN btrim(t.x) = ? THEN ? ELSE btrim(t.x) END
                     FROM unnest(regexp_split_to_array(employee_id, '\\s*,\\s*')) WITH ORDINALITY AS t(x, o) ORDER BY t.o), ',')
                 WHERE ? = ANY(regexp_split_to_array(COALESCE(employee_id,''), '\\s*,\\s*'))", [$old, $new, $old]);
-
-            if ($counts['new_has_approval_record']) {
-                // the new NPK already has its own record: keep it, retire the old one
-                $db->table('ms_hr_approval')->where('employee_id', $old)->update(['status' => 'X'] + $stamp);
-            } else {
-                $db->table('ms_hr_approval')->where('employee_id', $old)->update(['employee_id' => $new] + $stamp);
-            }
 
             TrHrNpkTransfer::create([
                 'old_employee_id' => $old, 'new_employee_id' => $new,

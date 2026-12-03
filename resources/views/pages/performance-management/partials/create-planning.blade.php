@@ -41,23 +41,23 @@
     </div>
 </div>
 <script>
-    async function savePlanningDraft(state) {
+    async function savePlanningDraft(state, submitApproval = false) {
         if (state.saving) return;
         state.saving = true;
         try {
             const response = await fetch(@js(route('performance-management.appraisals.planning.draft')), {
                 method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
-                body: JSON.stringify({ employees: state.selectedEmployees, year: state.year, rows: state.rows, development: state.development })
+                body: JSON.stringify({ employees: state.selectedEmployees, year: state.year, rows: state.rows, development: state.development, submit_approval: submitApproval })
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.errors ? Object.values(result.errors).flat().join('\n') : (result.message || 'Gagal menyimpan planning.'));
-            await Swal.fire({ icon: 'success', title: 'Berhasil', text: result.message });
+            await Swal.fire({ icon: result.email_warning ? 'warning' : 'success', title: 'Berhasil', text: result.message + (result.email_warning ? ' Email belum berhasil dikirim atau alamat email approver belum tersedia.' : '') });
             window.location.reload();
         } catch (error) {
             await Swal.fire({ icon: 'error', title: 'Tidak dapat menyimpan', text: error.message });
         } finally { state.saving = false; }
     }
-    function previewPlanningApproval(state) {
+    async function previewPlanningApproval(state) {
         if (!state.selectedEmployees.length) return Swal.fire({ icon: 'warning', title: 'Pilih karyawan terlebih dahulu' });
         const container = document.createElement('div');
         container.style.textAlign = 'left';
@@ -69,9 +69,7 @@
             line.textContent = approvers.length ? approvers.map((person, index) => `${index + 1}. ${person.name} (${person.id})`).join(' → ') : 'Jalur approval belum tersedia.';
             container.append(heading, line);
         });
-        const note = document.createElement('p');
-        note.textContent = 'Pengiriman approval belum tersedia karena tabel transaksi approval belum terhubung.';
-        container.append(note);
-        return Swal.fire({ title: 'Jalur Approval', html: container, icon: 'info', confirmButtonText: 'Tutup' });
+        const result = await Swal.fire({ title: 'Jalur Approval', html: container, icon: 'info', showCancelButton: true, confirmButtonText: 'Submit Approval', cancelButtonText: 'Batal' });
+        if (result.isConfirmed) await savePlanningDraft(state, true);
     }
 </script>
