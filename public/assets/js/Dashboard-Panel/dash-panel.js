@@ -5,6 +5,7 @@
  *   DashPanel.types['it-ticket'] = { icon, badgeBg, title(row), link(row), subtitle(row), date(row), status(row), statusValue(row), searchFields(row) }
  */
 (function () {
+    if (window.DashPanel) return; // already loaded (the menu and the Waiting Evaluation Vendor tab both include this file)
     const REFRESH_SECONDS = window.dashRefreshSeconds || 20;
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

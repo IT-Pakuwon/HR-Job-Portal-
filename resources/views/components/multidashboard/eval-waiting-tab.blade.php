@@ -8,6 +8,8 @@
     #evalWaitRoot > [data-dp-root] { border: 0; box-shadow: none; border-radius: 0; background: transparent; }
     #evalWaitRoot > [data-dp-root] > div:first-child { display: none; }
 </style>
+{{-- The panel engine; the dashboard menu only loads it when the dashboard has a panel tile, and the file ignores a second load. --}}
+<script src="{{ asset('assets/js/Dashboard-Panel/dash-panel.js') }}?v={{ file_exists(public_path('assets/js/Dashboard-Panel/dash-panel.js')) ? filemtime(public_path('assets/js/Dashboard-Panel/dash-panel.js')) : time() }}"></script>
 <div id="evalWaitRoot" style="display:none">
     <x-panel.eval-vendor-waiting />
 </div>
