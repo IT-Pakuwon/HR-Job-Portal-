@@ -349,6 +349,16 @@ DATATABLES TOOLBAR + BUTTONS
         background: var(--color-sky-200) !important;
     }
 
+    .dt-button.buttons-formpdf {
+        background: #ffe4e6 !important;
+        color: #9f1239 !important;
+        border-color: #fda4af !important;
+    }
+
+    .dt-button.buttons-formpdf:hover {
+        background: #fecdd3 !important;
+    }
+
     .dt-button:focus,
     .dt-button:active {
         outline: none !important;

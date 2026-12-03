@@ -847,6 +847,14 @@
                             }
                         }
                     }
+                    @if (strtoupper(trim((string) auth()->user()->group_cpny_id)) === 'JKT')
+                    ,
+                    {
+                        text: '<i class="fa-solid fa-file-pdf"></i> Formulir PDF',
+                        className: 'buttons-formpdf',
+                        action: function() { window.open("{{ route('jobapplicant.blankform') }}", '_blank'); }
+                    }
+                    @endif
                 ],
                 // 🔥 END ADD
                 pageLength: 10,
@@ -981,6 +989,7 @@
                                 data-id="${row.eid}" data-docid="${row.docid}"
                                 data-can-remap="${canRemapRow ? 1 : 0}" data-has-dup="${row.has_duplicate ? 1 : 0}"
                                 data-job-id="${row.docidposting}" data-job-title="${row.job_title || ''}"
+                                data-applicant-id="${row.applicant_id || ''}" data-cpnyid="${row.cpnyid || ''}" data-dept-id="${row.departementid || ''}" data-job-level="${row.job_level || ''}"
                                 data-company="${row.posting_cpnyid || ''}" data-division="${row.division_name || ''}" data-department="${row.department_name || ''}">
                                 Actions
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -1210,6 +1219,27 @@
                 else if (act === 'history') openRemapHistory($btn.data('id'), $btn.data('docid'));
                 else if (act === 'dups') openRowDuplicates($btn.data('docid'), $btn.closest('tr'));
             });
+
+            // Application-form PDF: POST to the shared profile PDF endpoint, download via hidden iframe.
+            function downloadApplicantPdf($btn) {
+                if (!document.getElementById('applicantPdfFrame')) {
+                    $('<iframe id="applicantPdfFrame" name="applicantPdfFrame" style="display:none"></iframe>').appendTo('body');
+                }
+                const f = $('<form method="POST" target="applicantPdfFrame" style="display:none"></form>')
+                    .attr('action', "{{ route('applicantprofile.pdf') }}");
+                const fields = {
+                    _token: "{{ csrf_token() }}",
+                    applicant_id: $btn.attr('data-applicant-id'),
+                    cpnyid: $btn.attr('data-cpnyid'),
+                    departementid: $btn.attr('data-dept-id'),
+                    job_title: $btn.attr('data-job-title'),
+                    job_level: $btn.attr('data-job-level'),
+                    mode: 'download'
+                };
+                Object.keys(fields).forEach(k => f.append($('<input type="hidden">').attr('name', k).val(fields[k] || '')));
+                f.appendTo('body').trigger('submit');
+                setTimeout(() => f.remove(), 2000);
+            }
 
             // ── REMAP HISTORY MODAL ──────────────────────────────────
             function closeRemapHistory() {

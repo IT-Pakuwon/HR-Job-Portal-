@@ -700,6 +700,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('access:APPPORTAL,VIEW')->group(function () {
         Route::get('/jobapplicant', [JobapplicantController::class, 'index'])->name('jobapplicant');
         Route::get('/jobapplicant/json', [JobapplicantController::class, 'json'])->name('jobapplicant.json');
+        Route::get('/jobapplicant/blank-form', [JobapplicantController::class, 'blankFormPdf'])->name('jobapplicant.blankform');
         Route::get('/jobapplicant/duplicates/json', [JobapplicantController::class, 'duplicatesJson'])->name('jobapplicant.duplicates.json');
         Route::get('/jobapplicant/row-duplicates', [JobapplicantController::class, 'rowDuplicates'])->name('jobapplicant.rowduplicates');
         Route::get('/jobapplicant/applicants/{jobId}', [JobapplicantController::class, 'JobApplicants'])->name('jobapplicant.applicants');

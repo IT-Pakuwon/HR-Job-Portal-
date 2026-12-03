@@ -1735,7 +1735,7 @@ class TrainingRegistrationController extends Controller
 
         $trainingId = $request->query('training_id');
 
-        $publishedTrainingIds = MsLndTrainingSchedule::where('status', self::SCHEDULE_PUBLISHED)
+        $publishedTrainingIds = MsLndTrainingSchedule::whereIn('status', [self::SCHEDULE_PUBLISHED, self::SCHEDULE_CLOSED])
             ->pluck('training_id')
             ->unique();
 
