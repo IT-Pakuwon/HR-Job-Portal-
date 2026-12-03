@@ -668,7 +668,7 @@
 
             <div id="setupSubOrigin" class="setup-pane relative hidden overflow-hidden">
                 <div class="flex items-center justify-between gap-3 px-5 py-2">
-                    <span class="text-xs text-gray-500">Sync only fills empty fields, and only for accounts whose NPK matches a Talenta row.</span>
+                    <span class="text-xs text-gray-500">Sync only fills empty fields, and only for accounts matched to a Talenta row by NPK or by name ("name only").</span>
                     <button type="button" id="setupSyncBtn" disabled
                         class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40">
                         Sync from Talenta <span id="setupSyncCount"></span>
