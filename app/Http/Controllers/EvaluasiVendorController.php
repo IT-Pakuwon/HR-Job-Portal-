@@ -58,7 +58,9 @@ class EvaluasiVendorController extends Controller
         $earliestEndDate = Carbon::now('Asia/Jakarta')->subDays(30)->toDateString();
         $po = TrPO::query()->selectRaw("id as source_id, 'SPK' as source_type, ponbr as document_no, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, spkstartworkingdate as start_date, spkendtworkingdate as end_date, ".$this->sppbjktCreator('tr_po').", status, NULL::int as period_no, NULL::int as first_period_no, spkstartworkingdate as work_start, spkendtworkingdate as work_end")
             ->where('potype', 'SPK')->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
-            ->whereDate('spkendtworkingdate', '>=', $earliestEndDate);
+            ->whereDate('spkendtworkingdate', '>=', $earliestEndDate)
+            // SPK can only be evaluated once the work has ended (and up to 30 days after): not-yet-ended SPKs are not jobs.
+            ->whereDate('spkendtworkingdate', '<', Carbon::now('Asia/Jakarta')->toDateString());
         // KONTRAK: one row per already-ended, unfilled 30-day period (period_no). first_period_no is the earliest one of the
         // contract: only that one may be filled, later periods are listed but blocked until the earlier ones are done.
         $kontrak = TrKontrak::query()->selectRaw("id, kontrakid, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, startdate::date as sd, enddate::date as ed, ".$this->sppbjktCreator('tr_kontrak').", status")
@@ -299,7 +301,8 @@ class EvaluasiVendorController extends Controller
             ->whereNull('deleted_at')->whereIn('status', ['P', 'C']);
         $earliestEndDate = Carbon::now('Asia/Jakarta')->subDays(30)->toDateString();
         if ($type === 'SPK') {
-            $query->where('potype', 'SPK')->whereDate('spkendtworkingdate', '>=', $earliestEndDate);
+            $query->where('potype', 'SPK')->whereDate('spkendtworkingdate', '>=', $earliestEndDate)
+                ->whereDate('spkendtworkingdate', '<', Carbon::now('Asia/Jakarta')->toDateString());
         } else {
             $query->whereDate('enddate', '>=', $earliestEndDate);
         }
