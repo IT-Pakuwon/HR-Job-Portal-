@@ -526,10 +526,8 @@
     <script>
         dayjs.extend(dayjs_plugin_relativeTime);
 
-        const $spinner = $("#loadingSpinnerContainer");
-        $spinner.fadeIn(); // tampilkan saat mulai proses
-        // ...
-        $spinner.fadeOut(); // sembunyikan saat selesai
+        // Make sure the overlay is never left visible on page load
+        $("#loadingSpinnerContainer").stop(true, true).hide();
     </script>
     <script>
         $(document).on('click', '#exportExcelBtn', function() {
@@ -821,6 +819,9 @@
                             // alert("Error: Unable to reject budget status.");
                         }
                     },
+                    complete: function() {
+                        $spinner.stop(true, true).hide();
+                    },
                 });
             });
         });
@@ -888,6 +889,9 @@
                         } else {
                             // alert("Error: Unable to revise budget status.");
                         }
+                    },
+                    complete: function() {
+                        $spinner.stop(true, true).hide();
                     },
                 });
             });
@@ -1146,7 +1150,7 @@
                 },
                 complete: function() {
                     // Sembunyikan spinner setelah request selesai
-                    $spinner.fadeOut();
+                    $spinner.stop(true, true).hide();
                 }
             });
         }
