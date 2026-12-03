@@ -236,7 +236,7 @@ class UsersController extends Controller
         $overview = collect(app(UserDataSyncController::class)->buildOverview()['rows'])->keyBy('id');
         $origin = $emptyOrigin->map(function ($u) use ($overview) {
             $o = $overview->get($u->id);
-            $s = ($o && ($o['via'] ?? null) === 'npk') ? $o['suggested'] : null;
+            $s = $o ? $o['suggested'] : null;
             $fillCo = trim((string) $u->origin_cpny_id) === '' ? ($s['origin_cpny_id'] ?? null) : null;
             $fillDp = trim((string) $u->origin_department_id) === '' ? ($s['origin_department_id'] ?? null) : null;
 
@@ -252,7 +252,7 @@ class UsersController extends Controller
         return response()->json(['npk' => $npk, 'gmail' => $gmail, 'origin' => $origin]);
     }
 
-    /** Fill empty origin company/department from Talenta, only for accounts matched by NPK. Never overwrites a filled value. */
+    /** Fill empty origin company/department from Talenta, for accounts matched to Talenta by NPK or by unique name. Never overwrites a filled value. */
     public function setupSyncOrigin(Request $request)
     {
         $request->validate(['ids' => 'required|array|min:1', 'ids.*' => 'integer']);
@@ -263,7 +263,7 @@ class UsersController extends Controller
 
         foreach (User::whereIn('id', $request->ids)->get() as $u) {
             $o = $overview->get($u->id);
-            if (!$o || ($o['via'] ?? null) !== 'npk' || !$o['suggested']) {
+            if (!$o || !$o['suggested']) {
                 continue;
             }
             $fill = [];
