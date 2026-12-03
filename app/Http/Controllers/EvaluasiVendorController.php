@@ -32,7 +32,10 @@ class EvaluasiVendorController extends Controller
         return route('showevaluasivendor', Hashids::encode($id));
     }
 
-    public const STATUSES = ['P' => 'On Progress', 'R' => 'Rejected', 'D' => 'Revised', 'C' => 'Completed'];
+    /** Vendor Jobs only list SPK / contract periods starting on or after this date. */
+    public const JOBS_FROM = '2026-11-01';
+
+    public const STATUSES =['P' => 'On Progress', 'R' => 'Rejected', 'D' => 'Revised', 'C' => 'Completed'];
 
     private function scopeEvaluasi($query, string $prefix = '')
     {
@@ -76,6 +79,7 @@ class EvaluasiVendorController extends Controller
         $po = TrPO::query()->selectRaw("id as source_id, 'SPK' as source_type, ponbr as document_no, sppbjktid, cpny_id, department_id, vendorid, vendorname, keperluan, spkstartworkingdate as start_date, spkendtworkingdate as end_date, ".$creator('tr_po').", status, NULL::int as period_no, NULL::int as first_period_no, spkstartworkingdate as work_start, spkendtworkingdate as work_end")
             ->where('potype', 'SPK')->whereNull('deleted_at')->whereIn('status', ['P', 'C'])
             ->whereDate('spkendtworkingdate', '>=', $earliestEndDate)
+            ->whereDate('spkstartworkingdate', '>=', self::JOBS_FROM)
             // SPK can only be evaluated once the work has ended (and up to 30 days after): not-yet-ended SPKs are not jobs.
             ->whereDate('spkendtworkingdate', '<', Carbon::now('Asia/Jakarta')->toDateString());
         // KONTRAK: one row per already-ended, unfilled 30-day period (period_no). first_period_no is the earliest one of the
@@ -86,6 +90,8 @@ class EvaluasiVendorController extends Controller
         $contract = DB::connection('pgsql')->query()->fromSub($kontrak, 'k')
             ->crossJoin(DB::raw('LATERAL generate_series(1, CEIL((k.ed - k.sd + 1) / 30.0)::int) AS g(n)'))
             ->whereRaw('LEAST(k.sd + 30 * g.n - 1, k.ed) < CURRENT_DATE')
+            // Only periods starting on/after the cut-off; applied before the window so the earliest shown period is the one to fill.
+            ->whereRaw('(k.sd + 30 * (g.n - 1)) >= ?', [self::JOBS_FROM])
             ->whereRaw("NOT EXISTS (SELECT 1 FROM tr_vendor_perfomance e WHERE e.vendor_perfomance_type = 'KONTRAK' AND e.ponbr = k.kontrakid
                 AND e.cpny_id IS NOT DISTINCT FROM k.cpny_id AND e.deleted_at IS NULL AND e.vendor_perfomance_start_date::date = k.sd + 30 * (g.n - 1))")
             ->selectRaw("k.id as source_id, 'KONTRAK' as source_type, k.kontrakid as document_no, k.sppbjktid, k.cpny_id, k.department_id, k.vendorid, k.vendorname, k.keperluan, (k.sd + 30 * (g.n - 1)) as start_date, LEAST(k.sd + 30 * g.n - 1, k.ed) as end_date, k.created_by, k.status, g.n as period_no, MIN(g.n) OVER (PARTITION BY k.id, k.cpny_id, k.department_id, k.sppbjktid) as first_period_no, k.sd as work_start, k.ed as work_end");
