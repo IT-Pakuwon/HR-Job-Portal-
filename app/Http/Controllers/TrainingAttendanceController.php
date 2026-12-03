@@ -401,16 +401,30 @@ class TrainingAttendanceController extends Controller
     {
         $detail = MsLndTrainingSchedule::where('schedule_id', $scheduleId)->firstOrFail();
 
-        $attendedCount = TrLndTrainingRegistration::where('schedule_id', $scheduleId)
+        $attendedRegs = TrLndTrainingRegistration::where('schedule_id', $scheduleId)
             ->where('status', TrLndTrainingRegistration::STATUS_APPROVED)
             ->whereNotNull('completed_at')
-            ->count();
+            ->orderBy('completed_at')
+            ->get();
+        $attendedCount = $attendedRegs->count();
 
         $answers = TrLndTrainingFeedbackAnswer::where('schedule_id', $scheduleId)->get();
         $respondentCount = $answers->pluck('training_regist_id')->unique()->count();
 
-        $usernames = $answers->pluck('user_registration')->unique();
+        $usernames = $answers->pluck('user_registration')
+            ->merge($attendedRegs->pluck('user_registration'))->unique()->values();
         $names = $usernames->isEmpty() ? collect() : User::whereIn('username', $usernames)->pluck('name', 'username');
+
+        $deptIds = $attendedRegs->pluck('department_id')->filter()->unique();
+        $deptNames = $deptIds->isEmpty() ? collect() : MsDepartment::whereIn('department_id', $deptIds)->pluck('department_name', 'department_id');
+
+        $filledIds = $answers->pluck('training_regist_id')->unique()->flip();
+        $attendees = $attendedRegs->map(fn ($r) => [
+            'username' => $r->user_registration,
+            'name' => $names[$r->user_registration] ?? $r->user_registration,
+            'department' => $deptNames[$r->department_id] ?? $r->department_id,
+            'filled' => $filledIds->has($r->training_regist_id),
+        ])->values();
 
         $byQuestion = $answers->groupBy('question_order')->sortKeys()->map(function ($rows) use ($names) {
             $first = $rows->first();
@@ -441,6 +455,7 @@ class TrainingAttendanceController extends Controller
         return response()->json([
             'attended_count' => $attendedCount,
             'respondent_count' => $respondentCount,
+            'attendees' => $attendees,
             'is_open' => (bool) $detail->is_feedback_open,
             'opened_at' => $detail->feedback_opened_at,
             'opened_by' => $detail->feedback_opened_by,
