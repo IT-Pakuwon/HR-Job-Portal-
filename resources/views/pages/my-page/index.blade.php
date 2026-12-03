@@ -5802,7 +5802,7 @@
         /* Favourites container: its own soft card above the rest of the apps */
         .mp-apps-box {
             margin-bottom: 1.25rem;
-            padding: .25rem .5rem 1rem;
+            padding: .25rem .875rem 1rem;
             border-radius: 1.25rem;
             background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 9%, #fff);
             border: 1px solid color-mix(in srgb, var(--color-sky-500, #3b82f6) 25%, transparent);
@@ -5862,11 +5862,11 @@
         #mpAppsFavList {
             display: flex;
             flex-wrap: wrap;
-            gap: .875rem .25rem;
+            gap: .875rem .5rem;
         }
 
         #mpAppsFavList .mp-app {
-            width: calc(100% / 5 - .2rem);
+            width: calc(100% / 3 - .34rem);
         }
 
         #mpAppsFavList .mp-app i {
@@ -5894,8 +5894,8 @@
         /* app-launcher grid: icon chip over a short label */
         .mp-apps-list {
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr)); /* 5 per row, max */
-            gap: .875rem .25rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 per row, max */
+            gap: .875rem .5rem;
         }
 
         .mp-app {
@@ -5920,9 +5920,9 @@
         .mp-fav {
             position: absolute;
             top: -.125rem;
-            right: calc(50% - 2rem);
-            width: 1.25rem;
-            height: 1.25rem;
+            right: calc(50% - 2.25rem);
+            width: 1.5rem;
+            height: 1.5rem;
             display: grid;
             place-items: center;
             border-radius: 9999px;
@@ -5937,8 +5937,8 @@
         }
 
         .mp-fav svg {
-            width: .75rem;
-            height: .75rem;
+            width: .875rem;
+            height: .875rem;
             fill: none;
         }
 
@@ -5951,8 +5951,8 @@
         }
 
         .mp-app i {
-            width: 3rem;
-            height: 3rem;
+            width: 3.5rem;
+            height: 3.5rem;
             display: grid;
             place-items: center;
             border-radius: 1rem;
@@ -5971,8 +5971,8 @@
         }
 
         .mp-app i svg {
-            width: 1.375rem;
-            height: 1.375rem;
+            width: 1.5rem;
+            height: 1.5rem;
         }
 
         .mp-app:active i {
@@ -5981,9 +5981,9 @@
 
         .mp-app b {
             width: 100%;
-            font-size: .625rem;
+            font-size: .6875rem;
             font-weight: 600;
-            line-height: 1.2;
+            line-height: 1.25;
             color: #334155;
             display: -webkit-box;
             -webkit-line-clamp: 2;
