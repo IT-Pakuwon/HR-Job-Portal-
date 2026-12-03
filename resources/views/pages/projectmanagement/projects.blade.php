@@ -188,21 +188,21 @@
 
             {{-- TABS --}}
             {{-- Only a Team/Project board has views to switch between; the landing list has none. --}}
-            <div x-show="(teams.length || projects.length) && (teamId || projectId)" class="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-gray-100 px-5 pt-2 dark:border-white/[0.06] [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+            <div x-show="(teams.length || projects.length) && (teamId || projectId)" class="flex shrink-0 flex-wrap items-center gap-1 border-b border-gray-100 px-3 pt-2 dark:border-white/[0.06] sm:px-5 [&>button]:whitespace-nowrap">
                 <button @click="tab = 'kanban'; renderTab()"
                     :class="tab === 'kanban' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
-                    class="rounded-t-lg px-4 py-2 text-sm font-medium" x-text="(teamId || projectId) ? 'By Kanban' : 'List'">By Kanban</button>
+                    class="rounded-t-lg px-3 py-2 sm:px-4 text-sm font-medium" x-text="(teamId || projectId) ? 'By Kanban' : 'List'">By Kanban</button>
                 <button @click="tab = 'calendar'; renderTab()"
                     :class="tab === 'calendar' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
-                    class="rounded-t-lg px-4 py-2 text-sm font-medium">By Calendar</button>
+                    class="rounded-t-lg px-3 py-2 sm:px-4 text-sm font-medium">By Calendar</button>
                 <button @click="tab = 'spreadsheet'; renderTab()"
                     :class="tab === 'spreadsheet' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
-                    class="rounded-t-lg px-4 py-2 text-sm font-medium">By Spreadsheet</button>
+                    class="rounded-t-lg px-3 py-2 sm:px-4 text-sm font-medium">By Spreadsheet</button>
                 {{-- Team/Project-wide chat — only on a scoped board (the
                      Projects portfolio has no single audience to talk to). --}}
                 <button x-show="teamId || projectId" x-cloak @click="tab = 'message'; renderTab()"
                     :class="tab === 'message' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'"
-                    class="inline-flex items-center gap-1.5 rounded-t-lg px-4 py-2 text-sm font-medium">
+                    class="inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 sm:px-4 text-sm font-medium">
                     <i class="fas fa-comments text-xs"></i> Message
                     <span x-show="unreadOf(teamId ? 'TEAM' : 'PRJ', teamId || projectId)" x-cloak x-text="unreadLabel(unreadOf(teamId ? 'TEAM' : 'PRJ', teamId || projectId))" class="pm-unread"></span>
                 </button>
