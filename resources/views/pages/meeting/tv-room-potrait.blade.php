@@ -7,8 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; color: #f6f9ff; font-family: Inter, sans-serif; background: radial-gradient(ellipse at 0 0, #104b8d 0, transparent 25%), radial-gradient(ellipse at 100% 100%, #073c80 0, transparent 24%), #001333; }
-        .wrapper { min-height: 100vh; padding: 7vh 2.3vw 5vh; display: flex; flex-direction: column; gap: 4vh; }
+        body { margin: 0; height: 100vh; overflow: hidden; color: #f6f9ff; font-family: Inter, sans-serif; background: radial-gradient(ellipse at 0 0, #104b8d 0, transparent 25%), radial-gradient(ellipse at 100% 100%, #073c80 0, transparent 24%), #001333; }
+        .wrapper { height: 100vh; padding: 7vh 2.3vw 5vh; display: flex; flex-direction: column; gap: 4vh; }
         .topbar { display: flex; justify-content: space-between; align-items: center; gap: 3vw; padding: 0 1vw; }
         .room { min-width: 0; }
         h1 { margin: 0; font-size: clamp(26px, 5.2vw, 72px); line-height: 1.08; letter-spacing: -.04em; font-weight: 900; overflow-wrap: anywhere; }
@@ -16,10 +16,11 @@
         .datetime { flex-shrink: 0; text-align: right; border-left: 1px solid #8bb3db; padding-left: 3vw; }
         .date { font-size: clamp(12px, 2.3vw, 30px); font-weight: 700; }
         .clock { color: #12baf3; font-size: clamp(38px, 8vw, 100px); font-weight: 900; line-height: 1; margin-top: .5vh; }
-        .panel { flex: 1; min-height: 0; position: relative; overflow: hidden; border: 2px solid #31b9ff; border-radius: clamp(22px, 4vw, 42px); padding: 4vh 4.8vw; background: radial-gradient(ellipse at 100% 0, #093b7d 0, transparent 25%), rgba(0, 20, 53, .9); box-shadow: inset 0 0 25px #0077d5, 0 0 24px rgba(0, 145, 255, .5); }
+        .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; border: 2px solid #31b9ff; border-radius: clamp(22px, 4vw, 42px); padding: 4vh 4.8vw; background: radial-gradient(ellipse at 100% 0, #093b7d 0, transparent 25%), rgba(0, 20, 53, .9); box-shadow: inset 0 0 25px #0077d5, 0 0 24px rgba(0, 145, 255, .5); }
         .heading { display: flex; align-items: center; gap: 3vw; margin: 0 0 4vh; font-size: clamp(25px, 4.8vw, 62px); font-weight: 800; letter-spacing: -.03em; }
         .heading svg { width: clamp(30px, 5.5vw, 64px); flex: none; }
-        .timeline { position: relative; display: flex; flex-direction: column; gap: 3.2vh; }
+        .timeline-space { flex: 1; min-height: 0; overflow: hidden; }
+        .timeline { transform-origin: top left; position: relative; display: flex; flex-direction: column; gap: 3.2vh; }
         .timeline::before { content: ''; position: absolute; top: 1.5em; bottom: 1.5em; left: calc(14vw - 1px); width: 3px; background: linear-gradient(#c5e2ff, #a5c9ec 85%, transparent); }
         .entry { display: grid; grid-template-columns: 11vw 1fr; gap: 5.5vw; align-items: start; position: relative; }
         .entry::before { content: ''; position: absolute; left: calc(14vw - 1.25vw); top: 1.1em; width: 2.5vw; height: 2.5vw; min-width: 12px; min-height: 12px; border-radius: 50%; background: #c5e2ff; }
@@ -50,6 +51,7 @@
         @if ($meetings->isEmpty())
             <p class="empty">No meetings scheduled today.</p>
         @else
+            <div class="timeline-space">
             <div class="timeline">
                 @foreach ($meetings as $item)
                     @php
@@ -71,6 +73,7 @@
                     </article>
                 @endforeach
             </div>
+            </div>
         @endif
     </main>
 </div>
@@ -80,6 +83,31 @@
         document.getElementById('clockNow').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
         document.getElementById('dateNow').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
     }
+    function fitTimeline() {
+        const space = document.querySelector('.timeline-space');
+        const timeline = document.querySelector('.timeline');
+        if (!space || !timeline || !space.clientHeight) return;
+
+        function fits(scale) {
+            timeline.style.width = (100 / scale) + '%';
+            timeline.style.transform = 'scale(' + scale + ')';
+            return timeline.offsetHeight * scale <= space.clientHeight;
+        }
+
+        if (fits(1)) return;
+        let low = 0.01;
+        let high = 1;
+        for (let i = 0; i < 20; i++) {
+            const middle = (low + high) / 2;
+            if (fits(middle)) low = middle;
+            else high = middle;
+        }
+        fits(low);
+    }
+    window.addEventListener('resize', fitTimeline);
+    window.addEventListener('load', fitTimeline);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTimeline);
+    fitTimeline();
     updateClock();
     setInterval(updateClock, 1000);
     setInterval(function () { location.reload(); }, 60000);
