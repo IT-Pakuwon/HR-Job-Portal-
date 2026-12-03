@@ -15,3 +15,4 @@ UPDATE ms_autonbr SET doctype_descr = 'SPP Jasa'               WHERE doctype = '
 UPDATE ms_autonbr SET doctype_descr = 'SPP Kendaraan'          WHERE doctype = 'PK';
 UPDATE ms_autonbr SET doctype_descr = 'SPP Tenant'             WHERE doctype = 'PT';
 UPDATE ms_autonbr SET doctype_descr = 'Tiket Operation Teknik' WHERE doctype = 'TOK';
+UPDATE ms_autonbr SET doctype_descr = 'Budget'                 WHERE doctype = 'BD';

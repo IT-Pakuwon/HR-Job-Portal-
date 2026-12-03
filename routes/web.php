@@ -331,6 +331,15 @@ Route::middleware(['auth'])->group(function () {
 
         return app(\App\Http\Controllers\PerformanceAppraisalController::class)->index();
     })->name('performance-management.appraisals.index');
+    Route::get('/performance-management/master-data', function () {
+        $roles = \App\Models\SysUserRole::where('username', auth()->user()->username)
+            ->where('status', 'A')->pluck('role_id');
+        $allowed = \App\Models\SysRoleMenu::whereIn('role_id', $roles)
+            ->where('menu_id', 'PERFORMANCE_MASTER_DATA')->where('status', 'A')->exists();
+        abort_unless($allowed && $roles->intersect(['KPIACCESS', 'HCBPACCESS'])->isNotEmpty(), 403);
+
+        return app(\App\Http\Controllers\PerformanceMasterDataController::class)->index(request());
+    })->name('performance-management.master-data.index');
     Route::post('/performance-management/appraisals/planning/draft', [\App\Http\Controllers\PerformanceAppraisalController::class, 'storeDraft'])
         ->name('performance-management.appraisals.planning.draft');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {

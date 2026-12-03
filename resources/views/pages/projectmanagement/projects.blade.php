@@ -679,7 +679,7 @@
                     <div class="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-800/60">
                         <button type="button" @click="closeQuickAddCard()" class="h-10 rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-600 transition hover:bg-white dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</button>
                         <button type="submit" class="flex h-10 items-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
-                            <i class="fas fa-plus text-xs"></i> Add Card
+                            <i class="fas fa-plus text-xs"></i> <span x-text="quickAddParentId ? 'Add Subtask' : (teamId || projectId) ? 'Add Task' : 'Add Card'"></span>
                         </button>
                     </div>
                 </form>
