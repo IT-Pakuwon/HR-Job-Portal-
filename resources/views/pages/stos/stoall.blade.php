@@ -163,7 +163,7 @@
                             Dept: </h4>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700" id="employeeTable">
+                        <table data-cards class="min-w-full divide-y divide-gray-200 dark:divide-gray-700" id="employeeTable">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
                                     <th

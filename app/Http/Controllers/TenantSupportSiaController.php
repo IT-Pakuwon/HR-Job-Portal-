@@ -311,6 +311,7 @@ class TenantSupportSiaController extends Controller
 
         unset($sia->id);
         $sia->status_label = self::SIA_STATUS[$sia->status] ?? $sia->status;
+        $sia->created_name = DB::connection('mysql5')->table('msusertenant')->where('username', $sia->created_user)->value('name') ?: $sia->created_user;
 
         return response()->json(['data' => $sia, 'can' => $can] + $payload);
     }
@@ -353,6 +354,7 @@ class TenantSupportSiaController extends Controller
 
         return Pdf::loadView('pages.tenancy.pdf.sia-permit', [
             'sia'             => $sia,
+            'createdName'     => $db->table('msusertenant')->where('username', $sia->created_user)->value('name'),
             'trail'           => $trail,
             'site'            => $db->table('mssite')->where('siteid', $sia->siteid)->first(),
             'notes'           => $notes,

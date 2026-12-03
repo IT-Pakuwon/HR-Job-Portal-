@@ -9,7 +9,7 @@
     $combined = $combined ?? false;
     $selectCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white';
     $thCls = 'px-3 py-2 font-semibold';
-    $tdCls = 'ma-chip whitespace-nowrap px-3 py-2 align-top text-slate-600 dark:text-slate-300';
+    $tdCls = 'ma-chip whitespace-nowrap px-3 py-2 align-middle text-slate-600 dark:text-slate-300';
     $pillCls = $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600';
     $rowCls = 'border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30';
     $theadCls = 'border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400';
@@ -79,7 +79,124 @@
     .ma-ft-pdf { color: #dc2626; background: #dc262622; } .ma-ft-img { color: #2563eb; background: #2563eb22; }
     .ma-ft-xls { color: #16a34a; background: #16a34a22; } .ma-ft-doc { color: #0369a1; background: #0369a122; } .ma-ft-oth { color: #3193da; background: #3193da22; }
     .dark .ma-ft-pdf { color: #f87171; } .dark .ma-ft-img { color: #60a5fa; } .dark .ma-ft-xls { color: #4ade80; } .dark .ma-ft-doc { color: #38bdf8; } .dark .ma-ft-oth { color: #a0d7ff; }
-    .ma-dead { display: inline-block; padding: .25rem .5rem; border-radius: .375rem; border: 1px dashed var(--ma-muted); font-size: .6875rem; font-weight: 600; color: var(--ma-muted); }
+    .ma-track { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; border-radius: 999px; font-size: .6875rem; font-weight: 700; line-height: 1;
+        color: var(--color-sky-700, #3193da); background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-sky-600, #56b1f3) 35%, transparent); transition: background .15s, color .15s, border-color .15s; }
+    .ma-track svg { width: .8125rem; height: .8125rem; }
+    .ma-track:hover { color: #fff; background: var(--color-sky-700, #3193da); border-color: var(--color-sky-700, #3193da); }
+    .dark .ma-track { color: var(--color-sky-400, #7bc8ff); }
+    .dark .ma-track:hover { color: #0f172a; background: var(--color-sky-400, #7bc8ff); border-color: var(--color-sky-400, #7bc8ff); }
+    /* Track popup (teleported to body, so these are global classes, not scoped to #myActivityRoot) */
+    .ma-trk-back { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, .5); backdrop-filter: blur(3px); }
+    .ma-trk-card { width: min(34rem, 100%); max-height: min(85vh, 40rem); display: flex; flex-direction: column; overflow: hidden; border-radius: 1.25rem;
+        background: #fff; color: #0f172a; box-shadow: 0 24px 60px -12px rgba(15, 23, 42, .45); }
+    .dark .ma-trk-card { background: #1e293b; color: #f1f5f9; }
+    .ma-trk-in { transition: transform .18s ease-out, opacity .18s ease-out; }
+    .ma-trk-in-from { opacity: 0; transform: translateY(10px) scale(.97); }
+    .ma-trk-in-to { opacity: 1; transform: none; }
+    .ma-trk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem 1rem; }
+    .ma-trk-eyebrow { font-size: .625rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-sky-700, #3193da); }
+    .dark .ma-trk-eyebrow { color: var(--color-sky-400, #7bc8ff); }
+    .ma-trk-id { margin-top: .125rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; }
+    .ma-trk-desc { margin-top: .125rem; font-size: .75rem; color: #64748b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .ma-trk-x { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 999px; color: #64748b; background: #f1f5f9; transition: background .15s, color .15s; }
+    .ma-trk-x svg { width: 1rem; height: 1rem; }
+    .ma-trk-x:hover { background: #e2e8f0; color: #0f172a; }
+    .dark .ma-trk-x { background: #334155; color: #cbd5e1; } .dark .ma-trk-x:hover { background: #475569; color: #fff; }
+    .ma-trk-sum { display: flex; align-items: center; gap: .75rem; padding: 0 1.25rem 1rem; font-size: .6875rem; font-weight: 600; color: #64748b; white-space: nowrap; }
+    .ma-trk-head { background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 7%, transparent); }
+    .ma-trk-segs { flex: 1; display: flex; gap: .25rem; }
+    .ma-trk-segs i { flex: 1; height: .375rem; border-radius: 999px; background: #e2e8f0; }
+    .dark .ma-trk-segs i { background: #334155; }
+    .ma-trk-segs i[data-s="done"] { background: #22c55e; } .ma-trk-segs i[data-s="rej"] { background: #ef4444; }
+    .ma-trk-segs i[data-s="rev"] { background: #f59e0b; } .ma-trk-segs i[data-s="now"] { background: var(--color-sky-600, #56b1f3); animation: ma-trk-blink 1.6s ease-in-out infinite; }
+    @keyframes ma-trk-blink { 50% { opacity: .45; } }
+    .ma-trk-sum { padding-top: 1rem; background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 7%, transparent); }
+    .ma-trk-wait { display: flex; align-items: center; gap: .625rem; margin: 0 1.25rem 1rem; padding: .625rem .875rem; border-radius: .75rem; font-size: .75rem; color: var(--color-sky-800, #1c71ae);
+        background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 14%, transparent); }
+    .dark .ma-trk-wait { color: var(--color-sky-300, #a0d7ff); }
+    .ma-trk-ping { flex: none; width: .5rem; height: .5rem; border-radius: 999px; background: var(--color-sky-600, #56b1f3); animation: ma-trk-pulse 1.8s ease-in-out infinite; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600, #56b1f3) 25%, transparent); }
+    .ma-trk-step { animation: ma-trk-rise .35s ease-out both; }
+    @keyframes ma-trk-rise { from { opacity: 0; transform: translateY(8px); } }
+    .ma-trk-av { position: relative; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 999px; display: grid; place-items: center; font-size: .75rem; font-weight: 800; letter-spacing: .02em;
+        color: #64748b; background: #f1f5f9; z-index: 1; }
+    .dark .ma-trk-av { color: #cbd5e1; background: #334155; }
+    .ma-trk-badge { position: absolute; right: -.125rem; bottom: -.125rem; width: 1.0625rem; height: 1.0625rem; border-radius: 999px; display: grid; place-items: center; color: #fff; background: #cbd5e1; border: 2px solid #fff; }
+    .dark .ma-trk-badge { border-color: #1e293b; }
+    .ma-trk-badge svg { width: .5625rem; height: .5625rem; }
+    .ma-trk-step[data-s="done"] .ma-trk-av { color: #15803d; background: #dcfce7; } .ma-trk-step[data-s="done"] .ma-trk-badge { background: #22c55e; }
+    .ma-trk-step[data-s="rej"] .ma-trk-av { color: #b91c1c; background: #fee2e2; } .ma-trk-step[data-s="rej"] .ma-trk-badge { background: #ef4444; }
+    .ma-trk-step[data-s="rev"] .ma-trk-av { color: #b45309; background: #fef3c7; } .ma-trk-step[data-s="rev"] .ma-trk-badge { background: #f59e0b; }
+    .ma-trk-step[data-s="now"] .ma-trk-av { color: #fff; background: var(--color-sky-600, #56b1f3); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-sky-600, #56b1f3) 22%, transparent); }
+    .ma-trk-step[data-s="now"] .ma-trk-badge { background: var(--color-sky-800, #1c71ae); }
+    .ma-trk-step[data-s="wait"] .ma-trk-badge { display: none; }
+    .ma-trk-step:not(:last-child)::before { left: 1.1875rem !important; top: 3rem !important; bottom: -.375rem !important; }
+    .ma-trk-step { padding: .75rem 0 !important; }
+    .ma-trk-flow { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; }
+    .dark .ma-trk-flow { border-color: #334155; }
+    .ma-trk-flow-title { margin-bottom: .5rem; font-size: .625rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-sky-700, #3193da); }
+    .dark .ma-trk-flow-title { color: var(--color-sky-400, #7bc8ff); }
+    .ma-trk-grp { padding: .5rem 0; }
+    .ma-trk-grp-h { display: flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 700; }
+    .ma-trk-grp-h em { font-style: normal; padding: 0 .4rem; border-radius: 999px; font-size: .625rem; color: #64748b; background: #f1f5f9; }
+    .dark .ma-trk-grp-h em { background: #334155; color: #cbd5e1; }
+    .ma-trk-none { margin-top: .25rem; font-size: .6875rem; color: #94a3b8; }
+    .ma-trk-doc { display: flex; align-items: center; gap: .75rem; margin-top: .375rem; padding: .5rem .75rem; border-radius: .625rem; font-size: .75rem; background: #f8fafc; }
+    .dark .ma-trk-doc { background: #273449; }
+    .ma-trk-doc b { font-weight: 700; } .ma-trk-doc span { flex: 1; color: #94a3b8; }
+    .ma-trk-doc .ma-trk-tag { font-style: normal; }
+    .ma-trk-doc .ma-trk-ok { color: #15803d; background: #dcfce7; }
+    .ma-trk-stages { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; margin-bottom: .875rem; }
+    .ma-trk-stage { display: flex; flex-direction: column; align-items: center; gap: .375rem; padding: .625rem .25rem; border-radius: .875rem; border: 1.5px solid transparent;
+        background: #f1f5f9; color: #64748b; transition: background .15s, border-color .15s, color .15s; }
+    .dark .ma-trk-stage { background: #273449; color: #94a3b8; }
+    .ma-trk-stage:hover { border-color: #cbd5e1; }
+    .ma-trk-stage-n { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 999px; font-size: .8125rem; font-weight: 800; color: #fff; background: #cbd5e1; }
+    .ma-trk-stage-l { font-size: .6875rem; font-weight: 700; text-align: center; line-height: 1.15; }
+    .ma-trk-stage[data-s="done"] .ma-trk-stage-n { background: #22c55e; }
+    .ma-trk-stage[data-s="now"] .ma-trk-stage-n { background: var(--color-sky-600, #56b1f3); }
+    .ma-trk-stage[aria-selected="true"] { border-color: var(--color-sky-600, #56b1f3); background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 10%, transparent); color: var(--color-sky-800, #1c71ae); }
+    .dark .ma-trk-stage[aria-selected="true"] { color: var(--color-sky-300, #a0d7ff); }
+    .ma-trk-picks { display: flex; flex-direction: column; gap: .375rem; margin-bottom: .875rem; }
+    .ma-trk-pick { display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; border-radius: .625rem; border: 1.5px solid transparent; font-size: .75rem; text-align: left; background: #f8fafc; }
+    .dark .ma-trk-pick { background: #273449; }
+    .ma-trk-pick b { font-weight: 700; } .ma-trk-pick span { flex: 1; color: #94a3b8; }
+    .ma-trk-pick i { font-style: normal; }
+    .ma-trk-pick .ma-trk-ok { color: #15803d; background: #dcfce7; }
+    .ma-trk-pick:hover { border-color: #cbd5e1; }
+    .ma-trk-pick[aria-selected="true"] { border-color: var(--color-sky-600, #56b1f3); background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 10%, transparent); }
+    .ma-trk-bar { flex: 1; height: .375rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .dark .ma-trk-bar { background: #334155; }
+    .ma-trk-bar i { display: block; height: 100%; border-radius: 999px; background: #22c55e; transition: width .4s ease; }
+    .ma-trk-body { overflow: auto; padding: 1rem 1.25rem 1.25rem; border-top: 1px solid #e2e8f0; }
+    .dark .ma-trk-body { border-color: #334155; }
+    .ma-trk-msg { padding: 2rem 0; text-align: center; font-size: .875rem; color: #94a3b8; }
+    .ma-trk-list { list-style: none; margin: 0; padding: 0; }
+    .ma-trk-step { position: relative; display: flex; align-items: center; gap: .875rem; padding: .625rem 0; }
+    .ma-trk-step:not(:last-child)::before { content: ''; position: absolute; left: .8125rem; top: 2.125rem; bottom: -.5rem; width: 2px; background: #e2e8f0; }
+    .dark .ma-trk-step:not(:last-child)::before { background: #334155; }
+    .ma-trk-step[data-s="done"]:not(:last-child)::before { background: #86efac; }
+    .ma-trk-dot { flex: none; width: 1.625rem; height: 1.625rem; border-radius: 999px; display: grid; place-items: center; color: #fff; background: #cbd5e1; z-index: 1; }
+    .ma-trk-dot svg { width: .8125rem; height: .8125rem; }
+    .ma-trk-step[data-s="done"] .ma-trk-dot { background: #22c55e; }
+    .ma-trk-step[data-s="rej"] .ma-trk-dot { background: #ef4444; }
+    .ma-trk-step[data-s="rev"] .ma-trk-dot { background: #f59e0b; }
+    .ma-trk-step[data-s="now"] .ma-trk-dot { background: var(--color-sky-600, #56b1f3); box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-sky-600, #56b1f3) 22%, transparent); animation: ma-trk-pulse 1.8s ease-in-out infinite; }
+    @keyframes ma-trk-pulse { 50% { box-shadow: 0 0 0 8px transparent; } }
+    .ma-trk-main { flex: 1; min-width: 0; }
+    .ma-trk-name { font-size: .8125rem; font-weight: 700; overflow-wrap: anywhere; }
+    .ma-trk-step[data-s="wait"] .ma-trk-name { color: #64748b; font-weight: 600; }
+    .ma-trk-meta { margin-top: .125rem; display: flex; flex-wrap: wrap; gap: 0 .35rem; font-size: .6875rem; color: #94a3b8; }
+    .ma-trk-tag { flex: none; padding: .2rem .55rem; border-radius: 999px; font-size: .625rem; font-weight: 700; color: #475569; background: #f1f5f9; }
+    .dark .ma-trk-tag { background: #334155; color: #cbd5e1; }
+    .ma-trk-step[data-s="done"] .ma-trk-tag { color: #15803d; background: #dcfce7; }
+    .ma-trk-step[data-s="rej"] .ma-trk-tag { color: #b91c1c; background: #fee2e2; }
+    .ma-trk-step[data-s="rev"] .ma-trk-tag { color: #b45309; background: #fef3c7; }
+    .ma-trk-step[data-s="now"] .ma-trk-tag { color: var(--color-sky-800, #1c71ae); background: color-mix(in srgb, var(--color-sky-600, #56b1f3) 18%, transparent); }
+    .dark .ma-trk-step[data-s="now"] .ma-trk-tag { color: var(--color-sky-300, #a0d7ff); }
+    @media (prefers-reduced-motion: reduce) { .ma-trk-step[data-s="now"] .ma-trk-dot { animation: none; } }
+    .ma-dead { display: inline-block; padding: .25rem .625rem; border-radius: .5rem; font-size: .75rem; font-weight: 600; line-height: 1.25rem; color: var(--ma-muted); background: var(--ma-soft); cursor: not-allowed; }
+    #myActivityRoot .ma-dead, #myActivityRoot a.dsh-id-btn { line-height: 1.25rem; }
 </style>
 
 <div id="myActivityRoot" :class="embedded ? '' : 'mt-4'"
@@ -147,10 +264,12 @@
             <div class="p-4">
                 <div class="overflow-x-auto" x-show="docs.length">
                     @if ($combined)
-                    <table class="w-full text-left text-sm">
+                    <table class="w-full text-left text-sm dt-cards">
                         <thead class="{{ $theadCls }}">
                             <tr>
-                                <th class="{{ $thCls }}">Document</th>
+                                <th class="{{ $thCls }}">Doc ID</th>
+                                <th class="{{ $thCls }}">Type</th>
+                                <th class="{{ $thCls }}">Description</th>
                                 <th class="{{ $thCls }}">Company</th>
                                 <th class="{{ $thCls }}">Dept</th>
                                 <th class="{{ $thCls }}">Date</th>
@@ -159,18 +278,18 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                             <template x-for="d in docs" :key="d.docid">
-                                <tr class="{{ $rowCls }} ma-r ma-r-doc" :data-s="d.code">
-                                    <td class="px-3 py-2.5 align-top">
-                                        <div class="font-semibold text-slate-800 dark:text-slate-100" x-text="d.info || d.type"></div>
-                                        <div class="dsh-sub">
-                                            <a :href="d.href" target="_blank" rel="noopener noreferrer" class="dsh-id" x-text="d.docid"></a>
-                                            <span>·</span><span x-text="d.type"></span>
-                                        </div>
+                                {{-- no .ma-r on purpose: the dashboard skin turns .ma-r rows into a card list --}}
+                                <tr class="{{ $rowCls }} dt-collapsible" :data-s="d.code">
+                                    <td data-label="" class="dt-c dt-title whitespace-nowrap px-3 py-2.5 align-middle">
+                                        <a :href="d.href" target="_blank" rel="noopener noreferrer" class="dsh-id dsh-id-btn" x-text="d.docid"></a>
+                                        <button type="button" @click="openTrack(d)" class="ma-track ml-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v3a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3"/></svg>Track</button>
                                     </td>
-                                    <td class="{{ $tdCls }}" x-text="d.company || '-'"></td>
-                                    <td class="{{ $tdCls }}" x-text="d.dept || '-'"></td>
-                                    <td class="{{ $tdCls }}" x-text="fmt(d.date)"></td>
-                                    <td class="whitespace-nowrap px-3 py-2.5 align-top">
+                                    <td data-label="Type" class="dt-c {{ $tdCls }}" x-text="d.type"></td>
+                                    <td data-label="Description" class="dt-c px-3 py-2.5 align-middle text-slate-700 dark:text-slate-200" style="min-width:16rem;max-width:36rem" x-text="d.info || '-'"></td>
+                                    <td data-label="Company" class="dt-c dt-extra {{ $tdCls }}" x-text="d.company || '-'"></td>
+                                    <td data-label="Dept" class="dt-c dt-extra {{ $tdCls }}" x-text="d.dept || '-'"></td>
+                                    <td data-label="Date" class="dt-c {{ $tdCls }}" x-text="fmt(d.date)"></td>
+                                    <td data-label="Status" class="dt-c whitespace-nowrap px-3 py-2.5 align-middle">
                                         <span class="dsh-st" :class="statusClass(d.code)" x-text="d.status"></span>
                                     </td>
                                 </tr>
@@ -193,15 +312,15 @@
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                             <template x-for="d in docs" :key="d.docid">
                                 <tr class="{{ $rowCls }} ma-r ma-r-doc" :data-s="d.code">
-                                    <td class="whitespace-nowrap px-3 py-2 align-top">
+                                    <td class="whitespace-nowrap px-3 py-2 align-middle">
                                         <a :href="d.href" target="_blank" rel="noopener noreferrer" class="{{ $pillCls }}" x-text="d.docid"></a>
                                     </td>
                                     <td class="{{ $tdCls }}" x-text="d.type"></td>
                                     <td class="{{ $tdCls }}" x-text="d.company || '-'"></td>
                                     <td class="{{ $tdCls }}" x-text="d.dept || '-'"></td>
                                     <td class="{{ $tdCls }}" x-text="fmt(d.date)"></td>
-                                    <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300" x-text="d.info || '-'"></td>
-                                    <td class="whitespace-nowrap px-3 py-2 align-top">
+                                    <td class="px-3 py-2 align-middle text-slate-600 dark:text-slate-300" x-text="d.info || '-'"></td>
+                                    <td class="whitespace-nowrap px-3 py-2 align-middle">
                                         <span class="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold" :class="statusClass(d.code)" x-text="d.status"></span>
                                     </td>
                                 </tr>
@@ -222,6 +341,89 @@
                 </div>
             </div>
         </div>
+
+        {{-- Track: approval detail of one document (teleported to <body> so it centres on the screen, not inside a transformed ancestor) --}}
+        <template x-teleport="body">
+            <div class="ma-trk-back" x-show="track.open" x-cloak x-transition.opacity.duration.150ms
+                @click.self="track.open = false" @keydown.escape.window="track.open = false">
+                <div class="ma-trk-card" x-show="track.open" x-transition:enter="ma-trk-in" x-transition:enter-start="ma-trk-in-from" x-transition:enter-end="ma-trk-in-to">
+                    <div class="ma-trk-head">
+                        <div class="min-w-0">
+                            <div class="ma-trk-eyebrow">Approval Tracking</div>
+                            <div class="ma-trk-id" x-text="track.doc && track.doc.docid"></div>
+                            <div class="ma-trk-desc" x-text="track.doc && (track.doc.info || track.doc.type)"></div>
+                        </div>
+                        <button type="button" class="ma-trk-x" @click="track.open = false" aria-label="Close">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="ma-trk-sum" x-show="!track.loading && !track.error && track.rows.length">
+                        <div class="ma-trk-segs"><template x-for="(a, i) in track.rows" :key="i"><i :data-s="stepState(a)"></i></template></div>
+                        <span x-text="trackDone() + ' of ' + track.rows.length + ' approved'"></span>
+                    </div>
+
+                    <div class="ma-trk-wait" x-show="!track.loading && !track.error && trackNow()" x-cloak>
+                        <span class="ma-trk-ping"></span>
+                        <span>Waiting on <b x-text="trackNow() && trackNow().aprv_name"></b><template x-if="trackNowDays() !== null"><span x-text="' · ' + (trackNowDays() === 0 ? 'since today' : trackNowDays() + (trackNowDays() === 1 ? ' day' : ' days'))"></span></template></span>
+                    </div>
+
+                    <div class="ma-trk-body">
+                        {{-- SPPB / SPPJ / SPPK / SPPT: steps after the request; click one to see its documents and approval line --}}
+                        <div class="ma-trk-stages" x-show="track.flow" x-cloak>
+                            <template x-for="g in trackStages()" :key="g.key">
+                                <button type="button" class="ma-trk-stage" :data-s="stageState(g)" :aria-selected="track.stage === g.key" @click="selectStage(g.key)">
+                                    <span class="ma-trk-stage-n" x-text="g.items.length"></span>
+                                    <span class="ma-trk-stage-l" x-text="g.label"></span>
+                                </button>
+                            </template>
+                        </div>
+
+                        <div class="ma-trk-picks" x-show="track.stage !== 'req' && stageItems().length" x-cloak>
+                            <template x-for="x in stageItems()" :key="x.doc">
+                                <button type="button" class="ma-trk-pick" :aria-selected="track.sel === x.doc" @click="pickDoc(x)">
+                                    <b x-text="x.doc"></b>
+                                    <span x-text="fmt(x.date)"></span>
+                                    <i class="ma-trk-tag" :class="x.is_approved ? 'ma-trk-ok' : ''" x-text="flowLabel(x)"></i>
+                                </button>
+                            </template>
+                        </div>
+                        <div x-show="track.stage !== 'req' && !stageItems().length" class="ma-trk-msg" x-cloak>Not created yet</div>
+                        <div x-show="track.stage !== 'req' && stageItems().length > 1 && !track.sel" class="ma-trk-msg" x-cloak>Pick a document above to see its approval line.</div>
+
+                        <div x-show="track.loading" class="ma-trk-msg">Loading…</div>
+                        <div x-show="!track.loading && track.error" class="ma-trk-msg" style="color:#dc2626">Could not load approval detail.</div>
+                        <div x-show="!track.loading && !track.error && !track.rows.length && (track.stage === 'req' || track.sel)" class="ma-trk-msg"
+                            x-text="'No approval line for this document' + (selDoc() ? ' · ' + flowLabel(selDoc()) : '')"></div>
+
+                        <ol class="ma-trk-list" x-show="!track.loading && track.rows.length">
+                            <template x-for="(a, i) in track.rows" :key="i">
+                                <li class="ma-trk-step" :data-s="stepState(a)" :style="'animation-delay:' + (i * 70) + 'ms'">
+                                    <span class="ma-trk-av">
+                                        <span x-text="initials(a.aprv_name)"></span>
+                                        <em class="ma-trk-badge">
+                                            <svg x-show="stepState(a) === 'done'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                            <svg x-show="stepState(a) === 'rej'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>
+                                            <svg x-show="stepState(a) === 'now'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v6l4 2"/></svg>
+                                            <svg x-show="stepState(a) === 'rev'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>
+                                        </em>
+                                    </span>
+                                    <div class="ma-trk-main">
+                                        <div class="ma-trk-name" x-text="a.aprv_name"></div>
+                                        <div class="ma-trk-meta">
+                                            <span x-text="'Level ' + Number(a.aprv_leveling)"></span>
+                                            <template x-if="a.aprv_datebefore"><span x-text="'· Received ' + fmt(a.aprv_datebefore)"></span></template>
+                                            <template x-if="a.aprv_dateafter"><span x-text="'· Actioned ' + fmt(a.aprv_dateafter)"></span></template>
+                                        </div>
+                                    </div>
+                                    <span class="ma-trk-tag" x-text="stepLabel(a)"></span>
+                                </li>
+                            </template>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </template>
 
         {{-- My Message --}}
         <div x-show="mode === 'msg' || mode === 'both'"
@@ -254,11 +456,11 @@
 
             <div class="p-4">
                 <div class="overflow-x-auto" x-show="msgs.length">
-                    <table class="w-full text-left text-sm">
+                    <table class="w-full text-left text-sm dt-cards">
                         <thead class="{{ $theadCls }}">
                             <tr>
                                 <th class="{{ $thCls }}">Doc ID</th>
-                                <th class="{{ $thCls }} ma-xcol">Type</th>
+                                <th class="{{ $thCls }}">Type</th>
                                 <th class="{{ $thCls }}">Company</th>
                                 <th class="{{ $thCls }}">Dept</th>
                                 <th class="{{ $thCls }}">Date</th>
@@ -267,17 +469,17 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                             <template x-for="m in msgs" :key="m.id">
-                                <tr class="{{ $rowCls }} ma-r ma-r-msg">
-                                    <td class="whitespace-nowrap px-3 py-2 align-top">
-                                        <a x-show="m.href" :href="m.href" target="_blank" rel="noopener noreferrer" class="{{ $pillCls }}" x-text="m.docid"></a>
-                                        <span x-show="!m.href" class="{{ $combined ? 'dsh-id' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white dark:bg-blue-700' }}" x-text="m.docid"></span>
-                                        <small class="ma-fsize" x-text="m.type"></small>
+                                {{-- no .ma-r on purpose: the dashboard skin turns .ma-r rows into a card list --}}
+                                <tr class="{{ $rowCls }} dt-collapsible">
+                                    <td data-label="" class="dt-c dt-title whitespace-nowrap px-3 py-2 align-middle">
+                                        <a x-show="m.href" :href="m.href" target="_blank" rel="noopener noreferrer" class="{{ $combined ? 'dsh-id dsh-id-btn' : $pillCls }}" x-text="m.docid"></a>
+                                        <span x-show="!m.href" class="{{ $combined ? 'ma-dead' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white dark:bg-blue-700' }}" x-text="m.docid"></span>
                                     </td>
-                                    <td class="{{ $tdCls }} ma-xcol" x-text="m.type"></td>
-                                    <td class="{{ $tdCls }}" x-text="m.company || '-'"></td>
-                                    <td class="{{ $tdCls }}" x-text="m.dept || '-'"></td>
-                                    <td class="{{ $tdCls }}" x-text="fmt(m.date)"></td>
-                                    <td class="px-3 py-2 align-top text-slate-600 dark:text-slate-300">
+                                    <td data-label="Type" class="dt-c {{ $tdCls }}" x-text="m.type"></td>
+                                    <td data-label="Company" class="dt-c dt-extra {{ $tdCls }}" x-text="m.company || '-'"></td>
+                                    <td data-label="Dept" class="dt-c dt-extra {{ $tdCls }}" x-text="m.dept || '-'"></td>
+                                    <td data-label="Date" class="dt-c {{ $tdCls }}" x-text="fmt(m.date)"></td>
+                                    <td data-label="Message" class="dt-c px-3 py-2 align-middle text-slate-600 dark:text-slate-300">
                                         <b x-show="msgScope === 'others' && m.by" class="ma-by" x-text="m.by"></b>
                                         <span x-show="m.private" class="mr-1 rounded-full bg-amber-100 px-2 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">Private</span>
                                         <span class="whitespace-pre-line break-words" x-text="m.text"></span>
@@ -331,12 +533,12 @@
 
             <div class="p-4">
                 <div class="overflow-x-auto" x-show="files.length">
-                    <table class="w-full text-left text-sm">
+                    <table class="w-full text-left text-sm dt-cards">
                         <thead class="{{ $theadCls }}">
                             <tr>
                                 <th class="{{ $thCls }}">File</th>
                                 <th class="{{ $thCls }}">Doc ID</th>
-                                <th class="{{ $thCls }} ma-xcol">Type</th>
+                                <th class="{{ $thCls }}">Type</th>
                                 <th class="{{ $thCls }}">Company</th>
                                 <th class="{{ $thCls }}">Dept</th>
                                 <th class="{{ $thCls }}">Uploaded</th>
@@ -344,8 +546,9 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                             <template x-for="f in files" :key="f.id">
-                                <tr class="{{ $rowCls }} ma-r ma-r-file">
-                                    <td class="px-3 py-2 align-top">
+                                {{-- no .ma-r on purpose: the dashboard skin turns .ma-r rows into a card list --}}
+                                <tr class="{{ $rowCls }} dt-collapsible">
+                                    <td data-label="" class="dt-c dt-title px-3 py-2 align-middle">
                                         <div class="ma-fcell">
                                             <span class="ma-ftile" :class="'ma-ft-' + fileKind(f.ext)" x-text="(f.ext || 'file').toUpperCase().slice(0, 4)"></span>
                                             <span class="min-w-0">
@@ -355,15 +558,14 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-2 align-top">
-                                        <a x-show="f.href" :href="f.href" target="_blank" rel="noopener noreferrer" class="{{ $pillCls }}" x-text="f.docid"></a>
+                                    <td data-label="Doc ID" class="dt-c whitespace-nowrap px-3 py-2 align-middle">
+                                        <a x-show="f.href" :href="f.href" target="_blank" rel="noopener noreferrer" class="{{ $combined ? 'dsh-id dsh-id-btn' : $pillCls }}" x-text="f.docid"></a>
                                         <span x-show="!f.href" class="ma-dead" title="Document not found" x-text="f.docid || '-'"></span>
-                                        <small class="ma-fsize" x-text="f.type"></small>
                                     </td>
-                                    <td class="{{ $tdCls }} ma-xcol" x-text="f.type || '-'"></td>
-                                    <td class="{{ $tdCls }}" x-text="f.company || '-'"></td>
-                                    <td class="{{ $tdCls }}" x-text="f.dept || '-'"></td>
-                                    <td class="{{ $tdCls }}" x-text="fmt(f.date)"></td>
+                                    <td data-label="Type" class="dt-c {{ $tdCls }}" x-text="f.type || '-'"></td>
+                                    <td data-label="Company" class="dt-c dt-extra {{ $tdCls }}" x-text="f.company || '-'"></td>
+                                    <td data-label="Dept" class="dt-c dt-extra {{ $tdCls }}" x-text="f.dept || '-'"></td>
+                                    <td data-label="Uploaded" class="dt-c {{ $tdCls }}" x-text="fmt(f.date)"></td>
                                 </tr>
                             </template>
                         </tbody>
@@ -455,6 +657,18 @@
                 hideBody();
                 emit(b.dataset.mode);
             }));
+
+            // Default tab: Waiting Approval when the user has something waiting, otherwise My Activity.
+            // The dashboards open on their first tab (Waiting Approval); only flip to My Activity when nothing is waiting,
+            // and never if the user already picked a tab themselves while the count was loading.
+            if (combined && /waiting approval/i.test(first.textContent || '')) {
+                let touched = false;
+                bar.addEventListener('click', () => { touched = true; }, true);
+                fetch(@json(route('my-activity.waiting-count')), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(r => { if (r && r.count === 0 && !touched) mine[0].click(); })
+                    .catch(() => {});
+            }
 
             // Delegated + capture so it runs before the dashboard's own click handler,
             // which then re-styles its tabs and reloads its data as usual.

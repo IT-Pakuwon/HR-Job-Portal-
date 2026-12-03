@@ -35,7 +35,7 @@
     <tr><th>Event Coordinator</th><td>{{ $s['coordinatorname'] }}</td><th>PIC Security</th><td>{{ $s['picsecurity'] }}</td></tr>
     <tr><th>PIC Engineering</th><td>{{ $s['picengineering'] }}</td><th>Event Organizer</th><td>{{ $s['organizername'] ?: '-' }}{{ ($s['organizerpic'] ?? null) ? ' / ' . $s['organizerpic'] : '' }}</td></tr>
     <tr><th>Notes</th><td colspan="3">{{ $s['catatan'] ?: '-' }}</td></tr>
-    <tr><th>Created By</th><td colspan="3">{{ $s['created_user'] }}</td></tr>
+    <tr><th>Created By</th><td colspan="3">{{ $s['created_name'] ?? $s['created_user'] }}</td></tr>
 </table>
 
 @if (!empty($d['reason']))

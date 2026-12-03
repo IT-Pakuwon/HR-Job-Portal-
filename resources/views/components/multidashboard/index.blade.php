@@ -1,7 +1,7 @@
 <x-app-layout>
     @include('components.multidashboard._dsh-theme')
     @include('components.multidashboard._dsh-skin')
-    <div class="max-w-9xl mx-auto w-full p-2">
+    <div class="max-w-9xl mx-auto w-full p-2 dsh-glass-root">
         @php
             $viewPath = 'components.multidashboard.' . $dashboardComponent;
         @endphp

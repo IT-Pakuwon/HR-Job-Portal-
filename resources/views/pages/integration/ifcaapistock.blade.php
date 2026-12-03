@@ -80,7 +80,7 @@
     </div>
 
     <div class="overflow-x-auto">
-        <table class="min-w-full table-fixed text-sm">
+        <table data-cards class="min-w-full table-fixed text-sm">
             <thead class="bg-gray-50 dark:bg-white/[0.03]">
             <tr class="border-b border-gray-200 text-left text-gray-600 dark:text-gray-400 dark:border-gray-700">
                 <th class="w-10 px-3 py-2 align-middle whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">

@@ -304,6 +304,7 @@ class TenantSupportSimkbController extends Controller
 
         unset($simkb->id);
         $simkb->status_label = self::SIMKB_STATUS[$simkb->status] ?? $simkb->status;
+        $simkb->created_name = DB::connection('mysql5')->table('msusertenant')->where('username', $simkb->created_user)->value('name') ?: $simkb->created_user;
 
         return response()->json(['data' => $simkb, 'can' => $can] + $payload);
     }
@@ -339,6 +340,7 @@ class TenantSupportSimkbController extends Controller
 
         return Pdf::loadView('pages.tenancy.pdf.simkb-permit', [
             'simkb'           => $simkb,
+            'createdName'     => $db->table('msusertenant')->where('username', $simkb->created_user)->value('name'),
             'trail'           => $trail,
             'site'            => $db->table('mssite')->where('siteid', $simkb->siteid)->first(),
             'notes'           => $notes,

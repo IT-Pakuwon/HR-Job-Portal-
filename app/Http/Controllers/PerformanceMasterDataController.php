@@ -108,17 +108,30 @@ class PerformanceMasterDataController extends Controller
         $query = MsHrApproval::query()->orderBy('employee_id');
 
         if ($approver !== '') {
-            $idents = $this->identsFor([$approver]);
+            $approverValues = \App\Services\HrApprovalIdentity::identifiers(collect([$approver]));
             $line = (int) $request->query('approver_line', 0);
             if ($line >= 1 && $line <= 4) {
-                $query->whereIn('approval_line'.$line, $idents);
+                $query->whereIn('approval_line'.$line, $approverValues);
             } else {
-                $query->where(fn ($w) => $w->whereIn('approval_line1', $idents)->orWhereIn('approval_line2', $idents)
-                    ->orWhereIn('approval_line3', $idents)->orWhereIn('approval_line4', $idents));
+                $query->where(fn ($w) => $w->whereIn('approval_line1', $approverValues)->orWhereIn('approval_line2', $approverValues)
+                    ->orWhereIn('approval_line3', $approverValues)->orWhereIn('approval_line4', $approverValues));
             }
         }
-
-        if ($department !== '' || $company !== '') {
+        $search = trim((string) $request->query('search', ''));
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $matched = ViewUsersTalenta::where(fn ($w) => $w
+                ->whereRaw("(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')) ILIKE ?", [$like])
+                ->orWhereRaw('employee_id ILIKE ?', [$like])
+                ->orWhereRaw('organization_name ILIKE ?', [$like])
+                ->orWhereRaw('branch ILIKE ?', [$like]))->pluck('employee_id');
+            $query->where(fn ($w) => $w->whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($matched))->orWhereRaw('employee_id::text ILIKE ?', [$like]));
+        }
+        if ($npk !== '') {
+            $matchedNpk = User::where('npk', 'ILIKE', '%'.$npk.'%')->pluck('npk');
+            $query->where(fn ($w) => $w->whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($matchedNpk))->orWhereRaw('employee_id::text ILIKE ?', ['%'.$npk.'%']));
+        }
+        if ($name !== '' || $department !== '' || $company !== '') {
             $emp = ViewUsersTalenta::query();
             if ($department !== '') {
                 $emp->where('organization_name', $department);
@@ -126,20 +139,7 @@ class PerformanceMasterDataController extends Controller
             if ($company !== '') {
                 $emp->where('branch', $company);
             }
-            $query->whereIn('employee_id', $this->identsFor($emp->pluck('employee_id')->all()));
-        }
-
-        if ($search !== '') {
-            $like = '%'.$search.'%';
-            $npks = ViewUsersTalenta::where(fn ($w) => $w
-                ->whereRaw("(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')) ILIKE ?", [$like])
-                ->orWhereRaw('employee_id ILIKE ?', [$like])
-                ->orWhereRaw('organization_name ILIKE ?', [$like])
-                ->orWhereRaw('branch ILIKE ?', [$like]))->pluck('employee_id')->all();
-            $users = User::where(fn ($w) => $w->whereRaw('name ILIKE ?', [$like])->orWhereRaw('username ILIKE ?', [$like])->orWhereRaw('npk ILIKE ?', [$like]))
-                ->get(['username', 'npk']);
-            $idents = $this->identsFor(array_merge($npks, $users->pluck('username')->all(), $users->pluck('npk')->all()));
-            $query->where(fn ($w) => $w->whereIn('employee_id', $idents)->orWhereRaw('employee_id::text ILIKE ?', [$like]));
+            $query->whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($emp->pluck('employee_id')));
         }
 
         return $query;
@@ -187,37 +187,38 @@ class PerformanceMasterDataController extends Controller
 
     private function approvalRows($approvals)
     {
-        $people = $this->resolvePeople($approvals->flatMap(fn ($r) => [$r->employee_id, $r->approval_line1, $r->approval_line2, $r->approval_line3, $r->approval_line4])->all());
+        $ids = $approvals->flatMap(fn ($r) => [$r->employee_id, $r->approval_line1, $r->approval_line2, $r->approval_line3, $r->approval_line4])
+            ->filter()->unique()->values();
+        $identityUsers = User::whereIn('username', $ids)->get(['username', 'npk']);
+        $npkByUsername = $identityUsers->groupBy('username')->map(fn ($rows) => $rows->pluck('npk')->filter()->unique())->filter(fn ($v) => $v->count() === 1)->map(fn ($v) => (string) $v->first());
+        $ids = $ids->merge($npkByUsername->values())->unique();
+        $people = ViewUsersTalenta::whereIn('employee_id', $ids)->get(['employee_id', 'first_name', 'last_name', 'organization_name', 'branch', 'approval_line'])
+            ->keyBy(fn ($e) => (string) $e->employee_id);
+        $personId = fn ($id) => $npkByUsername->get((string) $id, (string) $id);
+        $nameOf = fn ($id) => $id && isset($people[$personId($id)]) ? trim($people[$personId($id)]->first_name.' '.$people[$personId($id)]->last_name) : '';
 
-        $taIds = collect($people)->pluck('ta_line')->filter(fn ($v) => $v !== null && $v !== '' && (string) $v !== '-1')->unique()->values();
+        $taIds = $people->pluck('approval_line')->filter(fn ($v) => $v !== null && $v !== '' && (string) $v !== '-1')->unique()->values();
         $taApprovers = $taIds->isEmpty() ? collect() : ViewUsersTalenta::whereIn('user_id', $taIds)
             ->get(['user_id', 'employee_id', 'first_name', 'last_name'])->keyBy(fn ($e) => (string) $e->user_id);
 
-        return $approvals->map(function ($r) use ($people, $taApprovers) {
-            $key = (string) $r->employee_id;
-            $emp = $people[$key] ?? ['name' => '', 'username' => '', 'npk' => '', 'department' => '', 'company' => '', 'ta_line' => null];
-            $raw = array_map(fn ($v) => $v === null ? '' : trim((string) $v), [$r->approval_line1, $r->approval_line2, $r->approval_line3, $r->approval_line4]);
-            $linePeople = array_map(function ($v) use ($people) {
-                if ($v === '') {
-                    return null;
-                }
-                $p = $people[$v] ?? ['name' => '', 'username' => '', 'npk' => ''];
+        return $approvals->map(function ($r) use ($people, $nameOf, $taApprovers, $personId) {
+            $emp = $people[$personId($r->employee_id)] ?? null;
+            $lineIds = array_map(fn ($v) => $v === null ? '' : $personId(trim((string) $v)), [$r->approval_line1, $r->approval_line2, $r->approval_line3, $r->approval_line4]);
+            $lines = array_map(fn ($id) => $id === '' ? '' : trim($nameOf($id).' ('.$id.')'), $lineIds);
 
-                return ['name' => $p['name'], 'username' => $p['username'], 'npk' => $p['npk'], 'raw' => $v];
-            }, $raw);
-
-            $ta = $taApprovers[(string) $emp['ta_line']] ?? null;
+            $ta = $emp ? ($taApprovers[(string) $emp->approval_line] ?? null) : null;
             $talenta = $ta ? ['id' => (string) $ta->employee_id, 'name' => trim($ta->first_name.' '.$ta->last_name)] : null;
 
             return [
-                'key' => $key,
-                'employee_id' => $emp['npk'] ?: $key,
-                'username' => $emp['username'],
-                'name' => $emp['name'],
-                'department' => $emp['department'],
-                'company' => $emp['company'],
-                'line_people' => $linePeople,
+                'employee_id' => $personId($r->employee_id),
+                'name' => $nameOf($r->employee_id),
+                'department' => $emp->organization_name ?? '',
+                'company' => $emp->branch ?? '',
+                'lines' => $lines,
+                'line_ids' => $lineIds,
+                'line_names' => array_map(fn ($id) => $id === '' ? '' : $nameOf($id), $lineIds),
                 'talenta' => $talenta,
+                'talenta_match' => $talenta ? $talenta['id'] === $personId($lineIds[0]) : ($lineIds[0] === ''),
                 'status' => $r->status === 'A' ? 'Active' : 'Inactive',
             ];
         })->values();
@@ -256,11 +257,8 @@ class PerformanceMasterDataController extends Controller
             $current = $approver;
         }
 
-        $row = MsHrApproval::where('employee_id', $key)->first();
-        $raw = $row ? array_map(fn ($v) => trim((string) $v), [$row->approval_line1, $row->approval_line2, $row->approval_line3, $row->approval_line4]) : ['', '', '', ''];
-        $people = $this->resolvePeople($raw);
-        $mine = array_map(fn ($v) => $v === '' ? '' : ($people[$v]['npk'] ?? ''), $raw);
-        $mineNames = array_map(fn ($v) => $v === '' ? '' : ($people[$v]['name'] ?: $v), $raw);
+        $row = MsHrApproval::whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers(collect([$npk])))->first();
+        $mine = $row ? array_map(fn ($v) => $v ? (\App\Services\HrApprovalIdentity::npks(collect([$v]))->first() ?? $v) : '', [$row->approval_line1, $row->approval_line2, $row->approval_line3, $row->approval_line4]) : ['', '', '', ''];
 
         return response()->json([
             'employee' => ['id' => (string) $emp->employee_id, 'name' => trim($emp->first_name.' '.$emp->last_name)],
@@ -297,56 +295,46 @@ class PerformanceMasterDataController extends Controller
             'lines.*' => 'nullable|string|max:100',
         ]);
 
-        $row = MsHrApproval::where('employee_id', $data['employee_id'])->first();
-        if (! $row) {
-            return response()->json(['message' => 'Employee has no approval record.'], 404);
+        $lines = array_map(fn ($v) => trim((string) $v), array_values($data['lines']));
+        $filled = array_filter($lines, fn ($v) => $v !== '');
+
+        if (count($filled) !== count(array_unique($filled))) {
+            return response()->json(['message' => 'The same approver cannot be used on more than one line.'], 422);
         }
-
-        $submitted = array_map(fn ($v) => trim((string) $v), array_values($data['lines']));
-        $filled = array_filter($submitted, fn ($v) => $v !== '');
-
+        if (in_array($data['employee_id'], $filled, true)) {
+            return response()->json(['message' => 'An employee cannot approve their own KPI.'], 422);
+        }
         $seenEmpty = false;
-        foreach ($submitted as $v) {
+        foreach ($lines as $v) {
             if ($v === '') {
                 $seenEmpty = true;
             } elseif ($seenEmpty) {
                 return response()->json(['message' => 'Fill the approval lines in order (no empty line before a filled one).'], 422);
             }
         }
-
-        $people = $this->resolvePeople(array_merge(array_values($filled), [$row->employee_id]));
-        $me = $people[(string) $row->employee_id] ?? null;
-        $byNpk = ctype_digit((string) $row->employee_id);   // keep the spelling this row already uses
-        $stored = [];
-        $seenUsers = [];
-        foreach ($submitted as $v) {
-            if ($v === '') {
-                $stored[] = null;
-                continue;
+        if ($filled) {
+            $known = User::where('status', 'A')->whereIn('npk', $filled)->pluck('npk')->map(fn ($v) => (string) $v)->all();
+            $unknown = array_values(array_diff($filled, $known));
+            if ($unknown) {
+                return response()->json(['message' => 'Approver not found among active users: '.implode(', ', $unknown)], 422);
             }
-            $p = $people[$v] ?? null;
-            if (! $p || $p['username'] === '') {
-                return response()->json(['message' => 'Approver not found among users: '.$v], 422);
-            }
-            if (in_array($p['username'], $seenUsers, true)) {
-                return response()->json(['message' => 'The same approver cannot be used on more than one line.'], 422);
-            }
-            if ($me && $me['username'] !== '' && $p['username'] === $me['username']) {
-                return response()->json(['message' => 'An employee cannot approve their own KPI.'], 422);
-            }
-            $seenUsers[] = $p['username'];
-            $value = $byNpk ? $p['npk'] : $p['username'];
-            if ($value === '') {
-                return response()->json(['message' => $p['name'].' has no NPK, which this row needs.'], 422);
-            }
-            $stored[] = $value;
         }
 
+        $row = MsHrApproval::whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers(collect([$data['employee_id']])))->first();
+        if (! $row) {
+            return response()->json(['message' => 'Employee has no approval record.'], 404);
+        }
+
+        $usernameByNpk = User::whereIn('npk', $filled)->get(['npk', 'username'])->groupBy('npk');
+        foreach ($filled as $npkValue) {
+            if (($usernameByNpk[$npkValue] ?? collect())->pluck('username')->filter()->unique()->count() !== 1) return response()->json(['message' => 'Username approver tidak unik: '.$npkValue], 422);
+        }
+        $storedLines = array_map(fn ($line) => $line === '' ? null : $usernameByNpk[$line]->pluck('username')->filter()->unique()->first(), $lines);
         $row->update([
-            'approval_line1' => $stored[0],
-            'approval_line2' => $stored[1],
-            'approval_line3' => $stored[2],
-            'approval_line4' => $stored[3],
+            'approval_line1' => $storedLines[0],
+            'approval_line2' => $storedLines[1],
+            'approval_line3' => $storedLines[2],
+            'approval_line4' => $storedLines[3],
             'updated_user' => auth()->user()->username,
         ]);
 
@@ -515,8 +503,8 @@ class PerformanceMasterDataController extends Controller
         $tokens = "? = ANY(regexp_split_to_array(COALESCE(employee_id,''), '\\s*,\\s*'))";
 
         return [
-            'approval_record' => MsHrApproval::where('employee_id', $old)->count(),
-            'new_has_approval_record' => MsHrApproval::where('employee_id', $new)->exists(),
+            'approval_record' => MsHrApproval::whereIn('employee_id', $this->identsFor([$old]))->count(),
+            'new_has_approval_record' => MsHrApproval::whereIn('employee_id', $this->identsFor([$new]))->exists(),
             'appraisals' => $db->table('tr_hr_appraisal')->where('employee_id', $old)->count(),
             'appraisals_history' => $db->table('tr_hr_appraisal_hist')->where('employee_id', $old)->count(),
             'target_templates' => $db->table('ms_hr_targetappraisal_hdr')->whereRaw($tokens, [$old])->count(),
@@ -543,6 +531,9 @@ class PerformanceMasterDataController extends Controller
         $new = $data['new'];
         $by = auth()->user()->username;
         $counts = $this->transferCounts($old, $new);
+        if ($counts['approval_record']) {
+            return response()->json(['message' => 'Transfer approval belum tersedia setelah perpindahan database. Hubungi administrator.'], 409);
+        }
         $db = DB::connection('pgsql5');
 
         $db->transaction(function () use ($db, $old, $new, $n, $o, $by, $counts, $data) {
@@ -555,13 +546,6 @@ class PerformanceMasterDataController extends Controller
                     SELECT CASE WHEN btrim(t.x) = ? THEN ? ELSE btrim(t.x) END
                     FROM unnest(regexp_split_to_array(employee_id, '\\s*,\\s*')) WITH ORDINALITY AS t(x, o) ORDER BY t.o), ',')
                 WHERE ? = ANY(regexp_split_to_array(COALESCE(employee_id,''), '\\s*,\\s*'))", [$old, $new, $old]);
-
-            if ($counts['new_has_approval_record']) {
-                // the new NPK already has its own record: keep it, retire the old one
-                $db->table('ms_hr_approval')->where('employee_id', $old)->update(['status' => 'X'] + $stamp);
-            } else {
-                $db->table('ms_hr_approval')->where('employee_id', $old)->update(['employee_id' => $new] + $stamp);
-            }
 
             TrHrNpkTransfer::create([
                 'old_employee_id' => $old, 'new_employee_id' => $new,

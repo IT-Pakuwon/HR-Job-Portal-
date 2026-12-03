@@ -16,7 +16,7 @@
                 // '' = hidden (a dashboard tab is showing), 'doc' | 'msg' = tab selected,
                 // 'both' = no tab bar on this dashboard, so show both panels below it
                 mode: 'both', embedded: false, loaded: { doc: false, msg: false, file: false }, perPage: 10,
-                docs: [], docTypes: [], docStatuses: [], docQ: '', docType: '', docStatus: '', docsLoading: false,
+                docs: [], docTypes: [], docStatuses: [], docQ: '', docType: '', docStatus: 'P' /* default: documents still on progress (In Approval) */, docsLoading: false,
                 msgs: [], msgQ: '', msgsLoading: false, msgScope: 'mine',
                 files: [], fileExts: [], fileQ: '', fileExt: '', filesLoading: false,
                 docPg: { page: 1, last_page: 1, total: 0, from: 0, to: 0 },
@@ -26,7 +26,7 @@
                 // Count tiles (combined "My Activity" tab only)
                 icons: MA_ICONS,
                 tiles: [
-                    { mode: 'msg', label: 'Messages · Comments you wrote', icon: MA_ICONS.msg },
+                    { mode: 'msg', label: 'Messages · Comments by you or on your documents', icon: MA_ICONS.msg },
                     { mode: 'doc', label: 'Documents · Created by you', icon: MA_ICONS.doc },
                     { mode: 'file', label: 'Files · Attached by you', icon: MA_ICONS.file },
                 ],
@@ -97,12 +97,107 @@
                         this.docPg = r;
                         // keep the full type list stable while a type filter is active
                         if (!this.docType) this.docTypes = r.types;
-                        if (!this.docStatus) this.docStatuses = r.statuses;
+                        if (!this.docStatus || !this.docStatuses.length) this.docStatuses = r.statuses;
                         this.loaded.doc = true;
+                        // nothing on progress: fall back to showing everything instead of an empty, blank-filtered list
+                        if (this.docStatus === 'P' && !this.docStatusTried) {
+                            this.docStatusTried = true;
+                            if (!r.statuses.some(s => s.code === 'P')) { this.docStatus = ''; this.docsLoading = false; return this.loadDocs(1); }
+                        }
                     } catch (e) { this.docs = []; }
                     this.docsLoading = false;
                 },
 
+                // Track: approval trail of one document (GET /approval/{refnbr}/{doctype}).
+                // stage = which step is open: 'req' (the document itself) or cs / po / receipt / bast; sel = the CS/PO/... doc picked in that step.
+                track: { open: false, loading: false, doc: null, reqRows: [], rows: [], error: false, flow: null, flowLoading: false, stage: 'req', sel: '' },
+                docPrefix(id) { const m = /^[A-Za-z]+/.exec(String(id || '')); return m ? m[0].toUpperCase() : ''; },
+                async fetchApproval(docid, doctype) {
+                    const r = await this.get('/approval/' + encodeURIComponent(docid) + '/' + encodeURIComponent(doctype || this.docPrefix(docid)), {});
+                    return r.data || [];
+                },
+
+                // SPPB / SPPJ / SPPK / SPPT also get the steps after the request: CS -> PO / Contract -> Receipt / BAST
+                // (their own GET /{sppbs|sppjs|sppks|sppts}/{hash}/tracking-detail, same data as the Tracking screen)
+                async loadFlow(d) {
+                    const m = /^\/show(sppbs|sppjs|sppks|sppts)\/([^/?#]+)/.exec(d.href || '');
+                    if (!m) return;
+                    this.track.flowLoading = true;
+                    try {
+                        const r = await this.get('/' + m[1] + '/' + m[2] + '/tracking-detail', {});
+                        const l = r.lists || {};
+                        const last = m[1] === 'sppbs' ? ['receipt', 'Receipt'] : ['bast', 'BAST'];
+                        const po = (m[1] === 'sppjs' || m[1] === 'sppks') ? 'PO / Contract' : 'PO';
+                        this.track.flow = [['cs', 'CS'], ['po', po], last].map(([k, label]) => ({ key: k, label, items: l[k] || [] }));
+                    } catch (e) { this.track.flow = null; }
+                    this.track.flowLoading = false;
+                },
+                trackStages() {
+                    if (!this.track.flow) return [];
+                    return [{ key: 'req', label: this.track.doc.type || this.docPrefix(this.track.doc.docid), items: [this.track.doc] }].concat(this.track.flow);
+                },
+                stageItems() { const g = (this.track.flow || []).find(x => x.key === this.track.stage); return g ? g.items : []; },
+                stageState(g) {
+                    if (g.key === 'req') return 'done';
+                    if (!g.items.length) return 'none';
+                    return g.items.every(x => x.is_approved) ? 'done' : 'now';
+                },
+                flowLabel(x) {
+                    if (x.is_approved) return 'Approved';
+                    return ({ H: 'Hold', P: 'In Approval', D: 'Revised', R: 'Rejected', C: 'Completed', X: 'Cancelled', W: 'Waiting', F: 'Finished', A: 'Active', I: 'In Progress' })[String(x.status || '').toUpperCase()] || (x.status || '-');
+                },
+                selectStage(key) {
+                    this.track.stage = key; this.track.sel = ''; this.track.error = false;
+                    if (key === 'req') { this.track.rows = this.track.reqRows; this.track.loading = false; return; }
+                    this.track.rows = []; this.track.loading = false;
+                    const items = this.stageItems();
+                    if (items.length === 1) this.pickDoc(items[0]);
+                },
+                async pickDoc(x) {
+                    this.track.sel = x.doc; this.track.rows = []; this.track.error = false; this.track.loading = true;
+                    try {
+                        const rows = await this.fetchApproval(x.doc);
+                        if (this.track.sel !== x.doc) return; // user clicked another doc while this was loading
+                        this.track.rows = rows;
+                    } catch (e) { if (this.track.sel === x.doc) this.track.error = true; }
+                    if (this.track.sel === x.doc) this.track.loading = false;
+                },
+                selDoc() { return this.stageItems().find(x => x.doc === this.track.sel) || null; },
+
+                async openTrack(d) {
+                    this.track = { open: true, loading: true, doc: d, reqRows: [], rows: [], error: false, flow: null, flowLoading: false, stage: 'req', sel: '' };
+                    this.loadFlow(d);
+                    try {
+                        this.track.reqRows = await this.fetchApproval(d.docid, d.doctype);
+                        if (this.track.stage === 'req') this.track.rows = this.track.reqRows;
+                    } catch (e) { this.track.error = true; }
+                    if (this.track.stage === 'req') this.track.loading = false;
+                },
+                // done / rej / rev / now (waiting on this approver) / wait (queued behind an earlier level)
+                stepState(a) {
+                    const s = String(a.status || '').toUpperCase();
+                    if (s === 'A' || s === 'C') return 'done';
+                    if (s === 'R') return 'rej';
+                    if (s === 'D') return 'rev';
+                    return a.aprv_datebefore && !a.aprv_dateafter ? 'now' : 'wait';
+                },
+                stepLabel(a) {
+                    return { done: 'Approved', rej: 'Rejected', rev: 'Revised', now: 'Awaiting action', wait: 'Queued' }[this.stepState(a)];
+                },
+                initials(n) {
+                    const w = String(n || '?').replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+                    return ((w[0] || '?')[0] + (w.length > 1 ? w[1][0] : '')).toUpperCase();
+                },
+                trackNow() { return this.track.rows.find(a => this.stepState(a) === 'now') || null; },
+                trackNowDays() {
+                    const a = this.trackNow();
+                    if (!a || !a.aprv_datebefore) return null;
+                    const d = new Date(String(a.aprv_datebefore).replace(' ', 'T'));
+                    if (isNaN(d)) return null;
+                    return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+                },
+                trackDone() { return this.track.rows.filter(a => this.stepState(a) === 'done').length; },
+                trackPct() { return this.track.rows.length ? Math.round(this.trackDone() / this.track.rows.length * 100) : 0; },
                 setMsgScope(scope) {
                     if (this.msgScope === scope) return;
                     this.msgScope = scope;

@@ -376,6 +376,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('performance-management.master-data.approval-update');
     Route::post('/performance-management/appraisals/planning/draft', [PerformanceAppraisalController::class, 'storeDraft'])
         ->name('performance-management.appraisals.planning.draft');
+    Route::get('/showplanning/{hash}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'showPlanning'])
+        ->name('performance-management.appraisals.planning.show');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');
         Route::get('/diagnose', 'diagnose')->name('diagnose');
@@ -3145,6 +3147,8 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/documents', 'documents')->name('documents');
             Route::get('/messages', 'messages')->name('messages');
             Route::get('/files', 'files')->name('files');
+            Route::get('/waiting-count', 'waitingCount')->name('waiting-count');
+            Route::get('/track', 'track')->name('track');
         });
 
         Route::prefix('todo')->controller(TodoController::class)->name('todo.')->group(function () {

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MsHrApproval extends Model
 {
-    protected $connection = 'pgsql5';
+    protected $connection = 'pgsql2';
 
     protected $table = 'ms_hr_approval';
 

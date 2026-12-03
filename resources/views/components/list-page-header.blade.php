@@ -17,10 +17,10 @@
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:*:w-full!">
         {{ $slot }}
         @if ($createUrl)
-            <a @if ($createId) id="{{ $createId }}" @endif href="{{ $createUrl }}" class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
+            <a @if ($createId) id="{{ $createId }}" @endif href="{{ $createUrl }}" class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
                 <i class="fa-solid fa-plus mr-2 text-xs"></i>Create
             </a>
         @endif

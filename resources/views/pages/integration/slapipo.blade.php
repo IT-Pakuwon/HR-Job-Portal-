@@ -95,7 +95,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
+            <table data-cards class="min-w-full text-sm">
                 <thead class="bg-gray-50 text-gray-700 dark:bg-gray-900 dark:text-gray-300">
                     <tr>
                         <th class="w-10 px-4 py-2 text-left whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">

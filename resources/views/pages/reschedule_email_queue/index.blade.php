@@ -53,7 +53,7 @@
             </div>
 
             <div class="relative overflow-x-auto">
-                <table class="w-full min-w-full border-separate border-spacing-0 text-sm">
+                <table data-cards class="w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr
                             class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">

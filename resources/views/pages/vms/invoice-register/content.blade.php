@@ -19,7 +19,7 @@
 <a class="vms-vendor-link" href="{{ route('vms.invoice-register.index',['tab'=>$tab]) }}">Reset filter</a><noscript><button type="submit">Cari</button></noscript>
 </form>
 @if($tab!=='scan')<p class="vms-vendor-description" style="margin:0 24px 18px">Dokumen Tax / Finance: W = Waiting, R = Revised, A = Approved.</p>@endif
-<div class="vms-order-table"><table><thead><tr><th>Register No</th><th>Date</th><th>Vendor Name</th><th>Type</th><th>PO / SPK / Kontrak No</th><th>Status Review</th>@if($tab!=='review')<th>Status Send</th>@endif<th>Tax</th><th>Finance</th></tr></thead><tbody>
+<div class="vms-order-table"><table data-cards><thead><tr><th>Register No</th><th>Date</th><th>Vendor Name</th><th>Type</th><th>PO / SPK / Kontrak No</th><th>Status Review</th>@if($tab!=='review')<th>Status Send</th>@endif<th>Tax</th><th>Finance</th></tr></thead><tbody>
 @forelse($invoices as $invoice)
 @php($invoiceStats=$stats[$invoice->kind.':'.$invoice->id])
 <tr><td><a class="vms-vendor-link vms-invoice-number" href="{{ route('vms.invoice-register.show',[$invoice->kind,$invoice->id]) }}" data-invoice-detail>{{ $invoice->number }}</a></td><td>{{ $invoice->date }}</td><td><strong>{{ $invoice->vendor_name }}</strong><small>{{ $invoice->company }} &middot; {{ $invoice->second_vendor_id }}</small></td><td>{{ ['Purchase Material'=>'PO','Purchase Service'=>'SPK','Kontrak'=>'Kontrak'][$invoice->module]??$invoice->module }}</td><td>{{ $invoice->order_number }}</td><td><span class="vms-document-badge {{ $invoice->status==='C'?'':(in_array($invoice->status,['R','D'])?'inactive':'optional') }}">{{ \App\Services\Vms\InvoiceRegisterDirectory::STATUSES[$invoice->status]??$invoice->status }}</span></td>

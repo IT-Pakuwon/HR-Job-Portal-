@@ -319,6 +319,7 @@ class TenantSupportController extends Controller
 
         unset($sik->id);
         $sik->status_label = self::SIK_STATUS[$sik->status] ?? $sik->status;
+        $sik->created_name = $this->sikDb()->table('msusertenant')->where('username', $sik->created_user)->value('name') ?: $sik->created_user;
 
         return response()->json(['data' => $sik, 'can' => $can] + $payload);
     }
@@ -361,6 +362,7 @@ class TenantSupportController extends Controller
 
         return Pdf::loadView('pages.tenancy.pdf.sik-permit', [
             'sik'             => $sik,
+            'createdName'     => $db->table('msusertenant')->where('username', $sik->created_user)->value('name'),
             'trail'           => $trail,
             'site'            => $db->table('mssite')->where('siteid', $sik->siteid)->first(),
             'notes'           => $notes,

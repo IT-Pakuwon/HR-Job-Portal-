@@ -1732,6 +1732,182 @@ Approval / Attachment / Comments tables
         .dataTables_wrapper .dataTables_filter, .dataTables_wrapper .dataTables_filter label { width: 100%; }
         .dataTables_wrapper .dataTables_filter input { width: 100% !important; }
     }
+
+    /* Phone: toolbar controls (Show entries / Excel / CSV / Search) stack on one clean left edge,
+       full width, with the same gap — instead of each one carrying its own side padding */
+    @media (max-width: 640px) {
+        .dataTables_wrapper { padding-left: 0; padding-right: 0; }
+        .dataTables_wrapper .dt-toolbar {
+            flex-direction: column; align-items: stretch !important; gap: 10px; margin-bottom: 12px;
+        }
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dt-buttons,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            padding-left: 0 !important; padding-right: 0 !important;
+            margin-left: 0 !important; margin-right: 0 !important;
+        }
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dt-buttons { padding-top: 0; padding-bottom: 0; }
+        .dataTables_wrapper .dataTables_length label { display: flex; align-items: center; gap: 8px; margin: 0; }
+        .dataTables_wrapper .dt-buttons { flex-wrap: wrap; gap: 8px; }
+        .dataTables_wrapper .dataTables_filter { padding-top: 0; padding-bottom: 0; }
+        .dataTables_wrapper .dataTables_info { text-align: center; }
+        .dataTables_wrapper .dataTables_paginate { display: flex; justify-content: center; }
+
+        /* one look for every control: full width, 40px high, 10px corners */
+        .dataTables_wrapper .dataTables_length { width: 100%; }
+        .dataTables_wrapper .dataTables_length label {
+            width: 100%; box-sizing: border-box; height: 40px; justify-content: center; padding: 0 12px;
+            border: 1px solid #e5e7eb; border-radius: 10px; background: #fff;
+        }
+        .dataTables_wrapper .dt-buttons { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+        .dataTables_wrapper .dt-buttons .dt-button {
+            justify-content: center; height: 40px; width: 100%; margin: 0 !important;
+            border-radius: 10px !important; font-size: .8125rem !important;
+        }
+        .dataTables_wrapper .dataTables_filter { width: 100%; }
+        .dataTables_wrapper .dataTables_filter input { border-radius: 10px !important; }
+        .dark .dataTables_wrapper .dataTables_length label { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .12); }
+    }
+
+    /* =====================================================
+DATATABLE CARDS (phone): one card per row, label : value pairs.
+Cells are tagged by the script in layouts/app (table.dt-cards, td.dt-c / dt-title / dt-actions / dt-extra).
+===================================================== */
+    @media (max-width: 640px) {
+        .dataTables_wrapper .dataTables_scrollHead { display: none !important; }
+        .dataTables_wrapper .dataTables_scrollBody { overflow: visible !important; height: auto !important; max-height: none !important; }
+
+        table.dt-cards, table.dt-cards > tbody { display: block; width: 100% !important; min-width: 0 !important; max-width: 100% !important; border: 0 !important; }
+        table.dt-cards > thead { display: none; }
+        /* DataTables Responsive: every field is already a card line, so drop its expand rows and control column */
+        table.dt-cards > tbody > tr.child { display: none !important; }
+        /* the expand arrow is useless on cards: remove its glyph, and its cell when it holds no data (data cells are tagged dt-c / dt-title / dt-actions / dt-extra) */
+        table.dt-cards > tbody > tr > td.dtr-control::before,
+        table.dt-cards > tbody > tr > td.dt-control::before,
+        table.dt-cards > tbody > tr > td.dtr-control::after,
+        table.dt-cards > tbody > tr > td.dt-control::after { display: none !important; content: none !important; }
+        table.dt-cards > tbody > tr > td.dtr-control:not(.dt-c):not(.dt-title):not(.dt-actions):not(.dt-extra),
+        table.dt-cards > tbody > tr > td.dt-control:not(.dt-c):not(.dt-title):not(.dt-actions):not(.dt-extra) { display: none !important; }
+        table.dt-cards > tbody > tr > td.dtr-control, table.dt-cards > tbody > tr > td.dt-control { padding-left: 0 !important; }
+        table.dt-cards > tbody > tr {
+            display: flex; flex-direction: column; position: relative;
+            margin: 0 0 12px; padding: 14px 16px 12px;
+            background: #fff !important; border: 1px solid #e8edf3; border-width: 1px !important; border-radius: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+        }
+        table.dt-cards > tbody > tr > td.dt-c {
+            display: block !important; position: relative; /* label is pinned left; the value (any markup) flows in the right 60% */
+            padding: 7px 0 7px 40% !important; border: 0 !important;
+            text-align: left !important; font-size: .8125rem; line-height: 1.4; font-weight: 500; color: #0f172a; overflow-wrap: anywhere;
+            white-space: normal !important; min-width: 0 !important; max-width: none !important;
+        }
+        table.dt-cards > tbody > tr > td.dt-c::before { content: attr(data-label); position: absolute; left: 0; top: 7px; width: 36%; text-align: left; font-size: .75rem; font-weight: 400; color: #94a3b8; }
+        table.dt-cards > tbody > tr > td.dt-c[data-label=""]::before { content: none; }
+        table.dt-cards > tbody > tr > td.dt-c[data-label=""] { display: block !important; padding-left: 0 !important; }
+
+        table.dt-cards > tbody > tr > td.dt-title {
+            display: block !important; padding: 0 28px 12px 0 !important; margin-bottom: 6px;
+            border-bottom: 1px solid #eef2f6 !important; font-size: .9375rem; font-weight: 600; letter-spacing: -.005em;
+        }
+        table.dt-cards > tbody > tr > td.dt-title::before { content: none; }
+        /* title + action cells span the whole card (the table-wide 200px max-width and centered items would otherwise float them in the middle) */
+        table.dt-cards > tbody > tr { align-items: stretch !important; justify-items: stretch !important; }
+        table.dt-cards > tbody > tr > td.dt-title,
+        table.dt-cards > tbody > tr > td.dt-actions,
+        table.dt-cards > tbody > tr > td.dt-check { max-width: none !important; min-width: 0 !important; align-self: stretch; line-height: 1.4 !important; }
+        /* a page's centered column style (text-center / justify-center) must not center the card title */
+        table.dt-cards > tbody > tr > td.dt-title,
+        table.dt-cards > tbody > tr > td.dt-actions { text-align: left !important; }
+        table.dt-cards > tbody > tr > td.dt-title > *,
+        table.dt-cards > tbody > tr > td.dt-title > * > .flex { justify-content: flex-start !important; text-align: left !important; }
+        table.dt-cards > tbody > tr > td.dt-actions > * { margin-left: 0 !important; }
+        /* no extra space above the first line of a card */
+        table.dt-cards > tbody > tr { padding-top: 12px !important; }
+        table.dt-cards > tbody > tr > td.dt-title { padding-top: 0 !important; margin-top: 0 !important; height: auto !important; }
+        table.dt-cards > tbody > tr > td.dt-title > * { margin: 0 !important; line-height: 1.25 !important; }
+        table.dt-cards > tbody > tr > td.dt-title > div,
+        table.dt-cards > tbody > tr > td.dt-actions > div { display: flex !important; width: 100% !important; max-width: none !important; justify-content: flex-start !important; margin: 0 !important; }
+        /* buttons: 40px tap targets, same 10px corners; the Doc ID button takes the free width, icon buttons stay square */
+        table.dt-cards > tbody > tr > td.dt-title > div { gap: 8px !important; }
+        table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { flex: 1 1 auto; justify-content: flex-start; min-width: 0 !important; height: 40px !important; border-radius: 10px !important; padding: 0 14px !important; font-size: .875rem !important; }
+        table.dt-cards > tbody > tr > td.dt-title > div > :not(:first-child) { flex: 0 0 40px; width: 40px !important; height: 40px !important; border-radius: 10px !important; }
+        table.dt-cards > tbody > tr > td.dt-actions :is(a, button):not(.dt-no-style) { min-height: 40px; border-radius: 10px; }
+        table.dt-cards > tbody > tr > td.dt-title,
+        table.dt-cards > tbody > tr > td.dt-actions { justify-items: start !important; align-items: flex-start !important; place-content: start !important; direction: ltr; }
+
+        table.dt-cards > tbody > tr > td.dt-skip,
+        table.dt-cards > tbody > tr > td.dt-c.dt-skip[data-label] { display: none !important; padding: 0 !important; height: 0 !important; }
+        /* row checkbox sits in the card corner */
+        table.dt-cards > tbody > tr > td.dt-check { display: block !important; position: absolute; top: 12px; right: 14px; padding: 0 !important; width: auto; }
+        table.dt-cards > tbody > tr > td.dt-check::before { content: none; }
+        table.dt-cards > tbody > tr > td.dt-title { padding-right: 28px !important; }
+
+        table.dt-cards > tbody > tr > td.dt-actions {
+            display: flex !important; flex-wrap: wrap; gap: 8px; margin-top: 8px; order: 99;
+            padding: 12px 0 2px !important; border-top: 1px solid #eef2f6 !important;
+        }
+        table.dt-cards > tbody > tr > td.dt-actions::before { content: none; }
+
+        table.dt-cards > tbody > tr.dt-collapsible:not(.dt-open) > td.dt-extra { display: none !important; }
+        table.dt-cards > tbody > tr.dt-collapsible::after {
+            content: 'View more  \25BE'; display: block; order: 90; margin-top: 6px; padding: 11px 0 2px;
+            border-top: 1px solid #eef2f6; text-align: center; font-size: .75rem; font-weight: 600; letter-spacing: .02em;
+            color: var(--color-sky-600); cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        table.dt-cards > tbody > tr.dt-collapsible.dt-open::after { content: 'View less  \25B4'; }
+
+        /* ---- Card polish (flat, minimal): softer corners, quiet labels, readable values, light row separators ---- */
+        table.dt-cards > tbody > tr {
+            margin-bottom: 14px; padding: 14px 16px 6px !important; border-radius: 16px;
+            border: 1px solid #e6ebf2; box-shadow: 0 1px 3px rgba(15, 23, 42, .05), 0 6px 16px -10px rgba(15, 23, 42, .12);
+            transition: box-shadow .2s ease, border-color .2s ease;
+        }
+        table.dt-cards > tbody > tr:active { border-color: var(--color-sky-200); box-shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 8px 20px -10px color-mix(in srgb, var(--color-sky-600) 30%, transparent); }
+        table.dt-cards > tbody > tr > td.dt-title { margin-bottom: 4px; padding-bottom: 14px !important; border-bottom: 1px solid #edf1f6 !important; }
+        table.dt-cards > tbody > tr > td.dt-c:not(.dt-title):not(.dt-actions):not(.dt-check) {
+            padding: 9px 0 9px 38% !important; font-size: .8125rem; font-weight: 600; color: #0f172a; line-height: 1.45;
+        }
+        table.dt-cards > tbody > tr > td.dt-c:not(.dt-title):not(.dt-actions):not(.dt-check):not(:last-child) { border-bottom: 1px dashed #eef2f6 !important; }
+        table.dt-cards > tbody > tr > td.dt-c::before {
+            top: 9px; width: 34%; font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; line-height: 1.7;
+        }
+        table.dt-cards > tbody > tr > td.dt-c[data-label=""]::before { content: none; }
+        table.dt-cards > tbody > tr.dt-collapsible::after {
+            margin: 4px -16px 0; padding: 12px 0 10px; border-top: 1px solid #edf1f6; border-radius: 0 0 16px 16px;
+            font-size: .75rem; font-weight: 600; letter-spacing: .03em; color: var(--color-sky-700); background: #f8fafc;
+        }
+        table.dt-cards > tbody > tr > td.dt-actions { padding: 12px 0 8px !important; border-top: 1px solid #edf1f6 !important; }
+        .dark table.dt-cards > tbody > tr { background: #151e2e !important; border-color: rgba(255, 255, 255, .09); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+        .dark table.dt-cards > tbody > tr:active { border-color: color-mix(in srgb, var(--color-sky-400) 40%, transparent); }
+        /* cells sit on the card: no table-cell backgrounds / zebra / hover fills, light text */
+        .dark table.dt-cards > tbody > tr > td,
+        .dark table.dt-cards > tbody > tr:hover > td,
+        .dark table.dataTable.dt-cards > tbody > tr > td { background: transparent !important; background-color: transparent !important; box-shadow: none !important; }
+        .dark table.dt-cards > tbody > tr > td.dt-c:not(.dt-title):not(.dt-actions):not(.dt-check),
+        .dark table.dt-cards > tbody > tr > td.dt-c:not(.dt-title):not(.dt-actions):not(.dt-check) *:not([class*="bg-"]):not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]) { color: #e5e7eb; }
+        .dark table.dt-cards > tbody > tr > td.dt-c:not(.dt-title):not(.dt-actions):not(.dt-check) a { color: var(--color-sky-300); }
+        .dark table.dt-cards > tbody > tr > td.dt-title { border-bottom-color: rgba(255, 255, 255, .08) !important; }
+        .dark table.dt-cards > tbody > tr > td.dt-actions { border-top-color: rgba(255, 255, 255, .08) !important; }
+        .dark table.dt-cards > tbody > tr > td.dt-c:not(.dt-title):not(.dt-actions):not(.dt-check) { border-bottom-color: rgba(255, 255, 255, .06) !important; }
+        .dark table.dt-cards > tbody > tr > td.dt-c::before { color: #94a3b8; }
+        .dark table.dt-cards > tbody > tr.dt-collapsible::after { background: rgba(255, 255, 255, .03); border-top-color: rgba(255, 255, 255, .08); color: var(--color-sky-400); }
+
+        /* the "No data" row keeps looking like a plain message */
+        table.dt-cards > tbody > tr > td.dataTables_empty { display: block !important; text-align: center !important; }
+    }
+
+    @media (max-width: 640px) {
+        .dark table.dt-cards > tbody > tr { background: rgba(255, 255, 255, .04) !important; border-color: rgba(255, 255, 255, .1); box-shadow: none; }
+        .dark table.dt-cards > tbody > tr > td.dt-c { color: #e5e7eb; }
+        .dark table.dt-cards > tbody > tr > td.dt-c::before { color: #94a3b8; }
+        .dark table.dt-cards > tbody > tr.dt-collapsible::after { border-top-color: rgba(255, 255, 255, .08); }
+        .dark table.dt-cards > tbody > tr > td.dt-title,
+        .dark table.dt-cards > tbody > tr > td.dt-actions { border-color: rgba(255, 255, 255, .08) !important; }
+        .dark table.dt-cards > tbody > tr.dt-collapsible::after { color: var(--color-sky-400); }
+    }
 </style>
 <script>
     // Give every DataTables search box a "Search…" placeholder (the "Search:" label is hidden by CSS).
