@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Vinkla\Hashids\Facades\Hashids;
 
 class PerformanceAppraisalController extends Controller
 {
@@ -24,21 +25,25 @@ class PerformanceAppraisalController extends Controller
         $competencies = collect();
         $approvalLines = collect();
         $npk = trim((string) auth()->user()->npk);
+        $username = trim((string) auth()->user()->username);
 
         try {
             $employeeIds = collect();
             if ($npk !== '') {
-                $employeeIds = MsHrApproval::where(function ($query) use ($npk) {
-                    $query->where('approval_line1', $npk)->orWhere('approval_line2', $npk)->orWhere('approval_line3', $npk);
-                })->pluck('employee_id')->push($npk)->filter()->unique()->values();
+                $employeeIds = \App\Services\HrApprovalIdentity::npks(MsHrApproval::where(function ($query) use ($npk, $username) {
+                    foreach (['approval_line1', 'approval_line2', 'approval_line3', 'approval_line4'] as $column) {
+                        $query->orWhereIn($column, array_filter([$npk, $username]));
+                    }
+                })->pluck('employee_id'))->push($npk)->filter()->unique()->values();
             }
 
+            $planningIdentifiers = \App\Services\HrApprovalIdentity::identifiers($employeeIds);
             $planning = MsHrTargetappraisalHdr::query()
-                ->where(function ($query) use ($employeeIds) {
-                    if ($employeeIds->isEmpty()) {
+                ->where(function ($query) use ($planningIdentifiers) {
+                    if ($planningIdentifiers->isEmpty()) {
                         $query->whereRaw('1 = 0');
                     }
-                    foreach ($employeeIds as $employeeId) {
+                    foreach ($planningIdentifiers as $employeeId) {
                         $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [(string) $employeeId]);
                     }
                 })->orderByDesc('id')->paginate(15)->withQueryString();
@@ -46,15 +51,22 @@ class PerformanceAppraisalController extends Controller
             $ids = $planning->getCollection()->flatMap(fn ($row) => array_map('trim', explode(',', (string) $row->employee_id)))
                 ->filter()->unique()->values();
             if ($ids->isNotEmpty()) {
-                $names = ViewUsersTalenta::whereIn('employee_id', $ids)->get(['employee_id', 'first_name', 'last_name'])
+                $resolvedIds = \App\Services\HrApprovalIdentity::npks($ids);
+                $names = ViewUsersTalenta::whereIn('employee_id', $resolvedIds)->get(['employee_id', 'first_name', 'last_name'])
                     ->mapWithKeys(fn ($employee) => [$employee->employee_id => trim($employee->first_name.' '.$employee->last_name)]);
+                foreach (\App\Services\HrApprovalIdentity::usernames($resolvedIds) as $id => $login) if ($names->has($id)) $names->put($login, $names->get($id));
             }
             $employees = ViewUsersTalenta::whereIn('employee_id', $employeeIds)->where('status_talenta', 'Active')
                 ->orderBy('first_name')->get(['employee_id', 'first_name', 'last_name', 'job_level']);
-            $approvalLines = MsHrApproval::whereIn('employee_id', $employees->pluck('employee_id'))->where('status', 'A')->get(['employee_id', 'approval_line1', 'approval_line2', 'approval_line3', 'approval_line4']);
+            $approvalLines = MsHrApproval::whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($employees->pluck('employee_id')))->where('status', 'A')->get(['employee_id', 'approval_line1', 'approval_line2', 'approval_line3', 'approval_line4']);
             $approverIds = $approvalLines->flatMap(fn ($line) => [$line->approval_line1, $line->approval_line2, $line->approval_line3, $line->approval_line4])->filter()->unique();
-            $approvers = ViewUsersTalenta::whereIn('employee_id', $approverIds)->get(['employee_id', 'first_name', 'last_name'])->keyBy('employee_id');
-            $approvalLines = $approvalLines->mapWithKeys(fn ($line) => [$line->employee_id => collect([$line->approval_line1, $line->approval_line2, $line->approval_line3, $line->approval_line4])->filter()->map(fn ($id) => ['id' => $id, 'name' => isset($approvers[$id]) ? trim($approvers[$id]->first_name.' '.$approvers[$id]->last_name) : $id])->values()]);
+            $approvers = \App\Models\User::whereIn('username', $approverIds)->orWhereIn('npk', $approverIds)->get(['username', 'npk', 'name']);
+            $approverNames = collect();
+            foreach ($approvers as $approver) {
+                if ($approver->username) $approverNames->put($approver->username, $approver->name);
+                if ($approver->npk) $approverNames->put($approver->npk, $approver->name);
+            }
+            $approvalLines = $approvalLines->mapWithKeys(fn ($line) => [\App\Services\HrApprovalIdentity::npks(collect([$line->employee_id]))->first() => collect([$line->approval_line1, $line->approval_line2, $line->approval_line3, $line->approval_line4])->filter()->map(fn ($id) => ['id' => $id, 'name' => $approverNames->get($id) ?: $id])->values()]);
             $aspects = \App\Models\MsHrAspect::where('status', 'A')->orderBy('aspect_name')->get();
             $uoms = \App\Models\MsHrUom::where('status', 'A')->orderBy('uom_name')->get();
             $periods = \App\Models\MsHrPeriode::where('status', 'A')->orderByDesc('periode')->get();
@@ -102,26 +114,83 @@ class PerformanceAppraisalController extends Controller
         }
         $npk = trim((string) $user->npk);
         abort_if($npk === '', 403);
-        $allowed = MsHrApproval::where(fn ($q) => $q->where('approval_line1', $npk)->orWhere('approval_line2', $npk)->orWhere('approval_line3', $npk))->pluck('employee_id')->push($npk)->map(fn ($id) => (string) $id);
+        $allowed = \App\Services\HrApprovalIdentity::npks(MsHrApproval::where(function ($q) use ($npk, $user) {
+            foreach (['approval_line1', 'approval_line2', 'approval_line3', 'approval_line4'] as $column) $q->orWhereIn($column, array_filter([$npk, $user->username]));
+        })->pluck('employee_id'))->push($npk)->map(fn ($id) => (string) $id);
         $active = ViewUsersTalenta::whereIn('employee_id', $data['employees'])->where('status_talenta', 'Active')->pluck('employee_id')->map(fn ($id) => (string) $id);
         abort_if(collect($data['employees'])->diff($allowed)->isNotEmpty() || collect($data['employees'])->diff($active)->isNotEmpty(), 403);
+        $usernames = \App\Services\HrApprovalIdentity::usernames(collect($data['employees']));
+        if (collect($data['employees'])->diff($usernames->keys())->isNotEmpty()) throw ValidationException::withMessages(['employees' => 'Username karyawan tidak ditemukan atau tidak unik. Hubungi administrator.']);
         if (!\App\Models\MsHrPeriode::where('periode', $data['year'])->where('status', 'A')->exists()) throw ValidationException::withMessages(['year' => 'Periode tidak aktif atau tidak tersedia.']);
         if (collect($data['rows'])->pluck('aspect')->diff(\App\Models\MsHrAspect::where('status', 'A')->pluck('aspect_id'))->isNotEmpty() || collect($data['rows'])->pluck('uom')->diff(\App\Models\MsHrUom::where('status', 'A')->pluck('uom_id'))->isNotEmpty()) throw ValidationException::withMessages(['rows' => 'Aspek atau UOM tidak valid.']);
         $db = DB::connection('pgsql5');
-        $db->transaction(function () use ($db, $data, $npk) {
+        $db->transaction(function () use ($db, $data, $npk, $usernames) {
             $db->select("select pg_advisory_xact_lock(hashtext('performance_planning_create'))");
             foreach ($data['employees'] as $employee) {
-                if ($db->table('ms_hr_targetappraisal_hdr')->where('periode', $data['year'])->whereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$employee])->exists()) throw ValidationException::withMessages(['employees' => "Planning untuk karyawan {$employee} pada periode ini sudah ada."]);
+                if ($db->table('ms_hr_targetappraisal_hdr')->where('periode', $data['year'])->where(function ($query) use ($employee, $usernames) {
+                    foreach ([$employee, $usernames[$employee]] as $identifier) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$identifier]);
+                })->exists()) throw ValidationException::withMessages(['employees' => "Planning untuk karyawan {$employee} pada periode ini sudah ada."]);
             }
             $max = (int) $db->table('ms_hr_targetappraisal_hdr')->whereRaw("template_id ~ '^PLN[0-9]+$'")->selectRaw("COALESCE(MAX(SUBSTRING(template_id FROM 4)::bigint), 0) as n")->value('n');
             foreach ($data['employees'] as $employee) {
                 $id = 'PLN'.str_pad((string) ++$max, 6, '0', STR_PAD_LEFT);
                 $audit = ['created_user' => $npk, 'updated_user' => $npk, 'created_at' => now(), 'updated_at' => now()];
-                $db->table('ms_hr_targetappraisal_hdr')->insert($audit + ['template_id' => $id, 'templatedate' => now()->toDateString(), 'periode' => $data['year'], 'employee_id' => $employee, 'revisi' => 0, 'status' => 'H']);
+                $db->table('ms_hr_targetappraisal_hdr')->insert($audit + ['template_id' => $id, 'templatedate' => now()->toDateString(), 'periode' => $data['year'], 'employee_id' => $usernames[$employee], 'revisi' => 0, 'status' => 'H']);
                 foreach ($data['rows'] as $index => $row) $db->table('ms_hr_targetappraisal_det')->insert($audit + ['template_id' => $id, 'no' => $index + 1, 'aspect_id' => $row['aspect'], 'job_descr' => $row['description'], 'indicator' => $row['indicator'], 'target' => $row['target'], 'uom_id' => $row['uom'], 'value_pct' => $row['weight'], 'polarisasi' => 'Positif']);
                 foreach ($data['development'] ?? [] as $row) if (trim($row['area'] ?? '') !== '') $db->table('tr_hr_development')->insert($audit + ['docid' => $id, 'revisi' => 0, 'developmentarea_descr' => $row['area'], 'developmentplan_descr' => $row['plan'], 'hasildevelopment' => $row['result']]);
             }
         });
         return response()->json(['message' => 'Planning berhasil disimpan sebagai draft.']);
+    }
+
+    public function showPlanning(Request $request, string $hash)
+    {
+        $roles = \App\Models\SysUserRole::where('username', $request->user()->username)->where('status', 'A')->pluck('role_id');
+        abort_unless(\App\Models\SysRoleMenu::whereIn('role_id', $roles)->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists()
+            && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
+        $decoded = Hashids::decode($hash);
+        abort_unless(count($decoded) === 1 && Hashids::encode($decoded[0]) === $hash, 404);
+        $npk = trim((string) $request->user()->npk);
+        abort_if($npk === '', 403);
+        $allowed = \App\Services\HrApprovalIdentity::npks(MsHrApproval::where(function ($q) use ($npk, $request) {
+            foreach (['approval_line1', 'approval_line2', 'approval_line3', 'approval_line4'] as $column) $q->orWhereIn($column, array_filter([$npk, $request->user()->username]));
+        })->pluck('employee_id'))->push($npk)->filter()->unique();
+        $allowed = \App\Services\HrApprovalIdentity::identifiers($allowed);
+        $planning = MsHrTargetappraisalHdr::query()->where(function ($query) use ($allowed) {
+            $query->whereRaw('1 = 0');
+            foreach ($allowed as $employeeId) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [(string) $employeeId]);
+        })->findOrFail($decoded[0]);
+
+        if (!$request->expectsJson()) {
+            return $this->index()->with('initialPlanningHash', $hash);
+        }
+        $ids = collect(explode(',', (string) $planning->employee_id))->map(fn ($id) => trim($id))->filter()->values();
+        $resolvedIds = \App\Services\HrApprovalIdentity::npks($ids);
+        $employees = ViewUsersTalenta::whereIn('employee_id', $resolvedIds)->get(['employee_id', 'first_name', 'last_name', 'branch', 'organization_name', 'job_position', 'job_level']);
+        $names = $employees->mapWithKeys(fn ($employee) => [$employee->employee_id => trim($employee->first_name.' '.$employee->last_name)]);
+        foreach (\App\Services\HrApprovalIdentity::usernames($resolvedIds) as $id => $login) if ($names->has($id)) $names->put($login, $names->get($id));
+        $employeeInfo = fn ($field, $snapshot) => trim((string) $snapshot) !== ''
+            ? $snapshot : $employees->pluck($field)->map(fn ($value) => trim((string) $value))->filter()->unique()->join(', ');
+        $details = \App\Models\MsHrTargetappraisalDet::where('template_id', $planning->template_id)->orderBy('no')->get();
+        $aspects = \App\Models\MsHrAspect::whereIn('aspect_id', $details->pluck('aspect_id'))->pluck('aspect_name', 'aspect_id');
+        $uoms = \App\Models\MsHrUom::whereIn('uom_id', $details->pluck('uom_id'))->pluck('uom_name', 'uom_id');
+        $development = \App\Models\TrHrDevelopment::where('docid', $planning->template_id)->where('revisi', $planning->revisi ?? 0)->orderBy('id')->get();
+        $approvalTimeline = \App\Models\TrApproval::where('refnbr', $planning->template_id)
+            ->where('aprv_doctype', 'PLN')->orderBy('aprv_leveling')->orderBy('id')
+            ->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter', 'aprv_purpose']);
+        $status = match ($planning->status) { 'P' => (int) $planning->periode < 2026 ? 'Completed' : 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancel', 'D' => 'Revise', default => 'Draft' };
+        return response()->json([
+            'planning' => ['template_id' => $planning->template_id, 'date' => $planning->templatedate, 'period' => $planning->periode,
+                'employees' => $ids->map(fn ($id) => $names->get($id) ?: $id)->join(', '), 'status' => $status,
+                'branch' => $employeeInfo('branch', $planning->branch),
+                'organization' => $employeeInfo('organization_name', $planning->organization_name),
+                'position' => $employeeInfo('job_position', $planning->job_position),
+                'level' => $employeeInfo('job_level', $planning->job_level)],
+            'details' => $details->map(fn ($detail) => ['no' => $detail->no, 'aspect' => $aspects[$detail->aspect_id] ?? $detail->aspect_id,
+                'description' => $detail->job_descr, 'indicator' => $detail->indicator, 'target' => $detail->target,
+                'uom' => $uoms[$detail->uom_id] ?? $detail->uom_id, 'weight' => $detail->value_pct, 'polarity' => $detail->polarisasi]),
+            'development' => $development->map(fn ($item) => ['area' => $item->developmentarea_descr, 'plan' => $item->developmentplan_descr, 'result' => $item->hasildevelopment]),
+            'approvals' => $approvalTimeline,
+        ]);
     }
 }

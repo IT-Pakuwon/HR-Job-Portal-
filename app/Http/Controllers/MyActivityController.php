@@ -33,6 +33,7 @@ class MyActivityController extends Controller
         '/showsppjs' => 'SPPJ', '/showsppbs' => 'SPPB', '/showsppks' => 'SPPK',
         '/showcalr' => 'CALR', '/showcalrnonpurch' => 'CALR (Non Purch)',
         '/showbast' => 'BAST', '/showbudgets' => 'Budget', '/showwos' => 'Work Order',
+        '/showevaluasivendor' => 'Evaluasi Vendor',
         '/showreceipt' => 'Goods Receipt', '/showissue' => 'Issue', '/showspbs' => 'SPB',
         '/showitemreq' => 'Item Request', '/showcs' => 'CS',
         '/showparkingregistration' => 'Parking Registration',

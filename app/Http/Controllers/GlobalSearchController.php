@@ -43,6 +43,7 @@ class GlobalSearchController extends Controller
         '/showcalr'                => 'CALR',
         '/showcalrnonpurch'        => 'CALR (Non Purch)',
         '/showbast'                => 'BAST',
+        '/showevaluasivendor'      => 'Evaluasi Vendor',
         '/showbudgets'             => 'Budget',
         '/showwos'                 => 'Work Order',
         '/showreceipt'             => 'Goods Receipt',

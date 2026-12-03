@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="mx-auto w-full max-w-none p-4 sm:p-6" x-data="{ tab: 'planning', createOpen: false, rows: [{id: 1, weight: 0}, {id: 2, weight: 0}], development: [{id: 1}], nextId: 3, selectedEmployees: @js($employees->where('employee_id', auth()->user()->npk)->pluck('employee_id')->map(fn ($id) => (string) $id)->values()), employeeOptions: @js($employees->map(fn ($employee) => ['id' => (string) $employee->employee_id, 'name' => trim($employee->first_name.' '.$employee->last_name), 'level' => $employee->job_level])->values()), competencies: @js($competencies), approvalLines: @js($approvalLines), year: '', saving: false }" @keydown.escape.window="createOpen = false">
+    <div class="mx-auto w-full max-w-none p-4 sm:p-6" x-data="{ tab: 'planning', createOpen: false, detailOpen: false, detailLoading: false, detailError: '', planningDetail: null, detailRequest: 0, rows: [{id: 1, weight: 0}, {id: 2, weight: 0}], development: [{id: 1}], nextId: 3, selectedEmployees: @js($employees->where('employee_id', auth()->user()->npk)->pluck('employee_id')->map(fn ($id) => (string) $id)->values()), employeeOptions: @js($employees->map(fn ($employee) => ['id' => (string) $employee->employee_id, 'name' => trim($employee->first_name.' '.$employee->last_name), 'level' => $employee->job_level])->values()), competencies: @js($competencies), approvalLines: @js($approvalLines), year: '', saving: false }" x-init="if (@js($initialPlanningHash ?? null)) openPlanningDetail($data, window.location.href, false); window.addEventListener('popstate', () => { if (window.location.pathname.includes('/showplanning/')) openPlanningDetail($data, window.location.href, false); else { detailRequest++; detailOpen = false; } })" @keydown.escape.window="createOpen = false; if (detailOpen) closePlanningDetail($data)">
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-900">
             <div class="border-b border-slate-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 px-6 py-7 dark:border-white/10 dark:from-blue-950/40 dark:via-gray-900 dark:to-indigo-950/30 sm:px-8">
                 <p class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">Performance Management</p>
@@ -26,7 +26,7 @@
                     <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                         <table class="min-w-full text-left text-sm">
                             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-white/5 dark:text-slate-400"><tr>
-                                <th class="px-5 py-4">Template No</th><th class="px-5 py-4">Periode (Year)</th><th class="px-5 py-4">Template Date</th><th class="px-5 py-4">Employee</th><th class="px-5 py-4">Status</th>
+                                <th class="px-5 py-4">No. Planning</th><th class="px-5 py-4">Periode (Year)</th><th class="px-5 py-4">Template Date</th><th class="px-5 py-4">Employee</th><th class="px-5 py-4">Status</th>
                             </tr></thead>
                             <tbody class="divide-y divide-slate-100 dark:divide-white/10">
                                 @if ($planningError)
@@ -37,9 +37,10 @@
                                     @foreach ($planning as $row)
                                         @php
                                             $status = match ($row->status) { 'P' => (int) $row->periode < 2026 ? 'Completed' : 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancel', 'D' => 'Revise', default => 'Draft' };
+                                            $statusStyle = match ($status) { 'Completed' => 'background:#dcfce7;color:#15803d', 'On Progress' => 'background:#fef3c7;color:#a16207', 'Rejected' => 'background:#fee2e2;color:#b91c1c', 'Revise' => 'background:#ffedd5;color:#c2410c', 'Cancel' => 'background:#e2e8f0;color:#475569', default => 'background:#e0e7ff;color:#4338ca' };
                                             $employeeNames = collect(explode(',', (string) $row->employee_id))->map(fn ($id) => trim($id))->filter()->map(fn ($id) => $names->get($id) ?: $id)->join(', ');
                                         @endphp
-                                        <tr class="text-slate-700 dark:text-slate-200"><td class="whitespace-nowrap px-5 py-4 font-semibold">{{ $row->template_id }}</td><td class="px-5 py-4">{{ $row->periode }}</td><td class="whitespace-nowrap px-5 py-4">{{ $row->templatedate }}</td><td class="px-5 py-4">{{ $employeeNames }}</td><td class="px-5 py-4"><span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-white/10 dark:text-slate-200">{{ $status }}</span></td></tr>
+                                        <tr class="text-slate-700 dark:text-slate-200"><td class="whitespace-nowrap px-5 py-4 font-semibold"><button type="button" @click="openPlanningDetail($data, @js(route('performance-management.appraisals.planning.show', \Vinkla\Hashids\Facades\Hashids::encode($row->id))))" class="inline-flex min-w-[120px] justify-center rounded-md bg-slate-600 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700">{{ $row->template_id }}</button></td><td class="px-5 py-4">{{ $row->periode }}</td><td class="whitespace-nowrap px-5 py-4">{{ $row->templatedate }}</td><td class="px-5 py-4">{{ $employeeNames }}</td><td class="px-5 py-4"><span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold" style="{{ $statusStyle }}">{{ $status }}</span></td></tr>
                                     @endforeach
                                 @endif
                             </tbody>
@@ -68,5 +69,6 @@
             </div>
         </div>
         @include('pages.performance-management.partials.create-planning')
+        @include('pages.performance-management.partials.show-planning')
     </div>
 </x-app-layout>
