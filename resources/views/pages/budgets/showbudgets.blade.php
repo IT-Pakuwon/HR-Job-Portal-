@@ -317,6 +317,8 @@
                             <tr>
                                 <th style="width:80px; white-space:normal; word-break:break-word;" class="px-2 py-2">
                                     Account</th>
+                                <th style="width:110px; white-space:normal; word-break:break-word;" class="px-2 py-2">
+                                    Account Name</th>
                                 {{-- <th style="width:85px; white-space:normal; word-break:break-word;" class="px-2 py-2">
                                     Activity ID</th> --}}
                                 <th class="col-full hidden" style="width:85px;">Activity ID</th>
@@ -349,6 +351,8 @@
 
                                     <td style="width:80px; white-space:normal; word-break:break-word;"
                                         class="budget-wrap px-2 py-2">{{ $item->account_id }}</td>
+                                    <td style="width:110px; white-space:normal; word-break:break-word;"
+                                        class="budget-wrap px-2 py-2">{{ $item->account_descr }}</td>
                                     {{-- <td style="width:80px; white-space:normal; word-break:break-word;"
                                         class="px-2 py-2">{{ $item->activity_id }}</td> --}}
                                     <td class="col-full budget-wrap hidden" style="width:80px;">
@@ -421,12 +425,12 @@
 
 
                             <tr>
-                                <td id="tfootLabelCompact" colspan="3"
+                                <td id="tfootLabelCompact" colspan="4"
                                     class="budget-wrap bg-gray-200 px-4 py-2 text-right dark:bg-gray-800">
                                     TOTAL
                                 </td>
 
-                                <td id="tfootLabelFull" colspan="4"
+                                <td id="tfootLabelFull" colspan="5"
                                     class="budget-wrap hidden bg-gray-200 px-4 py-2 text-right dark:bg-gray-800">
                                     TOTAL
                                 </td>

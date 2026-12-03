@@ -296,6 +296,17 @@ class JobapplicantController extends Controller
         return [$applicantToGroup, $groupMatchedBy];
     }
 
+    /** Blank printable application form (formulir) — same sections as the full applicant form. */
+    public function blankFormPdf()
+    {
+        // Only the JKT group uses this printable form (the button is hidden for other groups too).
+        abort_unless(strtoupper(trim((string) auth()->user()->group_cpny_id)) === 'JKT', 403);
+
+        return \PDF::loadView('pages.careers.pdfblankform')
+            ->setPaper('A4', 'portrait')
+            ->stream('Formulir Lamaran Kerja.pdf');
+    }
+
     public function index(Request $request)
     {
         $user = auth()->user();
@@ -614,6 +625,7 @@ class JobapplicantController extends Controller
                 'vc.status_app',
                 'vc.status',
                 'vc.cpnyid',
+                'vc.departementid',
                 'vc.created_user',
                 'vc.is_read',
                 DB::raw('IFNULL(vs.total_tags, 0) as total_tags'),
@@ -678,6 +690,8 @@ class JobapplicantController extends Controller
                     'status_app' => $r->status_app,
                     'status' => $r->status,
                     'cpnyid' => $r->cpnyid,
+                    'applicant_id' => $r->applicant_id,
+                    'departementid' => $r->departementid,
                     'created_user' => $r->created_user,
                     'is_read' => $r->is_read,
                     'total_tags' => (int) $r->total_tags,

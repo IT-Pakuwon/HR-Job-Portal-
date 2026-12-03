@@ -1037,7 +1037,12 @@ class BudgetController extends Controller
         ])->findOrFail($id);
 
 
-        $budgetdetail = BudgetDetail::where('budget_id', $budget->budget_id)
+        $budgetdetail = BudgetDetail::leftJoin('ms_coa', function ($join) {
+                $join->on('ms_budget.account_id', '=', 'ms_coa.account_id')
+                    ->on('ms_budget.cpny_id', '=', 'ms_coa.cpny_id');
+            })
+            ->where('ms_budget.budget_id', $budget->budget_id)
+            ->select('ms_budget.*', 'ms_coa.account_descr as account_descr')
             ->get();
 
         $loginUsername = $user->username ?? $user->name ?? null;
