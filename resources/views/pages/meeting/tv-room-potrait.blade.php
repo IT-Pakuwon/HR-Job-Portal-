@@ -30,6 +30,8 @@
         .current .card { border: 2px solid #ff9aa9; background: linear-gradient(150deg, #0756ad, #002458 65%); box-shadow: inset 0 0 18px #1688e9, 0 0 25px rgba(255, 80, 115, .5); padding: 3vh 3vw; }
         .card h2 { margin: 0 0 .7vh; font-size: clamp(19px, 3.8vw, 50px); line-height: 1.14; font-weight: 800; overflow-wrap: anywhere; }
         .card p { margin: .3vh 0 0; color: #c5defa; font-size: clamp(15px, 3vw, 37px); }
+        .current .card h2 { font-size: clamp(23px, 4.6vw, 60px); }
+        .current .card p { font-size: clamp(18px, 3.5vw, 43px); }
         .badge { display: inline-flex; align-items: center; gap: .6em; margin-top: 1.4vh; padding: .4em .8em; border: 1px solid #ff8799; border-radius: 999px; color: #ff9aa9; background: #5c203d99; font-size: clamp(12px, 2vw, 24px); font-weight: 800; }
         .badge.completed { color: #68e4bc; border-color: #68e4bc; background: #164e4a99; }
         .badge::before { content: ''; width: .6em; height: .6em; border-radius: 50%; background: currentColor; }
