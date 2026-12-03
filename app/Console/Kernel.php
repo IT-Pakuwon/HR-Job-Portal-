@@ -12,6 +12,14 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        if (config('plaud.enabled')) {
+            $schedule->command('plaud:sync')
+                ->dailyAt('07:00')
+                ->timezone('Asia/Jakarta')
+                ->withoutOverlapping()
+                ->appendOutputTo(storage_path('logs/plaud-sync.log'));
+        }
+
         $days = [
             Schedule::MONDAY,
             Schedule::TUESDAY,
