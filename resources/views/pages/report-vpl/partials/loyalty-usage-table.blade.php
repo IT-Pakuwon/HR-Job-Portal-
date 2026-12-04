@@ -93,7 +93,7 @@
                         data-usage_rate="{{ $row['usage_rate'] ?? '' }}">
                         <tr class="text-gray-600 transition-colors hover:bg-emerald-50/50 dark:text-gray-400 dark:hover:bg-emerald-900/10">
                             <td class="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">{{ $row['tenant'] }}</td>
-                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('d-M-y') : '-' }}</td>
+                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('j M Y') : '-' }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['ending_stock']) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['usage_qty']) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">

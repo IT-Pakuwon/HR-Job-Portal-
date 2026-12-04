@@ -32,7 +32,7 @@ class VplLedgerExport implements FromCollection, WithHeadings, WithEvents
     }
 
     /** Date columns (1-based): CreateDate (with time), PostDate, Expired Date. */
-    private const DATE_COLUMNS = [2 => 'd mmmm yyyy hh:mm', 5 => 'd mmmm yyyy', 7 => 'd mmmm yyyy'];
+    private const DATE_COLUMNS = [2 => 'd mmm yyyy hh:mm', 5 => 'd mmm yyyy', 7 => 'd mmm yyyy'];
 
     public function registerEvents(): array
     {
@@ -48,7 +48,7 @@ class VplLedgerExport implements FromCollection, WithHeadings, WithEvents
                     for ($row = 2; $row <= $last; $row++) {
                         $cell = $sheet->getCell($letter.$row);
                         $value = $cell->getValue();
-                        if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}/', $value)) {
+                        if (is_string($value) && preg_match('/^\d{1,2} [A-Za-z]{3} \d{4}/', $value)) {
                             $ts = strtotime($value);
                             if ($ts !== false) {
                                 $cell->setValueExplicit(

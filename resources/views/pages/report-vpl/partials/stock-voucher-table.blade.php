@@ -87,7 +87,7 @@
                                 @endif
 
                                 <td class="px-3 py-2.5 align-top tabular-nums text-gray-600 dark:text-gray-400" rowspan="{{ $group['group_rowspan'] }}">
-                                    {{ $group['expired_date']?->format('d-M-y') ?? '-' }}
+                                    {{ $group['expired_date']?->format('j M Y') ?? '-' }}
                                 </td>
                                 <td class="px-3 py-2.5 align-top text-right tabular-nums text-gray-600 dark:text-gray-400" rowspan="{{ $group['group_rowspan'] }}">
                                     {{ $n($group['nominal']) }}
@@ -97,7 +97,7 @@
                                 </td>
                             @endif
 
-                            <td class="px-3 py-2.5 tabular-nums text-gray-500 dark:text-gray-400">{{ $row && $row['direction'] === 'in' ? $row['date']?->format('d-M-y') : '' }}</td>
+                            <td class="px-3 py-2.5 tabular-nums text-gray-500 dark:text-gray-400">{{ $row && $row['direction'] === 'in' ? $row['date']?->format('j M Y') : '' }}</td>
                             <td class="px-3 py-2.5 text-right">
                                 @if($row && $row['direction'] === 'in')
                                     <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
@@ -105,7 +105,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-3 py-2.5 tabular-nums text-gray-500 dark:text-gray-400">{{ $row && $row['direction'] === 'out' ? $row['date']?->format('d-M-y') : '' }}</td>
+                            <td class="px-3 py-2.5 tabular-nums text-gray-500 dark:text-gray-400">{{ $row && $row['direction'] === 'out' ? $row['date']?->format('j M Y') : '' }}</td>
                             <td class="px-3 py-2.5 text-right">
                                 @if($row && $row['direction'] === 'out')
                                     <span class="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">

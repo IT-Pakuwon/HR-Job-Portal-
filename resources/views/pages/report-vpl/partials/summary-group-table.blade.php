@@ -74,7 +74,7 @@
                                 <span class="inline-flex rounded-md bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">{{ $row['whs_id'] }}</span>
                             </td>
                             <td class="px-3 py-2">{{ $row['product_id'] }}</td>
-                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('d-M-y') : 'No Expired' }}</td>
+                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('j M Y') : 'No Expired' }}</td>
                             <td class="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">{{ $row['tenant'] }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['nominal']) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['beginning']) }}</td>
