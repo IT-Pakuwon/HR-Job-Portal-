@@ -51,6 +51,7 @@
         }
 
         #parkingDetailTable .select2-selection--single .select2-selection__rendered { color: #1f2937 !important; display: block; }
+        .dark #parkingDetailTable .select2-selection--single .select2-selection__rendered { color: #f3f4f6 !important; }
 
         /* locked vehicle fields (renewal / change card) look read only */
         #parkingDetailTable input[readonly], #parkingDetailTable .cursor-not-allowed { background-color: #f3f4f6; color: #6b7280; }
