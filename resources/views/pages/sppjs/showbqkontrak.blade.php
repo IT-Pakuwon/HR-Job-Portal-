@@ -17,7 +17,7 @@
         }
     </style>
 
-    <div class="max-w-9xl mx-auto p-2">
+    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'SPPJ', 'url' => route('sppjs')],

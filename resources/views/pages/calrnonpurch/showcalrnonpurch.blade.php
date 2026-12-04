@@ -131,7 +131,7 @@
         $rfpUrl = $rfpHash ? url('/showrfpnonpurch/' . $rfpHash) : null;
     @endphp
 
-    <div class="max-w-9xl mx-auto p-2">
+    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'CALR Non Purchase', 'url' => route('calrnonpurch')],
@@ -176,7 +176,7 @@
                         </div>
                     </header>
 
-                    <div class="flex flex-1 flex-col overflow-y-auto px-4 py-1">
+                    <div class="flex flex-1 flex-col overflow-y-auto px-6 py-3">
                         @php
                             $fields = [
                                 [

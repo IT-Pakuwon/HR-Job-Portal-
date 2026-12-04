@@ -224,7 +224,8 @@ class MyActivityController extends Controller
         return response()->json(['count' => $has ? 1 : 0]);
     }
 
-    // GET /my-activity/messages?q=&scope=mine|others
+    // GET /my-activity/messages?q=&scope=mine|others&type=&from=&to=
+    //   type = doctype, from / to = comment date range (Y-m-d, inclusive)
     //   mine   = comments the user wrote (anywhere)
     //   others = comments other people wrote on documents the user created
     public function messages(Request $request)
@@ -235,6 +236,9 @@ class MyActivityController extends Controller
 
         $q      = trim((string) $request->query('q'));
         $others = $request->query('scope') === 'others';
+        $type   = strtoupper(trim((string) $request->query('type')));
+        $from   = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query('from')) ? $request->query('from') : null;
+        $to     = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query('to')) ? $request->query('to') : null;
 
         // The Project module keeps its chat in its own table (another database).
         // "others" is about the user's own documents (VIEWS), which never
@@ -242,7 +246,7 @@ class MyActivityController extends Controller
         $sources = $others ? [TrMessage::class] : [TrMessage::class, TrProjectMessage::class];
         $ownDocIds = $others ? $this->ownDocIds($username) : [];
 
-        $queries = collect($sources)->map(function ($model) use ($others, $ownDocIds, $username, $q) {
+        $bases = collect($sources)->map(function ($model) use ($others, $ownDocIds, $username) {
             $query = $model::where('status', 'A')
                 ->where(fn ($w) => $w->whereNull('message_type')
                     ->orWhere('message_type', 'not like', 'S\_%'));  // skip system events
@@ -256,10 +260,22 @@ class MyActivityController extends Controller
                 $query->whereRaw("lower(trim(coalesce(username,''))) = ?", [$username]);
             }
 
+            return $query;
+        });
+
+        // doctypes the user can filter by: every doctype in this scope, before search / date / type filters
+        $types = $bases->flatMap(fn ($query) => (clone $query)->whereNotNull('doctype')->distinct()->pluck('doctype'))
+            ->map(fn ($d) => strtoupper(trim((string) $d)))->filter()->unique()->sort()->values();
+
+        $queries = $bases->map(function ($base) use ($q, $type, $from, $to) {
+            $query = clone $base;
             if ($q !== '') {
                 $query->where(fn ($w) => $w->where('message', 'ilike', "%{$q}%")
                     ->orWhere('refnbr', 'ilike', "%{$q}%"));
             }
+            if ($type !== '') $query->whereRaw('upper(trim(doctype)) = ?', [$type]);
+            if ($from) $query->whereDate('message_date', '>=', $from);
+            if ($to) $query->whereDate('message_date', '<=', $to);
 
             return $query;
         });
@@ -297,7 +313,7 @@ class MyActivityController extends Controller
             ];
         });
 
-        return response()->json(['data' => $data] + $this->pageMeta($page, $total));
+        return response()->json(['data' => $data, 'types' => $types] + $this->pageMeta($page, $total));
     }
 
     // GET /my-activity/files?q=&ext=

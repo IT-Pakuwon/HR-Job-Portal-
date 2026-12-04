@@ -1833,7 +1833,12 @@ Cells are tagged by the script in layouts/app (table.dt-cards, td.dt-c / dt-titl
         /* buttons: 40px tap targets, same 10px corners; the Doc ID button takes the free width, icon buttons stay square */
         table.dt-cards > tbody > tr > td.dt-title > div { gap: 8px !important; }
         table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { flex: 1 1 auto; justify-content: flex-start; min-width: 0 !important; height: 40px !important; border-radius: 10px !important; padding: 0 14px !important; font-size: .875rem !important; }
-        table.dt-cards > tbody > tr > td.dt-title > div > :not(:first-child) { flex: 0 0 40px; width: 40px !important; height: 40px !important; border-radius: 10px !important; }
+        table.dt-cards > tbody > tr > td.dt-title > div > :is(a, button):not(:first-child) { flex: 0 0 40px; width: 40px !important; height: 40px !important; border-radius: 10px !important; }
+        /* file cell (tile + name): the name block takes the free width, never a 40px icon-button box */
+        table.dt-cards > tbody > tr > td.dt-title > div.ma-fcell { min-width: 0 !important; align-items: center; gap: 12px !important; }
+        table.dt-cards > tbody > tr > td.dt-title > div.ma-fcell > .ma-ftile { flex: 0 0 auto; }
+        table.dt-cards > tbody > tr > td.dt-title > div.ma-fcell > span:not(.ma-ftile) { flex: 1 1 0; min-width: 0; }
+        table.dt-cards > tbody > tr > td.dt-title > div.ma-fcell a { display: block; flex: none; width: auto; height: auto !important; min-height: 0; padding: 0 !important; border-radius: 0 !important; overflow-wrap: anywhere; word-break: break-word; }
         table.dt-cards > tbody > tr > td.dt-actions :is(a, button):not(.dt-no-style) { min-height: 40px; border-radius: 10px; }
         table.dt-cards > tbody > tr > td.dt-title,
         table.dt-cards > tbody > tr > td.dt-actions { justify-items: start !important; align-items: flex-start !important; place-content: start !important; direction: ltr; }

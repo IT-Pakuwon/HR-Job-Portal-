@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="max-w-9xl mx-auto p-2">
+    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
         <div class="flex flex-col gap-2">
             {{-- Form Import --}}
             <form id="bqForm" action="{{ $bq ? route('bqsppj.import.edit', $bq->id) : route('bqs.import') }}"

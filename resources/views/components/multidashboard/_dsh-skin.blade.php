@@ -104,6 +104,11 @@
         border-color: transparent !important;
         border-radius: .625rem !important;
     }
+    /* the doctype / filter dropdowns are appended inside their wrapper: when closed they must not show through behind the list,
+       and when open they need a solid background (the glass skin would otherwise leave them see-through) */
+    :is(.dsh-panel, #myActivityRoot) .select2-container:not(.select2-container--open) > .select2-dropdown { display: none !important; }
+    :is(.dsh-panel, #myActivityRoot) .select2-container--open > .select2-dropdown { background-color: var(--dsh-card, #fff) !important; z-index: 60; }
+    .dsh-panel .select2-hidden-accessible, #myActivityRoot .select2-hidden-accessible { box-shadow: none !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .dsh-panel input[type="text"]:focus,
     .dsh-panel select:focus,
     #myActivityRoot input[type="text"]:focus { border-color: var(--dsh-accent) !important; outline: none; }

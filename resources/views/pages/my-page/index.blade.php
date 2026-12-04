@@ -44,6 +44,21 @@
     @include('components.multidashboard._dsh-theme')
 
     <style>
+        /* Text size for the phone app. The desktop scale (100 / 112.5 / 125%, resources/css/additional-styles/text-size.css)
+           is kept as is here: Default 100%, Large 112.5%, Extra large 125%.
+           Everything here is in rem, so the root size scales text and spacing together (no CSS zoom). */
+        html:has(.mp-wrap) { font-size: 100%; }
+        html:has(.mp-wrap)[data-font="large"] { font-size: 112.5%; }
+        html:has(.mp-wrap)[data-font="xlarge"] { font-size: 125%; }
+
+        /* at the bigger sizes, keep long words and chip rows inside the screen */
+        html:has(.mp-wrap)[data-font="large"] .mp-wrap,
+        html:has(.mp-wrap)[data-font="xlarge"] .mp-wrap { overflow-wrap: anywhere; }
+        html:has(.mp-wrap)[data-font="large"] .ap-meta,
+        html:has(.mp-wrap)[data-font="xlarge"] .ap-meta,
+        html:has(.mp-wrap)[data-font="large"] #myActivityRoot tr.ma-r,
+        html:has(.mp-wrap)[data-font="xlarge"] #myActivityRoot tr.ma-r { row-gap: .5rem; }
+
         /* Header / button gradients follow the user's theme color (the --color-sky-* scale, swapped by html[data-accent]) */
         :root {
             --mp-g1: var(--color-sky-500, #06b6d4);
@@ -1333,6 +1348,224 @@
                 font-weight: 600;
             }
 
+            /* ---- Listing polish: Docs / Messages / Files ---- */
+            #myActivityRoot tr.ma-r::before,
+            .mp-wrap #approvalCardList>a::before {
+                left: .4375rem;
+                top: .8125rem;
+                bottom: .8125rem;
+                width: 4px;
+                border-radius: 4px;
+            }
+
+            #myActivityRoot tr.ma-r {
+                transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+            }
+
+            #myActivityRoot tr.ma-r:active {
+                transform: scale(.985);
+                border-color: color-mix(in srgb, var(--acc) 45%, #e8edf3) !important;
+            }
+
+            #myActivityRoot tr.ma-r:nth-child(2) { animation-delay: .04s; }
+            #myActivityRoot tr.ma-r:nth-child(3) { animation-delay: .08s; }
+            #myActivityRoot tr.ma-r:nth-child(4) { animation-delay: .12s; }
+            #myActivityRoot tr.ma-r:nth-child(5) { animation-delay: .16s; }
+            #myActivityRoot tr.ma-r:nth-child(n+6) { animation-delay: .2s; }
+
+            /* ID buttons: soft tinted pill instead of the heavy dark one */
+            #myActivityRoot tr.ma-r-doc td:nth-child(1) a,
+            #myActivityRoot tr.ma-r-msg td:nth-child(1) a,
+            #myActivityRoot tr.ma-r-file td:nth-child(2) a {
+                background: color-mix(in srgb, var(--acc) 13%, transparent) !important;
+                color: color-mix(in srgb, var(--acc) 62%, #0f172a) !important;
+                border-radius: .5rem;
+                padding: .25rem .5625rem;
+                font-size: .6875rem;
+                font-weight: 700;
+                letter-spacing: .01em;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .dark #myActivityRoot tr.ma-r-doc td:nth-child(1) a,
+            .dark #myActivityRoot tr.ma-r-msg td:nth-child(1) a,
+            .dark #myActivityRoot tr.ma-r-file td:nth-child(2) a {
+                color: color-mix(in srgb, var(--acc) 55%, #fff) !important;
+            }
+
+            /* Documents: status as a tinted pill with a dot */
+            #myActivityRoot tr.ma-r-doc td:nth-child(7) span {
+                display: inline-flex;
+                align-items: center;
+                gap: .3125rem;
+                padding: .25rem .625rem;
+                border-radius: 9999px;
+                background: color-mix(in srgb, var(--acc) 14%, transparent) !important;
+                color: color-mix(in srgb, var(--acc) 62%, #0f172a) !important;
+                font-size: .6875rem;
+                font-weight: 700;
+                line-height: 1;
+            }
+
+            .dark #myActivityRoot tr.ma-r-doc td:nth-child(7) span {
+                color: color-mix(in srgb, var(--acc) 55%, #fff) !important;
+            }
+
+            #myActivityRoot tr.ma-r-doc td:nth-child(7) span::before {
+                content: "";
+                width: .375rem;
+                height: .375rem;
+                border-radius: 50%;
+                background: var(--acc);
+            }
+
+            #myActivityRoot tr.ma-r-doc[data-s="P"] td:nth-child(7) span::before,
+            #myActivityRoot tr.ma-r-doc[data-s="W"] td:nth-child(7) span::before {
+                animation: mpPulse 1.6s ease-in-out infinite;
+            }
+
+            @keyframes mpPulse {
+                50% { opacity: .35; transform: scale(.7); }
+            }
+
+            /* Messages: speech bubble with a small tail */
+            #myActivityRoot tr.ma-r-msg td:nth-child(6) {
+                position: relative;
+                margin-top: .25rem;
+                border-radius: .25rem 1rem 1rem 1rem;
+                border-left: 3px solid var(--acc);
+            }
+
+            #myActivityRoot tr.ma-r-msg td:nth-child(6) .ma-by {
+                display: block;
+                margin-bottom: .125rem;
+                font-size: .6875rem;
+                color: var(--acc);
+            }
+
+            /* Files: bigger tinted tile, name stands out */
+            #myActivityRoot tr.ma-r-file .ma-ftile {
+                width: 2.75rem;
+                height: 2.75rem;
+                border-radius: .875rem;
+                font-size: .6875rem;
+            }
+
+            #myActivityRoot tr.ma-r-file .ma-fcell {
+                gap: .75rem;
+            }
+
+            #myActivityRoot tr.ma-r-file .ma-fcell a {
+                color: #0f172a !important;
+                line-height: 1.3;
+            }
+
+            .dark #myActivityRoot tr.ma-r-file .ma-fcell a {
+                color: #f1f5f9 !important;
+            }
+
+            #myActivityRoot tr.ma-r-file .ma-fsize {
+                display: block;
+                color: #94a3b8;
+            }
+
+            /* Loading / empty states */
+            #myActivityRoot div.py-10 {
+                padding: 2.5rem 1rem !important;
+                font-weight: 600;
+                letter-spacing: .01em;
+            }
+
+            #myActivityRoot div.py-10:not([style*="none"])::before {
+                content: "";
+                display: block;
+                width: 2.25rem;
+                height: 2.25rem;
+                margin: 0 auto .625rem;
+                border-radius: 50%;
+                background: color-mix(in srgb, var(--color-sky-600, #3b82f6) 12%, transparent);
+                box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-sky-600, #3b82f6) 30%, transparent);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                #myActivityRoot tr.ma-r,
+                #myActivityRoot tr.ma-r-doc td:nth-child(7) span::before { animation: none !important; transition: none; }
+            }
+
+            /* ---- Listing polish: Waiting Approval / History (.ap-card, from approval.js) ---- */
+            .mp-wrap .ap-card::before {
+                left: .4375rem;
+                top: .8125rem;
+                bottom: .8125rem;
+                width: 4px;
+                border-radius: 4px;
+            }
+
+            .mp-wrap .ap-card {
+                transition: transform .18s ease, border-color .18s ease;
+            }
+
+            .mp-wrap .ap-card:active {
+                transform: scale(.985);
+            }
+
+            .mp-wrap .ap-id {
+                background: color-mix(in srgb, var(--acc) 13%, transparent);
+                color: color-mix(in srgb, var(--acc) 62%, #0f172a);
+                border-radius: .5rem;
+                padding: .25rem .5625rem;
+                font-size: .6875rem;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .dark .mp-wrap .ap-id {
+                background: color-mix(in srgb, var(--acc) 18%, transparent);
+                color: color-mix(in srgb, var(--acc) 55%, #fff);
+            }
+
+            /* status badge: no outline, a dot before the text (colors come from approval.js) */
+            .mp-wrap .ap-head-r>span:not(.note-count-badge) {
+                display: inline-flex !important;
+                align-items: center;
+                gap: .3125rem;
+                border-color: transparent !important;
+                padding: .25rem .625rem !important;
+                line-height: 1;
+                font-weight: 700 !important;
+            }
+
+            .mp-wrap .ap-head-r>span:not(.note-count-badge)::before {
+                content: "";
+                width: .375rem;
+                height: .375rem;
+                border-radius: 50%;
+                background: currentColor;
+            }
+
+            .mp-wrap .ap-card[style*="#3b82f6"] .ap-head-r>span:not(.note-count-badge)::before {
+                animation: mpPulse 1.6s ease-in-out infinite;
+            }
+
+            .mp-wrap .ap-desc {
+                font-weight: 600;
+                color: #0f172a;
+            }
+
+            .dark .mp-wrap .ap-desc {
+                color: #f1f5f9;
+            }
+
+            .mp-wrap .private-note-btn {
+                background: color-mix(in srgb, #f59e0b 16%, transparent) !important;
+                color: #b45309 !important;
+                box-shadow: none !important;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .mp-wrap .ap-card,
+                .mp-wrap .ap-head-r>span::before { animation: none !important; transition: none; }
+            }
+
             /* Approval / History cards (rendered by Dashboard-Panel/approval.js) */
             .mp-wrap #approvalCardList>a {
                 --acc: var(--color-sky-600, #3b82f6);
@@ -1431,7 +1664,7 @@
             }
 
             .mp-tiles {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
 
             #btnMpProfile.mp-tile {
@@ -2527,6 +2760,868 @@
                 font-size: .6875rem;
             }
         }
+
+        /* My Favorite: its own container under the quick actions, Home only */
+        .mp-favs {
+            display: none;
+        }
+
+        .mp-wrap>.mp-favs {
+            flex: none;
+        }
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            .mp-wrap.mp-home>.mp-favs:not([hidden]) {
+                display: block;
+                margin: 0 0 .875rem;
+                padding: .875rem .5rem;
+                border-radius: 1.25rem;
+                /* transparent glass: the page shows through, softly blurred */
+                /* a pane of glass: bright edge, diagonal sheen, soft highlight along the top */
+                background: linear-gradient(135deg, #ffffff99, #ffffff33 55%, #ffffff66);
+                border: 1px solid #ffffffb3;
+                box-shadow: 0 10px 30px -18px #0f172a59, inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #ffffff40;
+                -webkit-backdrop-filter: blur(18px) saturate(1.6);
+                backdrop-filter: blur(18px) saturate(1.6);
+            }
+
+            .dark .mp-wrap.mp-home>.mp-favs:not([hidden]) {
+                background: linear-gradient(135deg, #ffffff2e, #ffffff08 55%, #ffffff1a);
+                border-color: #ffffff38;
+                box-shadow: 0 10px 30px -18px #000000b3, inset 0 1px 0 #ffffff40, inset 0 -1px 0 #ffffff0d;
+            }
+
+            .mp-wrap .mp-tiles,
+            .mp-wrap .mp-favs-row {
+                display: flex;
+                overflow-x: auto;
+                margin-inline: -.125rem;
+                padding: .125rem .125rem .75rem;
+                scroll-snap-type: x proximity;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            /* favourites: a grid, 4 per row, wrapping onto more rows (no sideways scroll) */
+            .mp-wrap .mp-favs-row {
+                display: grid;
+                grid-template-columns: repeat(var(--fav-cols, 4), minmax(0, 1fr)); /* as many columns as tiles, up to 4, so the row is always full */
+                overflow: visible;
+                margin-inline: 0;
+                gap: .875rem .25rem;
+                padding: 0;
+            }
+
+            .mp-wrap .mp-tiles::-webkit-scrollbar,
+            .mp-wrap .mp-favs-row::-webkit-scrollbar {
+                display: none;
+            }
+
+            /* quick actions: the tiles share the full width equally (no sideways scroll) */
+            .mp-wrap .mp-tiles {
+                overflow: visible;
+                margin-inline: 0;
+                padding: 0;
+                gap: .5rem;
+            }
+
+            .mp-wrap .mp-tiles>.mp-tile {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+
+            .mp-wrap .mp-tiles>.mp-tile .mp-tile-t {
+                min-width: 0;
+            }
+
+            .mp-wrap .mp-tiles>.mp-tile .mp-tile-t b {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            /* favourite apps: icon centred over the name, one small glass tile each */
+            .mp-wrap .mp-tile.mp-tile-fav {
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: center;
+                width: auto;
+                min-width: 0;
+                gap: .375rem;
+                padding: 0;
+                text-align: center;
+                border-radius: 1rem;
+                background: transparent;
+                box-shadow: none;
+                animation: mpFavIn .35s cubic-bezier(.22, 1, .36, 1) both;
+                transition: transform .12s, box-shadow .15s;
+            }
+
+            .mp-wrap .mp-tile.mp-tile-fav:active {
+                transform: scale(.95);
+            }
+
+            .mp-wrap .mp-tile.mp-tile-fav:nth-child(2) { animation-delay: .04s; }
+            .mp-wrap .mp-tile.mp-tile-fav:nth-child(3) { animation-delay: .08s; }
+            .mp-wrap .mp-tile.mp-tile-fav:nth-child(n+4) { animation-delay: .12s; }
+
+            @keyframes mpFavIn {
+                from { opacity: 0; transform: translateY(8px) scale(.96); }
+                to { opacity: 1; transform: none; }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .mp-wrap .mp-tile.mp-tile-fav { animation: none; }
+            }
+
+            .mp-wrap .mp-tile-fav i {
+                width: 2.75rem;
+                height: 2.75rem;
+                border-radius: .875rem;
+                color: #d97706;
+                background: #f59e0b24;
+                /* soft amber ring: a quiet glow around the icon */
+                box-shadow: 0 0 0 4px #f59e0b12;
+            }
+
+            /* Others: neutral grey so it reads as a shortcut, not a favourite */
+            .mp-wrap .mp-tile-fav.mp-tile-more i {
+                color: #64748b;
+                background: #94a3b822;
+                box-shadow: 0 0 0 4px #94a3b812;
+            }
+
+            .dark .mp-wrap .mp-tile-fav.mp-tile-more i {
+                color: #cbd5e1;
+                background: #94a3b822;
+            }
+
+            .dark .mp-wrap .mp-tile-fav i {
+                color: #fbbf24;
+                background: #f59e0b2e;
+            }
+
+            .mp-wrap .mp-tile-fav i svg {
+                width: 1.375rem;
+                height: 1.375rem;
+            }
+
+            .mp-wrap .mp-tile-fav .mp-tile-t {
+                width: 100%;
+            }
+
+            .mp-wrap .mp-tile-fav .mp-tile-t b {
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+                overflow-wrap: anywhere;
+                font-size: .6875rem;
+                line-height: 1.25;
+            }
+        }
+
+        /* ===== Home header, phone / installed app: plain greeting row (avatar, "Good Morning" over the name, bell) ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            .mp-wrap .mp-hero {
+                background: transparent;
+                box-shadow: none;
+                border-radius: 0;
+                color: #0f172a;
+                padding: calc(.75rem + env(safe-area-inset-top)) 1.25rem .75rem;
+                margin-bottom: 1rem;
+            }
+
+            .dark .mp-wrap .mp-hero {
+                color: #f1f5f9;
+            }
+
+            .mp-wrap .mp-hero::after,
+            .mp-wrap .mp-hero .mp-sub,
+            .mp-wrap .mp-hero .mp-hero-stats {
+                display: none;
+            }
+
+            /* header glow: a theme-coloured wash behind the greeting and quick actions that fades out into the page */
+            .mp-wrap .mp-hero {
+                overflow: visible;
+                isolation: isolate;
+            }
+
+            .mp-wrap .mp-hero::before {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                /* full bleed: the whole screen width, and up under the status bar */
+                top: calc(-1 * (max(.5rem, env(safe-area-inset-top)) + 1rem));
+                left: 50%;
+                right: auto;
+                bottom: auto;
+                width: 100vw;
+                transform: translateX(-50%);
+                height: calc(20rem + env(safe-area-inset-top));
+                border: 0;
+                border-radius: 0;
+                box-shadow: none;
+                pointer-events: none;
+                background:
+                    radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--color-sky-400, #38bdf8) 38%, transparent), transparent 70%),
+                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-500, #3b82f6) 26%, transparent) 0%, transparent 100%);
+            }
+
+            .dark .mp-wrap .mp-hero::before {
+                background:
+                    radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 34%, transparent), transparent 70%),
+                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-700, #2563eb) 38%, transparent) 0%, transparent 100%);
+            }
+
+            /* everything under the header stays above the glow */
+            .mp-wrap>.mp-tiles,
+            .mp-wrap>.mp-favs,
+            .mp-wrap>.mp-pagehead,
+            .mp-wrap>.mp-segc,
+            .mp-wrap>.mp-apps,
+            .mp-wrap>.mp-scroll {
+                position: relative;
+                z-index: 1;
+            }
+
+            .mp-wrap .mp-hero .mp-avatar {
+                width: 3.5rem;
+                height: 3.5rem;
+                border: 0;
+                box-shadow: none;
+            }
+
+            .mp-wrap .mp-hero .mp-hello {
+                font-size: .875rem;
+                font-weight: 400;
+                letter-spacing: 0;
+                text-transform: none;
+                opacity: 1;
+                color: #64748b;
+            }
+
+            .dark .mp-wrap .mp-hero .mp-hello {
+                color: #94a3b8;
+            }
+
+            .mp-wrap .mp-hero .mp-name {
+                margin-top: .0625rem;
+                font-size: 1.5rem;
+                font-weight: 800;
+                line-height: 1.15;
+                letter-spacing: -.01em;
+                text-shadow: none;
+            }
+
+            /* bell: soft grey disc, dark icon, small red dot for unread */
+            .mp-wrap .mp-hero .mp-hero-bell {
+                width: 3rem;
+                height: 3rem;
+                color: #0f172a;
+                background: #f1f5f9;
+                border: 0;
+                box-shadow: none;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+
+            .dark .mp-wrap .mp-hero .mp-hero-bell {
+                color: #f1f5f9;
+                background: #1e293b;
+            }
+
+            .mp-wrap .mp-hero .mp-hero-bell svg {
+                width: 1.375rem;
+                height: 1.375rem;
+            }
+
+            .mp-wrap .mp-hero .mp-hero-bell-bdg {
+                top: .625rem;
+                right: .6875rem;
+                min-width: .6875rem;
+                width: .6875rem;
+                height: .6875rem;
+                padding: 0;
+                font-size: 0;
+                box-shadow: none;
+            }
+        }
+
+        /* ===== Search boxes, phone / installed app: one style everywhere (tall pill, magnifier on the left) ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            .mp-wrap .mp-apps-search,
+            .mp-wrap #approvalSearch,
+            #myActivityRoot input[x-model="docQ"],
+            #myActivityRoot input[x-model="msgQ"],
+            #myActivityRoot input[x-model="fileQ"] {
+                width: 100%;
+                height: 3rem;
+                min-height: 3rem;
+                padding: 0 1.125rem 0 3rem !important;
+                border-radius: 9999px !important;
+                border: 1px solid #e2e8f0 !important;
+                background-color: #fff !important;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;
+                background-repeat: no-repeat !important;
+                background-position: 1.0625rem center !important;
+                background-size: 1.3125rem !important;
+                box-shadow: 0 1px 2px #0f172a0a, 0 6px 16px -12px #0f172a40;
+                font-size: .9375rem !important;
+                color: #0f172a;
+                outline: 0;
+                transition: border-color .15s, box-shadow .15s;
+            }
+
+            .mp-wrap .mp-apps-search:focus,
+            .mp-wrap #approvalSearch:focus,
+            #myActivityRoot input[x-model="docQ"]:focus,
+            #myActivityRoot input[x-model="msgQ"]:focus,
+            #myActivityRoot input[x-model="fileQ"]:focus {
+                border-color: var(--color-sky-500, #3b82f6) !important;
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-500, #3b82f6) 18%, transparent);
+            }
+
+            .mp-wrap .mp-apps-search::placeholder,
+            .mp-wrap #approvalSearch::placeholder,
+            #myActivityRoot input[x-model="docQ"]::placeholder,
+            #myActivityRoot input[x-model="msgQ"]::placeholder,
+            #myActivityRoot input[x-model="fileQ"]::placeholder {
+                color: #64748b;
+                opacity: 1;
+            }
+
+            .dark .mp-wrap .mp-apps-search,
+            .dark .mp-wrap #approvalSearch,
+            .dark #myActivityRoot input[x-model="docQ"],
+            .dark #myActivityRoot input[x-model="msgQ"],
+            .dark #myActivityRoot input[x-model="fileQ"] {
+                border-color: #334155 !important;
+                background-color: #1e293b !important;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;
+                color: #f1f5f9;
+                box-shadow: none;
+            }
+
+            .dark .mp-wrap .mp-apps-search::placeholder,
+            .dark .mp-wrap #approvalSearch::placeholder,
+            .dark #myActivityRoot input[x-model="docQ"]::placeholder,
+            .dark #myActivityRoot input[x-model="msgQ"]::placeholder,
+            .dark #myActivityRoot input[x-model="fileQ"]::placeholder {
+                color: #94a3b8;
+            }
+
+            /* the filter button beside a search matches its height and becomes a round button */
+            .mp-wrap #mpFilterToggle,
+            #myActivityRoot .mp-ftoggle {
+                width: 3rem;
+                height: 3rem;
+                border-radius: 9999px !important;
+            }
+        }
+
+        /* ===== GLASS MODE (phone / installed app, light + dark): soft colour behind, frosted translucent surfaces on top ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            :root {
+                --g-bg: color-mix(in srgb, var(--color-sky-400, #38bdf8) 9%, #ffffff8c);
+                --g-bg-strong: color-mix(in srgb, var(--color-sky-400, #38bdf8) 12%, #ffffffb3);
+                --g-border: color-mix(in srgb, var(--color-sky-300, #7dd3fc) 40%, #ffffffcc);
+                --g-line: #0f172a14;
+                --g-shadow: 0 8px 24px -14px #0f172a40, inset 0 1px 0 #ffffffd9;
+                --g-blur: blur(16px) saturate(1.6);
+            }
+
+            .dark {
+                --g-bg: color-mix(in srgb, var(--color-sky-400, #38bdf8) 12%, #ffffff0f);
+                --g-bg-strong: color-mix(in srgb, var(--color-sky-400, #38bdf8) 16%, #ffffff1a);
+                --g-border: color-mix(in srgb, var(--color-sky-300, #7dd3fc) 30%, #ffffff1f);
+                --g-line: #ffffff14;
+                --g-shadow: 0 8px 24px -14px #000000b3, inset 0 1px 0 #ffffff24;
+            }
+
+            /* colour for the glass to pick up: a few soft blobs fixed behind the whole page */
+            body:has(.mp-wrap) {
+                background-attachment: fixed;
+                background-image:
+                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-400, #38bdf8) 42%, transparent), transparent 70%),
+                    radial-gradient(55% 38% at 96% 40%, color-mix(in srgb, var(--color-sky-300, #7dd3fc) 42%, transparent), transparent 70%),
+                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 26%, transparent), transparent 70%);
+            }
+
+            .dark body:has(.mp-wrap) {
+                background-image:
+                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-600, #2563eb) 48%, transparent), transparent 70%),
+                    radial-gradient(55% 38% at 96% 40%, color-mix(in srgb, var(--color-sky-700, #1d4ed8) 42%, transparent), transparent 70%),
+                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 24%, transparent), transparent 70%);
+            }
+
+            /* the frosted surfaces */
+            .mp-wrap .mp-trk,
+            .mp-wrap .mp-app,
+            .mp-wrap .mp-tiles>.mp-tile,
+            .mp-wrap #approvalCardList>a,
+            #myActivityRoot tr.ma-r,
+            .mp-wrap .mp-favs:not([hidden]),
+            .mp-wrap .mp-apps-chips button:not(.on),
+            .mp-wrap .mp-seg,
+            .mp-wrap #mpFilterToggle,
+            #myActivityRoot .mp-ftoggle,
+            .mp-wrap .mp-apps-search,
+            .mp-wrap #approvalSearch,
+            #myActivityRoot input[x-model="docQ"],
+            #myActivityRoot input[x-model="msgQ"],
+            #myActivityRoot input[x-model="fileQ"] {
+                background-color: var(--g-bg) !important;
+                background-image: none;
+                border: 1px solid var(--g-border) !important;
+                box-shadow: var(--g-shadow) !important;
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            /* inputs keep their magnifier icon (their background-image was set with !important earlier, so only the colour changes) */
+            .mp-wrap .mp-favs:not([hidden]) {
+                background-image: linear-gradient(135deg, var(--g-bg-strong), transparent 60%) !important;
+            }
+
+            .mp-wrap .mp-tiles>.mp-tile {
+                background-image: linear-gradient(135deg, var(--g-bg-strong), transparent 70%) !important;
+            }
+
+            /* favourite tiles sit inside the favourites pane, so they stay clear */
+            .mp-wrap .mp-tile.mp-tile-fav {
+                background: transparent !important;
+                box-shadow: none !important;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+
+            /* floating tab bar: stronger glass so it reads over the scrolling list */
+            .mp-nav {
+                background: var(--g-bg-strong) !important;
+                border: 1px solid var(--g-border) !important;
+                box-shadow: 0 18px 36px -14px #0f172a66, inset 0 1px 0 #ffffff40 !important;
+                -webkit-backdrop-filter: blur(22px) saturate(1.7);
+                backdrop-filter: blur(22px) saturate(1.7);
+            }
+
+            .mp-wrap .mp-trk-meta,
+            .mp-wrap .mp-trk::before {
+                border-color: var(--g-line);
+            }
+
+            /* selected chip / segment keep their solid theme colour */
+            .mp-wrap .mp-apps-chips button.on {
+                box-shadow: 0 6px 14px -8px var(--color-sky-600, #3b82f6);
+            }
+        }
+
+        /* ===== My Favorite icon chips: vivid glossy tiles, each favourite its own colour ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            .mp-wrap .mp-favs-row>.mp-tile-fav i {
+                --c: var(--color-sky-500, #3b82f6);
+                width: 3rem;
+                height: 3rem;
+                border-radius: 1rem;
+                color: #fff;
+                background:
+                    linear-gradient(160deg, #ffffff59 0%, #ffffff00 45%),
+                    linear-gradient(145deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c));
+                box-shadow: 0 10px 18px -8px var(--c), 0 0 0 1px #ffffff40 inset;
+            }
+
+            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n+2) i { --c: var(--color-sky-700, #1d4ed8); }
+            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n+3) i { --c: var(--color-sky-400, #38bdf8); }
+            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n+4) i { --c: var(--color-sky-600, #2563eb); }
+            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n) i { --c: var(--color-sky-500, #3b82f6); }
+
+            .mp-wrap .mp-favs-row>.mp-tile-fav i svg {
+                width: 1.5rem;
+                height: 1.5rem;
+                filter: drop-shadow(0 1px 2px #0f172a40);
+            }
+
+            /* Others: clear glass, no colour */
+            .mp-wrap .mp-favs-row>.mp-tile-fav.mp-tile-more i {
+                color: #334155;
+                background: linear-gradient(160deg, #ffffff73, #ffffff1a);
+                box-shadow: 0 8px 16px -10px #0f172a59, 0 0 0 1px #ffffff66 inset;
+                -webkit-backdrop-filter: blur(8px);
+                backdrop-filter: blur(8px);
+            }
+
+            .dark .mp-wrap .mp-favs-row>.mp-tile-fav.mp-tile-more i {
+                color: #e2e8f0;
+                background: linear-gradient(160deg, #ffffff2e, #ffffff0a);
+                box-shadow: 0 8px 16px -10px #000000a6, 0 0 0 1px #ffffff2e inset;
+            }
+
+            .mp-wrap .mp-favs-row>.mp-tile-fav.mp-tile-more i svg {
+                filter: none;
+            }
+
+            .mp-wrap .mp-favs-row>.mp-tile-fav .mp-tile-t b {
+                font-weight: 700;
+            }
+        }
+
+        /* ===== Apps tab icon chips: same vivid glossy tiles as My Favorite ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            .mp-wrap .mp-apps-list>.mp-app i {
+                --c: var(--color-sky-500, #3b82f6);
+                color: #fff;
+                background:
+                    linear-gradient(160deg, #ffffff59 0%, #ffffff00 45%),
+                    linear-gradient(145deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c));
+                box-shadow: 0 10px 18px -8px var(--c), 0 0 0 1px #ffffff40 inset;
+            }
+
+            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n+2) i { --c: var(--color-sky-700, #1d4ed8); }
+            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n+3) i { --c: var(--color-sky-400, #38bdf8); }
+            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n+4) i { --c: var(--color-sky-600, #2563eb); }
+            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n) i { --c: var(--color-sky-500, #3b82f6); }
+
+            .mp-wrap .mp-apps-list>.mp-app i svg {
+                filter: drop-shadow(0 1px 2px #0f172a40);
+            }
+        }
+
+        /* ===== Glass list rows: the flat divider rows (Home approvals, My File docs / messages / files) become glass cards ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            #myActivityRoot tr.ma-r:is(*, :last-child),
+            .mp-wrap #approvalCardList>a:is(*, :last-child),
+            .mp-wrap .ap-card:is(*, :last-child) {
+                margin: 0 0 .625rem !important;
+                padding: .875rem .875rem .875rem 1.25rem !important;
+                border: 1px solid var(--g-border) !important;
+                border-radius: 1.125rem !important;
+                background: var(--g-bg) !important;
+                box-shadow: var(--g-shadow) !important;
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            /* the status marker sits inside the card, not on its edge */
+            #myActivityRoot tr.ma-r::before,
+            .mp-wrap #approvalCardList>a::before,
+            .mp-wrap .ap-card::before {
+                left: .5rem;
+                top: .875rem;
+                bottom: .875rem;
+            }
+        }
+
+        /* ===== Glass segmented switches (My Comments / From Others, Documents / Files, Waiting / History) ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            #myActivityRoot .ma-seg,
+            .mp-wrap .mp-segc,
+            .mp-wrap .mp-seg {
+                background: var(--g-bg) !important;
+                border: 1px solid var(--g-border);
+                box-shadow: var(--g-shadow);
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            #myActivityRoot .ma-seg {
+                padding: .1875rem;
+                border-radius: 9999px;
+            }
+
+            #myActivityRoot .ma-seg button {
+                min-height: 2.5rem;
+                border-radius: 9999px;
+                font-size: .8125rem;
+            }
+
+            #myActivityRoot .ma-seg button,
+            .mp-wrap .mp-segc button,
+            .mp-wrap .mp-seg button {
+                background: transparent;
+                border: 1px solid transparent;
+                color: #475569;
+            }
+
+            .dark #myActivityRoot .ma-seg button,
+            .dark .mp-wrap .mp-segc button,
+            .dark .mp-wrap .mp-seg button {
+                color: #cbd5e1;
+            }
+
+            /* the selected side is a brighter pane with a theme-coloured tint */
+            #myActivityRoot .ma-seg button.on,
+            .mp-wrap .mp-segc button.on,
+            .mp-wrap .mp-seg button.on {
+                background: linear-gradient(135deg, color-mix(in srgb, var(--color-sky-500, #3b82f6) 30%, var(--g-bg-strong)), var(--g-bg-strong)) !important;
+                border-color: var(--g-border);
+                color: var(--color-sky-800, #0e7490);
+                box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--color-sky-600, #2563eb) 70%, transparent), inset 0 1px 0 #ffffff33;
+            }
+
+            .dark #myActivityRoot .ma-seg button.on,
+            .dark .mp-wrap .mp-segc button.on,
+            .dark .mp-wrap .mp-seg button.on {
+                color: #fff;
+            }
+        }
+
+        /* ===== Glass: Profile screen and the top bar of full-screen pages (Profile, review sheet) ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            /* the profile screen is its own full-screen layer, so it carries the same soft colour behind the glass */
+            #mpProfileOverlay {
+                background-image:
+                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-400, #38bdf8) 42%, transparent), transparent 70%),
+                    radial-gradient(55% 38% at 96% 45%, color-mix(in srgb, var(--color-sky-300, #7dd3fc) 42%, transparent), transparent 70%),
+                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 26%, transparent), transparent 70%);
+            }
+
+            .dark #mpProfileOverlay {
+                background-image:
+                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-600, #2563eb) 48%, transparent), transparent 70%),
+                    radial-gradient(55% 38% at 96% 45%, color-mix(in srgb, var(--color-sky-700, #1d4ed8) 42%, transparent), transparent 70%),
+                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 24%, transparent), transparent 70%);
+            }
+
+            .mp-doc-bar {
+                background: var(--g-bg-strong) !important;
+                border-bottom: 1px solid var(--g-border) !important;
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            .mp-doc-bar #btnMpProfileClose,
+            .mp-doc-bar .mp-obtn {
+                background: var(--g-bg);
+                border: 1px solid var(--g-border);
+                box-shadow: var(--g-shadow);
+            }
+
+            .mp-pcard,
+            .mp-group {
+                background: var(--g-bg) !important;
+                border: 1px solid var(--g-border) !important;
+                box-shadow: var(--g-shadow) !important;
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            .mp-pav img {
+                border-color: var(--g-border);
+            }
+
+            /* hairlines between the settings rows */
+            .mp-row:not([hidden])~.mp-row:not([hidden]),
+            .dark .mp-row:not([hidden])~.mp-row:not([hidden]) {
+                border-top-color: var(--g-line) !important;
+            }
+
+            /* Sign out: red-tinted glass */
+            .mp-signout,
+            .dark .mp-signout {
+                background: #f43f5e24;
+                border: 1px solid #fb718566;
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+                box-shadow: var(--g-shadow);
+            }
+
+            .mp-signout {
+                color: #be123c;
+            }
+
+            .dark .mp-signout {
+                color: #fda4af;
+            }
+        }
+
+        /* ===== Messages / Files rows: same glass cards as Documents, with theme-coloured detail (no fixed purple / teal) ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            /* the comment bubble: clear glass with a hint of the theme colour, accent edge on the left */
+            #myActivityRoot tr.ma-r-msg td:nth-child(6),
+            .dark #myActivityRoot tr.ma-r-msg td:nth-child(6) {
+                background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 13%, transparent) !important;
+                border-top: 1px solid var(--g-border);
+                border-right: 1px solid var(--g-border);
+                border-bottom: 1px solid var(--g-border);
+                color: #334155;
+            }
+
+            .dark #myActivityRoot tr.ma-r-msg td:nth-child(6) {
+                color: #e2e8f0;
+            }
+
+            #myActivityRoot tr.ma-r-msg td:nth-child(6) .ma-by {
+                color: var(--color-sky-700, #2563eb);
+            }
+
+            .dark #myActivityRoot tr.ma-r-msg td:nth-child(6) .ma-by {
+                color: var(--color-sky-300, #7dd3fc);
+            }
+
+            /* Files: theme accent instead of teal */
+            #myActivityRoot tr.ma-r-file {
+                --acc: var(--color-sky-500, #3b82f6);
+            }
+
+            #myActivityRoot tr.ma-r-file td:nth-child(3),
+            .dark #myActivityRoot tr.ma-r-file td:nth-child(3) {
+                background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 16%, transparent) !important;
+                color: var(--color-sky-800, #0e7490) !important;
+            }
+
+            .dark #myActivityRoot tr.ma-r-file td:nth-child(3) {
+                color: var(--color-sky-300, #7dd3fc) !important;
+            }
+        }
+
+        /* ===== Glass: header bell and the Notifications page ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            .mp-wrap .mp-hero .mp-hero-bell,
+            .dark .mp-wrap .mp-hero .mp-hero-bell {
+                background: var(--g-bg);
+                border: 1px solid var(--g-border);
+                box-shadow: var(--g-shadow);
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            /* the page carries the same soft theme-coloured glows as the main screens */
+            #mpNoticePage {
+                background-image:
+                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-400, #38bdf8) 26%, transparent) 0%, transparent 38%),
+                    radial-gradient(60% 30% at 92% 55%, color-mix(in srgb, var(--color-sky-300, #7dd3fc) 30%, transparent), transparent 70%);
+            }
+
+            .dark #mpNoticePage {
+                background-image:
+                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-600, #2563eb) 30%, transparent) 0%, transparent 38%),
+                    radial-gradient(60% 30% at 92% 55%, color-mix(in srgb, var(--color-sky-700, #1d4ed8) 30%, transparent), transparent 70%);
+            }
+
+            #mpNoticePage .mp-np-top {
+                background: transparent !important;
+                border-bottom: 1px solid var(--g-line) !important;
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            #mpNoticePage .mp-np-glass,
+            .dark #mpNoticePage .mp-np-glass {
+                background: var(--g-bg);
+                border: 1px solid var(--g-border);
+                box-shadow: var(--g-shadow);
+            }
+
+            #mpNoticePage .mp-np-n {
+                background: var(--g-bg);
+            }
+
+            #mpNoticePage .mp-np-tab {
+                color: #64748b;
+            }
+
+            .dark #mpNoticePage .mp-np-tab {
+                color: #cbd5e1;
+            }
+
+            #mpNoticePage .mp-np-tab.on,
+            .dark #mpNoticePage .mp-np-tab.on {
+                color: inherit;
+            }
+
+            #mpNoticePage .mp-np-tab.on {
+                color: #0f172a;
+            }
+
+            .dark #mpNoticePage .mp-np-tab.on {
+                color: #fff;
+            }
+
+            /* each notification is a glass card */
+            #mpNoticePage .mp-ni,
+            .dark #mpNoticePage .mp-ni {
+                width: auto;
+                margin: .625rem .875rem 0;
+                padding: .875rem 1rem;
+                border: 1px solid var(--g-border);
+                border-radius: 1.125rem;
+                background: var(--g-bg);
+                box-shadow: var(--g-shadow);
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+            }
+
+            #mpNoticePage .mp-ni:active,
+            .dark #mpNoticePage .mp-ni:active {
+                background: var(--g-bg-strong);
+            }
+
+            #mpNoticePage .mp-ni-foot {
+                padding-bottom: 1.25rem;
+            }
+        }
+
+        /* ===== Search bar pinned to the top of the list while it scrolls (Home approvals, My File docs / messages / files) ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            /* sticky only works if no wrapper around it clips its content */
+            .mp-wrap .space-y-4,
+            .mp-wrap .space-y-4>.rounded-lg,
+            #myActivityRoot,
+            #myActivityRoot>div,
+            #myActivityRoot>div>div {
+                overflow: visible !important;
+            }
+
+            .mp-wrap .border-b.p-4,
+            #myActivityRoot .border-b.p-4 {
+                position: sticky;
+                top: -.25rem;
+                z-index: 8;
+                margin: 0 0 .5rem;
+                padding: .5rem 0 !important;
+                border: 0 !important;
+                background: transparent !important;
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+            }
+        }
+
+        /* ===== Messages filter: From / To date fields (phone) ===== */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            #myActivityRoot .ma-dfield input[type="date"] {
+                height: 2.75rem;
+                padding: 0 .875rem !important;
+                border-radius: .875rem !important;
+                border: 1px solid var(--g-border) !important;
+                background-color: var(--g-bg) !important;
+                box-shadow: var(--g-shadow);
+                -webkit-backdrop-filter: var(--g-blur);
+                backdrop-filter: var(--g-blur);
+                font-size: .875rem !important;
+                font-weight: 600;
+                color: #0f172a;
+                outline: 0;
+            }
+
+            .dark #myActivityRoot .ma-dfield input[type="date"] {
+                color: #f1f5f9;
+                color-scheme: dark;
+            }
+
+            #myActivityRoot .ma-dfield input[type="date"]:focus {
+                border-color: var(--color-sky-500, #3b82f6) !important;
+            }
+        }
+
+        /* rows-per-page selector is not used on a phone (endless scroll), whatever column width its wrapper has */
+        @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
+            #myActivityRoot div:has(> select[class*="w-24"]),
+            #myActivityRoot div:has(> .flex > select[class*="w-24"]),
+            #myActivityRoot [class*="col-span-"]:has(select[class*="w-24"]) {
+                display: none !important;
+            }
+        }
     </style>
 
     {{-- "Request Desktop Site" is a per-site browser setting (installed PWA included) that makes the phone lay the page out
@@ -2672,6 +3767,10 @@
                 <i class="fa-solid fa-circle-check"></i><span class="mp-tile-t"><b>Checkin Training</b><small>Scan to check in</small></span>
             </button>
         </div>
+        {{-- My Favorite: the apps starred in the Apps tab (filled in by the Apps script) --}}
+        <section class="mp-favs" id="mpFavs" hidden>
+            <div class="mp-favs-row" id="mpFavsRow"></div>
+        </section>
         <div class="mp-pagehead" id="mpPageHead"><i class="fa-solid"></i><span><b></b><small></small></span></div>
         {{-- My File = Documents + Files in one menu; this switches between the two (they drive the hidden my-tab-* buttons) --}}
         <div class="mp-segc" id="mpFileSwitch" role="tablist" aria-label="My File" hidden style="margin:.5rem .25rem 0">
@@ -2788,11 +3887,7 @@
              Sits under the search / filter bar, which stays on top. --}}
             <div class="mp-track" id="mpTrack" hidden>
                 <div class="mp-track-list" id="mpTrackList"></div>
-                <div class="mp-trk-pager" id="mpTrackPager" hidden>
-                    <button type="button" data-pg="prev" aria-label="Previous page">&lsaquo; Prev</button>
-                    <span data-pg="info">1 / 1</span>
-                    <button type="button" data-pg="next" aria-label="Next page">Next &rsaquo;</button>
-                </div>
+                <div class="mp-trk-more" id="mpTrackMore" aria-hidden="true" hidden><i></i><i></i><i></i></div>
             </div>
             @include('components.multidashboard.my-activity', ['combined' => false])
         </div>
@@ -3465,42 +4560,63 @@
                     if (text !== undefined) n.textContent = text;
                     return n;
                 };
-                // 4 documents per page, with a small pager
-                const PER = 4;
-                let page = 1;
-                const pager = document.getElementById('mpTrackPager');
+                // endless scroll: a few documents at a time; a "..." marker at the bottom loads the next ones
+                const PER = 5;
+                let shown = 0;
+                const more = document.getElementById('mpTrackMore');
+                const buildRow = x => {
+                    const row = el('div', 'mp-trk');
+                    const ic = el('span', 'mp-trk-ic', (x.doctype || x.type || '?').slice(0, 3));
+                    const t = el('div', 'mp-trk-t');
+                    const top = el('div', 'mp-trk-top');
+                    top.append(el('b', '', x.type), el('em', '', x.docid));
+                    const meta = el('div', 'mp-trk-meta');
+                    meta.append(el('span', 'mp-trk-pill', x.status || 'In Approval'));
+                    if (x.date) meta.append(el('span', '', String(x.date).slice(0, 10)));
+                    t.append(top, el('small', '', x.info || '-'), meta);
+                    const b = el('button');
+                    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg><span>Track</span>';
+                    b.type = 'button';
+                    b.addEventListener('click', () => openTrack(x));
+                    row.append(ic, t, b);
+                    return row;
+                };
+                const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+                    if (es.some(e => e.isIntersecting)) loadMore();
+                }, { root: document.getElementById('mpScroll'), rootMargin: '0px 0px 120px 0px' }) : null;
+                const watch = () => { // re-arm so a marker that is still on screen fires again
+                    if (!io) return;
+                    io.unobserve(more);
+                    if (shown < docs.length) io.observe(more);
+                };
+                const loadMore = () => {
+                    if (more.classList.contains('busy') || shown >= docs.length) return;
+                    more.classList.add('busy');
+                    setTimeout(() => {
+                        list.append(...docs.slice(shown, shown + PER).map(buildRow));
+                        shown = Math.min(docs.length, shown + PER);
+                        more.classList.remove('busy');
+                        more.classList.toggle('end', shown >= docs.length);
+                        watch();
+                    }, 350);
+                };
                 const render = () => {
-                    const last = Math.max(1, Math.ceil(docs.length / PER));
-                    page = Math.min(Math.max(page, 1), last);
-                    list.replaceChildren(...docs.slice((page - 1) * PER, page * PER).map(x => {
-                            const row = el('div', 'mp-trk');
-                            const ic = el('span', 'mp-trk-ic', (x.doctype || x.type || '?').slice(0, 3));
-                            const t = el('div', 'mp-trk-t');
-                            const top = el('div', 'mp-trk-top');
-                            top.append(el('b', '', x.type), el('em', '', x.docid));
-                            const meta = el('div', 'mp-trk-meta');
-                            meta.append(el('span', 'mp-trk-pill', x.status || 'In Approval'));
-                            if (x.date) meta.append(el('span', '', String(x.date).slice(0, 10)));
-                            t.append(top, el('small', '', x.info || '-'), meta);
-                            const b = el('button');
-                            b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg><span>Track</span>';
-                            b.type = 'button';
-                            b.addEventListener('click', () => openTrack(x));
-                            row.append(ic, t, b);
-                            return row;
-                        }));
-                    pager.hidden = docs.length <= PER;
-                    pager.querySelector('[data-pg="info"]').textContent = page + ' / ' + last;
-                    pager.querySelector('[data-pg="prev"]').disabled = page <= 1;
-                    pager.querySelector('[data-pg="next"]').disabled = page >= last;
+                    list.replaceChildren();
+                    shown = 0;
+                    more.hidden = !docs.length;
+                    more.classList.remove('busy', 'end');
+                    if (!io) { // no observer support: show everything
+                        list.append(...docs.map(buildRow));
+                        shown = docs.length;
+                        more.classList.add('end');
+                    } else {
+                        list.append(...docs.slice(0, PER).map(buildRow));
+                        shown = Math.min(docs.length, PER);
+                        more.classList.toggle('end', shown >= docs.length);
+                        watch();
+                    }
                     show();
                 };
-                pager.addEventListener('click', e => {
-                    const b = e.target.closest('button[data-pg]');
-                    if (!b || b.disabled) return;
-                    page += b.dataset.pg === 'next' ? 1 : -1;
-                    render();
-                });
                 const load = () => get(@json(route('my-activity.waiting-count'))).then(w => {
                     if (!w || w.count !== 0) { // something waits (or unknown): Home stays as it is
                         docs = [];
@@ -3509,7 +4625,6 @@
                     }
                     return get(@json(route('my-activity.documents')) + '?status=P&per_page=100').then(d => {
                         docs = (d && d.data) || [];
-                        page = 1;
                         render();
                         show();
                     });
@@ -3588,8 +4703,46 @@
                     apps.forEach((a, i) => a.dataset.i = i);
                     const csrfTok = () => (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
                     // favourites sit in their own container (same favourites as the desktop sidebar's stars); both keep menu order
+                    // Home quick actions also list the favourite apps (same favourites), so they open in one tap from Home
+                    const strip = document.getElementById('mpFavsRow');
+                    const favsBox = document.getElementById('mpFavs');
+                    const syncStrip = () => {
+                        if (!strip || !favsBox) return;
+                        strip.querySelectorAll('.mp-tile-fav').forEach(n => n.remove());
+                        apps.filter(a => a.dataset.fav === '1').forEach(a => {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.className = 'mp-tile mp-tile-fav';
+                            const ic = document.createElement('i');
+                            const svg = a.querySelector('i svg');
+                            if (svg) ic.append(svg.cloneNode(true));
+                            const tt = document.createElement('span');
+                            tt.className = 'mp-tile-t';
+                            const nm = document.createElement('b');
+                            nm.textContent = a.querySelector('b').textContent.trim();
+                            tt.append(nm);
+                            b.append(ic, tt);
+                            b.addEventListener('click', () => window.mpOpenDoc && window.mpOpenDoc(a.dataset.appPath, nm.textContent));
+                            strip.append(b);
+                        });
+                        // Others: last chip, opens the full Apps list (shown even with no favourites, so it is always one tap away)
+                        const more = document.createElement('button');
+                        more.type = 'button';
+                        more.className = 'mp-tile mp-tile-fav mp-tile-more';
+                        more.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></i><span class="mp-tile-t"><b>Others</b></span>';
+                        more.addEventListener('click', () => {
+                            const t = document.querySelector('#mpNav [data-target="my-tab-apps"]');
+                            if (t) t.click();
+                        });
+                        strip.append(more);
+                        strip.style.setProperty('--fav-cols', Math.min(4, strip.children.length));
+                        favsBox.hidden = false;
+                    };
                     const place = () => {
-                        apps.forEach(a => (a.dataset.fav === '1' ? favList : list).append(a)); // apps is in menu order
+                        // favourites no longer get their own box here (they are on Home, under My Favorite): every app stays in menu order,
+                        // a favourite just keeps its filled star
+                        apps.forEach(a => list.append(a));
+                        syncStrip();
                     };
                     place();
                     box.addEventListener('click', e => {
@@ -3738,7 +4891,8 @@
                         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
                     g.insertBefore(tg, search.nextSibling);
                     const dot = () => tg.classList.toggle('mp-active', !box.classList.contains('mp-fopen') && filt.some(
-                        k => [...k.querySelectorAll('select')].some(s => s.selectedIndex > 0)));
+                        k => [...k.querySelectorAll('select')].some(s => s.selectedIndex > 0) ||
+                            [...k.querySelectorAll('input[type="date"]')].some(i => i.value)));
                     tg.addEventListener('click', () => {
                         const open = box.classList.toggle('mp-fopen');
                         tg.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -3776,8 +4930,16 @@
                 if (list && size && next) {
                     const base = 10;
                     const end = document.createElement('div');
-                    end.className = 'mp-more';
+                    end.className = 'mp-more mp-trk-more';
+                    end.innerHTML = '<i></i><i></i><i></i>';
+                    end.setAttribute('aria-hidden', 'true');
+                    end.hidden = true; // shown only once the list has rows
                     list.insertAdjacentElement('afterend', end);
+                    // dots bounce while the next 10 are drawn; sit still once everything is shown
+                    const mark = () => {
+                        end.hidden = !list.children.length || list.style.display === 'none' || !list.offsetParent;
+                        end.classList.toggle('end', !!next.disabled);
+                    };
                     const setSize = n => {
                         if (![...size.options].some(o => Number(o.value) === n)) {
                             const o = document.createElement('option');
@@ -3792,7 +4954,12 @@
                     };
                     const cur = () => parseInt(size.value, 10) || base;
                     checks.push(() => {
-                        if (!next.disabled && near(end)) setSize(cur() + base);
+                        mark();
+                        if (!next.disabled && near(end)) {
+                            end.classList.add('busy');
+                            setTimeout(() => end.classList.remove('busy'), 450);
+                            setSize(cur() + base);
+                        }
                     });
                     // a new tab, search or doctype starts from the first 10 again
                     const reset = () => {
@@ -3848,8 +5015,11 @@
                             const panel = grid && field ? [...grid.children].find(c => c.contains(field)) : null;
                             if (!panel) return;
                             const end = document.createElement('div');
-                            end.className = 'mp-more';
-                            end.innerHTML = '<span x-show="' + loadKey + ' && ' + listKey + '.length > 0">Loading\u2026</span>';
+                            end.className = 'mp-more mp-trk-more';
+                            end.setAttribute('aria-hidden', 'true');
+                            end.setAttribute('x-show', listKey + '.length > 0');
+                            end.setAttribute(':class', '{ busy: ' + loadKey + ', end: ' + pgKey + ' && ' + pgKey + '.page >= ' + pgKey + '.last_page }');
+                            end.innerHTML = '<i></i><i></i><i></i>';
                             panel.insertBefore(end, panel.lastElementChild);
                             checks.push(() => {
                                 const pg = d[pgKey];
@@ -5438,7 +6608,7 @@
         }
 
         .mp-track {
-            padding: 0 0 .5rem;
+            padding: .875rem 0 .5rem;
         }
 
         .mp-track-list {
@@ -5447,62 +6617,94 @@
             gap: .625rem;
         }
 
+        /* My documents in approval: one flat card each.
+           Row 1 = monogram, type + doc id, Track button; row 2 = description; footer = status + date */
         .mp-trk {
-            display: flex;
+            position: relative;
+            display: grid;
+            grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+            grid-template-areas: "ic top btn" "desc desc desc" "meta meta meta";
             align-items: center;
-            gap: .75rem;
-            padding: .75rem .75rem .75rem .75rem;
+            column-gap: .75rem;
+            row-gap: .5rem;
+            padding: .875rem .875rem .75rem 1.125rem;
+            overflow: hidden;
             border-radius: 1.125rem;
             background: #fff;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 6px 14px -12px #0f172a66;
+            animation: mpTrkIn .35s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        /* accent bar down the left edge */
+        .mp-trk::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--color-sky-500, #3b82f6);
+        }
+
+        .mp-trk:nth-child(2) { animation-delay: .04s; }
+        .mp-trk:nth-child(3) { animation-delay: .08s; }
+        .mp-trk:nth-child(n+4) { animation-delay: .12s; }
+
+        @keyframes mpTrkIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mp-trk { animation: none; }
+            .mp-trk-pill::before { animation: none !important; }
         }
 
         .dark .mp-trk {
             background: #1e293b;
             border-color: #334155;
-            box-shadow: none;
         }
 
         .mp-trk-ic {
-            flex: none;
-            width: 2.75rem;
-            height: 2.75rem;
+            grid-area: ic;
+            width: 2.5rem;
+            height: 2.5rem;
             display: grid;
             place-items: center;
-            border-radius: .875rem;
+            border-radius: .75rem;
             font-size: .6875rem;
             font-weight: 800;
             letter-spacing: .02em;
             text-transform: uppercase;
             color: var(--color-sky-700, #2563eb);
-            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, transparent);
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 13%, transparent);
         }
 
         .dark .mp-trk-ic {
             color: var(--color-sky-300, #93c5fd);
         }
 
+        /* the text block dissolves into the card grid so each line can take its own area */
         .mp-trk-t {
-            min-width: 0;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: .125rem;
+            display: contents;
         }
 
         .mp-trk-top {
+            grid-area: top;
             display: flex;
-            align-items: baseline;
-            gap: .5rem;
+            flex-direction: column;
+            gap: .0625rem;
             min-width: 0;
         }
 
         .mp-trk-top b {
-            font-size: .8125rem;
+            font-size: .875rem;
             font-weight: 800;
+            line-height: 1.2;
             color: #0f172a;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .dark .mp-trk-top b {
@@ -5513,6 +6715,7 @@
             font-style: normal;
             font-size: .6875rem;
             font-weight: 600;
+            letter-spacing: .02em;
             color: #94a3b8;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -5520,9 +6723,10 @@
         }
 
         .mp-trk-t small {
+            grid-area: desc;
             font-size: .75rem;
-            line-height: 1.3;
-            color: #64748b;
+            line-height: 1.4;
+            color: #475569;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -5533,44 +6737,67 @@
             color: #94a3b8;
         }
 
+        /* footer: status chip on the left, date on the right, hairline above */
         .mp-trk-meta {
+            grid-area: meta;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: .5rem;
-            margin-top: .125rem;
+            padding-top: .5rem;
+            border-top: 1px dashed #e2e8f0;
             font-size: .6875rem;
+            font-weight: 600;
             color: #94a3b8;
         }
 
+        .dark .mp-trk-meta {
+            border-top-color: #334155;
+        }
+
         .mp-trk-pill {
-            padding: .0625rem .5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: .375rem;
+            padding: .1875rem .625rem;
             border-radius: 9999px;
             font-weight: 700;
             color: #b45309;
             background: #f59e0b1f;
         }
 
+        /* live dot: this document is still moving through approval */
+        .mp-trk-pill::before {
+            content: "";
+            width: .375rem;
+            height: .375rem;
+            border-radius: 9999px;
+            background: #f59e0b;
+            animation: mpTrkDot 1.6s ease-in-out infinite;
+        }
+
+        @keyframes mpTrkDot {
+            50% { opacity: .35; transform: scale(.7); }
+        }
+
         .mp-trk>button {
-            flex: none;
+            grid-area: btn;
             display: inline-flex;
             align-items: center;
             gap: .375rem;
             min-height: 2.25rem;
-            padding: 0 .75rem;
+            padding: 0 .875rem;
             border-radius: 9999px;
             font-size: .75rem;
             font-weight: 700;
-            color: var(--color-sky-700, #2563eb);
-            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, transparent);
+            color: #fff;
+            background: var(--color-sky-600, #3b82f6);
             border: 0;
-        }
-
-        .dark .mp-trk>button {
-            color: var(--color-sky-300, #93c5fd);
+            transition: transform .12s;
         }
 
         .mp-trk>button:active {
-            transform: scale(.95);
+            transform: scale(.94);
         }
 
         .mp-trk>button svg {
@@ -5578,34 +6805,56 @@
             height: 1rem;
         }
 
-        .mp-trk-pager {
+        /* endless-scroll marker under the list: "..." (animated while loading, still when everything is shown) */
+        .mp-trk-more {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: .625rem;
-            font-size: .75rem;
-            font-weight: 700;
-            color: #64748b;
+            justify-content: center;
+            gap: .375rem;
+            padding: 1rem 0 .5rem;
         }
 
-        .mp-trk-pager[hidden] {
+        .mp-trk-more[hidden] {
             display: none;
         }
 
-        .mp-trk-pager button {
-            min-height: 2.25rem;
-            padding: 0 .875rem;
+        .mp-trk-more i {
+            width: .375rem;
+            height: .375rem;
             border-radius: 9999px;
-            font-size: .75rem;
-            font-weight: 700;
-            color: var(--color-sky-700, #2563eb);
-            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, transparent);
-            border: 0;
+            background: #94a3b8;
+            opacity: .5;
         }
 
-        .mp-trk-pager button:disabled {
-            opacity: .4;
+        .mp-trk-more.busy i {
+            background: var(--color-sky-500, #3b82f6);
+            animation: mpTrkDot2 .9s ease-in-out infinite;
         }
+
+        /* everything is shown: swap the dots for a short message */
+        .mp-trk-more.end i {
+            display: none;
+        }
+
+        .mp-trk-more.end::after {
+            content: "All data loaded - no more data";
+            font-size: .6875rem;
+            font-weight: 600;
+            letter-spacing: .02em;
+            color: #94a3b8;
+        }
+
+        .mp-trk-more.busy i:nth-child(2) { animation-delay: .15s; }
+        .mp-trk-more.busy i:nth-child(3) { animation-delay: .3s; }
+
+        @keyframes mpTrkDot2 {
+            0%, 100% { opacity: .3; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-.25rem); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mp-trk-more.busy i { animation: none; opacity: 1; }
+        }
+
 
         .mp-trk-hd {
             display: flex;
@@ -5736,8 +6985,20 @@
             font-weight: 700;
         }
 
+        /* Apps panel: fills the space under the header and scrolls on its own */
         .mp-apps {
-            padding: .5rem .25rem 6rem;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding: .25rem .125rem calc(6rem + env(safe-area-inset-bottom));
+            scrollbar-width: none;
+        }
+
+        .mp-apps::-webkit-scrollbar {
+            display: none;
         }
 
         .mp-apps[hidden],
@@ -5747,16 +7008,23 @@
 
         .mp-apps-search {
             width: 100%;
-            min-height: 2.75rem;
-            padding: 0 1rem;
-            border-radius: 9999px;
+            min-height: 2.875rem;
+            padding: 0 1rem 0 2.75rem;
+            border-radius: 1rem;
             border: 1px solid #e2e8f0;
-            background: #fff;
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1rem center / 1.125rem;
             font-size: .875rem;
+            outline: 0;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .mp-apps-search:focus {
+            border-color: var(--color-sky-500, #3b82f6);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-500, #3b82f6) 18%, transparent);
         }
 
         .dark .mp-apps-search {
-            background: #1e293b;
+            background-color: #1e293b;
             border-color: #334155;
             color: #e2e8f0;
         }
@@ -5764,8 +7032,8 @@
         .mp-apps-chips {
             display: flex;
             gap: .5rem;
-            margin: .75rem -.25rem 1rem;
-            padding: 0 .25rem .25rem;
+            margin: .75rem -.125rem 1rem;
+            padding: 0 .125rem .25rem;
             overflow-x: auto;
             scrollbar-width: none;
         }
@@ -5776,20 +7044,20 @@
 
         .mp-apps-chips button {
             flex: none;
-            min-height: 2.25rem;
+            min-height: 2.125rem;
             padding: 0 .875rem;
             border-radius: 9999px;
             font-size: .75rem;
             font-weight: 600;
             white-space: nowrap;
             color: #475569;
-            background: #fff;
+            background: transparent;
             border: 1px solid #e2e8f0;
+            transition: background .15s, color .15s, border-color .15s;
         }
 
         .dark .mp-apps-chips button {
             color: #cbd5e1;
-            background: #1e293b;
             border-color: #334155;
         }
 
@@ -5799,17 +7067,17 @@
             border-color: var(--color-sky-600, #3b82f6);
         }
 
-        /* Favourites container: its own soft card above the rest of the apps */
+        /* Favourites: flat tinted panel above the rest */
         .mp-apps-box {
             margin-bottom: 1.25rem;
-            padding: .25rem .875rem 1rem;
+            padding: .25rem .75rem .75rem;
             border-radius: 1.25rem;
-            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 9%, #fff);
-            border: 1px solid color-mix(in srgb, var(--color-sky-500, #3b82f6) 25%, transparent);
+            background: color-mix(in srgb, #f59e0b 8%, #fff);
+            border: 1px solid color-mix(in srgb, #f59e0b 28%, transparent);
         }
 
         .dark .mp-apps-box {
-            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, #1e293b);
+            background: color-mix(in srgb, #f59e0b 10%, #1e293b);
             border-color: #334155;
         }
 
@@ -5818,7 +7086,7 @@
             display: flex;
             align-items: center;
             gap: .375rem;
-            margin: .875rem 0 .75rem;
+            margin: .875rem 0 .625rem;
             font-size: .6875rem;
             font-weight: 700;
             letter-spacing: .06em;
@@ -5831,19 +7099,18 @@
         }
 
         .mp-favhead {
-            width: 1.5rem;
-            height: 1.5rem;
+            width: 1.375rem;
+            height: 1.375rem;
             display: grid;
             place-items: center;
             border-radius: .5rem;
             color: #fff;
-            background: linear-gradient(145deg, #fbbf24, #f59e0b);
-            box-shadow: 0 4px 8px -4px #f59e0b;
+            background: #f59e0b;
         }
 
         .mp-favhead svg {
-            width: .8125rem;
-            height: .8125rem;
+            width: .75rem;
+            height: .75rem;
         }
 
         .mp-favn {
@@ -5858,87 +7125,118 @@
             background: #f59e0b24;
         }
 
-        /* favourites sit left to right in a row (wrapping) instead of spreading over the 3 columns */
-        #mpAppsFavList {
-            display: flex;
-            flex-wrap: wrap;
-            gap: .875rem .5rem;
-        }
-
-        #mpAppsFavList .mp-app {
-            width: calc(100% / 3 - .34rem);
-        }
-
-        #mpAppsFavList .mp-app i {
-            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #fbbf2499, 0 10px 18px -10px var(--color-sky-700, #3193da);
-        }
-
-        .dark #mpAppsFavList .mp-app i {
-            box-shadow: 0 0 0 2px #1e293b, 0 0 0 4px #fbbf2480;
-        }
-
         .mp-apps-sub {
-            margin: 0 .25rem .75rem;
+            margin: 0 .25rem .625rem;
         }
 
         .mp-apps-grp h3 {
             display: none;
-            margin: .875rem 0 .75rem;
-            font-size: .6875rem;
-            font-weight: 700;
-            letter-spacing: .06em;
-            text-transform: uppercase;
-            color: #94a3b8;
         }
 
-        /* app-launcher grid: icon chip over a short label */
+        /* app grid: one card per app, three per row */
         .mp-apps-list {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 per row, max */
-            gap: .875rem .5rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: .5rem;
         }
 
         .mp-app {
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: .5rem;
             min-width: 0;
-            padding: .25rem 0;
+            min-height: 5.75rem;
+            padding: .75rem .375rem .625rem;
             text-align: center;
-            background: transparent;
-            border: 0;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
+            transition: transform .12s, border-color .15s, background .15s;
+            animation: mpAppIn .35s cubic-bezier(.22, 1, .36, 1) both;
         }
 
-        .mp-app {
-            position: relative;
+        .dark .mp-app {
+            background: #1e293b;
+            border-color: #334155;
         }
 
-        /* favourite star: top right of the icon chip; filled amber when favourited */
+        .mp-app:active {
+            transform: scale(.97);
+            border-color: var(--color-sky-500, #3b82f6);
+        }
+
+        @media (hover: hover) {
+            .mp-app:hover {
+                border-color: var(--color-sky-400, #56b1f3);
+            }
+        }
+
+        .mp-app:nth-child(2) { animation-delay: .03s; }
+        .mp-app:nth-child(3) { animation-delay: .06s; }
+        .mp-app:nth-child(4) { animation-delay: .09s; }
+        .mp-app:nth-child(n+5) { animation-delay: .12s; }
+
+        @keyframes mpAppIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mp-app { animation: none; }
+        }
+
+        .mp-app i {
+            width: 2.5rem;
+            height: 2.5rem;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: .75rem;
+            color: var(--color-sky-700, #2a7ab8);
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 13%, transparent);
+        }
+
+        .dark .mp-app i {
+            color: var(--color-sky-300, #8ccaff);
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 20%, transparent);
+        }
+
+        .mp-app i svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        /* favourited apps get an amber icon chip */
+        .mp-app[data-fav="1"] i {
+            color: #b45309;
+            background: #f59e0b24;
+        }
+
+        /* favourite star: top right of the card */
         .mp-fav {
             position: absolute;
-            top: -.125rem;
-            right: calc(50% - 2.25rem);
+            top: .125rem;
+            right: .125rem;
             width: 1.5rem;
             height: 1.5rem;
             display: grid;
             place-items: center;
             border-radius: 9999px;
             color: #cbd5e1;
-            background: #ffffffd9;
-            box-shadow: 0 1px 4px #0f172a33;
+            background: transparent;
         }
 
         .dark .mp-fav {
-            background: #0f172acc;
             color: #64748b;
         }
 
         .mp-fav svg {
-            width: .875rem;
-            height: .875rem;
+            width: .8125rem;
+            height: .8125rem;
             fill: none;
         }
 
@@ -5950,41 +7248,13 @@
             fill: currentColor;
         }
 
-        .mp-app i {
-            width: 3.5rem;
-            height: 3.5rem;
-            display: grid;
-            place-items: center;
-            border-radius: 1rem;
-            color: #fff;
-            background: linear-gradient(145deg, var(--color-sky-400, #56b1f3), var(--color-sky-700, #3193da));
-            box-shadow: 0 10px 18px -10px var(--color-sky-700, #3193da), inset 0 1px 0 #ffffff55;
-            transition: transform .12s;
-        }
-
-        .mp-app:nth-child(3n+2) i {
-            background: linear-gradient(145deg, var(--color-sky-500, #3b9fe6), var(--color-sky-800, #2a7ab8));
-        }
-
-        .mp-app:nth-child(3n) i {
-            background: linear-gradient(145deg, var(--color-sky-300, #8ccaff), var(--color-sky-600, #3b9fe6));
-        }
-
-        .mp-app i svg {
-            width: 1.5rem;
-            height: 1.5rem;
-        }
-
-        .mp-app:active i {
-            transform: scale(.92);
-        }
-
         .mp-app b {
             width: 100%;
+            margin-top: auto;
             font-size: .6875rem;
             font-weight: 600;
             line-height: 1.25;
-            color: #334155;
+            color: #1e293b;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -6006,6 +7276,7 @@
         .mp-swatches {
             display: flex;
             gap: .75rem;
+            justify-content: space-between; /* spread across the full width */
             flex-wrap: wrap;
             padding: .25rem .25rem 0;
         }
@@ -6745,4 +8016,247 @@
             visibility: hidden;
         }
     </style>
+    <style>
+        /* ===== Dropdown lists (phone / installed app): glass button + glass option list instead of the plain browser list ===== */
+        .mp-dd-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 0;
+            min-height: 2.75rem;
+            padding: 0 .875rem;
+            border-radius: .875rem;
+            border: 1px solid var(--g-border, #e2e8f0);
+            background: var(--g-bg, #fff);
+            box-shadow: var(--g-shadow, none);
+            -webkit-backdrop-filter: var(--g-blur, none);
+            backdrop-filter: var(--g-blur, none);
+            color: #0f172a;
+            font-size: .875rem;
+            font-weight: 600;
+            text-align: left;
+            touch-action: manipulation;
+        }
+
+        .dark .mp-dd-btn {
+            color: #f1f5f9;
+        }
+
+        .mp-dd-btn>span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mp-dd-btn svg {
+            flex: none;
+            width: 1.125rem;
+            height: 1.125rem;
+            color: #64748b;
+            transition: transform .18s;
+        }
+
+        .mp-dd-btn.open {
+            border-color: var(--color-sky-500, #3b82f6);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-500, #3b82f6) 18%, transparent);
+        }
+
+        .mp-dd-btn.open svg {
+            transform: rotate(180deg);
+        }
+
+        .mp-dd-btn:disabled {
+            opacity: .5;
+        }
+
+        .mp-dd-menu {
+            position: fixed;
+            z-index: 2147483200;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: .375rem;
+            border-radius: 1.125rem;
+            background: color-mix(in srgb, var(--color-sky-50, #f0f9ff) 88%, #ffffffe6);
+            border: 1px solid #ffffffcc;
+            box-shadow: 0 24px 48px -16px #0f172a73, inset 0 1px 0 #ffffffd9;
+            -webkit-backdrop-filter: blur(22px) saturate(1.6);
+            backdrop-filter: blur(22px) saturate(1.6);
+            animation: mpDdIn .16s cubic-bezier(.22, 1, .36, 1) both;
+            scrollbar-width: none;
+        }
+
+        .mp-dd-menu::-webkit-scrollbar {
+            display: none;
+        }
+
+        .dark .mp-dd-menu {
+            background: color-mix(in srgb, var(--color-sky-900, #0c4a6e) 22%, #0f172af2);
+            border-color: #ffffff29;
+            box-shadow: 0 24px 48px -16px #000000b3, inset 0 1px 0 #ffffff24;
+        }
+
+        @keyframes mpDdIn {
+            from { opacity: 0; transform: translateY(-6px) scale(.98); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .mp-dd-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+            width: 100%;
+            min-height: 2.75rem;
+            padding: 0 .75rem;
+            border-radius: .75rem;
+            font-size: .875rem;
+            font-weight: 500;
+            text-align: left;
+            color: #1e293b;
+            touch-action: manipulation;
+        }
+
+        .dark .mp-dd-item {
+            color: #e2e8f0;
+        }
+
+        .mp-dd-item:active:not(:disabled) {
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 14%, transparent);
+        }
+
+        .mp-dd-item:disabled {
+            opacity: .4;
+        }
+
+        .mp-dd-item svg {
+            display: none;
+            flex: none;
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+
+        .mp-dd-item.on {
+            font-weight: 700;
+            color: var(--color-sky-700, #2563eb);
+            background: color-mix(in srgb, var(--color-sky-500, #3b82f6) 16%, transparent);
+        }
+
+        .dark .mp-dd-item.on {
+            color: var(--color-sky-300, #7dd3fc);
+        }
+
+        .mp-dd-item.on svg {
+            display: block;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mp-dd-menu { animation: none; }
+        }
+    </style>
+    <script>
+        (function() {
+            // Phone / installed app: every dropdown gets a glass button and a glass option list. The real <select> stays in the page
+            // (hidden), so its value, change events and Alpine x-model keep working exactly as before.
+            if (!window.matchMedia('(max-width: 768px), (display-mode: standalone), (pointer: coarse)').matches) return;
+            const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+            const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+            let menu = null, cur = null;
+            const labelOf = s => {
+                const o = s.options[s.selectedIndex];
+                return (o ? o.textContent.trim() : '') || '\u2014';
+            };
+            const sync = (s, btn) => {
+                const t = labelOf(s);
+                if (btn._t !== t) {
+                    btn._t = t;
+                    btn.firstChild.textContent = t;
+                }
+                if (btn.disabled !== s.disabled) btn.disabled = s.disabled;
+            };
+            const close = () => {
+                if (menu) menu.remove();
+                menu = null;
+                if (cur) cur.btn.classList.remove('open');
+                cur = null;
+            };
+            const place = btn => {
+                const r = btn.getBoundingClientRect();
+                const vh = window.innerHeight, gap = 6, edge = 10;
+                menu.style.width = Math.max(r.width, 180) + 'px';
+                menu.style.left = Math.max(edge, Math.min(r.left, window.innerWidth - menu.offsetWidth - edge)) + 'px';
+                menu.style.maxHeight = '';
+                const h = menu.scrollHeight + 2;
+                const below = vh - r.bottom - gap - edge, above = r.top - gap - edge;
+                const down = below >= Math.min(h, 220) || below >= above;
+                const room = down ? below : above;
+                menu.style.maxHeight = Math.min(h, room) + 'px';
+                const used = Math.min(h, room);
+                menu.style.top = (down ? r.bottom + gap : r.top - gap - used) + 'px';
+            };
+            const open = (s, btn) => {
+                const same = cur && cur.s === s;
+                close();
+                if (same) return;
+                menu = document.createElement('div');
+                menu.className = 'mp-dd-menu';
+                menu.setAttribute('role', 'listbox');
+                [...s.options].forEach((o, i) => {
+                    const it = document.createElement('button');
+                    it.type = 'button';
+                    it.className = 'mp-dd-item' + (i === s.selectedIndex ? ' on' : '');
+                    it.disabled = o.disabled;
+                    it.setAttribute('role', 'option');
+                    it.setAttribute('aria-selected', i === s.selectedIndex ? 'true' : 'false');
+                    it.innerHTML = '<span></span>' + TICK;
+                    it.firstChild.textContent = o.textContent.trim() || '\u2014';
+                    it.addEventListener('click', () => {
+                        s.selectedIndex = i;
+                        s.dispatchEvent(new Event('input', { bubbles: true }));
+                        s.dispatchEvent(new Event('change', { bubbles: true }));
+                        sync(s, btn);
+                        close();
+                    });
+                    menu.append(it);
+                });
+                document.body.append(menu);
+                btn.classList.add('open');
+                cur = { s, btn };
+                place(btn);
+                const on = menu.querySelector('.on');
+                if (on) menu.scrollTop = Math.max(0, on.offsetTop - menu.clientHeight / 2 + on.offsetHeight / 2);
+            };
+            const enhance = s => {
+                if (s.dataset.mpDd || s.multiple || s.size > 1 || s.hasAttribute('x-show') || s.hasAttribute('x-if') ||
+                    /\bw-24\b/.test(s.className)) return;
+                s.dataset.mpDd = '1';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mp-dd-btn';
+                btn.setAttribute('aria-haspopup', 'listbox');
+                btn.innerHTML = '<span></span>' + CHEV;
+                s.style.setProperty('display', 'none', 'important');
+                s.after(btn);
+                sync(s, btn);
+                btn.addEventListener('click', () => open(s, btn));
+                s.addEventListener('change', () => sync(s, btn));
+                new MutationObserver(() => sync(s, btn)).observe(s, { childList: true, subtree: true, attributes: true, characterData: true });
+                setInterval(() => { if (btn.isConnected) sync(s, btn); }, 700); // a value set by script / Alpine fires no event
+            };
+            const scan = () => document.querySelectorAll('.mp-wrap select, #mpProfileOverlay select, #myActivityRoot select, select.mp-sel').forEach(enhance);
+            scan();
+            window.addEventListener('load', () => { scan(); setTimeout(scan, 800); setTimeout(scan, 2500); });
+            let t = 0;
+            new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 200); }).observe(document.body, { childList: true, subtree: true });
+            document.addEventListener('pointerdown', e => {
+                if (menu && !menu.contains(e.target) && !(cur && cur.btn.contains(e.target))) close();
+            }, true);
+            window.addEventListener('scroll', e => { if (menu && !menu.contains(e.target)) close(); }, true);
+            window.addEventListener('resize', close);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+        })();
+    </script>
 </x-app-layout>
