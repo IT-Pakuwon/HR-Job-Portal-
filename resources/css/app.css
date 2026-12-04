@@ -567,6 +567,17 @@
             cursor: not-allowed;
         }
 
+        /* The selected value is a clone of the chosen <option> shown inside the
+           closed select. It must not pick up the list-option colours/background
+           (invisible text in dark mode): inherit the select's own colour. */
+        select:not([multiple]):not([size]) selectedcontent,
+        select:not([multiple]):not([size]) selectedcontent * {
+            color: inherit !important;
+            background: transparent !important;
+            font-weight: inherit !important;
+            padding: 0 !important;
+        }
+
         .dark select:not([multiple]):not([size])::picker(select) {
             background: #1f2937;
             border-color: #374151;
