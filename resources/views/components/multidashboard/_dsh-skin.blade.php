@@ -16,7 +16,7 @@
     :root { --dsh-glass: rgba(255, 255, 255, .58); --dsh-glass-edge: rgba(255, 255, 255, .7); --dsh-glass-blur: blur(14px) saturate(1.5); }
     .dark { --dsh-glass: rgba(30, 41, 59, .55); --dsh-glass-edge: rgba(148, 163, 184, .18); }
     .dsh-glass-root { position: relative; isolation: isolate; min-height: calc(100vh - 4rem); }
-    .dsh-glass-root :is(.rounded-xl, .rounded-2xl, .rounded-lg).bg-white,
+    .dsh-glass-root :is(.rounded-xl, .rounded-2xl, .rounded-lg).bg-white:not(select, input),
     .dsh-glass-root .dsh-kpi {
         background-color: var(--dsh-glass) !important;
         border-color: var(--dsh-glass-edge) !important;
@@ -104,11 +104,28 @@
         border-color: transparent !important;
         border-radius: .625rem !important;
     }
-    /* the doctype / filter dropdowns are appended inside their wrapper: when closed they must not show through behind the list,
-       and when open they need a solid background (the glass skin would otherwise leave them see-through) */
-    :is(.dsh-panel, #myActivityRoot) .select2-container:not(.select2-container--open) > .select2-dropdown { display: none !important; }
-    :is(.dsh-panel, #myActivityRoot) .select2-container--open > .select2-dropdown { background-color: var(--dsh-card, #fff) !important; z-index: 60; }
-    .dsh-panel .select2-hidden-accessible, #myActivityRoot .select2-hidden-accessible { box-shadow: none !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    /* Doctype / Status filters are plain selects like Show / Entries (dsh-skin.js turns Select2 off for them) */
+    :is(#approvalDoctypeWrap, #dashboardFilterWrap, #statusFilterWrap, #whDoctypeFilterInnerWrap) select { display: block; width: 100%; }
+    /* the opened list takes the skin too (Chrome/Edge 135+; older browsers keep the native list, dark-aware via color-scheme) */
+    .dsh-panel select, #myActivityRoot select { color-scheme: light; }
+    .dark .dsh-panel select, .dark #myActivityRoot select { color-scheme: dark; }
+    @supports (appearance: base-select) {
+        .dsh-panel select, #myActivityRoot select, .dsh-panel select::picker(select), #myActivityRoot select::picker(select) { appearance: base-select; }
+        /* base-select is a flex row (label + arrow); the filter rule above forced display:block, which dropped the arrow onto its own line */
+        :is(#approvalDoctypeWrap, #dashboardFilterWrap, #statusFilterWrap, #whDoctypeFilterInnerWrap) select { display: flex; align-items: center; justify-content: space-between; }
+        .dsh-panel select::picker(select), #myActivityRoot select::picker(select) {
+            margin-top: .25rem; padding: .25rem; max-height: 18rem;
+            background: var(--dsh-card, #fff); color: var(--dsh-fg, #0f172a);
+            border: 1px solid var(--dsh-line, #e2e8f0); border-radius: .625rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
+        }
+        .dark .dsh-panel select::picker(select), .dark #myActivityRoot select::picker(select) { background: #1e293b; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+        .dsh-panel select option, #myActivityRoot select option { padding: .45rem .625rem; border-radius: .5rem; font-size: .75rem; background: transparent; color: inherit; }
+        .dsh-panel select option:hover, .dsh-panel select option:focus,
+        #myActivityRoot select option:hover, #myActivityRoot select option:focus { background: var(--dsh-accent-soft, #e0f2fe); }
+        .dsh-panel select option:checked, #myActivityRoot select option:checked { background: var(--dsh-accent-soft, #e0f2fe); color: var(--dsh-accent, #0284c7); font-weight: 600; }
+        .dsh-panel select option::checkmark, #myActivityRoot select option::checkmark { display: none; }
+    }
     .dsh-panel input[type="text"]:focus,
     .dsh-panel select:focus,
     #myActivityRoot input[type="text"]:focus { border-color: var(--dsh-accent) !important; outline: none; }
