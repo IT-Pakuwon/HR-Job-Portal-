@@ -2338,7 +2338,12 @@
                                 // Redraw so the column counts and its sort
                                 // apply to the moved card straight away.
                                 const task = this.teamTasks.find(t => String(t.task_id) === String(taskId));
-                                if (task) task.status_id = statusId;
+                                if (task) {
+                                    task.status_id = statusId;
+                                    // Subtasks follow their parent (the server does the same).
+                                    const follow = (p) => this.teamTasks.filter(t => t.parent_task_id === p.task_id).forEach(c => { c.status_id = statusId; follow(c); });
+                                    follow(task);
+                                }
                                 setTimeout(() => this.renderTeamKanban());
                             }
                         });

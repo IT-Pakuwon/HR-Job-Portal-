@@ -115,6 +115,18 @@ class PmTaskController extends Controller
         return $ids->unique()->values();
     }
 
+    // Give every descendant of a task the same status column as the task.
+    private function cascadeStatus(string $projectId, string $taskId, string $statusId): void
+    {
+        $descendants = $this->subtreeTaskIds($projectId, $taskId)->reject(fn ($id) => $id === $taskId)->values();
+        if ($descendants->isEmpty()) {
+            return;
+        }
+
+        TrProjectTask::where('project_id', $projectId)->whereIn('task_id', $descendants)
+            ->update(['status_id' => $statusId, 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+    }
+
     // Tags are a shared "master" list (ms_task_tag) — typing a new one on a
     // Task registers it for every other Task's picker too, exact typed text
     // preserved and matched/deduped via a normalized tag_id.
@@ -764,6 +776,8 @@ class PmTaskController extends Controller
 
         $before = $this->taskSnapshot($task);
         $task->update(['status_id' => $request->status_id, 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+        // Subtasks / checklist items follow their parent to the new status.
+        $this->cascadeStatus($projectId, $taskId, $request->status_id);
         $this->logTaskUpdate($task, $before);
 
         return response()->json(['success' => true]);
@@ -821,6 +835,9 @@ class PmTaskController extends Controller
         $noun = $this->noun($task);
 
         $task->update($values + ['updated_by' => Auth::user()->username, 'updated_at' => now()]);
+        if (isset($values['status_id'])) {
+            $this->cascadeStatus($projectId, $taskId, $values['status_id']);
+        }
 
         $changes = PmActivityLogger::diff($before, ['parent' => $parent?->task_name ?? 'Top level', 'status' => $this->taskSnapshot($task->fresh())['status']], ['parent' => 'Parent', 'status' => 'Status']);
         if (!$changes) {
