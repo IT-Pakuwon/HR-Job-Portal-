@@ -104,6 +104,13 @@
         border-color: transparent !important;
         border-radius: .625rem !important;
     }
+    /* selects get the same soft grey as the Search box: this out-ranks the white select classes and the glass skin */
+    :is(.dsh-glass-root, body) :is(.dsh-panel, #myActivityRoot) select {
+        background-color: var(--dsh-soft) !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+        border: 1px solid transparent !important;
+    }
     /* Doctype / Status filters are plain selects like Show / Entries (dsh-skin.js turns Select2 off for them) */
     :is(#approvalDoctypeWrap, #dashboardFilterWrap, #statusFilterWrap, #whDoctypeFilterInnerWrap) select { display: block; width: 100%; }
     /* the opened list takes the skin too (Chrome/Edge 135+; older browsers keep the native list, dark-aware via color-scheme) */
