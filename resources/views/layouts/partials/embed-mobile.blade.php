@@ -552,13 +552,13 @@
             justify-content: stretch !important;
         }
 
-        html.mp-doc-modal #viewVoucherModal [class*="max-w-"],
-        html.mp-doc-modal #viewBookingModal [class*="max-w-"],
-        html.mp-doc-modal #ticketDetailModal [class*="max-w-"],
-        html.mp-doc-modal #permitDetailModal [class*="max-w-"],
-        html.mp-doc-modal #detailModal [class*="max-w-"],
-        html.mp-doc-modal #showModal [class*="max-w-"],
-        html.mp-doc-modal #viewModal [class*="max-w-"],
+        html.mp-doc-modal #viewVoucherModal [class*="max-w-"]:not([class*="max-w-["]),
+        html.mp-doc-modal #viewBookingModal [class*="max-w-"]:not([class*="max-w-["]),
+        html.mp-doc-modal #ticketDetailModal [class*="max-w-"]:not([class*="max-w-["]),
+        html.mp-doc-modal #permitDetailModal [class*="max-w-"]:not([class*="max-w-["]),
+        html.mp-doc-modal #detailModal [class*="max-w-"]:not([class*="max-w-["]),
+        html.mp-doc-modal #showModal [class*="max-w-"]:not([class*="max-w-["]),
+        html.mp-doc-modal #viewModal [class*="max-w-"]:not([class*="max-w-["]),
         html.mp-doc-modal #ticketDetailModal .modal-panel,
         html.mp-doc-modal #detailModal .modal-panel {
             width: 100% !important;

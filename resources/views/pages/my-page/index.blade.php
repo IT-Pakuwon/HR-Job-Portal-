@@ -2949,29 +2949,22 @@
 
             .mp-wrap .mp-hero::before {
                 content: "";
-                position: absolute;
+                /* fixed to the viewport so it is never clipped by a parent: full width, from the very top (under the status bar) */
+                position: fixed;
                 z-index: -1;
-                /* full bleed: the whole screen width, and up under the status bar */
-                top: calc(-1 * (max(.5rem, env(safe-area-inset-top)) + 1rem));
-                left: 50%;
+                top: 0;
+                left: 0;
                 right: auto;
                 bottom: auto;
                 width: 100vw;
-                transform: translateX(-50%);
+                transform: none;
                 height: calc(20rem + env(safe-area-inset-top));
                 border: 0;
                 border-radius: 0;
                 box-shadow: none;
                 pointer-events: none;
-                background:
-                    radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--color-sky-400, #38bdf8) 38%, transparent), transparent 70%),
-                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-500, #3b82f6) 26%, transparent) 0%, transparent 100%);
-            }
-
-            .dark .mp-wrap .mp-hero::before {
-                background:
-                    radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 34%, transparent), transparent 70%),
-                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-700, #2563eb) 38%, transparent) 0%, transparent 100%);
+                /* the page backdrop already carries the accent wash to the top edge, so this layer stays clear */
+                background: none;
             }
 
             /* everything under the header stays above the glow */
@@ -3123,36 +3116,39 @@
         /* ===== GLASS MODE (phone / installed app, light + dark): soft colour behind, frosted translucent surfaces on top ===== */
         @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             :root {
-                --g-bg: color-mix(in srgb, var(--color-sky-400, #38bdf8) 9%, #ffffff8c);
-                --g-bg-strong: color-mix(in srgb, var(--color-sky-400, #38bdf8) 12%, #ffffffb3);
-                --g-border: color-mix(in srgb, var(--color-sky-300, #7dd3fc) 40%, #ffffffcc);
+                /* "Ice" glass: cool backdrop, near-white glass, crisp 1px highlight edge, moderate blur */
+                --g-bg: #ffffffcc;
+                --g-bg-strong: #ffffffe6;
+                --g-border: #e2e8f0cc;
                 --g-line: #0f172a14;
-                --g-shadow: 0 8px 24px -14px #0f172a40, inset 0 1px 0 #ffffffd9;
-                --g-blur: blur(16px) saturate(1.6);
+                --g-shadow: 0 1px 0 #ffffff inset, 0 1px 2px #0f172a0d, 0 8px 18px -10px #0f172a30;
+                --g-blur: blur(14px) saturate(1.4);
+                --g-page: #f8fafc;
+                --g-page-2: #f1f5f9;
             }
 
             .dark {
-                --g-bg: color-mix(in srgb, var(--color-sky-400, #38bdf8) 12%, #ffffff0f);
-                --g-bg-strong: color-mix(in srgb, var(--color-sky-400, #38bdf8) 16%, #ffffff1a);
-                --g-border: color-mix(in srgb, var(--color-sky-300, #7dd3fc) 30%, #ffffff1f);
+                /* dark glass: near-black backdrop, faint white glass, thin light edge */
+                --g-bg: #ffffff0d;
+                --g-bg-strong: #ffffff17;
+                --g-border: #ffffff1f;
                 --g-line: #ffffff14;
-                --g-shadow: 0 8px 24px -14px #000000b3, inset 0 1px 0 #ffffff24;
+                --g-shadow: 0 1px 0 #ffffff14 inset, 0 10px 24px -12px #000;
+                --g-page: color-mix(in srgb, var(--color-sky-500, #0ea5e9) 6%, #070b14);
             }
 
-            /* colour for the glass to pick up: a few soft blobs fixed behind the whole page */
+            /* cool backdrop for the glass to pick up: one accent wash top-right, one indigo wash left (also covers the status bar) */
             body:has(.mp-wrap) {
+                background-color: var(--g-page);
                 background-attachment: fixed;
                 background-image:
-                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-400, #38bdf8) 42%, transparent), transparent 70%),
-                    radial-gradient(55% 38% at 96% 40%, color-mix(in srgb, var(--color-sky-300, #7dd3fc) 42%, transparent), transparent 70%),
-                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 26%, transparent), transparent 70%);
+                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-400, #38bdf8) 34%, transparent) 0%, transparent 34%),
+                    linear-gradient(var(--g-page), var(--g-page-2));
             }
 
             .dark body:has(.mp-wrap) {
                 background-image:
-                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-600, #2563eb) 48%, transparent), transparent 70%),
-                    radial-gradient(55% 38% at 96% 40%, color-mix(in srgb, var(--color-sky-700, #1d4ed8) 42%, transparent), transparent 70%),
-                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 24%, transparent), transparent 70%);
+                    radial-gradient(60% 30% at 85% 0%, color-mix(in srgb, var(--color-sky-500, #0ea5e9) 27%, transparent), transparent 70%);
             }
 
             /* the frosted surfaces */
@@ -3200,9 +3196,9 @@
             .mp-nav {
                 background: var(--g-bg-strong) !important;
                 border: 1px solid var(--g-border) !important;
-                box-shadow: 0 18px 36px -14px #0f172a66, inset 0 1px 0 #ffffff40 !important;
-                -webkit-backdrop-filter: blur(22px) saturate(1.7);
-                backdrop-filter: blur(22px) saturate(1.7);
+                box-shadow: var(--g-shadow) !important;
+                -webkit-backdrop-filter: blur(18px) saturate(1.5);
+                backdrop-filter: blur(18px) saturate(1.5);
             }
 
             .mp-wrap .mp-trk-meta,
@@ -3219,26 +3215,30 @@
         /* ===== My Favorite icon chips: vivid glossy tiles, each favourite its own colour ===== */
         @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             .mp-wrap .mp-favs-row>.mp-tile-fav i {
-                --c: var(--color-sky-500, #3b82f6);
                 width: 3rem;
                 height: 3rem;
-                border-radius: 1rem;
-                color: #fff;
-                background:
-                    linear-gradient(160deg, #ffffff59 0%, #ffffff00 45%),
-                    linear-gradient(145deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c));
-                box-shadow: 0 10px 18px -8px var(--c), 0 0 0 1px #ffffff40 inset;
+                border-radius: .875rem;
+                color: var(--color-sky-700, #0369a1);
+                background: color-mix(in srgb, var(--color-sky-500, #0ea5e9) 14%, #ffffff);
+                box-shadow: 0 0 0 1px #ffffffcc inset, 0 2px 8px -3px #0f172a33;
             }
 
-            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n+2) i { --c: var(--color-sky-700, #1d4ed8); }
-            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n+3) i { --c: var(--color-sky-400, #38bdf8); }
-            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n+4) i { --c: var(--color-sky-600, #2563eb); }
-            .mp-wrap .mp-favs-row>.mp-tile-fav:nth-child(5n) i { --c: var(--color-sky-500, #3b82f6); }
+            .dark .mp-wrap .mp-favs-row>.mp-tile-fav i {
+                color: var(--color-sky-300, #7dd3fc);
+                background: #ffffff12;
+                box-shadow: 0 0 0 1px #ffffff1f inset;
+            }
+
+            /* the first favourite is the solid accent */
+            .mp-wrap .mp-favs-row>.mp-tile-fav:first-child i {
+                color: #fff;
+                background: var(--color-sky-600, #0284c7);
+                box-shadow: 0 6px 14px -6px var(--color-sky-600, #0284c7);
+            }
 
             .mp-wrap .mp-favs-row>.mp-tile-fav i svg {
                 width: 1.5rem;
                 height: 1.5rem;
-                filter: drop-shadow(0 1px 2px #0f172a40);
             }
 
             /* Others: clear glass, no colour */
@@ -3268,21 +3268,15 @@
         /* ===== Apps tab icon chips: same vivid glossy tiles as My Favorite ===== */
         @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             .mp-wrap .mp-apps-list>.mp-app i {
-                --c: var(--color-sky-500, #3b82f6);
-                color: #fff;
-                background:
-                    linear-gradient(160deg, #ffffff59 0%, #ffffff00 45%),
-                    linear-gradient(145deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c));
-                box-shadow: 0 10px 18px -8px var(--c), 0 0 0 1px #ffffff40 inset;
+                color: var(--color-sky-700, #0369a1);
+                background: color-mix(in srgb, var(--color-sky-500, #0ea5e9) 14%, #ffffff);
+                box-shadow: 0 0 0 1px #ffffffcc inset, 0 2px 8px -3px #0f172a33;
             }
 
-            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n+2) i { --c: var(--color-sky-700, #1d4ed8); }
-            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n+3) i { --c: var(--color-sky-400, #38bdf8); }
-            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n+4) i { --c: var(--color-sky-600, #2563eb); }
-            .mp-wrap .mp-apps-list>.mp-app:nth-child(5n) i { --c: var(--color-sky-500, #3b82f6); }
-
-            .mp-wrap .mp-apps-list>.mp-app i svg {
-                filter: drop-shadow(0 1px 2px #0f172a40);
+            .dark .mp-wrap .mp-apps-list>.mp-app i {
+                color: var(--color-sky-300, #7dd3fc);
+                background: #ffffff12;
+                box-shadow: 0 0 0 1px #ffffff1f inset;
             }
         }
 
@@ -3369,24 +3363,22 @@
         @media (max-width: 768px), (display-mode: standalone), (pointer: coarse) {
             /* the profile screen is its own full-screen layer, so it carries the same soft colour behind the glass */
             #mpProfileOverlay {
+                background-color: var(--g-page);
+                /* a clear accent wash from the top edge fading into a clean cool page (no purple patch) */
                 background-image:
-                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-400, #38bdf8) 42%, transparent), transparent 70%),
-                    radial-gradient(55% 38% at 96% 45%, color-mix(in srgb, var(--color-sky-300, #7dd3fc) 42%, transparent), transparent 70%),
-                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 26%, transparent), transparent 70%);
+                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-400, #38bdf8) 34%, transparent) 0%, transparent 34%),
+                    linear-gradient(var(--g-page), var(--g-page-2));
             }
 
             .dark #mpProfileOverlay {
                 background-image:
-                    radial-gradient(60% 40% at 8% 6%, color-mix(in srgb, var(--color-sky-600, #2563eb) 48%, transparent), transparent 70%),
-                    radial-gradient(55% 38% at 96% 45%, color-mix(in srgb, var(--color-sky-700, #1d4ed8) 42%, transparent), transparent 70%),
-                    radial-gradient(60% 40% at 10% 92%, color-mix(in srgb, var(--color-sky-500, #3b82f6) 24%, transparent), transparent 70%);
+                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-500, #0ea5e9) 30%, transparent) 0%, transparent 42%);
             }
 
+            /* top bar sits on the wash instead of a white band */
             .mp-doc-bar {
-                background: var(--g-bg-strong) !important;
-                border-bottom: 1px solid var(--g-border) !important;
-                -webkit-backdrop-filter: var(--g-blur);
-                backdrop-filter: var(--g-blur);
+                background: transparent !important;
+                border-bottom: 0 !important;
             }
 
             .mp-doc-bar #btnMpProfileClose,

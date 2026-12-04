@@ -1833,6 +1833,10 @@ Cells are tagged by the script in layouts/app (table.dt-cards, td.dt-c / dt-titl
         /* buttons: 40px tap targets, same 10px corners; the Doc ID button takes the free width, icon buttons stay square */
         table.dt-cards > tbody > tr > td.dt-title > div { gap: 8px !important; }
         table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { flex: 1 1 auto; justify-content: flex-start; min-width: 0 !important; height: 40px !important; border-radius: 10px !important; padding: 0 14px !important; font-size: .875rem !important; }
+        /* tapping a card tints it light blue (row hover); keep the DocID pill white + outlined so it never blends into the card */
+        table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { background: #fff !important; border: 1px solid var(--color-sky-200) !important; }
+        table.dt-cards > tbody > tr:hover > td.dt-title > div > a:first-child { border-color: var(--color-sky-300) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+        .dark table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .14) !important; }
         table.dt-cards > tbody > tr > td.dt-title > div > :is(a, button):not(:first-child) { flex: 0 0 40px; width: 40px !important; height: 40px !important; border-radius: 10px !important; }
         /* file cell (tile + name): the name block takes the free width, never a 40px icon-button box */
         table.dt-cards > tbody > tr > td.dt-title > div.ma-fcell { min-width: 0 !important; align-items: center; gap: 12px !important; }
