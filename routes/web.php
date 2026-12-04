@@ -992,7 +992,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/editbqkontrak/{eid}', [SppjController::class, 'editBqKontrak'])->name('bqkontrak.edit');
         Route::put('/bqkontrak/{eid}', [SppjController::class, 'updateBqKontrak'])->name('bqkontrak.update');
 
-        Route::get('/bqkontrak/{eid}/categories', [SppjController::class, 'listKontrakCategories'])->name('bqkontrak.categories');
+        Route::get('/bqkontrak/{eid}/categories', [SppjController::class, 'listKontrakCategories'])->name('bqkontrak.list_categories');
         Route::post('/bqkontrak/{eid}/pick-category', [SppjController::class, 'pickKontrakCategory'])->name('bqkontrak.pickCategory');
     });
 

@@ -31,11 +31,38 @@ class VplLedgerExport implements FromCollection, WithHeadings, WithEvents
         return $this->rows;
     }
 
+    /** Date columns (1-based): CreateDate (with time), PostDate, Expired Date. */
+    private const DATE_COLUMNS = [2 => 'd mmmm yyyy hh:mm', 5 => 'd mmmm yyyy', 7 => 'd mmmm yyyy'];
+
     public function registerEvents(): array
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
-                $this->prettifySheet($event->sheet->getDelegate(), 1, '2563EB', null);
+                $sheet = $event->sheet->getDelegate();
+                $this->prettifySheet($sheet, 1, '2563EB', null);
+
+                // Write real Excel dates (shown as "1 May 2026") instead of text/locale-dependent d/mm/yyyy.
+                foreach (self::DATE_COLUMNS as $col => $format) {
+                    $letter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col);
+                    $last = $sheet->getHighestRow();
+                    for ($row = 2; $row <= $last; $row++) {
+                        $cell = $sheet->getCell($letter.$row);
+                        $value = $cell->getValue();
+                        if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}/', $value)) {
+                            $ts = strtotime($value);
+                            if ($ts !== false) {
+                                $cell->setValueExplicit(
+                                    \PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($ts),
+                                    \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_NUMERIC
+                                );
+                            }
+                        }
+                    }
+                    $sheet->getStyle("{$letter}2:{$letter}{$last}")
+                        ->getNumberFormat()->setFormatCode($format);
+                    $sheet->getStyle("{$letter}2:{$letter}{$last}")
+                        ->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                }
             },
         ];
     }
