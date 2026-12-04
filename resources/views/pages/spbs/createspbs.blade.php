@@ -2128,6 +2128,7 @@
                 if ($selLoc.hasClass('select2-hidden-accessible')) $selLoc.select2('destroy');
                 if ($selSub.hasClass('select2-hidden-accessible')) $selSub.select2('destroy');
 
+                $selLoc.parent().addClass('sf-field'); $selSub.parent().addClass('sf-field');
                 $selLoc.select2({
                     dropdownParent: $lokasiModal,
                     width: '100%',

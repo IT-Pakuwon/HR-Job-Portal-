@@ -597,6 +597,16 @@
     }
 }
 
+/* Select2 fallback for dark mode: any Select2 not wrapped in .sf-field /
+   .prf-select2 kept the default #444 text, invisible on the dark box. */
+.dark .select2-container--default .select2-selection--single .select2-selection__rendered,
+.dark .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+    color: var(--color-gray-100);
+}
+.dark .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: var(--color-gray-400);
+}
+
 /* Toastr — modern card-style toasts (replaces the flat saturated blocks).
    Neutral white card, coloured left accent bar + tinted icon chip, soft
    shadow. Selectors use #toast-container to beat toastr.min.css specificity

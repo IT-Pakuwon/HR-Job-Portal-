@@ -572,6 +572,7 @@
             function ensureSelect2() {
                 if ($selLoc.hasClass('select2-hidden-accessible')) $selLoc.select2('destroy');
                 if ($selSub.hasClass('select2-hidden-accessible')) $selSub.select2('destroy');
+                $selLoc.parent().addClass('sf-field');
                 $selLoc.select2({ dropdownParent: $modal, width: '100%', placeholder: 'Select', allowClear: true });
                 $selSub.select2({ dropdownParent: $modal, width: '100%', placeholder: 'Select', allowClear: true });
             }
