@@ -352,7 +352,10 @@
                 usePick(t) {
                     this.pick = t; this.tq = '';
                     const co = this.companies.find(c => norm(c.cpny_id) === norm(t.company.split(' ')[0]));
-                    const dp = this.departments.find(d => norm(d.department_id) === norm(t.department) || norm(d.department_name) === norm(t.department));
+                    const ini = t.department.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w && !['and', 'dan', 'of'].includes(w));
+                    const acr = ini.length > 1 ? ini.map(w => w[0]).join('') : '';
+                    const dp = this.departments.find(d => norm(d.department_id) === norm(t.department) || norm(d.department_name) === norm(t.department))
+                        || (acr && this.departments.find(d => norm(d.department_id) === acr));
                     this.form = {
                         npk: t.npk, name: t.name.toUpperCase(),
                         origin_cpny_id: co ? co.cpny_id : this.form.origin_cpny_id,

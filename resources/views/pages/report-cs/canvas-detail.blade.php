@@ -80,6 +80,19 @@
 
             <div>
                 <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
+                    Company
+                </label>
+                <select id="cs_company"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
+                    <option value=""></option>
+                    @foreach ($companies as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Department
                 </label>
                 <select id="cs_department"
@@ -136,15 +149,20 @@
     <!-- REPORT TABLE -->
     <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:bg-gray-800 dark:border-gray-700">
 
-        <div class="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-700">
 
-            <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                Canvass Sheet Detail
-            </h2>
+            <div>
+                <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                    Canvass Sheet Detail
+                </h2>
 
-            <p class="text-xs text-gray-500 dark:text-gray-400">
-                Selected vendor items that generate PO / SPK
-            </p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Selected vendor items that generate PO / SPK
+                </p>
+            </div>
+
+            <input type="search" id="cs_search" placeholder="Search CS, PO, item, purpose..."
+                class="w-64 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
 
         </div>
 
@@ -212,6 +230,12 @@
 <script>
     $(function() {
 
+        $('#cs_company').select2({
+            width: '100%',
+            placeholder: 'All Companies',
+            allowClear: true
+        });
+
         $('#cs_department').select2({
             width: '100%',
             placeholder: 'All Departments',
@@ -249,6 +273,8 @@
                     d.sppbjktid = $('#sppbjktid').val();
                     d.inventoryid = $('#inventoryid').val();
                     d.department = $('#cs_department').val();
+                    d.company = $('#cs_company').val();
+                    d.q = $('#cs_search').val();
 
                 }
             },
@@ -480,7 +506,15 @@
             table.ajax.reload();
         });
 
+        let searchTimer;
+        $('#cs_search').on('input', function() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => table.ajax.reload(), 400);
+        });
+
         $('#resetBtn').click(function() {
+
+            $('#cs_search').val('');
 
             $('#date_from').val('');
             $('#date_to').val('');
@@ -490,6 +524,7 @@
             $('#inventoryid').val('');
             $('#status').val('');
             $('#cs_department').val('').trigger('change');
+            $('#cs_company').val('').trigger('change');
 
 
             table.ajax.reload();
@@ -498,7 +533,7 @@
         $('#exportBtn').click(function() {
             const params = new URLSearchParams({ report: 'detail' });
             const filters = table.ajax.params() || {};
-            ['date_from', 'date_to', 'csid', 'ponbr', 'sppbjktid', 'inventoryid', 'status', 'department']
+            ['date_from', 'date_to', 'csid', 'ponbr', 'sppbjktid', 'inventoryid', 'status', 'department', 'company', 'q']
                 .forEach(key => params.set(key, filters[key] ?? ''));
 
             window.location.href = "{{ route('report.cs.export') }}?" + params.toString();

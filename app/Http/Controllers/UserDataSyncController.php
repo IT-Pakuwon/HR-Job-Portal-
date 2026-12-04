@@ -29,6 +29,15 @@ class UserDataSyncController extends Controller
         return strtolower(trim(preg_replace('/\s+/', ' ', (string) $s)));
     }
 
+    /** "Human Capital & General Affair" -> "hcga": fallback when ms_department only holds the acronym. */
+    private function initials($s): string
+    {
+        $words = preg_split('/[^\p{L}\p{N}]+/u', strtolower((string) $s), -1, PREG_SPLIT_NO_EMPTY);
+        $words = array_filter($words, fn ($w) => !in_array($w, ['and', 'dan', 'of'], true));
+
+        return count($words) > 1 ? implode('', array_map(fn ($w) => mb_substr($w, 0, 1), $words)) : '';
+    }
+
     private function talentaRows()
     {
         return ViewUsersTalenta::query()
@@ -159,7 +168,7 @@ class UserDataSyncController extends Controller
             $suggested = $diff = null;
             if ($t) {
                 $co = $coMap[$this->norm(explode(' ', $t['company'])[0])] ?? null;
-                $dp = $dpMap[$this->norm($t['department'])] ?? null;
+                $dp = $dpMap[$this->norm($t['department'])] ?? $dpMap[$this->initials($t['department'])] ?? null;
                 $suggested = [
                     'npk' => $t['npk'],
                     'name' => strtoupper($t['name']),
@@ -272,7 +281,8 @@ class UserDataSyncController extends Controller
             ->first(fn ($c) => $this->norm($c->cpny_id) === $this->norm(explode(' ', $t['company'])[0]));
         $dp = MsDepartment::query()->get(['department_id', 'department_name'])
             ->first(fn ($d) => $this->norm($d->department_id) === $this->norm($t['department'])
-                || $this->norm($d->department_name) === $this->norm($t['department']));
+                || $this->norm($d->department_name) === $this->norm($t['department'])
+                || $this->norm($d->department_id) === $this->initials($t['department']));
 
         $me = Auth::user()->username ?? 'system';
         $offIds = $pair['accounts']->pluck('id')->reject(fn ($i) => $i === $pair['keep_id'])->values();
