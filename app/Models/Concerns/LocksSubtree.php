@@ -13,7 +13,7 @@ trait LocksSubtree
     // (The plain admin role does not.)
     public static function bypassesLock($user): bool
     {
-        return $user && $user->hasRole('PROADMINACCESS');
+        return $user && ($user->hasRole('PROADMINACCESS') || $user->hasRole('CAPTACCESS'));
     }
 
     // $user can open this task unless there is a lock on it or above it with no

@@ -401,6 +401,7 @@ class PmTaskController extends Controller
 
         // Chat and files are narrower than the card: see PmChatAccess.
         $audiences = PmChatAccess::audiences('TSK', $tasks, $effective);
+        $manage = PmChatAccess::manageMap('TSK', $tasks, Auth::user(), $effective);
 
         // toBase(): these are groups keyed by task_id, and Eloquent's only()
         // expects models — it failed as soon as any task had a PIC Team.
@@ -410,7 +411,7 @@ class PmTaskController extends Controller
 
         [$fileCounts, $commentCounts] = $this->taskCardCounts('TSK', $tasks->pluck('task_id'));
 
-        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $resolve, $effective, $me, $taskTeams, $teamNames, $fileCounts, $commentCounts, $audiences) {
+        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $resolve, $effective, $me, $taskTeams, $teamNames, $fileCounts, $commentCounts, $audiences, $manage) {
             $canAccess = $resolve($t->task_id);
             $canChat = $canAccess && PmChatAccess::includes($audiences->get($t->task_id), Auth::user());
 
@@ -418,6 +419,7 @@ class PmTaskController extends Controller
                 'can_chat' => $canChat,
                 // A private Task's admins / creator manage it without its chat.
                 'can_assign' => $canAccess && PmChatAccess::canAssign($audiences->get($t->task_id), $t, Auth::user()),
+                'can_manage' => $canAccess && (bool) $manage->get($t->task_id),
                 'chat_private' => $audiences->get($t->task_id) instanceof PrivateChatAudience,
                 'is_locked' => (bool) $t->is_locked,
                 'locked_by' => $t->locked_by,
@@ -861,6 +863,7 @@ class PmTaskController extends Controller
         $this->assertCanEditTasks();
         $this->project($projectId);
         $task = $this->accessibleTask($projectId, $taskId);
+        PmChatAccess::abortUnlessCanManage('TSK', $task);
 
         $now = now();
         $username = Auth::user()->username;

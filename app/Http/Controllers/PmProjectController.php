@@ -46,9 +46,16 @@ class PmProjectController extends Controller
         return (bool) Auth::user()?->hasRole('PROADMINACCESS');
     }
 
+    // CAPTACCESS holders see every Team/Project and all their tasks too,
+    // but cannot manage them (that stays PROADMINACCESS work).
+    private function canSeeAll(): bool
+    {
+        return $this->hasAdminAccess() || (bool) Auth::user()?->hasRole('CAPTACCESS');
+    }
+
     private function canBrowse(): bool
     {
-        return $this->hasProjectAccess() || $this->hasAdminAccess();
+        return $this->hasProjectAccess() || $this->canSeeAll();
     }
 
     // Anyone with Project access can create a Project. Managing one (edit, stage,
@@ -81,7 +88,7 @@ class PmProjectController extends Controller
     {
         $user = Auth::user();
 
-        if ($this->hasAdminAccess()) {
+        if ($this->canSeeAll()) {
             return MsTeam::where('status', 'A')->orderBy('team_name')->get();
         }
 
@@ -112,7 +119,7 @@ class PmProjectController extends Controller
             $teamIds->intersect($projectTeamIds)->isNotEmpty()
                 || $project->picUsernames()->contains($me)
                 || strtolower(trim((string) $project->created_by)) === $me
-                || $this->hasAdminAccess(),
+                || $this->canSeeAll(),
             403
         );
     }
@@ -126,7 +133,7 @@ class PmProjectController extends Controller
             return TrProjectTeam::where('status', 'A')->where('team_id', $teamId)->pluck('project_id')->unique();
         }
 
-        if ($this->hasAdminAccess()) {
+        if ($this->canSeeAll()) {
             return MsProject::where('status', 'A')->pluck('project_id');
         }
 
@@ -482,7 +489,7 @@ class PmProjectController extends Controller
         // A module-wide admin on the unscoped board sees every active
         // Project, so skip the separate "which ids" round trip.
         $projectsQuery = MsProject::where('status', 'A');
-        if ($teamId || !$this->hasAdminAccess()) {
+        if ($teamId || !$this->canSeeAll()) {
             $projectsQuery->whereIn('project_id', $this->myProjectIds($teamId));
         }
         $projects = $projectsQuery->orderBy('start_date')->get();

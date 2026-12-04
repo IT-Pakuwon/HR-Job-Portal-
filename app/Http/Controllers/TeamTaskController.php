@@ -330,8 +330,10 @@ class TeamTaskController extends Controller
         // Chat and files are narrower than the card: see PmChatAccess.
         $audiences = PmChatAccess::audiences('TTK', $tasks,
             $assignees->map(fn ($rows) => $rows->map(fn ($a) => strtolower(trim($a->username)))));
+        $manage = PmChatAccess::manageMap('TTK', $tasks, Auth::user(),
+            $assignees->map(fn ($rows) => $rows->map(fn ($a) => strtolower(trim($a->username)))));
 
-        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $fileCounts, $commentCounts, $audiences, $canOpen, $me) {
+        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $fileCounts, $commentCounts, $audiences, $canOpen, $me, $manage) {
             $canAccess = $canOpen[$t->task_id];
             $canChat = $canAccess && PmChatAccess::includes($audiences->get($t->task_id), Auth::user());
 
@@ -339,6 +341,7 @@ class TeamTaskController extends Controller
                 'can_chat' => $canChat,
                 // A private Task's admins / creator manage it without its chat.
                 'can_assign' => $canAccess && PmChatAccess::canAssign($audiences->get($t->task_id), $t, Auth::user()),
+                'can_manage' => $canAccess && (bool) $manage->get($t->task_id),
                 'chat_private' => $audiences->get($t->task_id) instanceof PrivateChatAudience,
                 'is_locked' => (bool) $t->is_locked,
                 'locked_by' => $t->locked_by,
@@ -843,6 +846,7 @@ class TeamTaskController extends Controller
         $task = $this->accessibleTask($teamId, $taskId);
 
         abort_if($task->status === 'X', 404);
+        PmChatAccess::abortUnlessCanManage('TTK', $task);
         // Checklist items are checked or archived, never cancelled.
         $this->abortIfChecklistItem($this->parentMap($teamId), $taskId, 'cancel option');
 
@@ -868,6 +872,7 @@ class TeamTaskController extends Controller
         $this->assertCanEditTasks();
         $this->team($teamId);
         $task = $this->accessibleTask($teamId, $taskId);
+        PmChatAccess::abortUnlessCanManage('TTK', $task);
 
         $now = now();
         $username = Auth::user()->username;
