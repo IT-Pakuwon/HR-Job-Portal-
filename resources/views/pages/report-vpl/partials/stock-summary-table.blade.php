@@ -45,7 +45,7 @@
             <span class="text-indigo-300 dark:text-indigo-600">&bull;</span>
             {{ \Carbon\Carbon::create()->month($month)->format('F') }} {{ $year }}
             <span class="text-indigo-300 dark:text-indigo-600">&bull;</span>
-            Aging as of {{ $agingAsOf->format('d-M-y') }}
+            Aging as of {{ $agingAsOf->format('j M Y') }}
         </span>
     </div>
     @endunless
@@ -69,7 +69,7 @@
                     <th class="px-3 py-3 text-right font-semibold" rowspan="2">Ending (Lbr)</th>
                     <th class="px-3 py-3 text-right font-semibold" rowspan="2">Value (Rp)</th>
                     <th class="w-3 min-w-3 bg-white p-0 dark:bg-gray-800" rowspan="2"></th>
-                    <th class="px-3 py-2 text-center font-semibold border-l border-gray-200 dark:border-gray-700" colspan="{{ count($agingCols) }}">Aging Report Per {{ $agingAsOf->format('d-M-y') }} (Rp)</th>
+                    <th class="px-3 py-2 text-center font-semibold border-l border-gray-200 dark:border-gray-700" colspan="{{ count($agingCols) }}">Aging Report Per {{ $agingAsOf->format('j M Y') }} (Rp)</th>
                     <th class="w-3 min-w-3 bg-white p-0 dark:bg-gray-800" rowspan="2"></th>
                     <th class="px-3 py-2 text-center font-semibold border-l border-gray-200 dark:border-gray-700" colspan="{{ count($sourceCols) }}">Voucher Sources (Rp)</th>
                     <th class="w-3 min-w-3 bg-white p-0 dark:bg-gray-800" rowspan="2"></th>
@@ -136,7 +136,7 @@
                             <td class="px-3 py-2">
                                 <span class="inline-flex rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">{{ $row['source_label'] }}</span>
                             </td>
-                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('d-M-y') : '-' }}</td>
+                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('j M Y') : '-' }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['nominal']) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['beginning']) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['in_total']) }}</td>

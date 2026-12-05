@@ -23,6 +23,8 @@
 
     .ma-seg { display: flex; gap: .25rem; margin: 1rem 1rem 0; padding: .25rem; border-radius: .875rem; background: var(--ma-soft); }
     .ma-seg button { flex: 1 1 0; padding: .5rem .75rem; border-radius: .625rem; font-size: .75rem; font-weight: 600; color: var(--ma-muted); transition: background .15s, color .15s; touch-action: manipulation; }
+    .ma-dfield { display: flex; flex-direction: column; gap: .25rem; }
+    .ma-dfield > span { font-size: .6875rem; font-weight: 600; color: var(--ma-muted); }
     .ma-seg button.on { background: var(--ma-card); color: var(--ma-fg); box-shadow: 0 1px 3px #0f172a22; }
     @media (max-width: 768px), (display-mode: standalone) { .ma-seg { margin: .25rem 0 .5rem; } }
     .ma-by { display: block; margin-bottom: .125rem; font-size: .6875rem; color: var(--ma-g2); }
@@ -437,11 +439,32 @@
 
             <div class="border-b border-slate-200 p-4 dark:border-slate-700">
                 <div class="grid gap-3 lg:grid-cols-12">
-                    <div class="lg:col-span-8">
+                    <div class="lg:col-span-4">
                         <input type="text" x-model="msgQ" @input.debounce.400ms="loadMsgs(1)" placeholder="Search..."
                             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white">
                     </div>
-                    <div class="lg:col-span-4">
+                    {{-- Filters: doctype + comment date range (From / To). Kept in one block so the phone turns it into the filter button. --}}
+                    <div class="lg:col-span-6">
+                        <div class="ma-mfilters grid grid-cols-2 gap-2 lg:grid-cols-3">
+                            <div class="col-span-2 min-w-0 lg:col-span-1">
+                                <select x-model="msgType" @change="loadMsgs(1)" class="{{ $selectCls }}">
+                                    <option value="">All Doctype</option>
+                                    <template x-for="t in msgTypes" :key="t"><option :value="t" x-text="t"></option></template>
+                                </select>
+                            </div>
+                            <label class="ma-dfield min-w-0">
+                                <span>From</span>
+                                <input type="date" x-model="msgFrom" :max="msgTo || null" @change="loadMsgs(1)"
+                                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                            </label>
+                            <label class="ma-dfield min-w-0">
+                                <span>To</span>
+                                <input type="date" x-model="msgTo" :min="msgFrom || null" @change="loadMsgs(1)"
+                                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2">
                         <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                             <span class="hidden shrink-0 sm:inline">Show</span>
                             <select x-model.number="perPage" @change="loadDocs(1); loadMsgs(1); loadFiles(1)" class="w-24 {{ $selectCls }}">
@@ -456,7 +479,7 @@
 
             <div class="p-4">
                 <div class="overflow-x-auto" x-show="msgs.length">
-                    <table class="w-full text-left text-sm dt-cards">
+                    <table class="w-full text-left text-sm {{ $combined ? 'dt-cards' : 'no-cards' }}">
                         <thead class="{{ $theadCls }}">
                             <tr>
                                 <th class="{{ $thCls }}">Doc ID</th>
@@ -470,7 +493,7 @@
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                             <template x-for="m in msgs" :key="m.id">
                                 {{-- no .ma-r on purpose: the dashboard skin turns .ma-r rows into a card list --}}
-                                <tr class="{{ $rowCls }} dt-collapsible">
+                                <tr class="{{ $rowCls }} {{ $combined ? 'dt-collapsible' : 'ma-r ma-r-msg' }}">
                                     <td data-label="" class="dt-c dt-title whitespace-nowrap px-3 py-2 align-middle">
                                         <a x-show="m.href" :href="m.href" target="_blank" rel="noopener noreferrer" class="{{ $combined ? 'dsh-id dsh-id-btn' : $pillCls }}" x-text="m.docid"></a>
                                         <span x-show="!m.href" class="{{ $combined ? 'ma-dead' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white dark:bg-blue-700' }}" x-text="m.docid"></span>
@@ -533,7 +556,7 @@
 
             <div class="p-4">
                 <div class="overflow-x-auto" x-show="files.length">
-                    <table class="w-full text-left text-sm dt-cards">
+                    <table class="w-full text-left text-sm {{ $combined ? 'dt-cards' : 'no-cards' }}">
                         <thead class="{{ $theadCls }}">
                             <tr>
                                 <th class="{{ $thCls }}">File</th>
@@ -547,7 +570,7 @@
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                             <template x-for="f in files" :key="f.id">
                                 {{-- no .ma-r on purpose: the dashboard skin turns .ma-r rows into a card list --}}
-                                <tr class="{{ $rowCls }} dt-collapsible">
+                                <tr class="{{ $rowCls }} {{ $combined ? 'dt-collapsible' : 'ma-r ma-r-file' }}">
                                     <td data-label="" class="dt-c dt-title px-3 py-2 align-middle">
                                         <div class="ma-fcell">
                                             <span class="ma-ftile" :class="'ma-ft-' + fileKind(f.ext)" x-text="(f.ext || 'file').toUpperCase().slice(0, 4)"></span>

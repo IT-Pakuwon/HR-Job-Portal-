@@ -105,6 +105,9 @@
         }
         #modalLokasi .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 38px; padding-left: .75rem; font-size: .875rem; color: #1f2937; }
         #modalLokasi .select2-container--default .select2-selection--single .select2-selection__arrow { height: 38px; right: 6px; }
+        .dark #modalLokasi .select2-container--default .select2-selection--single { background: #1f2937; border-color: #4b5563; }
+        .dark #modalLokasi .select2-container--default .select2-selection--single .select2-selection__rendered { color: #f3f4f6; }
+        .dark #modalLokasi .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #9ca3af; }
         #modalLokasi .select2-container--default.select2-container--focus .select2-selection--single,
         #modalLokasi .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--color-sky-600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent); }
     </style>

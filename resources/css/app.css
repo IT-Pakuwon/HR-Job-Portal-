@@ -607,6 +607,17 @@
             cursor: not-allowed;
         }
 
+        /* The selected value is a clone of the chosen <option> shown inside the
+           closed select. It must not pick up the list-option colours/background
+           (invisible text in dark mode): inherit the select's own colour. */
+        select:not([multiple]):not([size]) selectedcontent,
+        select:not([multiple]):not([size]) selectedcontent * {
+            color: inherit !important;
+            background: transparent !important;
+            font-weight: inherit !important;
+            padding: 0 !important;
+        }
+
         .dark select:not([multiple]):not([size])::picker(select) {
             background: #1f2937;
             border-color: #374151;
@@ -624,6 +635,16 @@
         }
         .dark select:not([multiple]):not([size]) option[value=""] { color: #6b7280; }
     }
+}
+
+/* Select2 fallback for dark mode: any Select2 not wrapped in .sf-field /
+   .prf-select2 kept the default #444 text, invisible on the dark box. */
+.dark .select2-container--default .select2-selection--single .select2-selection__rendered,
+.dark .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+    color: var(--color-gray-100);
+}
+.dark .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: var(--color-gray-400);
 }
 
 /* Toastr — modern card-style toasts (replaces the flat saturated blocks).

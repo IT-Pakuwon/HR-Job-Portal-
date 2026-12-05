@@ -172,13 +172,13 @@ class VplReportController extends Controller
             ->where('l.status', 'A')
             ->select([
                 'l.refnbr',
-                DB::raw("to_char(l.created_at, 'YYYY-MM-DD HH24:MI') as create_date"),
+                DB::raw("to_char(l.created_at, 'FMDD Mon YYYY HH24:MI') as create_date"),
                 'l.cpnyid',
                 'l.transaction_source',
                 'u.usagetype',
-                DB::raw("to_char(l.postdate, 'YYYY-MM-DD') as post_date"),
+                DB::raw("to_char(l.postdate, 'FMDD Mon YYYY') as post_date"),
                 'l.product_id',
-                DB::raw("COALESCE(to_char(l.expired_date, 'YYYY-MM-DD'), 'No Expired') as expired_date_fmt"),
+                DB::raw("COALESCE(to_char(l.expired_date, 'FMDD Mon YYYY'), 'No Expired') as expired_date_fmt"),
                 'p.product_name',
                 'l.qty',
                 DB::raw("COALESCE(l.reference_refnbr, '-') as reference_refnbr"),
@@ -288,13 +288,13 @@ class VplReportController extends Controller
             // pointing back at the real expression — Yajra's default per-column search
             // would otherwise emit "WHERE create_date LIKE ?" and 500.
             ->filterColumn('create_date', function ($q, $keyword) {
-                $q->whereRaw("to_char(l.created_at, 'YYYY-MM-DD HH24:MI') LIKE ?", ['%'.$keyword.'%']);
+                $q->whereRaw("to_char(l.created_at, 'FMDD Mon YYYY HH24:MI') LIKE ?", ['%'.$keyword.'%']);
             })
             ->filterColumn('post_date', function ($q, $keyword) {
-                $q->whereRaw("to_char(l.postdate, 'YYYY-MM-DD') LIKE ?", ['%'.$keyword.'%']);
+                $q->whereRaw("to_char(l.postdate, 'FMDD Mon YYYY') LIKE ?", ['%'.$keyword.'%']);
             })
             ->filterColumn('expired_date_fmt', function ($q, $keyword) {
-                $q->whereRaw("COALESCE(to_char(l.expired_date, 'YYYY-MM-DD'), 'No Expired') LIKE ?", ['%'.$keyword.'%']);
+                $q->whereRaw("COALESCE(to_char(l.expired_date, 'FMDD Mon YYYY'), 'No Expired') LIKE ?", ['%'.$keyword.'%']);
             })
             ->filterColumn('reference_refnbr', function ($q, $keyword) {
                 $q->where('l.reference_refnbr', 'like', '%'.$keyword.'%');
@@ -304,6 +304,10 @@ class VplReportController extends Controller
             })
             ->editColumn('qty', fn ($r) => number_format((float) $r->qty, 0, ',', '.'))
             ->orderColumn('type_label', 'l.transaction_source $1')
+            // Dates are display text ("1 May 2026"), so sort on the real columns.
+            ->orderColumn('create_date', 'l.created_at $1')
+            ->orderColumn('post_date', 'l.postdate $1')
+            ->orderColumn('expired_date_fmt', 'l.expired_date $1')
             ->make(true);
     }
 
@@ -356,7 +360,7 @@ class VplReportController extends Controller
             ->select([
                 'b.cpnyid',
                 'b.product_id',
-                DB::raw("COALESCE(to_char(b.expired_date, 'YYYY-MM-DD'), 'No Expired') as expired_date_fmt"),
+                DB::raw("COALESCE(to_char(b.expired_date, 'FMDD Mon YYYY'), 'No Expired') as expired_date_fmt"),
                 'p.product_name',
                 'p.product_value',
                 'p.product_uom',
@@ -425,8 +429,9 @@ class VplReportController extends Controller
             // Same Postgres alias-in-WHERE restriction as inOutData() — filterColumn()
             // re-targets the real expression instead of the SELECT alias.
             ->filterColumn('expired_date_fmt', function ($q, $keyword) {
-                $q->whereRaw("COALESCE(to_char(b.expired_date, 'YYYY-MM-DD'), 'No Expired') LIKE ?", ['%'.$keyword.'%']);
+                $q->whereRaw("COALESCE(to_char(b.expired_date, 'FMDD Mon YYYY'), 'No Expired') LIKE ?", ['%'.$keyword.'%']);
             })
+            ->orderColumn('expired_date_fmt', 'b.expired_date $1')
             ->editColumn('product_value', fn ($r) => number_format((float) $r->product_value, 2, '.', ''))
             ->editColumn('stock', fn ($r) => number_format((float) $r->stock, 0, ',', '.'))
             ->make(true);
@@ -1818,7 +1823,7 @@ class VplReportController extends Controller
                 $byProductDoc[$u->product_id][$u->usage_id] = [
                     'id'         => $u->id,
                     'usage_id'   => $u->usage_id,
-                    'usage_date' => $u->usage_date ? Carbon::parse($u->usage_date)->format('Y-m-d') : null,
+                    'usage_date' => $u->usage_date ? Carbon::parse($u->usage_date)->format('j M Y') : null,
                     'qty'        => 0.0,
                     'link'       => route('showusagevp', Hashids::encode($u->id)),
                 ];
@@ -2124,7 +2129,7 @@ class VplReportController extends Controller
             $push($inDocs, $key, 'RCV-'.$r->doc_no, [
                 'doc_label' => 'Receive',
                 'doc_no'    => $r->doc_no,
-                'date'      => Carbon::parse($r->doc_date)->format('Y-m-d'),
+                'date'      => Carbon::parse($r->doc_date)->format('j M Y'),
                 'qty'       => (float) $r->qty_receive,
                 'link'      => route('receivevp.show', Hashids::encode($r->id)),
             ]);
@@ -2159,7 +2164,7 @@ class VplReportController extends Controller
             $entry = [
                 'doc_label' => $t->transfertype === 'ReturnTf' ? 'Return Transfer' : 'Transfer',
                 'doc_no'    => $t->doc_no,
-                'date'      => Carbon::parse($t->doc_date)->format('Y-m-d'),
+                'date'      => Carbon::parse($t->doc_date)->format('j M Y'),
                 'qty'       => $qty,
                 'link'      => route('showtransfervp', Hashids::encode($t->id)),
             ];
@@ -2199,7 +2204,7 @@ class VplReportController extends Controller
             $push($outDocs, $key, 'USG-'.$u->doc_no, [
                 'doc_label' => 'Usage',
                 'doc_no'    => $u->doc_no,
-                'date'      => Carbon::parse($u->doc_date)->format('Y-m-d'),
+                'date'      => Carbon::parse($u->doc_date)->format('j M Y'),
                 'qty'       => (float) $u->qty_usage,
                 'link'      => route('showusagevp', Hashids::encode($u->id)),
             ]);
@@ -2232,7 +2237,7 @@ class VplReportController extends Controller
             $push($inDocs, $key, 'STL-'.$s->doc_no, [
                 'doc_label' => 'Settlement',
                 'doc_no'    => $s->doc_no,
-                'date'      => Carbon::parse($s->doc_date)->format('Y-m-d'),
+                'date'      => Carbon::parse($s->doc_date)->format('j M Y'),
                 'qty'       => (float) $s->qty_remain,
                 'link'      => route('showsettlementvp', Hashids::encode($s->id)),
             ]);

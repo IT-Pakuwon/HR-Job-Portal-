@@ -2338,7 +2338,12 @@
                                 // Redraw so the column counts and its sort
                                 // apply to the moved card straight away.
                                 const task = this.teamTasks.find(t => String(t.task_id) === String(taskId));
-                                if (task) task.status_id = statusId;
+                                if (task) {
+                                    task.status_id = statusId;
+                                    // Subtasks follow their parent (the server does the same).
+                                    const follow = (p) => this.teamTasks.filter(t => t.parent_task_id === p.task_id).forEach(c => { c.status_id = statusId; follow(c); });
+                                    follow(task);
+                                }
                                 setTimeout(() => this.renderTeamKanban());
                             }
                         });
@@ -2428,14 +2433,16 @@
                                     ${t.is_locked ? `<i class="fas fa-lock text-[0.625rem] text-amber-500" title="${t.can_access === false ? 'Private — assignees only' : 'Private'}"></i>` : ''}
                                 </div>
                                 <div class="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
-                                    ${this.teamId ? `
+                                    ${this.teamId && t.can_manage !== false ? `
                                     <button type="button" class="team-card-cancel-btn rounded-md p-1 text-gray-400 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-900/20" data-task-id="${t.task_id}" title="${cancelled ? 'Restore' : 'Cancel'}">
                                         <i class="fas ${cancelled ? 'fa-rotate-left' : 'fa-ban'} text-xs"></i>
                                     </button>
                                     ` : ''}
+                                    ${t.can_manage !== false ? `
                                     <button type="button" class="team-card-archive-btn rounded-md p-1 text-gray-400 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20" data-task-id="${t.task_id}" title="Archive">
                                         <i class="fas fa-box-archive text-xs"></i>
                                     </button>
+                                    ` : ''}
                                 </div>
                             </div>
 
@@ -4417,14 +4424,16 @@
                         </div>
                     </div>
                     <div class="flex shrink-0 items-center gap-1 opacity-0 transition group-hover:opacity-100">
-                        ${showCancelToggle ? `
+                        ${showCancelToggle && s.can_manage !== false ? `
                             <button type="button" class="subtask-cancel-toggle-btn rounded-lg p-1.5 text-gray-300 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-900/20" data-subtask-id="${s.task_id}" title="${cancelled ? 'Restore' : 'Cancel'}">
                                 <i class="fas ${cancelled ? 'fa-rotate-left' : 'fa-ban'} text-xs"></i>
                             </button>
                         ` : ''}
+                        ${s.can_manage !== false ? `
                         <button type="button" class="${deleteClass} rounded-lg p-1.5 text-gray-300 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20" data-subtask-id="${s.task_id}" title="Archive">
                             <i class="fas fa-box-archive text-xs"></i>
                         </button>
+                        ` : ''}
                     </div>
                 </div>
             `;
@@ -5252,11 +5261,14 @@
             $('#taskAssigneesNote').toggleClass('hidden', !picsLocked);
             loadTagOptions($('#task_tags'), (task.tags || []).map(t => t.tag_name));
 
-            $('#deleteTaskBtn').removeClass('hidden');
+            // Only the people assigned to a task (or an admin) can cancel or
+            // archive it — the server enforces the same rule.
+            const canManage = task.can_manage !== false;
+            $('#deleteTaskBtn').toggleClass('hidden', !canManage);
             // Cancel/Restore only exists on the Team Task route today (see
             // TeamTaskController::cancel()) — hide it for a Project's own
             // tasks (TSK) rather than show a button that 404s.
-            if (currentTaskDoctype === 'TTK') {
+            if (currentTaskDoctype === 'TTK' && canManage) {
                 const cancelled = task.status === 'C';
                 $('#toggleCancelTaskBtn').removeClass('hidden')
                     .data('cancelled', cancelled)

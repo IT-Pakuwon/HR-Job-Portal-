@@ -74,7 +74,7 @@
         .dark .selfreg-select2-dropdown .select2-results__option--highlighted[aria-selected] { background-color: var(--color-sky-800, #1c71ae); color: #fff; }
         .dark .selfreg-select2-dropdown .select2-results__option[aria-selected="true"] { background-color: var(--color-sky-900, #124d79); color: #fff; }
     </style>
-    <div class="max-w-9xl mx-auto p-2">
+    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
 
         {{-- Filter Cards --}}
         @php

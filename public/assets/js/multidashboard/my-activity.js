@@ -17,7 +17,7 @@
                 // 'both' = no tab bar on this dashboard, so show both panels below it
                 mode: 'both', embedded: false, loaded: { doc: false, msg: false, file: false }, perPage: 10,
                 docs: [], docTypes: [], docStatuses: [], docQ: '', docType: '', docStatus: 'P' /* default: documents still on progress (In Approval) */, docsLoading: false,
-                msgs: [], msgQ: '', msgsLoading: false, msgScope: 'mine',
+                msgs: [], msgQ: '', msgsLoading: false, msgScope: 'mine', msgType: '', msgTypes: [], msgFrom: '', msgTo: '',
                 files: [], fileExts: [], fileQ: '', fileExt: '', filesLoading: false,
                 docPg: { page: 1, last_page: 1, total: 0, from: 0, to: 0 },
                 msgPg: { page: 1, last_page: 1, total: 0, from: 0, to: 0 },
@@ -209,9 +209,9 @@
                     this.msgsLoading = true;
                     const scope = this.msgScope;
                     try {
-                        const r = await this.get(cfg.messagesUrl, { q: this.msgQ, page, per_page: this.perPage, scope });
+                        const r = await this.get(cfg.messagesUrl, { q: this.msgQ, type: this.msgType, from: this.msgFrom, to: this.msgTo, page, per_page: this.perPage, scope });
                         if (scope !== this.msgScope) return; // user switched tabs while this was loading
-                        this.msgs = r.data; this.msgPg = r; this.loaded.msg = true;
+                        this.msgs = r.data; this.msgPg = r; this.loaded.msg = true; this.msgTypes = r.types || [];
                     }
                     catch (e) { this.msgs = []; }
                     this.msgsLoading = false;

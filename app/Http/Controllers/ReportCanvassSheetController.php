@@ -27,8 +27,11 @@ class ReportCanvassSheetController extends Controller
         }
 
         $departments = MsDepartment::pluck('department_name', 'department_id');
+        $companies = \App\Models\MsCompany::whereIn('cpny_id', $user->scopedCompanyIds())
+            ->orderBy('cpny_name')
+            ->pluck('cpny_name', 'cpny_id');
 
-        return view('pages.report-cs.index', compact('departments') + [
+        return view('pages.report-cs.index', compact('departments', 'companies') + [
             'user' => $user,
         ]);
     }
@@ -209,7 +212,63 @@ class ReportCanvassSheetController extends Controller
             $query->where('h.department_id', $request->department);
         }
 
+        if ($request->company) {
+            $query->where('h.cpny_id', $request->company);
+        }
+
+        if (filled($request->q)) {
+            $this->applySearch($query, $request->q, [
+                'h.csid', 'h.sppbjktid', 'd.ponbr', 'bast.bastid', 'h.keperluan',
+                'd.inventoryid', 'd.inventory_descr', 'd.uom',
+                'd.budget_department_fin_id', 'd.budget_account_id', 'd.budget_activity_descr',
+                'h.vendorname1', 'h.vendorname2', 'h.vendorname3',
+                'h.vendorname4', 'h.vendorname5', 'h.vendorname6',
+            ], [
+                'h.csdate' => 'DD-Mon-YYYY',
+                'd.qty' => null,
+            ], 'h.department_id', ['h.user_peminta', 'h.created_by'], 'h.status');
+        }
+
         return $query;
+    }
+
+    /**
+     * Search across every visible column of a report row.
+     * Names (department, user) and status labels are resolved to ids/codes first,
+     * because the tables only store ids.
+     */
+    private function applySearch($query, string $text, array $textCols, array $castCols, string $deptCol, array $userCols, string $statusCol): void
+    {
+        $text = trim($text);
+        $term = '%' . $text . '%';
+
+        $deptIds = MsDepartment::where('department_name', 'ilike', $term)->pluck('department_id')->all();
+        $usernames = User::where('name', 'ilike', $term)->pluck('username')->all();
+        $statusCodes = collect(['D', 'A', 'S', 'X', 'P', 'C', 'R'])
+            ->filter(fn ($c) => stripos($this->csStatusLabel($c), $text) !== false)
+            ->values()->all();
+
+        $query->where(function ($q) use ($term, $textCols, $castCols, $deptCol, $userCols, $statusCol, $deptIds, $usernames, $statusCodes) {
+            foreach ($textCols as $col) {
+                $q->orWhere($col, 'ilike', $term);
+            }
+            foreach ($castCols as $col => $format) {
+                $expr = $format ? "to_char($col, '$format')" : "$col::text";
+                $q->orWhereRaw("$expr ilike ?", [$term]);
+            }
+            foreach ($userCols as $col) {
+                $q->orWhere($col, 'ilike', $term);
+                if ($usernames) {
+                    $q->orWhereIn($col, $usernames);
+                }
+            }
+            if ($deptIds) {
+                $q->orWhereIn($deptCol, $deptIds);
+            }
+            if ($statusCodes) {
+                $q->orWhereIn($statusCol, $statusCodes);
+            }
+        });
     }
 
     private function applyUserScope($query)
@@ -485,6 +544,20 @@ class ReportCanvassSheetController extends Controller
 
         if ($request->requester) {
             $query->where('h.user_peminta', 'ilike', "%{$request->requester}%");
+        }
+
+        if ($request->company) {
+            $query->where('h.cpny_id', $request->company);
+        }
+
+        if (filled($request->q)) {
+            $this->applySearch($query, $request->q, [
+                'h.csid', 'h.sppbjktid', 'h.cpny_id', 'h.csnote',
+            ], [
+                'h.csdate' => 'YYYY-MM-DD',
+                'h.assigndate' => 'DD Mon YYYY',
+                'h.submitdate' => 'DD Mon YYYY',
+            ], 'h.department_id', ['h.created_by'], 'h.status');
         }
 
         if ($request->doc_type) {
@@ -1098,7 +1171,7 @@ class ReportCanvassSheetController extends Controller
             }
             Log::error('Report CS Excel export failed', [
                 'exception' => $exception,
-                'filters' => $request->only(['date_from', 'date_to', 'csid', 'ponbr', 'sppbjktid', 'inventoryid', 'status', 'department']),
+                'filters' => $request->only(['date_from', 'date_to', 'csid', 'ponbr', 'sppbjktid', 'inventoryid', 'status', 'department', 'company', 'q']),
             ]);
 
             throw $exception;

@@ -88,7 +88,7 @@ class MsProject extends Model
         $me = strtolower(trim((string) $user->username));
 
         if (strtolower(trim((string) $this->created_by)) === $me
-            || $user->hasRole('PROADMINACCESS')) {
+            || $user->hasRole('PROADMINACCESS') || $user->hasRole('CAPTACCESS')) {
             return true;
         }
 

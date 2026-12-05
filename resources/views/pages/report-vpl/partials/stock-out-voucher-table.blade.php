@@ -73,7 +73,7 @@
                             <td class="px-3 py-2 tabular-nums">{{ $row['product_id'] }}</td>
                             <td class="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">{{ $row['tenant'] }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['nominal']) }}</td>
-                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('d-M-y') : 'No Expired' }}</td>
+                            <td class="px-3 py-2 tabular-nums">{{ $row['expired_date'] ? \Carbon\Carbon::parse($row['expired_date'])->format('j M Y') : 'No Expired' }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['beginning']) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['in_total']) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ $n($row['out_total']) }}</td>

@@ -115,6 +115,18 @@ class PmTaskController extends Controller
         return $ids->unique()->values();
     }
 
+    // Give every descendant of a task the same status column as the task.
+    private function cascadeStatus(string $projectId, string $taskId, string $statusId): void
+    {
+        $descendants = $this->subtreeTaskIds($projectId, $taskId)->reject(fn ($id) => $id === $taskId)->values();
+        if ($descendants->isEmpty()) {
+            return;
+        }
+
+        TrProjectTask::where('project_id', $projectId)->whereIn('task_id', $descendants)
+            ->update(['status_id' => $statusId, 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+    }
+
     // Tags are a shared "master" list (ms_task_tag) — typing a new one on a
     // Task registers it for every other Task's picker too, exact typed text
     // preserved and matched/deduped via a normalized tag_id.
@@ -389,6 +401,7 @@ class PmTaskController extends Controller
 
         // Chat and files are narrower than the card: see PmChatAccess.
         $audiences = PmChatAccess::audiences('TSK', $tasks, $effective);
+        $manage = PmChatAccess::manageMap('TSK', $tasks, Auth::user(), $effective);
 
         // toBase(): these are groups keyed by task_id, and Eloquent's only()
         // expects models — it failed as soon as any task had a PIC Team.
@@ -398,7 +411,7 @@ class PmTaskController extends Controller
 
         [$fileCounts, $commentCounts] = $this->taskCardCounts('TSK', $tasks->pluck('task_id'));
 
-        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $resolve, $effective, $me, $taskTeams, $teamNames, $fileCounts, $commentCounts, $audiences) {
+        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $resolve, $effective, $me, $taskTeams, $teamNames, $fileCounts, $commentCounts, $audiences, $manage) {
             $canAccess = $resolve($t->task_id);
             $canChat = $canAccess && PmChatAccess::includes($audiences->get($t->task_id), Auth::user());
 
@@ -406,6 +419,7 @@ class PmTaskController extends Controller
                 'can_chat' => $canChat,
                 // A private Task's admins / creator manage it without its chat.
                 'can_assign' => $canAccess && PmChatAccess::canAssign($audiences->get($t->task_id), $t, Auth::user()),
+                'can_manage' => $canAccess && (bool) $manage->get($t->task_id),
                 'chat_private' => $audiences->get($t->task_id) instanceof PrivateChatAudience,
                 'is_locked' => (bool) $t->is_locked,
                 'locked_by' => $t->locked_by,
@@ -764,6 +778,8 @@ class PmTaskController extends Controller
 
         $before = $this->taskSnapshot($task);
         $task->update(['status_id' => $request->status_id, 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+        // Subtasks / checklist items follow their parent to the new status.
+        $this->cascadeStatus($projectId, $taskId, $request->status_id);
         $this->logTaskUpdate($task, $before);
 
         return response()->json(['success' => true]);
@@ -821,6 +837,9 @@ class PmTaskController extends Controller
         $noun = $this->noun($task);
 
         $task->update($values + ['updated_by' => Auth::user()->username, 'updated_at' => now()]);
+        if (isset($values['status_id'])) {
+            $this->cascadeStatus($projectId, $taskId, $values['status_id']);
+        }
 
         $changes = PmActivityLogger::diff($before, ['parent' => $parent?->task_name ?? 'Top level', 'status' => $this->taskSnapshot($task->fresh())['status']], ['parent' => 'Parent', 'status' => 'Status']);
         if (!$changes) {
@@ -844,6 +863,7 @@ class PmTaskController extends Controller
         $this->assertCanEditTasks();
         $this->project($projectId);
         $task = $this->accessibleTask($projectId, $taskId);
+        PmChatAccess::abortUnlessCanManage('TSK', $task);
 
         $now = now();
         $username = Auth::user()->username;

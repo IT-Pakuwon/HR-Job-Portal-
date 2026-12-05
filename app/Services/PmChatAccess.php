@@ -83,6 +83,59 @@ class PmChatAccess
         );
     }
 
+    // Who may Cancel / Archive a Task: the people assigned to it (or, when it
+    // has none, to the nearest parent that has), and PROADMINACCESS as the
+    // recovery path. A Task with nobody assigned anywhere up the line falls
+    // back to its creator. $rows = every task of the board (task_id,
+    // parent_task_id, created_by); returns task_id => bool.
+    public static function manageMap(string $doctype, Collection $rows, ?User $user, ?Collection $assigned = null): Collection
+    {
+        $byId = $rows->keyBy('task_id');
+        $assigned ??= self::assignees($doctype, $byId->keys());
+        $me = strtolower(trim((string) $user?->username));
+        $admin = self::isAdmin($user);
+
+        return $byId->map(function ($task) use ($byId, $assigned, $me, $admin) {
+            if ($admin) {
+                return true;
+            }
+
+            $seen = [];
+            for ($node = $task; $node && !isset($seen[$node->task_id]); $node = $byId->get($node->parent_task_id)) {
+                $seen[$node->task_id] = true;
+                $names = $assigned->get($node->task_id);
+
+                if ($names?->isNotEmpty()) {
+                    return $names->contains($me);
+                }
+            }
+
+            return $me !== '' && strtolower(trim((string) $task->created_by)) === $me;
+        });
+    }
+
+    // Single-task version of manageMap(), loading the parents.
+    public static function canManage(string $doctype, TrProjectTask|TrTeamTask $task, ?User $user): bool
+    {
+        $chain = collect();
+
+        for ($node = $task; $node && !$chain->has($node->task_id);) {
+            $chain->put($node->task_id, $node);
+            $node = $node->parent_task_id ? $task::where('task_id', $node->parent_task_id)->first() : null;
+        }
+
+        return (bool) self::manageMap($doctype, $chain->values(), $user)->get($task->task_id);
+    }
+
+    public static function abortUnlessCanManage(string $doctype, TrProjectTask|TrTeamTask $task): void
+    {
+        abort_unless(
+            self::canManage($doctype, $task, auth()->user()),
+            403,
+            'Only the people assigned to this task can cancel or archive it.'
+        );
+    }
+
     // Whether an edit form's assignee list differs from the saved one.
     public static function listChanged($current, $requested): bool
     {

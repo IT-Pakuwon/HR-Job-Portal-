@@ -243,8 +243,18 @@
             const mono = docType(id);
             if (id && tr.dataset.mono !== mono) tr.dataset.mono = mono;
         });
+        plainSelects();
         tabs();
         tiles();
+    }
+
+    // the Doctype / Status filters are plain selects, like Show / Entries beside them (Select2's list used to linger behind the table)
+    function plainSelects() {
+        if (!window.jQuery || !jQuery.fn.select2) return;
+        ['approvalDoctype', 'dashboardFilter', 'statusFilter', 'whDoctypeFilter'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.classList.contains('select2-hidden-accessible')) jQuery(el).select2('destroy');
+        });
     }
 
     // a click anywhere on an approval row opens its document, like clicking the number

@@ -28,7 +28,7 @@ class TeamController extends Controller
     // Project users and the Project admin can browse.
     private function canView(): bool
     {
-        return $this->canCreateTeam() || (bool) Auth::user()?->hasProjectAccess();
+        return $this->canCreateTeam() || (bool) Auth::user()?->hasProjectAccess() || (bool) Auth::user()?->hasRole('CAPTACCESS');
     }
 
     // Editing a Team (members, Captain, archive): its Captain or the Project
@@ -60,7 +60,7 @@ class TeamController extends Controller
         $user = Auth::user();
         $query = MsTeam::where('status', 'A')->orderBy('team_name');
 
-        if (!$user->hasRole('PROADMINACCESS')) {
+        if (!$user->hasRole('PROADMINACCESS') && !$user->hasRole('CAPTACCESS')) {
             $query->whereIn('team_id', TrTeamMember::where('status', 'A')
                 ->whereRaw('lower(trim(username)) = ?', [strtolower(trim($user->username))])
                 ->select('team_id'));

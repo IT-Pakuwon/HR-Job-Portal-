@@ -72,6 +72,18 @@
 
             <div>
                 <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
+                    Company
+                </label>
+                <select id="f_company" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
+                    <option value=""></option>
+                    @foreach ($companies as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label class="mb-1 block text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400">
                     Department
                 </label>
                 <select id="f_department" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
@@ -195,13 +207,17 @@
     <!-- TABLE -->
     <div class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:bg-gray-800 dark:border-gray-700">
 
-        <div class="border-b px-6 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
+            <div>
             <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-200">
                 Canvass Sheets Tracking
             </h2>
             <p class="text-xs text-gray-500 dark:text-gray-400">
                 Monitor CS progress, assignment & approval
             </p>
+            </div>
+            <input type="search" id="f_search" placeholder="Search CS, SPPBJKT, note..."
+                class="w-64 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-700">
         </div>
 
         <div class="overflow-x-auto p-5">
@@ -259,6 +275,12 @@
 <script>
     $(function() {
 
+        $('#f_company').select2({
+            width: '100%',
+            placeholder: 'All Companies',
+            allowClear: true
+        });
+
         $('#f_department').select2({
             width: '100%',
             placeholder: 'All Departments',
@@ -296,6 +318,8 @@
                     d.csid = $('#f_csid').val();
                     d.sppbjkt = $('#f_sppbjkt').val();
                     d.department = $('#f_department').val();
+                    d.company = $('#f_company').val();
+                    d.q = $('#f_search').val();
                     d.requester = $('#f_requester').val();
                     d.doc_type = $('#f_doc_type').val();
                 },
@@ -499,9 +523,16 @@
 
         $('#btnFilter').click(() => table.ajax.reload());
 
+        let trackSearchTimer;
+        $('#f_search').on('input', function() {
+            clearTimeout(trackSearchTimer);
+            trackSearchTimer = setTimeout(() => table.ajax.reload(), 400);
+        });
+
         $('#btnReset').click(() => {
-            $('#f_date_from,#f_date_to,#f_csid,#f_sppbjkt,#f_requester,#f_doc_type').val('');
+            $('#f_date_from,#f_date_to,#f_csid,#f_sppbjkt,#f_requester,#f_doc_type,#f_search').val('');
             $('#f_department').val('').trigger('change');
+            $('#f_company').val('').trigger('change');
             table.ajax.reload();
         });
     });

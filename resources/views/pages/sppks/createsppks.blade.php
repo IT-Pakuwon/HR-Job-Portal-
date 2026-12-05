@@ -2110,6 +2110,7 @@
                 if ($selSub.hasClass("select2-hidden-accessible")) $selSub.select2('destroy');
 
                 // init dengan dropdownParent = modal (wajib biar dropdown muncul di atas modal)
+                $selLoc.parent().addClass('sf-field'); $selSub.parent().addClass('sf-field');
                 $selLoc.select2({
                     dropdownParent: $lokasiModal,
                     placeholder: 'Select',
