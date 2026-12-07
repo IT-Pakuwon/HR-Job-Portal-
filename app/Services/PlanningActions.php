@@ -32,8 +32,8 @@ class PlanningActions
         return !TrHrAppraisal::where(function ($q) use ($ids) {
             foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
         })->where(function ($q) use ($header) {
-            if ((int) $header->periode >= 2026) $q->where('docid', 'like', 'MNR%');
-            else $q->where('docid', 'like', 'YER%')->where('status_yearendreview', 'C');
+            if ((int) $header->periode >= 2026) PerformanceDocument::monitoringQuery($q);
+            else $q->where(fn ($inner) => $inner->where('docid', 'like', 'YER%')->orWhereRaw("docid ~ '^[0-9]+$'"))->where('status_yearendreview', 'C');
         })->exists();
     }
 
