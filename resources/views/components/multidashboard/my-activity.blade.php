@@ -436,6 +436,10 @@
                 <button type="button" role="tab" :aria-selected="msgScope === 'mine'" :class="msgScope === 'mine' && 'on'" @click="setMsgScope('mine')">My Comments</button>
                 <button type="button" role="tab" :aria-selected="msgScope === 'others'" :class="msgScope === 'others' && 'on'" @click="setMsgScope('others')">From Others</button>
             </div>
+            <div x-show="msgScope === 'others' && msgPg.total > 0" x-cloak class="flex items-center justify-between gap-2 px-4 pt-3 text-xs text-slate-500 dark:text-slate-400">
+                <span>Unread comments on your documents. Opening one removes it from this list.</span>
+                <button type="button" @click="markMsgsRead([], true)" class="shrink-0 font-semibold text-sky-600 hover:underline">Mark all read</button>
+            </div>
 
             <div class="border-b border-slate-200 p-4 dark:border-slate-700">
                 <div class="grid gap-3 lg:grid-cols-12">
@@ -495,14 +499,14 @@
                                 {{-- no .ma-r on purpose: the dashboard skin turns .ma-r rows into a card list --}}
                                 <tr class="{{ $rowCls }} {{ $combined ? 'dt-collapsible' : 'ma-r ma-r-msg' }}">
                                     <td data-label="" class="dt-c dt-title whitespace-nowrap px-3 py-2 align-middle">
-                                        <a x-show="m.href" :href="m.href" target="_blank" rel="noopener noreferrer" class="{{ $combined ? 'dsh-id dsh-id-btn' : $pillCls }}" x-text="m.docid"></a>
+                                        <a x-show="m.href" :href="m.href" @click="openMsg(m)" target="_blank" rel="noopener noreferrer" class="{{ $combined ? 'dsh-id dsh-id-btn' : $pillCls }}" x-text="m.docid"></a>
                                         <span x-show="!m.href" class="{{ $combined ? 'ma-dead' : 'inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white dark:bg-blue-700' }}" x-text="m.docid"></span>
                                     </td>
                                     <td data-label="Type" class="dt-c {{ $tdCls }}" x-text="m.type"></td>
                                     <td data-label="Company" class="dt-c dt-extra {{ $tdCls }}" x-text="m.company || '-'"></td>
                                     <td data-label="Dept" class="dt-c dt-extra {{ $tdCls }}" x-text="m.dept || '-'"></td>
                                     <td data-label="Date" class="dt-c {{ $tdCls }}" x-text="fmt(m.date)"></td>
-                                    <td data-label="Message" class="dt-c px-3 py-2 align-middle text-slate-600 dark:text-slate-300">
+                                    <td data-label="Message" class="dt-c px-3 py-2 align-middle text-slate-600 dark:text-slate-300" @click="openMsg(m)">
                                         <b x-show="msgScope === 'others' && m.by" class="ma-by" x-text="m.by"></b>
                                         <span x-show="m.private" class="mr-1 rounded-full bg-amber-100 px-2 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">Private</span>
                                         <span class="whitespace-pre-line break-words" x-text="m.text"></span>

@@ -709,6 +709,37 @@ html body #toast-container > .toast .toast-progress {
 }
 .swal2-popup.swal2-toast .swal2-title { font-size: 0.875rem; font-weight: 500; margin: 0 0 0 10px; color: inherit; }
 .swal2-popup.swal2-toast .swal2-icon { transform: scale(.8); margin: 0 !important; }
+
+/* Every popup/toast must sit above page headers, sticky bars, modals and
+   the PWA shell (a page icon was painting over a toast's icon + text). */
+.swal2-container,
+body #toast-container { z-index: 2147483600 !important; }
+.swal2-container.swal2-top-end,
+.swal2-container.swal2-top-right { pointer-events: none; }
+.swal2-container.swal2-top-end > .swal2-popup,
+.swal2-container.swal2-top-right > .swal2-popup { pointer-events: auto; }
+
+/* Phones / PWA: toast spans the width with a safe-area top margin, text wraps
+   next to the icon instead of running under it. */
+@media (max-width: 640px) {
+    .swal2-container.swal2-top-end,
+    .swal2-container.swal2-top-right {
+        top: env(safe-area-inset-top, 0) !important;
+        right: 0 !important;
+        left: 0 !important;
+        padding: 8px 12px 0 !important;
+        align-items: flex-start;
+    }
+    .swal2-popup.swal2-toast {
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box;
+        align-items: center;
+    }
+    .swal2-popup.swal2-toast .swal2-icon { flex: 0 0 auto; min-width: 2em; width: 2em; height: 2em; }
+    .swal2-popup.swal2-toast .swal2-html-container,
+    .swal2-popup.swal2-toast .swal2-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+}
 .swal2-popup.swal2-toast .swal2-timer-progress-bar { background: color-mix(in srgb, var(--color-sky-600) 55%, transparent); height: 3px; }
 .swal2-popup.swal2-toast:has(.swal2-icon-success) { border-left-color: #10b981; }
 .swal2-popup.swal2-toast:has(.swal2-icon-error)   { border-left-color: #ef4444; }

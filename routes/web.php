@@ -3146,6 +3146,7 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('my-activity')->controller(App\Http\Controllers\MyActivityController::class)->name('my-activity.')->group(function () {
             Route::get('/documents', 'documents')->name('documents');
             Route::get('/messages', 'messages')->name('messages');
+            Route::post('/messages/read', 'markMessagesRead')->name('messages.read');
             Route::get('/files', 'files')->name('files');
             Route::get('/waiting-count', 'waitingCount')->name('waiting-count');
             Route::get('/track', 'track')->name('track');

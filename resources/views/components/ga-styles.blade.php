@@ -96,6 +96,12 @@
     .ga-cal-chip b { min-width: 1.375rem; padding: 0 .375rem; border-radius: 9999px; background: var(--ga-bg); color: var(--ga-fg); font-size: 0.6875rem; line-height: 1.375rem; text-align: center; }
     .ga-cal-chip.is-off { opacity: .5; text-decoration: line-through; }
     .ga-cal-chip.is-off::before { background: #9ca3af; }
+    /* phones: chips live in a dropdown opened by the header Filter button */
+    @media (max-width: 767px) {
+        .ga-cal-legend { display: none; }
+        .ga-cal-legend.is-open { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem; margin-bottom: .75rem; border-radius: 1rem; background: #fff; box-shadow: 0 1px 6px rgba(15, 23, 42, .1); }
+        .dark .ga-cal-legend.is-open { background: #1e293b; }
+    }
     .dark .ga-cal-chip { background: #1f2937; border-color: #374151; color: #e5e7eb; }
 
     /* day cells */

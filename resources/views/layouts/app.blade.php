@@ -39,6 +39,8 @@
     <!-- ================= CORE JS ================= -->
     <!-- jQuery (ONLY ONCE, MUST BE FIRST) -->
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    {{-- phones: stacked status cards collapse behind one Filter button --}}
+    <script defer src="{{ asset('assets/js/status-filter-toggle.js') }}?v={{ filemtime(public_path('assets/js/status-filter-toggle.js')) }}"></script>
     @include('layouts.partials.double-submit-guard')
 
     <!-- ================= DATATABLES ================= -->
@@ -159,9 +161,12 @@
                 }).observe(document.body, { childList: true, subtree: true });
             });
 
-            // tap the "View more / View less" line (it is the row's ::after, so the click target is the row itself)
+            // tap anywhere on the card (or its "View more / View less" line) to expand / collapse it;
+            // links, buttons, inputs and the action row keep their own behaviour
             $(document).on('click', 'table.dt-cards tr.dt-collapsible', function (e) {
-                if (e.target === this) $(this).toggleClass('dt-open');
+                if ($(e.target).closest('a, button, input, select, textarea, label, td.dt-actions, td.dt-check').length) return;
+                if (window.getSelection && String(window.getSelection())) return; // user is selecting text
+                $(this).toggleClass('dt-open');
             });
         })(jQuery);
     </script>

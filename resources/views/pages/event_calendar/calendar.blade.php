@@ -21,9 +21,8 @@
 
                 {{-- same role the Setup page itself requires (ADEVENTACCESS) --}}
                 @if ($isAdmin)
-                    <a href="{{ route('event-calendar.setup.index') }}" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
-                        <i class="fa-solid fa-gear text-xs"></i>
-                        Setup
+                    <a href="{{ route('event-calendar.setup.index') }}" title="Setup" aria-label="Setup" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white w-10 px-0 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                        <i class="fa-solid fa-gear text-sm"></i>
                     </a>
                 @endif
 

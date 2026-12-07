@@ -542,6 +542,48 @@
     .fc .fc-daygrid-event { margin: 1px 2px 0 !important; padding: 0 4px !important; border-radius: 6px !important; font-size: 0.5625rem !important; }
     .fc .fc-daygrid-more-link { font-size: 0.625rem; font-weight: 700; color: var(--color-sky-600, #0284c7); }
 
+    /* ---------- iOS-style month grid ----------
+       weekday letters, horizontal week lines only, number at top,
+       pastel pills with dark text, centered "+N", today = red circle */
+    .fc .fc-dayGridMonth-view .fc-col-header-cell-cushion {
+        display: inline-block; width: 1ch; overflow: hidden; white-space: nowrap;
+        text-transform: none; font-size: 0.6875rem; font-weight: 500; color: #8e8e93;
+    }
+    .fc .fc-dayGridMonth-view .fc-scrollgrid td,
+    .fc .fc-dayGridMonth-view .fc-scrollgrid th { border-left: 0 !important; border-right: 0 !important; }
+    .fc .fc-dayGridMonth-view .fc-daygrid-day { border-top: 1px solid #e5e5ea !important; border-bottom: 0 !important; }
+    .fc .fc-dayGridMonth-view .fc-daygrid-day-frame { min-height: 84px !important; padding: 2px 1px !important; }
+    .fc .fc-dayGridMonth-view .fc-daygrid-day-number {
+        width: 28px; height: 28px; font-size: 0.9375rem !important; font-weight: 600; color: #000 !important;
+    }
+    .fc .fc-dayGridMonth-view .fc-day-sat .fc-daygrid-day-number,
+    .fc .fc-dayGridMonth-view .fc-day-sun .fc-daygrid-day-number { color: #8e8e93 !important; font-weight: 500; }
+    .fc .fc-dayGridMonth-view .fc-day-today .fc-daygrid-day-number { background: #ff3b30; color: #fff !important; }
+    .fc .fc-dayGridMonth-view .fc-day-other { visibility: visible; }
+    .fc .fc-dayGridMonth-view .fc-day-other .fc-daygrid-day-number { color: #c7c7cc !important; }
+
+    /* pastel pill: tint the event's own colour with a translucent white veil */
+    .fc .fc-dayGridMonth-view .fc-daygrid-event {
+        position: relative; margin: 2px 1px 0 !important; padding: 1px 3px !important;
+        border: 0 !important; border-radius: 4px !important;
+        font-size: 0.625rem !important; font-weight: 500; line-height: 1.25;
+        color: #1c1c1e !important; overflow: hidden;
+    }
+    .fc .fc-dayGridMonth-view .fc-daygrid-event::before {
+        content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.72); pointer-events: none;
+    }
+    .fc .fc-dayGridMonth-view .fc-daygrid-event * { position: relative; color: inherit !important; }
+    .fc .fc-dayGridMonth-view .fc-daygrid-event .fc-event-time { display: none; }
+    .fc .fc-dayGridMonth-view .fc-daygrid-event .fc-event-title { font-weight: 500; }
+    .fc .fc-dayGridMonth-view .fc-daygrid-event-dot { display: none; }
+    .fc .fc-dayGridMonth-view .fc-daygrid-more-link {
+        display: block; text-align: center; margin-top: 1px; font-size: 0.625rem; font-weight: 500; color: #8e8e93;
+    }
+    .dark .fc .fc-dayGridMonth-view .fc-daygrid-day { border-top-color: rgba(255,255,255,.12) !important; }
+    .dark .fc .fc-dayGridMonth-view .fc-daygrid-day-number { color: #fff !important; }
+    .dark .fc .fc-dayGridMonth-view .fc-daygrid-event { color: #f2f2f7 !important; }
+    .dark .fc .fc-dayGridMonth-view .fc-daygrid-event::before { background: rgba(0,0,0,.6); }
+
     /* time grid scrolls inside its own box on phones (the global overflow:visible
        can leave the Day grid collapsed to a thin line in an iframe/PWA) */
     .fc .fc-timegrid .fc-scroller { overflow-y: auto !important; overflow-x: hidden !important; }

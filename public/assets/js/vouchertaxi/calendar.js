@@ -40,9 +40,17 @@ const VoucherTaxiCalendar = {
 
         VoucherTaxiCalendar.ui = GaCalendar.create({
             legendId:  'calendarLegend',
+            hiddenByDefault: ['F'], // phones open on in-progress; Processed is one tap away in Filter
             statuses:  { P: 'Pending', C: 'Completed', F: 'Processed', D: 'Revise' },
             getEvents: () => VoucherTaxiCalendar.state.events,
         });
+
+        // Phones: week strip on top + the selected day's requests as cards
+        const strip = MobileWeekStrip.create({
+            el:      calendarEl,
+            getDays: () => VoucherTaxiCalendar.ui.visible(VoucherTaxiCalendar.state.events).map((e) => String(e.start).slice(0, 10)),
+        });
+        VoucherTaxiCalendar.state.strip = strip;
 
         VoucherTaxiCalendar.state.calendar = new FullCalendar.Calendar(calendarEl, {
             ...VoucherTaxiCalendar.ui.options,
@@ -52,6 +60,7 @@ const VoucherTaxiCalendar = {
                 center: 'title',
                 right:  'dayGridMonth,timeGridWeek,timeGridDay',
             },
+            ...(strip ? strip.options : {}),
             height:             'auto',
             contentHeight:      'auto',
             editable:           false,
@@ -74,6 +83,7 @@ const VoucherTaxiCalendar = {
         });
 
         VoucherTaxiCalendar.ui.attach(VoucherTaxiCalendar.state.calendar);
+        strip?.attach(VoucherTaxiCalendar.state.calendar);
         VoucherTaxiCalendar.state.calendar.render();
     },
 
@@ -93,9 +103,11 @@ const VoucherTaxiCalendar = {
             VoucherTaxiCalendar.state.events = VoucherTaxiCalendar.convertToEvents(items);
             VoucherTaxiCalendar.state.calendar.refetchEvents();
             VoucherTaxiCalendar.ui.updateLegend();
+            VoucherTaxiCalendar.state.strip?.refresh();
 
-            // On first load, navigate to the most recent event's date
-            if (!VoucherTaxiCalendar.state.initialLoaded && items.length > 0) {
+            // On first load, navigate to the most recent event's date (desktop only;
+            // phones open on today)
+            if (!VoucherTaxiCalendar.state.strip && !VoucherTaxiCalendar.state.initialLoaded && items.length > 0) {
                 VoucherTaxiCalendar.state.initialLoaded = true;
                 const firstDate = items[0]?.date_used;
                 if (firstDate) VoucherTaxiCalendar.state.calendar.gotoDate(firstDate);

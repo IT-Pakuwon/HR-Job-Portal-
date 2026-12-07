@@ -104,6 +104,7 @@ const VoucherTaxiDetailModal = {
 
         // ── ROUTE ────────────────────────────────────────────
         VoucherTaxiHelper.setText('view_route', `${voucher.origin ?? '-'} → ${voucher.destination ?? '-'}`);
+        VoucherTaxiHelper.setText('view_trip_type_badge', voucher.type_trip ?? '-');
 
         // ── PURPOSE NAME BADGE (show purpose_name, not ID) ───
         VoucherTaxiHelper.setText('view_purpose_name', voucher.purpose_name ?? voucher.purpose_id ?? '-');

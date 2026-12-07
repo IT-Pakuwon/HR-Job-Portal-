@@ -37,7 +37,7 @@
     ];
 @endphp
 
-<button type="button" @click="{{ $click }}('{{ $key }}')" class="text-left">
+<button type="button" data-sc @click="{{ $click }}('{{ $key }}')" class="text-left">
     <div class="flex h-full items-center gap-3 rounded-lg border p-3 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md active:scale-95 {{ $tones[$tone] ?? $tones['all'] }}"
         :class="{{ $active }} === '{{ $key }}' ? '{{ $actives[$tone] ?? $actives['all'] }}' : ''">
         <div class="flex h-6 w-6 shrink-0 items-center justify-center text-sm">{{ $icon }}</div>

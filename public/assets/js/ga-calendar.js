@@ -8,8 +8,9 @@ const GaCalendar = {
 
     // statuses: { P: 'Pending', ... } in the order the chips should show
     // getEvents: returns every loaded event, including the filtered-out ones
-    create({ legendId, statuses, getEvents }) {
-        const hidden = new Set();
+    create({ legendId, statuses, getEvents, hiddenByDefault = [] }) {
+        // phones open on "in progress" (hiddenByDefault statuses are off until switched on in the Filter)
+        const hidden = new Set(window.innerWidth < 768 ? hiddenByDefault : []);
         let calendar = null;
         let view = null;
         let tip = null;
@@ -80,10 +81,23 @@ const GaCalendar = {
         // Counts cover every day currently on screen
         const updateLegend = () => {
             const legend = document.getElementById(legendId);
+            const badge = document.getElementById('calendarFilterBadge');
+            if (badge) {
+                badge.textContent = hidden.size;
+                badge.classList.toggle('hidden', hidden.size === 0);
+            }
             if (!legend || !view) return;
 
-            const from = ymd(view.activeStart);
-            const to = ymd(view.activeEnd);
+            // phone day list: count the whole Mon–Sun week shown in the strip, not just one day
+            let rangeStart = view.activeStart;
+            let rangeEnd = view.activeEnd;
+            if (view.type === 'listDay') {
+                rangeStart = new Date(view.currentStart.getFullYear(), view.currentStart.getMonth(), view.currentStart.getDate());
+                rangeStart.setDate(rangeStart.getDate() - ((rangeStart.getDay() + 6) % 7));
+                rangeEnd = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), rangeStart.getDate() + 7);
+            }
+            const from = ymd(rangeStart);
+            const to = ymd(rangeEnd);
             const counts = {};
 
             getEvents().forEach((event) => {
@@ -114,6 +128,11 @@ const GaCalendar = {
 
             attach(instance) {
                 calendar = instance;
+
+                // phone Filter button: shows/hides the status chips as a dropdown
+                const filterBtn = document.getElementById('calendarFilterBtn');
+                const legendEl = document.getElementById(legendId);
+                filterBtn?.addEventListener('click', () => legendEl?.classList.toggle('is-open'));
 
                 // FullCalendar only re-measures on window resize, so also follow its own
                 // width (list panel shown/hidden, sidebar collapsed)

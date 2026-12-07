@@ -94,6 +94,11 @@ const VoucherTaxiDatalist = {
         const panel = document.getElementById('voucherListPanel');
         if (!btn || !panel) return;
 
+        if (typeof MobileListSheet !== 'undefined') {
+            MobileListSheet.bind(btn, panel);
+            return;
+        }
+
         btn.addEventListener('click', () => {
             panel.classList.toggle('hidden');
         });

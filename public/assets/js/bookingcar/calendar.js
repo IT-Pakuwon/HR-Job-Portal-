@@ -35,9 +35,16 @@ const BookingCarCalendar = {
 
         BookingCarCalendar.ui = GaCalendar.create({
             legendId:  'calendarLegend',
+            hiddenByDefault: ['F'], // phones open on in-progress; Processed is one tap away in Filter
             statuses:  { P: 'Pending', C: 'Approved', F: 'Processed', D: 'Revise' },
             getEvents: () => BookingCarCalendar.state.events,
         });
+
+        const strip = MobileWeekStrip.create({
+            el:      calendarEl,
+            getDays: () => BookingCarCalendar.ui.visible(BookingCarCalendar.state.events).map((e) => String(e.start).slice(0, 10)),
+        });
+        BookingCarCalendar.state.strip = strip;
 
         BookingCarCalendar.state.calendar = new FullCalendar.Calendar(calendarEl, {
             ...BookingCarCalendar.ui.options,
@@ -47,6 +54,7 @@ const BookingCarCalendar = {
                 center: 'title',
                 right:  'dayGridMonth,timeGridWeek,timeGridDay',
             },
+            ...(strip ? strip.options : {}),
             height:             'auto',
             contentHeight:      'auto',
             editable:           false,
@@ -77,6 +85,7 @@ const BookingCarCalendar = {
         });
 
         BookingCarCalendar.ui.attach(BookingCarCalendar.state.calendar);
+        strip?.attach(BookingCarCalendar.state.calendar);
         BookingCarCalendar.state.calendar.render();
     },
 
@@ -96,9 +105,10 @@ const BookingCarCalendar = {
             BookingCarCalendar.state.events = BookingCarCalendar.convertToEvents(items);
             BookingCarCalendar.state.calendar.refetchEvents();
             BookingCarCalendar.ui.updateLegend();
+            BookingCarCalendar.state.strip?.refresh();
 
             // On first load, navigate to the most recent event's date
-            if (!BookingCarCalendar.state.initialLoaded && items.length > 0) {
+            if (!BookingCarCalendar.state.strip && !BookingCarCalendar.state.initialLoaded && items.length > 0) {
                 BookingCarCalendar.state.initialLoaded = true;
                 const firstDate = items[0]?.booking_date;
                 if (firstDate) BookingCarCalendar.state.calendar.gotoDate(firstDate);

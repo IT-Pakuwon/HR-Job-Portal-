@@ -151,7 +151,7 @@
                     </a>
 
                     @if (auth()->check() && auth()->user()->isAdmin())
-                        <a href="{{ route('meetingroom.setup.index') }}"
+                        <a href="{{ route('meetingroom.setup.index') }}" title="Setup" aria-label="Setup"
                             class="{{ request()->is('meetingroom/setup*')
                                 ? 'bg-white text-gray-900 shadow-sm dark:bg-white/10 dark:text-white'
                                 : 'text-gray-600 hover:bg-white/60 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/10' }} flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition">
@@ -163,9 +163,7 @@
                                     d="M3 7h18M5 7v10a2 2 0 002 2h10a2 2 0 002-2V7M9 11h6M9 15h3" />
 
                             </svg>
-
-                            Setup
-
+                            <span class="sr-only">Setup</span>
                         </a>
                     @endif
 
@@ -595,6 +593,7 @@
 <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/themes/light-border.css" />
 <script src="https://unpkg.com/@popperjs/core@2"></script>
 <script src="https://unpkg.com/tippy.js@6"></script>
+<script src="{{ asset('assets/js/mobile-week-strip.js') }}?v={{ filemtime(public_path('assets/js/mobile-week-strip.js')) }}"></script>
 
 <script>
     window.minBookingDate = @json(now()->startOfDay()->format('Y-m-d'));
@@ -649,6 +648,19 @@
         const calendarEl = document.getElementById('calendar');
         const isMobile = window.innerWidth < 768;
 
+        // Phones: week strip on top + the selected day's bookings as cards (listDay)
+        const strip = MobileWeekStrip.create({
+            el: calendarEl,
+            anchor: calendarEl.parentElement,
+            fetchDays: (from, to) => fetch('/calendar-json?start=' + from + '&end=' + to, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            }).then(r => r.json()).then(list => (Array.isArray(list) ? list : []).map(e => String(e.start).slice(0, 10))),
+        });
+        if (strip) {
+            // give the strip its own height; the calendar box takes the rest
+            calendarEl.parentElement.style.height = 'calc(100% - ' + (strip.el.offsetHeight + 12) + 'px)';
+        }
+
         window.calendar = new FullCalendar.Calendar(calendarEl, {
             schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source',
 
@@ -693,6 +705,8 @@
                     'timeGridDay,timeGridWeek,listWeek' :
                     'resourceTimelineDay,timeGridWeek,dayGridMonth,listWeek'
             },
+
+            ...(strip ? strip.options : {}),
 
             resources: isMobile ? [] : [
                 @foreach ($rooms as $room)
@@ -1017,7 +1031,9 @@
                 // label it correctly)
                 if (props.isTeams && props.teams_url) {
 
-                    const isZoomMeeting = !props.accTeamsEnabled && props.accZoomEnabled;
+                    const isZoomMeeting = (!props.accTeamsEnabled && props.accZoomEnabled)
+                        || !!props.zoom_id
+                        || /(^|\.)zoom\.us\//i.test(String(props.teams_url || '').replace(/^https?:\/\//i, ''));
                     const style = isZoomMeeting ? BAR_STYLES.zoom : BAR_STYLES.teams;
 
                     teamsBar.className = style.bar;
@@ -1412,6 +1428,7 @@
 
 
 
+        strip?.attach(calendar);
         calendar.render();
         if (window.meetingEmbed) openEmbedBooking();
         const toggle = document.getElementById('is_external_participant');

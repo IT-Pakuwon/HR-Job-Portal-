@@ -1635,6 +1635,7 @@
     <script src="{{ asset('assets/js/eng-ticket/complete.js') }}?v={{ $engTicketAssetVer('assets/js/eng-ticket/complete.js') }}"></script>
     <script src="{{ asset('assets/js/eng-ticket/cancel.js') }}?v={{ $engTicketAssetVer('assets/js/eng-ticket/cancel.js') }}"></script>
 
+    <script src="{{ asset('assets/js/mobile-week-strip.js') }}?v={{ filemtime(public_path('assets/js/mobile-week-strip.js')) }}"></script>
     <script src="{{ asset('assets/js/eng-ticket/calendar.js') }}?v={{ $engTicketAssetVer('assets/js/eng-ticket/calendar.js') }}"></script>
 
     <script src="{{ asset('assets/js/eng-ticket/approval-panel.js') }}?v={{ $engTicketAssetVer('assets/js/eng-ticket/approval-panel.js') }}"></script>

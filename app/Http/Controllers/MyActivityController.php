@@ -252,6 +252,11 @@ class MyActivityController extends Controller
                     ->orWhere('message_type', 'not like', 'S\_%'));  // skip system events
 
             if ($others) {
+                // only comments the user hasn't opened yet (table missing = show all)
+                if ($this->readTableExists()) {
+                    $query->whereNotExists(fn ($n) => $n->selectRaw('1')->from('tr_message_read as r')
+                        ->whereColumn('r.message_id', 'tr_message.id')->where('r.username', $username));
+                }
                 $query->whereRaw("lower(trim(coalesce(username,''))) <> ?", [$username])
                     ->whereIn('refnbr', $ownDocIds);
                 // someone else's Private comment is not for the document owner to see
@@ -314,6 +319,39 @@ class MyActivityController extends Controller
         });
 
         return response()->json(['data' => $data, 'types' => $types] + $this->pageMeta($page, $total));
+    }
+
+    // POST /my-activity/messages/read  ids[]=…  |  all=1
+    // Marks "From Others" comments as read so they drop out of the list.
+    public function markMessagesRead(Request $request)
+    {
+        $username = $this->username($request);
+        if (!$username) return response()->json(['success' => false], 401);
+        if (!$this->readTableExists()) return response()->json(['success' => false, 'message' => 'tr_message_read table missing'], 503);
+
+        $ids = collect((array) $request->input('ids'))->filter(fn ($i) => is_numeric($i))->map(fn ($i) => (int) $i)->unique()->values();
+
+        if ($request->boolean('all')) {
+            $ids = TrMessage::where('status', 'A')
+                ->where(fn ($w) => $w->whereNull('message_type')->orWhere('message_type', 'not like', 'S\_%'))
+                ->where(fn ($w) => $w->whereNull('message_type')->orWhere('message_type', '!=', 'Private'))
+                ->whereRaw("lower(trim(coalesce(username,''))) <> ?", [$username])
+                ->whereIn('refnbr', $this->ownDocIds($username))
+                ->pluck('id');
+        }
+
+        $ids->chunk(500)->each(fn ($chunk) => DB::connection('pgsql2')->table('tr_message_read')->insertOrIgnore(
+            $chunk->map(fn ($id) => ['username' => $username, 'message_id' => $id, 'read_at' => now()])->all()
+        ));
+
+        return response()->json(['success' => true, 'count' => $ids->count()]);
+    }
+
+    private function readTableExists(): bool
+    {
+        static $ok = null;
+
+        return $ok ??= \Illuminate\Support\Facades\Schema::connection('pgsql2')->hasTable('tr_message_read');
     }
 
     // GET /my-activity/files?q=&ext=
