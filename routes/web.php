@@ -1806,6 +1806,28 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::get('/tenant-support/master', [TenantSupportController::class, 'master'])->name('tenantsupport.master');
+        // Daily Department (Car Park): the list is the menu page, Add and Edit have their own addresses
+        Route::get('/daily-parking', [App\Http\Controllers\OpNonTeknikDailyController::class, 'index'])->name('opnonteknik.daily');
+        Route::get('/createdaily-parking', [App\Http\Controllers\OpNonTeknikDailyController::class, 'create'])->name('opnonteknik.daily.create');
+        Route::get('/editdaily-parking/{eid}', [App\Http\Controllers\OpNonTeknikDailyController::class, 'edit'])->name('opnonteknik.daily.edit');
+        Route::get('/viewdaily-parking/{eid}', [App\Http\Controllers\OpNonTeknikDailyController::class, 'show'])->name('opnonteknik.daily.view');
+        Route::controller(App\Http\Controllers\OpNonTeknikDailyController::class)->prefix('operation-non-teknik/daily')->group(function () {
+            Route::get('/data', 'data')->name('opnonteknik.daily.data');
+            Route::get('/list', 'list')->name('opnonteknik.daily.list');
+            Route::post('/save', 'save')->name('opnonteknik.daily.save');
+            Route::post('/{id}/cancel', 'cancel')->whereNumber('id')->name('opnonteknik.daily.cancel');
+            // approver actions (the controller checks that it is the user's turn)
+            Route::post('/{id}/approve', 'approve')->whereNumber('id')->name('opnonteknik.daily.approve');
+            Route::post('/{id}/reject', 'reject')->whereNumber('id')->name('opnonteknik.daily.reject');
+            Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.daily.revise');
+        });
+        Route::controller(App\Http\Controllers\OpNonTeknikController::class)->prefix('operation-non-teknik/master')->group(function () {
+            Route::get('/', 'master')->name('opnonteknik.master');
+            Route::get('/{key}', 'masterList')->name('opnonteknik.master.list');
+            Route::post('/{key}', 'masterStore')->name('opnonteknik.master.store');
+            Route::put('/{key}/{id}', 'masterUpdate')->name('opnonteknik.master.update');
+            Route::post('/{key}/{id}/toggle', 'masterToggle')->name('opnonteknik.master.toggle');
+        });
         Route::controller(App\Http\Controllers\Tenancy\TsDailyChecklistController::class)->prefix('tenant-support/daily-checklist')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.dailychecklist');
             Route::get('/data', 'data')->name('tenantsupport.dailychecklist.data');

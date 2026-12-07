@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Parking - redesign options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#be1e4a;--a-soft:#fdecf1;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--ok:#047857;--ok-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fffbeb;--bad:#b91c1c;--bad-bg:#fef2f2;--blue:#1d4ed8;--blue-bg:#eff6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+table{border-collapse:collapse;width:100%}
+
+/* mockup toolbar - not part of the design */
+.bar{position:sticky;top:0;z-index:50;background:#0f172a;color:#cbd5e1;display:flex;gap:6px;align-items:center;padding:10px 16px;overflow-x:auto}
+.bar b{color:#fff;margin-right:8px;white-space:nowrap}
+.bar button{padding:7px 13px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;color:#cbd5e1}
+.bar button:hover{color:#fff}
+.bar button.on{background:#fff;color:#0f172a}
+.note{max-width:1180px;margin:14px auto 0;padding:0 16px;color:var(--mut);font-size:13px}
+.note b{color:var(--ink)}
+.stage{max-width:1180px;margin:14px auto 60px;padding:0 16px}
+
+/* shared parts */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.card>h3,.sec-h{font-size:15px;font-weight:700;padding:13px 18px;border-bottom:1px solid #f1f2f4;display:flex;align-items:center;gap:10px}
+.sec-h .sub{font-weight:400;font-size:12px;color:var(--mut);margin-left:auto}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:600;background:#f3f4f6;color:#4b5563}
+.pill.a{background:var(--a);color:#fff}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.blue{background:var(--blue-bg);color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:9px;font-weight:600;font-size:13px;border:1px solid #d1d5db;background:#fff}
+.btn.p{background:var(--a);border-color:var(--a);color:#fff}
+.btn.r{border-color:#fca5a5;color:var(--bad)}
+.in{width:74px;height:34px;border:1px solid var(--line);background:#f9fafb;border-radius:8px;text-align:center;font-size:14px}
+.in:focus{outline:2px solid var(--a);background:#fff}
+.in.w{width:100%;text-align:left;padding:0 10px}
+.in.m{width:130px;text-align:right;padding-right:10px}
+.lab{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#9ca3af}
+th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);text-align:center;padding:10px 8px;background:#fafafa;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;text-align:center;border-bottom:1px solid #f1f2f4}
+th:first-child,td:first-child{text-align:left;padding-left:18px}
+td.l,th.l{text-align:left}
+tr.grp td{background:#fafafa;font-weight:700}
+tfoot td{font-weight:700;background:#fafafa}
+.num{font-variant-numeric:tabular-nums}
+.d{display:inline-block;width:8px;height:8px;border-radius:9px;background:#d1d5db}
+.d.ok{background:#10b981}.d.half{background:#f59e0b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ctx{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 18px}
+.ctx .f{display:flex;flex-direction:column;gap:4px}
+.ctx .box{height:38px;display:flex;align-items:center;padding:0 12px;background:#f3f4f6;border-radius:9px;font-weight:600}
+.sp{margin-left:auto;display:flex;gap:10px;align-items:center}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><b>Daily Parking - redesign options</b></div>
+<p class="note" id="note"></p>
+<div class="stage" id="stage"></div>
+
+<script>
+/* ---------------- sample data (same in every option) ---------------- */
+const D = {
+  ctx: { company: 'AW - PT. Artisan Wahyu', date: 'Sunday, 06 December 2026', tag: 'Weekend' },
+  inShifts: ['Shift 1', 'Shift 2', 'Shift 3', 'Middle', 'Off'],
+  inRows: [['Chief', [1,0,0,0,0]], ['Supervisor', [1,1,1,0,1]], ['Staff', [6,4,4,2,3]]],
+  outShifts: [['SHIFT 1','07.00-15.00'], ['SHIFT 2','15.00-23.00'], ['SHIFT 3','23.00-07.00'], ['MIDDLE 1','12.00-20.00'], ['MIDDLE 2','10.00-18.00'], ['OFF','']],
+  outRows: [['Carpark Manager', [1,0,0,0,0,0], 1], ['IT', [1,0,0,0,0,0], 1], ['Admin', [1,0,0,0,0,1], 3], ['Supervisor', [1,1,1,0,0,1], 5], ['Staff', [8,6,6,2,2,4], 28]],
+  qty: [['CAR', [['Casual', 412], ['Pass', 96]]], ['Motorcycle', [['Casual', 230], ['Pass', 51]]], ['Box / Truck', [['Casual', 18], ['Pass', 4]]], ['Valet', [['Reguler', 104, 104], ['Selfvalet', 0], ['VIP/Premium', 0]]], ['Misc', [['Taxi', 12], ['Drop Off', 40], ['Head Count', 0], ['Cititrans - Bandara', 0], ['Cititrans - Bandung', 0]]]],
+  inc: [['Parkir', [['Car', 38250000], ['Motorcycle', 4310000], ['Box / Truck', 760000], ['Membership', 1200000], ['Smartcard', 0], ['Ganti Nopol', 0]]], ['Valet', [['Reguler', 9876000, 9876000], ['Selfvalet', 0], ['VIP/Premium', 0]]]],
+  buckets: ['0 - 1 Jam', '1 - 2 Jam', '2 - 3 Jam', '3 - 4 Jam', '4 - 5 Jam', '5 - 10 Jam', '> 10 Jam'],
+  statCas: [[120, 60, 4], [140, 52, 6], [70, 20, 4], [40, 9, 2], [22, 5, 1], [18, 4, 1], [2, 0, 0]],
+  statPass: [[10, 6, 0], [22, 11, 1], [30, 12, 2], [20, 8, 1], [10, 6, 0], [4, 8, 0], [0, 0, 0]],
+  equip: [['Menless IN', 5, 0], ['Menless Out', 5, 0], ['Server', 2, 0], ['LED DDS', 3, 1], ['Emergency button', 4, 0], ['Handy talkie', 8, 2], ['Motor Patroli', 2, 0], ['Mobile Cashier', 3, 1], ['Carcounting', 6, 0], ['Hanging Signage', 12, 3]],
+  lot: 1480
+};
+const sum = a => a.reduce((x, y) => x + y, 0);
+const fmt = n => n.toLocaleString('id-ID');
+const rp = n => 'Rp ' + fmt(n);
+const mpIn = sum(D.inRows.map(r => sum(r[1])));
+const mpOut = sum(D.outRows.map(r => sum(r[1])));
+const exOut = sum(D.outRows.map(r => r[2]));
+const qtyTotal = sum(D.qty.map(g => sum(g[1].map(i => i[1]))));
+const incTotal = sum(D.inc.map(g => sum(g[1].map(i => i[1]))));
+const eqBaik = sum(D.equip.map(e => e[1])), eqRusak = sum(D.equip.map(e => e[2]));
+
+/* ---------------- reusable pieces ---------------- */
+const ctxBar = (extra = '') => `<div class="card"><div class="ctx">
+  <div class="f"><span class="lab">Company</span><div class="box" style="min-width:230px">${D.ctx.company}</div></div>
+  <div class="f"><span class="lab">Report date</span><div class="flex" style="display:flex;gap:8px;align-items:center"><div class="box">${D.ctx.date}</div><span class="pill a">H-1</span><span class="pill warn">${D.ctx.tag}</span></div></div>
+  <div class="sp">${extra || '<span class="pill">New report</span><button class="btn">Save Draft</button><button class="btn p">Submit</button>'}</div></div></div>`;
+
+const inp = v => `<input class="in" value="${v || ''}" placeholder="-">`;
+const diffPill = (a, e) => { const x = a - e; return `<span class="pill ${x === 0 ? 'ok' : x < 0 ? 'bad' : 'warn'}">${x > 0 ? '+' : ''}${x}</span>`; };
+
+function manpowerCard(compact) {
+  const tbl = (title, shifts, rows, withEx) => `<div style="padding:6px 0 4px"><div style="padding:8px 18px"><span class="pill ${withEx ? 'blue' : 'a'}">${title}</span> <span class="lab" style="margin-left:8px">Car Park</span></div>
+  <table><thead><tr><th>Position</th>${shifts.map(s => `<th>${s[0] || s}${s[1] ? `<br><span style="font-weight:400;text-transform:none;letter-spacing:0;color:#9ca3af">${s[1]}</span>` : ''}</th>`).join('')}<th>Actual</th>${withEx ? '<th>Existing</th><th>Diff</th>' : ''}<th class="l">Comment</th></tr></thead>
+  <tbody>${rows.map(r => `<tr><td style="font-weight:500">${r[0]}</td>${r[1].map(v => `<td>${inp(v)}</td>`).join('')}<td><b class="num">${sum(r[1])}</b></td>${withEx ? `<td>${inp(r[2])}</td><td>${diffPill(sum(r[1]), r[2])}</td>` : ''}<td class="l"><input class="in w" placeholder="Comment" style="min-width:110px"></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Total ${title}</td>${shifts.map((s, i) => `<td class="num">${sum(rows.map(r => r[1][i]))}</td>`).join('')}<td class="num">${sum(rows.map(r => sum(r[1])))}</td>${withEx ? `<td class="num">${sum(rows.map(r => r[2]))}</td><td>${diffPill(sum(rows.map(r => sum(r[1]))), sum(rows.map(r => r[2])))}</td>` : ''}<td></td></tr></tfoot></table></div>`;
+  return `<div class="card"><div class="sec-h">Man Power <span class="sub">Head count per position and shift</span></div>${tbl('Inhouse', D.inShifts, D.inRows, false)}${tbl('Outsource', D.outShifts, D.outRows, true)}</div>`;
+}
+function qtyTable(title, data, money) {
+  return `<div class="card"><div class="sec-h">${title}</div><table><thead><tr><th>Item</th><th style="width:${money ? 190 : 120}px">${money ? 'Amount' : 'Qty'}</th></tr></thead>
+  ${data.map(g => `<tbody><tr class="grp"><td>${g[0]}</td><td style="text-align:right;padding-right:18px" class="num">${money ? rp(sum(g[1].map(i => i[1]))) : fmt(sum(g[1].map(i => i[1])))}</td></tr>
+  ${g[1].map(i => `<tr><td style="padding-left:34px">${i[0]} ${i[2] !== undefined ? '<span class="pill blue" style="height:18px;font-size:10px">VPS</span>' : ''}</td><td style="text-align:right;padding-right:12px">${money ? `<span style="position:relative"><span style="position:absolute;left:10px;top:8px;font-size:11px;color:#9ca3af">Rp</span><input class="in m" value="${fmt(i[1])}"></span>` : `<input class="in" value="${i[1] || ''}" placeholder="0">`}</td></tr>`).join('')}</tbody>`).join('')}
+  <tfoot><tr><td>Total ${title}</td><td style="text-align:right;padding-right:18px" class="num">${money ? rp(sum(data.map(g => sum(g[1].map(i => i[1]))))) : fmt(sum(data.map(g => sum(g[1].map(i => i[1])))))}</td></tr></tfoot></table></div>`;
+}
+function statCard() {
+  const tab = (name, rows) => `<table><thead><tr><th>Duration</th><th>Car</th><th>Motorcycle</th><th>Box / Truck</th><th>Total</th></tr></thead><tbody>${D.buckets.map((b, i) => `<tr><td>${b}</td>${rows[i].map(v => `<td>${inp(v)}</td>`).join('')}<td><b class="num">${sum(rows[i])}</b></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Total</td>${[0, 1, 2].map(c => `<td class="num">${sum(rows.map(r => r[c]))}</td>`).join('')}<td class="num">${sum(rows.map(r => sum(r)))}</td></tr></tfoot></table>`;
+  return `<div class="card"><div class="sec-h">Statistik Lama Parkir <span class="sub">Casual and Pass are counted separately</span></div>
+  <div style="display:flex;gap:6px;padding:10px 18px 0"><span class="pill a" style="height:30px;padding:0 14px">Casual <b style="margin-left:6px;background:rgba(255,255,255,.25);padding:1px 7px;border-radius:9px">${sum(D.statCas.map(r => sum(r)))}</b></span><span class="pill" style="height:30px;padding:0 14px">Pass <b style="margin-left:6px;background:#e5e7eb;padding:1px 7px;border-radius:9px">${sum(D.statPass.map(r => sum(r)))}</b></span></div>${tab('Casual', D.statCas)}</div>`;
+}
+function lotCard() {
+  return `<div class="card" style="display:flex;align-items:center;gap:14px;padding:14px 18px"><span style="width:40px;height:40px;border-radius:11px;background:var(--a-soft);color:var(--a);display:grid;place-items:center;font-weight:800">P</span><div><b>Total Lot Parkir</b><div style="font-size:12px;color:var(--mut)">Weekend lot - follows the calendar</div></div><div style="margin-left:auto"><input class="in" style="width:120px;height:40px;font-weight:700;font-size:16px" value="${fmt(D.lot)}"> <span style="color:#9ca3af">lot</span></div></div>`;
+}
+function equipCard(n) {
+  const rows = n ? D.equip.slice(0, n) : D.equip;
+  return `<div class="card"><div class="sec-h">Parking Equipment</div><table><thead><tr><th>Item</th><th>Total QTY</th><th>Baik</th><th>Rusak</th><th class="l">Keterangan</th></tr></thead><tbody>${rows.map(e => `<tr><td>${e[0]}</td><td><b class="num">${e[1] + e[2]}</b></td><td>${inp(e[1])}</td><td>${inp(e[2])}</td><td class="l"><input class="in w" placeholder="Keterangan" style="min-width:150px"></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Total</td><td class="num">${eqBaik + eqRusak}</td><td class="num">${eqBaik}</td><td class="num">${eqRusak}</td><td></td></tr></tfoot></table></div>`;
+}
+const kpi = (label, big, sub, tone) => `<div class="card" style="padding:14px 16px"><div class="lab">${label}</div><div style="font-size:24px;font-weight:700;margin:6px 0 4px" class="num">${big}</div><div>${sub}</div></div>`;
+
+/* ---------------- the options ---------------- */
+let step = 0, tabIx = 0, openSec = 0;
+const SECS = ['Man Power', 'Quantity & Income', 'Statistik & Lot', 'Equipment'];
+const secHtml = i => [manpowerCard(), `<div class="grid2">${qtyTable('Quantity', D.qty, false)}${qtyTable('Income', D.inc, true)}</div>`, `<div style="display:grid;gap:14px">${statCard()}${lotCard()}</div>`, equipCard()][i];
+
+const OPTIONS = [
+{ name: '1 · Steps', note: '<b>Step by step.</b> One block at a time with a progress bar and Back / Next. Good for new users and for phones: nothing to scroll past, and a step only turns green when it is filled. The last step is the review and Submit.',
+  render() {
+    const dots = SECS.concat(['Review']).map((s, i) => `<button onclick="step=${i};go()" style="display:flex;align-items:center;gap:8px;padding:6px 4px;font-weight:600;color:${i === step ? 'var(--ink)' : i < step ? 'var(--ok)' : '#9ca3af'}"><span style="width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:12px;background:${i === step ? 'var(--a)' : i < step ? 'var(--ok-bg)' : '#f3f4f6'};color:${i === step ? '#fff' : 'inherit'}">${i < step ? '✓' : i + 1}</span>${s}</button>${i < 4 ? '<span style="flex:1;height:2px;background:' + (i < step ? '#a7f3d0' : '#e5e7eb') + ';min-width:20px"></span>' : ''}`).join('');
+    const body = step < 4 ? secHtml(step) : `<div class="card" style="padding:22px"><b style="font-size:16px">Ready to submit?</b><p style="color:var(--mut);margin:6px 0 16px">AW - Sunday, 06 December 2026 · once submitted the report is locked.</p><div class="sp" style="margin:0"><button class="btn">Back to edit</button><button class="btn p">Submit report</button></div></div>`;
+    return ctxBar('<span class="pill">New report</span><button class="btn">Save Draft</button>') + `<div class="card" style="margin-top:14px;padding:14px 18px;display:flex;align-items:center;gap:10px">${dots}</div><div style="margin-top:14px">${body}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn" onclick="step=Math.max(0,step-1);go()">← Back</button><button class="btn p" onclick="step=Math.min(4,step+1);go()">${step === 3 ? 'Review →' : 'Next →'}</button></div>`;
+  } },
+{ name: '2 · Side rail', note: '<b>Sticky side rail.</b> A left rail that stays on screen: jump to any block, see which blocks are filled, and watch live totals. The content stays one long scroll, so it is the closest to today but much easier to navigate.',
+  render() {
+    const items = [['Man Power', 'ok', '8 / 8 rows'], ['Quantity', 'ok', '5 / 5 types'], ['Income', 'half', '2 / 2 types'], ['Statistik Lama Parkir', 'half', '5 / 7 rows'], ['Total Lot Parkir', 'ok', 'Filled'], ['Parking Equipment', 'd', '0 / 24 items']];
+    const rail = `<div class="card" style="position:sticky;top:64px;padding:14px"><div class="lab" style="margin-bottom:8px">Sections</div>${items.map((x, i) => `<a style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;${i === 0 ? 'background:var(--a-soft);' : ''}"><span class="d ${x[1] === 'd' ? '' : x[1]}"></span><span style="font-weight:600">${x[0]}</span><span style="margin-left:auto;font-size:11px;color:var(--mut)">${x[2]}</span></a>`).join('')}
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="lab" style="margin-bottom:8px">Live totals</div>
+    ${[['Man power', mpIn + mpOut], ['Vehicles', qtyTotal], ['Income', rp(incTotal)], ['Equipment broken', eqRusak]].map(x => `<div style="display:flex;justify-content:space-between;padding:4px 2px"><span style="color:var(--mut)">${x[0]}</span><b class="num">${x[1]}</b></div>`).join('')}
+    <button class="btn p" style="width:100%;justify-content:center;margin-top:12px">Submit</button><button class="btn" style="width:100%;justify-content:center;margin-top:8px">Save Draft</button></div>`;
+    return ctxBar('<span class="pill">New report</span>') + `<div style="display:grid;grid-template-columns:260px 1fr;gap:14px;margin-top:14px;align-items:start"><div>${rail}</div><div style="display:grid;gap:14px;min-width:0">${manpowerCard()}${qtyTable('Quantity', D.qty, false)}${qtyTable('Income', D.inc, true)}${statCard()}</div></div>`;
+  } },
+{ name: '3 · KPI + tabs', note: '<b>Summary first, then tabs.</b> A row of KPI cards shows the whole day at a glance (man power vs existing, valet vs VPS, income, broken equipment). The blocks live in tabs with a dot showing what is still empty.',
+  render() {
+    const tabs = ['Man Power', 'Quantity', 'Income', 'Statistik', 'Equipment'], dot = ['ok', 'ok', 'half', 'half', ''];
+    const content = [manpowerCard(), qtyTable('Quantity', D.qty, false), qtyTable('Income', D.inc, true), `<div style="display:grid;gap:14px">${statCard()}${lotCard()}</div>`, equipCard()][tabIx];
+    return ctxBar() + `<div class="grid4" style="margin-top:14px">
+      ${kpi('Man power (outsource)', mpOut + ' / ' + exOut, `${diffPill(mpOut, exOut)} <span style="color:var(--mut);font-size:12px">actual vs existing</span>`)}
+      ${kpi('Valet Reguler', '104', '<span class="pill ok">= VPS 104</span> <span style="color:var(--mut);font-size:12px">vehicles</span>')}
+      ${kpi('Income', rp(incTotal), '<span style="color:var(--mut);font-size:12px">all items</span>')}
+      ${kpi('Equipment', eqRusak + ' broken', `<span class="pill ${eqRusak ? 'warn' : 'ok'}">${eqRusak} of ${eqBaik + eqRusak}</span>`)}</div>
+    <div style="display:flex;gap:4px;margin:14px 0;border-bottom:1px solid var(--line)">${tabs.map((t, i) => `<button onclick="tabIx=${i};go()" style="padding:10px 16px;font-weight:600;border-bottom:2px solid ${i === tabIx ? 'var(--a)' : 'transparent'};color:${i === tabIx ? 'var(--ink)' : 'var(--mut)'};display:flex;align-items:center;gap:8px"><span class="d ${dot[i]}"></span>${t}</button>`).join('')}</div>${content}`;
+  } },
+{ name: '4 · Spreadsheet', note: '<b>Excel-like grid.</b> One dense sheet that looks like your original Excel: bare cells, Tab / Enter moves between cells, the first column is frozen, section rows collapse. Fastest for people who type a lot, least friendly on a phone.',
+  render() {
+    const hd = t => `<tr><td colspan="9" style="background:var(--a);color:#fff;font-weight:700;padding:7px 14px;text-align:left">${t}</td></tr>`;
+    const cell = v => `<td style="padding:0;border:1px solid #eef0f3"><input value="${v || ''}" placeholder="" style="width:100%;height:30px;border:0;text-align:center;background:transparent" onfocus="this.style.outline='2px solid var(--a)'" onblur="this.style.outline=''"></td>`;
+    const th = a => `<tr>${a.map((x, i) => `<td style="background:#f3f4f6;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border:1px solid #e5e7eb;${i === 0 ? 'text-align:left;position:sticky;left:0;' : ''}">${x}</td>`).join('')}</tr>`;
+    const lab = t => `<td style="position:sticky;left:0;background:#fff;border:1px solid #eef0f3;text-align:left;padding-left:14px;font-weight:500">${t}</td>`;
+    return ctxBar('<span class="pill">Tab / Enter = next cell</span><button class="btn">Save Draft</button><button class="btn p">Submit</button>') + `<div class="card" style="margin-top:14px;overflow:auto"><table style="min-width:900px;font-size:13px">
+      ${hd('MAN POWER · OUTSOURCE')}${th(['Position'].concat(D.outShifts.map(s => s[0])).concat(['Actual', 'Existing']))}
+      ${D.outRows.map(r => `<tr>${lab(r[0])}${r[1].map(cell).join('')}<td style="border:1px solid #eef0f3;font-weight:700">${sum(r[1])}</td>${cell(r[2])}</tr>`).join('')}
+      ${hd('QUANTITY')}${th(['Item', 'Casual', 'Pass', '', '', '', '', 'Total', ''])}
+      ${D.qty.slice(0, 3).map(g => `<tr>${lab(g[0])}${g[1].map(i => cell(i[1])).join('')}<td colspan="4" style="border:1px solid #eef0f3"></td><td style="border:1px solid #eef0f3;font-weight:700">${sum(g[1].map(i => i[1]))}</td><td style="border:1px solid #eef0f3"></td></tr>`).join('')}
+      ${hd('PARKING EQUIPMENT')}${th(['Item', 'Baik', 'Rusak', 'Total', '', '', '', '', ''])}
+      ${D.equip.slice(0, 4).map(e => `<tr>${lab(e[0])}${cell(e[1])}${cell(e[2])}<td style="border:1px solid #eef0f3;font-weight:700">${e[1] + e[2]}</td><td colspan="5" style="border:1px solid #eef0f3"></td></tr>`).join('')}
+      </table></div>`;
+  } },
+{ name: '5 · Phone cards', note: '<b>Phone-first.</b> For staff who fill the report on a phone at the site: big tap targets, − / + steppers instead of tiny boxes, one collapsible block at a time and a fixed Submit bar at the bottom. The desktop form could switch to this layout on small screens.',
+  render() {
+    const step = (t, v) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f2f4"><span style="font-weight:500">${t}</span><span style="display:flex;align-items:center;gap:10px"><button style="width:38px;height:38px;border-radius:11px;background:#f3f4f6;font-size:20px">−</button><b class="num" style="min-width:34px;text-align:center;font-size:17px">${v}</b><button style="width:38px;height:38px;border-radius:11px;background:var(--a);color:#fff;font-size:20px">+</button></span></div>`;
+    const acc = (t, sub, open, body) => `<div class="card" style="margin:10px 0;overflow:hidden"><button style="width:100%;display:flex;align-items:center;gap:10px;padding:14px 16px;text-align:left"><b style="font-size:15px">${t}</b><span class="pill ${open ? 'a' : ''}" style="margin-left:auto">${sub}</span><span>${open ? '⌃' : '⌄'}</span></button>${open ? `<div style="padding:0 16px 12px">${body}</div>` : ''}</div>`;
+    const phone = `<div style="width:390px;max-width:100%;margin:0 auto;background:var(--bg);border:10px solid #111827;border-radius:36px;overflow:hidden;position:relative;height:780px"><div style="height:100%;overflow:auto;padding:14px 14px 90px">
+      <div style="font-weight:700;font-size:17px">Daily Parking</div><div style="color:var(--mut);font-size:13px;margin:2px 0 10px">AW · Sun 06 Dec 2026 · <span class="pill a" style="height:20px">H-1</span> <span class="pill warn" style="height:20px">Weekend</span></div>
+      <div style="height:6px;background:#e5e7eb;border-radius:9px"><div style="width:55%;height:100%;background:var(--a);border-radius:9px"></div></div>
+      ${acc('Man Power', '16 people', true, '<div class="lab" style="margin:6px 0">Outsource · SHIFT 1 (07.00-15.00)</div>' + D.outRows.map(r => step(r[0], r[1][0])).join(''))}
+      ${acc('Quantity', '5 types', false)}${acc('Income', rp(incTotal), false)}${acc('Statistik Lama Parkir', '5 / 7', false)}${acc('Parking Equipment', '0 / 24', false)}
+      </div><div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:10px"><button class="btn" style="flex:1;justify-content:center;height:46px">Save Draft</button><button class="btn p" style="flex:1;justify-content:center;height:46px">Submit</button></div></div>`;
+    return `<div style="padding:10px 0">${phone}</div>`;
+  } },
+{ name: '6 · Review & submit', note: '<b>Review before submit.</b> A last screen that checks the report for the user: green ticks for what is fine and amber warnings for what looks wrong (typed Valet differs from VPS, outsource actual below existing, nothing entered for equipment). One tick box, then Submit.',
+  render() {
+    const chk = (tone, t, s) => `<div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f1f2f4"><span class="pill ${tone}" style="width:26px;justify-content:center;padding:0">${tone === 'ok' ? '✓' : '!'}</span><div><b>${t}</b><div style="color:var(--mut);font-size:13px;margin-top:2px">${s}</div></div></div>`;
+    return ctxBar('<span class="pill ok">Draft saved 10:42</span><button class="btn">Back to edit</button>') + `<div class="grid2" style="margin-top:14px;grid-template-columns:1.1fr 1fr;align-items:start">
+      <div class="card" style="padding:6px 18px 14px"><div class="sec-h" style="padding-left:0">Check before you submit</div>
+        ${chk('ok', 'Man Power filled', '8 positions, 22 people in total')}
+        ${chk('warn', 'Outsource: actual 25 is below existing 38', 'Diff −13. Add a comment on the positions that are short.')}
+        ${chk('warn', 'Valet Reguler differs from VPS', 'You typed 98, VPS says 104 (6 less). Use VPS or keep your value.')}
+        ${chk('ok', 'Income filled', rp(incTotal) + ' across 2 types')}
+        ${chk('ok', 'Statistik Lama Parkir', 'Casual 564 · Pass 197')}
+        ${chk('warn', 'Parking Equipment is empty', 'No Baik / Rusak entered for 24 items.')}
+        <label style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox"> I checked the figures. I understand the report is locked after submit.</label>
+        <div class="sp" style="margin-top:14px"><button class="btn">Save Draft</button><button class="btn p">Submit report</button></div></div>
+      <div style="display:grid;gap:14px">${kpi('Man power', mpIn + mpOut, '<span class="pill">inhouse ' + mpIn + ' · outsource ' + mpOut + '</span>')}${kpi('Vehicles in', fmt(qtyTotal), '<span class="pill">all types</span>')}${kpi('Income', rp(incTotal), '<span class="pill ok">VPS matched</span>')}</div></div>`;
+  } },
+{ name: '7 · Accordion + action bar', note: '<b>Accordions with a sticky action bar.</b> Every block is a collapsible card whose header shows its progress and total even when closed. A bar fixed to the bottom keeps Save Draft / Submit, the autosave time and the grand totals always in reach, so nobody scrolls back up to submit.',
+  render() {
+    const sec = (i, t, chip, tone, body) => `<div class="card" style="margin-bottom:12px;overflow:hidden"><button onclick="openSec=${openSec === i ? -1 : i};go()" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px 18px;text-align:left"><span style="width:28px;height:28px;border-radius:9px;background:${tone === 'ok' ? 'var(--ok-bg)' : 'var(--warn-bg)'};color:${tone === 'ok' ? 'var(--ok)' : 'var(--warn)'};display:grid;place-items:center;font-weight:700">${tone === 'ok' ? '✓' : '…'}</span><b style="font-size:15px">${t}</b><span class="pill ${tone}" style="margin-left:auto">${chip}</span><span style="color:#9ca3af">${openSec === i ? '⌃' : '⌄'}</span></button>${openSec === i ? `<div style="border-top:1px solid #f1f2f4;padding:14px 14px 4px;background:#fcfcfd">${body}</div>` : ''}</div>`;
+    return ctxBar('<span class="pill">New report</span>') + `<div style="margin-top:14px;padding-bottom:70px">
+      ${sec(0, 'Man Power', mpIn + mpOut + ' people', 'ok', manpowerCard())}
+      ${sec(1, 'Quantity & Income', fmt(qtyTotal) + ' vehicles · ' + rp(incTotal), 'ok', `<div class="grid2">${qtyTable('Quantity', D.qty, false)}${qtyTable('Income', D.inc, true)}</div>`)}
+      ${sec(2, 'Statistik Lama Parkir & Lot', '5 of 7 rows', 'warn', `<div style="display:grid;gap:14px">${statCard()}${lotCard()}</div>`)}
+      ${sec(3, 'Parking Equipment', '0 of 24 items', 'warn', equipCard(6))}</div>
+      <div style="position:sticky;bottom:12px"><div class="card" style="display:flex;align-items:center;gap:18px;padding:12px 18px;box-shadow:0 10px 30px rgba(15,23,42,.14)"><span class="pill ok">Autosaved 10:42</span><span style="color:var(--mut)">People <b style="color:var(--ink)">${mpIn + mpOut}</b></span><span style="color:var(--mut)">Vehicles <b style="color:var(--ink)">${fmt(qtyTotal)}</b></span><span style="color:var(--mut)">Income <b style="color:var(--ink)">${rp(incTotal)}</b></span><div class="sp"><button class="btn r">Cancel</button><button class="btn">Save Draft</button><button class="btn p">Submit</button></div></div></div>`;
+  } }
+];
+
+/* ---------------- shell ---------------- */
+let cur = 0;
+function go() {
+  document.getElementById('stage').innerHTML = OPTIONS[cur].render();
+  document.getElementById('note').innerHTML = OPTIONS[cur].note;
+  document.querySelectorAll('#bar button').forEach((b, i) => b.classList.toggle('on', i === cur));
+}
+OPTIONS.forEach((o, i) => { const b = document.createElement('button'); b.textContent = o.name; b.onclick = () => { cur = i; go(); window.scrollTo(0, 0); }; document.getElementById('bar').appendChild(b); });
+go();
+</script>
+</body>
+</html>

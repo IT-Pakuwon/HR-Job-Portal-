@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Parking view - design options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#be1e4a;--a-soft:#fdecf1;--ink:#111827;--mut:#6b7280;--faint:#9ca3af;--line:#e5e7eb;--bg:#f6f7f9;--ok:#047857;--ok-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fffbeb;--bad:#b91c1c;--bad-bg:#fef2f2;--blue:#1d4ed8;--blue-bg:#eff6ff;--vio:#6d28d9;--vio-bg:#f5f3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+table{border-collapse:collapse;width:100%}
+.num{font-variant-numeric:tabular-nums}
+
+/* mockup toolbar - not part of the design */
+.bar{position:sticky;top:0;z-index:50;background:#0f172a;color:#cbd5e1;display:flex;gap:6px;align-items:center;padding:10px 16px;overflow-x:auto}
+.bar b{color:#fff;margin-right:8px;white-space:nowrap}
+.bar button{padding:7px 13px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;color:#cbd5e1}
+.bar button:hover{color:#fff}
+.bar button.on{background:#fff;color:#0f172a}
+.note{max-width:1240px;margin:14px auto 0;padding:0 16px;color:var(--mut);font-size:13px}
+.note b{color:var(--ink)}
+.stage{max-width:1240px;margin:14px auto 60px;padding:0 16px}
+.opt{display:none}.opt.on{display:block}
+
+/* shared parts */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.gray{background:#f3f4f6;color:#4b5563}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.blue{background:var(--blue-bg);color:var(--blue)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid #d1d5db;background:#fff;color:#374151}
+.btn.pri{background:var(--a);border-color:var(--a);color:#fff}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.sec-h{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid #f1f2f4}
+.sec-h h3{font-size:15px;font-weight:700}
+.sec-h .r{margin-left:auto}
+.ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#f3f4f6;color:#6b7280;font-size:13px}
+th{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:right;padding:10px 20px;background:#fafafa;border-bottom:1px solid #f1f2f4}
+th:first-child,td:first-child{text-align:left}
+td{padding:10px 20px;border-bottom:1px solid #f4f5f7;text-align:right;font-variant-numeric:tabular-nums}
+tr.grp td{background:#fafafa;font-weight:700}
+tr.grp td:first-child{color:var(--ink)}
+td.ind{padding-left:34px;color:#374151}
+tfoot td{font-weight:700;background:#fafafa;border-bottom:0}
+.tag{font-size:10px;font-weight:700;letter-spacing:.04em;background:#f3f4f6;color:#6b7280;border-radius:4px;padding:2px 6px;margin-left:6px}
+.diff-ok{color:var(--ok);font-weight:700}.diff-short{color:var(--bad);font-weight:700}.diff-over{color:var(--warn);font-weight:700}
+.stack>*+*{margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.two>.card{display:flex;flex-direction:column}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Daily Parking · view screen</b>
+  <button class="on" data-o="a">A · Document sheet</button>
+  <button data-o="b">B · Tabs</button>
+  <button data-o="c">C · Side summary</button>
+  <button data-o="d">D · Visual overview</button>
+</div>
+<p class="note" id="note"></p>
+<div class="stage">
+  <div class="opt on" id="o-a"></div>
+  <div class="opt" id="o-b"></div>
+  <div class="opt" id="o-c"></div>
+  <div class="opt" id="o-d"></div>
+</div>
+
+<script>
+/* ---------- sample data (what DPKR261200001 would show) ---------- */
+const D = {
+  doc:'DPKR261200001', status:'Submitted', company:'PSA - PT. PAKUWON SENTOSA ABADI', dept:'Car Park', date:'Sunday, 06 December 2026', day:'Weekend', saved:'2026-12-07 15:34 by bedriamaail',
+  shifts:['Pagi','Siang','Malam'],
+  mp:[
+    {t:'Inhouse', rows:[['Supervisor',[1,1,1],'',''],['Cashier',[4,4,3],'','']]},
+    {t:'Outsource', rows:[['Security',[6,6,6],18,'Sesuai'],['Cleaning',[3,3,2],9,'Kurang 1 shift malam'],['Valet',[10,12,8],28,'Weekend lebih ramai']]}
+  ],
+  qty:[['CAR',[['Casual',812],['Pass',296]]],['Motorcycle',[['Casual',1240],['Pass',402]]],['Box / Truck',[['Casual',34],['Pass',12]]],['Valet',[['Reguler',96],['Selfvalet',21],['VIP/Premium',8]]],['Misc',[['Taxi',44],['Drop Off',130],['Head Count',2410]]]],
+  inc:[['Parkir',[['Car',48200000],['Motorcycle',9300000],['Box / Truck',1150000],['Membership',6800000],['Smartcard',2100000],['Ganti Nopol',450000]]],['Valet',[['Reguler',9600000],['Selfvalet',1050000],['VIP/Premium',1600000]]]],
+  stat:[['< 1 jam',[310,120,8,520,60]],['1 - 2 jam',[260,98,10,410,72]],['2 - 4 jam',[180,60,9,220,90]],['> 4 jam',[62,18,7,90,180]]],
+  statCols:['CAR Casual','CAR Pass','Truck Casual','Motor Casual','Motor Pass'],
+  eq:[['Gate Barrier',12,11,1,'1 unit patah arm'],['Ticket Dispenser',6,6,0,''],['CCTV',40,38,2,'Menunggu vendor'],['Pay Station',4,4,0,'']],
+  lot:'1.850'
+};
+const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+const sum = a => a.reduce((x,y)=>x+y,0);
+const people = sum(D.mp.flatMap(g=>g.rows.map(r=>sum(r[1]))));
+const qtyTot = sum(D.qty.flatMap(g=>g[1].map(i=>i[1])).filter((_,i)=>true).slice(0,-1)) ; // head count excluded below
+const qtyAll = sum(D.qty.flatMap(g=>g[1].map(i=>i[1])));
+const incTot = sum(D.inc.flatMap(g=>g[1].map(i=>i[1])));
+const rusak = sum(D.eq.map(e=>e[3]));
+
+/* ---------- block renderers ---------- */
+const head = (icon,title,right='') => `<div class="sec-h"><span class="ico">${icon}</span><h3>${title}</h3><span class="r">${right}</span></div>`;
+function manpower(){
+  return D.mp.map(g=>{
+    const out=g.t==='Outsource';
+    const act=r=>sum(r[1]);
+    const gs=sum(g.rows.map(act)), ge=out?sum(g.rows.map(r=>r[2])):0;
+    const dc=x=>x===0?'diff-ok':x<0?'diff-short':'diff-over', sg=x=>x>0?'+'+x:x;
+    return `<div style="border-top:1px solid #f1f2f4"><div style="padding:14px 20px 8px;display:flex;gap:10px;align-items:center"><b>${g.t}</b><span style="color:var(--faint);font-size:12px">${g.rows.length} positions</span>
+      <span class="chip gray" style="margin-left:auto">Actual <b>${gs}</b></span>${out?`<span class="chip gray">Existing <b>${ge}</b></span><span class="chip ${gs-ge===0?'ok':gs-ge<0?'bad':'warn'}">Diff <b>${sg(gs-ge)}</b></span>`:''}</div>
+      <table><thead><tr><th>Position</th>${D.shifts.map(s=>`<th>${s}</th>`).join('')}<th>Actual</th>${out?'<th>Existing</th><th>Diff</th>':''}<th style="text-align:left">Comment</th></tr></thead><tbody>
+      ${g.rows.map(r=>`<tr><td>${r[0]}</td>${r[1].map(v=>`<td>${v}</td>`).join('')}<td><b>${act(r)}</b></td>${out?`<td>${r[2]}</td><td class="${dc(act(r)-r[2])}">${sg(act(r)-r[2])}</td>`:''}<td style="text-align:left;color:var(--mut)">${r[3]||'-'}</td></tr>`).join('')}
+      </tbody></table></div>`;}).join('');
+}
+function tree(data,money){
+  const f=v=>money?rp(v):v;
+  return `<table><thead><tr><th>Item</th><th>${money?'Amount':'Qty'}</th></tr></thead><tbody>${data.map(g=>`<tr class="grp"><td>${g[0]}</td><td>${f(sum(g[1].map(i=>i[1])))}</td></tr>${g[1].map(i=>`<tr><td class="ind">${i[0]}${money&&i[0]!=='VIP/Premium'&&g[0]!=='Parkir'||false?'':''}</td><td>${f(i[1])}</td></tr>`).join('')}`).join('')}</tbody>
+  <tfoot><tr><td>TOTAL</td><td>${f(sum(data.flatMap(g=>g[1].map(i=>i[1]))))}</td></tr></tfoot></table>`;
+}
+function stat(){
+  return `<table><thead><tr><th>Duration</th>${D.statCols.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr></thead><tbody>${D.stat.map(r=>`<tr><td>${r[0]}</td>${r[1].map(v=>`<td>${v}</td>`).join('')}<td><b>${sum(r[1])}</b></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Total</td>${D.statCols.map((_,i)=>`<td>${sum(D.stat.map(r=>r[1][i]))}</td>`).join('')}<td>${sum(D.stat.flatMap(r=>r[1]))}</td></tr></tfoot></table>`;
+}
+function equip(){
+  return `<table><thead><tr><th>Item</th><th>Total</th><th>Baik</th><th>Rusak</th><th style="text-align:left">Keterangan</th></tr></thead><tbody>${D.eq.map(e=>`<tr><td>${e[0]}</td><td><b>${e[1]}</b></td><td>${e[2]}</td><td class="${e[3]?'diff-short':''}">${e[3]}</td><td style="text-align:left;color:var(--mut)">${e[4]||'-'}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Total</td><td>${sum(D.eq.map(e=>e[1]))}</td><td>${sum(D.eq.map(e=>e[2]))}</td><td>${rusak}</td><td></td></tr></tfoot></table>`;
+}
+const S={
+  mp:()=>`<div class="card">${head('<i>👥</i>','Man Power',`<span class="chip ok">${people} people</span>`)}${manpower()}</div>`,
+  qty:()=>`<div class="card">${head('🚗','Quantity',`<span class="chip gray">${qtyAll.toLocaleString('id-ID')}</span>`)}${tree(D.qty,false)}</div>`,
+  inc:()=>`<div class="card">${head('Rp','Income',`<span class="chip ok">${rp(incTot)}</span>`)}${tree(D.inc,true)}</div>`,
+  stat:()=>`<div class="card">${head('▤','Statistik Lama Parkir',`<span style="color:var(--mut);font-size:13px">Total lot (${D.day}): <b style="color:var(--ink)">${D.lot}</b></span>`)}${stat()}</div>`,
+  eq:()=>`<div class="card">${head('⚙','Parking Equipment',`<span class="chip ${rusak?'bad':'ok'}">${rusak} rusak</span>`)}${equip()}</div>`
+};
+const meta=()=>`<span>🏢 ${D.company}</span><span>🗂 ${D.dept}</span><span>📅 ${D.date}</span>`;
+const actions=`<a class="btn">← Back to list</a>`;
+
+/* ---------- A: document sheet ---------- */
+document.getElementById('o-a').innerHTML=`
+<div class="stack">
+  <div class="card" style="padding:20px 24px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+    <div style="flex:1;min-width:280px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 class="mono" style="font-size:22px;letter-spacing:.03em">${D.doc}</h1><span class="chip ok"><span class="dot"></span>${D.status}</span><span class="chip warn">${D.day}</span></div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:10px;color:#4b5563;font-size:13px">${meta()}</div>
+      <p style="margin-top:8px;font-size:12px;color:var(--faint)">Last saved ${D.saved}</p>
+    </div>${actions}
+  </div>
+  <div class="card" style="display:grid;grid-template-columns:repeat(5,1fr)">
+    ${[['People',people],['Quantity',qtyAll.toLocaleString('id-ID')],['Income',rp(incTot)],['Total lot',D.lot],['Equipment rusak',rusak]].map((k,i)=>`<div style="padding:14px 20px;${i?'border-left:1px solid #f1f2f4':''}"><div class="lbl">${k[0]}</div><div class="num" style="font-size:20px;font-weight:700;margin-top:2px">${k[1]}</div></div>`).join('')}
+  </div>
+  <div style="position:sticky;top:50px;z-index:5;background:var(--bg);padding:4px 0"><div class="card" style="display:flex;gap:4px;padding:6px;overflow-x:auto">
+    ${['Man Power','Quantity & Income','Statistik & Lot','Equipment'].map((t,i)=>`<a style="padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;${i===0?'background:var(--a-soft);color:var(--a)':'color:var(--mut)'}">${t}</a>`).join('')}
+  </div></div>
+  ${S.mp()}
+  <div class="two">${S.qty()}${S.inc()}</div>
+  ${S.stat()}${S.eq()}
+</div>`;
+
+/* ---------- B: tabs ---------- */
+const tabs=[['Man Power',S.mp,people],['Quantity & Income',()=>`<div class="two">${S.qty()}${S.inc()}</div>`,''],['Statistik & Lot',S.stat,''],['Equipment',S.eq,rusak+' rusak']];
+document.getElementById('o-b').innerHTML=`
+<div class="stack">
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:18px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 class="mono" style="font-size:20px">${D.doc}</h1><span class="chip ok"><span class="dot"></span>${D.status}</span></div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;color:#4b5563;font-size:13px">${meta()}</div></div>${actions}
+    </div>
+    <div style="display:flex;gap:2px;padding:0 16px;border-top:1px solid #f1f2f4;overflow-x:auto" id="b-tabs"></div>
+  </div>
+  <div id="b-body"></div>
+</div>`;
+function bTab(i){
+  document.getElementById('b-tabs').innerHTML=tabs.map((t,k)=>`<button data-k="${k}" style="padding:13px 16px;font-size:14px;font-weight:600;white-space:nowrap;border-bottom:2px solid ${k===i?'var(--a)':'transparent'};color:${k===i?'var(--a)':'var(--mut)'}">${t[0]}${t[2]!==''?` <span class="chip gray" style="height:20px;margin-left:6px">${t[2]}</span>`:''}</button>`).join('');
+  document.getElementById('b-body').innerHTML=tabs[i][1]();
+  document.querySelectorAll('#b-tabs button').forEach(b=>b.onclick=()=>bTab(+b.dataset.k));
+}
+bTab(0);
+
+/* ---------- C: side summary ---------- */
+document.getElementById('o-c').innerHTML=`
+<div style="display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start" class="cgrid">
+  <aside class="card" style="position:sticky;top:60px;padding:20px">
+    <div class="lbl">Document</div>
+    <h1 class="mono" style="font-size:18px;margin:4px 0 8px">${D.doc}</h1>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok"><span class="dot"></span>${D.status}</span><span class="chip warn">${D.day}</span></div>
+    <dl style="margin-top:16px;font-size:13px;display:grid;gap:12px">
+      <div><dt class="lbl">Company</dt><dd style="margin-top:2px;font-weight:600">${D.company}</dd></div>
+      <div><dt class="lbl">Department</dt><dd style="margin-top:2px;font-weight:600">${D.dept}</dd></div>
+      <div><dt class="lbl">Report date</dt><dd style="margin-top:2px;font-weight:600">${D.date}</dd></div>
+      <div><dt class="lbl">Last saved</dt><dd style="margin-top:2px;color:var(--mut)">${D.saved}</dd></div>
+    </dl>
+    <hr style="border:0;border-top:1px solid #f1f2f4;margin:16px 0">
+    ${[['People',people],['Quantity',qtyAll.toLocaleString('id-ID')],['Income',rp(incTot)],['Total lot',D.lot],['Rusak',rusak]].map(k=>`<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px"><span style="color:var(--mut)">${k[0]}</span><b class="num">${k[1]}</b></div>`).join('')}
+    <hr style="border:0;border-top:1px solid #f1f2f4;margin:16px 0">
+    <nav style="display:grid;gap:2px;font-size:13px;font-weight:600">${['Man Power','Quantity','Income','Statistik Lama Parkir','Parking Equipment'].map((t,i)=>`<a style="padding:7px 10px;border-radius:8px;${i===0?'background:var(--a-soft);color:var(--a)':'color:var(--mut)'}">${t}</a>`).join('')}</nav>
+    <a class="btn" style="width:100%;justify-content:center;margin-top:16px">← Back to list</a>
+  </aside>
+  <div class="stack">${S.mp()}<div class="two">${S.qty()}${S.inc()}</div>${S.stat()}${S.eq()}</div>
+</div>
+<style>@media(max-width:1000px){.cgrid{grid-template-columns:1fr!important}.cgrid aside{position:static!important}}</style>`;
+
+/* ---------- D: visual overview ---------- */
+const bar=(label,val,max,col)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${label}</span><b class="num">${typeof val==='number'&&val>100000?rp(val):val}</b></div><div style="height:6px;background:#f1f2f4;border-radius:99px;margin-top:5px"><div style="height:100%;width:${Math.max(3,val/max*100)}%;background:${col};border-radius:99px"></div></div></div>`;
+const qtyGroups=D.qty.slice(0,4).map(g=>[g[0],sum(g[1].map(i=>i[1]))]);
+const incGroups=D.inc.map(g=>[g[0],sum(g[1].map(i=>i[1]))]);
+const shiftTot=D.shifts.map((s,i)=>sum(D.mp.flatMap(g=>g.rows.map(r=>r[1][i]))));
+document.getElementById('o-d').innerHTML=`
+<div class="stack">
+  <div class="card" style="padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <span class="ico" style="width:46px;height:46px;font-size:20px;background:var(--a-soft);color:var(--a)">P</span>
+    <div style="flex:1;min-width:260px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 class="mono" style="font-size:20px">${D.doc}</h1><span class="chip ok"><span class="dot"></span>${D.status}</span><span class="chip warn">${D.day}</span></div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;color:#4b5563;font-size:13px">${meta()}</div></div>${actions}
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" class="dgrid">
+    <div class="card" style="padding:18px 20px"><div class="lbl">People on duty</div><div class="num" style="font-size:30px;font-weight:700;margin:4px 0 8px">${people}</div>
+      ${D.shifts.map((s,i)=>bar(s,shiftTot[i],Math.max(...shiftTot),'#3b82f6')).join('')}</div>
+    <div class="card" style="padding:18px 20px"><div class="lbl">Vehicles</div><div class="num" style="font-size:30px;font-weight:700;margin:4px 0 8px">${sum(qtyGroups.map(g=>g[1])).toLocaleString('id-ID')}</div>
+      ${qtyGroups.map(g=>bar(g[0],g[1],Math.max(...qtyGroups.map(x=>x[1])),'#7c3aed')).join('')}</div>
+    <div class="card" style="padding:18px 20px"><div class="lbl">Income</div><div class="num" style="font-size:24px;font-weight:700;margin:8px 0 8px">${rp(incTot)}</div>
+      ${incGroups.map(g=>bar(g[0],g[1],incTot,'#059669')).join('')}</div>
+    <div class="card" style="padding:18px 20px"><div class="lbl">Equipment</div><div class="num" style="font-size:30px;font-weight:700;margin:4px 0 8px">${sum(D.eq.map(e=>e[2]))}<span style="font-size:14px;color:var(--faint);font-weight:500"> / ${sum(D.eq.map(e=>e[1]))} baik</span></div>
+      ${D.eq.filter(e=>e[3]).map(e=>`<div class="chip bad" style="display:flex;margin:6px 0;height:auto;padding:6px 10px;border-radius:8px">${e[0]}: ${e[3]} rusak</div>`).join('')||'<span class="chip ok">All good</span>'}
+      <div style="margin-top:12px;font-size:13px;color:var(--mut)">Total lot (${D.day}) <b style="color:var(--ink)">${D.lot}</b></div></div>
+  </div>
+  <p class="lbl" style="padding:6px 4px 0">Details</p>
+  ${S.mp()}
+  <div class="two">${S.qty()}${S.inc()}</div>
+  ${S.stat()}${S.eq()}
+</div>
+<style>@media(max-width:1000px){.dgrid{grid-template-columns:1fr 1fr!important}}</style>`;
+
+/* ---------- toolbar ---------- */
+const notes={
+  a:'<b>A · Document sheet</b> - header card, one row of key figures, a sticky section index, everything stacked top to bottom. Closest to what is built now; best for printing / reading as a whole.',
+  b:'<b>B · Tabs</b> - same header, then one section at a time (Man Power, Quantity & Income, Statistik & Lot, Equipment). Short screens, nothing to scroll past.',
+  c:'<b>C · Side summary</b> - a sticky left rail with the document info, key figures and a section index; the tables use the full right side.',
+  d:'<b>D · Visual overview</b> - four small summary cards with bars (people per shift, vehicles, income split, equipment) above the full detail tables.'
+};
+function show(o){document.querySelectorAll('.opt').forEach(e=>e.classList.toggle('on',e.id==='o-'+o));document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.o===o));document.getElementById('note').innerHTML=notes[o];window.scrollTo(0,0)}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>show(b.dataset.o));
+show('a');
+</script>
+</body>
+</html>

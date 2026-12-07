@@ -1,0 +1,118 @@
+<x-app-layout>
+    <x-ts-list-assets />
+    @include('pages.opnonteknik.partials.daily-styles')
+
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntDailyList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.daily.list'), 'urlCreate' => route('opnonteknik.daily.create'), 'urlEdit' => url('editdaily-parking'), 'urlView' => url('viewdaily-parking')]) }})" x-init="init()">
+        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-6">
+            <x-status-card key="all" label="All" icon="📦" tone="all" />
+            <x-status-card key="D" label="Draft" icon="📝" tone="yellow" />
+            <x-status-card key="P" label="On Progress" icon="⏳" tone="blue" />
+            <x-status-card key="C" label="Completed" icon="✅" tone="green" />
+            <x-status-card key="R" label="Rejected" icon="⛔" tone="red" />
+            <x-status-card key="X" label="Cancelled" icon="🚫" tone="all" />
+        </div>
+        <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+            <div class="flex flex-col gap-3 rounded-t-xl border-b border-gray-100 px-5 py-3.5 dark:border-white/[0.06] xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><i class="fa-solid fa-clipboard-list"></i></span>
+                    <div class="min-w-0">
+                        <h2 class="text-base! font-bold tracking-tight text-gray-800 dark:text-gray-100">Daily Parking</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Daily reports per company. Open one to edit it, or add today's report.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch">
+                    <select x-model="lf.cpny" @change="loadList()" x-show="companies.length > 1" class="dd-field h-10">
+                        <option value="">All companies</option>
+                        <template x-for="c in companies" :key="c.cpny_id">
+                            <option :value="c.cpny_id" x-text="c.cpny_id + ' - ' + c.cpny_name"></option>
+                        </template>
+                    </select>
+                    <input type="date" x-model="lf.from" @change="loadList()" class="dd-field h-10" title="From">
+                    <input type="date" x-model="lf.to" @change="loadList()" class="dd-field h-10" title="To">
+                    <button type="button" @click="addNew()" :disabled="!companies.length"
+                        class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-60">
+                        <i class="fa-solid fa-plus mr-2 text-xs"></i>Add
+                    </button>
+                </div>
+            </div>
+            <p x-show="!companies.length" class="p-6 text-center text-sm text-gray-500">No company is assigned to your account.</p>
+            <div class="relative overflow-x-auto" x-ignore>
+                <table id="opntdTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm"></table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function opntDailyList(cfg) {
+            const csrf = document.querySelector('meta[name="csrf-token"]').content;
+            const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
+            const esc = v => $('<div>').text(v === null || v === undefined ? '' : v).html();
+            // kept outside the Alpine state: a reactive proxy around a DataTable breaks it
+            let dt = null;
+            let listRows = [];
+
+            return {
+                f: { status: 'all' }, counts: { all: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
+                companies: cfg.companies, today: cfg.today,
+                lf: { cpny: '', from: cfg.monthStart, to: cfg.today },
+
+                init() {
+                    $('#opntdTable').on('click', 'tbody tr', function (e) {
+                        const row = dt && dt.row(this).data();
+                        if (!row) return;
+                        // a Draft opens the editor (the eye opens the view); every other status opens the view
+                        const view = row.status !== 'D' || $(e.target).closest('.js-view').length;
+                        window.location.href = (view ? cfg.urlView : cfg.urlEdit) + '/' + row.eid;
+                    });
+                    this.loadList();
+                },
+                addNew() { window.location.href = cfg.urlCreate; },
+                /* ---------- listing ---------- */
+                async loadList() {
+                    const q = new URLSearchParams({ cpny_id: this.lf.cpny, from: this.lf.from, to: this.lf.to });
+                    const res = await fetch(cfg.urlList + '?' + q, { headers });
+                    listRows = res.ok ? (await res.json()).rows : [];
+                    this.counts = { all: listRows.length, D: 0, P: 0, C: 0, R: 0, X: 0 };
+                    listRows.forEach(r => { if (this.counts[r.status] !== undefined) this.counts[r.status]++; });
+                    this.renderList();
+                },
+                setStatus(key) { this.f.status = key; this.renderList(); },
+                renderList() {
+                    if (dt) { dt.destroy(); dt = null; }
+                    const $t = $('#opntdTable').empty();
+                    const rows = this.f.status === 'all' ? listRows : listRows.filter(r => r.status === this.f.status);
+                    const tone = { D: 'yellow', P: 'blue', C: 'green', R: 'red', X: 'slate' };
+                    const columns = [
+                        { title: 'Doc No', data: 'doc_no', render: (v, type, r) => {
+                            if (type !== 'display') return v;
+                            // Draft: the number opens the edit page and an eye button opens the read-only view; others: the number opens the view
+                            const draft = r.status === 'D';
+                            return '<div class="flex items-center gap-2.5"><span class="' + (draft ? window.listCls.docEdit : window.listCls.doc) + '">' + window.listDocText(esc(v), draft) + '</span>'
+                                + (draft ? '<button type="button" class="js-view ' + window.listCls.view + '" title="View"><i class="fas fa-eye"></i></button>' : '') + '</div>';
+                        } },
+                        { title: 'Date', data: 'report_date', render: (v, type, r) => type === 'display' ? '<span class="font-medium">' + esc(v) + '</span> <span class="text-xs text-gray-400">' + esc(r.day) + '</span>' : v },
+                        { title: 'Company', data: 'company', render: (v, type) => type === 'display' ? esc(v) : v },
+                        { title: 'Department', data: 'department' },
+                        { title: 'Day', data: 'day_type', render: (v, type, r) => type === 'display' ? window.listBadge(v === 'Weekend' ? 'orange' : 'slate', v) + (r.holiday ? ' <span class="text-xs text-gray-400">' + esc(r.holiday) + '</span>' : '') : v },
+                        { title: 'Man Power', data: 'manpower', className: 'text-right tabular-nums' },
+                        { title: 'Status', data: 'status_name', render: (v, type, r) => type === 'display' ? window.listBadge(tone[r.status] || 'slate', v) : v },
+                        { title: 'Saved by', data: 'saved_by', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
+                        { title: 'Saved at', data: 'saved_at', defaultContent: '-', render: (v) => v ? String(v).substring(0, 16) : '-' },
+                    ];
+                    const th = 'px-4 py-3 text-left font-medium';
+                    $t.append('<thead><tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">'
+                        + columns.map(c => '<th class="' + th + '">' + esc(c.title) + '</th>').join('') + '</tr></thead><tbody></tbody>');
+                    dt = $t.DataTable({
+                        data: rows, columns, order: [], pageLength: 10,
+                        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+                        dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
+                        language: { emptyTable: 'No report yet. Use Add to create one.' },
+                        createdRow: (tr, r) => { if (r.status === 'X') $(tr).addClass('opacity-60'); },
+                    });
+                },
+
+            };
+        }
+    </script>
+</x-app-layout>

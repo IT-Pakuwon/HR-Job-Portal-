@@ -44,7 +44,7 @@ class GmReportController extends Controller
     private const VALET_DATASET = 'valet_parking';
 
     // Maps HR company code → valet_parking places_id — 'PSA' (Blok M Plaza) is
-    // intentionally absent, it has no valet service.
+    // intentionally absent, it has no valet service. Valet = AW, EP (KK), GPS only.
     private const VALET_PLACES_MAP = [
         'AW'  => 2,   // Gandaria City
         'EP'  => 1,   // Kota Kasablanka
