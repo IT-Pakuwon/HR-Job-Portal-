@@ -31,10 +31,22 @@
 
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-nowrap">
+
+                <!-- STATUS FILTER (phones): opens the status chips -->
+
+                <button type="button" id="calendarFilterBtn" title="Filter status" aria-label="Filter status"
+
+                    class="relative inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition hover:bg-gray-50 lg:hidden dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
+
+                    <i class="fa-solid fa-filter text-sm"></i>
+
+                    <span id="calendarFilterBadge" class="absolute -right-1 -top-1 hidden h-4 min-w-4 rounded-full bg-blue-600 px-1 text-center text-[0.625rem] font-bold leading-4 text-white"></span>
+
+                </button>
 
                 <button id="toggleList"
-                    class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white">
+                    class="inline-flex h-10 flex-1 items-center justify-center gap-2 lg:flex-none rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white">
 
                     <i class="fa-solid fa-list text-xs"></i>
 
@@ -45,20 +57,14 @@
                 </button>
 
                 @if (auth()->check() && auth()->user()->hasRole('GAACCESS'))
-                    <a href="{{ route('bookingcar.setup.index') }}"
-                        class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
-
-                        <i class="fa-solid fa-gear text-xs"></i>
-
-                        <span>
-                            Booking Car Setup
-                        </span>
-
+                    <a href="{{ route('bookingcar.setup.index') }}" title="Booking Car Setup" aria-label="Booking Car Setup"
+                        class="inline-flex h-10 flex-1 items-center justify-center lg:w-10 lg:flex-none rounded-lg border border-blue-200 bg-blue-50 text-blue-700 transition hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                        <i class="fa-solid fa-gear text-sm"></i>
                     </a>
                 @endif
 
                 <button type="button" id="openCreateBookingModal"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500">
+                    class="inline-flex h-10 w-full items-center justify-center gap-2 lg:w-auto rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500">
 
                     <i class="fa-solid fa-plus text-xs"></i>
 
@@ -79,7 +85,7 @@
             class="fc-skin fc-modern overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f172a] lg:col-span-8">
 
             <div
-                class="flex flex-col gap-4 border-b border-gray-100 px-6 py-5 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between">
+                class="flex flex-col gap-4 border-gray-100 px-0 py-0 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between lg:border-b lg:px-6 lg:py-5">
                 {{-- Status chips (click to show/hide), filled by ga-calendar.js --}}
                 <div id="calendarLegend" class="ga-cal-legend"></div>
             </div>
@@ -1833,7 +1839,7 @@
     <script src="{{ asset('assets/js/bookingcar/request-form.js') }}"></script>
     <script src="{{ asset('assets/js/bookingcar/edit-form.js') }}"></script>
 
-    <script src="{{ asset('assets/js/bookingcar/datalist.js') }}"></script>
+    <script src="{{ asset('assets/js/bookingcar/datalist.js') }}?v={{ filemtime(public_path('assets/js/bookingcar/datalist.js')) }}"></script>
 
     <script src="{{ asset('assets/js/bookingcar/detail-modal.js') }}"></script>
     <script src="{{ asset('assets/js/bookingcar/tracking.js') }}"></script>
@@ -1842,6 +1848,7 @@
 
     <script src="{{ asset('assets/js/bookingcar/process.js') }}"></script>
 
+    <script src="{{ asset('assets/js/mobile-week-strip.js') }}?v={{ filemtime(public_path('assets/js/mobile-week-strip.js')) }}"></script>
     <script src="{{ asset('assets/js/ga-calendar.js') }}?v={{ filemtime(public_path('assets/js/ga-calendar.js')) }}"></script>
     <script src="{{ asset('assets/js/bookingcar/calendar.js') }}?v={{ filemtime(public_path('assets/js/bookingcar/calendar.js')) }}"></script>
 

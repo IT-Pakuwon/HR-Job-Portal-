@@ -63,6 +63,33 @@
 
 
 
+    <!-- MOBILE WEEK STRIP (phones only): pick a day, its events show below -->
+    <div x-show="isMobile" x-cloak class="mb-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700">
+        <div class="mb-2 flex items-center justify-between">
+            <button type="button" @click="shiftWeek(-1)" class="h-8 w-8 rounded-full text-gray-500 active:bg-gray-100 dark:active:bg-gray-700" aria-label="Previous week">‹</button>
+            <button type="button" @click="toggleMonth()" class="text-sm font-semibold text-gray-900 dark:text-white"
+                x-text="stripTitle"></button>
+            <button type="button" @click="shiftWeek(1)" class="h-8 w-8 rounded-full text-gray-500 active:bg-gray-100 dark:active:bg-gray-700" aria-label="Next week">›</button>
+        </div>
+        <div class="grid grid-cols-7 text-center">
+            <template x-for="d in weekDays" :key="d.key">
+                <button type="button" @click="pickDay(d.date)" class="flex flex-col items-center gap-1 py-1">
+                    <span class="text-[0.6875rem] text-gray-500 dark:text-gray-400" x-text="d.label"></span>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl text-base"
+                        :class="d.selected
+                            ? 'bg-sky-100 font-semibold text-sky-700 dark:bg-sky-900/40 dark:text-sky-200'
+                            : (d.today ? 'font-semibold text-red-500' : 'text-gray-800 dark:text-gray-200')"
+                        x-text="d.num"></span>
+                    <span class="h-1 w-1 rounded-full" :class="d.hasEvent ? 'bg-sky-600' : 'bg-transparent'"></span>
+                </button>
+            </template>
+        </div>
+        <div class="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <span x-text="selectedTitle"></span>
+            <button type="button" @click="goToday()" class="font-semibold text-sky-600">Today</button>
+        </div>
+    </div>
+
     <!-- CALENDAR -->
     <div id="calendar"
         class="h-full overflow-hidden rounded-xl dark:[&_.fc-theme-standard_td]:border-gray-700 dark:[&_.fc-theme-standard_th]:border-gray-700">
@@ -356,6 +383,60 @@
             selectedEvent: null,
             hasFocusedMonth: false,
 
+            // mobile week strip state
+            isMobile: window.innerWidth < 768,
+            selected: new Date(),
+            weekStart: null,
+            monthMode: false,
+            eventDays: {},
+
+            key(d) {
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            },
+            startOfWeek(d) {
+                const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // Monday first
+                return x;
+            },
+            get weekDays() {
+                const start = this.weekStart || this.startOfWeek(this.selected);
+                const labels = ['M', 'Tu', 'W', 'Th', 'F', 'Sa', 'Su'];
+                const todayKey = this.key(new Date());
+                const selKey = this.key(this.selected);
+                return labels.map((label, i) => {
+                    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+                    const k = this.key(date);
+                    return {
+                        key: k, date, label, num: date.getDate(),
+                        selected: k === selKey, today: k === todayKey, hasEvent: !!this.eventDays[k],
+                    };
+                });
+            },
+            get stripTitle() {
+                return this.selected.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+            },
+            get selectedTitle() {
+                return this.selected.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            },
+            pickDay(date) {
+                this.selected = date;
+                this.weekStart = this.startOfWeek(date);
+                if (this.monthMode) { this.monthMode = false; this.calendar.changeView('listDay', date); }
+                else this.calendar.gotoDate(date);
+            },
+            shiftWeek(n) {
+                const start = this.weekStart || this.startOfWeek(this.selected);
+                // keep the same weekday selected in the new week
+                const sel = new Date(this.selected.getFullYear(), this.selected.getMonth(), this.selected.getDate() + 7 * n);
+                this.weekStart = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * n);
+                this.pickDay(sel);
+            },
+            goToday() { this.pickDay(new Date()); },
+            toggleMonth() {
+                this.monthMode = !this.monthMode;
+                this.calendar.changeView(this.monthMode ? 'dayGridMonth' : 'listDay', this.selected);
+            },
+
             editingTaskId: null,
 
             toast: {
@@ -445,7 +526,14 @@
                 this.calendar = new FullCalendar.Calendar(
                     document.getElementById('calendar'), {
                         // initialView: window.innerWidth < 768 ? 'timeGridDay' : 'timeGridWeek',
-                        initialView: 'listWeek',
+                        // phones: week strip above + selected day's events as cards (listDay)
+                        initialView: this.isMobile ? 'listDay' : 'listWeek',
+                        noEventsContent: 'No events this day',
+                        eventsSet: (evts) => {
+                            const map = {};
+                            evts.forEach(e => { if (e.start) map[this.key(e.start)] = true; });
+                            this.eventDays = map;
+                        },
 
                         // ✅ OPEN ON TODAY
                         initialDate: now,
@@ -461,7 +549,7 @@
                         nowIndicator: true,
                         scrollTime: now.toTimeString().slice(0, 8),
 
-                        headerToolbar: {
+                        headerToolbar: this.isMobile ? false : {
                             left: 'prev,next today',
                             center: 'title',
                             right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'

@@ -1173,6 +1173,11 @@ class MeetingController extends Controller
 
     protected function isZoomMeeting($meeting): bool
     {
+        // Booked without an accessory: the stored Zoom data / join URL is the only signal.
+        if (!empty($meeting->zoom_id) || stripos((string) $meeting->msteams_join_url, 'zoom.us/') !== false) {
+            return true;
+        }
+
         $accIds = collect(explode(',', (string) $meeting->acc_id))
             ->map(fn ($x) => trim($x))
             ->filter()

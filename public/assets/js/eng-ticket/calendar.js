@@ -109,6 +109,12 @@ const EngTicketCalendar = {
         const calendarEl = document.getElementById('ticketCalendar');
         if (!calendarEl) return;
 
+        const strip = MobileWeekStrip.create({
+            el:      calendarEl,
+            getDays: () => EngTicketCalendar.state.events.map((e) => String(e.start).slice(0, 10)),
+        });
+        EngTicketCalendar.state.strip = strip;
+
         EngTicketCalendar.state.calendar = new FullCalendar.Calendar(calendarEl, {
             initialView:     'dayGridMonth',
             headerToolbar:   {
@@ -116,6 +122,7 @@ const EngTicketCalendar = {
                 center: 'title',
                 right:  'dayGridMonth,timeGridWeek',
             },
+            ...(strip ? strip.options : {}),
             height:          'auto',
             contentHeight:   'auto',
             editable:        false,
@@ -144,6 +151,7 @@ const EngTicketCalendar = {
             },
         });
 
+        strip?.attach(EngTicketCalendar.state.calendar);
         EngTicketCalendar.state.calendar.render();
     },
 
@@ -161,6 +169,7 @@ const EngTicketCalendar = {
             EngTicketCalendar.state.events = EngTicketCalendar.convertToEvents(items);
             EngTicketCalendar.updateStatusFilterCounts();
             EngTicketCalendar.state.calendar.refetchEvents();
+            EngTicketCalendar.state.strip?.refresh();
         } catch (err) {
             console.error('[EngTicketCalendar] loadEvents error:', err);
         } finally {

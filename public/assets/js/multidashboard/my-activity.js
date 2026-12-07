@@ -205,6 +205,23 @@
                     this.loadMsgs(1);
                 },
 
+                // "From Others" shows unread comments only: opening one (or Mark all read) hides it.
+                async markMsgsRead(ids, all = false) {
+                    try {
+                        const r = await fetch(cfg.messagesUrl.replace(/\/?$/, '') + '/read', {
+                            method: 'POST', credentials: 'same-origin',
+                            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+                            body: JSON.stringify({ ids, all }),
+                        });
+                        if (!r.ok) return;
+                    } catch (e) { return; }
+                    if (all) return this.loadMsgs(1);
+                    const gone = this.msgs.filter(m => ids.includes(m.id)).length;
+                    this.msgs = this.msgs.filter(m => !ids.includes(m.id));
+                    this.msgPg.total = Math.max(0, this.msgPg.total - gone);
+                },
+                openMsg(m) { if (this.msgScope === 'others') this.markMsgsRead([m.id]); },
+
                 async loadMsgs(page = 1) {
                     this.msgsLoading = true;
                     const scope = this.msgScope;

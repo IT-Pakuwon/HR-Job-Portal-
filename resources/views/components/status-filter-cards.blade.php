@@ -56,7 +56,7 @@
     $n = is_array($custom) ? count($custom) : count($cards) + (!is_null($allList) ? 1 : 0) + (!is_null($wo) ? 1 : 0);
 @endphp
 
-<div {{ $attributes->merge(['class' => ($cols[$n] ?? 'xl:grid-cols-6') . ' grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3']) }}>
+<div data-status-group {{ $attributes->merge(['class' => ($cols[$n] ?? 'xl:grid-cols-6') . ' grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3']) }}>
     @if (is_array($custom))
         @foreach ($custom as $c)
             @php [$attrs, $label, $icon, $tone, $value, $isActive] = $c; @endphp

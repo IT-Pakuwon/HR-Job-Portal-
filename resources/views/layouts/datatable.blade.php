@@ -1834,9 +1834,22 @@ Cells are tagged by the script in layouts/app (table.dt-cards, td.dt-c / dt-titl
         table.dt-cards > tbody > tr > td.dt-title > div { gap: 8px !important; }
         table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { flex: 1 1 auto; justify-content: flex-start; min-width: 0 !important; height: 40px !important; border-radius: 10px !important; padding: 0 14px !important; font-size: .875rem !important; }
         /* tapping a card tints it light blue (row hover); keep the DocID pill white + outlined so it never blends into the card */
-        table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { background: #fff !important; border: 1px solid var(--color-sky-200) !important; }
         table.dt-cards > tbody > tr:hover > td.dt-title > div > a:first-child { border-color: var(--color-sky-300) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
-        .dark table.dt-cards > tbody > tr > td.dt-title > div > a:first-child { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .14) !important; }
+        /* Doc ID pill (link directly in the cell, or first link inside a wrapper div when there are edit/view buttons):
+           solid theme colour from the start so it stands out from the card's tint; a shade darker while the card is pressed / open */
+        table.dt-cards > tbody > tr > td.dt-title > a, table.dt-cards > tbody > tr > td.dt-title > div > a:first-child {
+            background: var(--color-sky-600) !important; border: 1px solid var(--color-sky-600) !important; color: #fff !important;
+            box-shadow: 0 2px 8px -3px color-mix(in srgb, var(--color-sky-600) 55%, transparent);
+            transition: background-color .22s ease, border-color .22s ease, color .22s ease, box-shadow .22s ease, transform .15s ease;
+        }
+        table.dt-cards > tbody > tr > td.dt-title > a { height: 40px !important; border-radius: 10px !important; padding: 0 14px !important; font-size: .875rem !important; }
+        table.dt-cards > tbody > tr > td.dt-title > a *, table.dt-cards > tbody > tr > td.dt-title > div > a:first-child * { color: #fff !important; }
+        table.dt-cards > tbody > tr:is(:active, :hover, .dt-open) > td.dt-title > a,
+        table.dt-cards > tbody > tr:is(:active, :hover, .dt-open) > td.dt-title > div > a:first-child {
+            background: var(--color-sky-700) !important; border-color: var(--color-sky-700) !important;
+            box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--color-sky-700) 65%, transparent);
+        }
+        table.dt-cards > tbody > tr:active > td.dt-title > a, table.dt-cards > tbody > tr:active > td.dt-title > div > a:first-child { transform: scale(.98); }
         table.dt-cards > tbody > tr > td.dt-title > div > :is(a, button):not(:first-child) { flex: 0 0 40px; width: 40px !important; height: 40px !important; border-radius: 10px !important; }
         /* file cell (tile + name): the name block takes the free width, never a 40px icon-button box */
         table.dt-cards > tbody > tr > td.dt-title > div.ma-fcell { min-width: 0 !important; align-items: center; gap: 12px !important; }
@@ -1860,7 +1873,26 @@ Cells are tagged by the script in layouts/app (table.dt-cards, td.dt-c / dt-titl
         }
         table.dt-cards > tbody > tr > td.dt-actions::before { content: none; }
 
-        table.dt-cards > tbody > tr.dt-collapsible:not(.dt-open) > td.dt-extra { display: none !important; }
+        /* expand / collapse: extra fields slide + fade instead of popping in (a tap anywhere on the card toggles it).
+           selectors repeat the :not()s of the card polish rule so its padding / dashed border don't leave a gap while collapsed */
+        table.dt-cards > tbody > tr.dt-collapsible > td.dt-c.dt-extra:not(.dt-title):not(.dt-actions):not(.dt-check) {
+            display: block !important; overflow: hidden; max-height: 0; min-height: 0 !important; opacity: 0; transform: translateY(-4px);
+            padding-top: 0 !important; padding-bottom: 0 !important; border-bottom-width: 0 !important; pointer-events: none;
+            transition: max-height .34s cubic-bezier(.4, 0, .2, 1), opacity .22s ease, transform .3s ease,
+                        padding .34s cubic-bezier(.4, 0, .2, 1), border-width .34s ease;
+        }
+        table.dt-cards > tbody > tr.dt-collapsible.dt-open > td.dt-c.dt-extra:not(.dt-title):not(.dt-actions):not(.dt-check) {
+            max-height: 14rem; opacity: 1; transform: none; pointer-events: auto;
+            padding-top: 9px !important; padding-bottom: 9px !important; border-bottom-width: 1px !important;
+            transition-delay: 0s, .06s, .06s, 0s, 0s;
+        }
+        table.dt-cards > tbody > tr.dt-collapsible { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease; }
+        table.dt-cards > tbody > tr.dt-collapsible:active { transform: scale(.985); }
+        table.dt-cards > tbody > tr.dt-collapsible::after { transition: background-color .2s ease, color .2s ease; }
+        table.dt-cards > tbody > tr.dt-collapsible.dt-open { border-color: var(--color-sky-200); box-shadow: 0 2px 6px rgba(15, 23, 42, .06), 0 14px 28px -14px color-mix(in srgb, var(--color-sky-600) 28%, transparent); }
+        @media (prefers-reduced-motion: reduce) {
+            table.dt-cards > tbody > tr.dt-collapsible > td.dt-extra, table.dt-cards > tbody > tr.dt-collapsible { transition: none !important; }
+        }
         table.dt-cards > tbody > tr.dt-collapsible::after {
             content: 'View more  \25BE'; display: block; order: 90; margin-top: 6px; padding: 11px 0 2px;
             border-top: 1px solid #eef2f6; text-align: center; font-size: .75rem; font-weight: 600; letter-spacing: .02em;
