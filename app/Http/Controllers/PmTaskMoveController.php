@@ -236,16 +236,9 @@ class PmTaskMoveController extends Controller
 
         // Root lands in the picked column; subtasks keep a same-named
         // column if the destination has one, else follow the root.
-        $byName = $destStatuses->keyBy(fn ($s) => strtolower(trim($s->status_name)));
-        $srcStatusNames = $from['status']::where($from['scope_col'], $fromId)->pluck('status_name', 'status_id');
-        $statusFor = function ($row) use ($root, $request, $byName, $srcStatusNames) {
-            if ($row->task_id === $root->task_id) {
-                return $request->status_id;
-            }
-            $name = strtolower(trim((string) $srcStatusNames->get($row->status_id)));
-
-            return $byName->get($name)?->status_id ?? $request->status_id;
-        };
+        // Subtasks always sit in their parent's column, so the whole subtree
+        // follows the root.
+        $statusFor = fn ($row) => $request->status_id;
 
         $eligible = $this->eligibleUsernames($toType, $toId);
         $username = Auth::user()->username;
