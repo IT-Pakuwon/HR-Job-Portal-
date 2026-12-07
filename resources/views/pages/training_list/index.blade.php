@@ -2228,7 +2228,7 @@
 
                     let registerBtnHtml = '';
                     if (openSchedules.length > 0) {
-                        const anyAvailable = openSchedules.some((s) => s.eligible_companies.some((c) => c.available > 0));
+                        const anyAvailable = openSchedules.some((s) => schedHasFreeEntry(s) || s.eligible_companies.some((c) => c.available > 0));
                         const btnCls = anyAvailable ? 'bg-gray-900 hover:bg-gray-700 dark:bg-white dark:text-gray-900' : 'bg-sky-600 hover:bg-sky-500 text-white';
                         const btnText = anyAvailable ? 'Register' : 'Join Waiting List';
                         registerBtnHtml = `<button class="registerBtn rounded-lg px-3 py-1.5 text-sm font-semibold text-white ${btnCls}" data-docid="${r.docid}">${btnText}</button>`;
@@ -2292,6 +2292,12 @@
         }
 
         let initialEidHandled = false;
+
+        // Only in-person seats use the company quota. An ONLINE date has no
+        // seat limit at all; a HYBRID date's quota applies to Offline picks
+        // only, so Online can always register.
+        const schedMode = (s) => String(s.mode || '').toUpperCase();
+        const schedHasFreeEntry = (s) => ['ONLINE', 'HYBRID'].includes(schedMode(s));
 
         function capacityBar(c) {
             const used = (c.reserved || 0) + (c.used || 0);
@@ -2371,9 +2377,12 @@
                     const month = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
                     const year = d.getFullYear();
 
-                    const quotaHtml = s.eligible_companies.length
-                        ? s.eligible_companies.map((c) => capacityBar(c)).join('')
-                        : '<p class="text-sm text-gray-400">Not available for your company</p>';
+                    const quotaHtml = !s.eligible_companies.length
+                        ? '<p class="text-sm text-gray-400">Not available for your company</p>'
+                        : schedMode(s) === 'ONLINE'
+                            ? '<p class="text-sm text-gray-400">Online — no seat limit</p>'
+                            : (schedMode(s) === 'HYBRID' ? '<p class="text-sm text-gray-400">Seats below are for Offline attendance only; Online has no limit.</p>' : '')
+                                + s.eligible_companies.map((c) => capacityBar(c)).join('');
 
                     let actionHtml;
                     if (s.my_status) {
@@ -2404,7 +2413,7 @@
                         // colleague's might.
                         actionHtml = `<button class="registerColleagueScheduleBtn rounded-lg px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-500" data-id="${s.id}" data-docid="${training.docid}">👥 Register Colleague</button>`;
                     } else {
-                        const anyAvailable = s.eligible_companies.some((c) => c.available > 0);
+                        const anyAvailable = schedHasFreeEntry(s) || s.eligible_companies.some((c) => c.available > 0);
                         const btnCls = anyAvailable ? 'bg-gray-900 hover:bg-gray-700 dark:bg-white dark:text-gray-900' : 'bg-sky-600 hover:bg-sky-500 text-white';
                         const btnText = anyAvailable ? 'Register' : 'Join Waiting List';
                         actionHtml = `<button class="registerScheduleBtn rounded-lg px-4 py-2 text-sm font-semibold text-white ${btnCls}" data-id="${s.id}" data-docid="${training.docid}">${btnText}</button>`;
@@ -2812,6 +2821,10 @@
                 const anyAvail = totalAvail > 0;
                 const availLabel = !s.eligible_companies.length
                     ? '<span style="color:#9ca3af;">Not for your company</span>'
+                    : schedMode(s) === 'ONLINE'
+                        ? '<span style="color:#15803d;">🟢 Online · no seat limit</span>'
+                    : schedMode(s) === 'HYBRID' && !anyAvail
+                        ? '<span style="color:#15803d;">🟢 Online open · offline full</span>'
                     : anyAvail
                         ? `<span style="color:#15803d;">🟢 ${totalAvail} seats left</span>`
                         : '<span style="color:#b45309;">🟡 Waitlist only</span>';

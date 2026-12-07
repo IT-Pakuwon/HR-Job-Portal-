@@ -289,8 +289,33 @@ class TrainingSessionController extends Controller
             'dates.*.ext_speaker_name.*' => 'nullable|string|max:80',
             'quota' => 'required|array|min:1',
             'quota.*.cpny_id' => ['required', 'string', 'max:10', $this->quotaCompanyRule()],
-            'quota.*.quota_pax' => 'required|integer|min:1',
+            'quota.*.quota_pax' => 'required|integer|min:0',
         ];
+    }
+
+    /**
+     * Quota qty is only meaningful for in-person seats. When every date is
+     * ONLINE the companies still decide who may register, but nobody needs
+     * a qty (stored as 0); any Offline/Hybrid date still needs a real one.
+     */
+    private function quotaQtyError(Request $request, array $modes): ?\Illuminate\Http\JsonResponse
+    {
+        $allOnline = !empty($modes) && collect($modes)->every(fn ($m) => $m === 'ONLINE');
+
+        if ($allOnline) {
+            return null;
+        }
+
+        foreach ((array) $request->input('quota', []) as $row) {
+            if ((int) ($row['quota_pax'] ?? 0) < 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Quota must be at least 1 for Offline or Hybrid dates',
+                ], 422);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -335,7 +360,7 @@ class TrainingSessionController extends Controller
             'ext_speaker_name.*' => 'nullable|string|max:80',
             'quota' => 'required|array|min:1',
             'quota.*.cpny_id' => ['required', 'string', 'max:10', $this->quotaCompanyRule()],
-            'quota.*.quota_pax' => 'required|integer|min:1',
+            'quota.*.quota_pax' => 'required|integer|min:0',
         ];
     }
 
@@ -593,6 +618,10 @@ class TrainingSessionController extends Controller
 
         $request->validate($this->batchRules($request));
 
+        if ($qtyError = $this->quotaQtyError($request, collect($request->input('dates', []))->pluck('mode')->all())) {
+            return $qtyError;
+        }
+
         $isExtSpeaker = $request->boolean('is_ext_speaker');
 
         foreach ($request->dates as $line => $dateRow) {
@@ -718,6 +747,10 @@ class TrainingSessionController extends Controller
         $schedule = MsLndTrainingDetail::where('training_detail_id', $detail->training_detail_id)->firstOrFail();
 
         $request->validate($this->dateRules($request));
+
+        if ($qtyError = $this->quotaQtyError($request, [$request->input('mode')])) {
+            return $qtyError;
+        }
 
         $isExtSpeaker = $request->boolean('is_ext_speaker');
 
@@ -964,6 +997,7 @@ class TrainingSessionController extends Controller
         $used = [];
 
         TrLndTrainingRegistration::whereIn('schedule_id', $scheduleIds)
+            ->usesSeat()
             ->where(function ($q) {
                 $q->whereNull('status_registration')
                     ->orWhere('status_registration', TrLndTrainingRegistration::REG_STATUS_OFFERED);

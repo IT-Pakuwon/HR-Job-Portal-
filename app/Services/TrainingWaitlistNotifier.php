@@ -111,20 +111,28 @@ class TrainingWaitlistNotifier
             return;
         }
 
-        Mail::send('emails.trainingonlinelink', [
-            'name' => $user->name ?: $user->username,
-            'docid' => $registration->training_regist_id,
-            'training_name' => $trainingName,
-            'schedule_date' => $scheduleDate,
-            'time_label' => $timeLabel,
-            'platform' => $platform,
-            'meeting_link' => $link,
-            'url' => url('/training-list/my/'.Hashids::encode($registration->id)),
-        ], function ($m) use ($to, $registration) {
-            $m->to($to)
-                ->subject($registration->training_regist_id.' - Training Online Link')
-                ->from(config('mail.from.address'), config('app.name'));
-        });
+        // A mail failure must never undo the approval / accept it runs inside.
+        try {
+            Mail::send('emails.trainingonlinelink', [
+                'name' => $user->name ?: $user->username,
+                'docid' => $registration->training_regist_id,
+                'training_name' => $trainingName,
+                'schedule_date' => $scheduleDate,
+                'time_label' => $timeLabel,
+                'platform' => $platform,
+                'meeting_link' => $link,
+                'url' => url('/training-list/my/'.Hashids::encode($registration->id)),
+            ], function ($m) use ($to, $registration) {
+                $m->to($to)
+                    ->subject($registration->training_regist_id.' - Training Online Link')
+                    ->from(config('mail.from.address'), config('app.name'));
+            });
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Online link email failed', [
+                'training_regist_id' => $registration->training_regist_id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**

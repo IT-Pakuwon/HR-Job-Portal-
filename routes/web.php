@@ -609,6 +609,11 @@ Route::middleware(['auth'])->group(function () {
         // registrations regardless of whether they hold that module permission.
         Route::get('/pending-feedback', [TrainingRegistrationController::class, 'pendingFeedback'])->name('training-list.pending-feedback');
 
+        // Same idea: "join your online training" popup, 30 min before start,
+        // scoped to the caller's own approved Online registrations.
+        Route::get('/online-join-reminders', [TrainingRegistrationController::class, 'onlineJoinReminders'])->name('training-list.online-join-reminders');
+        Route::post('/online-join-reminders/{eid}/later', [TrainingRegistrationController::class, 'onlineJoinLater'])->name('training-list.online-join-later');
+
         // Not gated by TRAININGLIST,VIEW — powers the "My Trainings & Stars"
         // panel on the profile page, scoped to the caller's own registrations.
         Route::get('/my-stars', [TrainingRegistrationController::class, 'myTrainingStars'])->name('training-list.my-stars');

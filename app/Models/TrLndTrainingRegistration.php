@@ -112,6 +112,18 @@ class TrLndTrainingRegistration extends Model
         return $link !== '' ? $link : null;
     }
 
+    /**
+     * Rows that count against the company quota. Only people attending in
+     * person do — an ONLINE attendee (Online date, or Hybrid pick) takes no
+     * seat, so they are excluded from every seat/usage count.
+     */
+    public function scopeUsesSeat($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('attendance_mode')->orWhere('attendance_mode', '!=', 'ONLINE');
+        });
+    }
+
     public function scopeApproved($query)
     {
         return $query->where('status', self::STATUS_APPROVED);
