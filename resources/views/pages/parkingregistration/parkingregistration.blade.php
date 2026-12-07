@@ -585,9 +585,20 @@
                 $('#filter_worker_type').val('');
                 $('#filter_jenis_kendaraan').val('');
                 $('#filter_department').val('');
+                $('#masterFilterBox select').trigger('change.select2');
             }
 
             $(document).ready(function () {
+
+                // Styled dropdowns (Select2) for the master filters, same look as the form selects
+                $('#masterFilterBox select').each(function () {
+                    $(this).parent().addClass('sf-field');
+                    $(this).select2({
+                        width: '100%',
+                        minimumResultsForSearch: (this.id === 'filter_jenis_kendaraan') ? Infinity : 8,
+                        dropdownCssClass: 'sf-s2-dropdown'
+                    });
+                });
 
                 $(document).on('change', '.toggleStatus', function () {
                     const $toggle = $(this);

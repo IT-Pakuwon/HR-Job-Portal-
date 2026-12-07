@@ -85,9 +85,9 @@ class PmChatAccess
 
     // Who may Cancel / Archive a Task: the people assigned to it (or, when it
     // has none, to the nearest parent that has), and PROADMINACCESS as the
-    // recovery path. A Task with nobody assigned anywhere up the line falls
-    // back to its creator. $rows = every task of the board (task_id,
-    // parent_task_id, created_by); returns task_id => bool.
+    // recovery path. A Task with nobody assigned anywhere up the line can only
+    // be cancelled/archived by PROADMINACCESS. $rows = every task of the board
+    // (task_id, parent_task_id); returns task_id => bool.
     public static function manageMap(string $doctype, Collection $rows, ?User $user, ?Collection $assigned = null): Collection
     {
         $byId = $rows->keyBy('task_id');
@@ -110,7 +110,8 @@ class PmChatAccess
                 }
             }
 
-            return $me !== '' && strtolower(trim((string) $task->created_by)) === $me;
+            // Nobody assigned anywhere up the line: only the admin (above).
+            return false;
         });
     }
 

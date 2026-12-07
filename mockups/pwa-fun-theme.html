@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PWA fun theme options</title>
+<style>
+:root{
+  --s50:#f0f9ff;--s100:#e0f2fe;--s200:#bae6fd;--s300:#7dd3fc;--s400:#38bdf8;--s500:#0ea5e9;--s600:#0284c7;--s700:#0369a1;--s900:#0c4a6e;
+  --ink:#0f172a;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:#e5e7eb;padding:24px;color:var(--ink)}
+h1{font-size:18px;margin-bottom:4px}
+p.note{font-size:13px;color:#475569;margin-bottom:20px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px}
+.col h2{font-size:14px}
+.col small{font-size:12px;color:#475569;max-width:340px}
+.phone{width:340px;height:700px;border-radius:36px;border:8px solid #0f172a;overflow:hidden;position:relative;display:flex;flex-direction:column;padding:44px 14px 0}
+.phone .scroll{flex:1;overflow:hidden}
+.hello{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(#f9a8d4,#f472b6);flex:none}
+.hello small{display:block;font-size:11px}
+.hello b{font-size:15px;line-height:1.1;display:block}
+.bell{margin-left:auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:9px;font-size:12px;font-weight:700}
+.ic{width:28px;height:28px;display:grid;place-items:center;font-size:14px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 6px;margin-bottom:10px;text-align:center;font-size:10px;font-weight:700}
+.tiles .ic{width:40px;height:40px;margin:0 auto 4px;font-size:18px}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search div{flex:1;padding:10px 14px;font-size:12px;color:#64748b}
+.search span{width:38px;display:grid;place-items:center}
+.card{padding:10px;margin-bottom:9px;position:relative}
+.card .top{display:flex;align-items:center;gap:8px}
+.badge{width:34px;height:34px;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.card b{font-size:13px;display:block}.card small{font-size:10px;opacity:.6;font-weight:700}
+.track{margin-left:auto;font-size:11px;font-weight:800;padding:6px 12px}
+.card p{font-size:10.5px;margin:8px 0 6px;opacity:.8}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:10px}
+.pill{font-size:10px;font-weight:800;padding:3px 9px}
+.nav{display:flex;justify-content:space-around;align-items:center;padding:8px 4px 10px;margin:0 -4px 10px;font-size:9.5px;font-weight:700;text-align:center;position:relative}
+.nav i{display:block;font-style:normal;font-size:16px}
+.home{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:22px;margin-top:-26px}
+
+/* A — playful flat */
+.A{background:var(--s100)}
+.A .av{border:3px solid #fff}
+.A .bell{background:#fff;border:2px solid var(--s200)}
+.A .chip{background:#fff;border-radius:16px;border:2px solid var(--s200)}
+.A .ic{border-radius:10px;color:#fff}
+.A .tiles{background:#fff;border-radius:20px;border:2px solid var(--s200)}
+.A .tiles .ic{border-radius:14px}
+.A .c1{background:#fb7185}.A .c2{background:#34d399}.A .c3{background:#fbbf24}.A .c4{background:var(--s500)}.A .c5{background:#a78bfa}
+.A .search div{background:#fff;border-radius:999px;border:2px solid var(--s200)}
+.A .search span{background:var(--s500);color:#fff;border-radius:50%}
+.A .card{background:#fff;border-radius:18px;border:2px solid var(--s200);border-bottom-width:5px}
+.A .badge{border-radius:12px;background:var(--s100);color:var(--s700)}
+.A .track{background:var(--s500);color:#fff;border-radius:999px;border-bottom:3px solid var(--s700)}
+.A .pill{background:#fef3c7;color:#b45309;border-radius:999px}
+.A .nav{background:#fff;border-radius:24px;border:2px solid var(--s200);border-bottom-width:5px}
+.A .home{background:var(--s500);color:#fff;border:4px solid var(--s100);border-bottom:6px solid var(--s700)}
+
+/* B — neo-brutalist pop */
+.B{background:#fff8e1;background-image:radial-gradient(#0f172a22 1.2px,transparent 1.2px);background-size:14px 14px}
+.B .av{border:3px solid var(--ink)}
+.B .bell{background:#fde047;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink)}
+.B .chip{background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink)}
+.B .ic{border:2px solid var(--ink);border-radius:8px}
+.B .tiles{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+.B .tiles .ic{border-radius:10px}
+.B .c1{background:#fb7185}.B .c2{background:#4ade80}.B .c3{background:#fde047}.B .c4{background:var(--s300)}.B .c5{background:#c4b5fd}
+.B .search div{background:#fff;border:3px solid var(--ink);border-radius:10px}
+.B .search span{background:var(--s400);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink)}
+.B .card{background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink)}
+.B .badge{border:2px solid var(--ink);border-radius:8px;background:var(--s300)}
+.B .track{background:#fde047;border:2px solid var(--ink);border-radius:8px;box-shadow:2px 2px 0 var(--ink)}
+.B .pill{background:#fb923c;border:2px solid var(--ink);border-radius:6px;color:var(--ink)}
+.B .nav{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+.B .home{background:var(--s400);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+
+/* C — soft clay */
+.C{background:var(--s50)}
+.C .bell{background:var(--s50);box-shadow:5px 5px 10px #0369a122,-4px -4px 9px #fff}
+.C .chip{background:var(--s50);border-radius:18px;box-shadow:5px 5px 10px #0369a124,-4px -4px 9px #fff}
+.C .ic{border-radius:11px;color:#fff;box-shadow:inset -2px -3px 5px #0003,inset 2px 2px 4px #fff6}
+.C .c1{background:#f472b6}.C .c2{background:#34d399}.C .c3{background:#fbbf24}.C .c4{background:var(--s500)}.C .c5{background:#a78bfa}
+.C .tiles{background:var(--s50);border-radius:24px;box-shadow:6px 6px 12px #0369a122,-5px -5px 10px #fff}
+.C .tiles .ic{border-radius:16px}
+.C .search div{background:var(--s50);border-radius:999px;box-shadow:inset 3px 3px 7px #0369a122,inset -3px -3px 7px #fff}
+.C .search span{background:var(--s50);border-radius:50%;box-shadow:4px 4px 8px #0369a122,-3px -3px 7px #fff}
+.C .card{background:var(--s50);border-radius:22px;box-shadow:7px 7px 14px #0369a122,-6px -6px 12px #fff}
+.C .badge{border-radius:14px;background:var(--s100);color:var(--s700);box-shadow:inset 2px 2px 4px #fff,inset -2px -2px 4px #0369a122}
+.C .track{background:var(--s500);color:#fff;border-radius:999px;box-shadow:inset -2px -3px 5px #0003,inset 2px 2px 4px #fff5,3px 4px 8px #0369a133}
+.C .pill{background:#fef3c7;color:#b45309;border-radius:999px}
+.C .nav{background:var(--s50);border-radius:26px;box-shadow:6px 6px 14px #0369a128,-5px -5px 12px #fff}
+.C .home{background:var(--s500);color:#fff;box-shadow:inset -3px -4px 7px #0004,inset 3px 3px 6px #fff6,4px 6px 12px #0369a144}
+</style>
+</head>
+<body>
+<h1>My APP: fun, not glass (follows theme color)</h1>
+<p class="note">Same home screen in three styles. All accents come from the sky scale (--color-sky-N) so the Profile color choice would still apply; the doc-type tile colors are fixed accents.</p>
+<div class="row">
+
+<div class="col"><h2>A. Playful flat</h2>
+<small>Solid white cards, thick soft borders with a "pressable" bottom edge, colored icon tiles, pill buttons.</small>
+<div class="phone A"><div class="scroll">
+<div class="hello"><div class="av"></div><div><small>Good morning,</small><b>BEDRIA MASHYANDA MAAIL</b></div><div class="bell">🔔</div></div>
+<div class="chips"><div class="chip"><span class="ic c1">▤</span>Business Card</div><div class="chip"><span class="ic c2">✔</span>Checkin Training</div></div>
+<div class="tiles" style="display:grid"><div><span class="ic c4">▥</span>IT Support</div><div><span class="ic c1">⇗</span>Ticket</div><div><span class="ic c3">▢</span>IT Recom.</div><div><span class="ic c5">▦</span>Others</div></div>
+<div class="search"><div>🔍 Search document...</div><span>⚙</span></div>
+<div class="card"><div class="top"><span class="badge">WO</span><div><b>Work Order</b><small>WO26120002</small></div><span class="track">Track</span></div><p>Complaint CMP261100001 (Rolling Door) Gandaria City</p><div class="foot"><span class="pill">● In Approval</span><span>2026-12-03</span></div></div>
+<div class="card"><div class="top"><span class="badge">ACR</span><div><b>Voucher Taxi</b><small>VCR26100014</small></div><span class="track">Track</span></div><p>Test</p><div class="foot"><span class="pill">● In Approval</span><span>2026-10-13</span></div></div>
+</div>
+<div class="nav"><div><i>📄</i>My File</div><div><i>▦</i>Apps</div><div class="home">⌂</div><div><i>💬</i>Messages</div><div><i>👤</i>Profile</div></div></div></div>
+
+<div class="col"><h2>B. Neo-brutalist pop</h2>
+<small>Dark outlines, hard offset shadows, dotted paper background, sticker-like chips. Loudest option.</small>
+<div class="phone B"><div class="scroll">
+<div class="hello"><div class="av"></div><div><small>Good morning,</small><b>BEDRIA MASHYANDA MAAIL</b></div><div class="bell">🔔</div></div>
+<div class="chips"><div class="chip"><span class="ic c1">▤</span>Business Card</div><div class="chip"><span class="ic c2">✔</span>Checkin Training</div></div>
+<div class="tiles" style="display:grid"><div><span class="ic c4">▥</span>IT Support</div><div><span class="ic c1">⇗</span>Ticket</div><div><span class="ic c3">▢</span>IT Recom.</div><div><span class="ic c5">▦</span>Others</div></div>
+<div class="search"><div>🔍 Search document...</div><span>⚙</span></div>
+<div class="card"><div class="top"><span class="badge">WO</span><div><b>Work Order</b><small>WO26120002</small></div><span class="track">Track</span></div><p>Complaint CMP261100001 (Rolling Door) Gandaria City</p><div class="foot"><span class="pill">● In Approval</span><span>2026-12-03</span></div></div>
+<div class="card"><div class="top"><span class="badge">ACR</span><div><b>Voucher Taxi</b><small>VCR26100014</small></div><span class="track">Track</span></div><p>Test</p><div class="foot"><span class="pill">● In Approval</span><span>2026-10-13</span></div></div>
+</div>
+<div class="nav"><div><i>📄</i>My File</div><div><i>▦</i>Apps</div><div class="home">⌂</div><div><i>💬</i>Messages</div><div><i>👤</i>Profile</div></div></div></div>
+
+<div class="col"><h2>C. Soft clay</h2>
+<small>Puffy, tactile surfaces with soft light and shadow, no borders. Friendly and calm; keeps the page one solid tint.</small>
+<div class="phone C"><div class="scroll">
+<div class="hello"><div class="av"></div><div><small>Good morning,</small><b>BEDRIA MASHYANDA MAAIL</b></div><div class="bell">🔔</div></div>
+<div class="chips"><div class="chip"><span class="ic c1">▤</span>Business Card</div><div class="chip"><span class="ic c2">✔</span>Checkin Training</div></div>
+<div class="tiles" style="display:grid"><div><span class="ic c4">▥</span>IT Support</div><div><span class="ic c1">⇗</span>Ticket</div><div><span class="ic c3">▢</span>IT Recom.</div><div><span class="ic c5">▦</span>Others</div></div>
+<div class="search"><div>🔍 Search document...</div><span>⚙</span></div>
+<div class="card"><div class="top"><span class="badge">WO</span><div><b>Work Order</b><small>WO26120002</small></div><span class="track">Track</span></div><p>Complaint CMP261100001 (Rolling Door) Gandaria City</p><div class="foot"><span class="pill">● In Approval</span><span>2026-12-03</span></div></div>
+<div class="card"><div class="top"><span class="badge">ACR</span><div><b>Voucher Taxi</b><small>VCR26100014</small></div><span class="track">Track</span></div><p>Test</p><div class="foot"><span class="pill">● In Approval</span><span>2026-10-13</span></div></div>
+</div>
+<div class="nav"><div><i>📄</i>My File</div><div><i>▦</i>Apps</div><div class="home">⌂</div><div><i>💬</i>Messages</div><div><i>👤</i>Profile</div></div></div></div>
+
+</div>
+</body>
+</html>

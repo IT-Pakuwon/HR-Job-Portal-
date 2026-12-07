@@ -738,6 +738,14 @@ class DocumentNotificationService
                             continue;
                         }
 
+                        // The online-link notices are only useful until the training ends —
+                        // drop them the moment its end time has passed.
+                        if ($commentDoctype === 'TRN' && in_array($eventCode, ['ONLINE', 'JOIN'], true)
+                            && $doc instanceof TrLndTrainingRegistration
+                            && $doc->schedule?->is_schedule_over) {
+                            continue;
+                        }
+
                         $recipients = $commentDoctype === 'TRN'
                             ? self::trnSystemEventRecipients($eventCode, $doc)
                             : self::resolveCommentRecipients($commentDoctype, $doc);
@@ -1385,6 +1393,8 @@ class DocumentNotificationService
             'RESCHED' => ['TRN_RESCHEDULE', 'Schedule Changed'],
             'CERTRDY' => ['TRN_CERT_READY', 'Certificate Ready'],
             'CANCEL'  => ['TRN_CANCELLED', 'Registration Cancelled'],
+            'ONLINE'  => ['TRN_ONLINE_LINK', 'Online Link'],
+            'JOIN'    => ['TRN_ONLINE_LINK', 'Join Online Training'],
         ];
 
         return $map[$eventCode] ?? ['COMMENT', 'New Comment'];
@@ -1418,7 +1428,7 @@ class DocumentNotificationService
             // notifyCreatorManualAccept() targets the batch submitter by design.
             'MANACC' => $creator,
             // The seat holder needs to know their schedule moved.
-            'RESCHED', 'CERTRDY' => $participant,
+            'RESCHED', 'CERTRDY', 'ONLINE', 'JOIN' => $participant,
             default => $participant->merge($creator)->merge($approvalLine)->merge($hcdev),
         };
 

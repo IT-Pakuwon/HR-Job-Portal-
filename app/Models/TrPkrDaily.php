@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/** Daily Parking report header (Operation Non Teknik). Used by the doctype registry of Manage Approval; the screens query the table directly. */
+class TrPkrDaily extends Model
+{
+    protected $connection = 'pgsql5';
+
+    protected $table = 'tr_pkr_daily';
+
+    public $timestamps = false;
+}

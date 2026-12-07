@@ -43,6 +43,7 @@ class TrLndTrainingRegistration extends Model
         'process_registration_user',
         'process_registration_date',
         'attendance_code',
+        'attendance_mode',
         'completed_by',
         'completed_at',
         'certificate_notified_at',
@@ -91,6 +92,36 @@ class TrLndTrainingRegistration extends Model
     {
         return $this->hasMany(TrLndTrainingFeedbackAnswer::class, 'training_regist_id', 'training_regist_id')
             ->orderBy('question_order');
+    }
+
+    /**
+     * Online meeting link, only once the participant actually has a
+     * confirmed seat (approved, not waitlisted/offered) and attends ONLINE.
+     * Same conditions as TrainingWaitlistNotifier::notifyOnlineLink().
+     */
+    public function getConfirmedMeetingLinkAttribute(): ?string
+    {
+        if ($this->status !== self::STATUS_APPROVED
+            || $this->status_registration !== null
+            || $this->attendance_mode !== 'ONLINE') {
+            return null;
+        }
+
+        $link = trim((string) $this->schedule?->training_meeting_link);
+
+        return $link !== '' ? $link : null;
+    }
+
+    /**
+     * Rows that count against the company quota. Only people attending in
+     * person do — an ONLINE attendee (Online date, or Hybrid pick) takes no
+     * seat, so they are excluded from every seat/usage count.
+     */
+    public function scopeUsesSeat($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('attendance_mode')->orWhere('attendance_mode', '!=', 'ONLINE');
+        });
     }
 
     public function scopeApproved($query)

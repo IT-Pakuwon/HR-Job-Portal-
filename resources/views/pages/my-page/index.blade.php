@@ -3840,6 +3840,9 @@
             <script
                 src="{{ asset('assets/js/multidashboard/pending-training-feedback.js') }}?v={{ filemtime(public_path('assets/js/multidashboard/pending-training-feedback.js')) }}">
             </script>
+            <script
+                src="{{ asset('assets/js/multidashboard/online-join-reminder.js') }}?v={{ filemtime(public_path('assets/js/multidashboard/online-join-reminder.js')) }}">
+            </script>
 
 
             <script>

@@ -480,6 +480,11 @@ class TeamTaskController extends Controller
         $defaultStatus = $request->status_id
             ?? (clone $activeStatuses)->value('status_id');
 
+        // A subtask follows its parent's column, so it carries the parent's status.
+        if ($request->filled('parent_task_id')) {
+            $defaultStatus = TrTeamTask::where('team_id', $teamId)->where('task_id', $request->parent_task_id)->value('status_id') ?? $defaultStatus;
+        }
+
         DB::connection('pgsql5')->transaction(function () use ($request, $teamId, $taskId, $username, $now, $defaultStatus) {
             TrTeamTask::create([
                 'task_id' => $taskId,
@@ -605,6 +610,10 @@ class TeamTaskController extends Controller
                 'updated_by' => $username,
                 'updated_at' => $now,
             ]);
+
+            if (!$task->parent_task_id && $task->wasChanged('status_id')) {
+                $this->cascadeStatus($task->team_id, $task->task_id, $task->status_id);
+            }
 
             if ($request->has('assignees')) {
                 TrTeamTaskAssignee::where('task_id', $task->task_id)->update(['status' => 'X']);

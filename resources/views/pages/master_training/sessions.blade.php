@@ -134,17 +134,17 @@
                         {{-- ===== STEP 3: Quota ===== --}}
                         <div class="step-panel hidden" data-step-panel="3">
                             <div class="mb-1.5 flex items-center justify-between">
-                                <label class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Quota per Company</label>
+                                <label id="quotaStepLabel" class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Quota per Company</label>
                                 <button type="button" id="addQuotaRowBtn"
                                     class="text-xs font-semibold text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
                                     + Add Company
                                 </button>
                             </div>
-                            <p class="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                            <p id="quotaStepHint" class="mb-2 text-xs text-gray-500 dark:text-gray-400">
                                 Applied to every date entered in the previous step.
                             </p>
                             <div id="quotaRows" class="space-y-2"></div>
-                            <div class="mt-3 flex items-center justify-end gap-2 border-t border-gray-100 pt-3 text-sm dark:border-gray-700">
+                            <div id="quotaTotalWrap" class="mt-3 flex items-center justify-end gap-2 border-t border-gray-100 pt-3 text-sm dark:border-gray-700">
                                 <span class="font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Total Quota</span>
                                 <span id="quotaTotal" class="font-bold text-gray-900 dark:text-white">0</span>
                             </div>
@@ -403,6 +403,7 @@
         function setMode($block, value) {
             $block.find('.date-mode').val(value);
             toggleModeFields($block);
+            applyQuotaMode();
         }
 
         function toggleSpeakerFields($block) {
@@ -679,6 +680,7 @@
             `);
 
             $('#quotaRows').append($row);
+            applyQuotaMode();
 
             let $select = $row.find('.quota-company');
             initCompanySelect2($select);
@@ -690,6 +692,28 @@
 
             updateQuotaTotal();
         }
+
+        // When every date is Online there are no seats to count: only the
+        // companies matter (they decide who may register), so qty is hidden.
+        function allDatesOnline() {
+            let modes = $('#datesContainer .date-mode').map(function() { return $(this).val(); }).get();
+            return modes.length > 0 && modes.every(m => m === 'ONLINE');
+        }
+
+        function applyQuotaMode() {
+            let online = allDatesOnline();
+            let hasHybrid = $('#datesContainer .date-mode').filter(function() { return $(this).val() === 'HYBRID'; }).length > 0;
+            $('#quotaRows .quota-qty').toggleClass('hidden', online);
+            $('#quotaTotalWrap').toggleClass('hidden', online);
+            $('#quotaStepLabel').text(online ? 'Allowed Companies' : 'Quota per Company');
+            $('#quotaStepHint').text(online
+                ? 'All dates are Online, so there is no seat limit — just pick which companies may register.'
+                : 'Applied to every date entered in the previous step.'
+                    + (hasHybrid ? ' Note: for Hybrid dates this quota is only for Offline attendance — people who attend Online do not use it.' : ''));
+            $('#quotaStepHint').toggleClass('font-semibold', hasHybrid && !online);
+        }
+
+        $(document).on('change', '.date-mode', applyQuotaMode);
 
         function updateQuotaTotal() {
             let total = 0;
@@ -1456,16 +1480,17 @@
                 let quotaIncomplete = false;
                 let seenCpnyIds = new Set();
                 let hasDuplicateCpny = false;
+                let onlineOnly = allDatesOnline();
                 $('#quotaRows [data-row-id]').each(function() {
                     let cpnyId = $(this).find('.quota-company').val();
-                    let qty = $(this).find('.quota-qty').val();
-                    if (cpnyId && qty) {
+                    let qty = onlineOnly ? '0' : $(this).find('.quota-qty').val();
+                    if (cpnyId && (qty || onlineOnly)) {
                         if (seenCpnyIds.has(cpnyId)) {
                             hasDuplicateCpny = true;
                         }
                         seenCpnyIds.add(cpnyId);
                         quota.push({ cpny_id: cpnyId, quota_pax: qty });
-                    } else if (cpnyId || qty) {
+                    } else if (cpnyId || (!onlineOnly && qty)) {
                         quotaIncomplete = true;
                     }
                 });
@@ -1476,7 +1501,9 @@
                 }
 
                 if (quotaIncomplete || quota.length === 0) {
-                    Swal.fire({ icon: 'warning', title: 'Incomplete quota', text: 'Choose a company and enter a qty for every quota row before saving.' });
+                    Swal.fire({ icon: 'warning', title: 'Incomplete quota', text: onlineOnly
+                        ? 'Choose at least one company before saving.'
+                        : 'Choose a company and enter a qty for every quota row before saving.' });
                     return;
                 }
 

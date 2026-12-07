@@ -512,6 +512,12 @@ class PmTaskController extends Controller
             ? $request->status_id
             : (clone $activeStatuses)->value('status_id');
 
+        // A subtask sits in its parent's column (the board follows the root),
+        // so it must carry the parent's status, not the Project's first column.
+        if ($request->filled('parent_task_id')) {
+            $defaultStatus = TrProjectTask::where('project_id', $projectId)->where('task_id', $request->parent_task_id)->value('status_id') ?? $defaultStatus;
+        }
+
         DB::connection('pgsql5')->transaction(function () use ($request, $project, $projectId, $taskId, $username, $now, $defaultStatus) {
             TrProjectTask::create([
                 'task_id' => $taskId,
@@ -644,6 +650,10 @@ class PmTaskController extends Controller
                 'updated_by' => $username,
                 'updated_at' => $now,
             ]);
+
+            if (!$task->parent_task_id && $task->wasChanged('status_id')) {
+                $this->cascadeStatus($task->project_id, $task->task_id, $task->status_id);
+            }
 
             if ($request->has('team_ids') || $request->boolean('pic_submitted')) {
                 $this->syncTaskTeams($project, $task->task_id, $request->input('team_ids', []), $username, $now);

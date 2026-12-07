@@ -57,6 +57,85 @@ class TrainingWaitlistNotifier
     }
 
     /**
+     * Sends the online meeting link to a participant who chose to attend
+     * ONLINE (HYBRID date) or whose date is ONLINE — but only once they
+     * actually have a confirmed seat: approval done ('C') AND not on the
+     * waiting list / offer (status_registration null). Call it from every
+     * step that can complete either half (approval, accepting an offer,
+     * HCDEV manual accept); the conditions make it a no-op until both are
+     * true, and each step flips at most one half, so it can't fire twice.
+     */
+    public static function notifyOnlineLink(TrLndTrainingRegistration $registration): void
+    {
+        $registration->refresh();
+
+        if ($registration->status !== TrLndTrainingRegistration::STATUS_APPROVED
+            || $registration->status_registration !== null
+            || $registration->attendance_mode !== 'ONLINE') {
+            return;
+        }
+
+        $schedule = $registration->schedule;
+        $link = trim((string) ($schedule?->training_meeting_link));
+
+        if ($link === '') {
+            return;
+        }
+
+        $trainingName = $schedule?->schedule?->training?->training_name ?? 'Training';
+        $scheduleDate = $registration->schedule_date ?? $schedule?->schedule_date;
+        $scheduleDateLabel = $scheduleDate?->format('d M Y');
+        $timeLabel = $schedule?->schedule_start_time
+            ? $schedule->schedule_start_time.($schedule->schedule_end_time ? '-'.$schedule->schedule_end_time : '')
+            : null;
+        $platform = $schedule?->training_platform;
+
+        TrMessage::create([
+            'refnbr' => $registration->training_regist_id,
+            'doctype' => 'TRN',
+            'message_date' => now(),
+            'message_type' => 'S_ONLINE',
+            'cpny_id' => $registration->cpny_id,
+            'department_id' => $registration->department_id,
+            'username' => 'system',
+            'name' => 'System',
+            'message' => "Your online link for {$trainingName}".($scheduleDateLabel ? " ({$scheduleDateLabel}".($timeLabel ? " {$timeLabel}" : '').')' : '').($platform ? " on {$platform}" : '').": {$link}",
+            'status' => 'A',
+            'created_by' => 'system',
+        ]);
+
+        $user = User::where('username', $registration->user_registration)->where('status', 'A')->first();
+        $to = $user ? ($user->notification_email ?: $user->email) : null;
+
+        if (!$to) {
+            return;
+        }
+
+        // A mail failure must never undo the approval / accept it runs inside.
+        try {
+            Mail::send('emails.trainingonlinelink', [
+                'name' => $user->name ?: $user->username,
+                'docid' => $registration->training_regist_id,
+                'training_name' => $trainingName,
+                'schedule_date' => $scheduleDate,
+                'time_label' => $timeLabel,
+                'platform' => $platform,
+                'meeting_link' => $link,
+                'url' => url('/training-list/my/'.Hashids::encode($registration->id)),
+            ], function ($m) use ($to, $registration) {
+                $m->to($to)
+                    ->subject($registration->training_regist_id.' - Training Online Link')
+                    ->from(config('mail.from.address'), config('app.name'));
+            });
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Online link email failed', [
+                'training_regist_id' => $registration->training_regist_id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
      * HCDEV-wide notice when a participant responds to their waitlist offer.
      * TrMessage doctype 'TRN' is registered in DocumentNotificationService's
      * extendedDocTypeConfig(), so this also surfaces in the bell for the

@@ -376,8 +376,20 @@ Route::middleware(['auth'])->group(function () {
         ->name('performance-management.master-data.approval-update');
     Route::post('/performance-management/appraisals/planning/draft', [PerformanceAppraisalController::class, 'storeDraft'])
         ->name('performance-management.appraisals.planning.draft');
+    Route::get('/performance-management/appraisals/monitoring/create', [\App\Http\Controllers\MonitoringCreateController::class, 'options'])->name('performance-management.appraisals.monitoring.options');
+    Route::get('/performance-management/appraisals/monitoring/employee', [\App\Http\Controllers\MonitoringCreateController::class, 'employee'])->name('performance-management.appraisals.monitoring.employee');
+    Route::post('/performance-management/appraisals/monitoring', [\App\Http\Controllers\MonitoringCreateController::class, 'store'])->name('performance-management.appraisals.monitoring.store');
+    Route::get('/showmonitoring/{hash}', [\App\Http\Controllers\MonitoringDetailController::class, 'show'])->name('performance-management.appraisals.monitoring.show');
+    Route::post('/showmonitoring/{hash}/draft', [\App\Http\Controllers\MonitoringDetailController::class, 'saveDraft'])->name('performance-management.appraisals.monitoring.update');
+    Route::post('/showmonitoring/{hash}/approval/{action}', [\App\Http\Controllers\MonitoringDetailController::class, 'action'])->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.monitoring.approval');
+    Route::get('/performance-management/appraisals/planning/{hash}/copy', [PerformanceAppraisalController::class, 'copyPlanning'])
+        ->name('performance-management.appraisals.planning.copy');
+    Route::delete('/performance-management/appraisals/planning/{hash}', [PerformanceAppraisalController::class, 'deletePlanning'])
+        ->name('performance-management.appraisals.planning.delete');
     Route::get('/showplanning/{hash}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'showPlanning'])
         ->name('performance-management.appraisals.planning.show');
+    Route::post('/showplanning/{hash}/approval/{action}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'actOnPlanning'])
+        ->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.planning.approval');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');
         Route::get('/diagnose', 'diagnose')->name('diagnose');
@@ -608,6 +620,11 @@ Route::middleware(['auth'])->group(function () {
         // reminder on every department dashboard, scoped to the caller's own
         // registrations regardless of whether they hold that module permission.
         Route::get('/pending-feedback', [TrainingRegistrationController::class, 'pendingFeedback'])->name('training-list.pending-feedback');
+
+        // Same idea: "join your online training" popup, 30 min before start,
+        // scoped to the caller's own approved Online registrations.
+        Route::get('/online-join-reminders', [TrainingRegistrationController::class, 'onlineJoinReminders'])->name('training-list.online-join-reminders');
+        Route::post('/online-join-reminders/{eid}/later', [TrainingRegistrationController::class, 'onlineJoinLater'])->name('training-list.online-join-later');
 
         // Not gated by TRAININGLIST,VIEW — powers the "My Trainings & Stars"
         // panel on the profile page, scoped to the caller's own registrations.
@@ -1793,6 +1810,28 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::get('/tenant-support/master', [TenantSupportController::class, 'master'])->name('tenantsupport.master');
+        // Daily Department (Car Park): the list is the menu page, Add and Edit have their own addresses
+        Route::get('/daily-parking', [App\Http\Controllers\OpNonTeknikDailyController::class, 'index'])->name('opnonteknik.daily');
+        Route::get('/createdaily-parking', [App\Http\Controllers\OpNonTeknikDailyController::class, 'create'])->name('opnonteknik.daily.create');
+        Route::get('/editdaily-parking/{eid}', [App\Http\Controllers\OpNonTeknikDailyController::class, 'edit'])->name('opnonteknik.daily.edit');
+        Route::get('/viewdaily-parking/{eid}', [App\Http\Controllers\OpNonTeknikDailyController::class, 'show'])->name('opnonteknik.daily.view');
+        Route::controller(App\Http\Controllers\OpNonTeknikDailyController::class)->prefix('operation-non-teknik/daily')->group(function () {
+            Route::get('/data', 'data')->name('opnonteknik.daily.data');
+            Route::get('/list', 'list')->name('opnonteknik.daily.list');
+            Route::post('/save', 'save')->name('opnonteknik.daily.save');
+            Route::post('/{id}/cancel', 'cancel')->whereNumber('id')->name('opnonteknik.daily.cancel');
+            // approver actions (the controller checks that it is the user's turn)
+            Route::post('/{id}/approve', 'approve')->whereNumber('id')->name('opnonteknik.daily.approve');
+            Route::post('/{id}/reject', 'reject')->whereNumber('id')->name('opnonteknik.daily.reject');
+            Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.daily.revise');
+        });
+        Route::controller(App\Http\Controllers\OpNonTeknikController::class)->prefix('operation-non-teknik/master')->group(function () {
+            Route::get('/', 'master')->name('opnonteknik.master');
+            Route::get('/{key}', 'masterList')->name('opnonteknik.master.list');
+            Route::post('/{key}', 'masterStore')->name('opnonteknik.master.store');
+            Route::put('/{key}/{id}', 'masterUpdate')->name('opnonteknik.master.update');
+            Route::post('/{key}/{id}/toggle', 'masterToggle')->name('opnonteknik.master.toggle');
+        });
         Route::controller(App\Http\Controllers\Tenancy\TsDailyChecklistController::class)->prefix('tenant-support/daily-checklist')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.dailychecklist');
             Route::get('/data', 'data')->name('tenantsupport.dailychecklist.data');

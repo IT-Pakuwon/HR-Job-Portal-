@@ -1,6 +1,7 @@
 <x-app-layout>
     <x-spp-list-styles />
     <div class="max-w-9xl mx-auto w-full p-2">
+        @if(session('error'))<div role="alert" class="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ session('error') }}</div>@endif
         @php
             $tabs = [
                 'jobs' => ['Vendor Jobs', '📄', 'blue'],

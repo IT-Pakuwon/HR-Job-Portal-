@@ -431,11 +431,7 @@
         <div x-show="mode === 'msg' || mode === 'both'"
             :class="embedded ? '' : 'rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800'">
 
-            {{-- Comments I wrote  /  comments others wrote on my documents --}}
-            <div class="ma-seg" role="tablist">
-                <button type="button" role="tab" :aria-selected="msgScope === 'mine'" :class="msgScope === 'mine' && 'on'" @click="setMsgScope('mine')">My Comments</button>
-                <button type="button" role="tab" :aria-selected="msgScope === 'others'" :class="msgScope === 'others' && 'on'" @click="setMsgScope('others')">From Others</button>
-            </div>
+            {{-- Only comments others wrote on my documents (My Comments tab removed) --}}
             <div x-show="msgScope === 'others' && msgPg.total > 0" x-cloak class="flex items-center justify-between gap-2 px-4 pt-3 text-xs text-slate-500 dark:text-slate-400">
                 <span>Unread comments on your documents. Opening one removes it from this list.</span>
                 <button type="button" @click="markMsgsRead([], true)" class="shrink-0 font-semibold text-sky-600 hover:underline">Mark all read</button>

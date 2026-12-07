@@ -17,7 +17,7 @@
                 // 'both' = no tab bar on this dashboard, so show both panels below it
                 mode: 'both', embedded: false, loaded: { doc: false, msg: false, file: false }, perPage: 10,
                 docs: [], docTypes: [], docStatuses: [], docQ: '', docType: '', docStatus: 'P' /* default: documents still on progress (In Approval) */, docsLoading: false,
-                msgs: [], msgQ: '', msgsLoading: false, msgScope: 'mine', msgType: '', msgTypes: [], msgFrom: '', msgTo: '',
+                msgs: [], msgQ: '', msgsLoading: false, msgScope: 'others', msgType: '', msgTypes: [], msgFrom: '', msgTo: '',
                 files: [], fileExts: [], fileQ: '', fileExt: '', filesLoading: false,
                 docPg: { page: 1, last_page: 1, total: 0, from: 0, to: 0 },
                 msgPg: { page: 1, last_page: 1, total: 0, from: 0, to: 0 },

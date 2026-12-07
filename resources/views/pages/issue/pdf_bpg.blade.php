@@ -125,7 +125,7 @@
                         <td style="border:1px solid #000;text-align:center;padding:4px;">{{ $item->siteid }}</td>
                         <td style="border:1px solid #000;text-align:center;padding:4px;">{{ $item->uom }}</td>
                         <td style="border:1px solid #000;text-align:right;padding:4px;">
-                            {{ $nf2($item->issue_qty ?? ($item->qty ?? 0)) }}</td>
+                            {{ $nf2($item->{$quantityField} ?? 0) }}</td>
                     </tr>
                 @endforeach
 

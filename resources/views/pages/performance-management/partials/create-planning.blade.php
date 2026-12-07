@@ -7,7 +7,7 @@
         </div>
         <div class="space-y-7 overflow-y-auto p-5 sm:p-6">
             <div class="grid items-start gap-4 sm:grid-cols-2">
-                <div x-data="{ open: false, search: '', toggle(id) { this.selectedEmployees = this.selectedEmployees.includes(id) ? this.selectedEmployees.filter(value => value !== id) : [...this.selectedEmployees, id] } }" @click.outside="open = false" class="relative">
+                <div x-data="{ open: false, search: '', toggle(id) { this.selectedEmployees = this.selectedEmployees.includes(id) ? this.selectedEmployees.filter(value => value !== id) : [...this.selectedEmployees, id] } }" @click.outside="open = false" class="relative order-last">
                     <span id="planning-employee-label" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Employee Name</span>
                     <button type="button" @click="open = !open; if (open) $nextTick(() => $refs.employeeSearch.focus())" :aria-expanded="open" aria-labelledby="planning-employee-label" class="mt-2 flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm shadow-sm hover:border-blue-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:border-gray-600 dark:bg-gray-800">
                         <span class="flex flex-wrap gap-1.5"><template x-for="item in employeeOptions.filter(item => selectedEmployees.includes(item.id))" :key="item.id"><span class="rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/20 dark:text-blue-300" x-text="item.name"></span></template><span x-show="!selectedEmployees.length" class="text-slate-400">Pilih karyawan</span></span>
@@ -15,11 +15,11 @@
                     </button>
                     <div x-show="open" x-cloak class="absolute z-20 mt-1 w-full rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-gray-600 dark:bg-gray-800">
                         <input x-ref="employeeSearch" x-model="search" type="search" placeholder="Cari nama atau NPK..." aria-label="Cari karyawan" class="w-full rounded-lg border-slate-200 text-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900">
-                        <div class="mt-1 max-h-48 overflow-y-auto"><template x-for="item in employeeOptions.filter(item => (item.name + ' ' + item.id).toLowerCase().includes(search.toLowerCase()))" :key="item.id"><label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-blue-50 dark:text-slate-200 dark:hover:bg-white/5"><input type="checkbox" :checked="selectedEmployees.includes(item.id)" @change="toggle(item.id)" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"><span><span class="block font-medium" x-text="item.name"></span><span class="block text-xs text-slate-400" x-text="item.id"></span></span></label></template><p x-show="!employeeOptions.filter(item => (item.name + ' ' + item.id).toLowerCase().includes(search.toLowerCase())).length" class="px-3 py-4 text-center text-sm text-slate-400">Karyawan tidak ditemukan.</p></div>
+                        <div class="mt-1 max-h-48 overflow-y-auto"><template x-for="item in employeeOptions.filter(item => year && !(unavailableByYear[year] || {})[item.id] && (item.name + ' ' + item.id).toLowerCase().includes(search.toLowerCase()))" :key="item.id"><label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-blue-50 dark:text-slate-200 dark:hover:bg-white/5"><input type="checkbox" :checked="selectedEmployees.includes(item.id)" @change="toggle(item.id)" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"><span><span class="block font-medium" x-text="item.name"></span><span class="block text-xs text-slate-400" x-text="item.id"></span></span></label></template><p x-show="!employeeOptions.filter(item => year && !(unavailableByYear[year] || {})[item.id] && (item.name + ' ' + item.id).toLowerCase().includes(search.toLowerCase())).length" class="px-3 py-4 text-center text-sm text-slate-400">Tidak ada karyawan yang tersedia untuk tahun ini.</p></div>
                     </div>
                     <span class="mt-1 block text-xs text-slate-500">Pilih satu atau beberapa karyawan.</span>
                 </div>
-                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200">Year<span class="relative mt-2 block"><select x-model="year" class="block h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white px-3 pr-10 text-sm font-normal text-slate-700 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200"><option value="">Pilih periode</option>@foreach ($periods as $period)<option value="{{ $period->periode }}">{{ $period->periode }}</option>@endforeach</select><svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 011.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></span></label>
+                <label class="order-first block text-sm font-semibold text-slate-700 dark:text-slate-200">Year<span class="relative mt-2 block"><select x-model="year" @change="selectedEmployees = selectedEmployees.filter(id => !(unavailableByYear[year] || {})[id])" class="block h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white px-3 pr-10 text-sm font-normal text-slate-700 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200"><option value="">Pilih periode</option>@foreach ($periods as $period)<option value="{{ $period->periode }}">{{ $period->periode }}</option>@endforeach</select><svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 011.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></span></label>
             </div>
             <section><h3 class="mb-3 text-base font-bold text-slate-900 dark:text-white">I. Performance Target</h3>
                 <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10"><table class="w-full min-w-[1050px] text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-white/5"><tr><th class="p-3">Aspek <x-planning-info text="Financial, Customer, Learning & Growth, atau Internal Business Process." /></th><th class="p-3">Deskripsi KPI <x-planning-info text="Tujuan atau sasaran kinerja yang perlu dicapai." /></th><th class="p-3">Indikator Keberhasilan (Formula) <x-planning-info text="Tolak ukur untuk menilai pencapaian." /></th><th class="p-3">Target / UOM <x-planning-info text="Hasil yang diharapkan dan satuannya, misalnya rupiah atau persen." /></th><th class="p-3">Bobot (%) <x-planning-info text="Persentase bobot KPI." /></th><th class="p-3">Action <x-planning-info text="Hapus baris yang tidak diperlukan." /></th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-white/10">
@@ -41,6 +41,30 @@
     </div>
 </div>
 <script>
+    async function copyPlanningTemplate(state, url) {
+        try {
+            const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Template tidak dapat disalin.');
+            state.year = result.year;
+            state.selectedEmployees = result.employees;
+            state.rows = result.rows.length ? result.rows : [{id: 1, weight: 0}];
+            state.development = result.development;
+            state.nextId = Math.max(0, ...state.rows.map(row => row.id), ...state.development.map(row => row.id)) + 1;
+            state.createOpen = true;
+        } catch (error) { await Swal.fire({icon: 'error', title: 'Tidak dapat menyalin', text: error.message}); }
+    }
+    async function deletePlanningTemplate(url, number) {
+        const confirm = await Swal.fire({icon: 'warning', title: 'Hapus planning?', text: `Planning ${number} akan dihapus.`, showCancelButton: true, confirmButtonText: 'Ya, hapus', cancelButtonText: 'Batal', confirmButtonColor: '#dc2626'});
+        if (!confirm.isConfirmed) return;
+        try {
+            const response = await fetch(url, {method: 'DELETE', headers: {'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token())}});
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Planning tidak dapat dihapus.');
+            await Swal.fire({icon: 'success', title: 'Berhasil', text: result.message});
+            window.location.reload();
+        } catch (error) { await Swal.fire({icon: 'error', title: 'Tidak dapat menghapus', text: error.message}); }
+    }
     async function savePlanningDraft(state, submitApproval = false) {
         if (state.saving) return;
         state.saving = true;

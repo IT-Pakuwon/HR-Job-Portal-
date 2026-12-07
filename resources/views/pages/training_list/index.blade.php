@@ -292,6 +292,7 @@
                                     <th class="allRegsSortTh px-4 py-3" data-field="training_name">Training</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="grade_name">Level</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="schedule_date">Schedule Date</th>
+                                    <th class="allRegsSortTh px-4 py-3" data-field="attendance_mode">Attend As</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="schedule_status">Training Status</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="registered_at">Registered On</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="status">Status</th>
@@ -2227,7 +2228,7 @@
 
                     let registerBtnHtml = '';
                     if (openSchedules.length > 0) {
-                        const anyAvailable = openSchedules.some((s) => s.eligible_companies.some((c) => c.available > 0));
+                        const anyAvailable = openSchedules.some((s) => schedHasFreeEntry(s) || s.eligible_companies.some((c) => c.available > 0));
                         const btnCls = anyAvailable ? 'bg-gray-900 hover:bg-gray-700 dark:bg-white dark:text-gray-900' : 'bg-sky-600 hover:bg-sky-500 text-white';
                         const btnText = anyAvailable ? 'Register' : 'Join Waiting List';
                         registerBtnHtml = `<button class="registerBtn rounded-lg px-3 py-1.5 text-sm font-semibold text-white ${btnCls}" data-docid="${r.docid}">${btnText}</button>`;
@@ -2291,6 +2292,12 @@
         }
 
         let initialEidHandled = false;
+
+        // Only in-person seats use the company quota. An ONLINE date has no
+        // seat limit at all; a HYBRID date's quota applies to Offline picks
+        // only, so Online can always register.
+        const schedMode = (s) => String(s.mode || '').toUpperCase();
+        const schedHasFreeEntry = (s) => ['ONLINE', 'HYBRID'].includes(schedMode(s));
 
         function capacityBar(c) {
             const used = (c.reserved || 0) + (c.used || 0);
@@ -2370,9 +2377,12 @@
                     const month = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
                     const year = d.getFullYear();
 
-                    const quotaHtml = s.eligible_companies.length
-                        ? s.eligible_companies.map((c) => capacityBar(c)).join('')
-                        : '<p class="text-sm text-gray-400">Not available for your company</p>';
+                    const quotaHtml = !s.eligible_companies.length
+                        ? '<p class="text-sm text-gray-400">Not available for your company</p>'
+                        : schedMode(s) === 'ONLINE'
+                            ? '<p class="text-sm text-gray-400">Online — no seat limit</p>'
+                            : (schedMode(s) === 'HYBRID' ? '<p class="text-sm text-gray-400">Seats below are for Offline attendance only; Online has no limit.</p>' : '')
+                                + s.eligible_companies.map((c) => capacityBar(c)).join('');
 
                     let actionHtml;
                     if (s.my_status) {
@@ -2403,7 +2413,7 @@
                         // colleague's might.
                         actionHtml = `<button class="registerColleagueScheduleBtn rounded-lg px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-500" data-id="${s.id}" data-docid="${training.docid}">👥 Register Colleague</button>`;
                     } else {
-                        const anyAvailable = s.eligible_companies.some((c) => c.available > 0);
+                        const anyAvailable = schedHasFreeEntry(s) || s.eligible_companies.some((c) => c.available > 0);
                         const btnCls = anyAvailable ? 'bg-gray-900 hover:bg-gray-700 dark:bg-white dark:text-gray-900' : 'bg-sky-600 hover:bg-sky-500 text-white';
                         const btnText = anyAvailable ? 'Register' : 'Join Waiting List';
                         actionHtml = `<button class="registerScheduleBtn rounded-lg px-4 py-2 text-sm font-semibold text-white ${btnCls}" data-id="${s.id}" data-docid="${training.docid}">${btnText}</button>`;
@@ -2486,7 +2496,7 @@
 
         let registrationInFlight = false;
 
-        function submitRegistration(scheduleId, participants, closeDetail) {
+        function submitRegistration(scheduleId, participants, closeDetail, attendanceModes = {}) {
             // A double-click would otherwise POST twice and create two documents.
             if (registrationInFlight) return;
             registrationInFlight = true;
@@ -2495,7 +2505,7 @@
                 url: `/training-list/${scheduleId}/register`,
                 method: 'POST',
                 headers: csrfHeaders,
-                data: { participants: participants },
+                data: { participants: participants, attendance_modes: attendanceModes },
                 success: function (res) {
                     toast(res.success ? 'success' : 'error', res.message);
                     if (res.success) {
@@ -2596,10 +2606,17 @@
                                     : 'Search and add colleagues to register them in the same batch. Add your own name to register yourself too.'}
                             </p>
                         </div>
+                        ${String(sched.mode || '').toUpperCase() === 'HYBRID' ? `
+                            <p class="ticketModal-colleagueHint" style="font-weight:600;margin:10px 0 0;">
+                                This date is Hybrid — choose <u>Offline</u> or <u>Online</u> for each person below (each person can pick differently).
+                            </p>` : ''}
                         <div id="swalPreview" class="ticketModal-capacity"></div>
                     </div>
                 </div>
             `;
+
+            const isHybrid = String(sched.mode || '').toUpperCase() === 'HYBRID';
+            const modeByUser = {};
 
             Swal.fire({
                 html,
@@ -2621,6 +2638,13 @@
                     // own .val() only returns raw usernames, so results seen while
                     // searching are cached here as they come in.
                     const colleagueMeta = { [selfUsername]: { name: selfName, cpny_name: '' } };
+
+                    // Hybrid dates: each participant picks Offline/Online so HR
+                    // knows who is in the room. Offline/Online dates need no
+                    // pick — the server derives it from the date's own mode.
+                    $popup.on('change', '.swalAttendMode', function () {
+                        modeByUser[$(this).data('user')] = $(this).val();
+                    });
 
                     $sel.select2({
                         dropdownParent: $popup,
@@ -2679,13 +2703,19 @@
                                             <span class="ticketModal-participantInfo">
                                                 <span class="ticketModal-participantName">${meta.name}</span>
                                                 <span class="ticketModal-participantMeta">${u}${meta.cpny_name ? ' · ' + meta.cpny_name : ''}</span>
+                                                ${isHybrid ? `
+                                                    <select class="swalAttendMode" data-user="${u}" style="margin-top:6px;width:100%;border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:0.8125rem;background:#fff;color:#111827;">
+                                                        <option value="">Attend as… (choose)</option>
+                                                        <option value="OFFLINE"${modeByUser[u] === 'OFFLINE' ? ' selected' : ''}>Offline (in person)</option>
+                                                        <option value="ONLINE"${modeByUser[u] === 'ONLINE' ? ' selected' : ''}>Online (Zoom)</option>
+                                                    </select>` : ''}
                                             </span>
                                             <span class="ticketModal-participantBadge${isSelf ? ' you' : ''}">${isSelf ? 'You' : 'Colleague'}</span>
                                         </div>
                                     `;
                                 }).join('')}
                             </div>
-                        ` : `<p class="ticketModal-participantEmpty">No participants selected yet — search above to add colleagues.</p>`);
+                        ` : `<p class="ticketModal-participantEmpty">No participants selected yet — search above to add colleagues${isHybrid ? ', then choose Offline or Online for each.' : '.'}</p>`);
                     };
 
                     // Colleague search stays hidden/inert until the checkbox is ticked,
@@ -2721,11 +2751,23 @@
                         return false;
                     }
 
-                    return { participants: addColleagues ? selected : [selfUsername] };
+                    const participants = addColleagues ? selected : [selfUsername];
+                    const attendanceModes = {};
+
+                    if (isHybrid) {
+                        const missing = participants.filter((u) => !modeByUser[u]);
+                        if (missing.length) {
+                            Swal.showValidationMessage('This date is Hybrid — choose Offline or Online attendance for every participant.');
+                            return false;
+                        }
+                        participants.forEach((u) => { attendanceModes[u] = modeByUser[u]; });
+                    }
+
+                    return { participants, attendanceModes };
                 },
             }).then((result) => {
                 if (!result.isConfirmed) return;
-                submitRegistration(sched.id, result.value.participants, closeDetail);
+                submitRegistration(sched.id, result.value.participants, closeDetail, result.value.attendanceModes);
             });
         }
 
@@ -2779,6 +2821,10 @@
                 const anyAvail = totalAvail > 0;
                 const availLabel = !s.eligible_companies.length
                     ? '<span style="color:#9ca3af;">Not for your company</span>'
+                    : schedMode(s) === 'ONLINE'
+                        ? '<span style="color:#15803d;">🟢 Online · no seat limit</span>'
+                    : schedMode(s) === 'HYBRID' && !anyAvail
+                        ? '<span style="color:#15803d;">🟢 Online open · offline full</span>'
                     : anyAvail
                         ? `<span style="color:#15803d;">🟢 ${totalAvail} seats left</span>`
                         : '<span style="color:#b45309;">🟡 Waitlist only</span>';
@@ -3418,6 +3464,14 @@
                 ['🎤', 'Speaker', r.speaker_name || '-', false],
                 ['🏷️', 'Level', r.grade_name || '-', false],
             ];
+            if (r.attendance_mode) {
+                gridItems.push(['🧑‍💻', 'Attending', r.attendance_mode === 'ONLINE' ? 'Online' : 'Offline', false]);
+            }
+            // Only sent by the server once approved + seated + attending online.
+            if (r.meeting_link) {
+                const safeLink = String(r.meeting_link).replace(/"/g, '&quot;');
+                gridItems.push(['🔗', 'Online Link', `<a href="${safeLink}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline;word-break:break-all;">${safeLink}</a>`, true]);
+            }
             const gridHtml = gridItems.map(([icon, key, value, full]) => `
                 <div class="viewModal-gridItem"${full ? ' style="grid-column:1 / -1;"' : ''}>
                     <span class="viewModal-gridIcon">${icon}</span>
@@ -4014,6 +4068,7 @@
                         <td class="px-4 py-3" data-label="Training">${r.training_name ?? '-'}</td>
                         <td class="px-4 py-3 wrap-break-word" data-label="Level">${r.grade_name ?? '-'}</td>
                         <td class="px-4 py-3 whitespace-nowrap" data-label="Schedule Date">${fmtDate(r.schedule_date)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap" data-label="Attend As">${r.attendance_mode ? (r.attendance_mode === 'ONLINE' ? 'Online' : 'Offline') : '-'}</td>
                         <td class="px-4 py-3" data-label="Training Status">${scheduleStatusBadge(r.schedule_status)}</td>
                         <td class="px-4 py-3 whitespace-nowrap" data-label="Registered On">${fmtDate(r.registered_at)}</td>
                         <td class="px-4 py-3" data-label="Status">${statusBadge(r.status)}</td>

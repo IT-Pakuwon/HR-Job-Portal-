@@ -234,6 +234,7 @@ class TrainingRegistrationController extends Controller
         // since a manually-reassigned row (see offerManually()/manualAccept())
         // consumes a different company's quota than its home company.
         $usage = TrLndTrainingRegistration::whereIn('schedule_id', $scheduleIds)
+            ->usesSeat()
             ->where(function ($q) {
                 $q->whereNull('status_registration')
                     ->orWhere('status_registration', TrLndTrainingRegistration::REG_STATUS_OFFERED);
@@ -544,6 +545,8 @@ class TrainingRegistrationController extends Controller
                 'mode' => $r->schedule?->training_mode,
                 'location' => $r->schedule?->places_id ? ($placeNames[$r->schedule->places_id] ?? $r->schedule->places_id) : null,
                 'platform' => $r->schedule?->training_platform,
+                'attendance_mode' => $r->attendance_mode,
+                'meeting_link' => $r->confirmed_meeting_link,
                 'speaker_name' => $r->schedule?->training_speaker_name ?: $r->schedule?->training_ext_speaker_name,
                 'grade_name' => $levelLabels[$r->schedule?->schedule?->job_level] ?? $r->schedule?->schedule?->job_level,
                 'status' => $r->effective_status,
@@ -606,6 +609,103 @@ class TrainingRegistrationController extends Controller
             ->values();
 
         return response()->json(['data' => $rows]);
+    }
+
+    /**
+     * Feed for the "join your online training" popup: the caller's own
+     * approved, seated ONLINE registrations that start within the next 30
+     * minutes (and haven't started yet), with the meeting link.
+     */
+    public function onlineJoinReminders()
+    {
+        $user = Auth::user();
+        $now = now();
+
+        $rows = TrLndTrainingRegistration::where('user_registration', $user->username)
+            ->where('status', TrLndTrainingRegistration::STATUS_APPROVED)
+            ->whereNull('status_registration')
+            ->where('attendance_mode', 'ONLINE')
+            ->whereDate('schedule_date', $now->toDateString())
+            ->with('schedule.schedule.training')
+            ->get()
+            ->map(function ($r) use ($now) {
+                $link = $r->confirmed_meeting_link;
+                $time = $r->schedule?->schedule_start_time;
+                $date = ($r->schedule_date ?? $r->schedule?->schedule_date)?->format('Y-m-d');
+
+                if (!$link || !$time || !$date) {
+                    return null;
+                }
+
+                try {
+                    $start = Carbon::parse($date.' '.$time);
+                } catch (\Throwable $e) {
+                    return null;
+                }
+
+                $minutes = (int) ceil($now->floatDiffInMinutes($start, false));
+
+                if ($minutes < 0 || $minutes > 30) {
+                    return null;
+                }
+
+                return [
+                    'id' => $r->id,
+                    'eid' => Hashids::encode($r->id),
+                    'training_name' => $r->schedule?->schedule?->training?->training_name ?? null,
+                    'start_time' => $start->format('H:i'),
+                    'platform' => $r->schedule?->training_platform,
+                    'meeting_link' => $link,
+                    'minutes_left' => $minutes,
+                ];
+            })
+            ->filter()
+            ->sortBy('minutes_left')
+            ->values();
+
+        return response()->json(['data' => $rows]);
+    }
+
+    /**
+     * "Later" on the join popup: leave a bell notification with the link so
+     * it can still be found. One per registration (idempotent).
+     */
+    public function onlineJoinLater(string $eid)
+    {
+        $id = Hashids::decode($eid)[0] ?? null;
+        abort_if(!$id, 404);
+
+        $registration = TrLndTrainingRegistration::with('schedule.schedule.training')
+            ->where('id', $id)
+            ->where('user_registration', Auth::user()->username)
+            ->firstOrFail();
+
+        $link = $registration->confirmed_meeting_link;
+
+        if (!$link) {
+            return response()->json(['success' => false], 422);
+        }
+
+        $exists = TrMessage::where('refnbr', $registration->training_regist_id)
+            ->where('doctype', self::DOCTYPE)
+            ->where('message_type', 'S_JOIN')
+            ->exists();
+
+        if (!$exists) {
+            $schedule = $registration->schedule;
+            $name = $schedule?->schedule?->training?->training_name ?? 'Training';
+            $time = $schedule?->schedule_start_time ? substr($schedule->schedule_start_time, 0, 5) : null;
+
+            $this->notifyDocSystem(
+                $registration->training_regist_id,
+                $registration->cpny_id,
+                $registration->department_id,
+                "Your online training {$name}".($time ? " starts at {$time}" : ' is starting soon').". Join: {$link}",
+                'JOIN'
+            );
+        }
+
+        return response()->json(['success' => true]);
     }
 
     /**
@@ -891,6 +991,29 @@ class TrainingRegistrationController extends Controller
             }
         }
 
+        // Attendance mode per participant: OFFLINE/ONLINE schedules fix it;
+        // HYBRID needs an explicit OFFLINE/ONLINE pick for every participant
+        // so HR knows who is in the room and who joins over Zoom.
+        $scheduleMode = strtoupper((string) $detail->training_mode);
+        $chosenModes = (array) $request->input('attendance_modes', []);
+        $modeByUser = [];
+        foreach ($participants as $participant) {
+            if ($scheduleMode === 'HYBRID') {
+                $picked = strtoupper(trim((string) ($chosenModes[$participant->username] ?? '')));
+
+                if (!in_array($picked, ['OFFLINE', 'ONLINE'], true)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Choose Offline or Online attendance for {$participant->username}",
+                    ], 422);
+                }
+
+                $modeByUser[$participant->username] = $picked;
+            } else {
+                $modeByUser[$participant->username] = in_array($scheduleMode, ['OFFLINE', 'ONLINE'], true) ? $scheduleMode : null;
+            }
+        }
+
         DB::connection('pgsql5')->beginTransaction();
 
         try {
@@ -982,7 +1105,11 @@ class TrainingRegistrationController extends Controller
                 $docId = $this->generateRegistrationCode($user->username);
                 $docIds->push($docId);
 
-                if ($seatsRemainingByCpny[$pCpnyId] > 0) {
+                if (($modeByUser[$participant->username] ?? null) === 'ONLINE') {
+                    // Online attendees take no quota seat — never waitlisted.
+                    $statusReg = null;
+                    $seatedCount++;
+                } elseif ($seatsRemainingByCpny[$pCpnyId] > 0) {
                     $statusReg = null;
                     $seatsRemainingByCpny[$pCpnyId]--;
                     $seatedCount++;
@@ -1003,6 +1130,7 @@ class TrainingRegistrationController extends Controller
                     'department_id' => $pDeptId,
                     'user_registration' => $participant->username,
                     'qty_registration' => 1,
+                    'attendance_mode' => $modeByUser[$participant->username] ?? null,
                     'status' => $status,
                     'status_registration' => $statusReg,
                     'process_registration_user' => $statusReg ? $user->username : null,
@@ -1100,7 +1228,8 @@ class TrainingRegistrationController extends Controller
 
         try {
             $wasOffered = $registration->status_registration === TrLndTrainingRegistration::REG_STATUS_OFFERED;
-            $heldSeat = !$registration->status_registration;
+            // An online attendee never held a quota seat, so freeing them frees nothing.
+            $heldSeat = !$registration->status_registration && $registration->attendance_mode !== 'ONLINE';
 
             $registration->status_registration = TrLndTrainingRegistration::REG_STATUS_CANCELLED;
             $registration->process_registration_user = $user->username;
@@ -1195,6 +1324,10 @@ class TrainingRegistrationController extends Controller
             $registration->save();
 
             TrainingWaitlistNotifier::notifyHcdevOfferResponse($registration, true);
+
+            // Already approved + now seated → send the online link (no-op
+            // while approval is still pending; approve() sends it then).
+            TrainingWaitlistNotifier::notifyOnlineLink($registration);
 
             DB::connection('pgsql5')->commit();
 
@@ -1298,6 +1431,10 @@ class TrainingRegistrationController extends Controller
                     'Your training registration has been fully approved.',
                     'APPROVE'
                 );
+
+                // Online attendee with a confirmed seat gets the link now;
+                // a waitlisted/offered one gets it once they're seated.
+                TrainingWaitlistNotifier::notifyOnlineLink($registration);
             },
             function ($next, Carbon $now) use ($registration, $docUrl) {
                 if (!$next) {
@@ -1343,7 +1480,7 @@ class TrainingRegistrationController extends Controller
                 // auto-promoted unless this row was actually holding/offered
                 // that seat (a still-waitlisted row wasn't occupying one).
                 $wasOffered = $registration->status_registration === TrLndTrainingRegistration::REG_STATUS_OFFERED;
-                $heldSeat = !$registration->status_registration;
+                $heldSeat = !$registration->status_registration && $registration->attendance_mode !== 'ONLINE';
 
                 // Rejection is terminal — clear the lifecycle flag (same pattern
                 // as acceptOffer()/manualAccept() nulling it on acceptance) so
@@ -1473,6 +1610,8 @@ class TrainingRegistrationController extends Controller
                     'mode' => $r->schedule?->training_mode,
                     'location' => $r->schedule?->places_id ? ($placeNames[$r->schedule->places_id] ?? $r->schedule->places_id) : null,
                     'platform' => $r->schedule?->training_platform,
+                    'attendance_mode' => $r->attendance_mode,
+                    'meeting_link' => $r->confirmed_meeting_link,
                     'speaker_name' => $r->schedule?->training_speaker_name ?: $r->schedule?->training_ext_speaker_name,
                     'grade_name' => $levelLabels[$r->schedule?->schedule?->job_level] ?? $r->schedule?->schedule?->job_level,
                     'status' => $r->effective_status,
@@ -1582,6 +1721,7 @@ class TrainingRegistrationController extends Controller
         // Grouped by registration_cpny_id — the quota pool a row actually
         // draws from — not cpny_id (see activeSeatCount()'s doc comment).
         $usage = $eligibleScheduleIds->isEmpty() ? collect() : TrLndTrainingRegistration::whereIn('schedule_id', $eligibleScheduleIds)
+            ->usesSeat()
             ->where(function ($q) {
                 $q->whereNull('status_registration')
                     ->orWhere('status_registration', TrLndTrainingRegistration::REG_STATUS_OFFERED);
@@ -1670,6 +1810,8 @@ class TrainingRegistrationController extends Controller
                 'start_time' => $r->schedule?->schedule_start_time,
                 'end_time' => $r->schedule?->schedule_end_time,
                 'mode' => $r->schedule?->training_mode,
+                'attendance_mode' => $r->attendance_mode,
+                'meeting_link' => $r->confirmed_meeting_link,
                 'location' => $r->schedule?->places_id ? ($placeNames[$r->schedule->places_id] ?? $r->schedule->places_id) : null,
                 'platform' => $r->schedule?->training_platform,
                 'speaker_name' => $r->schedule?->training_speaker_name ?: $r->schedule?->training_ext_speaker_name,
@@ -1821,6 +1963,7 @@ class TrainingRegistrationController extends Controller
         // Grouped by registration_cpny_id (the quota pool actually consumed),
         // not cpny_id — see activeSeatCount()'s doc comment.
         $reservedByCpny = TrLndTrainingRegistration::whereIn('schedule_id', $scheduleIds)
+            ->usesSeat()
             ->where(function ($q) {
                 $q->whereNull('status_registration')
                     ->orWhere('status_registration', TrLndTrainingRegistration::REG_STATUS_OFFERED);
@@ -1951,6 +2094,7 @@ class TrainingRegistrationController extends Controller
             $registration->save();
 
             TrainingWaitlistNotifier::notifyCreatorManualAccept($registration, $user->name ?: $user->username);
+            TrainingWaitlistNotifier::notifyOnlineLink($registration);
 
             DB::connection('pgsql5')->commit();
 
@@ -2133,6 +2277,7 @@ class TrainingRegistrationController extends Controller
     {
         return TrLndTrainingRegistration::where('schedule_id', $scheduleId)
             ->where('registration_cpny_id', $cpnyId)
+            ->usesSeat()
             ->where(function ($q) {
                 $q->whereNull('status_registration')
                     ->orWhere('status_registration', TrLndTrainingRegistration::REG_STATUS_OFFERED);
