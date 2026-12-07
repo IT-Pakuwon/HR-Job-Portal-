@@ -544,6 +544,8 @@ class TrainingRegistrationController extends Controller
                 'mode' => $r->schedule?->training_mode,
                 'location' => $r->schedule?->places_id ? ($placeNames[$r->schedule->places_id] ?? $r->schedule->places_id) : null,
                 'platform' => $r->schedule?->training_platform,
+                'attendance_mode' => $r->attendance_mode,
+                'meeting_link' => $r->confirmed_meeting_link,
                 'speaker_name' => $r->schedule?->training_speaker_name ?: $r->schedule?->training_ext_speaker_name,
                 'grade_name' => $levelLabels[$r->schedule?->schedule?->job_level] ?? $r->schedule?->schedule?->job_level,
                 'status' => $r->effective_status,
@@ -891,6 +893,29 @@ class TrainingRegistrationController extends Controller
             }
         }
 
+        // Attendance mode per participant: OFFLINE/ONLINE schedules fix it;
+        // HYBRID needs an explicit OFFLINE/ONLINE pick for every participant
+        // so HR knows who is in the room and who joins over Zoom.
+        $scheduleMode = strtoupper((string) $detail->training_mode);
+        $chosenModes = (array) $request->input('attendance_modes', []);
+        $modeByUser = [];
+        foreach ($participants as $participant) {
+            if ($scheduleMode === 'HYBRID') {
+                $picked = strtoupper(trim((string) ($chosenModes[$participant->username] ?? '')));
+
+                if (!in_array($picked, ['OFFLINE', 'ONLINE'], true)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Choose Offline or Online attendance for {$participant->username}",
+                    ], 422);
+                }
+
+                $modeByUser[$participant->username] = $picked;
+            } else {
+                $modeByUser[$participant->username] = in_array($scheduleMode, ['OFFLINE', 'ONLINE'], true) ? $scheduleMode : null;
+            }
+        }
+
         DB::connection('pgsql5')->beginTransaction();
 
         try {
@@ -1003,6 +1028,7 @@ class TrainingRegistrationController extends Controller
                     'department_id' => $pDeptId,
                     'user_registration' => $participant->username,
                     'qty_registration' => 1,
+                    'attendance_mode' => $modeByUser[$participant->username] ?? null,
                     'status' => $status,
                     'status_registration' => $statusReg,
                     'process_registration_user' => $statusReg ? $user->username : null,
@@ -1196,6 +1222,10 @@ class TrainingRegistrationController extends Controller
 
             TrainingWaitlistNotifier::notifyHcdevOfferResponse($registration, true);
 
+            // Already approved + now seated → send the online link (no-op
+            // while approval is still pending; approve() sends it then).
+            TrainingWaitlistNotifier::notifyOnlineLink($registration);
+
             DB::connection('pgsql5')->commit();
 
             $approvalPending = $registration->status === TrLndTrainingRegistration::STATUS_PENDING;
@@ -1298,6 +1328,10 @@ class TrainingRegistrationController extends Controller
                     'Your training registration has been fully approved.',
                     'APPROVE'
                 );
+
+                // Online attendee with a confirmed seat gets the link now;
+                // a waitlisted/offered one gets it once they're seated.
+                TrainingWaitlistNotifier::notifyOnlineLink($registration);
             },
             function ($next, Carbon $now) use ($registration, $docUrl) {
                 if (!$next) {
@@ -1473,6 +1507,8 @@ class TrainingRegistrationController extends Controller
                     'mode' => $r->schedule?->training_mode,
                     'location' => $r->schedule?->places_id ? ($placeNames[$r->schedule->places_id] ?? $r->schedule->places_id) : null,
                     'platform' => $r->schedule?->training_platform,
+                    'attendance_mode' => $r->attendance_mode,
+                    'meeting_link' => $r->confirmed_meeting_link,
                     'speaker_name' => $r->schedule?->training_speaker_name ?: $r->schedule?->training_ext_speaker_name,
                     'grade_name' => $levelLabels[$r->schedule?->schedule?->job_level] ?? $r->schedule?->schedule?->job_level,
                     'status' => $r->effective_status,
@@ -1670,6 +1706,8 @@ class TrainingRegistrationController extends Controller
                 'start_time' => $r->schedule?->schedule_start_time,
                 'end_time' => $r->schedule?->schedule_end_time,
                 'mode' => $r->schedule?->training_mode,
+                'attendance_mode' => $r->attendance_mode,
+                'meeting_link' => $r->confirmed_meeting_link,
                 'location' => $r->schedule?->places_id ? ($placeNames[$r->schedule->places_id] ?? $r->schedule->places_id) : null,
                 'platform' => $r->schedule?->training_platform,
                 'speaker_name' => $r->schedule?->training_speaker_name ?: $r->schedule?->training_ext_speaker_name,
@@ -1951,6 +1989,7 @@ class TrainingRegistrationController extends Controller
             $registration->save();
 
             TrainingWaitlistNotifier::notifyCreatorManualAccept($registration, $user->name ?: $user->username);
+            TrainingWaitlistNotifier::notifyOnlineLink($registration);
 
             DB::connection('pgsql5')->commit();
 

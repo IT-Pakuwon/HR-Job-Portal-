@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PWA modern theme options</title>
+<style>
+:root{--s50:#f0f9ff;--s100:#e0f2fe;--s200:#bae6fd;--s300:#7dd3fc;--s400:#38bdf8;--s500:#0ea5e9;--s600:#0284c7;--s700:#0369a1;--s900:#0c4a6e}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:#e5e7eb;padding:24px;color:#0f172a}
+h1{font-size:18px;margin-bottom:4px}
+p.note{font-size:13px;color:#475569;margin-bottom:20px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px}
+.col h2{font-size:14px}.col small{font-size:12px;color:#475569;max-width:340px}
+.phone{width:340px;height:700px;border-radius:36px;border:8px solid #0f172a;overflow:hidden;display:flex;flex-direction:column;padding:44px 16px 0}
+.scroll{flex:1;overflow:hidden}
+.hello{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.av{width:40px;height:40px;border-radius:50%;background:#94a3b8;flex:none}
+.hello small{display:block;font-size:11px}
+.hello b{font-size:14px;line-height:1.15;display:block}
+.bell{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;font-size:15px;flex:none;position:relative}
+.bell::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:#ef4444}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:10px;font-size:12px;font-weight:600}
+.ic{width:28px;height:28px;display:grid;place-items:center;font-size:13px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 6px;margin-bottom:12px;text-align:center;font-size:10px;font-weight:600}
+.tiles .ic{width:38px;height:38px;margin:0 auto 5px;font-size:16px}
+.search{display:flex;gap:8px;margin-bottom:12px}
+.search div{flex:1;padding:10px 14px;font-size:12px}
+.search span{width:38px;display:grid;place-items:center}
+.card{padding:12px;margin-bottom:8px}
+.top{display:flex;align-items:center;gap:10px}
+.badge{width:32px;height:32px;display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+.card b{font-size:13px;display:block}.card small{font-size:10px;opacity:.6;font-weight:600;letter-spacing:.02em}
+.track{margin-left:auto;font-size:11px;font-weight:600;padding:5px 11px}
+.card p{font-size:11px;margin:9px 0 8px;opacity:.75}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:10px;opacity:.9}
+.pill{font-size:10px;font-weight:600;padding:3px 8px}
+.nav{display:flex;justify-content:space-around;align-items:center;padding:9px 4px 11px;margin:0 -4px 10px;font-size:9.5px;font-weight:600;text-align:center}
+.nav i{display:block;font-style:normal;font-size:15px;margin-bottom:2px}
+.nav .on{position:relative}
+.nav .on::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:3px;border-radius:2px;transform:translateX(-50%)}
+
+/* A — crisp light */
+.A{background:#f8fafc}
+.A .av{background:var(--s200)}
+.A .bell{border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.A .chip,.A .tiles,.A .card,.A .search div,.A .nav{background:#fff;border:1px solid #e2e8f0;border-radius:14px}
+.A .ic{border-radius:9px;background:var(--s100);color:var(--s700)}
+.A .ic.hl{background:var(--s600);color:#fff}
+.A .search span{border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.A .search div{color:#64748b}
+.A .badge{border-radius:9px;background:var(--s100);color:var(--s700)}
+.A .track{background:var(--s600);color:#fff;border-radius:9px}
+.A .pill{background:#fef3c7;color:#92400e;border-radius:6px}
+.A .card{border-left:3px solid var(--s500)}
+.A .nav{border-radius:18px}
+.A .nav .on{color:var(--s600)}.A .nav .on::after{background:var(--s600)}
+.A .nav div{color:#64748b}
+
+/* B — midnight (dark) */
+.B{background:#0b1220;color:#e2e8f0}
+.B .av{background:var(--s700)}
+.B .bell{background:#131c2e;border-radius:10px}
+.B .chip,.B .tiles,.B .card,.B .search div,.B .nav{background:#131c2e;border:1px solid #1f2b44;border-radius:14px}
+.B .ic{border-radius:9px;background:#1b2a47;color:var(--s300)}
+.B .search div{color:#7c8aa5}
+.B .search span{background:#131c2e;border:1px solid #1f2b44;border-radius:12px}
+.B .badge{border-radius:9px;background:#1b2a47;color:var(--s300)}
+.B .track{background:var(--s500);color:#06121f;border-radius:9px}
+.B .pill{background:#3b2a0a;color:#fbbf24;border-radius:6px}
+.B .card small,.B .card p{opacity:.65}
+.B .nav div{color:#7c8aa5}.B .nav .on{color:var(--s300)}.B .nav .on::after{background:var(--s400)}
+
+/* C — bento / editorial */
+.C{background:#f4f4f5}
+.C .av{background:#18181b}
+.C .hello b{font-size:19px;letter-spacing:-.02em}
+.C .bell{background:#18181b;color:#fff;border-radius:50%}
+.C .chips{gap:6px}
+.C .chip{background:#fff;border-radius:18px}
+.C .chip:first-child{background:var(--s600);color:#fff}
+.C .ic{background:#f4f4f5;border-radius:50%;color:#18181b}
+.C .chip:first-child .ic{background:#ffffff26;color:#fff}
+.C .tiles{background:#fff;border-radius:22px}
+.C .tiles .ic{border-radius:14px}
+.C .search div{background:#fff;border-radius:999px;color:#71717a}
+.C .search span{background:#18181b;color:#fff;border-radius:50%}
+.C .card{background:#fff;border-radius:22px}
+.C .badge{border-radius:12px;background:#18181b;color:#fff}
+.C .track{background:#f4f4f5;color:#18181b;border-radius:999px}
+.C .pill{background:#18181b;color:#fff;border-radius:999px}
+.C .nav{background:#18181b;color:#a1a1aa;border-radius:26px}
+.C .nav .on{color:#fff}.C .nav .on::after{background:var(--s400)}
+</style>
+</head>
+<body>
+<h1>My APP: cool and modern (follows theme color)</h1>
+<p class="note">Flat, sharp and quiet: no blur, no blobs, no gradients, no thick borders. Accents come from the sky scale so the Profile color choice still applies.</p>
+<div class="row">
+
+<div class="col"><h2>A. Crisp light</h2>
+<small>White cards, hairline borders, one accent color. Closest to Linear / Stripe mobile. Easy to roll out to every screen.</small>
+<div class="phone A"><div class="scroll">
+<div class="hello"><div class="av"></div><div><small>Good morning,</small><b>BEDRIA MASHYANDA MAAIL</b></div><div class="bell">🔔</div></div>
+<div class="chips"><div class="chip"><span class="ic">▤</span>Business Card</div><div class="chip"><span class="ic">✔</span>Checkin Training</div></div>
+<div class="tiles"><div><span class="ic hl">▥</span>IT Support</div><div><span class="ic">⇗</span>Ticket</div><div><span class="ic">▢</span>IT Recom.</div><div><span class="ic">▦</span>Others</div></div>
+<div class="search"><div>🔍 Search document...</div><span>⚙</span></div>
+<div class="card"><div class="top"><span class="badge">WO</span><div><b>Work Order</b><small>WO26120002</small></div><span class="track">Track</span></div><p>Complaint CMP261100001 (Rolling Door) Gandaria City</p><div class="foot"><span class="pill">In Approval</span><span>2026-12-03</span></div></div>
+<div class="card"><div class="top"><span class="badge">ACR</span><div><b>Voucher Taxi</b><small>VCR26100014</small></div><span class="track">Track</span></div><p>Test</p><div class="foot"><span class="pill">In Approval</span><span>2026-10-13</span></div></div>
+</div>
+<div class="nav"><div class="on"><i>⌂</i>Home</div><div><i>📄</i>My File</div><div><i>▦</i>Apps</div><div><i>💬</i>Messages</div><div><i>👤</i>Profile</div></div></div></div>
+
+<div class="col"><h2>B. Midnight</h2>
+<small>Deep navy surfaces, subtle borders, bright accent only on actions. Sleek at night; could follow the existing dark mode switch.</small>
+<div class="phone B"><div class="scroll">
+<div class="hello"><div class="av"></div><div><small>Good morning,</small><b>BEDRIA MASHYANDA MAAIL</b></div><div class="bell">🔔</div></div>
+<div class="chips"><div class="chip"><span class="ic">▤</span>Business Card</div><div class="chip"><span class="ic">✔</span>Checkin Training</div></div>
+<div class="tiles"><div><span class="ic">▥</span>IT Support</div><div><span class="ic">⇗</span>Ticket</div><div><span class="ic">▢</span>IT Recom.</div><div><span class="ic">▦</span>Others</div></div>
+<div class="search"><div>🔍 Search document...</div><span>⚙</span></div>
+<div class="card"><div class="top"><span class="badge">WO</span><div><b>Work Order</b><small>WO26120002</small></div><span class="track">Track</span></div><p>Complaint CMP261100001 (Rolling Door) Gandaria City</p><div class="foot"><span class="pill">In Approval</span><span>2026-12-03</span></div></div>
+<div class="card"><div class="top"><span class="badge">ACR</span><div><b>Voucher Taxi</b><small>VCR26100014</small></div><span class="track">Track</span></div><p>Test</p><div class="foot"><span class="pill">In Approval</span><span>2026-10-13</span></div></div>
+</div>
+<div class="nav"><div class="on"><i>⌂</i>Home</div><div><i>📄</i>My File</div><div><i>▦</i>Apps</div><div><i>💬</i>Messages</div><div><i>👤</i>Profile</div></div></div></div>
+
+<div class="col"><h2>C. Bento / editorial</h2>
+<small>Neutral zinc with black accents, big rounded bento blocks, a black pill nav, and the theme color used once as a highlight. Bolder and more fashionable.</small>
+<div class="phone C"><div class="scroll">
+<div class="hello"><div class="av"></div><div><small>Good morning,</small><b>BEDRIA MASHYANDA MAAIL</b></div><div class="bell">🔔</div></div>
+<div class="chips"><div class="chip"><span class="ic">▤</span>Business Card</div><div class="chip"><span class="ic">✔</span>Checkin Training</div></div>
+<div class="tiles"><div><span class="ic">▥</span>IT Support</div><div><span class="ic">⇗</span>Ticket</div><div><span class="ic">▢</span>IT Recom.</div><div><span class="ic">▦</span>Others</div></div>
+<div class="search"><div>🔍 Search document...</div><span>⚙</span></div>
+<div class="card"><div class="top"><span class="badge">WO</span><div><b>Work Order</b><small>WO26120002</small></div><span class="track">Track</span></div><p>Complaint CMP261100001 (Rolling Door) Gandaria City</p><div class="foot"><span class="pill">In Approval</span><span>2026-12-03</span></div></div>
+<div class="card"><div class="top"><span class="badge">ACR</span><div><b>Voucher Taxi</b><small>VCR26100014</small></div><span class="track">Track</span></div><p>Test</p><div class="foot"><span class="pill">In Approval</span><span>2026-10-13</span></div></div>
+</div>
+<div class="nav"><div class="on"><i>⌂</i>Home</div><div><i>📄</i>My File</div><div><i>▦</i>Apps</div><div><i>💬</i>Messages</div><div><i>👤</i>Profile</div></div></div></div>
+
+</div>
+</body>
+</html>

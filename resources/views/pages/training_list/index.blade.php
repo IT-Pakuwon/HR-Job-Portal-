@@ -292,6 +292,7 @@
                                     <th class="allRegsSortTh px-4 py-3" data-field="training_name">Training</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="grade_name">Level</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="schedule_date">Schedule Date</th>
+                                    <th class="allRegsSortTh px-4 py-3" data-field="attendance_mode">Attend As</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="schedule_status">Training Status</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="registered_at">Registered On</th>
                                     <th class="allRegsSortTh px-4 py-3" data-field="status">Status</th>
@@ -2486,7 +2487,7 @@
 
         let registrationInFlight = false;
 
-        function submitRegistration(scheduleId, participants, closeDetail) {
+        function submitRegistration(scheduleId, participants, closeDetail, attendanceModes = {}) {
             // A double-click would otherwise POST twice and create two documents.
             if (registrationInFlight) return;
             registrationInFlight = true;
@@ -2495,7 +2496,7 @@
                 url: `/training-list/${scheduleId}/register`,
                 method: 'POST',
                 headers: csrfHeaders,
-                data: { participants: participants },
+                data: { participants: participants, attendance_modes: attendanceModes },
                 success: function (res) {
                     toast(res.success ? 'success' : 'error', res.message);
                     if (res.success) {
@@ -2596,10 +2597,17 @@
                                     : 'Search and add colleagues to register them in the same batch. Add your own name to register yourself too.'}
                             </p>
                         </div>
+                        ${String(sched.mode || '').toUpperCase() === 'HYBRID' ? `
+                            <p class="ticketModal-colleagueHint" style="font-weight:600;margin:10px 0 0;">
+                                This date is Hybrid — choose <u>Offline</u> or <u>Online</u> for each person below (each person can pick differently).
+                            </p>` : ''}
                         <div id="swalPreview" class="ticketModal-capacity"></div>
                     </div>
                 </div>
             `;
+
+            const isHybrid = String(sched.mode || '').toUpperCase() === 'HYBRID';
+            const modeByUser = {};
 
             Swal.fire({
                 html,
@@ -2621,6 +2629,13 @@
                     // own .val() only returns raw usernames, so results seen while
                     // searching are cached here as they come in.
                     const colleagueMeta = { [selfUsername]: { name: selfName, cpny_name: '' } };
+
+                    // Hybrid dates: each participant picks Offline/Online so HR
+                    // knows who is in the room. Offline/Online dates need no
+                    // pick — the server derives it from the date's own mode.
+                    $popup.on('change', '.swalAttendMode', function () {
+                        modeByUser[$(this).data('user')] = $(this).val();
+                    });
 
                     $sel.select2({
                         dropdownParent: $popup,
@@ -2679,13 +2694,19 @@
                                             <span class="ticketModal-participantInfo">
                                                 <span class="ticketModal-participantName">${meta.name}</span>
                                                 <span class="ticketModal-participantMeta">${u}${meta.cpny_name ? ' · ' + meta.cpny_name : ''}</span>
+                                                ${isHybrid ? `
+                                                    <select class="swalAttendMode" data-user="${u}" style="margin-top:6px;width:100%;border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:0.8125rem;background:#fff;color:#111827;">
+                                                        <option value="">Attend as… (choose)</option>
+                                                        <option value="OFFLINE"${modeByUser[u] === 'OFFLINE' ? ' selected' : ''}>Offline (in person)</option>
+                                                        <option value="ONLINE"${modeByUser[u] === 'ONLINE' ? ' selected' : ''}>Online (Zoom)</option>
+                                                    </select>` : ''}
                                             </span>
                                             <span class="ticketModal-participantBadge${isSelf ? ' you' : ''}">${isSelf ? 'You' : 'Colleague'}</span>
                                         </div>
                                     `;
                                 }).join('')}
                             </div>
-                        ` : `<p class="ticketModal-participantEmpty">No participants selected yet — search above to add colleagues.</p>`);
+                        ` : `<p class="ticketModal-participantEmpty">No participants selected yet — search above to add colleagues${isHybrid ? ', then choose Offline or Online for each.' : '.'}</p>`);
                     };
 
                     // Colleague search stays hidden/inert until the checkbox is ticked,
@@ -2721,11 +2742,23 @@
                         return false;
                     }
 
-                    return { participants: addColleagues ? selected : [selfUsername] };
+                    const participants = addColleagues ? selected : [selfUsername];
+                    const attendanceModes = {};
+
+                    if (isHybrid) {
+                        const missing = participants.filter((u) => !modeByUser[u]);
+                        if (missing.length) {
+                            Swal.showValidationMessage('This date is Hybrid — choose Offline or Online attendance for every participant.');
+                            return false;
+                        }
+                        participants.forEach((u) => { attendanceModes[u] = modeByUser[u]; });
+                    }
+
+                    return { participants, attendanceModes };
                 },
             }).then((result) => {
                 if (!result.isConfirmed) return;
-                submitRegistration(sched.id, result.value.participants, closeDetail);
+                submitRegistration(sched.id, result.value.participants, closeDetail, result.value.attendanceModes);
             });
         }
 
@@ -3418,6 +3451,14 @@
                 ['🎤', 'Speaker', r.speaker_name || '-', false],
                 ['🏷️', 'Level', r.grade_name || '-', false],
             ];
+            if (r.attendance_mode) {
+                gridItems.push(['🧑‍💻', 'Attending', r.attendance_mode === 'ONLINE' ? 'Online' : 'Offline', false]);
+            }
+            // Only sent by the server once approved + seated + attending online.
+            if (r.meeting_link) {
+                const safeLink = String(r.meeting_link).replace(/"/g, '&quot;');
+                gridItems.push(['🔗', 'Online Link', `<a href="${safeLink}" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline;word-break:break-all;">${safeLink}</a>`, true]);
+            }
             const gridHtml = gridItems.map(([icon, key, value, full]) => `
                 <div class="viewModal-gridItem"${full ? ' style="grid-column:1 / -1;"' : ''}>
                     <span class="viewModal-gridIcon">${icon}</span>
@@ -4014,6 +4055,7 @@
                         <td class="px-4 py-3" data-label="Training">${r.training_name ?? '-'}</td>
                         <td class="px-4 py-3 wrap-break-word" data-label="Level">${r.grade_name ?? '-'}</td>
                         <td class="px-4 py-3 whitespace-nowrap" data-label="Schedule Date">${fmtDate(r.schedule_date)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap" data-label="Attend As">${r.attendance_mode ? (r.attendance_mode === 'ONLINE' ? 'Online' : 'Offline') : '-'}</td>
                         <td class="px-4 py-3" data-label="Training Status">${scheduleStatusBadge(r.schedule_status)}</td>
                         <td class="px-4 py-3 whitespace-nowrap" data-label="Registered On">${fmtDate(r.registered_at)}</td>
                         <td class="px-4 py-3" data-label="Status">${statusBadge(r.status)}</td>

@@ -356,7 +356,8 @@ class EvaluasiVendorController extends Controller
         if ($data['source_type'] === 'KONTRAK' && !empty($data['period']) && ($earliest = $this->contractPeriod($source))) {
             $firstNo = intdiv(Carbon::parse($source->getRawOriginal('startdate'))->startOfDay()->diffInDays(Carbon::parse($earliest[0])->startOfDay()), 30) + 1;
             if ((int) $data['period'] > $firstNo) {
-                throw ValidationException::withMessages(['period' => "Period {$firstNo} has not been evaluated yet. Please fill Period {$firstNo} first before Period {$data['period']}."]);
+                // Not a ValidationException: on a GET it redirects "back", which can be a background JSON fetch (e.g. /my-document-notifications).
+                return redirect('/evaluasivendor')->with('error', "Period {$firstNo} has not been evaluated yet. Please fill Period {$firstNo} first before Period {$data['period']}.");
             }
         }
         $evaluation = new TrVendorPerfomance($this->sourceFields($source, $data['source_type']));
@@ -383,6 +384,10 @@ class EvaluasiVendorController extends Controller
             $periodEnd = $periodStart->copy()->addDays(29)->min($end);
             if ($periodEnd->gte($today)) {
                 return null;
+            }
+            // Same cut-off as jobs(): periods that ended before JOBS_FROM are not jobs, so they never block a later period.
+            if ($periodEnd->toDateString() < self::JOBS_FROM) {
+                continue;
             }
             if (!in_array($periodStart->toDateString(), $filled, true)) {
                 return [$periodStart->toDateString(), $periodEnd->toDateString()];
