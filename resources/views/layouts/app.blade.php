@@ -232,6 +232,22 @@
 
     @stack('head')
 
+    {{-- The top bar must show on every page (some pages lost it): nothing a page ships may hide, collapse or move it. --}}
+    <style>
+        body > header {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            transform: none !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 30;
+            height: 3.5rem !important;
+            min-height: 3.5rem !important;
+            overflow: visible !important;
+        }
+    </style>
+
     {{-- only for documents shown inside My APP's review sheet; never on the My APP screens themselves --}}
     @if ($isEmbed && !request()->routeIs('my-page'))
         @include('layouts.partials.embed-mobile')
