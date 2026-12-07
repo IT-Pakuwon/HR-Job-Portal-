@@ -24,6 +24,7 @@ class PerformanceAppraisalController extends Controller
         $periods = collect();
         $competencies = collect();
         $approvalLines = collect();
+        $unavailableByYear = [];
         $monitoring = null;
         $monitoringError = false;
         $npk = trim((string) auth()->user()->npk);
@@ -60,6 +61,21 @@ class PerformanceAppraisalController extends Controller
             }
             $employees = ViewUsersTalenta::whereIn('employee_id', $employeeIds)->where('status_talenta', 'Active')
                 ->orderBy('first_name')->get(['employee_id', 'first_name', 'last_name', 'job_level']);
+            $employeeNpks = $employees->pluck('employee_id')->map(fn ($id) => (string) $id)->unique()->values();
+            $employeeUsernames = \App\Services\HrApprovalIdentity::usernames($employeeNpks);
+            $idToNpk = $employeeNpks->mapWithKeys(fn ($id) => [$id => $id]);
+            foreach ($employeeUsernames as $id => $login) $idToNpk->put($login, (string) $id);
+            if ($idToNpk->isNotEmpty()) {
+                $existing = MsHrTargetappraisalHdr::query()->where(function ($query) use ($idToNpk) {
+                    foreach ($idToNpk->keys() as $identifier) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [(string) $identifier]);
+                })->where(fn ($query) => $query->whereNull('status')->orWhere('status', '<>', 'R'))->get(['employee_id', 'periode']);
+                foreach ($existing as $header) {
+                    foreach (explode(',', (string) $header->employee_id) as $identifier) {
+                        $employeeId = $idToNpk->get(trim($identifier));
+                        if ($employeeId !== null) $unavailableByYear[(string) $header->periode][(string) $employeeId] = true;
+                    }
+                }
+            }
             $approvalLines = MsHrApproval::whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($employees->pluck('employee_id')))->where('status', 'A')->get(['employee_id', 'approval_line1', 'approval_line2', 'approval_line3', 'approval_line4']);
             $approverIds = $approvalLines->flatMap(fn ($line) => [$line->approval_line1, $line->approval_line2, $line->approval_line3, $line->approval_line4])->filter()->unique();
             $approvers = \App\Models\User::whereIn('username', $approverIds)->orWhereIn('npk', $approverIds)->get(['username', 'npk', 'name']);
@@ -72,6 +88,11 @@ class PerformanceAppraisalController extends Controller
             $aspects = \App\Models\MsHrAspect::where('status', 'A')->orderBy('aspect_name')->get();
             $uoms = \App\Models\MsHrUom::where('status', 'A')->orderBy('uom_name')->get();
             $periods = \App\Models\MsHrPeriode::where('status', 'A')->orderByDesc('periode')->get();
+            $actionPolicy = app(\App\Services\PlanningActions::class);
+            foreach ($planning as $header) {
+                $header->can_delete = $actionPolicy->canDelete($header, $employeeIds);
+                $header->can_copy = $actionPolicy->copyEmployees($header, $employeeIds)->isNotEmpty();
+            }
             $levels = $employees->pluck('job_level')->filter()->unique()->values();
             if ($levels->isNotEmpty()) {
                 $competencies = \Illuminate\Support\Facades\DB::connection('pgsql5')->table('ms_hr_competency as c')
@@ -111,7 +132,63 @@ class PerformanceAppraisalController extends Controller
             $monitoringError = true;
         }
 
-        return view('pages.performance-management.appraisals', compact('planning', 'planningError', 'names', 'employees', 'aspects', 'uoms', 'periods', 'competencies', 'approvalLines', 'monitoring', 'monitoringError'));
+        return view('pages.performance-management.appraisals', compact('planning', 'planningError', 'names', 'employees', 'aspects', 'uoms', 'periods', 'competencies', 'approvalLines', 'monitoring', 'monitoringError', 'unavailableByYear'));
+    }
+
+    private function planningForAction(Request $request, string $hash)
+    {
+        $user = $request->user();
+        $roles = \App\Models\SysUserRole::where('username', $user->username)->where('status', 'A')->pluck('role_id');
+        abort_unless(\App\Models\SysRoleMenu::whereIn('role_id', $roles)->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists()
+            && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
+        $ids = Hashids::decode($hash);
+        abort_unless(count($ids) === 1 && Hashids::encode($ids[0]) === $hash, 404);
+        $header = MsHrTargetappraisalHdr::findOrFail($ids[0]);
+        $allowed = app(\App\Services\PlanningActions::class)->allowed($user);
+        abort_if(app(\App\Services\PlanningActions::class)->employees($header)->intersect($allowed)->isEmpty(), 403);
+        return [$header, $allowed];
+    }
+
+    public function copyPlanning(Request $request, string $hash)
+    {
+        [$header, $allowed] = $this->planningForAction($request, $hash);
+        $employees = app(\App\Services\PlanningActions::class)->copyEmployees($header, $allowed);
+        $employees = ViewUsersTalenta::whereIn('employee_id', $employees)->where('status_talenta', 'Active')->pluck('employee_id')->map(fn ($id) => (string) $id);
+        abort_if($employees->isEmpty(), 422, 'Template tidak tersedia untuk disalin pada periode berikutnya.');
+        $db = DB::connection('pgsql5');
+        $rows = $db->table('ms_hr_targetappraisal_det')->where('template_id', $header->template_id)->orderBy('no')->get()->map(fn ($row, $index) => [
+            'id' => $index + 1, 'aspect' => (string) $row->aspect_id, 'description' => $row->job_descr, 'indicator' => $row->indicator,
+            'target' => $row->target, 'uom' => (string) $row->uom_id, 'weight' => (float) $row->value_pct,
+        ]);
+        $development = $db->table('tr_hr_development')->where('docid', $header->template_id)->get()->map(fn ($row, $index) => [
+            'id' => $index + 1, 'area' => $row->developmentarea_descr, 'plan' => $row->developmentplan_descr, 'result' => $row->hasildevelopment,
+        ]);
+        return response()->json(['year' => (string) ((int) $header->periode + 1), 'employees' => $employees->values(), 'rows' => $rows, 'development' => $development]);
+    }
+
+    public function deletePlanning(Request $request, string $hash)
+    {
+        [$header, $allowed] = $this->planningForAction($request, $hash);
+        $policy = app(\App\Services\PlanningActions::class);
+        $db = DB::connection('pgsql5');
+        $approvalDb = DB::connection('pgsql2');
+        $approvalDb->beginTransaction();
+        try {
+            $db->transaction(function () use ($db, $header, $allowed, $policy, $request) {
+                $db->select("select pg_advisory_xact_lock(hashtext('performance_planning_create'))");
+                $locked = MsHrTargetappraisalHdr::whereKey($header->id)->lockForUpdate()->firstOrFail();
+                abort_unless($policy->canDelete($locked, $allowed), 422, 'Planning tidak dapat dihapus karena sudah digunakan untuk Monitoring atau Year-End.');
+                \App\Models\TrApproval::where('refnbr', $locked->template_id)->where('aprv_doctype', 'PLN')->where('status', 'P')->update(['status' => 'X', 'updated_by' => $request->user()->username]);
+                $db->table('ms_hr_targetappraisal_det')->where('template_id', $locked->template_id)->delete();
+                $db->table('tr_hr_development')->where('docid', $locked->template_id)->delete();
+                $locked->delete();
+            });
+            $approvalDb->commit();
+        } catch (\Throwable $exception) {
+            if ($approvalDb->transactionLevel()) $approvalDb->rollBack();
+            throw $exception;
+        }
+        return response()->json(['message' => 'Planning berhasil dihapus.']);
     }
 
     public function storeDraft(Request $request)
@@ -177,7 +254,7 @@ class PerformanceAppraisalController extends Controller
         $db->transaction(function () use ($db, $data, $npk, $usernames, $submit, $approvalByEmployee, $user, &$created) {
             $db->select("select pg_advisory_xact_lock(hashtext('performance_planning_create'))");
             foreach ($data['employees'] as $employee) {
-                if ($db->table('ms_hr_targetappraisal_hdr')->where('periode', $data['year'])->where(function ($query) use ($employee, $usernames) {
+                if ($db->table('ms_hr_targetappraisal_hdr')->where('periode', $data['year'])->where(fn ($query) => $query->whereNull('status')->orWhere('status', '<>', 'R'))->where(function ($query) use ($employee, $usernames) {
                     foreach ([$employee, $usernames[$employee]] as $identifier) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$identifier]);
                 })->exists()) throw ValidationException::withMessages(['employees' => "Planning untuk karyawan {$employee} pada periode ini sudah ada."]);
             }
@@ -250,6 +327,8 @@ class PerformanceAppraisalController extends Controller
         $approvalTimeline = \App\Models\TrApproval::where('refnbr', $planning->template_id)
             ->where('aprv_doctype', 'PLN')->orderBy('aprv_leveling')->orderBy('id')
             ->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter', 'aprv_purpose']);
+        $active = $approvalTimeline->first(fn ($line) => $line->status === 'P' && $line->aprv_datebefore !== null);
+        $canApprove = $planning->status === 'P' && $active && in_array(strtolower(trim($request->user()->username)), app(ApprovalController::class)->normalizeApproverList($active->aprv_username), true);
         $status = match ($planning->status) { 'P' => (int) $planning->periode < 2026 ? 'Completed' : 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancel', 'D' => 'Revise', default => 'Draft' };
         return response()->json([
             'planning' => ['template_id' => $planning->template_id, 'date' => $planning->templatedate, 'period' => $planning->periode,
@@ -263,6 +342,43 @@ class PerformanceAppraisalController extends Controller
                 'uom' => $uoms[$detail->uom_id] ?? $detail->uom_id, 'weight' => $detail->value_pct, 'polarity' => $detail->polarisasi]),
             'development' => $development->map(fn ($item) => ['area' => $item->developmentarea_descr, 'plan' => $item->developmentplan_descr, 'result' => $item->hasildevelopment]),
             'approvals' => $approvalTimeline,
+            'can_approve' => (bool) $canApprove,
         ]);
+    }
+
+    public function actOnPlanning(Request $request, string $hash, string $action)
+    {
+        abort_unless(in_array($action, ['approve', 'reject', 'revise'], true), 404);
+        $validated = $request->validate(['note' => $action === 'approve' ? 'nullable|string|max:2000' : 'required|string|min:3|max:2000']);
+        $request->headers->set('Accept', 'application/json');
+        $detail = $this->showPlanning($request, $hash)->getData(true);
+        abort_unless($detail['can_approve'], 403);
+        $id = Hashids::decode($hash)[0];
+        $planning = MsHrTargetappraisalHdr::findOrFail($id);
+        abort_unless($planning->status === 'P', 422, 'Planning tidak menunggu approval.');
+        $actor = $request->user();
+        $controller = app(ApprovalController::class);
+        $update = function ($status) use ($id, $actor) {
+            $updated = MsHrTargetappraisalHdr::whereKey($id)->where('status', 'P')->update(['status' => $status, 'updated_user' => $actor->username, 'updated_at' => now()]);
+            if (!$updated) throw new \RuntimeException('Status planning sudah berubah.');
+        };
+        if ($action === 'approve') {
+            $result = $controller->approveStep($planning->template_id, 'PLN', $actor->username, $actor->name ?? $actor->username,
+                fn () => $update('C'),
+                function () use ($controller, $planning, $hash) {
+                    $controller->notifyFirstApprover($planning->template_id, 'PLN', 'P', 'Performance Planning', route('performance-management.appraisals.planning.show', $hash));
+                });
+        } else {
+            $callback = function () use ($update, $action, $planning, $actor, $validated) {
+                $update($action === 'reject' ? 'R' : 'D');
+                \App\Models\TrApproval::where('refnbr', $planning->template_id)->where('aprv_doctype', 'PLN')
+                    ->where('status', $action === 'reject' ? 'R' : 'D')->where('aprv_username', $actor->username)
+                    ->orderByDesc('id')->first()?->update(['aprv_purpose' => $validated['note']]);
+            };
+            $method = $action === 'reject' ? 'rejectStep' : 'reviseStep';
+            $result = $controller->$method($planning->template_id, 'PLN', $actor->username, $actor->name ?? $actor->username, $callback);
+        }
+        if (!($result['ok'] ?? false)) return response()->json(['message' => $result['message'] ?? 'Approval gagal.'], 422);
+        return response()->json(['message' => 'Tindakan approval berhasil disimpan.']);
     }
 }

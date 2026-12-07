@@ -88,7 +88,9 @@ class CalrNonPurchController extends Controller
             ->where('rfpnonpurchase_type', 'RCA')
             ->where('status', 'C')
             ->where('created_by', $u)
-            ->whereNull('calrid')
+            ->where(function ($q) {
+                $q->whereNull('calrid')->orWhere('calrid', '');
+            })
             ->count();
 
         /*
@@ -201,7 +203,9 @@ class CalrNonPurchController extends Controller
             ->where('rfpnonpurchase_type', 'RCA')
             ->where('status', 'C')
             ->where('created_by', $u)
-            ->whereNull('calrid')
+            ->where(function ($q) {
+                $q->whereNull('calrid')->orWhere('calrid', '');
+            })
             ->count();
 
         /*
@@ -323,7 +327,9 @@ class CalrNonPurchController extends Controller
                 ->where('rfpnonpurchase_type', 'RCA')
                 ->where('status', 'C')
                 ->where('created_by', $u)
-                ->whereNull('calrid')
+                ->where(function ($q) {
+                    $q->whereNull('calrid')->orWhere('calrid', '');
+                })
                 ->select([
                     'id',
                     'rfpnonpurchaseid',
@@ -638,7 +644,9 @@ class CalrNonPurchController extends Controller
                 ->where('rfpnonpurchase_type', 'RCA')
                 ->where('status', 'C')
                 ->where('created_by', $u)
-                ->whereNull('calrid')
+                ->where(function ($q) {
+                    $q->whereNull('calrid')->orWhere('calrid', '');
+                })
                 ->select([
                     'id',
                     'rfpnonpurchaseid',
@@ -1533,9 +1541,11 @@ class CalrNonPurchController extends Controller
                         'updated_at' => $now,
                     ]);
 
-                \App\Models\TrRfpNonPurch::where('calrid', $calr->calrnonpurchaseid)                    
+                \App\Models\TrRfpNonPurch::where('rfpnonpurchaseid', $calr->rfpnonpurchaseid)
+                    ->where('cpny_id', $calr->cpny_id)
+                    ->where('calrid', $calr->calrnonpurchaseid)
                     ->update([
-                        'calrid' => '',
+                        'calrid' => null,
                         'updated_by' => $user->username,
                         'updated_at' => $now,
                     ]);

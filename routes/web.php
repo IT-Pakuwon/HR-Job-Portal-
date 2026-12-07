@@ -376,8 +376,16 @@ Route::middleware(['auth'])->group(function () {
         ->name('performance-management.master-data.approval-update');
     Route::post('/performance-management/appraisals/planning/draft', [PerformanceAppraisalController::class, 'storeDraft'])
         ->name('performance-management.appraisals.planning.draft');
+    Route::get('/performance-management/appraisals/monitoring/create', [\App\Http\Controllers\MonitoringCreateController::class, 'options'])->name('performance-management.appraisals.monitoring.options');
+    Route::get('/performance-management/appraisals/monitoring/employee', [\App\Http\Controllers\MonitoringCreateController::class, 'employee'])->name('performance-management.appraisals.monitoring.employee');
+    Route::get('/performance-management/appraisals/planning/{hash}/copy', [PerformanceAppraisalController::class, 'copyPlanning'])
+        ->name('performance-management.appraisals.planning.copy');
+    Route::delete('/performance-management/appraisals/planning/{hash}', [PerformanceAppraisalController::class, 'deletePlanning'])
+        ->name('performance-management.appraisals.planning.delete');
     Route::get('/showplanning/{hash}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'showPlanning'])
         ->name('performance-management.appraisals.planning.show');
+    Route::post('/showplanning/{hash}/approval/{action}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'actOnPlanning'])
+        ->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.planning.approval');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {
         Route::get('/key', 'key')->name('key');
         Route::get('/diagnose', 'diagnose')->name('diagnose');
