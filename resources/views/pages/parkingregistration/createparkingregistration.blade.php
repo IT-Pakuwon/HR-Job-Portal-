@@ -1377,6 +1377,10 @@
                     });
 
                     toastr.error(msg);
+                } else if (xhr.status === 0 || xhr.status === 413) {
+                    toastr.error(xhr.status === 413
+                        ? 'Total ukuran file terlalu besar. Kecilkan ukuran foto/file lalu coba lagi.'
+                        : 'Koneksi terputus saat upload (kemungkinan file terlalu besar atau file berubah). Kecilkan ukuran file, pilih ulang file, lalu coba lagi.');
                 } else {
                     // Prioritas tampilkan error dulu, baru message
                     if (xhr.responseJSON?.error) {
