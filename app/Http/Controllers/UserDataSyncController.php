@@ -64,6 +64,60 @@ class UserDataSyncController extends Controller
             ->values();
     }
 
+    /** Lowercase name words without punctuation, e.g. "M. Al-Farisi" -> ["m","al","farisi"]. */
+    private function nameTokens($s): array
+    {
+        return array_values(array_filter(preg_split('/[^\p{L}\p{N}]+/u', strtolower((string) $s), -1, PREG_SPLIT_NO_EMPTY)));
+    }
+
+    /**
+     * Find the Talenta row of an account that has no (or an unknown) NPK, by name only.
+     * Steps, first that gives exactly one person wins: same name; same words in any order / punctuation;
+     * all words of the shorter name contained in the longer one (2+ words). When several rows
+     * qualify in a step, a single non-Resigned row is taken (a rehire keeps the old resigned row).
+     */
+    private function matchByName($name, $byName, $talenta)
+    {
+        $pick = function ($c) {
+            if ($c->count() === 1) {
+                return $c->first();
+            }
+            $live = $c->filter(fn ($t) => !$this->isResigned($t))->values();
+
+            return $live->count() === 1 ? $live->first() : null;
+        };
+
+        $c = $byName->get($this->norm($name));
+        if ($c && ($t = $pick($c))) {
+            return $t;
+        }
+
+        $mine = $this->nameTokens($name);
+        if (!$mine) {
+            return null;
+        }
+        $sorted = $mine;
+        sort($sorted);
+        if ($t = $pick($talenta->filter(function ($t) use ($sorted) {
+            $o = $this->nameTokens($t['name']);
+            sort($o);
+
+            return $o === $sorted;
+        }))) {
+            return $t;
+        }
+
+        if (count($mine) < 2) {
+            return null;
+        }
+
+        return $pick($talenta->filter(function ($t) use ($mine) {
+            $o = $this->nameTokens($t['name']);
+
+            return count($o) >= 2 && (!array_diff($mine, $o) || !array_diff($o, $mine));
+        }));
+    }
+
     private function activeUsers()
     {
         return User::query()
@@ -153,16 +207,13 @@ class UserDataSyncController extends Controller
         $npkCount = $users->filter(fn ($u) => $u->npk)->countBy(fn ($u) => trim($u->npk));
         $nameCount = $users->countBy(fn ($u) => $this->norm($u->name));
 
-        $rows = $users->map(function ($u) use ($byNpk, $byName, $coMap, $dpMap, $rehire, $npkCount, $nameCount) {
+        $rows = $users->map(function ($u) use ($talenta, $byNpk, $byName, $coMap, $dpMap, $rehire, $npkCount, $nameCount) {
             $npk = trim((string) $u->npk);
             $t = $npk !== '' ? $byNpk->get($npk) : null;
             $via = $t ? 'npk' : null;
             if (!$t) {
-                $c = $byName->get($this->norm($u->name));
-                if ($c && $c->count() === 1) {
-                    $t = $c->first();
-                    $via = 'name';
-                }
+                $t = $this->matchByName($u->name, $byName, $talenta);
+                $via = $t ? 'name' : null;
             }
 
             $suggested = $diff = null;

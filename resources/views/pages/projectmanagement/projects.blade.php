@@ -11,10 +11,33 @@
             'openChatTaskId' => $openChatTaskId ?? null,
         ];
     @endphp
-    <div id="pmPortfolioRoot" class="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-9xl gap-4 p-2" x-data='pmPortfolio(@json($pmPortfolioOpts))'>
+    <div id="pmPortfolioRoot" class="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-9xl flex-col gap-2 p-2 md:flex-row md:gap-4" x-data='pmPortfolio(@json($pmPortfolioOpts))'>
+
+        {{-- Phone: the side list becomes one picker on top --}}
+        <div class="flex shrink-0 items-center gap-2 md:hidden">
+            <select aria-label="Team or project"
+                @change="const [k, id] = $event.target.value.split(':'); if (k === 'team') { const t = teams.find(x => String(x.team_id) === id); if (t) selectTeam(t.team_id); } else if (k === 'project') { const p = projects.find(x => String(x.project_id) === id); if (p) selectProject(p.project_id); }"
+                class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm dark:border-white/10 dark:bg-[#0f172a] dark:text-gray-200">
+                <option value="" :selected="!teamId && !projectId">Select team / project</option>
+                <optgroup label="Teams" x-show="teams.length">
+                    <template x-for="t in teams" :key="'mt' + t.team_id">
+                        <option :value="'team:' + t.team_id" :selected="teamId === t.team_id" x-text="t.team_name"></option>
+                    </template>
+                </optgroup>
+                <optgroup label="Projects" x-show="projects.length">
+                    <template x-for="p in projects" :key="'mp' + p.project_id">
+                        <option :value="'project:' + p.project_id" :selected="projectId === p.project_id" x-text="p.project_name"></option>
+                    </template>
+                </optgroup>
+            </select>
+            <button x-show="canCreateProject" x-cloak @click="openNewProject()" title="New Project" aria-label="New Project"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+                <i class="fas fa-plus text-xs"></i>
+            </button>
+        </div>
 
         {{-- LEFT NAV: Teams / Projects --}}
-        <div class="h-full shrink-0 transition-all duration-200" :class="sidebarOpen ? 'w-64' : 'w-14'">
+        <div class="hidden h-full shrink-0 transition-all duration-200 md:block" :class="sidebarOpen ? 'w-64' : 'w-14'">
             <div class="h-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 <div class="flex items-center gap-2 px-3 py-3" :class="sidebarOpen ? 'justify-between' : 'flex-col'">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
@@ -159,7 +182,7 @@
         </div>
 
         {{-- MAIN --}}
-        <div class="flex h-full min-w-0 flex-1 flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col rounded-xl border md:h-full border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
 
             {{-- HEADER --}}
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
@@ -3717,7 +3740,7 @@
                         // list with an inline add box (no Add-subtask form).
                         const checklistMode = this.kind === 'subtask';
                         $('#addSubtaskBtn').css('display', checklistMode ? 'none' : '');
-                        $('#subtaskSort').css('display', checklistMode ? 'none' : '');
+                        $('#subtaskSortWrap').css('display', checklistMode ? 'none' : '');
                         $('#subtaskTabHeading').text(checklistMode ? 'Checklist' : 'Sub Tasks');
                         if (checklistMode) {
                             const done = children.filter(c => c.progress_percent >= 100).length;
@@ -3759,7 +3782,7 @@
                     }
 
                     $('#addSubtaskBtn').css('display', '');
-                    $('#subtaskSort').css('display', 'none');
+                    $('#subtaskSortWrap').css('display', 'none');
                     $('#subtaskTabHeading').text('Sub Tasks');
                     currentTaskApiBase = `{{ url('projects') }}/${PM_PROJECT_ID}/tasks`;
                     currentTaskDoctype = 'TSK';
@@ -4473,6 +4496,8 @@
             // applied at every level.
             const children = (s.children || []).filter(c => c.status !== 'C');
             const childDone = children.filter(c => c.progress_percent >= 100).length;
+            // Progress shown on the row: checklist done / total when it has items, otherwise its own progress
+            const subPct = Math.min(100, Math.round(children.length ? childDone / children.length * 100 : (Number(s.progress_percent) || 0)));
             // The cancel toggle (POST .../cancel) only exists on the Team
             // Task route today — hide it for a Project's own tasks (TSK)
             // rather than show a button that 404s.
@@ -4494,12 +4519,11 @@
                             <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10">
                                 <i class="fas fa-calendar text-[0.5625rem]"></i> ${formatDate(s.start_date)} → ${formatDate(s.end_date)}
                             </span>
-                            ${children.length ? `<span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10"><i class="fas fa-list-check text-[0.5625rem]"></i> ${childDone}/${children.length}</span>` : ''}
                             ${subtaskPicHtml(s.assignee_people)}
                             ${cancelled ? '' : meetingBookBtnsHtml(s.task_id)}
                         </div>
                     </div>
-                    <div class="flex shrink-0 items-center gap-1 opacity-0 transition group-hover:opacity-100">
+                    <div class="flex shrink-0 items-center gap-1 self-center opacity-0 transition group-hover:opacity-100">
                         ${showCancelToggle && s.can_manage !== false ? `
                             <button type="button" class="subtask-cancel-toggle-btn rounded-lg p-1.5 text-gray-300 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-900/20" data-subtask-id="${s.task_id}" title="${cancelled ? 'Restore' : 'Cancel'}">
                                 <i class="fas ${cancelled ? 'fa-rotate-left' : 'fa-ban'} text-xs"></i>
@@ -4510,6 +4534,13 @@
                             <i class="fas fa-box-archive text-xs"></i>
                         </button>
                         ` : ''}
+                    </div>
+                    {{-- checklist total + progress, pinned to the far right of the row --}}
+                    <div class="flex shrink-0 items-center gap-2 self-center">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10" title="Checklist items done / total"><i class="fas fa-list-check text-[0.5625rem]"></i> ${childDone}/${children.length}</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10" title="Progress">
+                            <span class="h-1.5 w-12 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><span class="block h-full rounded-full ${subPct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${subPct}%"></span></span>${subPct}%
+                        </span>
                     </div>
                 </div>
             `;

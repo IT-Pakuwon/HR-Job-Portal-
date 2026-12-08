@@ -79,10 +79,12 @@
         .pf-dots { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(#fff 1.2px, transparent 1.8px); background-size: 20px 20px; }
         .pf-dots.is-faint { opacity: .13; }
         .pf-dots.is-lit {
-            opacity: .85;
+            opacity: 0; transition: opacity .3s;
             -webkit-mask-image: radial-gradient(11rem circle at var(--mx, 85%) var(--my, 20%), #000, transparent);
             mask-image: radial-gradient(11rem circle at var(--mx, 85%) var(--my, 20%), #000, transparent);
         }
+
+        .pf-hero:hover .pf-dots.is-lit { opacity: .85; }
 
         .pf-rise { animation: pf-rise .7s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) backwards; }
         @keyframes pf-rise { from { opacity: 0; transform: translateY(1.25rem); } }
@@ -174,7 +176,7 @@
                                             <button type="button" id="btnZoomBarcode" aria-haspopup="dialog"
                                                 title="Click to enlarge" aria-label="Enlarge check-in barcode"
                                                 class="group block w-full cursor-zoom-in">
-                                                <span class="relative block rounded-xl bg-[#fff] px-3 py-2ring-1 ring-transparent transition group-hover:ring-blue-600 group-focus-visible:ring-blue-600">
+                                                <span class="relative block rounded-xl bg-[#fff] px-3 py-2 ring-1 ring-transparent transition group-hover:ring-blue-600 group-focus-visible:ring-blue-600">
                                                     <img src="{{ route('profile.barcode.image') }}" alt="Check-in barcode"
                                                         class="mx-auto h-11 w-full object-contain">
                                                     <span class="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
