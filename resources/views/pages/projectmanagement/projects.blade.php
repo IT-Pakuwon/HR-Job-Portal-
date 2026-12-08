@@ -3717,6 +3717,7 @@
                         // list with an inline add box (no Add-subtask form).
                         const checklistMode = this.kind === 'subtask';
                         $('#addSubtaskBtn').css('display', checklistMode ? 'none' : '');
+                        $('#subtaskSort').css('display', checklistMode ? 'none' : '');
                         $('#subtaskTabHeading').text(checklistMode ? 'Checklist' : 'Sub Tasks');
                         if (checklistMode) {
                             const done = children.filter(c => c.progress_percent >= 100).length;
@@ -3750,13 +3751,15 @@
                         if (!children.length) {
                             $list.append('<p class="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-400 dark:border-white/10">No subtasks yet.</p>');
                         } else {
-                            children.forEach(s => $list.append(subtaskRowHtml(s, 'delete-detail-subtask-btn')));
+                            sortedSubtasks(children, currentDetailTaskId).forEach(s => $list.append(subtaskRowHtml(s, 'delete-detail-subtask-btn')));
+                            bindSubtaskDrag($list[0], currentDetailTaskId);
                         }
                         if (typeof cb === 'function') cb();
                         return;
                     }
 
                     $('#addSubtaskBtn').css('display', '');
+                    $('#subtaskSort').css('display', 'none');
                     $('#subtaskTabHeading').text('Sub Tasks');
                     currentTaskApiBase = `{{ url('projects') }}/${PM_PROJECT_ID}/tasks`;
                     currentTaskDoctype = 'TSK';
@@ -4394,6 +4397,74 @@
         // themselves ordinary (recursive) Task rows now — clicking one drills
         // into ITS OWN detail view (which can have further children), rather
         // than opening an edit form directly.
+        // ── Subtask list order ─────────────────────────────────────────
+        // The sort choice and the manual (drag) order are kept in this
+        // browser's localStorage — the manual order per parent task.
+        const SUBTASK_SORT_KEY = 'pm_subtask_sort';
+        const subtaskOrderKey = (parentId) => `pm_subtask_order:${parentId}`;
+        const currentSubtaskSort = () => $('#subtaskSort').val() || 'manual';
+
+        function sortedSubtasks(children, parentId) {
+            const sel = $('#subtaskSort');
+            // First render of a popup: restore the saved choice into the select.
+            if (!sel.data('init')) { sel.val(localStorage.getItem(SUBTASK_SORT_KEY) || 'manual'); sel.data('init', true); }
+            const mode = sel.val() || 'manual';
+            localStorage.setItem(SUBTASK_SORT_KEY, mode);
+
+            const list = children.slice();
+            const time = (v) => v ? new Date(String(v).replace(' ', 'T')).getTime() || 0 : 0;
+            const created = (t) => time(t.created_at) || 0;
+            const idNum = (t) => parseInt(String(t.task_id).replace(/\D/g, ''), 10) || 0;
+            // Missing dates always go last, in either direction.
+            const byDate = (field, dir) => (a, b) => {
+                const x = time(a[field]), y = time(b[field]);
+                if (!x && !y) return 0;
+                if (!x) return 1;
+                if (!y) return -1;
+                return (x - y) * dir;
+            };
+            const sorters = {
+                newest: (a, b) => (created(b) - created(a)) || (idNum(b) - idNum(a)),
+                oldest: (a, b) => (created(a) - created(b)) || (idNum(a) - idNum(b)),
+                due_asc: byDate('end_date', 1),
+                due_desc: byDate('end_date', -1),
+                start_asc: byDate('start_date', 1),
+                name_asc: (a, b) => String(a.task_name).localeCompare(String(b.task_name), undefined, { numeric: true, sensitivity: 'base' }),
+                name_desc: (a, b) => String(b.task_name).localeCompare(String(a.task_name), undefined, { numeric: true, sensitivity: 'base' }),
+                progress_asc: (a, b) => (a.progress_percent || 0) - (b.progress_percent || 0),
+                progress_desc: (a, b) => (b.progress_percent || 0) - (a.progress_percent || 0),
+            };
+            if (sorters[mode]) return list.sort(sorters[mode]);
+
+            // Manual: the saved order first, anything new after it.
+            let saved = [];
+            try { saved = JSON.parse(localStorage.getItem(subtaskOrderKey(parentId)) || '[]'); } catch (e) { saved = []; }
+            const pos = new Map(saved.map((id, i) => [String(id), i]));
+            return list.map((t, i) => [t, i]).sort((a, b) => {
+                const x = pos.has(String(a[0].task_id)) ? pos.get(String(a[0].task_id)) : saved.length + a[1];
+                const y = pos.has(String(b[0].task_id)) ? pos.get(String(b[0].task_id)) : saved.length + b[1];
+                return x - y;
+            }).map(p => p[0]);
+        }
+
+        let subtaskSortable = null;
+        function bindSubtaskDrag(el, parentId) {
+            if (subtaskSortable) { subtaskSortable.destroy(); subtaskSortable = null; }
+            if (!el || currentSubtaskSort() !== 'manual' || typeof Sortable === 'undefined') return;
+            subtaskSortable = Sortable.create(el, {
+                animation: 150,
+                draggable: '.subtask-row',
+                filter: 'button, a, input, select',
+                preventOnFilter: false,
+                ghostClass: 'opacity-40',
+                onEnd: (evt) => {
+                    if (evt.oldIndex === evt.newIndex) return;
+                    const order = $(el).children('.subtask-row').map((i, r) => r.dataset.subtaskId).get();
+                    localStorage.setItem(subtaskOrderKey(parentId), JSON.stringify(order));
+                },
+            });
+        }
+
         function subtaskRowHtml(s, deleteClass) {
             const done = s.progress_percent >= 100;
             const cancelled = s.status === 'C';
