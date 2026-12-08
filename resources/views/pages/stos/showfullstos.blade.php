@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'STO', 'url' => route('stos')],
@@ -42,7 +42,7 @@
                                                 </div>
                                                 <div class="overflow-y-auto" style="max-height: 500px;">
                                                     <table class="w-full border bg-gray-300/10 text-xs text-black dark:text-white">
-                                                        <thead>
+                                                        <thead class="bg-gray-100 dark:bg-gray-700">
                                                             <tr class="text-left">
                                                                 <th class="border px-2 py-1">No</th>
                                                                 <th class="border px-2 py-1">Name</th>

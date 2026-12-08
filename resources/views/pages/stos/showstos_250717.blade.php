@@ -37,7 +37,7 @@
             <div class="lg:col-span-1">
                 <div class="flex h-full flex-col rounded-xl bg-white dark:bg-gray-800">
                     <header
-                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
+                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
                         <h1 class="text-base font-semibold text-gray-800 dark:text-gray-100">
                             🆔 {{ $sto->sto_id }}
                         </h1>
@@ -146,7 +146,7 @@
                 <div x-data="{ activeTab: 'structure' }" class="hover: rounded-xl bg-white duration-300 dark:bg-gray-800">
 
                     <header
-                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-4 dark:border-gray-700 dark:bg-gray-700">
+                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-4 dark:border-gray-700 dark:bg-gray-700">
                         <nav class="flex flex-grow"> {{-- Added   to negative margin to overlap border --}}
                             <button @click="activeTab = 'structure'"
                                 :class="{
@@ -340,7 +340,7 @@
                             x-transition:leave-start="opacity-100 translate-y-0"
                             x-transition:leave-end="opacity-0 translate-y-2">
                             <table class="w-full text-xs">
-                                <thead class="text-gray-600 dark:text-gray-300">
+                                <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                     <tr class="border-b border-gray-200 dark:border-gray-700">
                                         <th class="p-3 text-left font-semibold">Filename</th>
                                         <th class="p-3 text-left font-semibold">Created By</th>

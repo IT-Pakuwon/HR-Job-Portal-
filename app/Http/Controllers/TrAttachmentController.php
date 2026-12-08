@@ -178,6 +178,11 @@ public function uploadAttachments(Request $request, string $doctype, string $ref
 {
     TrProjectTask::abortUnlessAccessible($doctype, $refnbr);
 
+    // Daily Parking report: creator only, 5 MB per file
+    if (strtoupper($doctype) === 'DPKR' && ($blocked = OpNonTeknikDailyController::checkAttachmentUpload($request, $refnbr))) {
+        return $blocked;
+    }
+
     $user = Auth::user();
     $username = $user->username ?? 'system';
 

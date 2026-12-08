@@ -1,5 +1,5 @@
 ﻿<x-app-layout>
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'RFP', 'url' => route('rfp')],
@@ -33,8 +33,8 @@
 
                 {{-- LEFT CARD --}}
                 <div class="flex flex-1 flex-col gap-6">
-                    <div class="flex flex-1 flex-col rounded-xl bg-white dark:bg-gray-800">
-                    <header class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                    <div class="flex flex-1 flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
+                    <header class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <h1 class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             <span class="inline-flex items-center rounded-md bg-purple-100 px-2 py-1 text-sm font-semibold text-purple-700">
                                 ID
@@ -203,8 +203,8 @@
                     </div>
 
                     @if ($isKontrak)
-                    <div class="flex flex-1 flex-col rounded-xl bg-white dark:bg-gray-800">
-                        <header class="flex items-center justify-between border-b px-6 py-2 bg-gray-50 dark:bg-gray-700">
+                    <div class="flex flex-1 flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
+                        <header class="flex items-center justify-between border-b px-6 py-2 bg-white dark:bg-gray-700">
                             <div class="flex items-center gap-3">
                                 <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-100">
                                     Detail Kontrak Budget
@@ -224,7 +224,7 @@
                                     <col class="w-40">
                                 </colgroup>
 
-                                <thead class="border-b text-gray-600 dark:text-gray-300">
+                                <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                     <tr>
                                         <th class="p-2 text-center">No</th>
                                         <th class="p-2 text-left">Budget</th>
@@ -368,9 +368,9 @@
                 <div class="flex flex-1 flex-col gap-6">
                     <div x-data="{ activeTab: 'attachment', tabsOpen: true, hasAttachments: false }"
                         x-on:rfp-attachments-updated.window="hasAttachments = $event.detail.has"
-                        class="flex flex-col rounded-xl bg-white dark:bg-gray-800" :class="tabsOpen ? 'flex-1' : 'flex-none'">
+                        class="flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800" :class="tabsOpen ? 'flex-1' : 'flex-none'">
                         <div class="flex max-h-[100%] flex-1 flex-col overflow-y-auto">
-                            <header class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                            <header class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                                 <nav class="flex flex-grow">
                                     <button @click="activeTab = 'attachment'"
                                         :class="activeTab === 'attachment'
@@ -413,7 +413,7 @@
                             <div class="flex flex-1 flex-col" :class="{ hidden: !tabsOpen }">
                                 <div x-show="activeTab === 'approval'" class="flex-1 overflow-y-auto px-4">
                                     <table class="w-full text-sm">
-                                        <thead>
+                                        <thead class="bg-gray-100 dark:bg-gray-700">
                                             <tr class="border-b border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300">
                                                 <th class="p-3 text-left font-semibold">Level</th>
                                                 <th class="p-3 text-left font-semibold">Name</th>
@@ -427,7 +427,7 @@
 
                                 <div x-show="activeTab === 'attachment'" class="flex flex-col flex-1 overflow-y-auto px-4">
                                     <table class="w-full text-sm">
-                                        <thead class="text-gray-600 dark:text-gray-300">
+                                        <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                             <tr class="border-b border-gray-200 dark:border-gray-700">
                                                 <th class="p-3 text-left font-semibold">Filename</th>
                                                 <th class="p-3 text-left font-semibold">Created By</th>
@@ -491,8 +491,8 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-1 flex-col rounded-xl bg-white dark:bg-gray-800">
-                        <header class="flex items-center justify-between border-b px-6 py-2 bg-gray-50 dark:bg-gray-700">
+                    <div class="flex flex-1 flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
+                        <header class="flex items-center justify-between border-b px-6 py-2 bg-white dark:bg-gray-700">
                             <div class="flex items-center gap-3">
                                 <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-100">
                                     RFP Progress Steps
@@ -584,7 +584,7 @@
 
                         <div class="overflow-x-auto">
                             <table class="min-w-full text-sm">
-                                <thead class="border-b text-gray-600 dark:text-gray-300">
+                                <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                     <tr>
                                         <th class="p-2 text-left">Order</th>
                                         <th class="p-2 text-left">Description</th>

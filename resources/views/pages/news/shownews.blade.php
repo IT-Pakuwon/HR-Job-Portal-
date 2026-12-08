@@ -13,7 +13,7 @@
                         class="flex w-full flex-col gap-2 overflow-hidden sm:col-span-1 lg:row-span-2 xl:row-span-2 xl:flex-row">
                         <div class="flex w-full flex-col rounded-xl bg-white shadow-sm dark:bg-gray-800">
                             <header
-                                class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-gray-50 px-6 py-2 dark:border-gray-600 dark:bg-gray-900">
+                                class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-white px-6 py-2 dark:border-gray-600 dark:bg-gray-900">
                                 <div class="flex max-w-5xl justify-end gap-2">
                                     <h1 class="text-base font-semibold text-gray-700 dark:text-gray-100">🆔
                                         {{ $news->docid }}</h1>
@@ -105,7 +105,7 @@
                                             </header>
                                             <div class="overflow-x-auto px-4 pt-4">
                                                 <table class="mb-4 w-full text-sm">
-                                                    <thead>
+                                                    <thead class="bg-gray-100 dark:bg-gray-700">
                                                         <tr class="text-gray-700 dark:text-gray-300">
                                                             <th class="p-3 text-left">Level</th>
                                                             <th class="p-3 text-left">Name</th>
@@ -165,7 +165,7 @@
                                             </header>
                                             <div class="overflow-x-auto px-4 pt-2">
                                                 <table class="mb-4 w-full text-sm">
-                                                    <thead class="text-gray-600 dark:text-gray-300">
+                                                    <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                                         <tr>
                                                             <th class="p-3 text-left">Filename</th>
                                                             <th class="p-3 text-left">Created By</th>

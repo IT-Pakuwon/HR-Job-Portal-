@@ -1,5 +1,5 @@
 ﻿<x-app-layout>
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'Canvass', 'url' => route('cslist')],
@@ -17,11 +17,11 @@
         <div class="flex w-full flex-col gap-4 overflow-hidden sm:col-span-1 lg:row-span-1 xl:row-span-1 xl:flex-col">
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 {{-- Left card (CS Info) --}}
-                <div class="flex h-[400px] flex-col overflow-y-auto rounded-xl bg-white dark:bg-gray-800">
+                <div class="flex h-[400px] flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
 
 
                     <header
-                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
+                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
                         @php
                             $bqType = $cs->bqtype;
 
@@ -262,13 +262,13 @@
                 </div>
 
                 {{-- Right card (Tabs) --}}
-                <div x-data="{ activeTab: 'attachment', tabsOpen: true }" class="flex flex-col overflow-y-auto rounded-xl bg-white dark:bg-gray-800"
+                <div x-data="{ activeTab: 'attachment', tabsOpen: true }" class="flex flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800"
                     :class="tabsOpen ? 'h-[400px]' : 'h-auto self-start'">
 
 
                     <div class="flex max-h-[100%] flex-1 flex-col overflow-y-auto">
                         <header
-                            class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-1 dark:border-gray-700 dark:bg-gray-700">
+                            class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-1 dark:border-gray-700 dark:bg-gray-700">
                             <nav class="flex flex-grow">
                                 <button @click="activeTab = 'attachment'"
                                     :class="activeTab === 'attachment'
@@ -308,7 +308,7 @@
                         <div x-show="activeTab === 'approval'" class="flex-1 overflow-y-auto px-4"
                             :class="{ hidden: !tabsOpen }">
                             <table class="w-full text-sm">
-                                <thead>
+                                <thead class="bg-gray-100 dark:bg-gray-700">
                                     <tr
                                         class="border-b border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300">
                                         <th class="p-3 text-left font-semibold">Level</th>
@@ -325,7 +325,7 @@
                         <div x-show="activeTab === 'attachment'" class="flex flex-col flex-1 overflow-y-auto px-4"
                             :class="{ hidden: !tabsOpen }">
                             <table class="w-full text-sm">
-                                <thead class="text-gray-600 dark:text-gray-300">
+                                <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                     <tr class="border-b border-gray-200 dark:border-gray-700">
                                         <th class="p-3 text-left font-semibold">Filename</th>
                                         <th class="p-3 text-left font-semibold">Type</th>
@@ -395,17 +395,17 @@
             </div>
 
             <!-- CS Detail -->
-            <div class="flex w-full flex-col rounded-xl bg-white dark:bg-gray-800">
+            <div class="flex w-full flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                 <header
                     class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
-                    <h2 class="text-base font-semibold text-gray-800 dark:text-gray-100">📝 CS Detail</h2>
+                    <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">CS Detail</h2>
                     {{-- Button Edit COA --}}
                 </header>
 
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-max border-separate border-spacing-0 text-sm">
                         <!-- HEADER -->
-                        <thead class="sticky top-0 z-20 bg-gray-100 dark:bg-gray-700">
+                        <thead class="sticky top-0 z-20 bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                             <tr>
                                 <th class="w-64 px-3 py-2 text-left">
                                     Inventory Descr / Note

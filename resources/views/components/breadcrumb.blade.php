@@ -4,7 +4,10 @@
     // From sm up the trail is shown in the app header (see components/app/header_new),
     // which reads it from here. On phones the header has no room, so the page keeps its own.
     app()->instance('page.breadcrumb', $items);
-    $hasSlot = trim($slot) !== '';
+    // The slot is "real" only when it holds text or a control. <x-approval-actions> always prints its
+    // empty wrapper divs, so without this check a page with no Approve/Edit button kept an empty row
+    // (and its bottom margin) above the cards.
+    $hasSlot = trim(strip_tags((string) $slot, '<button><a><svg><img><input><select><form><label><i>')) !== '';
 @endphp
 
 <div class="{{ $hasSlot ? 'mb-3' : 'mb-3 sm:hidden' }} flex flex-nowrap items-center justify-between gap-3">

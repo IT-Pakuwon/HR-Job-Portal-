@@ -1,5 +1,5 @@
 ﻿<x-app-layout>
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'Kontrak', 'url' => route('kontrak')],
@@ -146,9 +146,9 @@
         {{-- FULL WIDTH: Kontrak Info --}}
         <div class="flex w-full flex-col gap-4">
             <div class="flex w-full">
-                <div class="flex w-full flex-col rounded-xl bg-white dark:bg-gray-800">
+                <div class="flex w-full flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                     <header
-                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-[8px]
+                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-[8px]
                                dark:border-gray-700 dark:bg-gray-700">
                         <h1 class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             <span
@@ -261,8 +261,8 @@
 
             {{-- DETAIL SECTION --}}
             <div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(460px,0.55fr)]">
-                <div class="min-w-0 rounded-xl bg-white dark:bg-gray-800" x-data="{ detailTab: 'items' }">
-                    <header class="rounded-t-xl border-b border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-700">
+                <div class="min-w-0 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800" x-data="{ detailTab: 'items' }">
+                    <header class="rounded-t-xl border-b border-gray-200 bg-white px-4 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <div role="tablist" aria-label="Detail Kontrak" class="flex gap-2 text-sm font-semibold">
                             <button type="button" id="kontrak-items-tab" role="tab" aria-controls="kontrak-items-panel"
                                 :aria-selected="detailTab === 'items'" @click="detailTab = 'items'"
@@ -282,7 +282,7 @@
                     <div id="kontrak-items-panel" role="tabpanel" aria-labelledby="kontrak-items-tab"
                         x-show="detailTab === 'items'" class="max-h-150 overflow-auto p-3">
                     <table class="w-full min-w-[760px] table-fixed text-xs">
-                        <thead class="sticky top-0 z-10 bg-white text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                        <thead class="sticky top-0 z-10 bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                             <tr class="border-b border-gray-200 dark:border-gray-700">
                                 <th class="w-14 p-2 text-left font-semibold">BQ No</th>
                                 <th class="w-12 p-2 text-left font-semibold">Line</th>
@@ -368,7 +368,7 @@
                     <div id="kontrak-payment-panel" role="tabpanel" aria-labelledby="kontrak-payment-tab"
                         x-show="detailTab === 'payment'" style="display: none;" class="max-h-150 overflow-auto p-3">
                         <table class="w-full min-w-[640px] text-xs">
-                            <thead class="sticky top-0 z-10 bg-white text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                            <thead class="sticky top-0 z-10 bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                 <tr class="border-b border-gray-200 dark:border-gray-700">
                                     <th class="p-2 text-left font-semibold">Periode</th>
                                     <th class="p-2 text-left font-semibold">No RFP</th>
@@ -414,8 +414,8 @@
                     </div>
                 </div>
 
-                <div class="min-w-0 rounded-xl bg-white dark:bg-gray-800">
-                    <header class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-700">
+                <div class="min-w-0 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
+                    <header class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-4 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Budget</h2>
 
                         @if ($aksesCc)
@@ -429,7 +429,7 @@
 
                     <div class="overflow-auto p-3">
                         <table class="min-w-full text-xs">
-                            <thead class="text-gray-600 dark:text-gray-300">
+                            <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                 <tr class="border-b border-gray-200 dark:border-gray-700">
                                     <th class="p-2 text-left font-semibold">Budget</th>
                                     @if ($aksesCc)

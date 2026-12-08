@@ -29,7 +29,14 @@
         .dark .dd-in.dd-bad { border-color: #ef4444; background: rgba(239, 68, 68, .12); }
         .dd-in.dd-lot { width: 8rem; height: 2.5rem; font-size: 1rem; font-weight: 600; }
         .dd-in.dd-money { padding-left: 2rem; }
+        /* Approval / Attachment tabs of the view page: plain headings, whatever global table style is active */
+        .dpkr-tabs thead, .dpkr-tabs thead tr, .dpkr-tabs th { background: transparent !important; box-shadow: none; }
+        .dpkr-tabs th { font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
+        .dark .dpkr-tabs th { color: #9ca3af; }
         .dd-table.dd-compact td { padding: .25rem 1rem; }
+        /* the plain `.dd-table th` rule (left) is more specific than `.dd-num`, so the heading of a number column stayed left */
+        .dd-table.dd-compact th.dd-num { text-align: right; }
+        .dd-table.dd-compact th.dd-mid, .dd-table.dd-compact td.dd-mid { text-align: center; font-variant-numeric: tabular-nums; }
         .dd-table.dd-compact .dd-in { height: 2rem; }
         .dd-table.dd-compact tr.dd-head td { padding-top: .5rem; padding-bottom: .5rem; }
         .dd-table.dd-compact tfoot td { padding-top: .6rem; padding-bottom: .6rem; border-top: 1px solid #e5e7eb; border-bottom: 0; }

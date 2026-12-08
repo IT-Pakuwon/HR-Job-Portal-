@@ -69,7 +69,7 @@
             </div>
             <div x-show="d && !loading && !readonly && step < steps.length - 1 && stepMissing(step) > 0" class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 dark:border-white/10 dark:bg-[#0f172a] dark:text-gray-300">
                 <span><b class="tabular-nums" x-text="stepMissing(step)"></b> empty box<span x-show="stepMissing(step) !== 1">es</span> in this step<span x-show="existingMissing(step) > 0"> (<span x-text="existingMissing(step)"></span> Existing to type)</span>.</span>
-                <button type="button" x-show="zeroFillable(step) > 0" @click="fillZeros(step)" class="ml-auto inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-white/10 dark:text-gray-200"><i class="fa-solid fa-fill-drip text-[0.625rem]"></i>Fill the empty boxes with 0</button>
+                <button type="button" x-show="zeroFillable(step) > 0" @click="fillZeros(step)" class="ml-auto inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-white/10 dark:text-gray-200"><i class="fa-solid fa-fill-drip text-[0.625rem]"></i>Fill the empty boxes with min. 0</button>
             </div>
             <p x-show="stepError && stepMissing(step) > 0" class="mb-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"><i class="fa-solid fa-circle-exclamation mt-0.5"></i><span x-text="stepError"></span></p>
             <template x-if="d && !loading">
@@ -346,12 +346,13 @@
 
             {{-- Step 5: review and submit --}}
             <section x-show="d && !loading && step === 4" class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-                <header class="flex items-center gap-3 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
+                <header @click="reviewOpen = !reviewOpen" class="flex cursor-pointer select-none items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="reviewOpen && 'border-b border-gray-100'">
                     <span class="dd-mark" :class="reviewWarnings() ? 'dd-mark-todo' : 'dd-mark-ok'" x-text="reviewWarnings() ? '!' : '✓'"></span>
                     <h2 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="readonly ? 'Summary' : 'Check before you submit'"></h2>
                     <span class="dd-chip ml-auto" :class="reviewWarnings() ? 'dd-chip-todo' : 'dd-chip-ok'" x-text="reviewWarnings() ? reviewWarnings() + ' to look at' : 'all good'"></span>
+                    <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400"><span x-text="reviewOpen ? 'Hide details' : 'Show details'"></span><i class="fa-solid fa-chevron-down text-[0.625rem] transition-transform" :class="reviewOpen && 'rotate-180'"></i></span>
                 </header>
-                <div class="px-5 py-1">
+                <div class="px-5 py-1" x-show="reviewOpen || readonly">
                     <template x-for="(c, i) in reviewItems()" :key="i">
                         <div class="flex gap-3 border-b border-gray-100 py-3 last:border-b-0 dark:border-white/10">
                             <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold" :class="c.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'" x-text="c.ok ? '✓' : '!'"></span>
@@ -363,18 +364,18 @@
                         </div>
                     </template>
                 </div>
-                <div class="border-t border-gray-100 px-5 py-4 dark:border-white/[0.06]" x-show="!readonly">
-                    <label class="flex cursor-pointer items-start gap-2.5 text-sm text-gray-700 dark:text-gray-200">
-                        <input type="checkbox" x-model="reviewChecked" class="mt-0.5 rounded border-gray-300">
-                        <span>I checked the figures. I understand the report goes to approval and is locked after it is submitted.</span>
-                    </label>
-                    <p x-show="reviewWarnings() > 0" class="mt-2 text-xs text-amber-700">The points above are warnings only; you can still submit if the figures are correct.</p>
-                    <div class="mt-4 flex justify-end">
+                <div class="border-t border-gray-100 px-5 py-3 dark:border-white/[0.06]" x-show="!readonly">
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                        <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm text-gray-700 dark:text-gray-200">
+                            <input type="checkbox" x-model="reviewChecked" class="rounded border-gray-300">
+                            <span>I checked the figures. I understand the report goes to approval and is locked after it is submitted.</span>
+                        </label>
                         <button type="button" @click="submitConfirmed()" :disabled="!reviewChecked || saving"
-                            class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-6 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-50">
+                            class="inline-flex h-10 shrink-0 items-center rounded-lg bg-blue-600 px-6 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-50">
                             <i class="fa-solid fa-paper-plane mr-2 text-xs"></i><span x-text="saving ? 'Saving...' : 'Submit report'"></span>
                         </button>
                     </div>
+                    <p x-show="reviewOpen && reviewWarnings() > 0" class="mt-2 text-xs text-amber-700">The points above are warnings only; you can still submit if the figures are correct.</p>
                 </div>
             </section>
             {{-- Fixed action bar: save state, the main totals and the actions are always in reach --}}
@@ -446,6 +447,7 @@
                 tried: {}, stepError: '',
                 step: 0, steps: ['Man Power', 'Quantity & Income', 'Statistik & Lot', 'Equipment', 'Review'],   // the form is filled one step at a time
                 reviewChecked: false,
+                reviewOpen: false,
 
                 init() {
                     if (!this.reportId) {
@@ -500,8 +502,7 @@
                     j.manpower.forEach(g => g.positions.forEach(p => { if (p.existing === null || p.existing === undefined) p.existing = ''; g.shifts.forEach(s => { if (p.values[s.id] === undefined) p.values[s.id] = ''; }); }));
                     j.stat.buckets.forEach(b => j.stat.columns.forEach(c => { const k = b.code + '|' + c.id; if (j.stat.values[k] === undefined) j.stat.values[k] = ''; }));
                     j.report_lot_weekday = j.report ? (j.report.lot_weekday ?? '') : '';
-                    j.report_lot_weekend = j.report ? (j.report.lot_weekend ?? '') : '';
-                    this.cpny = j.scope.cpny_id; this.dept = j.scope.department_id; this.date = j.scope.report_date;
+                    j.report_lot_weekend = j.report ? (j.report.lot_weekend ?? '') : '';                    this.cpny = j.scope.cpny_id; this.dept = j.scope.department_id; this.date = j.scope.report_date;
                     this.d = j; this.dirty = false;
                     const kinds = [...new Set(j.stat.columns.map(c => c.kind))];
                     if (!kinds.includes(this.statTab)) this.statTab = kinds[0] || '';
@@ -650,7 +651,7 @@
                     }
                     this.stepError = '';
                     this.step = i;
-                    if (this.step === this.steps.length - 1) this.reviewChecked = false;
+                    if (this.step === this.steps.length - 1) { this.reviewChecked = false; this.reviewOpen = false; }
                     this.scrollToStepper();
                 },
                 /** The user may not continue: show the step that is not complete and what is missing. */
@@ -699,10 +700,9 @@
                 async save(action) {
                     if (!this.d || this.saving) return;
                     this.saving = true; this.errors = '';
-                    const d = this.d, body = { action, cpny_id: this.cpny, department_id: this.dept, report_date: this.date,
+                    const d = this.d, body = { action, base_version: (d.report && d.report.version) || '', cpny_id: this.cpny, department_id: this.dept, report_date: this.date,
                         lot_weekday: (this.dayType() === 'Weekday' && !blank(d.report_lot_weekday)) ? d.report_lot_weekday : '',
-                        lot_weekend: (this.dayType() === 'Weekend' && !blank(d.report_lot_weekend)) ? d.report_lot_weekend : '',
-                        manpower: [], notes: [], values: [], stat: [], equipment: [] };
+                        lot_weekend: (this.dayType() === 'Weekend' && !blank(d.report_lot_weekend)) ? d.report_lot_weekend : '',                        manpower: [], notes: [], values: [], stat: [], equipment: [] };
                     d.manpower.forEach(g => g.positions.forEach(p => {
                         g.shifts.forEach(s => { if (!blank(p.values[s.id])) body.manpower.push({ position_id: p.id, shift_id: s.id, qty: p.values[s.id] }); });
                         if ((p.remark || '').trim() !== '' || !blank(p.existing)) body.notes.push({ position_id: p.id, remark: p.remark || '', existing: blank(p.existing) ? '' : p.existing });
