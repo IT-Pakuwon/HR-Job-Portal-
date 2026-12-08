@@ -27,8 +27,8 @@
         </x-breadcrumb>
         @if(session('success'))<div role="status" class="rounded-lg bg-green-50 p-3 text-green-800">{{ session('success') }}</div>@endif
         <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
-            <section class="overflow-hidden rounded-xl bg-white dark:bg-gray-800" style="min-height:360px">
-                <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-5 py-3 dark:border-gray-700 dark:bg-gray-700">
+            <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800" style="min-height:360px">
+                <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-5 py-3 dark:border-gray-700 dark:bg-gray-700">
                     <h1 class="flex flex-wrap items-center gap-2 text-sm font-bold"><span class="rounded bg-purple-100 px-2 py-1 text-purple-700">ID</span>{{ $evaluation->vendor_perfomance_id }}<span class="rounded bg-green-100 px-2 py-1 text-xs font-semibold text-green-700 dark:bg-green-800/30 dark:text-green-300">{{ $evaluation->vendor_perfomance_type }}</span></h1>
                     <div class="flex items-center gap-3">
                         <span class="{{ $statusClass }} rounded-full px-4 py-1 text-xs font-semibold">{{ $statuses[$evaluation->status] ?? $evaluation->status }}</span>
@@ -52,7 +52,7 @@
                     <div class="rounded-lg bg-gray-50 p-3 dark:bg-gray-700"><dt class="text-xs text-gray-500 dark:text-gray-400">Pekerjaan</dt><dd class="mt-1 whitespace-pre-line">{{ $evaluation->keperluan ?: '—' }}</dd></div>
                 </dl>
             </section>
-            <section x-data="{ tab: 'notes' }" class="overflow-hidden rounded-xl bg-white dark:bg-gray-800" style="min-height:400px;display:flex;flex-direction:column">
+            <section x-data="{ tab: 'notes' }" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800" style="min-height:400px;display:flex;flex-direction:column">
                 <div class="flex border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-700" role="tablist" aria-label="Informasi penilaian">
                     <button type="button" @click="tab = 'notes'" :aria-selected="tab === 'notes'" :class="tab === 'notes' ? 'border-indigo-600 text-indigo-600' : 'border-transparent'" class="flex-1 border-b-2 px-4 py-4 text-sm" role="tab">Catatan Vendor</button>
                     <button type="button" @click="tab = 'approval'" :aria-selected="tab === 'approval'" :class="tab === 'approval' ? 'border-indigo-600 text-indigo-600' : 'border-transparent'" class="flex-1 border-b-2 px-4 py-4 text-sm" role="tab">Approval Details</button>
@@ -60,7 +60,7 @@
                 </div>
                 <div x-show="tab === 'approval'" class="overflow-x-auto p-4" role="tabpanel">
                     <table class="w-full text-left text-sm">
-                        <thead class="border-b text-xs text-gray-500"><tr><th class="p-3">Level</th><th class="p-3">Name</th><th class="p-3">Date</th><th class="p-3">Status</th></tr></thead>
+                        <thead class="bg-gray-100 text-xs text-gray-700 dark:bg-gray-700"><tr><th class="p-3">Level</th><th class="p-3">Name</th><th class="p-3">Date</th><th class="p-3">Status</th></tr></thead>
                         <tbody>
                             @forelse($approvals as $approval)
                                 @php
@@ -97,8 +97,8 @@
                 </div>
             </section>
         </div>
-        <section class="overflow-hidden rounded-xl bg-white dark:bg-gray-800">
-            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-3 dark:border-gray-700">
+        <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-5 py-3 dark:border-gray-700">
                 <div class="flex flex-wrap items-center gap-3"><h2 class="text-sm font-bold">Detail Penilaian Vendor — Aspek Penilaian (KPI)</h2>@include('pages.evaluasivendor.partials.score-guide-button')</div>
                 <div class="vendor-kpi-summary" style="--kpi-accent:{{ $kpiAccent }};--kpi-tint:{{ $kpiTint }}" aria-label="Total Nilai KPI {{ number_format($kpiScore, 2) }}, {{ $evaluation->template_vpe_aspect_result }}">
                     <div>

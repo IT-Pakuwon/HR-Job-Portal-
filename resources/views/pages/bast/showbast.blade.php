@@ -31,7 +31,7 @@
         };
     @endphp
 
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'BAST', 'url' => route('bastlist')],
@@ -46,9 +46,9 @@
         <div class="flex w-full flex-col gap-4 overflow-hidden sm:col-span-1 lg:row-span-1 xl:row-span-1 xl:flex-col">
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 {{-- Left card (Bast Info) --}}
-                <div class="flex h-[500px] flex-col overflow-y-auto rounded-xl bg-white dark:bg-gray-800">
+                <div class="flex h-[500px] flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                     <header
-                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
+                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
                         <h1 class="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             <span
                                 class="inline-flex items-center rounded-md bg-purple-100 px-2 py-1 text-sm font-semibold text-purple-700">ID</span>
@@ -270,11 +270,11 @@
 
                 <div class="flex flex-col gap-4">
                     {{-- Right card (Tabs) --}}
-                    <div x-data="{ activeTab: 'attachment', tabsOpen: true }" class="flex flex-col overflow-y-auto rounded-xl bg-white dark:bg-gray-800"
+                    <div x-data="{ activeTab: 'attachment', tabsOpen: true }" class="flex flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800"
                         :class="tabsOpen ? 'h-[235px]' : 'h-auto'">
                         <div class="flex-1 flex-col overflow-y-auto">
                             <header
-                                class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                                class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                                 <nav class="flex flex-grow">
                                     <button @click="activeTab = 'attachment'"
                                         :class="activeTab === 'attachment' ?
@@ -309,7 +309,7 @@
                             <div class="flex flex-1 flex-col" :class="{ hidden: !tabsOpen }">
                                 <div x-show="activeTab === 'approval'" class="flex-1 overflow-y-auto px-4">
                                     <table class="w-full text-sm">
-                                        <thead>
+                                        <thead class="bg-gray-100 dark:bg-gray-700">
                                             <tr
                                                 class="border-b border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300">
                                                 <th class="p-3 text-left font-semibold">Level</th>
@@ -329,7 +329,7 @@
                                     class="flex h-full flex-1 flex-col transition-all">
                                     <div class="flex flex-1 flex-col overflow-auto rounded-lg">
                                         <table class="w-full text-sm">
-                                            <thead class="text-gray-600 dark:text-gray-300">
+                                            <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                                 <tr class="border-b border-gray-200 dark:border-gray-700">
                                                     <th class="p-3 text-left font-semibold">Filename</th>
                                                     <th class="p-3 text-left font-semibold">Created By</th>
@@ -402,7 +402,7 @@
                     {{-- Vendor Rating Breakdown --}}
                     <div>
                         <header
-                            class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                            class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Vendor Rating
                                 Breakdown
                             </h3>
@@ -514,9 +514,9 @@
             <div class="flex w-full flex-col gap-4 rounded-xl md:flex-row xl:flex-row">
 
                 {{-- Photo Before (by BQID) --}}
-                <div class="flex-1 rounded-xl bg-white dark:bg-gray-800">
+                <div class="flex-1 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                     <header
-                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-100">📸 Photo Before</h3>
                     </header>
 
@@ -528,9 +528,9 @@
                 </div>
 
                 {{-- Photo After (by BASTID) --}}
-                <div class="flex-1 rounded-xl bg-white dark:bg-gray-800">
+                <div class="flex-1 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                     <header
-                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-100">📸 Photo After</h3>
                     </header>
 

@@ -53,7 +53,7 @@
             let listRows = [];
 
             return {
-                f: { status: 'all' }, counts: { all: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
+                f: { status: 'P' }, counts: { all: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
                 companies: cfg.companies, today: cfg.today,
                 lf: { cpny: '', from: cfg.monthStart, to: cfg.today },
 

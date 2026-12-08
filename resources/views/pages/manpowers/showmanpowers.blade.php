@@ -15,7 +15,7 @@
                             class="flex flex-col gap-4 rounded-xl bg-white duration-300 sm:w-1/2 md:w-full dark:bg-gray-800">
                             <div class="flex flex-col rounded-xl bg-white shadow-sm dark:bg-gray-800">
                                 <header
-                                    class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-gray-50 px-6 py-2 dark:border-gray-600 dark:bg-gray-900">
+                                    class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-white px-6 py-2 dark:border-gray-600 dark:bg-gray-900">
                                     <div class="flex w-full justify-between gap-2">
                                         <h1 class="text-base font-semibold text-gray-700 dark:text-gray-100">🆔
                                             {{ $manpower->docid }}</h1>
@@ -111,7 +111,7 @@
                                 <div x-data="{ isOpen: true }" class="pb-4">
                                     <div class="overflow-hidden rounded-xl bg-white shadow-sm dark:bg-gray-800">
                                         <header
-                                            class="flex items-center justify-between border-b border-gray-300/10 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                                            class="flex items-center justify-between border-b border-gray-300/10 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                                             <h2 class="text-base font-semibold text-gray-700 dark:text-gray-100">📝
                                                 Details
                                             </h2>
@@ -162,7 +162,7 @@
                             class="flex flex-col gap-4 rounded-xl bg-white duration-300 sm:w-1/2 md:w-full dark:bg-gray-800">
                             <div class="flex max-h-96 min-h-[12rem] flex-col rounded-xl dark:bg-gray-800">
                                 <header
-                                    class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-gray-50 px-6 py-2 dark:border-gray-600 dark:text-gray-100 dark:bg-gray-900">
+                                    class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-white px-6 py-2 dark:border-gray-600 dark:text-gray-100 dark:bg-gray-900">
                                     <h2 class="text-base font-semibold">🚀 Approval</h2>
                                     <div class="flex gap-2">
                                         <div
@@ -198,7 +198,7 @@
                                 </header>
                                 <div class="flex-grow overflow-y-auto rounded-b-2xl bg-white p-4 px-4 dark:bg-gray-800">
                                     <table class="w-full text-sm">
-                                        <thead>
+                                        <thead class="bg-gray-100 dark:bg-gray-700">
                                             <tr class="text-gray-700 dark:text-gray-300">
                                                 <th class="p-3 text-left">Level</th>
                                                 <th class="p-3 text-left">Name</th>
@@ -250,12 +250,12 @@
 
                             <div class="flex max-h-96 min-h-[12rem] flex-col rounded-xl dark:bg-gray-800">
                                 <header
-                                    class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-gray-50 px-6 py-2 dark:border-gray-600 dark:text-gray-100 dark:bg-gray-900">
+                                    class="flex items-center justify-between rounded-t-2xl border-b border-gray-300/10 bg-white px-6 py-2 dark:border-gray-600 dark:text-gray-100 dark:bg-gray-900">
                                     <h2 class="text-base font-semibold">📂 Attachment</h2>
                                 </header>
                                 <div class="flex-grow overflow-y-auto rounded-b-2xl bg-white p-4 px-4 dark:bg-gray-800">
                                     <table class="w-full text-sm">
-                                        <thead class="text-gray-600 dark:text-gray-300">
+                                        <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                             <tr>
                                                 <th class="p-3 text-left">Filename</th>
                                                 <th class="p-3 text-left">Created By</th>
@@ -291,7 +291,7 @@
                                     class="col-span-full flex flex-col border-b sm:col-span-6 xl:col-span-12 dark:border-gray-200/10">
                                     <div x-data="{ isOpen: true, comments: [], newComment: '', currentUser: 'User1' }" class="flex w-full flex-col justify-center">
                                         <header
-                                            class="flex flex-row justify-between rounded-t-2xl border-b border-gray-300/10 bg-gray-50 px-6 py-2 dark:border-gray-600 dark:bg-gray-900">
+                                            class="flex flex-row justify-between rounded-t-2xl border-b border-gray-300/10 bg-white px-6 py-2 dark:border-gray-600 dark:bg-gray-900">
                                             <h2
                                                 class="flex items-center gap-2 text-base font-semibold text-gray-700 dark:text-gray-100">
                                                 💬 Comments

@@ -1818,12 +1818,14 @@ Route::middleware(['auth'])->group(function () {
         Route::controller(App\Http\Controllers\OpNonTeknikDailyController::class)->prefix('operation-non-teknik/daily')->group(function () {
             Route::get('/data', 'data')->name('opnonteknik.daily.data');
             Route::get('/list', 'list')->name('opnonteknik.daily.list');
+            Route::get('/pdf/{eid}', 'pdf')->name('opnonteknik.daily.pdf');
             Route::post('/save', 'save')->name('opnonteknik.daily.save');
             Route::post('/{id}/cancel', 'cancel')->whereNumber('id')->name('opnonteknik.daily.cancel');
             // approver actions (the controller checks that it is the user's turn)
             Route::post('/{id}/approve', 'approve')->whereNumber('id')->name('opnonteknik.daily.approve');
             Route::post('/{id}/reject', 'reject')->whereNumber('id')->name('opnonteknik.daily.reject');
             Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.daily.revise');
+            Route::post('/{id}/note', 'addNote')->whereNumber('id')->name('opnonteknik.daily.note');
         });
         Route::controller(App\Http\Controllers\OpNonTeknikController::class)->prefix('operation-non-teknik/master')->group(function () {
             Route::get('/', 'master')->name('opnonteknik.master');

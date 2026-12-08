@@ -1583,6 +1583,8 @@ class DocumentNotificationService
             'BA' => ['model' => TrBast::class,        'idCol' => 'bastid',     'url' => '/showbast',      'creatorFields' => ['user_peminta', 'created_by'], 'approvalDoctype' => 'BA'],
             'SR' => ['model' => TrItemRequest::class, 'idCol' => 'irid',       'url' => '/showitemreq',   'creatorFields' => ['created_by', 'pic_item_req'], 'approvalDoctype' => 'SR'],
 
+            // Daily Parking (Operation Non Teknik): Message tab @mentions + comment notices to the creator and the approval line.
+            'DPKR' => ['model' => \App\Models\TrPkrDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-parking', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DPKR'],
             'PKR' => ['model' => TrParkingRegistration::class, 'idCol' => 'docid',            'url' => '/showparkingregistration', 'creatorFields' => ['user_peminta', 'created_by'], 'approvalDoctype' => 'PKR'],
             'PRF' => ['model' => Personnel::class,              'idCol' => 'docid',            'url' => '/showpersonnels',          'creatorFields' => ['created_user'],               'approvalDoctype' => 'PRF'],
 

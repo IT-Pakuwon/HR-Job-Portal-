@@ -1,5 +1,5 @@
 ﻿<x-app-layout>
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'Personnel', 'url' => route('personnels')],
@@ -16,9 +16,9 @@
         </x-breadcrumb>
         <div class="flex w-full flex-col gap-4 xl:flex-row">
             <div class="flex w-full flex-1 items-stretch gap-6 xl:flex-row">
-                <div class="gap flex flex-1 flex-col rounded-xl bg-white dark:bg-gray-800">
+                <div class="gap flex flex-1 flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                     <header
-                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
+                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
                         {{-- Rounded-t-xl, stronger border, and darker background for header --}}
                         <h1 class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             {{-- Larger, bolder title --}}
@@ -245,7 +245,7 @@
             <div class="flex flex-1 flex-col gap-4 sm:w-1/2 md:w-full">
                 <div x-data="{ activeTab: 'Responsibilities' }" class="rounded-xl bg-white duration-300 dark:bg-gray-800">
                     <header
-                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <nav class="flex flex-grow"> {{-- Added   to negative margin to overlap border --}}
                             <button @click="activeTab = 'Responsibilities'"
                                 :class="{
@@ -346,7 +346,7 @@
                 </div>
                 <div x-data="{ activeTab: 'approval' }" class="rounded-xl bg-white duration-300 dark:bg-gray-800">
                     <header
-                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                        class="flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <nav class="flex flex-grow"> {{-- Added   to negative margin to overlap border --}}
                             <button @click="activeTab = 'approval'"
                                 :class="{
@@ -385,7 +385,7 @@
                             x-transition:leave-start="opacity-100 translate-y-0"
                             x-transition:leave-end="opacity-0 translate-y-2">
                             <table class="w-full text-xs">
-                                <thead>
+                                <thead class="bg-gray-100 dark:bg-gray-700">
                                     <tr
                                         class="border-b border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300">
                                         <th class="w-16 px-3 py-2 text-left font-semibold whitespace-nowrap">Level</th>
@@ -449,7 +449,7 @@
                             x-transition:leave-start="opacity-100 translate-y-0"
                             x-transition:leave-end="opacity-0 translate-y-2">
                             <table class="w-full text-sm">
-                                <thead class="text-gray-600 dark:text-gray-300">
+                                <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                     <tr class="border-b border-gray-200 dark:border-gray-700">
                                         <th class="p-3 text-left font-semibold">Filename</th>
                                         <th class="p-3 text-left font-semibold">Created By</th>

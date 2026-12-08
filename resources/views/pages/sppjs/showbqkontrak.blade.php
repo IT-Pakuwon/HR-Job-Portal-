@@ -17,14 +17,14 @@
         }
     </style>
 
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'SPPJ', 'url' => route('sppjs')],
             ['label' => 'Show Details'],
         ]" />
 
-        <div class="mb-4 flex items-center justify-end">
+        <div class="mb-4 hidden items-center justify-end has-[a]:flex has-[button]:flex">
 
             <div class="flex gap-3">
                 @if (!empty($canEdit) && $canEdit)
@@ -44,17 +44,17 @@
         <div class="flex w-full flex-col gap-4 overflow-hidden sm:col-span-1 lg:row-span-1 xl:row-span-1 xl:flex-col">
             <div class="grid grid-cols-1 gap-6">
                 {{-- Left Card --}}
-                <div class="flex flex-col overflow-y-auto rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                     <header
-                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-2xl border-b border-gray-100 bg-white px-6 py-4 dark:border-gray-700 dark:bg-gray-800">
-                        <h1 class="flex items-center gap-2 text-base font-bold text-gray-800 dark:text-gray-100">
+                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                        <h1 class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             <span
                                 class="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/30">
                                 ID
                             </span>
                             {{ $bq->bqid }}
                         </h1>
-                        {{-- <h1 class="flex items-center gap-2 text-base font-bold text-gray-800 dark:text-gray-100">
+                        {{-- <h1 class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             <span
                                 class="inline-flex items-center rounded-md bg-purple-100 px-2 py-1  text-sm  font-semibold text-purple-700">
                                 ID
@@ -129,22 +129,20 @@
 
 
             </div>
-            <div class="flex max-h-[50rem] min-h-[12rem] w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <div class="flex max-h-[50rem] min-h-[12rem] w-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                 {{-- Header --}}
-                <header class="flex items-center justify-between rounded-t-2xl border-b border-gray-100 px-6 py-4 dark:border-gray-700">
+                <header class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                     <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M10 3v18M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg></span>
                         <div>
-                            <h2 class="text-base font-bold text-gray-800 dark:text-gray-100">BQ Detail</h2>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">The BQ lines of this document</p>
+                            <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">BQ Detail</h2>
                         </div>
                     </div>
                 </header>
 
                 {{-- Scrollable Table --}}
-                <div class="max-h-[calc(50rem-4rem)] overflow-x-auto overflow-y-auto px-6 pb-6 pt-4"> {{-- adjust height --}}
+                <div class="max-h-[calc(50rem-4rem)] overflow-x-auto overflow-y-auto"> {{-- adjust height --}}
                     <table class="w-full border-separate border-spacing-0 text-sm text-gray-700 dark:text-gray-200">
-                        <thead class="sticky top-0 z-10 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                        <thead class="sticky top-0 z-10 bg-gray-100 text-sm font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                             <tr>
                                 <th class="px-4 py-3 text-left">Line No</th>
                                 <th class="px-4 py-3 text-left">Description</th>

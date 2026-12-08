@@ -27,7 +27,7 @@
         $grandTotal = $details->sum('total_price');
     @endphp
 
-    <div class="max-w-9xl mx-auto p-4 pb-10 md:p-6 md:pb-12">
+    <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
             ['label' => 'Home', 'url' => route('dashboard')],
             ['label' => 'IM Budget Non Purchase', 'url' => route('imbudgetnonpurch')],
@@ -35,7 +35,7 @@
         ]" />
 
         {{-- ACTION BUTTON --}}
-        <div class="mb-4 flex items-center justify-end">
+        <div class="mb-4 hidden items-center justify-end has-[a]:flex has-[button]:flex">
             <div class="flex gap-3">
                 <button id="approveBtn"
                     class="inline-flex items-center gap-1 rounded-md bg-green-100 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-200">
@@ -58,9 +58,9 @@
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
 
                 {{-- LEFT CARD --}}
-                <div class="flex h-[430px] flex-col overflow-y-auto rounded-xl bg-white dark:bg-gray-800">
+                <div class="flex h-[430px] flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                     <header
-                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                        class="sticky top-0 z-10 flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                         <h1 class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100">
                             <span class="inline-flex items-center rounded-md bg-purple-100 px-2 py-1 text-sm font-semibold text-purple-700">
                                 ID
@@ -273,11 +273,11 @@
                 </div>
 
                 {{-- RIGHT CARD --}}
-                <div x-data="{ activeTab: 'attachment', tabsOpen: true }" class="flex flex-col overflow-y-auto rounded-xl bg-white dark:bg-gray-800"
+                <div x-data="{ activeTab: 'attachment', tabsOpen: true }" class="flex flex-col overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800"
                     :class="tabsOpen ? 'h-[430px]' : 'h-auto self-start'">
                     <div class="flex max-h-[100%] flex-1 flex-col overflow-y-auto">
                         <header
-                            class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
+                            class="sticky top-0 z-10 flex items-center rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                             <nav class="flex flex-grow">
                                 <button @click="activeTab = 'attachment'"
                                     :class="activeTab === 'attachment' ? 'border-b-2 border-indigo-500 text-indigo-600' : 'border-b-2 border-transparent text-gray-600'"
@@ -309,7 +309,7 @@
                             {{-- Attachment --}}
                             <div x-show="activeTab === 'attachment'" class="flex flex-col flex-1 overflow-y-auto px-4">
                                 <table class="w-full text-sm">
-                                    <thead class="text-gray-600 dark:text-gray-300">
+                                    <thead class="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
                                         <tr class="border-b border-gray-200 dark:border-gray-700">
                                             <th class="p-3 text-left font-semibold">Filename</th>
                                             <th class="p-3 text-left font-semibold">Doc Type</th>
@@ -349,7 +349,7 @@
                             {{-- Approval --}}
                             <div x-show="activeTab === 'approval'" class="flex-1 overflow-y-auto px-4">
                                 <table class="w-full text-sm">
-                                    <thead>
+                                    <thead class="bg-gray-100 dark:bg-gray-700">
                                         <tr class="border-b border-gray-200 text-gray-600 dark:text-gray-400 dark:border-gray-700">
                                             <th class="p-3 text-left font-semibold">Level</th>
                                             <th class="p-3 text-left font-semibold">Name</th>
@@ -385,11 +385,11 @@
             </div>
 
             {{-- DETAIL TABLE --}}
-            <div class="flex w-full flex-col rounded-xl bg-white dark:bg-gray-800">
+            <div class="flex w-full flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
                 <header
-                    class="flex items-center justify-between rounded-t-2xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100">
+                    class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-2 dark:border-gray-700 dark:bg-gray-700">
                     <div class="flex items-center gap-4">
-                        <h2 class="text-base font-semibold">📝 IM Budget Detail</h2>
+                        <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">IM Budget Detail</h2>
                     </div>
 
                     @if ($akses_cc)
