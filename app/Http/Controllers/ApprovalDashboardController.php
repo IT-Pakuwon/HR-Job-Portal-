@@ -935,6 +935,19 @@ class ApprovalDashboardController extends Controller
             Log::warning('approvalJson planning fetch failed', ['err' => $e->getMessage()]);
         }
 
+        try {
+            $monitoringIds = $docids->filter(fn ($id) => preg_match('/^MNR[0-9]+$/', $id))->values();
+            if ($monitoringIds->isNotEmpty()) {
+                $storedIds = $monitoringIds->merge($monitoringIds->map(fn ($id) => substr($id, 3)))->unique();
+                $headers = DB::connection('pgsql5')->table('tr_hr_appraisal')->whereIn('docid', $storedIds)->where('status_monitoring', $status === 'P' ? 'P' : 'C')->get(['id', 'docid', 'periode', 'created_user']);
+                foreach ($headers as $header) {
+                    $reference = \App\Services\PerformanceDocument::monitoring($header->docid);
+                    $line = $approvalRows->first(fn ($r) => strtoupper(trim((string) $r->refnbr)) === strtoupper(trim($reference)));
+                    if ($line) $data->push((object) ['id' => $header->id, 'docid' => $reference, 'cpnyid' => $line->aprv_cpnyid, 'departementid' => $line->aprv_departementid, 'infohd' => 'Performance Monitoring '.$header->periode, 'created_user' => $header->created_user, 'url' => '/showmonitoring']);
+                }
+            }
+        } catch (\Throwable $e) { Log::warning('approvalJson monitoring fetch failed', ['err' => $e->getMessage()]); }
+
         $data = $data
             ->map(function ($r) use ($approvalMap, $status, $resolveGroup) {
                 $docidKey = strtoupper(

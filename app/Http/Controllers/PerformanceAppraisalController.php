@@ -113,20 +113,8 @@ class PerformanceAppraisalController extends Controller
         }
 
         try {
-            $user = auth()->user();
-            $identities = \App\Services\HrApprovalIdentity::identifiers(collect([$user->npk]))->push((string) $user->username)->filter()->unique();
-            $approvedDocs = \App\Models\TrApproval::where('status', 'A')
-                ->whereRaw("(',' || lower(regexp_replace(coalesce(aprv_username,''), '\\s+', '', 'g')) || ',') like ?", ['%,'.strtolower(trim($user->username)).',%'])
-                ->pluck('refnbr');
-            $monitoring = \App\Models\TrHrAppraisal::where('docid', 'like', 'MNR%')
-                ->where(function ($query) use ($identities, $approvedDocs) {
-                    $query->whereRaw('1 = 0');
-                    foreach ($identities as $identity) {
-                        $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$identity])
-                            ->orWhere('created_user', $identity);
-                    }
-                    if ($approvedDocs->isNotEmpty()) $query->orWhereIn('docid', $approvedDocs);
-                })->orderByDesc('docid')->paginate(15, ['*'], 'monitoring_page')->appends(['tab' => 'monitoring']);
+            $monitoring = app(\App\Services\MonitoringVisibility::class)->query(auth()->user())
+                ->orderByDesc('docid')->paginate(15, ['*'], 'monitoring_page')->appends(['tab' => 'monitoring']);
         } catch (\Throwable $exception) {
             Log::warning('Unable to load performance monitoring list', ['exception' => $exception]);
             $monitoringError = true;

@@ -378,6 +378,10 @@ Route::middleware(['auth'])->group(function () {
         ->name('performance-management.appraisals.planning.draft');
     Route::get('/performance-management/appraisals/monitoring/create', [\App\Http\Controllers\MonitoringCreateController::class, 'options'])->name('performance-management.appraisals.monitoring.options');
     Route::get('/performance-management/appraisals/monitoring/employee', [\App\Http\Controllers\MonitoringCreateController::class, 'employee'])->name('performance-management.appraisals.monitoring.employee');
+    Route::post('/performance-management/appraisals/monitoring', [\App\Http\Controllers\MonitoringCreateController::class, 'store'])->name('performance-management.appraisals.monitoring.store');
+    Route::get('/showmonitoring/{hash}', [\App\Http\Controllers\MonitoringDetailController::class, 'show'])->name('performance-management.appraisals.monitoring.show');
+    Route::post('/showmonitoring/{hash}/draft', [\App\Http\Controllers\MonitoringDetailController::class, 'saveDraft'])->name('performance-management.appraisals.monitoring.update');
+    Route::post('/showmonitoring/{hash}/approval/{action}', [\App\Http\Controllers\MonitoringDetailController::class, 'action'])->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.monitoring.approval');
     Route::get('/performance-management/appraisals/planning/{hash}/copy', [PerformanceAppraisalController::class, 'copyPlanning'])
         ->name('performance-management.appraisals.planning.copy');
     Route::delete('/performance-management/appraisals/planning/{hash}', [PerformanceAppraisalController::class, 'deletePlanning'])

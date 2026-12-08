@@ -892,8 +892,8 @@ class IssueController extends Controller
             ? 'Issue'
             : ($iss->issuetype === 'RI' ? 'Return Issue' : $iss->issuetype);
 
-        // Total (opsional)
-        $totalQty = (float) $issdetails->sum('issue_qty');
+        $quantityField = strtoupper(trim((string) $iss->issuetype)) === 'RI' ? 'qty_return' : 'issue_qty';
+        $totalQty = (float) $issdetails->sum($quantityField);
 
         // Creator
         $createdName = ucwords(strtolower(optional($iss->creator)->name ?? $iss->created_by));
@@ -907,6 +907,7 @@ class IssueController extends Controller
             'company'        => $company,
             'issuetypeLabel' => $issuetypeLabel,
             'totalQty'       => $totalQty,
+            'quantityField'  => $quantityField,
             'createdName'    => $createdName,
             'printedAt'      => $printedAt,
         ];
