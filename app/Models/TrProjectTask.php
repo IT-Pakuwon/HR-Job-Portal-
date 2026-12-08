@@ -123,6 +123,12 @@ class TrProjectTask extends Model
     public static function canOpenThread(string $doctype, $refnbr, ?User $user): bool
     {
         switch (strtoupper($doctype)) {
+            case 'PLN':
+                return app(\App\Services\PlanningAccess::class)->canOpenReference((string) $refnbr, $user);
+            case 'YER':
+                return app(\App\Services\YearEndAccess::class)->canOpenReference((string) $refnbr, $user);
+            case 'MNR':
+                return app(\App\Services\MonitoringAccess::class)->canOpenReference((string) $refnbr, $user);
             case 'TEAM':
                 $team = MsTeam::where('team_id', $refnbr)->where('status', 'A')->first();
 

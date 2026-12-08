@@ -39,6 +39,16 @@ class MonitoringDetailController extends Controller
         $competencies = $db->table('tr_hr_competency')->where('docid', $doc->docid)->orderBy('id')->get();
         $development = $db->table('tr_hr_development')->where('docid', $doc->docid)->orderBy('id')->get();
         $timeline = TrApproval::where('refnbr', PerformanceDocument::monitoring($doc->docid))->where('aprv_doctype', 'MNR')->orderBy('aprv_leveling')->orderBy('id')->get();
+        $reference = PerformanceDocument::monitoring($doc->docid);
+        $employeeIds = HrApprovalIdentity::identifiers(HrApprovalIdentity::npks(collect(explode(',', (string) $doc->employee_id))->map(fn ($id) => trim($id))->filter()));
+        $history = $doc->periode === null ? collect() : TrHrAppraisal::where('periode', '<', $doc->periode)->where(function ($query) use ($employeeIds) {
+            $query->whereRaw('1 = 0');
+            foreach ($employeeIds as $id) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
+        })->orderByDesc('periode')->orderByDesc('id')->get(['id', 'docid', 'periode', 'status_yearendreview']);
+        $attachments = \App\Models\TrAttachment::where('refnbr', $reference)->where('doctype', 'MNR')->where('status', 'A')->orderBy('id')->get(['id', 'attachment_name', 'extention', 'created_by', 'created_at']);
+        $messages = \App\Models\TrMessage::where('refnbr', $reference)->where('doctype', 'MNR')->whereIn('status', ['A', 'I', 'R', 'D'])->where(fn ($q) => $q->whereNull('message_type')->orWhere('message_type', '<>', 'Private'))->orderBy('id')->get(['name', 'username', 'message', 'message_date', 'created_at']);
+        $comments = $messages->filter(fn ($row) => trim((string) $row->message) !== '')->map(fn ($row) => ['name' => $row->name ?: $row->username, 'message' => $row->message, 'date' => $row->message_date ?: $row->created_at]);
+        $comments = $comments->concat($timeline->filter(fn ($row) => in_array($row->status, ['D', 'R'], true) && trim((string) $row->aprv_purpose) !== '')->map(fn ($row) => ['name' => $row->aprv_name ?: $row->aprv_username, 'message' => $row->aprv_purpose, 'date' => $row->aprv_dateafter ?: $row->updated_at]))->sortBy('date')->values();
         $active = $timeline->first(fn ($line) => $line->status === 'P' && $line->aprv_datebefore !== null);
         $canApprove = $doc->status_monitoring === 'P' && $active && in_array(strtolower(trim($request->user()->username)), app(ApprovalController::class)->normalizeApproverList($active->aprv_username), true);
         $canEdit = $this->canEdit($doc, $request->user());
@@ -54,8 +64,52 @@ class MonitoringDetailController extends Controller
             'competencies' => $competencies->map(function ($row) use ($competencyInfo) { $info = $competencyInfo->get($row->competency_id); return ['name' => $row->competency_descr, 'type' => $info?->type == 6 ? 'Kepemimpinan' : ($info ? 'Inti' : '-'), 'level' => $row->competency_id === 'INY' ? 'N/A' : ($info?->competency_level ?? '-'), 'level_name' => $row->competency_id === 'INY' ? 'N/A' : ($info?->competency_level_name ?? '-'), 'behavior' => $info?->legend_description, 'achievement' => $row->pencapaian_value]; })->values(),
             'development' => $development->map(fn ($row) => ['area' => $row->developmentarea_descr, 'plan' => $row->developmentplan_descr, 'result' => $row->hasildevelopment])->values(),
             'timeline' => $timeline->map(fn ($row) => ['level' => $row->aprv_leveling, 'name' => $row->aprv_name ?: $row->aprv_username, 'status' => $row->status, 'date' => $row->aprv_dateafter ?: $row->aprv_datebefore])->values(),
-            'can_approve' => (bool) $canApprove, 'can_edit' => $canEdit, 'approvers' => $approvers,
+            'history' => $history->map(function ($row) { $yearEnd = str_starts_with((string) $row->docid, 'YER') || (ctype_digit((string) $row->docid) && $row->status_yearendreview === 'C'); return ['docid' => $yearEnd ? PerformanceDocument::yearEnd($row->docid) : PerformanceDocument::monitoring($row->docid), 'periode' => $row->periode, 'url' => $yearEnd ? null : route('performance-management.appraisals.monitoring.show', Hashids::encode($row->id))]; })->values(),
+            'attachments' => $attachments->map(fn ($row) => ['name' => $row->attachment_name.($row->extention ? '.'.$row->extention : ''), 'doctype' => 'MNR', 'created_by' => $row->created_by, 'date' => $row->created_at, 'url' => route('performance-management.appraisals.monitoring.attachment', ['hash' => $hash, 'attachment' => $row->id])])->values(),
+            'comments' => $comments,
+            'can_approve' => (bool) $canApprove, 'can_edit' => $canEdit, 'can_upload' => true, 'approvers' => $approvers,
         ]);
+    }
+
+    public function uploadAttachments(Request $request, string $hash)
+    {
+        $doc = $this->document($request, $hash);
+        $request->validate(['attachments' => 'required|array|min:1|max:10', 'attachments.*' => 'required|file|max:10240']);
+        $user = $request->user();
+        app(TrAttachmentController::class)->uploadInternal([
+            'refnbr' => PerformanceDocument::monitoring($doc->docid), 'doctype' => 'MNR',
+            'cpny_id' => $user->origin_cpny_id, 'department_id' => $user->origin_department_id,
+            'base_folder' => 'att-performance-management/monitoring', 'created_by' => $user->username,
+        ], $request->file('attachments'));
+        return response()->json(['message' => 'Lampiran berhasil diunggah.']);
+    }
+
+    public function addComment(Request $request, string $hash)
+    {
+        $doc = $this->document($request, $hash);
+        $data = $request->validate(['comment' => 'required|string|max:500']);
+        $message = trim($data['comment']);
+        if ($message === '') throw ValidationException::withMessages(['comment' => 'Komentar tidak boleh kosong.']);
+        $user = $request->user();
+        \App\Models\TrMessage::create(['refnbr' => PerformanceDocument::monitoring($doc->docid), 'doctype' => 'MNR', 'message_date' => now(), 'username' => $user->username, 'name' => $user->name ?: $user->username, 'message' => $message, 'status' => 'A', 'created_by' => $user->username, 'updated_by' => $user->username]);
+        return response()->json(['message' => 'Komentar berhasil ditambahkan.']);
+    }
+
+    public function attachment(Request $request, string $hash, int $attachment)
+    {
+        $doc = $this->document($request, $hash);
+        $file = \App\Models\TrAttachment::whereKey($attachment)->where('refnbr', PerformanceDocument::monitoring($doc->docid))->where('doctype', 'MNR')->where('status', 'A')->firstOrFail();
+        $config = config('filesystems.disks.gcs');
+        try {
+            $key = $config['key_file'];
+            if (!\Illuminate\Support\Str::startsWith($key, ['/', 'C:\\', 'D:\\'])) $key = base_path($key);
+            $storage = new \Google\Cloud\Storage\StorageClient(['projectId' => $config['project_id'], 'keyFilePath' => $key]);
+            $url = $storage->bucket($config['bucket'])->object(rtrim($file->folder, '/').'/'.$file->filename)->signedUrl(new \DateTimeImmutable('+10 minutes'), ['version' => 'v4']);
+        } catch (\Throwable $e) {
+            report($e);
+            abort(503, 'Lampiran belum dapat diakses.');
+        }
+        return redirect()->away($url);
     }
 
     private function canEdit(TrHrAppraisal $doc, $user): bool
