@@ -57,11 +57,10 @@ class MyPageController extends Controller
         return [null, null];
     }
 
-    // My APP is limited to the JKT group company, and for now to admin users only.
-    private function isJkt(User $user): bool
+    // My APP is open to every user that has the USERACCESS role.
+    private function canUseMyApp(User $user): bool
     {
-        return $user->isPrimaryAdmin()
-            && strtoupper(trim((string) $user->group_cpny_id)) === 'JKT';
+        return $user->hasRole('USERACCESS');
     }
 
     // Single-use marker: changes as soon as the password changes, which kills any reset link already sent.
@@ -91,8 +90,8 @@ class MyPageController extends Controller
             throw ValidationException::withMessages(['login' => ['These credentials do not match our records.']]);
         }
 
-        if (!$this->isJkt($user)) {
-            throw ValidationException::withMessages(['login' => ['My APP is currently only available for admin users of the JKT group company.']]);
+        if (!$this->canUseMyApp($user)) {
+            throw ValidationException::withMessages(['login' => ['My APP is only available for users with USERACCESS.']]);
         }
 
         Auth::login($user, $request->boolean('remember'));
@@ -175,9 +174,8 @@ class MyPageController extends Controller
 
         $user = Auth::user();
 
-        // My APP is limited to the JKT group company.
-        if (!$this->isJkt($user)) {
-            abort(403, 'My APP is currently only available for admin users of the JKT group company.');
+        if (!$this->canUseMyApp($user)) {
+            abort(403, 'My APP is only available for users with USERACCESS.');
         }
 
         return view('pages.my-page.index', [
