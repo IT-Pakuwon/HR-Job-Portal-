@@ -196,6 +196,12 @@ class SendCommentController extends Controller
             ->orderByDesc('message_date')
             ->get();
 
+        // Project module chats: who has read up to each message.
+        $seen = \App\Services\PmChatUnread::seenBy($doctype, (string) $id, $comments);
+        foreach ($comments as $c) {
+            $c->setAttribute('seen_by', $seen[$c->id] ?? []);
+        }
+
         return response()->json([
             'status'   => 'success',
             'comments' => $comments,

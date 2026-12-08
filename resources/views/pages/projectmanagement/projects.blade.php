@@ -253,6 +253,11 @@
                                 <input type="search" id="boardThreadSearch" autocomplete="off" placeholder="Search tasks…"
                                     class="w-full border-none bg-transparent py-2 text-sm text-gray-800 focus:outline-none focus:ring-0 dark:text-white">
                             </div>
+                            <div id="boardThreadKind" class="mt-2 flex gap-1 text-xs">
+                                @foreach (['all' => 'All', 'task' => 'Tasks', 'subtask' => 'Subtasks'] as $k => $l)
+                                    <button type="button" data-kind="{{ $k }}" class="board-kind-btn rounded-full px-3 py-1 font-medium transition"></button>
+                                @endforeach
+                            </div>
                         </div>
                         <div id="boardThreadList" class="custom-scrollbar flex-1 overflow-y-auto"></div>
                     </aside>
@@ -6237,7 +6242,16 @@
                 });
             }
 
-            const rows = boardThreads.tasks.filter(t => matches(t.task_name, t.parent_name));
+            // Task / Subtask filter (a subtask is a task with a parent)
+            const kindFilter = boardThreads.kindFilter || 'all';
+            $('#boardThreadKind .board-kind-btn').each(function () {
+                const on = $(this).data('kind') === kindFilter;
+                $(this).text({ all: 'All', task: 'Tasks', subtask: 'Subtasks' }[$(this).data('kind')])
+                    .toggleClass('bg-indigo-600 text-white', on)
+                    .toggleClass('bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/[0.06] dark:text-gray-300', !on);
+            });
+            const rows = boardThreads.tasks.filter(t => matches(t.task_name, t.parent_name)
+                && (kindFilter === 'all' || (kindFilter === 'subtask') === !!t.parent_name));
 
             if (rows.length) {
                 html += label('Tasks') + rows.map(t => boardThreadRowHtml({
@@ -6365,7 +6379,7 @@
                     if ($('#boardChatList').is(':visible')) markChatRead(boardChat.doctype, boardChat.id, messages);
                     // Edits change the sig; while one of my messages can still be
                     // edited, a 30s tick re-renders so its Edit/Unsend links expire.
-                    const sig = messages.map(m => `${m.id}:${m.updated_at || ''}`).join(',')
+                    const sig = messages.map(m => `${m.id}:${m.updated_at || ''}:${(m.seen_by || []).length}`).join(',')
                         + (messages.some(isMyEditableMessage) ? `|${Math.floor(Date.now() / 30000)}` : '');
                     if (sig === boardChat.sig && !scrollToEnd) return;
                     boardChat.sig = sig;
@@ -6462,6 +6476,12 @@
                        </div>`
                     : '';
                 const time =`<span class="text-[0.6875rem] text-gray-400" title="${at.format('DD MMM YYYY HH:mm')}">${at.format('HH:mm')}</span>`;
+                // Who has read up to this message (the server leaves out the sender
+                // and unassigned captains / project admins).
+                const seenList = (m.seen_by || []).map(p => String(p.name || p.username).trim());
+                const seen = seenList.length
+                    ? `<div class="mt-0.5 max-w-full truncate text-[0.625rem] text-gray-400" title="Seen by ${esc(seenList.join(', '))}"><i class="fas fa-check-double mr-1"></i>Seen by ${esc(seenList.slice(0, 3).map(n => n.split(' ')[0]).join(', '))}${seenList.length > 3 ? ` +${seenList.length - 3}` : ''}</div>`
+                    : '';
 
                 if (mine) {
                     html += `
@@ -6469,7 +6489,7 @@
                             <div class="flex max-w-[75%] flex-col items-end">
                                 ${grouped ? '' : `<div class="mb-1 flex items-center gap-2">${time}<span class="text-xs font-semibold text-gray-700 dark:text-gray-200">You</span></div>`}
                                 <div class="rounded-2xl ${grouped ? '' : 'rounded-tr-sm'} bg-indigo-50 px-3.5 py-2 text-sm text-gray-800 dark:bg-indigo-500/15 dark:text-gray-100" title="${at.format('DD MMM YYYY HH:mm')}">${body}</div>
-                                ${actions}
+                                ${actions}${seen}
                             </div>
                         </div>`;
                 } else {
@@ -6479,6 +6499,7 @@
                             <div class="flex min-w-0 max-w-[75%] flex-col items-start">
                                 ${grouped ? '' : `<div class="mb-1 flex items-center gap-2"><span class="text-xs font-semibold text-gray-700 dark:text-gray-200">${esc(m.name || m.username)}</span>${time}</div>`}
                                 <div class="rounded-2xl ${grouped ? '' : 'rounded-tl-sm'} px-3.5 py-2 text-sm text-gray-800 dark:text-gray-100 ${mentionsMe ? 'bg-amber-50 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:ring-amber-500/30' : 'bg-gray-100 dark:bg-white/[0.06]'}" title="${at.format('DD MMM YYYY HH:mm')}">${body}</div>
+                                ${seen}
                             </div>
                         </div>`;
                 }
@@ -6769,6 +6790,11 @@
                 showBoardChatPane();
             });
             $('#boardThreadSearch').on('input', renderBoardThreads);
+            $('#boardThreadKind').on('click', '.board-kind-btn', function () {
+                boardThreads.kindFilter = $(this).data('kind');
+                boardThreads.html = '';   // force a re-render
+                renderBoardThreads();
+            });
             $('#boardChatBackBtn').on('click', showBoardThreadPane);
             $('#boardChatOpenTaskBtn').on('click', openBoardChatTask);
 
