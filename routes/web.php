@@ -379,7 +379,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/performance-management/appraisals/monitoring/create', [\App\Http\Controllers\MonitoringCreateController::class, 'options'])->name('performance-management.appraisals.monitoring.options');
     Route::get('/performance-management/appraisals/monitoring/employee', [\App\Http\Controllers\MonitoringCreateController::class, 'employee'])->name('performance-management.appraisals.monitoring.employee');
     Route::post('/performance-management/appraisals/monitoring', [\App\Http\Controllers\MonitoringCreateController::class, 'store'])->name('performance-management.appraisals.monitoring.store');
+    Route::get('/showyearend/{hash}', [\App\Http\Controllers\YearEndReviewController::class, 'show'])->name('performance-management.appraisals.year-end.show');
+    Route::post('/showyearend/{hash}/approval/{action}', [\App\Http\Controllers\YearEndReviewController::class, 'action'])->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.year-end.approval');
+    Route::get('/showyearend/{hash}/attachment/{attachment}', [\App\Http\Controllers\YearEndReviewController::class, 'attachment'])->whereNumber('attachment')->name('performance-management.appraisals.year-end.attachment');
+    Route::post('/showyearend/{hash}/attachments', [\App\Http\Controllers\YearEndReviewController::class, 'uploadAttachments'])->name('performance-management.appraisals.year-end.attachments.upload');
+    Route::post('/showyearend/{hash}/comments', [\App\Http\Controllers\YearEndReviewController::class, 'addComment'])->name('performance-management.appraisals.year-end.comments.store');
+    Route::post('/showyearend/{hash}/preview', [\App\Http\Controllers\YearEndReviewController::class, 'preview'])->name('performance-management.appraisals.year-end.preview');
+    Route::post('/showyearend/{hash}/draft', [\App\Http\Controllers\YearEndReviewController::class, 'save'])->name('performance-management.appraisals.year-end.save');
     Route::get('/showmonitoring/{hash}', [\App\Http\Controllers\MonitoringDetailController::class, 'show'])->name('performance-management.appraisals.monitoring.show');
+    Route::get('/showmonitoring/{hash}/attachment/{attachment}', [\App\Http\Controllers\MonitoringDetailController::class, 'attachment'])->whereNumber('attachment')->name('performance-management.appraisals.monitoring.attachment');
+    Route::post('/showmonitoring/{hash}/attachments', [\App\Http\Controllers\MonitoringDetailController::class, 'uploadAttachments'])->name('performance-management.appraisals.monitoring.attachments.upload');
+    Route::post('/showmonitoring/{hash}/comments', [\App\Http\Controllers\MonitoringDetailController::class, 'addComment'])->name('performance-management.appraisals.monitoring.comments.store');
     Route::post('/showmonitoring/{hash}/draft', [\App\Http\Controllers\MonitoringDetailController::class, 'saveDraft'])->name('performance-management.appraisals.monitoring.update');
     Route::post('/showmonitoring/{hash}/approval/{action}', [\App\Http\Controllers\MonitoringDetailController::class, 'action'])->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.monitoring.approval');
     Route::get('/performance-management/appraisals/planning/{hash}/copy', [PerformanceAppraisalController::class, 'copyPlanning'])
@@ -388,6 +398,9 @@ Route::middleware(['auth'])->group(function () {
         ->name('performance-management.appraisals.planning.delete');
     Route::get('/showplanning/{hash}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'showPlanning'])
         ->name('performance-management.appraisals.planning.show');
+    Route::get('/showplanning/{hash}/attachment/{attachment}', [PerformanceAppraisalController::class, 'planningAttachment'])->whereNumber('attachment')->name('performance-management.appraisals.planning.attachment');
+    Route::post('/showplanning/{hash}/attachments', [PerformanceAppraisalController::class, 'uploadPlanningAttachments'])->name('performance-management.appraisals.planning.attachments.upload');
+    Route::post('/showplanning/{hash}/comments', [PerformanceAppraisalController::class, 'addPlanningComment'])->name('performance-management.appraisals.planning.comments.store');
     Route::post('/showplanning/{hash}/approval/{action}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'actOnPlanning'])
         ->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.planning.approval');
     Route::prefix('push')->controller(App\Http\Controllers\PushSubscriptionController::class)->name('push.')->group(function () {

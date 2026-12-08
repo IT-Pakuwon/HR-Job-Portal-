@@ -178,6 +178,10 @@ public function uploadAttachments(Request $request, string $doctype, string $ref
 {
     TrProjectTask::abortUnlessAccessible($doctype, $refnbr);
 
+    if (in_array(strtoupper($doctype), ['MNR', 'PLN', 'YER'], true)) {
+        $request->validate(['attachments' => 'required|array|min:1|max:10', 'attachments.*' => 'required|file|max:10240']);
+    }
+
     // Daily Parking report: creator only, 5 MB per file
     if (strtoupper($doctype) === 'DPKR' && ($blocked = OpNonTeknikDailyController::checkAttachmentUpload($request, $refnbr))) {
         return $blocked;

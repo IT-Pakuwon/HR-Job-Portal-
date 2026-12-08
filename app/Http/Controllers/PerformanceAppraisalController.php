@@ -120,7 +120,25 @@ class PerformanceAppraisalController extends Controller
             $monitoringError = true;
         }
 
-        return view('pages.performance-management.appraisals', compact('planning', 'planningError', 'names', 'employees', 'aspects', 'uoms', 'periods', 'competencies', 'approvalLines', 'monitoring', 'monitoringError', 'unavailableByYear'));
+        $yearEnd = null; $yearEndError = false; $yearEndCandidates = collect();
+        try {
+            $yearEndCandidates = app(\App\Services\YearEndVisibility::class)->query(auth()->user())->where('status_yearendreview', 'H')->where('status_monitoring', 'C')->orderBy('first_name')->get(['id', 'docid', 'first_name', 'last_name', 'employee_id', 'periode']);
+            $yearEnd = app(\App\Services\YearEndVisibility::class)->query(auth()->user())->orderByDesc('docid')->paginate(15, ['*'], 'year_end_page')->appends(['tab' => 'year-end']);
+        } catch (\Throwable $exception) {
+            Log::warning('Unable to load year-end review list', ['exception' => $exception]);
+            $yearEndError = true;
+        }
+
+        $yearEnd = null; $yearEndError = false; $yearEndCandidates = collect();
+        try {
+            $yearEndCandidates = app(\App\Services\YearEndVisibility::class)->query(auth()->user())->where('status_yearendreview', 'H')->where('status_monitoring', 'C')->orderBy('first_name')->get(['id', 'docid', 'first_name', 'last_name', 'employee_id', 'periode']);
+            $yearEnd = app(\App\Services\YearEndVisibility::class)->query(auth()->user())->orderByDesc('docid')->paginate(15, ['*'], 'year_end_page')->appends(['tab' => 'year-end']);
+        } catch (\Throwable $exception) {
+            Log::warning('Unable to load year-end review list', ['exception' => $exception]);
+            $yearEndError = true;
+        }
+
+        return view('pages.performance-management.appraisals', compact('planning', 'planningError', 'names', 'employees', 'aspects', 'uoms', 'periods', 'competencies', 'approvalLines', 'monitoring', 'monitoringError', 'yearEnd', 'yearEndError', 'yearEndCandidates', 'unavailableByYear'));
     }
 
     private function planningForAction(Request $request, string $hash)
@@ -292,6 +310,7 @@ class PerformanceAppraisalController extends Controller
         $allowed = \App\Services\HrApprovalIdentity::npks(MsHrApproval::where(function ($q) use ($npk, $request) {
             foreach (['approval_line1', 'approval_line2', 'approval_line3', 'approval_line4'] as $column) $q->orWhereIn($column, array_filter([$npk, $request->user()->username]));
         })->pluck('employee_id'))->push($npk)->filter()->unique();
+        $allowedNpks = $allowed;
         $allowed = \App\Services\HrApprovalIdentity::identifiers($allowed);
         $planning = MsHrTargetappraisalHdr::query()->where(function ($query) use ($allowed) {
             $query->whereRaw('1 = 0');
@@ -315,6 +334,15 @@ class PerformanceAppraisalController extends Controller
         $approvalTimeline = \App\Models\TrApproval::where('refnbr', $planning->template_id)
             ->where('aprv_doctype', 'PLN')->orderBy('aprv_leveling')->orderBy('id')
             ->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter', 'aprv_purpose']);
+        $historyIds = \App\Services\HrApprovalIdentity::identifiers($resolvedIds->intersect($allowedNpks));
+        $history = $planning->periode === null ? collect() : \App\Models\TrHrAppraisal::where('periode', '<', $planning->periode)->where(function ($query) use ($historyIds) {
+            $query->whereRaw('1 = 0');
+            foreach ($historyIds as $id) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
+        })->orderByDesc('periode')->orderByDesc('id')->get(['id', 'docid', 'periode', 'status_yearendreview']);
+        $attachments = \App\Models\TrAttachment::where('refnbr', $planning->template_id)->where('doctype', 'PLN')->where('status', 'A')->orderBy('id')->get(['id', 'attachment_name', 'extention', 'created_by', 'created_at']);
+        $messages = \App\Models\TrMessage::where('refnbr', $planning->template_id)->where('doctype', 'PLN')->whereIn('status', ['A', 'I', 'R', 'D'])->where(fn ($q) => $q->whereNull('message_type')->orWhere('message_type', '<>', 'Private'))->orderBy('id')->get(['name', 'username', 'message', 'message_date', 'created_at']);
+        $comments = $messages->filter(fn ($row) => trim((string) $row->message) !== '')->map(fn ($row) => ['name' => $row->name ?: $row->username, 'message' => $row->message, 'date' => $row->message_date ?: $row->created_at]);
+        $comments = $comments->concat($approvalTimeline->filter(fn ($row) => in_array($row->status, ['D', 'R'], true) && trim((string) $row->aprv_purpose) !== '')->map(fn ($row) => ['name' => $row->aprv_name ?: $row->aprv_username, 'message' => $row->aprv_purpose, 'date' => $row->aprv_dateafter]))->sortBy('date')->values();
         $active = $approvalTimeline->first(fn ($line) => $line->status === 'P' && $line->aprv_datebefore !== null);
         $canApprove = $planning->status === 'P' && $active && in_array(strtolower(trim($request->user()->username)), app(ApprovalController::class)->normalizeApproverList($active->aprv_username), true);
         $status = match ($planning->status) { 'P' => (int) $planning->periode < 2026 ? 'Completed' : 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancel', 'D' => 'Revise', default => 'Draft' };
@@ -330,8 +358,46 @@ class PerformanceAppraisalController extends Controller
                 'uom' => $uoms[$detail->uom_id] ?? $detail->uom_id, 'weight' => $detail->value_pct, 'polarity' => $detail->polarisasi]),
             'development' => $development->map(fn ($item) => ['area' => $item->developmentarea_descr, 'plan' => $item->developmentplan_descr, 'result' => $item->hasildevelopment]),
             'approvals' => $approvalTimeline,
+            'timeline' => $approvalTimeline->map(fn ($row) => ['level' => $row->aprv_leveling, 'name' => $row->aprv_name ?: $row->aprv_username, 'status' => $row->status, 'date' => $row->aprv_dateafter ?: $row->aprv_datebefore])->values(),
+            'history' => $history->map(function ($row) { $yearEnd = str_starts_with((string) $row->docid, 'YER') || (ctype_digit((string) $row->docid) && $row->status_yearendreview === 'C'); return ['docid' => $yearEnd ? \App\Services\PerformanceDocument::yearEnd($row->docid) : \App\Services\PerformanceDocument::monitoring($row->docid), 'periode' => $row->periode, 'url' => $yearEnd ? null : route('performance-management.appraisals.monitoring.show', Hashids::encode($row->id))]; })->values(),
+            'attachments' => $attachments->map(fn ($row) => ['name' => $row->attachment_name.($row->extention ? '.'.$row->extention : ''), 'doctype' => 'PLN', 'created_by' => $row->created_by, 'date' => $row->created_at, 'url' => route('performance-management.appraisals.planning.attachment', ['hash' => $hash, 'attachment' => $row->id])])->values(),
+            'comments' => $comments, 'can_upload' => true,
             'can_approve' => (bool) $canApprove,
         ]);
+    }
+
+    public function uploadPlanningAttachments(Request $request, string $hash)
+    {
+        [$planning] = $this->planningForAction($request, $hash);
+        $request->validate(['attachments' => 'required|array|min:1|max:10', 'attachments.*' => 'required|file|max:10240']);
+        $user = $request->user();
+        app(TrAttachmentController::class)->uploadInternal(['refnbr' => $planning->template_id, 'doctype' => 'PLN', 'cpny_id' => $user->origin_cpny_id, 'department_id' => $user->origin_department_id, 'base_folder' => 'att-performance-management/planning', 'created_by' => $user->username], $request->file('attachments'));
+        return response()->json(['message' => 'Lampiran berhasil diunggah.']);
+    }
+
+    public function addPlanningComment(Request $request, string $hash)
+    {
+        [$planning] = $this->planningForAction($request, $hash);
+        $data = $request->validate(['comment' => 'required|string|max:500']);
+        $message = trim($data['comment']);
+        if ($message === '') throw ValidationException::withMessages(['comment' => 'Komentar tidak boleh kosong.']);
+        $user = $request->user();
+        \App\Models\TrMessage::create(['refnbr' => $planning->template_id, 'doctype' => 'PLN', 'message_date' => now(), 'username' => $user->username, 'name' => $user->name ?: $user->username, 'message' => $message, 'status' => 'A', 'created_by' => $user->username, 'updated_by' => $user->username]);
+        return response()->json(['message' => 'Komentar berhasil ditambahkan.']);
+    }
+
+    public function planningAttachment(Request $request, string $hash, int $attachment)
+    {
+        [$planning] = $this->planningForAction($request, $hash);
+        $file = \App\Models\TrAttachment::whereKey($attachment)->where('refnbr', $planning->template_id)->where('doctype', 'PLN')->where('status', 'A')->firstOrFail();
+        $config = config('filesystems.disks.gcs');
+        try {
+            $key = $config['key_file'];
+            if (!\Illuminate\Support\Str::startsWith($key, ['/', 'C:\\', 'D:\\'])) $key = base_path($key);
+            $storage = new \Google\Cloud\Storage\StorageClient(['projectId' => $config['project_id'], 'keyFilePath' => $key]);
+            $url = $storage->bucket($config['bucket'])->object(rtrim($file->folder, '/').'/'.$file->filename)->signedUrl(new \DateTimeImmutable('+10 minutes'), ['version' => 'v4']);
+        } catch (\Throwable $e) { report($e); abort(503, 'Lampiran belum dapat diakses.'); }
+        return redirect()->away($url);
     }
 
     public function actOnPlanning(Request $request, string $hash, string $action)

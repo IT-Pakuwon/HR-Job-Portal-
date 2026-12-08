@@ -11,10 +11,33 @@
             'openChatTaskId' => $openChatTaskId ?? null,
         ];
     @endphp
-    <div id="pmPortfolioRoot" class="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-9xl gap-4 p-2" x-data='pmPortfolio(@json($pmPortfolioOpts))'>
+    <div id="pmPortfolioRoot" class="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-9xl flex-col gap-2 p-2 md:flex-row md:gap-4" x-data='pmPortfolio(@json($pmPortfolioOpts))'>
+
+        {{-- Phone: the side list becomes one picker on top --}}
+        <div class="flex shrink-0 items-center gap-2 md:hidden">
+            <select aria-label="Team or project"
+                @change="const [k, id] = $event.target.value.split(':'); if (k === 'team') { const t = teams.find(x => String(x.team_id) === id); if (t) selectTeam(t.team_id); } else if (k === 'project') { const p = projects.find(x => String(x.project_id) === id); if (p) selectProject(p.project_id); }"
+                class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm dark:border-white/10 dark:bg-[#0f172a] dark:text-gray-200">
+                <option value="" :selected="!teamId && !projectId">Select team / project</option>
+                <optgroup label="Teams" x-show="teams.length">
+                    <template x-for="t in teams" :key="'mt' + t.team_id">
+                        <option :value="'team:' + t.team_id" :selected="teamId === t.team_id" x-text="t.team_name"></option>
+                    </template>
+                </optgroup>
+                <optgroup label="Projects" x-show="projects.length">
+                    <template x-for="p in projects" :key="'mp' + p.project_id">
+                        <option :value="'project:' + p.project_id" :selected="projectId === p.project_id" x-text="p.project_name"></option>
+                    </template>
+                </optgroup>
+            </select>
+            <button x-show="canCreateProject" x-cloak @click="openNewProject()" title="New Project" aria-label="New Project"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+                <i class="fas fa-plus text-xs"></i>
+            </button>
+        </div>
 
         {{-- LEFT NAV: Teams / Projects --}}
-        <div class="h-full shrink-0 transition-all duration-200" :class="sidebarOpen ? 'w-64' : 'w-14'">
+        <div class="hidden h-full shrink-0 transition-all duration-200 md:block" :class="sidebarOpen ? 'w-64' : 'w-14'">
             <div class="h-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 <div class="flex items-center gap-2 px-3 py-3" :class="sidebarOpen ? 'justify-between' : 'flex-col'">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
@@ -159,7 +182,7 @@
         </div>
 
         {{-- MAIN --}}
-        <div class="flex h-full min-w-0 flex-1 flex-col rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col rounded-xl border md:h-full border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
 
             {{-- HEADER --}}
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
@@ -252,6 +275,11 @@
                                 <i class="fas fa-magnifying-glass text-xs text-gray-400"></i>
                                 <input type="search" id="boardThreadSearch" autocomplete="off" placeholder="Search tasks…"
                                     class="w-full border-none bg-transparent py-2 text-sm text-gray-800 focus:outline-none focus:ring-0 dark:text-white">
+                            </div>
+                            <div id="boardThreadKind" class="mt-2 flex gap-1 text-xs">
+                                @foreach (['all' => 'All', 'task' => 'Tasks', 'subtask' => 'Subtasks'] as $k => $l)
+                                    <button type="button" data-kind="{{ $k }}" class="board-kind-btn rounded-full px-3 py-1 font-medium transition"></button>
+                                @endforeach
                             </div>
                         </div>
                         <div id="boardThreadList" class="custom-scrollbar flex-1 overflow-y-auto"></div>
@@ -3712,6 +3740,7 @@
                         // list with an inline add box (no Add-subtask form).
                         const checklistMode = this.kind === 'subtask';
                         $('#addSubtaskBtn').css('display', checklistMode ? 'none' : '');
+                        $('#subtaskSortWrap').css('display', checklistMode ? 'none' : '');
                         $('#subtaskTabHeading').text(checklistMode ? 'Checklist' : 'Sub Tasks');
                         if (checklistMode) {
                             const done = children.filter(c => c.progress_percent >= 100).length;
@@ -3745,13 +3774,15 @@
                         if (!children.length) {
                             $list.append('<p class="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-400 dark:border-white/10">No subtasks yet.</p>');
                         } else {
-                            children.forEach(s => $list.append(subtaskRowHtml(s, 'delete-detail-subtask-btn')));
+                            sortedSubtasks(children, currentDetailTaskId).forEach(s => $list.append(subtaskRowHtml(s, 'delete-detail-subtask-btn')));
+                            bindSubtaskDrag($list[0], currentDetailTaskId);
                         }
                         if (typeof cb === 'function') cb();
                         return;
                     }
 
                     $('#addSubtaskBtn').css('display', '');
+                    $('#subtaskSortWrap').css('display', 'none');
                     $('#subtaskTabHeading').text('Sub Tasks');
                     currentTaskApiBase = `{{ url('projects') }}/${PM_PROJECT_ID}/tasks`;
                     currentTaskDoctype = 'TSK';
@@ -4389,6 +4420,74 @@
         // themselves ordinary (recursive) Task rows now — clicking one drills
         // into ITS OWN detail view (which can have further children), rather
         // than opening an edit form directly.
+        // ── Subtask list order ─────────────────────────────────────────
+        // The sort choice and the manual (drag) order are kept in this
+        // browser's localStorage — the manual order per parent task.
+        const SUBTASK_SORT_KEY = 'pm_subtask_sort';
+        const subtaskOrderKey = (parentId) => `pm_subtask_order:${parentId}`;
+        const currentSubtaskSort = () => $('#subtaskSort').val() || 'manual';
+
+        function sortedSubtasks(children, parentId) {
+            const sel = $('#subtaskSort');
+            // First render of a popup: restore the saved choice into the select.
+            if (!sel.data('init')) { sel.val(localStorage.getItem(SUBTASK_SORT_KEY) || 'manual'); sel.data('init', true); }
+            const mode = sel.val() || 'manual';
+            localStorage.setItem(SUBTASK_SORT_KEY, mode);
+
+            const list = children.slice();
+            const time = (v) => v ? new Date(String(v).replace(' ', 'T')).getTime() || 0 : 0;
+            const created = (t) => time(t.created_at) || 0;
+            const idNum = (t) => parseInt(String(t.task_id).replace(/\D/g, ''), 10) || 0;
+            // Missing dates always go last, in either direction.
+            const byDate = (field, dir) => (a, b) => {
+                const x = time(a[field]), y = time(b[field]);
+                if (!x && !y) return 0;
+                if (!x) return 1;
+                if (!y) return -1;
+                return (x - y) * dir;
+            };
+            const sorters = {
+                newest: (a, b) => (created(b) - created(a)) || (idNum(b) - idNum(a)),
+                oldest: (a, b) => (created(a) - created(b)) || (idNum(a) - idNum(b)),
+                due_asc: byDate('end_date', 1),
+                due_desc: byDate('end_date', -1),
+                start_asc: byDate('start_date', 1),
+                name_asc: (a, b) => String(a.task_name).localeCompare(String(b.task_name), undefined, { numeric: true, sensitivity: 'base' }),
+                name_desc: (a, b) => String(b.task_name).localeCompare(String(a.task_name), undefined, { numeric: true, sensitivity: 'base' }),
+                progress_asc: (a, b) => (a.progress_percent || 0) - (b.progress_percent || 0),
+                progress_desc: (a, b) => (b.progress_percent || 0) - (a.progress_percent || 0),
+            };
+            if (sorters[mode]) return list.sort(sorters[mode]);
+
+            // Manual: the saved order first, anything new after it.
+            let saved = [];
+            try { saved = JSON.parse(localStorage.getItem(subtaskOrderKey(parentId)) || '[]'); } catch (e) { saved = []; }
+            const pos = new Map(saved.map((id, i) => [String(id), i]));
+            return list.map((t, i) => [t, i]).sort((a, b) => {
+                const x = pos.has(String(a[0].task_id)) ? pos.get(String(a[0].task_id)) : saved.length + a[1];
+                const y = pos.has(String(b[0].task_id)) ? pos.get(String(b[0].task_id)) : saved.length + b[1];
+                return x - y;
+            }).map(p => p[0]);
+        }
+
+        let subtaskSortable = null;
+        function bindSubtaskDrag(el, parentId) {
+            if (subtaskSortable) { subtaskSortable.destroy(); subtaskSortable = null; }
+            if (!el || currentSubtaskSort() !== 'manual' || typeof Sortable === 'undefined') return;
+            subtaskSortable = Sortable.create(el, {
+                animation: 150,
+                draggable: '.subtask-row',
+                filter: 'button, a, input, select',
+                preventOnFilter: false,
+                ghostClass: 'opacity-40',
+                onEnd: (evt) => {
+                    if (evt.oldIndex === evt.newIndex) return;
+                    const order = $(el).children('.subtask-row').map((i, r) => r.dataset.subtaskId).get();
+                    localStorage.setItem(subtaskOrderKey(parentId), JSON.stringify(order));
+                },
+            });
+        }
+
         function subtaskRowHtml(s, deleteClass) {
             const done = s.progress_percent >= 100;
             const cancelled = s.status === 'C';
@@ -4397,6 +4496,8 @@
             // applied at every level.
             const children = (s.children || []).filter(c => c.status !== 'C');
             const childDone = children.filter(c => c.progress_percent >= 100).length;
+            // Progress shown on the row: checklist done / total when it has items, otherwise its own progress
+            const subPct = Math.min(100, Math.round(children.length ? childDone / children.length * 100 : (Number(s.progress_percent) || 0)));
             // The cancel toggle (POST .../cancel) only exists on the Team
             // Task route today — hide it for a Project's own tasks (TSK)
             // rather than show a button that 404s.
@@ -4418,12 +4519,11 @@
                             <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10">
                                 <i class="fas fa-calendar text-[0.5625rem]"></i> ${formatDate(s.start_date)} → ${formatDate(s.end_date)}
                             </span>
-                            ${children.length ? `<span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10"><i class="fas fa-list-check text-[0.5625rem]"></i> ${childDone}/${children.length}</span>` : ''}
                             ${subtaskPicHtml(s.assignee_people)}
                             ${cancelled ? '' : meetingBookBtnsHtml(s.task_id)}
                         </div>
                     </div>
-                    <div class="flex shrink-0 items-center gap-1 opacity-0 transition group-hover:opacity-100">
+                    <div class="flex shrink-0 items-center gap-1 self-center opacity-0 transition group-hover:opacity-100">
                         ${showCancelToggle && s.can_manage !== false ? `
                             <button type="button" class="subtask-cancel-toggle-btn rounded-lg p-1.5 text-gray-300 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-900/20" data-subtask-id="${s.task_id}" title="${cancelled ? 'Restore' : 'Cancel'}">
                                 <i class="fas ${cancelled ? 'fa-rotate-left' : 'fa-ban'} text-xs"></i>
@@ -4434,6 +4534,13 @@
                             <i class="fas fa-box-archive text-xs"></i>
                         </button>
                         ` : ''}
+                    </div>
+                    {{-- checklist total + progress, pinned to the far right of the row --}}
+                    <div class="flex shrink-0 items-center gap-2 self-center">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10" title="Checklist items done / total"><i class="fas fa-list-check text-[0.5625rem]"></i> ${childDone}/${children.length}</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-0.5 text-[0.6875rem] text-gray-500 ring-1 ring-gray-200 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10" title="Progress">
+                            <span class="h-1.5 w-12 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><span class="block h-full rounded-full ${subPct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${subPct}%"></span></span>${subPct}%
+                        </span>
                     </div>
                 </div>
             `;
@@ -6237,7 +6344,16 @@
                 });
             }
 
-            const rows = boardThreads.tasks.filter(t => matches(t.task_name, t.parent_name));
+            // Task / Subtask filter (a subtask is a task with a parent)
+            const kindFilter = boardThreads.kindFilter || 'all';
+            $('#boardThreadKind .board-kind-btn').each(function () {
+                const on = $(this).data('kind') === kindFilter;
+                $(this).text({ all: 'All', task: 'Tasks', subtask: 'Subtasks' }[$(this).data('kind')])
+                    .toggleClass('bg-indigo-600 text-white', on)
+                    .toggleClass('bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/[0.06] dark:text-gray-300', !on);
+            });
+            const rows = boardThreads.tasks.filter(t => matches(t.task_name, t.parent_name)
+                && (kindFilter === 'all' || (kindFilter === 'subtask') === !!t.parent_name));
 
             if (rows.length) {
                 html += label('Tasks') + rows.map(t => boardThreadRowHtml({
@@ -6365,7 +6481,7 @@
                     if ($('#boardChatList').is(':visible')) markChatRead(boardChat.doctype, boardChat.id, messages);
                     // Edits change the sig; while one of my messages can still be
                     // edited, a 30s tick re-renders so its Edit/Unsend links expire.
-                    const sig = messages.map(m => `${m.id}:${m.updated_at || ''}`).join(',')
+                    const sig = messages.map(m => `${m.id}:${m.updated_at || ''}:${(m.seen_by || []).length}`).join(',')
                         + (messages.some(isMyEditableMessage) ? `|${Math.floor(Date.now() / 30000)}` : '');
                     if (sig === boardChat.sig && !scrollToEnd) return;
                     boardChat.sig = sig;
@@ -6462,6 +6578,12 @@
                        </div>`
                     : '';
                 const time =`<span class="text-[0.6875rem] text-gray-400" title="${at.format('DD MMM YYYY HH:mm')}">${at.format('HH:mm')}</span>`;
+                // Who has read up to this message (the server leaves out the sender
+                // and unassigned captains / project admins).
+                const seenList = (m.seen_by || []).map(p => String(p.name || p.username).trim());
+                const seen = seenList.length
+                    ? `<div class="mt-0.5 max-w-full truncate text-[0.625rem] text-gray-400" title="Seen by ${esc(seenList.join(', '))}"><i class="fas fa-check-double mr-1"></i>Seen by ${esc(seenList.slice(0, 3).map(n => n.split(' ')[0]).join(', '))}${seenList.length > 3 ? ` +${seenList.length - 3}` : ''}</div>`
+                    : '';
 
                 if (mine) {
                     html += `
@@ -6469,7 +6591,7 @@
                             <div class="flex max-w-[75%] flex-col items-end">
                                 ${grouped ? '' : `<div class="mb-1 flex items-center gap-2">${time}<span class="text-xs font-semibold text-gray-700 dark:text-gray-200">You</span></div>`}
                                 <div class="rounded-2xl ${grouped ? '' : 'rounded-tr-sm'} bg-indigo-50 px-3.5 py-2 text-sm text-gray-800 dark:bg-indigo-500/15 dark:text-gray-100" title="${at.format('DD MMM YYYY HH:mm')}">${body}</div>
-                                ${actions}
+                                ${actions}${seen}
                             </div>
                         </div>`;
                 } else {
@@ -6479,6 +6601,7 @@
                             <div class="flex min-w-0 max-w-[75%] flex-col items-start">
                                 ${grouped ? '' : `<div class="mb-1 flex items-center gap-2"><span class="text-xs font-semibold text-gray-700 dark:text-gray-200">${esc(m.name || m.username)}</span>${time}</div>`}
                                 <div class="rounded-2xl ${grouped ? '' : 'rounded-tl-sm'} px-3.5 py-2 text-sm text-gray-800 dark:text-gray-100 ${mentionsMe ? 'bg-amber-50 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:ring-amber-500/30' : 'bg-gray-100 dark:bg-white/[0.06]'}" title="${at.format('DD MMM YYYY HH:mm')}">${body}</div>
+                                ${seen}
                             </div>
                         </div>`;
                 }
@@ -6769,6 +6892,11 @@
                 showBoardChatPane();
             });
             $('#boardThreadSearch').on('input', renderBoardThreads);
+            $('#boardThreadKind').on('click', '.board-kind-btn', function () {
+                boardThreads.kindFilter = $(this).data('kind');
+                boardThreads.html = '';   // force a re-render
+                renderBoardThreads();
+            });
             $('#boardChatBackBtn').on('click', showBoardThreadPane);
             $('#boardChatOpenTaskBtn').on('click', openBoardChatTask);
 

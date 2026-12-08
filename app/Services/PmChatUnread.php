@@ -128,6 +128,87 @@ class PmChatUnread
         );
     }
 
+    /**
+     * "Seen by" of every message of a thread: message id => [{username, name}],
+     * from each user's read position. The sender is left out. People holding
+     * CAPTACCESS or PROADMINACCESS are listed only when they are part of the
+     * thread themselves (Team member, Project PIC / Team member, Task assignee):
+     * those roles can open any chat, so their reading says nothing.
+     */
+    public static function seenBy(string $doctype, string $refnbr, $messages): array
+    {
+        $doctype = strtoupper($doctype);
+        if (! in_array($doctype, TrProjectMessage::DOCTYPES, true) || $messages->isEmpty()) {
+            return [];
+        }
+
+        try {
+            $reads = DB::connection('pgsql5')->table(self::TABLE)
+                ->where('doctype', $doctype)->where('refnbr', $refnbr)->get(['username', 'last_read_id']);
+        } catch (QueryException $e) {
+            return [];
+        }
+        if ($reads->isEmpty()) {
+            return [];
+        }
+
+        $names = $reads->pluck('username')->map(fn ($u) => strtolower(trim($u)))->unique()->values()->all();
+        $users = User::whereIn(DB::raw('lower(username)'), $names)->get(['username', 'name'])
+            ->keyBy(fn ($u) => strtolower(trim($u->username)));
+
+        $privileged = \App\Models\SysUserRole::whereIn(DB::raw('lower(username)'), $names)->where('status', 'A')
+            ->whereIn('role_id', ['CAPTACCESS', 'PROADMINACCESS'])->pluck('username')
+            ->map(fn ($u) => strtolower(trim($u)))->unique();
+
+        $assigned = $privileged->isEmpty() ? collect() : self::threadPeople($doctype, $refnbr);
+
+        $readers = $reads->map(fn ($r) => (object) ['u' => strtolower(trim($r->username)), 'id' => (int) $r->last_read_id])
+            ->filter(fn ($r) => $users->has($r->u) && (! $privileged->contains($r->u) || $assigned->contains($r->u)))
+            ->values();
+
+        $out = [];
+        foreach ($messages as $m) {
+            $sender = strtolower(trim((string) $m->username));
+            $out[$m->id] = $readers->filter(fn ($r) => $r->id >= (int) $m->id && $r->u !== $sender)
+                ->map(fn ($r) => ['username' => $users[$r->u]->username, 'name' => $users[$r->u]->name])->values()->all();
+        }
+
+        return $out;
+    }
+
+    // Lowercase usernames that belong to a thread: its Team members, Project
+    // PICs / linked Team members / creator, or a Task's assignees.
+    private static function threadPeople(string $doctype, string $refnbr): Collection
+    {
+        $lower = fn ($c) => collect($c)->map(fn ($u) => strtolower(trim((string) $u)))->filter()->unique()->values();
+
+        switch ($doctype) {
+            case 'TEAM':
+                return $lower(\App\Models\TrTeamMember::where('team_id', $refnbr)->where('status', 'A')->pluck('username'));
+
+            case 'PRJ':
+                $project = \App\Models\MsProject::where('project_id', $refnbr)->first();
+                if (! $project) {
+                    return collect();
+                }
+                $teamIds = \App\Models\TrProjectTeam::where('project_id', $refnbr)->where('status', 'A')->pluck('team_id');
+
+                return $lower($project->picUsernames()
+                    ->concat(\App\Models\TrTeamMember::whereIn('team_id', $teamIds)->where('status', 'A')->pluck('username'))
+                    ->push($project->created_by));
+
+            case 'TSK':
+                $task = TrProjectTask::where('task_id', $refnbr)->first();
+
+                return $task ? $lower(PmChatAccess::bubblePeople('TSK', $task)->pluck('username')) : collect();
+
+            default: // TTK
+                $task = TrTeamTask::where('task_id', $refnbr)->first();
+
+                return $task ? $lower(PmChatAccess::bubblePeople('TTK', $task)->pluck('username')) : collect();
+        }
+    }
+
     // doctype => rows of (doctype, refnbr, total, mentions) newer than what was read.
     private static function unreadCounts(string $username): Collection
     {

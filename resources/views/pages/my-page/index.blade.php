@@ -3123,8 +3123,8 @@
                 --g-line: #0f172a14;
                 --g-shadow: 0 1px 0 #ffffff inset, 0 1px 2px #0f172a0d, 0 8px 18px -10px #0f172a30;
                 --g-blur: blur(14px) saturate(1.4);
-                --g-page: #f8fafc;
-                --g-page-2: #f1f5f9;
+                --g-page: #f6f7fc;
+                --g-page-2: #eef0f8;
             }
 
             .dark {
@@ -3134,21 +3134,42 @@
                 --g-border: #ffffff1f;
                 --g-line: #ffffff14;
                 --g-shadow: 0 1px 0 #ffffff14 inset, 0 10px 24px -12px #000;
-                --g-page: color-mix(in srgb, var(--color-sky-500, #0ea5e9) 6%, #070b14);
+                --g-page: #070b14;
+                --g-page-2: #070b14;
             }
 
-            /* cool backdrop for the glass to pick up: one accent wash top-right, one indigo wash left (also covers the status bar) */
-            body:has(.mp-wrap) {
-                background-color: var(--g-page);
-                background-attachment: fixed;
-                background-image:
-                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-400, #38bdf8) 34%, transparent) 0%, transparent 34%),
+            /* ===== AURORA: two glowing colour blobs (a pair per theme colour) behind the glass.
+               The pair is deliberately not one hue: Sky glows violet + cyan, not all blue. ===== */
+            :root { --aur-1: #8b5cf6; --aur-2: #06b6d4; --aur-3: #38bdf8; }            /* sky */
+            html[data-accent="teal"] { --aur-1: #14b8a6; --aur-2: #6366f1; --aur-3: #22d3ee; }
+            html[data-accent="indigo"] { --aur-1: #6366f1; --aur-2: #ec4899; --aur-3: #8b5cf6; }
+            html[data-accent="purple"] { --aur-1: #a855f7; --aur-2: #f472b6; --aur-3: #6366f1; }
+            html[data-accent="rose"] { --aur-1: #f43f5e; --aur-2: #f59e0b; --aur-3: #fb7185; }
+            html[data-accent="slate"] { --aur-1: #64748b; --aur-2: #8b5cf6; --aur-3: #94a3b8; }
+
+            :root {
+                --aur-bg:
+                    radial-gradient(55% 32% at 92% 0%, color-mix(in srgb, var(--aur-1) 40%, transparent), transparent 72%),
+                    radial-gradient(50% 28% at 0% 42%, color-mix(in srgb, var(--aur-2) 26%, transparent), transparent 72%),
+                    radial-gradient(45% 24% at 100% 88%, color-mix(in srgb, var(--aur-3) 18%, transparent), transparent 72%),
                     linear-gradient(var(--g-page), var(--g-page-2));
             }
 
+            .dark {
+                --aur-bg:
+                    radial-gradient(60% 34% at 92% 0%, color-mix(in srgb, var(--aur-1) 46%, transparent), transparent 72%),
+                    radial-gradient(55% 30% at 0% 45%, color-mix(in srgb, var(--aur-2) 30%, transparent), transparent 72%),
+                    radial-gradient(50% 26% at 100% 90%, color-mix(in srgb, var(--aur-3) 22%, transparent), transparent 72%);
+            }
+
+            body:has(.mp-wrap) {
+                background-color: var(--g-page);
+                background-attachment: fixed;
+                background-image: var(--aur-bg);
+            }
+
             .dark body:has(.mp-wrap) {
-                background-image:
-                    radial-gradient(60% 30% at 85% 0%, color-mix(in srgb, var(--color-sky-500, #0ea5e9) 27%, transparent), transparent 70%);
+                background-image: var(--aur-bg);
             }
 
             /* the frosted surfaces */
@@ -3364,15 +3385,11 @@
             /* the profile screen is its own full-screen layer, so it carries the same soft colour behind the glass */
             #mpProfileOverlay {
                 background-color: var(--g-page);
-                /* a clear accent wash from the top edge fading into a clean cool page (no purple patch) */
-                background-image:
-                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-400, #38bdf8) 34%, transparent) 0%, transparent 34%),
-                    linear-gradient(var(--g-page), var(--g-page-2));
+                background-image: var(--aur-bg);
             }
 
             .dark #mpProfileOverlay {
-                background-image:
-                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-500, #0ea5e9) 30%, transparent) 0%, transparent 42%);
+                background-image: var(--aur-bg);
             }
 
             /* top bar sits on the wash instead of a white band */
@@ -3478,16 +3495,9 @@
             }
 
             /* the page carries the same soft theme-coloured glows as the main screens */
-            #mpNoticePage {
-                background-image:
-                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-400, #38bdf8) 26%, transparent) 0%, transparent 38%),
-                    radial-gradient(60% 30% at 92% 55%, color-mix(in srgb, var(--color-sky-300, #7dd3fc) 30%, transparent), transparent 70%);
-            }
-
+            #mpNoticePage,
             .dark #mpNoticePage {
-                background-image:
-                    linear-gradient(180deg, color-mix(in srgb, var(--color-sky-600, #2563eb) 30%, transparent) 0%, transparent 38%),
-                    radial-gradient(60% 30% at 92% 55%, color-mix(in srgb, var(--color-sky-700, #1d4ed8) 30%, transparent), transparent 70%);
+                background-image: var(--aur-bg);
             }
 
             #mpNoticePage .mp-np-top {
@@ -7558,6 +7568,16 @@
             border-bottom: 1px solid #e2e8f0;
             background: #fff;
         }
+
+        /* Profile bar: equal side columns keep the title in the true center */
+        .mp-doc-bar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        }
+
+        .mp-doc-bar > :first-child { justify-self: start; }
+        .mp-doc-bar > :last-child { justify-self: end; }
+        .mp-doc-bar .mp-doc-title { max-width: 55vw; }
 
         .dark .mp-doc-bar {
             background: #1e293b;

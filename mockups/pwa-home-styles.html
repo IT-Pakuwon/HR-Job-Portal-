@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PWA home – style options</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Inter,system-ui,Segoe UI,sans-serif;background:#e5e7eb;color:#0f172a;padding:24px}
+  h1{font-size:20px;margin-bottom:4px} .sub{color:#64748b;font-size:13px;margin-bottom:20px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:36px}
+  .opt h2{font-size:14px;margin:0 0 2px} .opt p{font-size:12px;color:#64748b;margin-bottom:10px;max-width:290px}
+  .pair{display:flex;gap:14px}
+  .phone{width:290px;height:600px;border-radius:30px;border:6px solid #111827;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .scroll{flex:1;overflow:hidden;padding:18px 14px 90px}
+  .hello{font-size:11px;opacity:.65} .name{font-size:19px;font-weight:800;line-height:1.1;margin:2px 0 12px;letter-spacing:-.01em}
+  .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .bell{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .tile{border-radius:14px;padding:10px;font-size:11px;font-weight:700;display:flex;gap:8px;align-items:center}
+  .ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:11px}
+  .search{border-radius:999px;padding:10px 14px;font-size:11px;margin-bottom:12px}
+  .card{border-radius:14px;padding:10px;margin-bottom:10px;font-size:10.5px}
+  .card b{font-size:12px;display:block}
+  .card .meta{opacity:.6;margin-top:2px}
+  .card .row2{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .badge{background:#fef3c7;color:#92400e;border-radius:99px;padding:2px 8px;font-size:9.5px;font-weight:700}
+  .nav{position:absolute;left:12px;right:12px;bottom:12px;height:56px;border-radius:22px;display:flex;justify-content:space-around;align-items:center;font-size:9px;font-weight:600}
+  .nav span{text-align:center}
+
+  /* ---------- A  Aurora dark glass ---------- */
+  .A.dark{background:#070b14;color:#e5e7eb}
+  .A.dark::before,.A.dark::after{content:"";position:absolute;border-radius:50%;filter:blur(50px);pointer-events:none}
+  .A.dark::before{width:200px;height:200px;background:#7c3aed88;top:-60px;right:-50px}
+  .A.dark::after{width:200px;height:200px;background:#06b6d466;top:200px;left:-90px}
+  .A.dark .scroll,.A.dark .nav{position:relative;z-index:1}
+  .A.dark .nav{position:absolute}
+  .A.dark .tile,.A.dark .search,.A.dark .card,.A.dark .bell,.A.dark .nav{background:#ffffff12;border:1px solid #ffffff22;backdrop-filter:blur(14px)}
+  .A.dark .ico{background:linear-gradient(135deg,#8b5cf6,#06b6d4)}
+  .A.dark .badge{background:#f59e0b22;color:#fbbf24}
+  .A.light{background:#f5f7ff;color:#0f172a}
+  .A.light::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(55px);background:#a78bfa66;top:-80px;right:-60px}
+  .A.light .scroll,.A.light .nav{position:relative;z-index:1}.A.light .nav{position:absolute}
+  .A.light .tile,.A.light .search,.A.light .card,.A.light .bell,.A.light .nav{background:#ffffffb0;border:1px solid #ffffff;box-shadow:0 6px 20px -10px #4c1d9540;backdrop-filter:blur(14px)}
+  .A.light .ico{background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+
+  /* ---------- B  Flat clean ---------- */
+  .B.light{background:#f6f7f9;color:#111827}
+  .B.dark{background:#0d1117;color:#e6edf3}
+  .B .tile,.B .search,.B .card,.B .bell,.B .nav{border:1px solid}
+  .B.light .tile,.B.light .search,.B.light .card,.B.light .bell,.B.light .nav{background:#fff;border-color:#e5e7eb}
+  .B.dark .tile,.B.dark .search,.B.dark .card,.B.dark .bell,.B.dark .nav{background:#161b22;border-color:#30363d}
+  .B .ico{background:#0ea5e9;border-radius:8px}
+  .B .card{border-left:3px solid #0ea5e9}
+  .B .nav{border-radius:14px}
+
+  /* ---------- C  Bold accent header ---------- */
+  .C.light{background:#f3f4f8;color:#111827}
+  .C.dark{background:#0f1220;color:#e5e7eb}
+  .C .head{background:#e11d48;color:#fff;padding:18px 14px 22px;border-radius:0 0 28px 28px}
+  .C.dark .head{background:#be123c}
+  .C .head .search{background:#fff;color:#64748b;margin:12px 0 0}
+  .C .head .bell{background:#ffffff30;color:#fff}
+  .C .head .name{margin-bottom:0}
+  .C .scroll{padding-top:14px}
+  .C.light .tile,.C.light .card,.C.light .nav{background:#fff;box-shadow:0 4px 14px -8px #0f172a33}
+  .C.dark .tile,.C.dark .card,.C.dark .nav{background:#1a1e33}
+  .C .ico{background:#e11d48}
+  .C .nav{border-radius:20px}
+</style>
+</head>
+<body>
+<h1>PWA home screen – 3 style directions</h1>
+<p class="sub">Each shown in light and dark. Same content as the current screen; only the look changes. Accent colors still follow the user's Theme color setting.</p>
+
+<div class="row">
+<div class="opt"><h2>A · Aurora glass</h2><p>Glowing color blobs behind frosted glass. The most "wow", still readable.</p>
+  <div class="pair">
+    <div class="phone A light">@@HOME@@</div>
+    <div class="phone A dark">@@HOME@@</div>
+  </div></div>
+</div>
+
+<div class="row">
+<div class="opt"><h2>B · Flat clean</h2><p>No gradients or blur. Hairline borders, accent only on icons and a left edge.</p>
+  <div class="pair">
+    <div class="phone B light">@@HOME@@</div>
+    <div class="phone B dark">@@HOME@@</div>
+  </div></div>
+</div>
+
+<div class="row">
+<div class="opt"><h2>C · Bold accent header</h2><p>Solid colored header with greeting and search, plain page below.</p>
+  <div class="pair">
+    <div class="phone C light">@@HEAD@@@@BODY@@</div>
+    <div class="phone C dark">@@HEAD@@@@BODY@@</div>
+  </div></div>
+</div>
+
+<script>
+const body=`<div class="two"><div class="tile"><span class="ico">▣</span>Business Card</div><div class="tile"><span class="ico">✓</span>Checkin Training</div></div>
+<div class="card"><b>Work Order</b><div class="meta">WO26120002</div><div style="margin-top:6px">Complaint CMP261100001 (Rolling Door) Gandaria City</div><div class="row2"><span class="badge">In Approval</span><span class="meta">2026-12-03</span></div></div>
+<div class="card"><b>Work Order</b><div class="meta">WO26120001</div><div style="margin-top:6px">Complaint CMP261100003 (APAR) Gandaria City</div><div class="row2"><span class="badge">In Approval</span><span class="meta">2026-12-03</span></div></div>`;
+const nav=`<div class="nav"><span>▤<br>My File</span><span>▦<br>Apps</span><span>◌<br>Messages</span><span>◉<br>Profile</span></div>`;
+const hello=`<div class="top"><div><div class="hello">Good evening,</div><div class="name">BEDRIA<br>MASHYANDA</div></div><div class="bell">🔔</div></div>`;
+const search=`<div class="search">🔍 &nbsp;Search document…</div>`;
+const home=`<div class="scroll">${hello}${search}${body}</div>${nav}`;
+const head=`<div class="head">${hello}<div class="search">🔍 &nbsp;Search document…</div></div>`;
+let h=document.body.innerHTML.replace(/@@HOME@@/g,home).replace(/@@HEAD@@/g,head).replace(/@@BODY@@/g,`<div class="scroll">${body}</div>${nav}`);
+document.body.innerHTML=h;
+</script>
+</body>
+</html>
