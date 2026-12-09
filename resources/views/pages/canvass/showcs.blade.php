@@ -574,7 +574,8 @@
                                                                     data-desc="{{ $row->budget_activity_descr }}"
                                                                     data-account="{{ $row->budget_account_id }}"
                                                                     data-coa="{{ optional($row->budget_data)->account_descr }}"
-                                                                    data-bu="{{ $row->budget_business_unit_id }}">
+                                                                    data-bu="{{ $row->budget_business_unit_id }}"
+                                                                    data-perpost="{{ $row->budget_perpost }}">
 
                                                                     <div
                                                                         class="flex flex-wrap items-start gap-2 text-sm leading-tight">
@@ -629,6 +630,11 @@
 
                                                                     <!-- BODY -->
                                                                     <div class="space-y-1 text-sm">
+
+                                                                        <div class="flex justify-between">
+                                                                            <span>Budget Post</span>
+                                                                            <span id="ttPerpost"></span>
+                                                                        </div>
 
                                                                         <div class="flex justify-between">
                                                                             <span>Budget</span>
@@ -1735,6 +1741,7 @@
                 document.getElementById("ttAccount").innerText = data.account || "-";
                 document.getElementById("ttCoa").innerText = data.coa || "-";
                 document.getElementById("ttBU").innerText = data.bu || "-";
+                document.getElementById("ttPerpost").innerText = data.perpost || "-";
 
                 // Numbers
                 const budget = Number(data.budget || 0);
