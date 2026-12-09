@@ -27,6 +27,13 @@ class PerformanceAppraisalController extends Controller
         $unavailableByYear = [];
         $monitoring = null;
         $monitoringError = false;
+        $planningYears = $monitoringYears = $yearEndYears = collect();
+        $planningPeriod = request()->query('planning_period');
+        $monitoringPeriod = request()->query('monitoring_period');
+        $yearEndPeriod = request()->query('year_end_period');
+        foreach (['planningPeriod', 'monitoringPeriod', 'yearEndPeriod'] as $periodName) {
+            if (!is_string($$periodName) || !preg_match('/^\d{4}$/', $$periodName)) $$periodName = null;
+        }
         $npk = trim((string) auth()->user()->npk);
         $username = trim((string) auth()->user()->username);
 
@@ -41,7 +48,7 @@ class PerformanceAppraisalController extends Controller
             }
 
             $planningIdentifiers = \App\Services\HrApprovalIdentity::identifiers($employeeIds);
-            $planning = MsHrTargetappraisalHdr::query()
+            $planningQuery = MsHrTargetappraisalHdr::query()
                 ->where(function ($query) use ($planningIdentifiers) {
                     if ($planningIdentifiers->isEmpty()) {
                         $query->whereRaw('1 = 0');
@@ -49,7 +56,10 @@ class PerformanceAppraisalController extends Controller
                     foreach ($planningIdentifiers as $employeeId) {
                         $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [(string) $employeeId]);
                     }
-                })->orderByDesc('id')->paginate(15)->withQueryString();
+                });
+            $planningYears = (clone $planningQuery)->whereNotNull('periode')->distinct()->orderByDesc('periode')->pluck('periode');
+            $planning = (clone $planningQuery)->when(is_scalar($planningPeriod) && $planningPeriod !== '', fn ($q) => $q->where('periode', $planningPeriod))
+                ->orderByRaw('periode DESC NULLS LAST')->orderByDesc('template_id')->orderByDesc('id')->paginate(15)->withQueryString()->appends(['tab' => 'planning']);
 
             $ids = $planning->getCollection()->flatMap(fn ($row) => array_map('trim', explode(',', (string) $row->employee_id)))
                 ->filter()->unique()->values();
@@ -113,8 +123,11 @@ class PerformanceAppraisalController extends Controller
         }
 
         try {
-            $monitoring = app(\App\Services\MonitoringVisibility::class)->query(auth()->user())
-                ->orderByDesc('docid')->paginate(15, ['*'], 'monitoring_page')->appends(['tab' => 'monitoring']);
+            $monitoringQuery = app(\App\Services\MonitoringVisibility::class)->query(auth()->user());
+            $monitoringYears = (clone $monitoringQuery)->whereNotNull('periode')->distinct()->orderByDesc('periode')->pluck('periode');
+            $monitoring = (clone $monitoringQuery)->when(is_scalar($monitoringPeriod) && $monitoringPeriod !== '', fn ($q) => $q->where('periode', $monitoringPeriod))
+                ->orderByRaw('periode DESC NULLS LAST')->orderByRaw("regexp_replace(docid, '^(MNR|YER)', '') DESC")->orderByDesc('id')
+                ->paginate(15, ['*'], 'monitoring_page')->withQueryString()->appends(['tab' => 'monitoring']);
         } catch (\Throwable $exception) {
             Log::warning('Unable to load performance monitoring list', ['exception' => $exception]);
             $monitoringError = true;
@@ -124,13 +137,16 @@ class PerformanceAppraisalController extends Controller
         try {
             $yearEndQuery = app(\App\Services\YearEndVisibility::class)->query(auth()->user());
             $yearEndCandidates = (clone $yearEndQuery)->where('status_yearendreview', 'H')->where('status_monitoring', 'C')->orderBy('first_name')->get(['id', 'docid', 'first_name', 'last_name', 'employee_id', 'periode']);
-            $yearEnd = (clone $yearEndQuery)->orderByDesc('docid')->paginate(15, ['*'], 'year_end_page')->appends(['tab' => 'year-end']);
+            $yearEndYears = (clone $yearEndQuery)->whereNotNull('periode')->distinct()->orderByDesc('periode')->pluck('periode');
+            $yearEnd = (clone $yearEndQuery)->when(is_scalar($yearEndPeriod) && $yearEndPeriod !== '', fn ($q) => $q->where('periode', $yearEndPeriod))
+                ->orderByRaw('periode DESC NULLS LAST')->orderByRaw("regexp_replace(docid, '^(MNR|YER)', '') DESC")->orderByDesc('id')
+                ->paginate(15, ['*'], 'year_end_page')->withQueryString()->appends(['tab' => 'year-end']);
         } catch (\Throwable $exception) {
             Log::warning('Unable to load year-end review list', ['exception' => $exception]);
             $yearEndError = true;
         }
 
-        return view('pages.performance-management.appraisals', compact('planning', 'planningError', 'names', 'employees', 'aspects', 'uoms', 'periods', 'competencies', 'approvalLines', 'monitoring', 'monitoringError', 'yearEnd', 'yearEndError', 'yearEndCandidates', 'unavailableByYear'));
+        return view('pages.performance-management.appraisals', compact('planning', 'planningError', 'names', 'employees', 'aspects', 'uoms', 'periods', 'competencies', 'approvalLines', 'monitoring', 'monitoringError', 'yearEnd', 'yearEndError', 'yearEndCandidates', 'unavailableByYear', 'planningYears', 'monitoringYears', 'yearEndYears'));
     }
 
     private function planningForAction(Request $request, string $hash)
@@ -409,11 +425,7 @@ class PerformanceAppraisalController extends Controller
         $approvalTimeline = \App\Models\TrApproval::where('refnbr', $planning->template_id)
             ->where('aprv_doctype', 'PLN')->orderBy('aprv_leveling')->orderBy('id')
             ->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter', 'aprv_purpose']);
-        $historyIds = \App\Services\HrApprovalIdentity::identifiers($resolvedIds->intersect($allowedNpks));
-        $history = $planning->periode === null ? collect() : \App\Models\TrHrAppraisal::where('periode', '<', $planning->periode)->where(function ($query) use ($historyIds) {
-            $query->whereRaw('1 = 0');
-            foreach ($historyIds as $id) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
-        })->orderByDesc('periode')->orderByDesc('id')->get(['id', 'docid', 'periode', 'status_yearendreview']);
+        $history = app(\App\Services\PerformanceHistory::class)->previous($request->user(), $planning->periode, $resolvedIds->intersect($allowedNpks));
         $attachments = \App\Models\TrAttachment::where('refnbr', $planning->template_id)->where('doctype', 'PLN')->where('status', 'A')->orderBy('id')->get(['id', 'attachment_name', 'extention', 'created_by', 'created_at']);
         $messages = \App\Models\TrMessage::where('refnbr', $planning->template_id)->where('doctype', 'PLN')->whereIn('status', ['A', 'I', 'R', 'D'])->where(fn ($q) => $q->whereNull('message_type')->orWhere('message_type', '<>', 'Private'))->orderBy('id')->get(['name', 'username', 'message', 'message_date', 'created_at']);
         $comments = $messages->filter(fn ($row) => trim((string) $row->message) !== '')->map(fn ($row) => ['name' => $row->name ?: $row->username, 'message' => $row->message, 'date' => $row->message_date ?: $row->created_at]);
@@ -434,7 +446,7 @@ class PerformanceAppraisalController extends Controller
             'development' => $development->map(fn ($item) => ['id' => $item->id, 'area' => $item->developmentarea_descr, 'plan' => $item->developmentplan_descr, 'result' => $item->hasildevelopment]),
             'approvals' => $approvalTimeline,
             'timeline' => $approvalTimeline->map(fn ($row) => ['level' => $row->aprv_leveling, 'name' => $row->aprv_name ?: $row->aprv_username, 'status' => $row->status, 'date' => $row->aprv_dateafter ?: $row->aprv_datebefore])->values(),
-            'history' => $history->map(function ($row) { $yearEnd = str_starts_with((string) $row->docid, 'YER') || (ctype_digit((string) $row->docid) && $row->status_yearendreview === 'C'); return ['docid' => $yearEnd ? \App\Services\PerformanceDocument::yearEnd($row->docid) : \App\Services\PerformanceDocument::monitoring($row->docid), 'periode' => $row->periode, 'url' => $yearEnd ? null : route('performance-management.appraisals.monitoring.show', Hashids::encode($row->id))]; })->values(),
+            'history' => $history,
             'attachments' => $attachments->map(fn ($row) => ['name' => $row->attachment_name.($row->extention ? '.'.$row->extention : ''), 'doctype' => 'PLN', 'created_by' => $row->created_by, 'date' => $row->created_at, 'url' => route('performance-management.appraisals.planning.attachment', ['hash' => $hash, 'attachment' => $row->id])])->values(),
             'comments' => $comments, 'can_upload' => true,
             'can_edit' => in_array($planning->status, ['H', null], true) && $resolvedIds->isNotEmpty() && $resolvedIds->diff($allowedNpks)->isEmpty(),
