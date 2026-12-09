@@ -316,6 +316,8 @@
                                 <tr class="{{ $rowCls }} ma-r ma-r-doc" :data-s="d.code">
                                     <td class="whitespace-nowrap px-3 py-2 align-middle">
                                         <a :href="d.href" target="_blank" rel="noopener noreferrer" class="{{ $pillCls }}" x-text="d.docid"></a>
+                                        {{-- documents still in approval: where is it now --}}
+                                        <button type="button" x-show="d.code === 'P'" @click="openTrack(d)" class="ma-track ml-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v3a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3"/></svg>Track</button>
                                     </td>
                                     <td class="{{ $tdCls }}" x-text="d.type"></td>
                                     <td class="{{ $tdCls }}" x-text="d.company || '-'"></td>
@@ -432,9 +434,18 @@
             :class="embedded ? '' : 'rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800'">
 
             {{-- Only comments others wrote on my documents (My Comments tab removed) --}}
-            <div x-show="msgScope === 'others' && msgPg.total > 0" x-cloak class="flex items-center justify-between gap-2 px-4 pt-3 text-xs text-slate-500 dark:text-slate-400">
-                <span>Unread comments on your documents. Opening one removes it from this list.</span>
-                <button type="button" @click="markMsgsRead([], true)" class="shrink-0 font-semibold text-sky-600 hover:underline">Mark all read</button>
+            <div x-show="msgScope === 'others' && msgPg.total > 0" x-cloak
+                class="mx-1.5 mt-2 flex items-center gap-3 rounded-2xl bg-sky-50 py-1.5 pl-3 pr-1.5 text-xs dark:bg-sky-500/10">
+                <span class="flex h-2 w-2 shrink-0">
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-sky-600"></span>
+                </span>
+                <span class="min-w-0 flex-1 truncate text-slate-600 dark:text-slate-300" title="Opening a comment removes it from this list.">
+                    <b class="font-bold text-slate-900 dark:text-white" x-text="msgPg.total"></b> unread <span x-text="msgPg.total === 1 ? 'comment' : 'comments'"></span>
+                </span>
+                <button type="button" @click="markMsgsRead([], true)"
+                    class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 font-semibold text-sky-700 shadow-sm transition hover:bg-sky-100 active:scale-95 dark:bg-white/10 dark:text-sky-300 dark:shadow-none dark:hover:bg-white/15">
+                    <i class="fa-solid fa-check-double text-[.6875rem]"></i> Mark all read
+                </button>
             </div>
 
             <div class="border-b border-slate-200 p-4 dark:border-slate-700">

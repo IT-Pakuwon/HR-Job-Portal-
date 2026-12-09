@@ -2300,6 +2300,9 @@
         const schedHasFreeEntry = (s) => ['ONLINE', 'HYBRID'].includes(schedMode(s));
 
         function capacityBar(c) {
+            if (c.online_only) {
+                return `<div class="border-t border-dashed border-gray-200 py-1.5 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">${c.cpny_name} &nbsp;·&nbsp; Online only (no Offline quota)</div>`;
+            }
             const used = (c.reserved || 0) + (c.used || 0);
             const filled = c.quota_pax > 0 ? Math.min(100, Math.round((used / c.quota_pax) * 100)) : 0;
             const barColor = filled >= 100 ? '#dc2626' : '#111827';
@@ -2617,6 +2620,9 @@
 
             const isHybrid = String(sched.mode || '').toUpperCase() === 'HYBRID';
             const modeByUser = {};
+            // Your company has no Offline quota on this Hybrid date: Online only.
+            const selfOnlineOnly = isHybrid && (sched.eligible_companies || []).length > 0 && sched.eligible_companies.every((c) => c.online_only);
+            if (selfOnlineOnly) modeByUser[selfUsername] = 'ONLINE';
 
             Swal.fire({
                 html,
@@ -2705,8 +2711,8 @@
                                                 <span class="ticketModal-participantMeta">${u}${meta.cpny_name ? ' · ' + meta.cpny_name : ''}</span>
                                                 ${isHybrid ? `
                                                     <select class="swalAttendMode" data-user="${u}" style="margin-top:6px;width:100%;border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:0.8125rem;background:#fff;color:#111827;">
-                                                        <option value="">Attend as… (choose)</option>
-                                                        <option value="OFFLINE"${modeByUser[u] === 'OFFLINE' ? ' selected' : ''}>Offline (in person)</option>
+                                                        ${isSelf && selfOnlineOnly ? '' : '<option value="">Attend as… (choose)</option>'}
+                                                        ${isSelf && selfOnlineOnly ? '' : `<option value="OFFLINE"${modeByUser[u] === 'OFFLINE' ? ' selected' : ''}>Offline (in person)</option>`}
                                                         <option value="ONLINE"${modeByUser[u] === 'ONLINE' ? ' selected' : ''}>Online (Zoom)</option>
                                                     </select>` : ''}
                                             </span>

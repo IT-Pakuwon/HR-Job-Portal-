@@ -258,7 +258,7 @@ class TrainingRegistrationController extends Controller
         $posterUrls = $details->pluck('schedule.training_poster')->filter()->unique()
             ->mapWithKeys(fn ($path) => [$path => $this->gcsSignedUrl($path)]);
 
-        $scheduleOptions = $details->map(function ($d) use ($myRegs, $usage, $companyNames, $myLevelGroup, $levelLabels, $placeNames, $posterUrls) {
+        $scheduleOptions = $details->map(function ($d) use ($myRegs, $usage, $companyNames, $myLevelGroup, $levelLabels, $placeNames, $posterUrls, $userCpnyIds) {
             $grouped = $usage->get($d->schedule_id, collect());
 
             $eligibleCompanies = $d->quota->map(function ($q) use ($grouped, $companyNames) {
@@ -273,6 +273,21 @@ class TrainingRegistrationController extends Controller
                     'available' => max(0, $q->quota_pax - $seatCount),
                 ];
             })->values();
+
+            // A HYBRID date's quota only limits Offline seats. A company with
+            // no quota row can still join Online (no seat is used), so it is
+            // listed as an Online-only entry instead of being locked out.
+            if ($eligibleCompanies->isEmpty() && strtoupper((string) $d->training_mode) === 'HYBRID') {
+                $eligibleCompanies = $userCpnyIds->map(fn ($id) => [
+                    'cpny_id' => $id,
+                    'cpny_name' => $companyNames[$id] ?? $id,
+                    'quota_pax' => 0,
+                    'reserved' => 0,
+                    'used' => 0,
+                    'available' => 0,
+                    'online_only' => true,
+                ])->values();
+            }
 
             $mine = $myRegs->get($d->schedule_id);
 
@@ -1052,7 +1067,14 @@ class TrainingRegistrationController extends Controller
                 ], 422);
             }
 
-            $missingCpnyIds = $participantCpnyIds->filter(fn ($id) => !isset($quotasByCpny[$id]));
+            // A company with no quota row can't take an in-person seat. On a
+            // HYBRID date its people may still join Online (no seat needed);
+            // everyone else (Offline pick, Offline-only date) is turned away.
+            $missingCpnyIds = $participants
+                ->filter(fn ($p) => !isset($quotasByCpny[trim((string) $p->origin_cpny_id)])
+                    && ($modeByUser[$p->username] ?? null) !== 'ONLINE')
+                ->map(fn ($p) => trim((string) $p->origin_cpny_id))
+                ->unique()->values();
 
             if ($missingCpnyIds->isNotEmpty()) {
                 DB::connection('pgsql5')->rollBack();
@@ -1069,7 +1091,7 @@ class TrainingRegistrationController extends Controller
             // by-reference offsetGet), which would silently leave every
             // company's seat count undecremented for the rest of the batch.
             $seatsRemainingByCpny = $participantCpnyIds->mapWithKeys(function ($cpnyId) use ($quotasByCpny, $scheduleId) {
-                $quotaPax = $quotasByCpny[$cpnyId]->sum('quota_pax');
+                $quotaPax = isset($quotasByCpny[$cpnyId]) ? $quotasByCpny[$cpnyId]->sum('quota_pax') : 0;
                 $seatCount = $this->activeSeatCount($scheduleId, $cpnyId);
 
                 return [$cpnyId => max(0, $quotaPax - $seatCount)];
