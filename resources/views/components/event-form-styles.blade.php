@@ -46,6 +46,18 @@
     .ev-ts .ts-dropdown .active { background: var(--color-sky-50); color: var(--color-sky-800); }
     .ev-ts .ts-dropdown .selected { background: var(--color-sky-100); color: var(--color-sky-800); font-weight: 600; }
 
+    /* dropdown mounted on <body> (dropdownParent) so a scrolling modal can't clip it; must sit above modals (z-50) */
+    .ts-dropdown.ev-dd {
+        z-index: 70; margin-top: 4px; overflow: hidden; background: #fff; border: 1px solid #e5e7eb; border-radius: .75rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .10); font-size: .875rem; color: #374151;
+    }
+    .ts-dropdown.ev-dd .option, .ts-dropdown.ev-dd .no-results { padding: .5rem .875rem; }
+    .ts-dropdown.ev-dd .active { background: var(--color-sky-50); color: var(--color-sky-800); }
+    .ts-dropdown.ev-dd .selected { background: var(--color-sky-100); color: var(--color-sky-800); font-weight: 600; }
+    .dark .ts-dropdown.ev-dd { background: #1f2937; border-color: #374151; color: #e5e7eb; }
+    .dark .ts-dropdown.ev-dd .active { background: color-mix(in srgb, var(--color-sky-600) 18%, transparent); color: var(--color-sky-200); }
+    .dark .ts-dropdown.ev-dd .selected { background: color-mix(in srgb, var(--color-sky-600) 28%, transparent); color: var(--color-sky-100); }
+
     .dark .ev-ts .ts-wrapper.ts-wrapper .ts-control { background-color: #1f2937; border-color: #4b5563; color: #f3f4f6; }
     .dark .ev-ts .ts-wrapper.ts-wrapper .ts-control > input { background: transparent; color: #f3f4f6; }
     .dark .ev-ts .ts-wrapper.ts-wrapper.disabled .ts-control { background-color: rgba(255, 255, 255, .04); border-color: #374151; color: #9ca3af; }

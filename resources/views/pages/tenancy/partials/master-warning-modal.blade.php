@@ -56,7 +56,7 @@
                         </div>
                     </div>
                     <div class="{{ $foot }}">
-                        <p class="text-xs text-gray-400">The reason is saved in the history.</p>
+                        <p class="text-xs text-gray-400"><i class="fas fa-info-circle mr-1"></i>Clearing re-allows all documents. The reason is saved in the history.</p>
                         <button type="button" id="warnClearBtn" class="{{ $btn }} bg-emerald-600 hover:bg-emerald-500"><i class="fas fa-check"></i> Clear Warning</button>
                     </div>
                 </div>
@@ -90,7 +90,7 @@
                             <p class="{{ $heading }}"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Allowed Documents</p>
                             <span id="docCount" class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/30"></span>
                         </div>
-                        <p class="mt-1 text-xs text-gray-400">Tick the documents this tenant is allowed to create.</p>
+                        <p class="mt-1 text-xs text-gray-400">Tick the documents this tenant is allowed to create. Clearing a warning allows all documents again.</p>
                     </div>
 
                     @foreach ($docGroups as $group)

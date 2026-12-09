@@ -1816,7 +1816,9 @@
                 maxOptions: 1000,
                 placeholder: 'Search participants...',
                 searchField: ['text', 'value'],
-                openOnFocus: true
+                openOnFocus: true,
+                dropdownParent: 'body',
+                onInitialize() { this.dropdown.classList.add('ev-dd'); }
             });
         }
 
@@ -1885,6 +1887,8 @@
                     create: false,
                     persist: false,
                     placeholder: 'Select accessories...',
+                    dropdownParent: 'body',
+                    onInitialize() { this.dropdown.classList.add('ev-dd'); }
                 });
             }
         }
@@ -2040,6 +2044,8 @@
             if (el) {
                 window.accTom = new TomSelect(el, {
                     plugins: ['remove_button'],
+                    dropdownParent: 'body',
+                    onInitialize() { this.dropdown.classList.add('ev-dd'); }
                 });
             }
         }

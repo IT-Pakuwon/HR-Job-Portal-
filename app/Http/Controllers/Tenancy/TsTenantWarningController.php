@@ -40,6 +40,33 @@ class TsTenantWarningController extends Controller
         return $tenant;
     }
 
+    private const DOC_FIELDS = [
+        'allow_sik' => 'SIK', 'allow_sia' => 'SIA',
+        'allow_simkb_in' => 'SIMKB Masuk', 'allow_simkb_out' => 'SIMKB Keluar', 'allow_simkb_inout' => 'SIMKB Masuk & Keluar',
+    ];
+
+    /** Writes what changed in the allowed documents to the history. A missing log table never stops the real change. */
+    private function logDocs(int $tenantId, object|array $before, array $after, string $source, string $user): void
+    {
+        $before = (array) $before;
+        $parts = [];
+        foreach (self::DOC_FIELDS as $f => $label) {
+            if ((int) ($before[$f] ?? 1) !== (int) $after[$f]) {
+                $parts[] = $label.': '.((int) $after[$f] ? 'blocked → allowed' : 'allowed → blocked');
+            }
+        }
+        if (! $parts) return;
+
+        try {
+            DB::connection('mysql5')->table('trtenantdoclog')->insert([
+                'tenantid' => $tenantId, 'source' => $source, 'summary' => implode('; ', $parts),
+                'created_user' => $user, 'created_datetime' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public function json()
     {
         abort_unless(self::canWarn(), 403);
@@ -67,6 +94,12 @@ class TsTenantWarningController extends Controller
 
         $history = DB::connection('mysql5')->table('trtenantwarning')
             ->where('tenantid', $t->id)->orderByDesc('id')->limit(100)->get();
+        try {
+            $docLog = DB::connection('mysql5')->table('trtenantdoclog')
+                ->where('tenantid', $t->id)->orderByDesc('id')->limit(100)->get();
+        } catch (\Throwable $e) {
+            $docLog = collect();   // table not created yet
+        }
 
         return response()->json([
             'id'             => $t->id,
@@ -82,6 +115,7 @@ class TsTenantWarningController extends Controller
             'allow_simkb_inout' => (int) $t->allow_simkb_inout,
             'can_documents'  => self::canDocuments(),
             'history'        => $history,
+            'doc_log'        => $docLog,
         ]);
     }
 
@@ -127,10 +161,13 @@ class TsTenantWarningController extends Controller
             $db->table('trtenantwarning')->where('tenantid', $id)->where('status', 'A')->update([
                 'status' => 'C', 'cleared_user' => $user, 'cleared_datetime' => $now, 'clear_reason' => trim($data['clear_reason']),
             ]);
+            // a cleared tenant is back to normal: every document can be created again
+            $all = ['allow_sik' => 1, 'allow_sia' => 1, 'allow_simkb_in' => 1, 'allow_simkb_out' => 1, 'allow_simkb_inout' => 1];
             $db->table('mstenant')->where('id', $id)->update([
                 'is_warned' => 0, 'warning_reason' => null,
                 'lastupdate_user' => $user, 'lastupdate_datetime' => $now,
-            ]);
+            ] + $all);
+            $this->logDocs((int) $id, $t, $all, 'CLEAR', $user);
 
             return null;
         });
@@ -151,15 +188,18 @@ class TsTenantWarningController extends Controller
             'allow_simkb_inout' => 'required|boolean',
         ]);
 
+        $user = Auth::user()->username ?? 'system';
+        $before = $tenant->only(array_keys(self::DOC_FIELDS));
         $tenant->update([
             'allow_sik'           => (int) $data['allow_sik'],
             'allow_sia'           => (int) $data['allow_sia'],
             'allow_simkb_in'      => (int) $data['allow_simkb_in'],
             'allow_simkb_out'     => (int) $data['allow_simkb_out'],
             'allow_simkb_inout'   => (int) $data['allow_simkb_inout'],
-            'lastupdate_user'     => Auth::user()->username ?? 'system',
+            'lastupdate_user'     => $user,
             'lastupdate_datetime' => now(),
         ]);
+        $this->logDocs((int) $tenant->id, $before, array_map('intval', $data), 'MANUAL', $user);
 
         return response()->json(['success' => true]);
     }

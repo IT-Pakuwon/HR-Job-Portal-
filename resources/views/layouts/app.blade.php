@@ -92,9 +92,10 @@
                             if (isMsgRow(tds)) return;
                             var td = tds.eq(i);
                             if (!td.length) return;
-                            if (td.find('input[type=checkbox]').length) { textual += 1000; chk[i] = true; return; }
+                            // a lone checkbox = row select; a checkbox next to buttons / links (e.g. an on/off toggle in the Actions cell) is an action cell
+                            if (td.find('input[type=checkbox]').length && !td.find('button, a, .btn').length) { textual += 1000; chk[i] = true; return; }
                             if (td.find('button, a, .btn').length) {
-                                var c = td.clone(); c.find('button, a, .btn, i, svg, span.sr-only').remove();
+                                var c = td.clone(); c.find('button, a, .btn, i, svg, span.sr-only, input, label').remove();
                                 if ($.trim(c.text()) === '') withBtn++; else textual++;
                             } else if ($.trim(td.text()) !== '') textual++;
                         });

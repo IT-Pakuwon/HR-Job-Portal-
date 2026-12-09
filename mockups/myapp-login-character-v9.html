@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My APP sign-in — pixel commuters mockup</title>
+<style>
+/* Mockup only (not wired to the app). Open in a browser; the buttons on the left preview each time of day and replay the walk-in. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;padding:32px;background:#e6ecf5;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#0f172a}
+
+/* ---------- preview controls (not part of the design) ---------- */
+.ctl{display:flex;flex-direction:column;gap:10px;min-width:210px;max-width:240px}
+.ctl h1{font-size:15px;font-weight:700}
+.ctl p{font-size:12px;color:#64748b;line-height:1.5}
+.ctl button{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;background:#fff;font-size:13px;font-weight:600;box-shadow:0 1px 2px #0f172a14;display:flex;justify-content:space-between;gap:12px}
+.ctl button small{font-weight:500;color:#94a3b8}
+.ctl button.on{background:#0f172a;color:#fff}
+.ctl button.on small{color:#94a3b8}
+
+/* ---------- phone ---------- */
+.phone{position:relative;width:390px;height:800px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #0f172a,0 40px 80px -30px #0f172a99;isolation:isolate}
+.scene{position:absolute;inset:0;overflow:hidden;transition:background 1s;z-index:-1}
+
+/* time of day palette */
+.phone{--sky1:#ffe3b8;--sky2:#bfe3ff;--card:#ffffff8c;--cardline:#ffffffb3;--fg:#0f172a;--muted:#475569;--field:#ffffffb3;--line:#ffffffcc;--accent:#f43f5e;--accent2:#fb7185;--bubble:#fff;--bubblefg:#0f172a;--ground:#c9d3e3;--bld:#9fb4d3;--win:#e8f3ff}
+.phone[data-t=evening],.phone[data-t=night]{--atext:#ffc2d1}
+.phone[data-t=afternoon]{--sky1:#7cc8ff;--sky2:#d8f1ff;--bld:#8aa6cc}
+.phone[data-t=evening]{--sky1:#7a6fd0;--sky2:#ffb48a;--card:#231a6a73;--cardline:#ffffff40;--fg:#ffffff;--muted:#e4e1ff;--field:#ffffff1a;--line:#ffffff40;--bubble:#241f55;--bubblefg:#fff;--ground:#3a3377;--bld:#4a3f94;--win:#ffc27a}
+.phone[data-t=night]{--sky1:#070d2e;--sky2:#26276b;--card:#10164f80;--cardline:#ffffff36;--fg:#ffffff;--muted:#dcdcff;--field:#ffffff17;--line:#ffffff38;--bubble:#1b1e52;--bubblefg:#fff;--ground:#1b1f5c;--bld:#1d2260;--win:#ffd76a}
+.scene{background:linear-gradient(180deg,var(--sky1),var(--sky2))}
+
+/* sun / moon / stars / clouds */
+.orb{position:absolute;width:76px;height:76px;border-radius:50%;transition:all 1.2s cubic-bezier(.3,.9,.3,1)}
+.sun{background:#ffd34d;box-shadow:0 0 0 12px #ffd34d40,0 0 0 26px #ffd34d22;left:-6px;top:300px}
+.sun::after{content:"";position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(#ffd34d55 0 6deg,transparent 6deg 30deg);animation:spin 28s linear infinite;-webkit-mask:radial-gradient(circle,transparent 40px,#000 41px);mask:radial-gradient(circle,transparent 40px,#000 41px)}
+.moon{background:#fff3c4;box-shadow:inset -16px -5px 0 0 #e8d98c,0 0 40px #fff3c455;opacity:0;right:30px;top:20px;transform:translateY(60px)}
+.phone[data-t=morning] .sun{left:-6px;top:520px}
+.phone[data-t=afternoon] .sun{left:auto;right:30px;top:30px}
+.phone[data-t=evening] .sun{left:auto;right:-14px;top:470px;background:#ff9f5a;box-shadow:0 0 0 12px #ff9f5a40,0 0 0 26px #ff9f5a22}
+.phone[data-t=night] .sun{opacity:0;top:700px}
+.phone[data-t=night] .moon{opacity:1;transform:none}
+.stars{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+.phone[data-t=night] .stars,.phone[data-t=evening] .stars{opacity:1}
+.phone[data-t=evening] .stars{opacity:.45}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2.8s ease-in-out infinite}
+.cloud{position:absolute;height:24px;border-radius:24px;background:#fff;opacity:.8;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:32px;height:32px;left:14px;top:-15px}
+.cloud::after{width:22px;height:22px;left:42px;top:-9px}
+.phone[data-t=evening] .cloud,.phone[data-t=night] .cloud{background:#9d95e8;opacity:.3}
+
+/* the way to work: office blocks behind, pavement in front */
+.bld{position:absolute;bottom:62px;background-color:var(--bld);transition:background-color 1s;
+  background-image:repeating-linear-gradient(0deg,transparent 0 9px,var(--bld) 9px 17px),repeating-linear-gradient(90deg,var(--win) 0 7px,var(--bld) 7px 15px);background-origin:content-box;background-clip:content-box;padding:10px 8px}
+.bld.b1{left:10px;width:58px;height:120px}.bld.b2{left:74px;width:46px;height:84px}.bld.b3{right:70px;width:50px;height:100px}.bld.b4{right:8px;width:64px;height:150px}
+.pave{position:absolute;left:0;right:0;bottom:0;height:70px;background:var(--ground);transition:background 1s}
+.pave::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#00000014}
+.pave::after{content:"";position:absolute;left:0;right:0;top:36px;height:4px;background:repeating-linear-gradient(90deg,#ffffff88 0 22px,transparent 22px 46px);animation:lane 1.6s linear infinite}
+
+/* ---------- content ---------- */
+.ui{position:absolute;inset:0;display:flex;flex-direction:column;padding:50px 22px 0;color:var(--fg)}
+.status{position:absolute;top:14px;left:26px;right:26px;display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+
+.mark{display:block;width:58px;height:58px;margin:2px auto 0;border-radius:17px;box-shadow:0 8px 16px -10px #0f172a99;animation:pop .6s .2s both cubic-bezier(.3,1.5,.5,1)}
+.brand{text-align:center;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1;margin:10px 0 14px}
+
+/* card: clean frosted sheet, boxed floating-label fields, one solid button */
+.card{position:relative;margin-top:34px;padding:18px 16px 16px;border-radius:28px;background:var(--card);border:1px solid var(--cardline);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 20px 40px -26px #0f172a66;animation:up .7s .15s both cubic-bezier(.2,.9,.3,1)}
+.fl{position:relative;margin-bottom:10px;border-radius:16px;background:var(--field);border:1.5px solid var(--line);transition:border-color .2s,box-shadow .2s,background .2s}
+.fl:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+.fl svg.ic{position:absolute;left:15px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--muted);pointer-events:none;transition:color .2s}
+.fl:focus-within svg.ic{color:var(--accent)}
+.fl input{width:100%;height:60px;padding:22px 46px 4px 46px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:16px;font-weight:600;outline:none}
+.fl label{position:absolute;left:46px;top:50%;margin-top:-10px;font-size:15px;font-weight:500;color:var(--muted);pointer-events:none;transition:all .18s cubic-bezier(.2,.9,.3,1)}
+.fl input:focus+label,.fl input:not(:placeholder-shown)+label{top:9px;margin-top:0;font-size:11px;font-weight:700;color:var(--atext,var(--accent))}
+.eye{all:unset;cursor:pointer;position:absolute;right:8px;top:50%;width:36px;height:36px;margin-top:-18px;display:grid;place-items:center;border-radius:10px;color:var(--muted)}
+.eye svg{width:20px;height:20px}
+.eye .off{display:none}.eye.on .off{display:block}.eye.on .open{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 16px;font-size:13.5px}
+.row .keep{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
+.sw{appearance:none;position:relative;flex:none;width:38px;height:22px;border-radius:99px;background:var(--line);transition:background .2s;cursor:pointer}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0f172a44;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.sw:checked{background:var(--accent)}.sw:checked::after{transform:translateX(16px)}
+.row a{color:var(--atext,var(--accent));font-weight:700;text-decoration:none}
+.row a:hover{text-decoration:underline}
+.go{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:56px;border-radius:18px;background:var(--accent);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 22px -12px var(--accent);transition:transform .15s,filter .2s}
+.go:hover{filter:brightness(1.06)}
+.go:active{transform:scale(.98)}
+.go i{display:grid;place-items:center;transition:transform .25s}
+.go:hover i{transform:translateX(4px)}
+.go svg{width:20px;height:20px}
+.go.busy i svg{display:none}
+.go.busy i::before{content:'';width:18px;height:18px;border-radius:50%;border:3px solid #ffffff66;border-top-color:#fff;animation:spin .7s linear infinite}
+
+/* ---------- the stage at the bottom: two colleagues walk in, say hello ---------- */
+.stage{position:relative;flex:1;margin:0 -22px;overflow:hidden}
+.foot{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:var(--muted);z-index:4}
+
+.walker{position:absolute;bottom:36px;width:118px;z-index:3}
+.walker.w{left:calc(50% - 122px)}.walker.m{left:calc(50% + 4px)}
+.walker.fromL{--x:-300px}.walker.fromR{--x:300px}
+.walker.walking{animation:enter 4.4s steps(44) both}
+.walker svg{display:block;width:100%;height:auto;overflow:visible;shape-rendering:crispEdges}
+.walker .bub{position:absolute;bottom:calc(100% - 6px);padding:8px 12px;border-radius:16px 16px 16px 5px;background:var(--bubble);color:var(--bubblefg);box-shadow:0 8px 18px -12px #0f172a88;white-space:nowrap;opacity:0;transform:scale(.3);transform-origin:0 100%}
+.walker.w .bub{left:2px}
+.walker.m .bub{right:2px;left:auto;border-radius:16px 16px 5px 16px;transform-origin:100% 100%}
+.walker .bub b{display:block;font-size:14px;line-height:1.2}
+.walker .bub span{display:block;margin-top:2px;font-size:10.5px;opacity:.7;white-space:normal;width:130px}
+.walker.hello .bub{animation:pop .5s both cubic-bezier(.3,1.6,.5,1)}
+.walker.m.hello .bub{animation-delay:.5s}
+
+/* pixel sprite (letter grids -> rectangles, see the script) */
+.phone .c-B{fill:var(--shirt,var(--accent))}.phone .c-T{fill:var(--tie)}.phone .c-H{fill:var(--hair)}.phone .c-S{fill:var(--skin)}.phone .c-s{fill:var(--skin2)}
+.phone .c-W{fill:#fff}.phone .c-P{fill:var(--bottom)}.phone .c-K{fill:#0b1020}.phone .c-E{fill:#14213d}.phone .c-C{fill:#f58a9a}.phone .c-M{fill:#9a3b2b}
+.phone .c-L{fill:#facc15}.phone .c-e{fill:#94a3b8}.phone .c-N{fill:#6366f1}.phone .c-Q{fill:#e0e7ff}.phone .c-h{fill:var(--skin2)}.phone .c-o{fill:#1b1f3b}.phone .c-X{fill:#1b1f3b}
+.phone .c-G{fill:var(--bag)}.phone .c-g{fill:var(--bag2)}
+.walker .shadow{fill:#0f172a;opacity:.2}
+.walker .bob{animation:bob 1.2s steps(1) infinite}
+.walker.walking .bob{animation:bob .5s steps(1) infinite}
+.walker.walking .legL{animation:stepL .5s steps(1) infinite}
+.walker.walking .legR{animation:stepR .5s steps(1) infinite}
+.walker .wA{animation:fA .9s steps(1) infinite}.walker .wB{animation:fB .9s steps(1) infinite}
+.walker.walking .wA,.walker.walking .wB,.walker.shy .wA,.walker.shy .wB{display:none}
+.walker .blinkable{animation:eyes 4.4s steps(1) infinite}
+.walker .look{transition:transform .1s steps(2)}
+.walker .cover{opacity:0;transform:translateY(8px);transition:transform .3s steps(4),opacity 0s .3s}
+.walker.shy .cover{opacity:1;transform:none;transition:transform .3s steps(4),opacity 0s}
+.walker .cap,.walker .shades,.walker .zz{display:none}
+.phone[data-t=night] .walker .cap,.phone[data-t=night] .walker .zz{display:block}
+.phone[data-t=afternoon] .walker .shades{display:block}
+.walker.shy .shades{display:none}
+.walker .zz rect{fill:#c7d2fe;animation:zz 2.4s steps(4) infinite}.walker .zz rect:nth-child(n+4){animation-delay:1.1s}
+
+/* ---------- keyframes ---------- */
+@keyframes ang{to{--ang:360deg}}
+@keyframes flow{to{background-position:-220% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
+@keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(520px)}}
+@keyframes lane{to{background-position:-46px 0}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes enter{from{transform:translateX(var(--x))}to{transform:none}}
+@keyframes bob{50%{transform:translateY(-1px)}}
+@keyframes stepL{0%{transform:translateY(-1px)}50%{transform:none}}
+@keyframes stepR{50%{transform:translateY(-1px)}}
+@keyframes fA{0%{opacity:1}50%{opacity:0}}
+@keyframes fB{0%{opacity:0}50%{opacity:1}}
+@keyframes eyes{0%,94%{opacity:1}95%,97%{opacity:0}98%,100%{opacity:1}}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(1px,-3px);opacity:0}}
+@keyframes shine{0%,60%{left:-80px}100%{left:120%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.walker .bub{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="ctl">
+  <h1>My APP sign-in</h1>
+  <p>Form on top, the stage at the bottom: two colleagues with backpacks start outside the frame, walk in from the left and the right, meet in the centre and say hello by the phone’s clock. Preview each time of day (it replays the walk):</p>
+  <button data-set="auto" class="on">Auto (now) <small id="autoName"></small></button>
+  <button data-set="morning">Morning <small>05–11</small></button>
+  <button data-set="afternoon">Afternoon <small>11–17</small></button>
+  <button data-set="evening">Evening <small>17–21</small></button>
+  <button data-set="night">Night <small>21–05</small></button>
+  <p style="margin-top:6px">Try it: tap the e-mail field (their eyes look at the form), tap the password field (they cover their eyes), press “Show”, press “Let's go”. Tap the empty scene to replay the walk.</p>
+</div>
+
+<div class="phone" id="phone" data-t="morning">
+  <div class="scene">
+    <div class="orb sun"></div>
+    <div class="orb moon"></div>
+    <div class="stars" id="stars"></div>
+    <div class="cloud" style="width:90px;top:300px;animation-duration:46s;animation-delay:-10s"></div>
+    <div class="cloud" style="width:64px;top:420px;animation-duration:60s;animation-delay:-30s;opacity:.55"></div>
+    <div class="bld b1"></div><div class="bld b2"></div><div class="bld b3"></div><div class="bld b4"></div>
+    <div class="pave"></div>
+  </div>
+
+  <div class="ui">
+    <div class="status"><span id="clock">9:41</span><span>● ● ●</span></div>
+
+    <form class="card" onsubmit="return false">
+      <img class="mark" src="images/myapp-logo.png" alt="">
+      <h2 class="brand">My APP</h2>
+      <div class="fl">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <input id="user" type="text" placeholder=" " autocomplete="off"><label for="user">Email or username</label>
+      </div>
+      <div class="fl">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <input id="pass" type="password" placeholder=" "><label for="pass">Password</label>
+        <button type="button" class="eye" id="show" aria-label="Show password">
+          <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.6 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+      <div class="row">
+        <label class="keep"><input class="sw" type="checkbox" checked> Keep me signed in</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <button class="go" id="go" type="button"><span>Let's go</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+    </form>
+
+    <div class="stage" id="stage">
+      <div class="foot">© 2026 Pakuwon System</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const phone = $('#phone'), stage = $('#stage');
+
+/* ---- time of day -> greeting ---- */
+const GREET = {
+  morning:   ['Good morning!',   'Fresh start — let’s clear your approvals.'],
+  afternoon: ['Good afternoon!', 'Keep it rolling, you’re doing great.'],
+  evening:   ['Good evening!',   'Wrapping up? I’ll keep it quick.'],
+  night:     ['Hi, night owl!',  'Working late? Don’t forget to rest.']
+};
+const nowPart = () => { const h = new Date().getHours(); return h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'afternoon' : h >= 17 && h < 21 ? 'evening' : 'night'; };
+let part = nowPart();
+document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-set]').forEach(x => x.classList.toggle('on', x === b));
+  part = b.dataset.set === 'auto' ? nowPart() : b.dataset.set;
+  phone.dataset.t = part; play();
+});
+$('#autoName').textContent = part;
+phone.dataset.t = part;
+$('#clock').textContent = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+$('#stars').innerHTML = Array.from({length: 26}, () => `<i style="left:${Math.random()*100}%;top:${Math.random()*46}%;animation-delay:${(Math.random()*3).toFixed(1)}s"></i>`).join('');
+
+/* ---- pixel sprites: letter grids -> SVG cells (30 rows x 20 cols, shared head / body layout) ---- */
+const TOP_BLANK = '....................';
+const BASE = {
+  man: [TOP_BLANK, TOP_BLANK,
+    '......HHHHHHHH......', '.....HHHHHHHHHH.....', '.....HHHHHHHHHH.....', '.....HHSSSSSSHH.....', '.....HSSSSSSSSH.....',
+    '.....SSSSSSSSSS.....', '.....SSSSSSSSSS.....', '.....SSSSSSSSSS.....', '......SSSSSSSS......', '.......SSSSSS.......',
+    '........ssss........', '....BBBWWWWWWBBB....', '....BBBBWTTWBBBB....', '....BBBBBTTBBBBB....', '....BBBBBTTBBBBB....',
+    '....BBBBBTTBBBBB....', '....BBBBBTTBBBBB....', '....BBBBBTTBBBBB....', '....BBBBBBBBBBBB....', '....BBBBBBBBBBBB....',
+    '....PPPPPPPPPPPP....', '....PPPPPPPPPPPP....', '....PPPPP..PPPPP....', '....PPPPP..PPPPP....', '....PPPPP..PPPPP....',
+    '....PPPPP..PPPPP....', '...KKKKKK..KKKKKK...', '...KKKKKK..KKKKKK...'],
+  woman: ['........HHHH........', '.......HHHHHH.......',
+    '......HHHHHHHH......', '.....HHHHHHHHHH.....', '....HHHHHHHHHHHH....', '....HHHSSSSSSHHH....', '....HHSSSSSSSSHH....',
+    '....HHSSSSSSSSHH....', '....HHSSSSSSSSHH....', '....HHSSSSSSSSHH....', '....HHHSSSSSSHHH....', '....HHHHSSSSHHHH....',
+    '....HHHHHssHHHHH....', '....HHBBWWWWBBHH....', '....HHBBBTTBBBHH....', '....HHBBBBBBBBHH....', '....HHBBBBBBBBHH....',
+    '....BBBBBBBBBBBB....', '....BBBBBBBBBBBB....', '....BBBBBBBBBBBB....', '....BBBBBBBBBBBB....', '...PPPPPPPPPPPPPP...',
+    '..PPPPPPPPPPPPPPPP..', '......SS....SS......', '......SS....SS......', '......SS....SS......', '......SS....SS......',
+    '....KKKK....KKKK....', '....KKKK....KKKK....']
+};
+const LOOK = {
+  man:   {'--hair': '#3a2a22', '--skin': '#f0bf97', '--skin2': '#d9a07a', '--bottom': '#1e293b', '--tie': '#0f172a', '--shirt': '#2563eb', '--bag': '#0d9488', '--bag2': '#0f766e'},
+  woman: {'--hair': '#6b3f2a', '--skin': '#f6cfae', '--skin2': '#e0aa86', '--bottom': '#334155', '--tie': '#fb7185', '--shirt': 'var(--accent)', '--bag': '#f59e0b', '--bag2': '#b45309'}
+};
+const cellsOf = rows => { const o = []; rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') o.push([x, y, ch]); })); return o; };
+const lay = cells => cells.map(([x, y, c]) => `<rect class="c-${c}" x="${x}" y="${y}" width="1" height="1"/>`).join('');
+const outline = (cells, solid) => {
+  const has = new Set([...cells, ...solid].map(([x, y]) => x + ',' + y)), out = new Set();
+  cells.forEach(([x, y]) => [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => { const k = (x+dx) + ',' + (y+dy); if (!has.has(k)) out.add(k); }));
+  return [...out].map(k => { const [x, y] = k.split(',').map(Number); return [x, y, 'X']; });
+};
+const box = (x0, y0, x1, y1, ch) => { const o = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) o.push([x, y, ch]); return o; };
+const pts = (ch, ...p) => p.map(([x, y]) => [x, y, ch]);
+
+function buildBuddy(kind) {
+  const all = cellsOf(BASE[kind]);
+  const upper = all.filter(c => c[1] < 24), legL = all.filter(c => c[1] >= 24 && c[0] < 10), legR = all.filter(c => c[1] >= 24 && c[0] >= 10);
+  const armL = [...box(2, 14, 3, 20, 'B'), ...box(2, 21, 3, 22, 'S')];
+  // backpack: the sides peek out behind the body, straps run over the shoulders
+  const bag = [...box(0, 15, 3, 22, 'G'), ...box(16, 15, 19, 22, 'G'), ...box(16, 19, 19, 21, 'g'), ...box(0, 19, 1, 21, 'g')];
+  const straps = [...box(6, 13, 6, 20, 'g'), ...box(13, 13, 13, 20, 'g')];
+  const badge = [...pts('L', [13, 16]), ...box(12, 17, 14, 19, 'W'), ...pts('e', [12, 19], [13, 19])];
+  const eyes = pts('E', [7, 7], [7, 8], [12, 7], [12, 8]);
+  const face = [...pts('C', [6, 9], [13, 9]), ...pts('M', [8, 10], [11, 10], [9, 11], [10, 11])];
+  const frameA = [...box(16, 12, 17, 14, 'B'), ...box(16, 9, 17, 11, 'S')];
+  const frameB = [...pts('B', [16, 14], [17, 14], [17, 13], [18, 13], [18, 12], [19, 12]), ...box(18, 10, 19, 11, 'S')];
+  const shades = [...box(6, 7, 8, 8, 'E'), ...box(11, 7, 13, 8, 'E'), ...pts('E', [9, 7], [10, 7])];
+  const cap = [...box(7, 2, 12, 2, 'N'), ...box(5, 3, 14, 3, 'N'), ...box(5, 4, 14, 4, 'Q'), ...pts('N', [15, 4], [16, 5], [16, 6]), ...box(16, 7, 17, 7, 'Q')];
+  const hands = [...box(5, 6, 9, 10, 'h'), ...box(10, 6, 14, 10, 'h')];
+  const handsEdge = outline(hands, []).map(([x, y]) => [x, y, 'o']);
+  const solid = [...all, ...armL, ...bag, ...badge];
+  const wave = (f, cls) => `<g class="${cls}">${lay(outline(f, solid))}${lay(f)}</g>`;
+  const leg = (cells, cls) => `<g class="${cls}">${lay(outline(cells, solid.filter(c => !cells.includes(c))))}${lay(cells)}</g>`;
+  return `<svg viewBox="-1 -1 22 33" aria-label="A colleague with a backpack">
+    <rect class="shadow" x="3" y="30" width="14" height="1"/>
+    <g class="bob">
+      ${leg(legL, 'legL')}${leg(legR, 'legR')}
+      ${lay(outline([...upper, ...armL, ...bag], solid.filter(c => c[1] >= 24)))}${lay(bag)}${lay(upper)}${lay(straps)}${lay(armL)}${lay(badge)}
+      <g class="blinkable"><g class="look eyes">${lay(eyes)}</g></g>
+      ${lay(face)}
+      <g class="shades">${lay(shades)}</g>
+      <g class="cap">${lay(outline(cap, all))}${lay(cap)}</g>
+      ${wave(frameA, 'wA')}${wave(frameB, 'wB')}
+      <g class="cover">${lay(handsEdge)}${lay(hands)}</g>
+      <g class="zz"><rect x="18" y="3" width="2" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="18" y="5" width="2" height="1"/>
+        <rect x="19" y="-1" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="19" y="1" width="2" height="1"/></g>
+    </g></svg>`;
+}
+
+/* ---- the walk-in: from the left / right edge to the centre, then hello ---- */
+let timers = [];
+function play() {
+  timers.forEach(clearTimeout); timers = [];
+  stage.querySelectorAll('.walker').forEach(n => n.remove());
+  const [t, s] = GREET[part];
+  const kinds = ['woman', 'man'];
+  const els = kinds.map(kind => {
+    const w = document.createElement('div');
+    const side = kind === 'woman' ? 'w' : 'm';
+    w.className = 'walker ' + side + ' ' + (kind === 'woman' ? 'fromL' : 'fromR') + ' walking';
+    Object.entries(LOOK[kind]).forEach(([k, v]) => w.style.setProperty(k, v));
+    const said = kind === 'woman' ? `<b>${t}</b><span>${s}</span>` : `<b>${part === 'night' ? 'Hello, owl!' : 'Hello!'}</b>`;
+    w.innerHTML = `<div class="bub">${said}</div>` + buildBuddy(kind);
+    stage.append(w);
+    return w;
+  });
+  const arrive = () => els.forEach(w => { w.classList.remove('walking'); w.classList.add('hello'); });
+  els[0].addEventListener('animationend', e => { if (e.animationName === 'enter') { arrive(); timers.forEach(clearTimeout); } });
+  timers.push(setTimeout(arrive, 4800)); // also when animations are off
+}
+stage.addEventListener('click', e => { if (e.target === stage) play(); }); // tap the scene to replay
+
+/* ---- eyes: follow the pointer, or the text being typed (one pixel at a time) ---- */
+const look = (dx, dy) => stage.querySelectorAll('.eyes').forEach(e => e.style.transform = `translate(${dx}px,${dy}px)`);
+const step = (v, t) => v > t ? 1 : v < -t ? -1 : 0;
+const user = $('#user'), pass = $('#pass');
+addEventListener('pointermove', e => {
+  if (document.activeElement === user) return;
+  const r = stage.getBoundingClientRect();
+  look(step(e.clientX - (r.left + r.width / 2), 60), step(e.clientY - (r.top + r.height * .3), 60));
+});
+const shy = on => stage.querySelectorAll('.walker').forEach(w => w.classList.toggle('shy', on));
+const typing = () => look(user.value.length > 22 ? 1 : user.value.length > 8 ? 0 : -1, -1);
+user.addEventListener('focus', typing); user.addEventListener('input', typing);
+user.addEventListener('blur', () => look(0, 0));
+
+/* ---- password: they cover their eyes; "Show" lets them look again ---- */
+pass.addEventListener('focus', () => { if (pass.type === 'password') shy(true); look(0, 0); });
+pass.addEventListener('blur', () => shy(false));
+$('#show').addEventListener('click', () => {
+  const show = pass.type === 'password';
+  pass.type = show ? 'text' : 'password';
+  $('#show').classList.toggle('on', show);
+  shy(!show && document.activeElement === pass);
+});
+
+/* ---- submit ---- */
+$('#go').addEventListener('click', () => {
+  const b = $('#go'); b.classList.add('busy'); b.querySelector('span').textContent = 'Signing in…';
+  setTimeout(() => { b.classList.remove('busy'); b.querySelector('span').textContent = 'Let’s go'; }, 1800);
+});
+
+play();
+</script>
+</body>
+</html>

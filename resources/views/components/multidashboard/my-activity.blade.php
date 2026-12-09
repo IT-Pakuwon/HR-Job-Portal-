@@ -435,7 +435,7 @@
 
             {{-- Only comments others wrote on my documents (My Comments tab removed) --}}
             <div x-show="msgScope === 'others' && msgPg.total > 0" x-cloak
-                class="mx-1.5 mt-2 flex items-center gap-3 rounded-2xl bg-sky-50 py-1.5 pl-3 pr-1.5 text-xs dark:bg-sky-500/10">
+                class="mx-4 mt-4 flex items-center gap-3 rounded-2xl bg-sky-50 py-1.5 pl-3 pr-1.5 text-xs dark:bg-sky-500/10">
                 <span class="flex h-2 w-2 shrink-0">
                     <span class="relative inline-flex h-2 w-2 rounded-full bg-sky-600"></span>
                 </span>
