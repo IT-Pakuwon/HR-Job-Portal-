@@ -127,11 +127,7 @@ class PerformanceMasterDataController extends Controller
                 ->orWhereRaw('branch ILIKE ?', [$like]))->pluck('employee_id');
             $query->where(fn ($w) => $w->whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($matched))->orWhereRaw('employee_id::text ILIKE ?', [$like]));
         }
-        if ($npk !== '') {
-            $matchedNpk = User::where('npk', 'ILIKE', '%'.$npk.'%')->pluck('npk');
-            $query->where(fn ($w) => $w->whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($matchedNpk))->orWhereRaw('employee_id::text ILIKE ?', ['%'.$npk.'%']));
-        }
-        if ($name !== '' || $department !== '' || $company !== '') {
+        if ($department !== '' || $company !== '') {
             $emp = ViewUsersTalenta::query();
             if ($department !== '') {
                 $emp->where('organization_name', $department);

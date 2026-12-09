@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="mx-auto w-full max-w-none p-4 sm:p-6"
+    <div class="max-w-9xl mx-auto w-full p-2"
          x-data="{ tab: (location.hash || '#approval').replace('#', '') }"
          x-init="$watch('tab', v => history.replaceState(null, '', '#' + v))">
         <div class="flex flex-col gap-4 md:flex-row md:items-start">

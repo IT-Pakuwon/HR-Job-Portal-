@@ -78,4 +78,7 @@
     .dark .app-popup table tbody td { border-color: #374151; color: #e5e7eb; }
     .dark .app-popup table tbody tr:hover td { background: rgba(255, 255, 255, .04); }
     .dark .app-popup .app-body input, .dark .app-popup .app-body select { background-color: #111827; border-color: #4b5563; color: #f3f4f6; }
+    /* the light rule above uses :not(.dataTables_length select), which outranks the line above; repeat it so dark wins */
+    .dark .app-popup .app-body input[type="text"]:not(.dataTables_filter input), .dark .app-popup .app-body input[type="search"], .dark .app-popup .app-body select:not(.dataTables_length select) { background-color: #111827; border-color: #4b5563; color: #f3f4f6; }
+    .dark .app-popup .app-body select:disabled { color: #9ca3af; }
 </style>
