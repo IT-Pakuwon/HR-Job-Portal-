@@ -34,12 +34,17 @@ class MonitoringCreateController extends Controller
         $employees = ViewUsersTalenta::whereIn('employee_id', $allowed)->where('status_talenta', 'Active');
         if ($period->duedate) $employees->whereDate('join_date', '<', $period->duedate);
         $employees = $employees->orderBy('first_name')->get(['employee_id', 'first_name', 'last_name', 'organization_name', 'job_position']);
-        $employees = $employees->filter(function ($employee) use ($period) {
-            $ids = HrApprovalIdentity::identifiers(collect([$employee->employee_id]));
-            return !PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->where('periode', $period->periode)->where(function ($q) use ($ids) {
-                foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
-            })->exists();
-        })->map(fn ($e) => ['id' => (string) $e->employee_id, 'name' => trim($e->first_name.' '.$e->last_name), 'organization' => $e->organization_name, 'position' => $e->job_position])->values();
+        $employeeIds = $employees->pluck('employee_id')->map(fn ($id) => (string) $id)->unique();
+        $idToNpk = $employeeIds->mapWithKeys(fn ($id) => [$id => $id]);
+        foreach (HrApprovalIdentity::usernames($employeeIds) as $npk => $username) $idToNpk->put($username, (string) $npk);
+        $existingIds = collect();
+        if ($idToNpk->isNotEmpty()) {
+            $existingIds = PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->where('periode', $period->periode)->where(function ($q) use ($idToNpk) {
+                foreach ($idToNpk->keys() as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
+            })->pluck('employee_id')->flatMap(fn ($value) => array_map('trim', explode(',', (string) $value)))->map(fn ($id) => $idToNpk->get($id))->filter()->unique();
+        }
+        $employees = $employees->reject(fn ($employee) => $existingIds->contains((string) $employee->employee_id))
+            ->map(fn ($e) => ['id' => (string) $e->employee_id, 'name' => trim($e->first_name.' '.$e->last_name), 'organization' => $e->organization_name, 'position' => $e->job_position])->values();
         return response()->json(['year' => (string) $period->periode, 'start' => substr((string) $period->start, 0, 10), 'end' => substr((string) $period->end, 0, 10), 'employees' => $employees]);
     }
 
@@ -102,16 +107,9 @@ class MonitoringCreateController extends Controller
                 $ids = HrApprovalIdentity::identifiers(collect([$input['employee']]));
                 if (PerformanceDocument::monitoringQuery($db->table('tr_hr_appraisal'))->where('periode', $period->periode)->where(function ($q) use ($ids) { foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]); })->exists()) throw ValidationException::withMessages(['employee' => 'Monitoring untuk karyawan ini sudah dibuat.']);
                 $year = (int) now('Asia/Jakarta')->year;
-                $approvalDb->select("select pg_advisory_xact_lock(hashtext(?))", ['performance_pm_autonbr_'.$year]);
-                $rows = \App\Models\Autonbr::where('doctype', 'PM')->where('year', $year)->where('status', 'A')->lockForUpdate()->get();
-                if ($rows->count() > 1) throw ValidationException::withMessages(['employee' => 'Pengaturan nomor PM untuk tahun ini tidak unik. Hubungi administrator.']);
-                $counter = $rows->first() ?: \App\Models\Autonbr::create(['doctype' => 'PM', 'doctype_descr' => 'Performance Management', 'year' => $year, 'month' => '00', 'number' => 0, 'status' => 'A', 'created_by' => $user->username, 'updated_by' => $user->username]);
-                $last = (int) $counter->number;
-                do {
-                    if (++$last > 99999) throw ValidationException::withMessages(['employee' => 'Nomor PM tahun ini sudah penuh.']);
-                    $docid = substr((string) $year, -2).str_pad((string) $last, 5, '0', STR_PAD_LEFT);
-                } while ($db->table('tr_hr_appraisal')->whereIn('docid', [$docid, 'MNR'.$docid, 'YER'.$docid])->exists() || $approvalDb->table('tr_approval')->whereIn('refnbr', ['MNR'.$docid, 'YER'.$docid])->exists());
-                $counter->number = $last; $counter->updated_by = $user->username; $counter->save();
+                $docid = app(\App\Services\PerformanceNumber::class)->next('PM', $year, $user->username, fn ($id) =>
+                    $db->table('tr_hr_appraisal')->whereIn('docid', [$id, 'MNR'.$id, 'YER'.$id])->exists()
+                    || $approvalDb->table('tr_approval')->whereIn('refnbr', ['MNR'.$id, 'YER'.$id])->exists());
                 $audit = ['created_user' => $user->username, 'updated_user' => $user->username, 'created_at' => now(), 'updated_at' => now()];
                 $id = $db->table('tr_hr_appraisal')->insertGetId($audit + ['docid' => $docid, 'revisi' => 0, 'docdate' => now()->toDateString(), 'periode' => $period->periode, 'start_periode' => $input['start'], 'end_periode' => $input['end'], 'employee_id' => $username, 'user_id' => $employee->user_id, 'first_name' => $employee->first_name, 'last_name' => $employee->last_name, 'branch' => $employee->branch, 'organization_name' => $employee->organization_name, 'job_position' => $employee->job_position, 'job_level' => $employee->job_level, 'employee_comment' => $input['comment'] ?? null, 'status_monitoring' => $submit ? 'P' : 'H']);
                 foreach ($source['kpis'] as $i => $row) $db->table('tr_hr_performance')->insert($audit + ['docid' => $docid, 'revisi' => 0, 'aspect_id' => $row['aspect_id'], 'job_descr' => $row['job_descr'], 'indicator' => $row['indicator'], 'target' => $row['target'], 'uom_id' => $row['uom_id'], 'value_pct' => $row['value_pct'], 'polarisasi' => $row['polarisasi'], 'monitoring_actual' => $input['kpis'][$i]]);

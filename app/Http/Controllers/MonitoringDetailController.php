@@ -23,7 +23,7 @@ class MonitoringDetailController extends Controller
         abort_unless(count($ids) === 1 && Hashids::encode($ids[0]) === $hash, 404);
         $doc = PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->findOrFail($ids[0]);
         $visible = app(MonitoringVisibility::class)->query($request->user())->whereKey($doc->id)->exists();
-        $approval = TrApproval::where('refnbr', PerformanceDocument::monitoring($doc->docid))->where('aprv_doctype', 'MNR')->whereRaw("(',' || lower(regexp_replace(coalesce(aprv_username,''), '\\s+', '', 'g')) || ',') like ?", ['%,'.strtolower(trim($request->user()->username)).',%'])->exists();
+        $approval = !$visible && TrApproval::where('refnbr', PerformanceDocument::monitoring($doc->docid))->where('aprv_doctype', 'MNR')->whereRaw("(',' || lower(regexp_replace(coalesce(aprv_username,''), '\\s+', '', 'g')) || ',') like ?", ['%,'.strtolower(trim($request->user()->username)).',%'])->exists();
         abort_unless($visible || $approval, 403);
         return $doc;
     }

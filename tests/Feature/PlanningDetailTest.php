@@ -513,4 +513,126 @@ class PlanningDetailTest extends TestCase
         $this->assertSame("Baris pertama\nBaris kedua", $hr->table('tr_hr_appraisal')->where('id', 91)->value('employee_comment'));
     }
 
+    public function test_performance_counters_are_independent_and_restart_each_year(): void
+    {
+        $numbering = app(\App\Services\PerformanceNumber::class);
+        $unused = fn ($id) => false;
+        $this->assertSame('PLN2600001', $numbering->next('PLN', 2026, 'tester', $unused));
+        $this->assertSame('PLN2600002', $numbering->next('PLN', 2026, 'tester', $unused));
+        $this->assertSame('2600001', $numbering->next('PM', 2026, 'tester', $unused));
+        $this->assertSame('PLN2700001', $numbering->next('PLN', 2027, 'tester', $unused));
+        $this->assertSame('2700001', $numbering->next('PM', 2027, 'tester', $unused));
+        $this->assertSame(2, (int) DB::connection('pgsql2')->table('ms_autonbr')->where('doctype', 'PLN')->where('year', 2026)->value('number'));
+        $this->assertSame(1, (int) DB::connection('pgsql2')->table('ms_autonbr')->where('doctype', 'PM')->where('year', 2026)->value('number'));
+    }
+
+    public function test_planning_number_skips_existing_reference_and_uses_separate_counter(): void
+    {
+        $iam = DB::connection('pgsql2'); $hr = DB::connection('pgsql5');
+        $year = (int) now('Asia/Jakarta')->year;
+        $reserved = 'PLN'.substr((string) $year, -2).'00001';
+        $iam->table('tr_approval')->insert(['refnbr' => $reserved, 'aprv_doctype' => 'PLN', 'aprv_leveling' => 1, 'aprv_username' => 'tester', 'status' => 'A']);
+        $hr->table('ms_hr_periode')->insert(['id' => 1, 'periode' => 2029, 'status' => 'A']);
+        $hr->table('ms_hr_aspect')->insert(['id' => 1, 'aspect_id' => 'A', 'status' => 'A']);
+        $hr->table('ms_hr_uom')->insert(['id' => 1, 'uom_id' => 'PCT', 'status' => 'A']);
+        $data = ['employees' => ['NPK1'], 'year' => 2029, 'rows' => [['aspect' => 'A', 'description' => 'Goal', 'indicator' => 'Measure', 'target' => 1, 'uom' => 'PCT', 'weight' => 100]], 'development' => []];
+        $user = new User(); $user->username = 'tester'; $user->npk = 'NPK1';
+        $request = Request::create('/', 'POST', $data); $request->setUserResolver(fn () => $user);
+        (new PerformanceAppraisalController())->storeDraft($request);
+        $this->assertSame('PLN'.substr((string) $year, -2).'00002', $hr->table('ms_hr_targetappraisal_hdr')->where('periode', 2029)->value('template_id'));
+        $this->assertSame(2, (int) $iam->table('ms_autonbr')->where('doctype', 'PLN')->where('year', $year)->value('number'));
+        $this->assertFalse($iam->table('ms_autonbr')->where('doctype', 'PM')->exists());
+    }
+
+    public function test_multiple_planning_employees_get_distinct_consecutive_numbers(): void
+    {
+        $iam = DB::connection('pgsql2'); $hr = DB::connection('pgsql5');
+        $iam->table('ms_user')->insert(['id' => 2, 'username' => 'subordinate', 'npk' => 'NPK2']);
+        $iam->table('ms_hr_approval')->insert(['id' => 1, 'employee_id' => 'subordinate', 'approval_line1' => 'tester', 'status' => 'A']);
+        $iam->table('view_users_talenta')->insert(['id' => 2, 'employee_id' => 'NPK2', 'status_talenta' => 'Active', 'first_name' => 'Other', 'branch' => 'Surabaya', 'organization_name' => 'Finance', 'job_position' => 'Analyst', 'job_level' => 'Manager']);
+        $hr->table('ms_hr_periode')->insert(['id' => 1, 'periode' => 2029, 'status' => 'A']);
+        $hr->table('ms_hr_aspect')->insert(['id' => 1, 'aspect_id' => 'A', 'status' => 'A']);
+        $hr->table('ms_hr_uom')->insert(['id' => 1, 'uom_id' => 'PCT', 'status' => 'A']);
+        $data = ['employees' => ['NPK1', 'NPK2'], 'year' => 2029, 'rows' => [['aspect' => 'A', 'description' => 'Goal', 'indicator' => 'Measure', 'target' => 1, 'uom' => 'PCT', 'weight' => 100]], 'development' => []];
+        $user = new User(); $user->username = 'tester'; $user->npk = 'NPK1';
+        $request = Request::create('/', 'POST', $data); $request->setUserResolver(fn () => $user);
+        (new PerformanceAppraisalController())->storeDraft($request);
+        $prefix = 'PLN'.substr((string) now('Asia/Jakarta')->year, -2);
+        $this->assertSame([$prefix.'00001', $prefix.'00002'], $hr->table('ms_hr_targetappraisal_hdr')->where('periode', 2029)->orderBy('id')->pluck('template_id')->all());
+        $this->assertSame(2, (int) $iam->table('ms_autonbr')->where('doctype', 'PLN')->where('year', now('Asia/Jakarta')->year)->value('number'));
+        $first = $hr->table('ms_hr_targetappraisal_hdr')->where('periode', 2029)->where('employee_id', 'tester')->first();
+        $second = $hr->table('ms_hr_targetappraisal_hdr')->where('periode', 2029)->where('employee_id', 'subordinate')->first();
+        $this->assertEquals([2029, 'Jakarta', 'IT', 'Developer', 'Staff'], [$first->periode, $first->branch, $first->organization_name, $first->job_position, $first->job_level]);
+        $this->assertEquals([2029, 'Surabaya', 'Finance', 'Analyst', 'Manager'], [$second->periode, $second->branch, $second->organization_name, $second->job_position, $second->job_level]);
+    }
+
+    public function test_planning_draft_can_edit_and_submit_without_creating_new_document(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $iam = DB::connection('pgsql2'); $hr = DB::connection('pgsql5');
+        $hr->table('ms_hr_aspect')->insert(['id' => 1, 'aspect_id' => 'A', 'status' => 'A']);
+        $hr->table('ms_hr_uom')->insert(['id' => 1, 'uom_id' => 'PCT', 'status' => 'A']);
+        $iam->table('ms_user')->insert(['id' => 2, 'username' => 'boss', 'npk' => 'BOSS', 'name' => 'Boss', 'status' => 'A', 'notification_email' => 'boss@example.test']);
+        $iam->table('ms_hr_approval')->insert(['id' => 1, 'employee_id' => 'tester', 'approval_line1' => 'boss', 'status' => 'A']);
+        $user = new User(); $user->username = 'tester'; $user->npk = 'NPK1'; $user->origin_cpny_id = 'PBR'; $user->origin_department_id = 'IT';
+        $controller = new PerformanceAppraisalController(); $hash = Hashids::encode(12);
+        $show = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']); $show->setUserResolver(fn () => $user);
+        $detail = $controller->showPlanning($show, $hash)->getData(true);
+        $this->assertTrue($detail['can_edit']);
+        $data = ['rows' => [['id' => 1, 'aspect' => 'A', 'description' => 'Target baru', 'indicator' => 'Ukuran', 'target' => 20, 'uom' => 'PCT', 'weight' => 100]], 'development' => [['id' => null, 'area' => 'Komunikasi', 'plan' => 'Pelatihan', 'result' => 'Meningkat']], 'submit_approval' => false];
+        $request = Request::create('/', 'POST', $data); $request->setUserResolver(fn () => $user);
+        $controller->updatePlanningDraft($request, $hash);
+        $this->assertSame('Target baru', $hr->table('ms_hr_targetappraisal_det')->where('id', 1)->value('job_descr'));
+        $idp = $hr->table('tr_hr_development')->where('docid', 'PLN000012')->first();
+        $this->assertSame('Komunikasi', $idp->developmentarea_descr);
+        $data['development'][0]['id'] = $idp->id; $data['submit_approval'] = true;
+        $request = Request::create('/', 'POST', $data); $request->setUserResolver(fn () => $user);
+        $controller->updatePlanningDraft($request, $hash);
+        $this->assertSame('P', $hr->table('ms_hr_targetappraisal_hdr')->where('id', 12)->value('status'));
+        $this->assertSame(1, $hr->table('ms_hr_targetappraisal_hdr')->where('template_id', 'PLN000012')->count());
+        $this->assertSame('boss', $iam->table('tr_approval')->where('refnbr', 'PLN000012')->value('aprv_username'));
+        $this->assertFalse($controller->showPlanning($show, $hash)->getData(true)['can_edit']);
+    }
+
+    public function test_non_draft_planning_cannot_be_edited(): void
+    {
+        DB::connection('pgsql5')->table('ms_hr_targetappraisal_hdr')->where('id', 12)->update(['status' => 'C']);
+        $request = $this->requestFor('NPK1');
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        (new PerformanceAppraisalController())->updatePlanningDraft($request, Hashids::encode(12));
+    }
+
+    public function test_batched_planning_actions_match_existing_rules_for_old_and_new_data(): void
+    {
+        $hr = DB::connection('pgsql5'); $iam = DB::connection('pgsql2');
+        $iam->table('ms_user')->insert(['id' => 2, 'username' => 'otherlogin', 'npk' => 'OTHER']);
+        $hr->table('ms_hr_targetappraisal_hdr')->where('id', 12)->update(['status' => 'C']);
+        $hr->table('ms_hr_targetappraisal_hdr')->insert(['id' => 15, 'template_id' => 'PLN000015', 'employee_id' => 'NPK1, OTHER', 'periode' => '2025', 'status' => 'H', 'revisi' => 0]);
+        $hr->table('ms_hr_periode')->insert(['id' => 1, 'periode' => '2028', 'status' => 'A', 'plan_start' => now()->subDay(), 'plan_end' => now()->addDay()]);
+        $hr->table('tr_hr_appraisal')->insert(['id' => 1, 'docid' => 'YER000001', 'employee_id' => 'NPK1', 'status_yearendreview' => 'C']);
+        $headers = \App\Models\MsHrTargetappraisalHdr::whereIn('id', [12, 13, 14, 15])->get();
+        $allowed = collect(['NPK1', 'OTHER']); $policy = app(\App\Services\PlanningActions::class);
+        $batch = $policy->listPermissions($headers, $allowed);
+        foreach ($headers as $header) {
+            $this->assertSame($policy->canDelete($header, $allowed), $batch[$header->id]['delete']);
+            $this->assertSame($policy->copyEmployees($header, $allowed)->isNotEmpty(), $batch[$header->id]['copy']);
+        }
+    }
+
+    public function test_batched_planning_permissions_do_not_add_queries_per_row(): void
+    {
+        $policy = app(\App\Services\PlanningActions::class); $allowed = collect(['NPK1', 'OTHER']);
+        $headers = \App\Models\MsHrTargetappraisalHdr::whereIn('id', [12, 13, 14])->get();
+        $iam = DB::connection('pgsql2'); $hr = DB::connection('pgsql5');
+        $iam->enableQueryLog(); $hr->enableQueryLog();
+        $iam->flushQueryLog(); $hr->flushQueryLog();
+        foreach ($headers as $header) { $policy->canDelete($header, $allowed); $policy->copyEmployees($header, $allowed); }
+        $individual = count($iam->getQueryLog()) + count($hr->getQueryLog());
+        $iam->flushQueryLog(); $hr->flushQueryLog();
+        $policy->listPermissions($headers, $allowed);
+        $batch = count($iam->getQueryLog()) + count($hr->getQueryLog());
+        $iam->disableQueryLog(); $hr->disableQueryLog();
+        $this->assertLessThan($individual, $batch);
+    }
+
 }

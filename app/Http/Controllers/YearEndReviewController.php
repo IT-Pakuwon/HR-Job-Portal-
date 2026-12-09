@@ -22,7 +22,7 @@ class YearEndReviewController extends Controller
         abort_unless(count($ids) === 1 && Hashids::encode($ids[0]) === $hash, 404);
         $doc = TrHrAppraisal::findOrFail($ids[0]);
         $visible = app(YearEndVisibility::class)->query($request->user())->whereKey($doc->id)->exists();
-        $assigned = \App\Models\TrApproval::where('refnbr', PerformanceDocument::yearEnd($doc->docid))->where('aprv_doctype', 'YER')->whereRaw("(',' || lower(regexp_replace(coalesce(aprv_username,''), '\\s+', '', 'g')) || ',') like ?", ['%,'.strtolower(trim($request->user()->username)).',%'])->exists();
+        $assigned = !$visible && \App\Models\TrApproval::where('refnbr', PerformanceDocument::yearEnd($doc->docid))->where('aprv_doctype', 'YER')->whereRaw("(',' || lower(regexp_replace(coalesce(aprv_username,''), '\\s+', '', 'g')) || ',') like ?", ['%,'.strtolower(trim($request->user()->username)).',%'])->exists();
         abort_unless($visible || $assigned, 403);
         return $doc;
     }

@@ -396,6 +396,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('performance-management.appraisals.planning.copy');
     Route::delete('/performance-management/appraisals/planning/{hash}', [PerformanceAppraisalController::class, 'deletePlanning'])
         ->name('performance-management.appraisals.planning.delete');
+    Route::post('/showplanning/{hash}/draft', [PerformanceAppraisalController::class, 'updatePlanningDraft'])->name('performance-management.appraisals.planning.update');
     Route::get('/showplanning/{hash}', [\App\Http\Controllers\PerformanceAppraisalController::class, 'showPlanning'])
         ->name('performance-management.appraisals.planning.show');
     Route::get('/showplanning/{hash}/attachment/{attachment}', [PerformanceAppraisalController::class, 'planningAttachment'])->whereNumber('attachment')->name('performance-management.appraisals.planning.attachment');

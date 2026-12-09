@@ -750,7 +750,8 @@ class ApprovalController extends Controller
         string $doctype,
         string $actorUsername,
         string $actorName,
-        \Closure $onAfter
+        \Closure $onAfter,
+        bool $commitAfterCallback = false
     ): array {
         $now = Carbon::now();
 
@@ -774,9 +775,13 @@ class ApprovalController extends Controller
                 ->where('status', 'P')
                 ->update(['status' => 'X']);
 
-            DB::connection($conn)->commit();
-
-            $onAfter($refnbr, $now);
+            if ($commitAfterCallback) {
+                $onAfter($refnbr, $now);
+                DB::connection($conn)->commit();
+            } else {
+                DB::connection($conn)->commit();
+                $onAfter($refnbr, $now);
+            }
 
             return ['ok' => true];
 
