@@ -9,7 +9,7 @@
                     <h1 class="font-mono text-lg font-bold tracking-wide text-gray-900 dark:text-gray-100" x-text="d && d.report ? d.report.doc_no : 'New report'"></h1>
                     <span x-show="d && d.report" class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="d && d.report ? statusClass(d.report.status) : ''" x-text="d && d.report ? d.report.status_name : ''"></span>
                     <span x-show="d && !d.report" class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Not saved yet</span>
-                    <span x-show="date === maxDate" class="rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white" title="The daily report is filled for yesterday">H-1</span>
+                    <span x-show="date === maxDate" class="rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white" title="This report is create for report H+1">This report is create for report H+1</span>
                     <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="dayType() === 'Weekend' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300'" x-text="dayType() + (holidayName() ? ' · ' + holidayName() : '')"></span>
                     <span class="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600" x-show="dirty"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Unsaved changes</span>
                 </div>
@@ -46,7 +46,12 @@
             <p x-show="!companies.length" class="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">None of your companies has master data yet. Ask the admin to set it up in Master Setup.</p>
             <p x-show="d && d.vps && d.vps.error" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">The VPS valet figures could not be loaded right now. Type the Valet Reguler values, or reload the page to try again.</p>
             <p x-show="!readonly && d && d.report && d.report.note && d.report.status === 'D'" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"><b>Sent back for revision</b> by <span x-text="d.report.note && d.report.note.by"></span>: <span x-text="d.report.note && d.report.note.text"></span></p>
-            <p x-show="readonly && d" class="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm text-gray-600" x-text="lockedNote()"></p>
+            <div x-show="alreadyExists" class="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>A report for this company and date already exists (<b class="font-mono" x-text="d && d.report ? d.report.doc_no : ''"></b>, <span x-text="d && d.report ? d.report.status_name : ''"></span>). Only one report per day: <span x-text="existingIsDraft() ? 'continue editing the Draft.' : 'open it to view.'"></span></span>
+                <a :href="existingUrl()" class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700" x-text="existingIsDraft() ? 'Edit the Draft' : 'Open the report'"></a>
+            </div>
+            <p x-show="readonly && d && !alreadyExists" class="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm text-gray-600" x-text="lockedNote()"></p>
             <p x-show="errors" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700" x-text="errors"></p>
             <p x-show="loading" class="p-6 text-center text-sm text-gray-400">Loading...</p>
 
@@ -68,7 +73,7 @@
                 </div>
             </div>
             <div x-show="d && !loading && !readonly && step < steps.length - 1 && stepMissing(step) > 0" class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 dark:border-white/10 dark:bg-[#0f172a] dark:text-gray-300">
-                <span><b class="tabular-nums" x-text="stepMissing(step)"></b> empty box<span x-show="stepMissing(step) !== 1">es</span> in this step<span x-show="existingMissing(step) > 0"> (<span x-text="existingMissing(step)"></span> Existing to type)</span>.</span>
+                <span><b class="tabular-nums" x-text="stepMissing(step)"></b> empty box<span x-show="stepMissing(step) !== 1">es</span> in this step<span x-show="existingMissing(step) > 0"> (<span x-text="existingMissing(step)"></span> Contract to type)</span>.</span>
                 <button type="button" x-show="zeroFillable(step) > 0" @click="fillZeros(step)" class="ml-auto inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-white/10 dark:text-gray-200"><i class="fa-solid fa-fill-drip text-[0.625rem]"></i>Fill the empty boxes with min. 0</button>
             </div>
             <p x-show="stepError && stepMissing(step) > 0" class="mb-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"><i class="fa-solid fa-circle-exclamation mt-0.5"></i><span x-text="stepError"></span></p>
@@ -99,7 +104,7 @@
                                     <div class="ml-auto flex flex-wrap items-center gap-2 text-xs">
                                         <span class="inline-flex h-7 items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Actual <b class="tabular-nums text-gray-900 dark:text-gray-100" x-text="sumGroup(g)"></b></span>
                                         <template x-if="g.emp_type === 'Outsource'">
-                                            <span class="inline-flex h-7 items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Existing <b class="tabular-nums text-gray-900 dark:text-gray-100" x-text="groupHasExisting(g) ? sumExisting(g) : '-'"></b></span>
+                                            <span class="inline-flex h-7 items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Contract <b class="tabular-nums text-gray-900 dark:text-gray-100" x-text="groupHasExisting(g) ? sumExisting(g) : '-'"></b></span>
                                         </template>
                                         <template x-if="g.emp_type === 'Outsource'">
                                             <span class="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 font-semibold" :class="groupDiffChip(g)">Diff <b class="tabular-nums" x-text="groupDiffText(g)"></b></span>
@@ -127,8 +132,8 @@
                                                     </th>
                                                 </template>
                                                 <th>Actual<span class="dd-sub">Total Ploting</span></th>
-                                                <template x-if="g.emp_type === 'Outsource'"><th>Existing<span class="dd-sub">Input</span></th></template>
-                                                <template x-if="g.emp_type === 'Outsource'"><th>Diff<span class="dd-sub">Actual - Existing</span></th></template>
+                                                <template x-if="g.emp_type === 'Outsource'"><th>Contract<span class="dd-sub">Input</span></th></template>
+                                                <template x-if="g.emp_type === 'Outsource'"><th>Diff<span class="dd-sub">Actual - Contract</span></th></template>
                                                 <th class="dd-l">Comment</th>
                                             </tr>
                                         </thead>
@@ -230,14 +235,19 @@
                             <h2 class="text-base font-bold text-gray-800 dark:text-gray-100">Total Lot Parkir</h2>
                             <p class="text-xs text-gray-500 dark:text-gray-400" x-text="dayType() === 'Weekend' ? 'Weekend lot' + (holidayName() ? ' · ' + holidayName() : '') : 'Weekday lot'"></p>
                         </div>
-                        <label x-show="dayType() === 'Weekday'" class="ml-auto flex items-center gap-2">
-                            <input type="number" min="0" step="1" placeholder="0" class="dd-in dd-lot" :class="miss(2, d.report_lot_weekday) ? 'dd-bad' : ''" x-model.number="d.report_lot_weekday" @input="dirty = true">
-                            <span class="text-sm text-gray-400">lot</span>
-                        </label>
-                        <label x-show="dayType() === 'Weekend'" class="ml-auto flex items-center gap-2">
-                            <input type="number" min="0" step="1" placeholder="0" class="dd-in dd-lot" :class="miss(2, d.report_lot_weekend) ? 'dd-bad' : ''" x-model.number="d.report_lot_weekend" @input="dirty = true">
-                            <span class="text-sm text-gray-400">lot</span>
-                        </label>
+                        <div class="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <template x-for="v in [['report_lot_car','Car'],['report_lot_motorcycle','Motorcycle'],['report_lot_truck','Box / Truck']]" :key="v[0]">
+                                <label class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400" x-text="v[1]"></span>
+                                    <input type="number" min="0" step="1" placeholder="0" class="dd-in dd-lot" :class="miss(2, d[v[0]]) ? 'dd-bad' : ''" x-model.number="d[v[0]]" @input="dirty = true">
+                                </label>
+                            </template>
+                            <div class="flex items-center gap-2 border-l border-gray-200 pl-4 dark:border-white/10">
+                                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Total Lot</span>
+                                <b class="min-w-[3rem] text-right text-lg tabular-nums text-gray-800 dark:text-gray-100" x-text="lotTotal()"></b>
+                                <span class="text-sm text-gray-400">lot</span>
+                            </div>
+                        </div>
                     </section>
                     {{-- 4. Statistik Lama Parkir + lots --}}
                     <section x-show="step === 2" class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
@@ -249,49 +259,50 @@
                         </header>
                         <div x-show="open.stat" x-transition.opacity>
                         <p x-show="!d.stat.columns.length" class="px-5 py-4 text-sm text-gray-400">No vehicle Types with Casual / Pass set up for this company in Master Setup.</p>
-                        <div class="flex gap-1 px-5 pt-3" x-show="d.stat.columns.length">
+                        <div class="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2" x-show="d.stat.columns.length">
+                            {{-- Casual on the left, Pass on the right (one card each) --}}
                             <template x-for="k in statKinds()" :key="k">
-                                <button type="button" @click="statTab = k"
-                                    :class="statTab === k ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white'"
-                                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors">
-                                    <span x-text="k"></span>
-                                    <span class="rounded-full px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums" :class="statTab === k ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500 dark:bg-white/10'" x-text="statTabTotal(k)"></span>
-                                </button>
+                                <div class="min-w-0 overflow-hidden rounded-xl border border-gray-200 dark:border-white/[0.06]">
+                                    <div class="flex items-center justify-between px-4 py-3">
+                                        <span class="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-100"><i class="h-2.5 w-2.5 rounded-full" :class="k === 'Casual' ? 'bg-rose-500' : 'bg-emerald-500'"></i><span x-text="k"></span></span>
+                                        <span class="text-xs text-gray-500 dark:text-gray-400">Total <b class="ml-1 text-lg tabular-nums text-gray-900 dark:text-gray-100" x-text="statTabTotal(k)"></b></span>
+                                    </div>
+                                    <div class="overflow-x-auto">
+                                        <table class="dd-table dd-grid min-w-[26rem]">
+                                            <colgroup>
+                                                <col style="width: 7rem">
+                                                <template x-for="c in statCols(k)" :key="c.id"><col></template>
+                                                <col style="width: 5.5rem">
+                                            </colgroup>
+                                            <thead>
+                                                <tr>
+                                                    <th>Duration</th>
+                                                    <template x-for="c in statCols(k)" :key="c.id"><th class="dd-num" x-text="c.vehicle"></th></template>
+                                                    <th>Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template x-for="b in d.stat.buckets" :key="b.code">
+                                                    <tr>
+                                                        <td class="whitespace-nowrap text-gray-700 dark:text-gray-200" x-text="b.label"></td>
+                                                        <template x-for="c in statCols(k)" :key="c.id">
+                                                            <td class="dd-num"><input type="number" min="0" step="1" class="dd-in" :class="miss(2, d.stat.values[b.code + '|' + c.id]) ? 'dd-bad' : ''" x-model.number="d.stat.values[b.code + '|' + c.id]" @input="dirty = true"></td>
+                                                        </template>
+                                                        <td><span class="dd-total" :class="statRow(b, k) ? '' : 'dd-zero'" x-text="statRow(b, k)"></span></td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td>Total</td>
+                                                    <template x-for="c in statCols(k)" :key="c.id"><td x-text="statCol(c)"></td></template>
+                                                    <td><span class="dd-total" x-text="statAll(k)"></span></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
                             </template>
-                        </div>
-                        <div class="overflow-x-auto" x-show="d.stat.columns.length">
-                            <table class="dd-table dd-grid min-w-[32rem]">
-                                <colgroup>
-                                    <col style="width: 9rem">
-                                    <template x-for="c in statCols()" :key="c.id"><col></template>
-                                    <col style="width: 7rem">
-                                </colgroup>
-                                <thead>
-                                    <tr>
-                                        <th>Duration</th>
-                                        <template x-for="c in statCols()" :key="c.id"><th class="dd-num" x-text="c.vehicle"></th></template>
-                                        <th>Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template x-for="b in d.stat.buckets" :key="b.code">
-                                        <tr>
-                                            <td class="whitespace-nowrap text-gray-700 dark:text-gray-200" x-text="b.label"></td>
-                                            <template x-for="c in statCols()" :key="c.id">
-                                                <td class="dd-num"><input type="number" min="0" step="1" class="dd-in" :class="miss(2, d.stat.values[b.code + '|' + c.id]) ? 'dd-bad' : ''" x-model.number="d.stat.values[b.code + '|' + c.id]" @input="dirty = true"></td>
-                                            </template>
-                                            <td><span class="dd-total" :class="statRow(b) ? '' : 'dd-zero'" x-text="statRow(b)"></span></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td>Total</td>
-                                        <template x-for="c in statCols()" :key="c.id"><td x-text="statCol(c)"></td></template>
-                                        <td><span class="dd-total" x-text="statAll()"></span></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
                         </div>
                         </div>
                     </section>
@@ -470,7 +481,11 @@
                     this.load();
                 },
                 /** A new report or a Draft can be typed in (H-1 or earlier); a submitted or cancelled one is view only. */
-                get readonly() { return !(this.d && this.date <= this.maxDate && (!this.d.report || this.d.report.status === 'D')); },
+                /** On the Add page a day that already has a report cannot be created again: open the existing one instead (one report per day). */
+                get alreadyExists() { return !!(!this.reportId && this.d && this.d.report); },
+                existingIsDraft() { return !!(this.d && this.d.report && this.d.report.status === 'D'); },
+                existingUrl() { const r = this.d && this.d.report; return r ? (r.status === 'D' ? cfg.urlEdit : cfg.urlView) + '/' + r.eid : '#'; },
+                get readonly() { return this.alreadyExists || !(this.d && this.date <= this.maxDate && (!this.d.report || this.d.report.status === 'D')); },
                 get canCancel() { return !!(this.d && this.d.report && ['D', 'P'].includes(this.d.report.status)); },
                 statusClass(st) { return { C: 'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
                 lockedNote() {
@@ -489,6 +504,8 @@
                 },
                 /** Weekend / Weekday as the server says it (Saturday, Sunday or a holiday in the calendar); Sat/Sun until the form is loaded. */
                 dayType() { if (this.d && this.d.day) return this.d.day.type; const w = new Date(this.date + 'T00:00:00').getDay(); return (w === 0 || w === 6) ? 'Weekend' : 'Weekday'; },
+                lotComplete() { const d = this.d; return !!d && ['report_lot_car', 'report_lot_motorcycle', 'report_lot_truck'].every(k => d[k] !== '' && d[k] !== null && d[k] !== undefined); },
+                lotTotal() { const d = this.d; return d ? ['report_lot_car', 'report_lot_motorcycle', 'report_lot_truck'].reduce((a, k) => a + (Number(d[k]) || 0), 0) : 0; },
                 holidayName() { return (this.d && this.d.day && this.d.day.holiday) || ''; },
 
                 async load() {
@@ -501,8 +518,8 @@
                     // every input needs a key up front, so typing into an empty cell is reactive
                     j.manpower.forEach(g => g.positions.forEach(p => { if (p.existing === null || p.existing === undefined) p.existing = ''; g.shifts.forEach(s => { if (p.values[s.id] === undefined) p.values[s.id] = ''; }); }));
                     j.stat.buckets.forEach(b => j.stat.columns.forEach(c => { const k = b.code + '|' + c.id; if (j.stat.values[k] === undefined) j.stat.values[k] = ''; }));
-                    j.report_lot_weekday = j.report ? (j.report.lot_weekday ?? '') : '';
-                    j.report_lot_weekend = j.report ? (j.report.lot_weekend ?? '') : '';                    this.cpny = j.scope.cpny_id; this.dept = j.scope.department_id; this.date = j.scope.report_date;
+                    j.report_lot_car = j.report ? (j.report.lot_car ?? '') : ''; j.report_lot_motorcycle = j.report ? (j.report.lot_motorcycle ?? '') : ''; j.report_lot_truck = j.report ? (j.report.lot_truck ?? '') : '';
+                                        this.cpny = j.scope.cpny_id; this.dept = j.scope.department_id; this.date = j.scope.report_date;
                     this.d = j; this.dirty = false;
                     const kinds = [...new Set(j.stat.columns.map(c => c.kind))];
                     if (!kinds.includes(this.statTab)) this.statTab = kinds[0] || '';
@@ -567,11 +584,11 @@
                     out.push(people > 0 ? { ok: true, title: 'Man Power filled', detail: people + ' people in total', step: 0 } : { ok: false, title: 'Man Power is empty', detail: 'No head count was entered.', step: 0 });
                     const og = d.manpower.find(g => g.emp_type === 'Outsource');
                     if (og && og.positions.length) {
-                        if (!this.groupHasExisting(og)) out.push({ ok: false, title: 'Outsource: Existing not entered', detail: 'The Diff cannot be worked out without the Existing head count.' });
+                        if (!this.groupHasExisting(og)) out.push({ ok: false, title: 'Outsource: Contract not entered', detail: 'The Diff cannot be worked out without the Contract head count.' });
                         else {
                             const a = this.sumGroup(og), e = this.sumExisting(og), x = a - e;
-                            out.push(x === 0 ? { ok: true, title: 'Outsource: actual matches existing', detail: a + ' people' }
-                                : { ok: false, title: 'Outsource: actual ' + a + ' vs existing ' + e, detail: 'Diff ' + this.signed(x) + '. Add a comment on the positions that differ.' });
+                            out.push(x === 0 ? { ok: true, title: 'Outsource: actual matches contract', detail: a + ' people' }
+                                : { ok: false, title: 'Outsource: actual ' + a + ' vs contract ' + e, detail: 'Diff ' + this.signed(x) + '. Add a comment on the positions that differ.' });
                         }
                     }
                     [['qty', 'Quantity'], ['income', 'Income']].forEach(([key, label]) => {
@@ -587,7 +604,7 @@
                         out.push(f === t ? { ok: true, title: 'Statistik Lama Parkir complete', detail: this.statKinds().map(k => k + ' ' + this.statTabTotal(k)).join(' · ') }
                             : { ok: false, title: 'Statistik Lama Parkir: ' + f + ' of ' + t + ' rows filled', detail: f === 0 ? 'Nothing was entered.' : 'Some duration rows are still empty.' });
                     }
-                    const lot = this.dayType() === 'Weekend' ? d.report_lot_weekend : d.report_lot_weekday;
+                    const lot = this.lotComplete() ? this.lotTotal() : '';
                     out.push(!blank(lot) ? { ok: true, title: 'Total Lot Parkir filled', detail: this.fmt(num(lot), 'qty') + ' lot (' + this.dayType() + ')' } : { ok: false, title: 'Total Lot Parkir is empty', detail: this.dayType() + ' lot was not entered.' });
                     if (d.equipment.length) {
                         const f = this.equipFilled(), n = d.equipment.length;
@@ -613,7 +630,7 @@
                         [...d.qty, ...d.income].forEach(g => g.items.forEach(it => { if (blank(it.value)) n++; }));
                     } else if (i === 2) {
                         d.stat.buckets.forEach(b => d.stat.columns.forEach(c => { if (blank(d.stat.values[b.code + '|' + c.id])) n++; }));
-                        if (blank(this.dayType() === 'Weekend' ? d.report_lot_weekend : d.report_lot_weekday)) n++;
+                        ['report_lot_car', 'report_lot_motorcycle', 'report_lot_truck'].forEach(k => { if (blank(d[k])) n++; });
                     } else if (i === 3) {
                         d.equipment.forEach(e => { if (blank(e.baik)) n++; if (blank(e.rusak)) n++; });
                     }
@@ -630,7 +647,7 @@
                     if (!d) return;
                     if (i === 0) d.manpower.forEach(g => g.positions.forEach(p => z(p.values)));
                     else if (i === 1) [...d.qty, ...d.income].forEach(g => g.items.forEach(it => { if (blank(it.value)) it.value = 0; }));
-                    else if (i === 2) { z(d.stat.values); const k = this.dayType() === 'Weekend' ? 'report_lot_weekend' : 'report_lot_weekday'; if (blank(d[k])) d[k] = 0; }
+                    else if (i === 2) { z(d.stat.values); ['report_lot_car', 'report_lot_motorcycle', 'report_lot_truck'].forEach(k => { if (blank(d[k])) d[k] = 0; }); }
                     else if (i === 3) d.equipment.forEach(e => { if (blank(e.baik)) e.baik = 0; if (blank(e.rusak)) e.rusak = 0; });
                     this.dirty = true; this.stepError = '';
                 },
@@ -676,11 +693,11 @@
                 },
                 grandSum(groups) { return groups.reduce((a, g) => a + this.groupSum(g), 0); },
                 statKinds() { return [...new Set(this.d.stat.columns.map(c => c.kind))]; },
-                statCols() { return this.d.stat.columns.filter(c => c.kind === this.statTab); },
+                statCols(k) { return this.d.stat.columns.filter(c => c.kind === k); },
                 statTabTotal(k) { return this.d.stat.columns.filter(c => c.kind === k).reduce((a, c) => a + this.statCol(c), 0); },
-                statRow(b) { return this.statCols().reduce((a, c) => a + num(this.d.stat.values[b.code + '|' + c.id]), 0); },
+                statRow(b, k) { return this.statCols(k).reduce((a, c) => a + num(this.d.stat.values[b.code + '|' + c.id]), 0); },
                 statCol(c) { return this.d.stat.buckets.reduce((a, b) => a + num(this.d.stat.values[b.code + '|' + c.id]), 0); },
-                statAll() { return this.d.stat.buckets.reduce((a, b) => a + this.statRow(b), 0); },
+                statAll(k) { return this.d.stat.buckets.reduce((a, b) => a + this.statRow(b, k), 0); },
                 eqSum(k) { return this.d.equipment.reduce((a, e) => a + (k === 'total' ? this.equipTotal(e) : num(e[k])), 0); },
                 groupSum(grp) { return grp.items.reduce((a, it) => a + num(it.value), 0); },
                 fmt(v, key) { return key === 'income' ? 'Rp ' + Number(v).toLocaleString('id-ID', { maximumFractionDigits: 2 }) : String(v); },
@@ -697,12 +714,22 @@
                 sumGroup(g) { return g.positions.reduce((a, p) => a + this.sumPos(p), 0); },
                 equipTotal(e) { return num(e.baik) + num(e.rusak); },
 
+                /** A failed save must be seen: the red line at the top is out of sight when the user is at the bottom bar, so it also pops up. */
+                saveFailed(msg) {
+                    this.errors = msg;
+                    const stale = /out of date|changed after you opened/i.test(msg);
+                    if (window.Swal) {
+                        Swal.fire({ icon: 'error', title: 'Not saved', text: msg, showCancelButton: stale, confirmButtonText: stale ? 'Reload the page' : 'OK', cancelButtonText: 'Stay here' })
+                            .then(r => { if (stale && r.isConfirmed) { this.dirty = false; window.location.reload(); } });
+                    } else { alert(msg); }
+                    this.scrollToStepper();
+                },
                 async save(action) {
                     if (!this.d || this.saving) return;
                     this.saving = true; this.errors = '';
-                    const d = this.d, body = { action, base_version: (d.report && d.report.version) || '', cpny_id: this.cpny, department_id: this.dept, report_date: this.date,
-                        lot_weekday: (this.dayType() === 'Weekday' && !blank(d.report_lot_weekday)) ? d.report_lot_weekday : '',
-                        lot_weekend: (this.dayType() === 'Weekend' && !blank(d.report_lot_weekend)) ? d.report_lot_weekend : '',                        manpower: [], notes: [], values: [], stat: [], equipment: [] };
+                    const d = this.d, body = { action, base_version: (d.report && d.report.version) || '', cpny_id: this.cpny, department_id: this.dept, report_date: this.date, is_new: !this.reportId,
+                        lot_car: blank(d.report_lot_car) ? '' : d.report_lot_car, lot_motorcycle: blank(d.report_lot_motorcycle) ? '' : d.report_lot_motorcycle, lot_truck: blank(d.report_lot_truck) ? '' : d.report_lot_truck,
+                        manpower: [], notes: [], values: [], stat: [], equipment: [] };
                     d.manpower.forEach(g => g.positions.forEach(p => {
                         g.shifts.forEach(s => { if (!blank(p.values[s.id])) body.manpower.push({ position_id: p.id, shift_id: s.id, qty: p.values[s.id] }); });
                         if ((p.remark || '').trim() !== '' || !blank(p.existing)) body.notes.push({ position_id: p.id, remark: p.remark || '', existing: blank(p.existing) ? '' : p.existing });
@@ -711,18 +738,24 @@
                     Object.entries(d.stat.values).forEach(([k, v]) => { if (!blank(v)) { const [bucket, type_id] = k.split('|'); body.stat.push({ bucket, type_id: Number(type_id), qty: v }); } });
                     d.equipment.forEach(e => { if (!blank(e.baik) || !blank(e.rusak) || (e.remark || '').trim() !== '') body.equipment.push({ equipment_id: e.id, baik: blank(e.baik) ? 0 : e.baik, rusak: blank(e.rusak) ? 0 : e.rusak, remark: e.remark || '' }); });
 
-                    const res = await fetch(cfg.urlSave, { method: 'POST', headers, body: JSON.stringify(body) });
+                    let res;
+                    try { res = await fetch(cfg.urlSave, { method: 'POST', headers, body: JSON.stringify(body) }); }
+                    catch (e) { this.saving = false; this.saveFailed('Could not reach the server. Check the connection and press Save Draft again.'); return; }
                     this.saving = false;
                     if (res.status === 422 || res.status === 403) {
                         const j = await res.json().catch(() => ({}));
                         const first = j.errors ? Object.values(j.errors)[0][0] : null;
-                        this.errors = first || j.message || 'Could not save.';
+                        this.saveFailed(first || j.message || 'Could not save.');
                         return;
                     }
-                    if (!res.ok) { this.errors = 'Could not save (' + res.status + ').'; return; }
+                    if (res.status === 419) { this.saveFailed('Your session has expired. Reload the page and log in again, then fill the form once more.'); return; }
+                    if (!res.ok) { this.saveFailed('Could not save (' + res.status + ').'); return; }
                     const out = await res.json();
                     this.dirty = false;
-                    if (window.Swal) Swal.fire({ icon: 'success', title: action === 'submit' ? 'Submitted for approval' : 'Saved as draft', text: out.doc_no, timer: 1200, showConfirmButton: false });
+                    if (window.Swal) {
+                        const skipped = out.skipped > 0;   // rows removed in Master Setup while the form was open: the user must see it, so no auto-close
+                        Swal.fire({ icon: skipped ? 'warning' : 'success', title: action === 'submit' ? 'Submitted for approval' : 'Saved as draft', text: out.doc_no + (skipped ? ' - ' + out.skipped + ' row(s) were skipped because they were removed in Master Setup.' : ''), timer: skipped ? undefined : 1200, showConfirmButton: skipped });
+                    }
                     // a new report now has its own address, so a refresh stays on it
                     // a submitted report is read-only now, so it opens in the view page; a draft stays in the editor
                     if (action === 'submit') { setTimeout(() => window.location.replace(cfg.urlView + '/' + out.eid), 900); return; }

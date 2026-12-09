@@ -90,7 +90,7 @@
                     <th>{{ $s['name'] }}@if ($s['time'])<br><span class="small muted">{{ $s['time'] }}</span>@endif</th>
                 @endforeach
                 <th>Actual</th>
-                @if ($out)<th>Existing</th><th>Diff</th>@endif
+                @if ($out)<th>Contract</th><th>Diff</th>@endif
                 <th class="l">Comment</th>
             </tr>
         </thead>
@@ -162,7 +162,7 @@
 @endforeach
 
 {{-- Statistik Lama Parkir --}}
-<h2>Statistik Lama Parkir <span class="muted">(Total Lot Parkir {{ $d['day']['type'] }}: {{ $show($lot) }})</span></h2>
+<h2>Statistik Lama Parkir <span class="muted">(Total Lot Parkir {{ $d['day']['type'] }}: @if (isset($r['lot_car']) || isset($r['lot_motorcycle']) || isset($r['lot_truck']))Car {{ $show($r['lot_car'] ?? null) }} · Motorcycle {{ $show($r['lot_motorcycle'] ?? null) }} · Box/Truck {{ $show($r['lot_truck'] ?? null) }} = @endif{{ $show($lot) }})</span></h2>
 @php
     $cols = collect($d['stat']['columns']);
     $vals = $d['stat']['values'];
