@@ -93,16 +93,16 @@
                         } },
                         { title: 'Date', data: 'report_date', render: (v, type, r) => type === 'display' ? '<span class="font-medium">' + esc(v) + '</span> <span class="text-xs text-gray-400">' + esc(r.day) + '</span>' : v },
                         { title: 'Company', data: 'company', render: (v, type) => type === 'display' ? esc(v) : v },
-                        { title: 'Department', data: 'department' },
+                        { title: 'Department', data: 'department', className: 'text-center' },
                         { title: 'Day', data: 'day_type', render: (v, type, r) => type === 'display' ? window.listBadge(v === 'Weekend' ? 'orange' : 'slate', v) + (r.holiday ? ' <span class="text-xs text-gray-400">' + esc(r.holiday) + '</span>' : '') : v },
-                        { title: 'Man Power', data: 'manpower', className: 'text-right tabular-nums' },
+                        { title: 'Man Power', data: 'manpower', className: 'text-center tabular-nums' },
                         { title: 'Status', data: 'status_name', render: (v, type, r) => type === 'display' ? window.listBadge(tone[r.status] || 'slate', v) : v },
                         { title: 'Saved by', data: 'saved_by', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
                         { title: 'Saved at', data: 'saved_at', defaultContent: '-', render: (v) => v ? String(v).substring(0, 16) : '-' },
                     ];
                     const th = 'px-4 py-3 text-left font-medium';
                     $t.append('<thead><tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">'
-                        + columns.map(c => '<th class="' + th + '">' + esc(c.title) + '</th>').join('') + '</tr></thead><tbody></tbody>');
+                        + columns.map(c => '<th class="' + th + (c.className && c.className.indexOf('text-center') > -1 ? ' !text-center' : '') + '">' + esc(c.title) + '</th>').join('') + '</tr></thead><tbody></tbody>');
                     dt = $t.DataTable({
                         data: rows, columns, order: [], pageLength: 10,
                         lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
