@@ -20,15 +20,19 @@
                         <p class="text-xs text-gray-500 dark:text-gray-400">Daily reports per company. Open one to edit it, or add today's report.</p>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch">
-                    <select x-model="lf.cpny" @change="loadList()" x-show="companies.length > 1" class="dd-field h-10">
-                        <option value="">All companies</option>
-                        <template x-for="c in companies" :key="c.cpny_id">
-                            <option :value="c.cpny_id" x-text="c.cpny_id + ' - ' + c.cpny_name"></option>
-                        </template>
-                    </select>
-                    <input type="date" x-model="lf.from" @change="loadList()" class="dd-field h-10" title="From">
-                    <input type="date" x-model="lf.to" @change="loadList()" class="dd-field h-10" title="To">
+                <div class="flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch max-sm:*:w-full!">
+                    <x-ts-filter icon="fa-building" class="w-56" x-show="companies.length > 1">
+                        <select x-model="lf.cpny" @change="loadList()" class="ts-s2" title="Company">
+                            <option value="">All Companies</option>
+                            @foreach ($companies as $c)<option value="{{ $c->cpny_id }}">{{ $c->cpny_id }} - {{ $c->cpny_name }}</option>@endforeach
+                        </select>
+                    </x-ts-filter>
+                    <x-ts-filter icon="fa-calendar" class="w-44">
+                        <input type="date" x-model="lf.from" @change="loadList()" title="From" class="h-10 w-full rounded-lg border border-gray-200 bg-slate-50 pl-9 pr-2 text-[0.8125rem] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-white focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-3 focus:ring-sky-600/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200">
+                    </x-ts-filter>
+                    <x-ts-filter icon="fa-calendar-check" class="w-44">
+                        <input type="date" x-model="lf.to" @change="loadList()" title="To" class="h-10 w-full rounded-lg border border-gray-200 bg-slate-50 pl-9 pr-2 text-[0.8125rem] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-white focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-3 focus:ring-sky-600/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200">
+                    </x-ts-filter>
                     <button type="button" @click="addNew()" :disabled="!companies.length"
                         class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-60">
                         <i class="fa-solid fa-plus mr-2 text-xs"></i>Add
