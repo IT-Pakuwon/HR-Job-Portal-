@@ -233,10 +233,9 @@
                 </nav>
                 <div class="flex min-w-0 flex-col gap-3">
                 <section id="sec-manpower" x-show="active === 'sec-manpower'" class="scroll-mt-20 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-                    <header @click="tog('manpower')" class="flex cursor-pointer select-none items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut.manpower && 'border-b border-gray-100'">
+                    <header class="flex items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut.manpower && 'border-b border-gray-100'">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-300"><i class="fa-solid fa-users"></i></span><h2 class="text-base font-bold text-gray-800 dark:text-gray-100">Man Power</h2>
-                        <span class="dd-chip dd-chip-ok ml-auto" x-text="people() + ' people'"></span>
-                        <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform" :class="shut.manpower && '-rotate-90'"></i>
+                        <span class="dd-chip dd-chip-ok ml-auto" x-text="peopleSplit() + ' · Total ' + people()"></span>
                     </header>
                     <div x-show="!shut.manpower">
                     <template x-for="g in d.manpower" :key="g.emp_type">
@@ -296,10 +295,9 @@
                 <div id="sec-qtyinc" x-show="active === 'sec-qtyinc'" class="grid scroll-mt-20 grid-cols-1 items-stretch gap-3 xl:grid-cols-2">
                     <template x-for="blk in [{ key: 'qty', title: 'Quantity' }, { key: 'income', title: 'Income' }]" :key="blk.key">
                         <section class="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-                            <header @click="tog(blk.key)" class="flex cursor-pointer select-none items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut[blk.key] && 'border-b border-gray-100'">
+                            <header class="flex items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut[blk.key] && 'border-b border-gray-100'">
                                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-300"><i class="fa-solid" :class="blk.key === 'income' ? 'fa-coins' : 'fa-car'"></i></span><h2 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="blk.title"></h2>
                                 <span class="dd-chip dd-chip-ok ml-auto" x-text="fmt(grandSum(d[blk.key]), blk.key)"></span>
-                                <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform" :class="shut[blk.key] && '-rotate-90'"></i>
                             </header>
                             <p x-show="!shut[blk.key] && !d[blk.key].length" class="px-5 py-4 text-sm text-gray-400">Nothing set up.</p>
                             <div class="flex flex-1 flex-col gap-5 p-5" x-show="!shut[blk.key] && d[blk.key].length">
@@ -348,10 +346,9 @@
 
                 {{-- Total Lot + Statistik Lama Parkir --}}
                 <section id="sec-stat" x-show="active === 'sec-stat'" class="scroll-mt-20 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-                    <header @click="tog('stat')" class="flex cursor-pointer select-none flex-wrap items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut.stat && 'border-b border-gray-100'">
+                    <header class="flex flex-wrap items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut.stat && 'border-b border-gray-100'">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-300"><i class="fa-solid fa-clock"></i></span><h2 class="text-base font-bold text-gray-800 dark:text-gray-100">Statistik Lama Parkir</h2>
                         <span class="ml-auto text-sm text-gray-500 dark:text-gray-400">Total Lot Parkir (<span x-text="d.day.type"></span>): <b class="tabular-nums text-gray-900 dark:text-gray-100" x-text="show(lot())"></b></span>
-                        <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform" :class="shut.stat && '-rotate-90'"></i>
                     </header>
                     <p x-show="!shut.stat && !d.stat.columns.length" class="px-5 py-4 text-sm text-gray-400">Nothing set up.</p>
                     {{-- Casual and Pass side by side (no tabs), each a narrow table so the numbers stay close to the durations --}}
@@ -400,9 +397,8 @@
 
                 {{-- Parking Equipment --}}
                 <section id="sec-equip" x-show="active === 'sec-equip'" class="scroll-mt-20 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-                    <header @click="tog('equip')" class="flex cursor-pointer select-none items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut.equip && 'border-b border-gray-100'">
+                    <header class="flex items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut.equip && 'border-b border-gray-100'">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-300"><i class="fa-solid fa-screwdriver-wrench"></i></span><h2 class="text-base font-bold text-gray-800 dark:text-gray-100">Parking Equipment</h2>
-                        <i class="fa-solid fa-chevron-down ml-auto text-[0.625rem] text-gray-400 transition-transform" :class="shut.equip && '-rotate-90'"></i>
                     </header>
                     <p x-show="!shut.equip && !d.equipment.length" class="px-5 py-4 text-sm text-gray-400">Nothing set up.</p>
                     <div class="p-5" x-show="!shut.equip && d.equipment.length">
@@ -646,7 +642,7 @@
                 /** the small line under each sidebar label */
                 sectionMeta(id) {
                     const d = this.d;
-                    if (id === 'sec-manpower') return this.people() + ' people';
+                    if (id === 'sec-manpower') return this.peopleSplit();
                     if (id === 'sec-qtyinc') return Number(this.grandSum(d.qty)).toLocaleString('id-ID') + ' qty';
                     if (id === 'sec-stat') return 'Lot ' + this.show(this.lot());
                     const bad = this.eqSum('rusak');
@@ -676,6 +672,8 @@
                 sumShift(g, s) { return g.positions.reduce((a, p) => a + num(p.values[s.id]), 0); },
                 sumGroup(g) { return g.positions.reduce((a, p) => a + this.sumPos(p), 0); },
                 people() { return this.d.manpower.reduce((a, g) => a + this.sumGroup(g), 0); },
+                /** "Inhouse 40 · Outsource 50" */
+                peopleSplit() { return this.d.manpower.map(g => g.emp_type + ' ' + this.sumGroup(g)).join(' · '); },
                 hasExisting(p) { return !blank(p.existing); },
                 signed(x) { return x > 0 ? '+' + x : String(x); },
                 diffClass(p) { if (!this.hasExisting(p)) return 'dd-diff-na'; const x = this.sumPos(p) - Number(p.existing); return x === 0 ? 'dd-diff-ok' : (x < 0 ? 'dd-diff-short' : 'dd-diff-over'); },

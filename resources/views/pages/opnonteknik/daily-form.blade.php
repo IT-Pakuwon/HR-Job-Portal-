@@ -533,7 +533,7 @@
                     const d = this.d;
                     if (!d) return { ok: false, text: '' };
                     // a section is "done" (green tick) only when none of its boxes is empty
-                    if (k === 'manpower') { const m = this.stepMissing(0); return { ok: m === 0, text: m ? m + ' empty' : this.people() + ' people' }; }
+                    if (k === 'manpower') { const m = this.stepMissing(0); return { ok: m === 0, text: m ? m + ' empty' : this.d.manpower.map(g => g.emp_type + ' ' + this.sumGroup(g)).join(' · ') }; }
                     if (k === 'qty') { const m = d.qty.reduce((a, g) => a + g.items.filter(it => blank(it.value)).length, 0); return { ok: m === 0 && d.qty.length > 0, text: m ? m + ' empty' : this.fmt(this.grandSum(d.qty), 'qty') + ' total' }; }
                     if (k === 'income') { const m = d.income.reduce((a, g) => a + g.items.filter(it => blank(it.value)).length, 0); return { ok: m === 0 && d.income.length > 0, text: m ? m + ' empty' : this.fmt(this.grandSum(d.income), 'income') }; }
                     if (k === 'stat') { if (!d.stat.columns.length) return { ok: false, text: 'not set up' }; const m = d.stat.buckets.reduce((a, b) => a + d.stat.columns.filter(c => blank(d.stat.values[b.code + '|' + c.id])).length, 0); return { ok: m === 0, text: m ? m + ' empty' : 'complete' }; }
