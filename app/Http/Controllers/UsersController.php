@@ -230,29 +230,55 @@ class UsersController extends Controller
 
         $gmail = $users->filter(fn ($u) => (bool) preg_match('/@(gmail|googlemail)\.com\s*$/i', (string) $u->email))->values();
 
-        $emptyOrigin = $users->filter(fn ($u) => trim((string) $u->origin_cpny_id) === ''
-            || trim((string) $u->origin_department_id) === '');
-
         $overview = collect(app(UserDataSyncController::class)->buildOverview()['rows'])->keyBy('id');
-        $origin = $emptyOrigin->map(function ($u) use ($overview) {
+        // listed when: NPK empty (look it up by name), origin empty, or origin differs from the Talenta record (matched by NPK or name)
+        $origin = $users->map(function ($u) use ($overview) {
             $o = $overview->get($u->id);
-            $s = $o ? $o['suggested'] : null;
-            $fillCo = trim((string) $u->origin_cpny_id) === '' ? ($s['origin_cpny_id'] ?? null) : null;
-            $fillDp = trim((string) $u->origin_department_id) === '' ? ($s['origin_department_id'] ?? null) : null;
+            $fill = $this->originFill($u, $o);
 
             return $u->toArray() + [
                 'talenta' => $o['talenta'] ?? null,
                 'talenta_via' => $o['via'] ?? null,
-                'fill_cpny' => $fillCo ?: null,
-                'fill_dept' => $fillDp ?: null,
-                'can_sync' => (bool) ($fillCo || $fillDp),
+                'fill_npk' => $fill['npk'] ?? null,
+                'fill_cpny' => $fill['origin_cpny_id'] ?? null,
+                'fill_dept' => $fill['origin_department_id'] ?? null,
+                'can_sync' => (bool) $fill,
+                'npk_empty' => trim((string) $u->npk) === '',
             ];
-        })->values();
+        })->filter(fn ($r) => $r['npk_empty']
+            || trim((string) $r['origin_cpny_id']) === '' || trim((string) $r['origin_department_id']) === ''
+            || $r['can_sync'])->values();
 
         return response()->json(['npk' => $npk, 'gmail' => $gmail, 'origin' => $origin]);
     }
 
-    /** Fill empty origin company/department from Talenta, for accounts matched to Talenta by NPK or by unique name. Never overwrites a filled value. */
+    /**
+     * What Sync would write for one account, from its Talenta match (by NPK or by name):
+     * the NPK only when empty (and not held by another account), origin company/department
+     * when empty or different from Talenta. The admin confirms each row in the modal first.
+     */
+    private function originFill($u, ?array $o): array
+    {
+        $s = $o['suggested'] ?? null;
+        if (!$s) {
+            return [];
+        }
+        $fill = [];
+        $newNpk = trim((string) ($s['npk'] ?? ''));
+        if (trim((string) $u->npk) === '' && $newNpk !== ''
+            && !User::where('npk', $newNpk)->where('id', '!=', $u->id)->exists()) {
+            $fill['npk'] = $newNpk;
+        }
+        foreach (['origin_cpny_id', 'origin_department_id'] as $f) {
+            if (!empty($s[$f]) && trim((string) $u->{$f}) !== $s[$f]) {
+                $fill[$f] = $s[$f];
+            }
+        }
+
+        return $fill;
+    }
+
+    /** Apply the Talenta values (see originFill) to the chosen accounts. */
     public function setupSyncOrigin(Request $request)
     {
         $request->validate(['ids' => 'required|array|min:1', 'ids.*' => 'integer']);
@@ -262,17 +288,7 @@ class UsersController extends Controller
         $done = 0;
 
         foreach (User::whereIn('id', $request->ids)->get() as $u) {
-            $o = $overview->get($u->id);
-            if (!$o || !$o['suggested']) {
-                continue;
-            }
-            $fill = [];
-            if (trim((string) $u->origin_cpny_id) === '' && !empty($o['suggested']['origin_cpny_id'])) {
-                $fill['origin_cpny_id'] = $o['suggested']['origin_cpny_id'];
-            }
-            if (trim((string) $u->origin_department_id) === '' && !empty($o['suggested']['origin_department_id'])) {
-                $fill['origin_department_id'] = $o['suggested']['origin_department_id'];
-            }
+            $fill = $this->originFill($u, $overview->get($u->id));
             if ($fill) {
                 $u->update($fill + ['updated_by' => $me]);
                 ++$done;

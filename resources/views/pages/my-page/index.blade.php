@@ -44,20 +44,18 @@
     @include('components.multidashboard._dsh-theme')
 
     <style>
-        /* Text size for the phone app. The desktop scale (100 / 112.5 / 125%, resources/css/additional-styles/text-size.css)
-           is kept as is here: Default 100%, Large 112.5%, Extra large 125%.
+        /* Text size for the phone app. It has its own, bigger scale than the desktop one
+           (resources/css/additional-styles/text-size.css is 100 / 112.5 / 125%) because Default was too small on many phones:
+           Default 112.5%, Large 125%, Extra large 140%.
            Everything here is in rem, so the root size scales text and spacing together (no CSS zoom). */
-        html:has(.mp-wrap) { font-size: 100%; }
-        html:has(.mp-wrap)[data-font="large"] { font-size: 112.5%; }
-        html:has(.mp-wrap)[data-font="xlarge"] { font-size: 125%; }
+        html:has(.mp-wrap) { font-size: 112.5%; }
+        html:has(.mp-wrap)[data-font="large"] { font-size: 125%; }
+        html:has(.mp-wrap)[data-font="xlarge"] { font-size: 140%; }
 
-        /* at the bigger sizes, keep long words and chip rows inside the screen */
-        html:has(.mp-wrap)[data-font="large"] .mp-wrap,
-        html:has(.mp-wrap)[data-font="xlarge"] .mp-wrap { overflow-wrap: anywhere; }
-        html:has(.mp-wrap)[data-font="large"] .ap-meta,
-        html:has(.mp-wrap)[data-font="xlarge"] .ap-meta,
-        html:has(.mp-wrap)[data-font="large"] #myActivityRoot tr.ma-r,
-        html:has(.mp-wrap)[data-font="xlarge"] #myActivityRoot tr.ma-r { row-gap: .5rem; }
+        /* keep long words and chip rows inside the screen (every size is bigger than the desktop default now) */
+        html:has(.mp-wrap) .mp-wrap { overflow-wrap: anywhere; }
+        html:has(.mp-wrap) .ap-meta,
+        html:has(.mp-wrap) #myActivityRoot tr.ma-r { row-gap: .5rem; }
 
         /* Header / button gradients follow the user's theme color (the --color-sky-* scale, swapped by html[data-accent]) */
         :root {
@@ -1100,6 +1098,10 @@
             }
 
             .dark .mp-wrap #approvalCardList>a span.truncate {
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+                overflow-wrap: anywhere;
                 color: #f1f5f9;
             }
 
@@ -1197,9 +1199,7 @@
                 font-weight: 600;
                 line-height: 1.35;
                 color: #0f172a;
-                display: -webkit-box;
-                -webkit-line-clamp: 2;
-                -webkit-box-orient: vertical;
+                display: block;
                 overflow: hidden;
             }
 
@@ -1223,7 +1223,7 @@
                 margin-left: auto;
                 background: transparent;
                 color: #94a3b8;
-                padding-right: 0 !important;
+                padding-right: .625rem !important;
             }
 
             #myActivityRoot tr.ma-r-doc[data-s="C"],
@@ -1265,7 +1265,7 @@
                 order: 2;
                 background: transparent;
                 color: #94a3b8;
-                padding-right: 0 !important;
+                padding-right: .625rem !important;
             }
 
             #myActivityRoot tr.ma-r-msg td:nth-child(6) {
@@ -1329,7 +1329,7 @@
                 margin-left: auto;
                 background: transparent;
                 color: #94a3b8;
-                padding-right: 0 !important;
+                padding-right: .625rem !important;
             }
 
             #myActivityRoot tr.ma-r-file .ma-ftile {
@@ -1579,9 +1579,8 @@
 
             .mp-wrap #approvalCardList>a .min-w-0>div:last-child.truncate {
                 white-space: normal;
-                display: -webkit-box;
-                -webkit-line-clamp: 2;
-                -webkit-box-orient: vertical;
+                overflow: visible;
+                text-overflow: clip;
                 color: #475569;
                 font-size: .75rem;
                 margin-top: .25rem;
@@ -2063,6 +2062,7 @@
 
             .mp-tile-t b {
                 font-size: .875rem;
+                white-space: normal;
                 font-weight: 700;
                 line-height: 1.2;
             }
@@ -2518,17 +2518,13 @@
             .mp-hstat b {
                 font-size: .9375rem;
                 font-weight: 800;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+                overflow-wrap: anywhere;
             }
 
             .mp-hstat small {
                 font-size: .625rem;
                 opacity: .85;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+                overflow-wrap: anywhere;
             }
         }
 
@@ -2834,9 +2830,8 @@
             }
 
             .mp-wrap .mp-tiles>.mp-tile .mp-tile-t b {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+                white-space: normal;
+                overflow-wrap: anywhere;
             }
 
             /* favourite apps: icon centred over the name, one small glass tile each */
@@ -2910,10 +2905,8 @@
             }
 
             .mp-wrap .mp-tile-fav .mp-tile-t b {
-                display: -webkit-box;
-                -webkit-line-clamp: 2;
-                -webkit-box-orient: vertical;
-                overflow: hidden;
+                display: block;
+                white-space: normal;   /* buttons do not wrap by default */
                 overflow-wrap: anywhere;
                 font-size: .6875rem;
                 line-height: 1.25;
@@ -3162,14 +3155,24 @@
                     radial-gradient(50% 26% at 100% 90%, color-mix(in srgb, var(--aur-3) 22%, transparent), transparent 72%);
             }
 
-            body:has(.mp-wrap) {
+            /* The glow is a fixed layer over the whole screen (html::before), not the body's background:
+               iOS ignores background-attachment: fixed, so a body background starts under the status bar and
+               scrolls, leaving the top band flat dark. The layer reaches the very top (viewport-fit=cover). */
+            html:has(.mp-wrap) {
                 background-color: var(--g-page);
-                background-attachment: fixed;
+            }
+
+            html:has(.mp-wrap)::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
                 background-image: var(--aur-bg);
             }
 
-            .dark body:has(.mp-wrap) {
-                background-image: var(--aur-bg);
+            body:has(.mp-wrap) {
+                background: transparent;
             }
 
             /* the frosted surfaces */
@@ -6707,9 +6710,7 @@
             font-weight: 800;
             line-height: 1.2;
             color: #0f172a;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            overflow-wrap: anywhere;
         }
 
         .dark .mp-trk-top b {
@@ -6722,9 +6723,7 @@
             font-weight: 600;
             letter-spacing: .02em;
             color: #94a3b8;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            overflow-wrap: anywhere;
         }
 
         .mp-trk-t small {
@@ -6732,10 +6731,7 @@
             font-size: .75rem;
             line-height: 1.4;
             color: #475569;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+            overflow-wrap: anywhere;
         }
 
         .dark .mp-trk-t small {
@@ -7255,16 +7251,14 @@
 
         .mp-app b {
             width: 100%;
+            white-space: normal;
             margin-top: auto;
             font-size: .6875rem;
             font-weight: 600;
             line-height: 1.25;
             color: #1e293b;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            overflow-wrap: anywhere;
+            display: block;
+            overflow-wrap: anywhere;   /* long menu names wrap onto more lines instead of being cut */
         }
 
         .dark .mp-app b {
@@ -7642,6 +7636,45 @@
             to {
                 transform: rotate(360deg);
             }
+        }
+
+        /* ===== Loading: a little dino walking (pixel sprite, two frames; coloured by the theme through a mask) ===== */
+        :root {
+            --mp-dino: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 14' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h6v1h-6zM10 1h1v1h-1zM12 1h4v1h-4zM10 2h6v1h-6zM10 3h6v1h-6zM10 4h3v1h-3zM0 5h1v1h-1zM10 5h4v1h-4zM0 6h1v1h-1zM9 6h5v1h-5zM15 6h1v1h-1zM0 7h2v1h-2zM7 7h7v1h-7zM0 8h3v1h-3zM6 8h8v1h-8zM1 9h14v1h-14zM2 10h13v1h-13zM3 11h11v1h-11zM5 12h2v1h-2zM9 12h2v1h-2zM5 13h2v1h-2zM26 0h6v1h-6zM26 1h1v1h-1zM28 1h4v1h-4zM26 2h6v1h-6zM26 3h6v1h-6zM26 4h3v1h-3zM16 5h1v1h-1zM26 5h4v1h-4zM16 6h1v1h-1zM25 6h5v1h-5zM31 6h1v1h-1zM16 7h2v1h-2zM23 7h7v1h-7zM16 8h3v1h-3zM22 8h8v1h-8zM17 9h14v1h-14zM18 10h13v1h-13zM19 11h11v1h-11zM21 12h2v1h-2zM25 12h2v1h-2zM25 13h2v1h-2z'/%3E%3C/svg%3E");
+        }
+
+        .mp-spin::after,
+        #myActivityRoot div.py-10[x-show$="Loading"]:not([style*="none"])::before,
+        .mp-ptr.busy i {
+            content: "";
+            display: block;
+            width: 3rem;
+            height: 2.625rem;
+            margin-inline: auto;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            transform: none !important;
+            background: var(--color-sky-700, #2563eb);
+            -webkit-mask: var(--mp-dino) 0 0 / 200% 100% no-repeat;
+            mask: var(--mp-dino) 0 0 / 200% 100% no-repeat;
+            animation: mpDino .45s steps(1, end) infinite;
+        }
+
+        .mp-ptr.busy i {
+            width: 1.5rem;
+            height: 1.3125rem;
+        }
+
+        @keyframes mpDino {
+            0% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+            50% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mp-spin::after,
+            #myActivityRoot div.py-10[x-show$="Loading"]::before,
+            .mp-ptr.busy i { animation: none; }
         }
 
         /* ===== Notification settings sheet ===== */
@@ -8062,9 +8095,7 @@
 
         .mp-dd-btn>span {
             min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            overflow-wrap: anywhere;
         }
 
         .mp-dd-btn svg {
@@ -8184,7 +8215,13 @@
                 const o = s.options[s.selectedIndex];
                 return (o ? o.textContent.trim() : '') || '\u2014';
             };
+            // a select that select2 turned into its own box: hide that box too, or the filter shows twice (it is added after the select, even later)
+            const hideS2 = s => {
+                if (!s.parentNode) return;
+                s.parentNode.querySelectorAll(':scope > .select2-container').forEach(c => c.style.setProperty('display', 'none', 'important'));
+            };
             const sync = (s, btn) => {
+                hideS2(s);
                 const t = labelOf(s);
                 if (btn._t !== t) {
                     btn._t = t;

@@ -474,7 +474,8 @@
                                                 data-desc="{{ $item->budget_activity_descr }}"
                                                 data-account="{{ $item->budget_account_id }}"
                                                 data-coa="{{ optional($item->budget_data)->account_descr }}"
-                                                data-bu="{{ $item->budget_business_unit_id }}">
+                                                data-bu="{{ $item->budget_business_unit_id }}"
+                                                data-perpost="{{ $item->budget_perpost }}">
 
                                                 <div class="flex items-center gap-2 text-sm">
 
@@ -533,6 +534,11 @@
                                                 <div class="my-3 border-t border-gray-200 dark:border-gray-700"></div>
 
                                                 <div class="space-y-1.5">
+
+                                                    <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                                                        <span>Budget Post</span>
+                                                        <span id="ttPerpost"></span>
+                                                    </div>
 
                                                     <div class="flex justify-between text-gray-600 dark:text-gray-400">
                                                         <span>Budget</span>
@@ -1681,6 +1687,7 @@
                     document.getElementById("ttAccount").innerText = account;
                     document.getElementById("ttCoa").innerText = coa;
                     document.getElementById("ttBU").innerText = bu;
+                    document.getElementById("ttPerpost").innerText = this.dataset.perpost || "-";
 
                     document.getElementById("ttBudget").innerText =
                         budget.toLocaleString("id-ID");

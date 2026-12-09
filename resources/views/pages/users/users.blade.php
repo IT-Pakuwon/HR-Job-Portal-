@@ -739,7 +739,7 @@
 
             <div id="setupSubOrigin" class="setup-pane relative hidden overflow-hidden">
                 <div class="flex items-center justify-between gap-3 px-5 py-2">
-                    <span class="text-xs text-gray-500">Sync only fills empty fields, and only for accounts matched to a Talenta row by NPK or by name ("name only").</span>
+                    <span class="text-xs text-gray-500">Lists accounts with an empty NPK, an empty origin, or an origin that differs from Talenta. Sync matches a Talenta row by NPK or by name ("name only") and asks you to confirm first.</span>
                     <button type="button" id="setupSyncBtn" disabled
                         class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40">
                         Sync from Talenta <span id="setupSyncCount"></span>
@@ -1576,9 +1576,10 @@
                         (r.can_sync ? `<input type="checkbox" class="setup-sel" value="${d}">` : '') },
                     { data: 'id', render: (d, t, r) => {
                         if (t !== 'display') return d;
-                        return r.can_sync
-                            ? `<div class="ul-act"><button type="button" class="setup-sync-one ul-btn sync" data-id="${d}" title="Sync from Talenta"><i class="fas fa-cloud-arrow-down"></i></button></div>`
-                            : '';
+                        // Edit is always there so origin company / department / NPK can be set by hand
+                        return `<div class="ul-act">`
+                            + (r.can_sync ? `<button type="button" class="setup-sync-one ul-btn sync" data-id="${d}" title="Sync from Talenta"><i class="fas fa-cloud-arrow-down"></i></button>` : '')
+                            + `<button type="button" class="editAppBtn ul-btn edit" data-id="${d}" title="Set NPK / origin company / department"><i class="fas fa-pen"></i></button></div>`;
                     } },
                     { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
                     { data: 'username', className: 'no-pointer ul-muted' },
@@ -1591,7 +1592,7 @@
                         return t === 'display' ? ulEsc(txt) + (r.talenta_via === 'name' ? ' <span class="ul-tag other">name only</span>' : '') : txt;
                     } },
                     { data: 'fill_cpny', className: 'no-pointer', render: (d, t, r) => {
-                        const txt = [r.fill_cpny, r.fill_dept].filter(Boolean).join(' / ');
+                        const txt = [r.fill_npk ? 'NPK ' + r.fill_npk : '', r.fill_cpny, r.fill_dept].filter(Boolean).join(' / ');
                         return t === 'display' ? (txt ? `<span class="ul-tag npk">${ulEsc(txt)}</span>` : '<span class="ul-muted">—</span>') : txt;
                     } }
                 ]
@@ -1652,12 +1653,33 @@
             }
 
             function setupSync(ids) {
+                // Verification modal: show who each account is matched to, so the admin confirms it is the same person
+                const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                const rows = (setupData.origin || []).filter(x => ids.includes(x.id));
+                const body = rows.map(x => {
+                    const t = x.talenta || {};
+                    const sameName = norm(t.name) === norm(x.name);
+                    const via = x.talenta_via === 'name'
+                        ? '<span style="color:#b45309">name only</span>' : 'NPK';
+                    // "OLD → NEW" when an existing value changes, just NEW when it was empty
+                    const chg = (cur, nw) => nw ? (cur ? '<s style="color:#9ca3af">' + ulEsc(cur) + '</s> → ' : '') + '<b>' + ulEsc(nw) + '</b>' : '';
+                    const fill = [x.fill_npk ? 'NPK <b>' + ulEsc(x.fill_npk) + '</b>' : '', chg(x.origin_cpny_id, x.fill_cpny), chg(x.origin_department_id, x.fill_dept)]
+                        .filter(Boolean).join(' / ');
+                    return `<tr style="border-top:1px solid #e5e7eb">
+                        <td style="padding:6px 8px"><b>${ulEsc(x.name)}</b><br><small style="color:#6b7280">${ulEsc(x.username)}${x.npk ? ' · ' + ulEsc(x.npk) : ''}</small></td>
+                        <td style="padding:6px 8px">${ulEsc(t.name || '')}${sameName ? '' : ' <span style="color:#b91c1c">(different)</span>'}<br><small style="color:#6b7280">${ulEsc(t.npk || '')} · ${via}</small></td>
+                        <td style="padding:6px 8px">${fill}</td></tr>`;
+                }).join('');
                 Swal.fire({
-                    title: 'Sync from Talenta?',
-                    text: ids.length + ' account(s): empty origin company/department will be filled from Talenta. Filled values are kept.',
+                    title: 'Is this the same person?',
+                    width: 760,
+                    html: `<div style="text-align:left;font-size:.85rem;margin-bottom:8px">Check each account against its Talenta record. An empty NPK is filled; origin company / department are filled or replaced when different from Talenta.</div>
+                        <div style="max-height:340px;overflow:auto"><table style="width:100%;text-align:left;font-size:.8rem;border-collapse:collapse">
+                        <thead><tr style="color:#6b7280"><th style="padding:6px 8px">Account</th><th style="padding:6px 8px">Talenta</th><th style="padding:6px 8px">Will fill</th></tr></thead>
+                        <tbody>${body}</tbody></table></div>`,
                     icon: 'question',
                     showCancelButton: true,
-                    confirmButtonText: 'Sync'
+                    confirmButtonText: 'Yes, sync ' + rows.length
                 }).then(r => {
                     if (!r.isConfirmed) return;
                     $.ajax({

@@ -328,7 +328,8 @@
                                                             data-desc="{{ $d->budget_activity_descr ?: $d->budget_activity_id ?: '-' }}"
                                                             data-account="{{ $d->budget_account_id ?: '-' }}"
                                                             data-coa="{{ optional($budgetData)->account_descr ?: '-' }}"
-                                                            data-bu="{{ $d->budget_business_unit_id ?: '-' }}">
+                                                            data-bu="{{ $d->budget_business_unit_id ?: '-' }}"
+                                                            data-perpost="{{ $d->budget_perpost }}">
 
                                                             <div class="flex flex-wrap items-center gap-2 text-sm">
                                                                 @if (!empty($d->budget_department_fin_id))
@@ -418,6 +419,11 @@
                                         <div class="my-3 border-t border-gray-200 dark:border-gray-700"></div>
 
                                         <div class="space-y-1.5">
+                                            <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                                                <span>Budget Post</span>
+                                                <span id="ttPerpost"></span>
+                                            </div>
+
                                             <div class="flex justify-between text-gray-600 dark:text-gray-400">
                                                 <span>Budget</span>
                                                 <span id="ttBudget"></span>
@@ -1067,6 +1073,7 @@
             $('#ttAccount').text($el.data('account') || '-');
             $('#ttCoa').text($el.data('coa') || '-');
             $('#ttBU').text($el.data('bu') || '-');
+            $('#ttPerpost').text($el.data('perpost') || '-');
 
             $('#ttBudget').text(formatBudgetNumber($el.data('budget')));
             $('#ttAdditional').text(formatBudgetNumber($el.data('additional')));
