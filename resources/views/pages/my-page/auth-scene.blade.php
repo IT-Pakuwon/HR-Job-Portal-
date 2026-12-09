@@ -198,7 +198,7 @@ html[data-t=night] .pmoon{opacity:1;transform:none}
 :root{--sh:clamp(215px,30vh,280px)}
 .stage{position:absolute;left:0;right:0;bottom:0;height:var(--sh);overflow-x:clip;overflow-y:visible}
 .main{position:relative;z-index:2;padding-bottom:calc(var(--sh) * 1.3 + 1rem)}
-@media (max-height:880px){.stage{position:relative}.main{padding-bottom:1rem}}
+@media (max-height:960px){.stage{position:relative}.main{padding-bottom:1rem}}
 @media (max-height:700px){.bub span{display:none}}
 .main{padding:1.5rem 1rem 1rem}
 .card{padding:34px 22px 28px}
@@ -220,6 +220,8 @@ html[data-t=night] .pmoon{opacity:1;transform:none}
 .meter[data-s="4"] span{background:#22c55e}
 .hint{margin:0 4px 16px;min-height:1em;font-size:12px;color:var(--muted)}
 .hint.good{color:#16a34a}.hint.bad{color:#dc2626}
+/* roomier on tall phones */
+@media (min-height:760px){.main{padding-left:.75rem;padding-right:.75rem}.card{max-width:30rem;padding:40px 26px 34px}.brand{font-size:36px}.head{margin-bottom:34px}.fl{margin-bottom:18px}.fl input{height:76px;font-size:17px;padding-top:28px;padding-left:64px}.fl label{left:64px;font-size:16px}.fl svg.ic{width:38px;height:38px;margin-top:-19px;left:16px}.row{font-size:15px;margin:26px 2px 28px}.go{height:68px;font-size:19px;border-radius:22px}.walker{--ww:clamp(96px,21vw,124px)}.lead{font-size:15px}.title{font-size:24px}}
 @media (max-height:700px){.main{padding-top:1rem}.card{padding:24px 18px 20px}.head{margin-bottom:18px}.fl input{height:62px}}
 
 </style>
