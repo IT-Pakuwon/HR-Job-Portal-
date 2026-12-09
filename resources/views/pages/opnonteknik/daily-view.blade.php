@@ -257,7 +257,7 @@
                                                 </th>
                                             </template>
                                             <th>Actual</th>
-                                            <template x-if="g.emp_type === 'Outsource'"><th>Existing</th></template>
+                                            <template x-if="g.emp_type === 'Outsource'"><th>Contract</th></template>
                                             <template x-if="g.emp_type === 'Outsource'"><th>Diff</th></template>
                                             <th>Comment</th>
                                         </tr>
@@ -345,6 +345,19 @@
                 </div>
 
                 {{-- Total Lot + Statistik Lama Parkir --}}
+                <section x-show="active === 'sec-stat'" class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-gray-200 bg-white px-5 py-3.5 shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><i class="fa-solid fa-square-parking"></i></span>
+                    <div class="min-w-0">
+                        <h2 class="text-base font-bold text-gray-800 dark:text-gray-100">Total Lot Parkir</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400" x-text="d.day.type + ' lot'"></p>
+                    </div>
+                    <div class="ml-auto flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                        <template x-for="v in [['Car', d.report.lot_car], ['Motorcycle', d.report.lot_motorcycle], ['Box / Truck', d.report.lot_truck]]" :key="v[0]">
+                            <span class="text-gray-500 dark:text-gray-400"><span x-text="v[0]"></span> <b class="ml-1 tabular-nums text-gray-900 dark:text-gray-100" x-text="show(v[1])"></b></span>
+                        </template>
+                        <span class="border-l border-gray-200 pl-6 font-semibold text-gray-500 dark:border-white/10 dark:text-gray-400">Total Lot <b class="ml-1 text-lg tabular-nums text-gray-900 dark:text-gray-100" x-text="show(lot())"></b></span>
+                    </div>
+                </section>
                 <section id="sec-stat" x-show="active === 'sec-stat'" class="scroll-mt-20 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                     <header class="flex flex-wrap items-center gap-3 px-5 py-3 dark:border-white/[0.06]" :class="!shut.stat && 'border-b border-gray-100'">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-300"><i class="fa-solid fa-clock"></i></span><h2 class="text-base font-bold text-gray-800 dark:text-gray-100">Statistik Lama Parkir</h2>

@@ -265,12 +265,12 @@
                 </div>
             </div>
             {{-- Detail Parking Registration --}}
-            <div class="mt-6 rounded-xl bg-white p-4 dark:bg-gray-800">
-                <div class="mb-4 flex items-center justify-between border-b border-gray-200 pb-3 dark:border-gray-700">
-                    <h2 class="text-base font-extrabold text-gray-800 dark:text-white">
+            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gray-800">
+                <header class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-[8px] dark:border-gray-700 dark:bg-gray-700">
+                    <h2 class="flex min-h-[2.25rem] items-center text-sm font-bold text-gray-800 dark:text-gray-100">
                         Parking Registration Detail
                     </h2>
-                </div>
+                </header>
 
                 @php
                     $isChangeNopol = strtoupper((string) $parkingRegistration->parking_type) === 'CHANGENOPOL';
@@ -278,73 +278,73 @@
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
-                        <thead class="border-b bg-gray-50 text-gray-600 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                        <thead class="border-b border-gray-200 bg-gray-50 text-gray-700 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
                             <tr>
-                                <th class="px-3 py-2">No</th>
-                                <th class="px-3 py-2">Name</th>
+                                <th class="p-3 font-semibold">No</th>
+                                <th class="p-3 font-semibold">Name</th>
 
                                 @if ($isChangeNopol)
-                                    <th class="px-3 py-2">No Polisi Lama</th>
-                                    <th class="px-3 py-2">Jenis Lama</th>
-                                    <th class="px-3 py-2">No Polisi Baru</th>
-                                    <th class="px-3 py-2">Jenis Kendaraan Baru</th>
+                                    <th class="p-3 font-semibold">No Polisi Lama</th>
+                                    <th class="p-3 font-semibold">Jenis Lama</th>
+                                    <th class="p-3 font-semibold">No Polisi Baru</th>
+                                    <th class="p-3 font-semibold">Jenis Kendaraan Baru</th>
                                 @else
-                                    <th class="px-3 py-2">No Polisi</th>
-                                    <th class="px-3 py-2">Jenis Kendaraan</th>
+                                    <th class="p-3 font-semibold">No Polisi</th>
+                                    <th class="p-3 font-semibold">Jenis Kendaraan</th>
                                 @endif
 
-                                <th class="px-3 py-2">Start Date</th>
-                                <th class="px-3 py-2">End Date</th>
-                                <th class="px-3 py-2">STNK</th>
-                                <th class="px-3 py-2">ID Card</th>
-                                <th class="px-3 py-2">Bukti Bayar</th>
+                                <th class="p-3 font-semibold">Start Date</th>
+                                <th class="p-3 font-semibold">End Date</th>
+                                <th class="p-3 font-semibold">STNK</th>
+                                <th class="p-3 font-semibold">ID Card</th>
+                                <th class="p-3 font-semibold">Bukti Bayar</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @forelse ($parkingRegistrationDetail as $i => $d)
                                 <tr class="border-b border-gray-100 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700">
-                                    <td class="px-3 py-2">{{ $i + 1 }}</td>
-                                    <td class="px-3 py-2 font-semibold">{{ $d->nama ?: '-' }}</td>
+                                    <td class="p-3">{{ $i + 1 }}</td>
+                                    <td class="p-3 font-semibold">{{ $d->nama ?: '-' }}</td>
 
                                     @if ($isChangeNopol)
-                                        <td class="px-3 py-2">
+                                        <td class="p-3">
                                             {{ $d->nopol_lama ?: '-' }}
                                         </td>
 
-                                        <td class="px-3 py-2">
+                                        <td class="p-3">
                                             {{ $d->jenis_lama ?: '-' }}
                                         </td>
 
-                                        <td class="px-3 py-2 font-semibold text-indigo-600">
+                                        <td class="p-3 font-semibold text-indigo-600">
                                             {{ $d->nopol ?: '-' }}
                                         </td>
 
-                                        <td class="px-3 py-2 font-semibold text-indigo-600">
+                                        <td class="p-3 font-semibold text-indigo-600">
                                             {{ $d->jenis_kendaraan ?: '-' }}
                                         </td>
                                     @else
-                                        <td class="px-3 py-2">
+                                        <td class="p-3">
                                             {{ $d->nopol ?: '-' }}
                                         </td>
 
-                                        <td class="px-3 py-2">
+                                        <td class="p-3">
                                             {{ $d->jenis_kendaraan ?: '-' }}
                                         </td>
                                     @endif
 
-                                    <td class="px-3 py-2">
+                                    <td class="p-3">
                                         {{ $d->startdate ? \Carbon\Carbon::parse($d->startdate)->format('d M Y') : '-' }}
                                     </td>
 
-                                    <td class="px-3 py-2">
+                                    <td class="p-3">
                                         {{ $d->enddate ? \Carbon\Carbon::parse($d->enddate)->format('d M Y') : '-' }}
                                     </td>
 
-                                    <td class="px-3 py-2">
+                                    <td class="p-3">
                                         @if ($d->attach_stnk_url)
                                             <a href="{{ $d->attach_stnk_url }}" target="_blank"
-                                                class="font-medium text-indigo-600 hover:underline">
+                                                class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                                                 📎 View
                                             </a>
                                         @else
@@ -352,10 +352,10 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-3 py-2">
+                                    <td class="p-3">
                                         @if ($d->attach_idcard_url)
                                             <a href="{{ $d->attach_idcard_url }}" target="_blank"
-                                                class="font-medium text-indigo-600 hover:underline">
+                                                class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                                                 📎 View
                                             </a>
                                         @else
@@ -363,10 +363,10 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-3 py-2">
+                                    <td class="p-3">
                                         @if ($d->attach_bukti_bayar_url)
                                             <a href="{{ $d->attach_bukti_bayar_url }}" target="_blank"
-                                                class="font-medium text-indigo-600 hover:underline">
+                                                class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                                                 📎 View
                                             </a>
                                         @else

@@ -70,3 +70,8 @@ CREATE TABLE IF NOT EXISTS tr_pkr_daily_equipment (
     remark varchar(500)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_tr_pkr_daily_equipment ON tr_pkr_daily_equipment (report_id, equipment_id);
+
+-- Total Lot Parkir per vehicle type (Total Lot = Car + Motorcycle + Box/Truck, saved into lot_weekday / lot_weekend by day type)
+ALTER TABLE tr_pkr_daily ADD COLUMN IF NOT EXISTS lot_car int;
+ALTER TABLE tr_pkr_daily ADD COLUMN IF NOT EXISTS lot_motorcycle int;
+ALTER TABLE tr_pkr_daily ADD COLUMN IF NOT EXISTS lot_truck int;

@@ -1830,6 +1830,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/editdaily-parking/{eid}', [App\Http\Controllers\OpNonTeknikDailyController::class, 'edit'])->name('opnonteknik.daily.edit');
         Route::get('/viewdaily-parking/{eid}', [App\Http\Controllers\OpNonTeknikDailyController::class, 'show'])->name('opnonteknik.daily.view');
         Route::controller(App\Http\Controllers\OpNonTeknikDailyController::class)->prefix('operation-non-teknik/daily')->group(function () {
+            Route::get('/check', 'check')->name('opnonteknik.daily.check');
             Route::get('/data', 'data')->name('opnonteknik.daily.data');
             Route::get('/list', 'list')->name('opnonteknik.daily.list');
             Route::get('/pdf/{eid}', 'pdf')->name('opnonteknik.daily.pdf');

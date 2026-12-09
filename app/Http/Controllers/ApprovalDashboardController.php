@@ -68,7 +68,7 @@ class ApprovalDashboardController extends Controller
         '/showticket' => ['pgsql5', 'tr_ticket'],
         '/showoprtekticket' => ['pgsql5', 'tr_ticket'],
         '/showparkingregistration' => ['pgsql5', 'tr_parking_registration'],
-        '/viewdaily-parking' => ['pgsql5', 'tr_pkr_daily'],
+        '/viewdaily-parking' => ['pgsql7', 'tr_pkr_daily'],
         '/showbookingcar' => ['pgsql5', 'tr_booking_car'],
         '/showvouchertaxi' => ['pgsql5', 'tr_voucher_taxi'],
         '/showtransfervp' => ['pgsql5', 'tr_vpl_transfer'],
@@ -903,7 +903,7 @@ class ApprovalDashboardController extends Controller
         try {
             $dpkrDocids = $docids->filter(fn ($id) => str_starts_with($id, 'DPKR'))->values();
             foreach ($dpkrDocids->chunk(1200) as $chunk) {
-                $rows = DB::connection('pgsql5')->table('tr_pkr_daily')
+                $rows = DB::connection('pgsql7')->table('tr_pkr_daily')
                     ->whereIn('doc_no', $chunk->all())
                     ->select('id', 'report_date as docdate', 'cpny_id as cpnyid', 'department_id as departementid', 'doc_no as docid', 'created_by as created_user',
                         DB::raw("'Daily Parking ' || department_id || ' ' || report_date as infohd"))

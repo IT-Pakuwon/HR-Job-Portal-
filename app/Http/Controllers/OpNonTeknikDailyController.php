@@ -20,7 +20,7 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikDailyController extends Controller
 {
-    private const CONN = 'pgsql5';
+    private const CONN = 'pgsql7';
 
     /** Tabs of the page: department_id => label. More departments can be added here later. */
     private const DEPARTMENTS = ['CARPARK' => 'Car Park'];
@@ -155,15 +155,19 @@ class OpNonTeknikDailyController extends Controller
         }
 
         try {
-            return Cache::remember("opnt_vps_valet:{$place}:{$date}", now()->addMinutes(5), function () use ($place, $date) {
+            return Cache::remember("opnt_vps_valet2:{$place}:{$date}", now()->addMinutes(5), function () use ($place, $date) {
                 $rows = app(\App\Services\BigQueryService::class)->query(
-                    'SELECT COUNTIF(checkin_date = DATE(@d)) AS qty, IFNULL(SUM(IF(payment_date = DATE(@d), CAST(paid_amount AS FLOAT64), 0)), 0) AS amount
+                    'SELECT COUNTIF(checkin_date = DATE(@d)) AS qty,
+                            IFNULL(SUM(IF(payment_date = DATE(@d), CAST(service_amount AS FLOAT64), 0)), 0) AS amount,
+                            IFNULL(SUM(IF(payment_date = DATE(@d), CAST(parking_amount AS FLOAT64), 0)), 0) AS parking,
+                            IFNULL(SUM(IF(payment_date = DATE(@d), CAST(lost_ticket_amount AS FLOAT64), 0)), 0) AS lost
                      FROM `ifca-pkwjakarta.valet_parking.valet_parking_valets_src`
                      WHERE places_id = @p AND deleted_at IS NULL AND TRIM(status) <> \'CANCEL\' AND (checkin_date = DATE(@d) OR payment_date = DATE(@d))',
                     ['d' => $date, 'p' => $place]
                 );
 
-                return ['place' => $place, 'qty' => (int) ($rows[0]['qty'] ?? 0), 'amount' => round((float) ($rows[0]['amount'] ?? 0))];
+                return ['place' => $place, 'qty' => (int) ($rows[0]['qty'] ?? 0), 'amount' => round((float) ($rows[0]['amount'] ?? 0)),
+                    'parking' => round((float) ($rows[0]['parking'] ?? 0)), 'lost' => round((float) ($rows[0]['lost'] ?? 0))];
             });
         } catch (\Throwable $e) {
             Log::warning('Daily Parking: VPS valet lookup failed', ['company' => $cpny, 'date' => $date, 'error' => $e->getMessage()]);
@@ -206,11 +210,37 @@ class OpNonTeknikDailyController extends Controller
     }
 
     /** Add: a blank report for today (/createdaily-parking). */
-    public function create()
+    public function create(Request $request)
     {
         $this->authorizeAccess();
 
-        return $this->formView(null);
+        return $this->formView(null, null, (string) $request->query('cpny', ''));
+    }
+
+    /**
+     * Before the Add page opens: which of the user's companies already have a live report for the report date (H-1).
+     * One report per company + department + day, so a company that has one cannot be added again.
+     */
+    public function check()
+    {
+        $this->authorizeAccess();
+        $date = $this->maxDate();
+        $dept = array_key_first(self::DEPARTMENTS);
+        $ok = $this->withMasters();
+        $companies = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true))->values();
+        $reports = $this->db()->table('tr_pkr_daily')->where(['department_id' => $dept, 'report_date' => $date])
+            ->whereIn('cpny_id', $companies->pluck('cpny_id'))->whereNotIn('status', ['X', 'R'])->get()->keyBy('cpny_id');
+
+        return response()->json([
+            'date' => $date,
+            'companies' => $companies->map(function ($c) use ($reports) {
+                $r = $reports[$c->cpny_id] ?? null;
+
+                return ['cpny_id' => $c->cpny_id, 'cpny_name' => $c->cpny_name, 'report' => $r ? [
+                    'doc_no' => $r->doc_no, 'status' => $r->status, 'status_name' => self::STATUS[$r->status] ?? $r->status, 'eid' => Hashids::encode($r->id),
+                ] : null];
+            })->values(),
+        ]);
     }
 
     /** Edit / view one report (/editdaily-parking/{eid}). */
@@ -287,13 +317,17 @@ class OpNonTeknikDailyController extends Controller
         ])->setPaper('a4', 'portrait')->stream("daily_parking_{$report->doc_no}.pdf");
     }
 
-    private function formView(?int $reportId, ?string $keepCompany = null)
+    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '')
     {
         $ok = $this->withMasters();
+        $list = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true) || $c->cpny_id === $keepCompany)->values();
+        if ($firstCompany !== '') {
+            $list = $list->sortBy(fn ($c) => $c->cpny_id === $firstCompany ? 0 : 1)->values();   // the company picked on the list opens first
+        }
 
         return view('pages.opnonteknik.daily-form', [
             'departments' => self::DEPARTMENTS,
-            'companies' => $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true) || $c->cpny_id === $keepCompany)->values(),
+            'companies' => $list,
             'maxDate' => $this->maxDate(),
             'reportId' => $reportId,
         ]);
@@ -383,7 +417,7 @@ class OpNonTeknikDailyController extends Controller
 
         // ---- Quantity / Income (Types with their Sub Types)
         $saved = $rid ? $this->db()->table('tr_pkr_daily_value')->where('report_id', $rid)->pluck('value', 'type_id') : collect();
-        // Valet > Reguler comes from VPS; it fills an empty item of a new report or a Draft of today (the user can still change it)
+        // Valet > Regular / Casual Regular Valet / Lost Ticket Valet come from VPS; it fills an empty item of a new report or a Draft of today (the user can still change it)
         // (the read-only page and the PDF pass view=1: they show the saved figures, so the slow BigQuery call is skipped)
         $vps = $request->boolean('view') ? null : $this->valetFromVps($cpny, $date);
         $prefill = ! $report && $date <= $this->maxDate();
@@ -425,7 +459,7 @@ class OpNonTeknikDailyController extends Controller
                 'eid' => Hashids::encode($report->id), 'note' => $this->lastNote($report->doc_no, $report->status),
                 'can_note' => $report->status !== 'D' && $this->isApprover($report->doc_no),   // approvers write notes (Notes tab)
                 'can_act' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
-                'lot_weekday' => $report->lot_weekday, 'lot_weekend' => $report->lot_weekend,                'created_by' => $report->created_by, 'created_at' => $report->created_at,
+                'lot_weekday' => $report->lot_weekday, 'lot_weekend' => $report->lot_weekend, 'lot_car' => $report->lot_car ?? null, 'lot_motorcycle' => $report->lot_motorcycle ?? null, 'lot_truck' => $report->lot_truck ?? null,                'created_by' => $report->created_by, 'created_at' => $report->created_at,
                 'is_creator' => $report->created_by === Auth::user()->username,   // only the creator uploads attachments
                 'updated_by' => $report->updated_by ?? $report->created_by, 'updated_at' => $report->updated_at ?? $report->created_at, 'version' => (string) ($report->updated_at ?? $report->created_at),
             ] : null,
@@ -445,11 +479,14 @@ class OpNonTeknikDailyController extends Controller
         $out = [];
         foreach ($rows->whereNull('parent_id') as $h) {
             $items = $rows->where('parent_id', $h->id)->map(function ($i) use ($saved, $vps, $vpsKey, $prefill) {
-                $fromVps = $i->auto_source === 'VPS_VALET' && $vps && ! isset($vps['error']) ? $vps[$vpsKey] : null;
+                // Quantity: vehicles in. Income: Regular = service amount, Casual Regular Valet = parking amount, Lost Ticket Valet = lost ticket amount
+                $key = $vpsKey === 'qty' ? ($i->auto_source === 'VPS_VALET' ? 'qty' : null)
+                    : ['VPS_VALET' => 'amount', 'VPS_VALET_PARKING' => 'parking', 'VPS_VALET_LOST' => 'lost'][$i->auto_source] ?? null;
+                $fromVps = $key && $vps && ! isset($vps['error']) ? ($vps[$key] ?? null) : null;
 
                 return [
                     'id' => $i->id, 'name' => $i->type_name, 'is_auto' => (bool) $i->is_auto,
-                    'vps' => $i->auto_source === 'VPS_VALET',          // this item is pulled from VPS
+                    'vps' => $key !== null,                            // this item is pulled from VPS
                     'auto_value' => $fromVps,                           // what VPS says for the day (null when unavailable)
                     'value' => isset($saved[$i->id]) ? (float) $saved[$i->id] : (($prefill && $fromVps !== null) ? $fromVps : ''),
                 ];
@@ -473,6 +510,7 @@ class OpNonTeknikDailyController extends Controller
         $request->validate([
             'lot_weekday' => ['nullable', 'integer', 'min:0'],
             'lot_weekend' => ['nullable', 'integer', 'min:0'],
+            'lot_car' => ['nullable', 'integer', 'min:0'], 'lot_motorcycle' => ['nullable', 'integer', 'min:0'], 'lot_truck' => ['nullable', 'integer', 'min:0'],
             'manpower' => ['array'], 'manpower.*.position_id' => ['required', 'integer'], 'manpower.*.shift_id' => ['required', 'integer'], 'manpower.*.qty' => ['required', 'integer', 'min:0'],
             'notes' => ['array'], 'notes.*.position_id' => ['required', 'integer'], 'notes.*.remark' => ['nullable', 'string', 'max:500'], 'notes.*.existing' => ['nullable', 'integer', 'min:0'],
             'values' => ['array'], 'values.*.type_id' => ['required', 'integer'], 'values.*.value' => ['required', 'numeric', 'min:0'],
@@ -487,14 +525,28 @@ class OpNonTeknikDailyController extends Controller
         $okType = $this->db()->table('ms_parking_type')->where('cpny_id', $cpny)->whereNotNull('parent_id')->pluck('id')->all();
         $okEq = $this->db()->table('ms_pk_equipment')->where(['cpny_id' => $cpny, 'department_id' => $dept])->pluck('id')->all();
         $okBucket = array_column(self::BUCKETS, 'code');
-        $bad = fn ($list, $key, $allowed) => collect($list)->contains(fn ($r) => ! in_array($r[$key], $allowed));
-        if ($bad($request->input('manpower', []), 'position_id', $okPos) || $bad($request->input('manpower', []), 'shift_id', $okShift)
-            || $bad($request->input('notes', []), 'position_id', $okPos) || $bad($request->input('values', []), 'type_id', $okType)
-            || $bad($request->input('stat', []), 'type_id', $okType) || $bad($request->input('stat', []), 'bucket', $okBucket)
-            || $bad($request->input('equipment', []), 'equipment_id', $okEq)) {
-            throw ValidationException::withMessages(['_' => 'The form is out of date. Reload the page and try again.']);
-        }
+        // rows whose master row is gone (removed / switched off in Master Setup after the form was opened) are skipped, never written;
+        // the user is told how many. Ids of another company are dropped the same way.
+        $skipped = 0;
+        $keep = function (string $list, array $rules) use ($request, &$skipped) {
+            $rows = collect($request->input($list, []));
+            $kept = $rows->filter(function ($r) use ($rules) {
+                foreach ($rules as $key => $allowed) {
+                    if (! in_array($r[$key] ?? null, $allowed)) {
+                        return false;
+                    }
+                }
 
+                return true;
+            })->values()->all();
+            $skipped += $rows->count() - count($kept);
+            $request->merge([$list => $kept]);
+        };
+        $keep('manpower', ['position_id' => $okPos, 'shift_id' => $okShift]);
+        $keep('notes', ['position_id' => $okPos]);
+        $keep('values', ['type_id' => $okType]);
+        $keep('stat', ['type_id' => $okType, 'bucket' => $okBucket]);
+        $keep('equipment', ['equipment_id' => $okEq]);
         if ($submit) {
             $missing = $this->missingForSubmit($request, $cpny, $dept, $date);
             if ($missing !== null) {
@@ -505,8 +557,19 @@ class OpNonTeknikDailyController extends Controller
         $user = Auth::user()->username;
         [$rid, $docNo] = DB::connection(self::CONN)->transaction(function () use ($request, $cpny, $dept, $date, $user) {
             $db = $this->db();
-            $header = ['lot_weekday' => $request->input('lot_weekday') === '' ? null : $request->input('lot_weekday'), 'lot_weekend' => $request->input('lot_weekend') === '' ? null : $request->input('lot_weekend')];
+            $lotParts = [];
+            foreach (['lot_car', 'lot_motorcycle', 'lot_truck'] as $k) {
+                $v = $request->input($k);
+                $lotParts[$k] = ($v === null || $v === '') ? null : (int) $v;
+            }
+            $lotTotal = in_array(null, $lotParts, true) ? null : array_sum($lotParts);   // Total Lot = Car + Motorcycle + Box/Truck
+            $isWeekend = $this->dayInfo($date)['type'] === 'Weekend';
+            $header = $lotParts + ['lot_weekday' => $isWeekend ? null : $lotTotal, 'lot_weekend' => $isWeekend ? $lotTotal : null];
             $existing = $db->table('tr_pkr_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date])->whereNotIn('status', ['X', 'R'])->lockForUpdate()->first();
+            // one report per company + department + day: the Add page cannot create a second one, the Draft is edited instead
+            if ($existing && $request->boolean('is_new')) {
+                throw ValidationException::withMessages(['_' => 'A report for this date already exists ('.$existing->doc_no.'). Open it from the list and edit it.']);
+            }
             if ($existing && $existing->status !== 'D') {
                 throw ValidationException::withMessages(['_' => 'This report is already '.strtolower(self::STATUS[$existing->status]).' and can no longer be changed.']);
             }
@@ -524,7 +587,12 @@ class OpNonTeknikDailyController extends Controller
                 $db->table('tr_pkr_daily')->where('id', $rid)->update($header + ['updated_by' => $user, 'updated_at' => now()]);
             } else {
                 $docNo = $this->nextDocNo($date);
-                $rid = $db->table('tr_pkr_daily')->insertGetId($header + ['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()]);
+                try {
+                    $rid = $db->table('tr_pkr_daily')->insertGetId($header + ['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()]);
+                } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+                    // someone saved the same company + day at the same moment (one report per day)
+                    throw ValidationException::withMessages(['_' => 'A report for this date was just created by someone else. Open it from the list and edit it.']);
+                }
             }
 
             foreach (['tr_pkr_daily_manpower', 'tr_pkr_daily_manpower_note', 'tr_pkr_daily_value', 'tr_pkr_daily_stat', 'tr_pkr_daily_equipment'] as $t) {
@@ -568,7 +636,7 @@ class OpNonTeknikDailyController extends Controller
             $this->mailFirstApprover($docNo, $cpny, $dept, $date, $user, Hashids::encode($rid));
         }
 
-        return response()->json(['ok' => true, 'id' => $rid, 'eid' => Hashids::encode($rid), 'doc_no' => $docNo, 'status' => $status]);
+        return response()->json(['ok' => true, 'id' => $rid, 'eid' => Hashids::encode($rid), 'doc_no' => $docNo, 'status' => $status, 'skipped' => $skipped]);
     }
 
     /** Server-side twin of the form's step checks: every box of the report must be filled. Returns a message, or null when complete. */
@@ -613,8 +681,7 @@ class OpNonTeknikDailyController extends Controller
             }
         }
 
-        $lot = $this->dayInfo($date)['type'] === 'Weekend' ? 'lot_weekend' : 'lot_weekday';
-        if (blank($request->input($lot))) {
+        if (blank($request->input('lot_car')) || blank($request->input('lot_motorcycle')) || blank($request->input('lot_truck'))) {
             $miss['Total Lot Parkir']++;
         }
 

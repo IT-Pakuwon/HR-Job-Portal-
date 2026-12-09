@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class OpNonTeknikController extends Controller
 {
-    private const CONN = 'pgsql5';
+    private const CONN = 'pgsql7';
 
     /**
      * Master definitions for Master Setup. One generic list/add/edit/switch endpoint serves all of them.
@@ -46,7 +46,7 @@ class OpNonTeknikController extends Controller
                     ['name' => 'parent_id', 'label' => 'Parent Type', 'type' => 'select', 'lookup' => 'type', 'headers_only' => true],
                     ['name' => 'type_name', 'label' => 'Name', 'type' => 'text', 'required' => true, 'max' => 100, 'unique_with' => ['cpny_id', 'section', 'parent_id']],
                     ['name' => 'is_auto', 'label' => 'Auto', 'type' => 'bool'],
-                    ['name' => 'auto_source', 'label' => 'Auto source', 'type' => 'select', 'options' => ['VPS_VALET' => 'VPS Valet (Quantity = vehicles in, Income = amount paid)']],
+                    ['name' => 'auto_source', 'label' => 'Auto source', 'type' => 'select', 'options' => ['VPS_VALET' => 'VPS Valet (Quantity = vehicles in, Income = service amount)', 'VPS_VALET_PARKING' => 'VPS Valet - Parking amount (Income)', 'VPS_VALET_LOST' => 'VPS Valet - Lost ticket amount (Income)']],
                 ],
                 // the list reads as: Section | Type | Sub Type (a Type row has no Sub Type)
                 'columns' => [

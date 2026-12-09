@@ -2,7 +2,7 @@
     <x-ts-list-assets />
     @include('pages.opnonteknik.partials.daily-styles')
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntDailyList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.daily.list'), 'urlCreate' => route('opnonteknik.daily.create'), 'urlEdit' => url('editdaily-parking'), 'urlView' => url('viewdaily-parking')]) }})" x-init="init()">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntDailyList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.daily.list'), 'urlCreate' => route('opnonteknik.daily.create'), 'urlCheck' => route('opnonteknik.daily.check'), 'urlEdit' => url('editdaily-parking'), 'urlView' => url('viewdaily-parking')]) }})" x-init="init()">
         <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-6">
             <x-status-card key="all" label="All" icon="📦" tone="all" />
             <x-status-card key="D" label="Draft" icon="📝" tone="yellow" />
@@ -71,7 +71,20 @@
                     });
                     this.loadList();
                 },
-                addNew() { window.location.href = cfg.urlCreate; },
+                /** Add: one report per company and day, so a company that already has H-1's report is stopped here with a pop up, before the form opens. */
+                async addNew() {
+                    let j = null;
+                    try { const res = await fetch(cfg.urlCheck, { headers }); if (res.ok) j = await res.json(); } catch (e) { /* the form still checks on save */ }
+                    const free = j ? j.companies.filter(c => !c.report) : [];
+                    const used = j ? j.companies.filter(c => c.report) : [];
+                    if (!j || free.length) { window.location.href = cfg.urlCreate + (free.length && used.length ? '?cpny=' + encodeURIComponent(free[0].cpny_id) : ''); return; }
+                    if (!used.length) return;
+                    const link = c => (c.report.status === 'D' ? cfg.urlEdit : cfg.urlView) + '/' + c.report.eid;
+                    const day = new Date(j.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+                    const rows = used.map(c => '<div style="margin-top:10px;text-align:left"><b>' + esc(c.cpny_id + ' - ' + c.cpny_name) + '</b><br>' + esc(c.report.doc_no) + ' · ' + esc(c.report.status_name) + ' · <a href="' + link(c) + '" style="color:#2563eb;font-weight:600">' + (c.report.status === 'D' ? 'Edit the Draft' : 'Open the report') + '</a></div>').join('');
+                    if (window.Swal) Swal.fire({ icon: 'info', title: 'Report already created', html: 'The report for <b>' + esc(day) + '</b> already exists. Only one report per day.' + rows, confirmButtonText: 'OK' });
+                    else if (confirm('The report for ' + day + ' already exists (' + used[0].report.doc_no + '). Open it?')) window.location.href = link(used[0]);
+                },
                 /* ---------- listing ---------- */
                 async loadList() {
                     const q = new URLSearchParams({ cpny_id: this.lf.cpny, from: this.lf.from, to: this.lf.to });
