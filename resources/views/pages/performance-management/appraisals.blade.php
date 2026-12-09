@@ -39,6 +39,7 @@
                         <div><span class="appraisal-overline">01 / PLANNING</span><h2 class="text-lg font-semibold text-slate-900 dark:text-white">List Planning</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Daftar template perencanaan kinerja.</p></div>
                         <button type="button" @click="rows = [{id: 1, weight: 0}, {id: 2, weight: 0}]; development = [{id: 1}]; nextId = 3; selectedEmployees = []; year = @js($periods->contains(fn ($p) => (string) $p->periode === (string) now('Asia/Jakarta')->year) ? (string) now('Asia/Jakarta')->year : ''); createOpen = true" class="appraisal-create inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"><span class="text-lg leading-none">+</span> Create</button>
                     </div>
+                    @include('pages.performance-management.partials.period-filter', ['filterTab' => 'planning', 'filterYears' => $planningYears])
                     <div class="appraisal-list-meta"><span><span class="appraisal-list-indicator"></span> Dokumen yang dapat Anda akses</span><span class="appraisal-list-count">{{ $planningError ? '-' : $planning->total() }} dokumen</span></div>
                     <div class="appraisal-list mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                         <table class="min-w-full text-left text-sm">
@@ -73,6 +74,7 @@
                     <div class="appraisal-list-heading flex flex-wrap items-center justify-between gap-3"><div><span class="appraisal-overline">02 / MONITORING</span><h2 class="text-lg font-semibold text-slate-900 dark:text-white">List Monitoring Performance</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Daftar monitoring kinerja yang dapat Anda akses.</p></div>
                     <button type="button" @click="$dispatch('open-monitoring-create')" class="appraisal-create inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"><span class="text-lg leading-none">+</span> Create</button></div>
+                    @include('pages.performance-management.partials.period-filter', ['filterTab' => 'monitoring', 'filterYears' => $monitoringYears])
                     <div class="appraisal-list-meta"><span><span class="appraisal-list-indicator"></span> Dokumen yang dapat Anda akses</span><span class="appraisal-list-count">{{ $monitoringError ? '-' : $monitoring->total() }} dokumen</span></div>
                     <div class="appraisal-list mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                         <table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-white/5"><tr>
@@ -98,6 +100,7 @@
 
                 <section x-show="tab === 'year-end'" x-cloak role="tabpanel" id="panel-year-end" aria-labelledby="tab-year-end" class="py-7">
                     <div class="appraisal-list-heading flex flex-wrap items-center justify-between gap-3"><div><span class="appraisal-overline">03 / YEAR-END REVIEW</span><h2 class="text-lg font-semibold">List Year-End Review</h2><p class="mt-1 text-sm text-slate-500">Daftar penilaian akhir tahun dari Monitoring yang sudah selesai.</p></div><button type="button" @click="$dispatch('open-year-end-create')" class="appraisal-create rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">+ Create</button></div>
+                    @include('pages.performance-management.partials.period-filter', ['filterTab' => 'year-end', 'filterYears' => $yearEndYears])
                     <div class="appraisal-list-meta"><span><span class="appraisal-list-indicator"></span> Dokumen yang dapat Anda akses</span><span class="appraisal-list-count">{{ $yearEndError ? '-' : $yearEnd->total() }} dokumen</span></div>
                     <div class="appraisal-list mt-5 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-5 py-4">Doc No</th><th class="px-5 py-4">Name</th><th class="px-5 py-4">Periode</th><th class="px-5 py-4">Branch</th><th class="px-5 py-4">Dept Name</th><th class="px-5 py-4">Position</th><th class="px-5 py-4">Status</th></tr></thead><tbody class="divide-y divide-slate-100">
                         @if ($yearEndError)<tr><td colspan="7" class="p-10 text-center text-red-600">Data Year-End belum dapat dimuat.</td></tr>

@@ -88,6 +88,32 @@
 .dark .appraisal-announcement-icon{color:var(--color-sky-300)}
 @media(max-width:767px){.appraisal-announcement{gap:10px;padding:10px 20px}.appraisal-announcement-message{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.appraisal-announcement-window{overflow:visible;mask-image:none}.appraisal-announcement-track{width:auto;animation:none}.appraisal-announcement-message{white-space:normal;padding-right:0}.appraisal-announcement-message[aria-hidden="true"]{display:none}}
+.appraisal-period-filter{display:flex;align-items:center;gap:10px;margin-top:20px;color:var(--app-ink);font-size:13px;font-weight:600}
+.appraisal-period-filter select{min-width:170px;border:1px solid var(--app-line);border-radius:8px;background-color:#fff;color:#263c4e;padding:8px 32px 8px 12px;font-size:13px}
+.appraisal-period-filter select:focus{border-color:var(--color-sky-600);--tw-ring-color:rgba(var(--accent-rgb),.2)}
+.dark .appraisal-period-filter select{background-color:#1b303b;color:#e2edf0}
+@media(max-width:767px){.appraisal-period-filter select{flex:1;min-width:0}}
+/* Year-end score summary */
+.appraisal-score-summary{padding:20px;border:1px solid var(--color-sky-200);border-radius:14px;background:linear-gradient(120deg,var(--color-sky-50),#fff 75%)}
+.appraisal-score-heading h3{margin:0;font-size:16px;font-weight:750;color:#18384a}
+.appraisal-score-heading p{margin:4px 0 0;color:#647b90;font-size:12px}
+.appraisal-score-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;margin-top:16px}
+.appraisal-score-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:16px 18px;border:1px solid #dfe9ef;border-radius:10px;background:#fff}
+.appraisal-score-label{color:#536b7c;font-size:12px;font-weight:700}
+.appraisal-score-value{color:#18384a;font-size:28px;line-height:1.1;letter-spacing:-.03em}
+.appraisal-score-caption{color:#708596;font-size:11px}
+.appraisal-score-final{border-color:var(--color-sky-300);background:var(--color-sky-100)}
+.appraisal-score-final .appraisal-score-label,.appraisal-score-final .appraisal-score-value{color:var(--color-sky-900)}
+.appraisal-score-final .appraisal-score-value{font-size:34px}
+.appraisal-score-result{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.appraisal-score-rating{border-radius:999px;background:var(--color-sky-700);padding:4px 9px;color:#fff;font-size:11px;font-weight:700}
+.dark .appraisal-score-summary{border-color:var(--color-sky-900);background:#172c39}
+.dark .appraisal-score-heading h3,.dark .appraisal-score-value{color:#e2edf0}
+.dark .appraisal-score-heading p,.dark .appraisal-score-caption,.dark .appraisal-score-label{color:#b0c4cd}
+.dark .appraisal-score-card{background:#1b303b;border-color:#304a55}
+.dark .appraisal-score-final{background:color-mix(in srgb,var(--color-sky-900) 45%,#1b303b);border-color:var(--color-sky-700)}
+.dark .appraisal-score-final .appraisal-score-label,.dark .appraisal-score-final .appraisal-score-value{color:var(--color-sky-100)}
+@media(max-width:767px){.appraisal-score-summary{padding:16px}.appraisal-score-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.appraisal-score-card{padding:13px}.appraisal-score-value{font-size:24px}.appraisal-score-final{grid-column:1/-1}.appraisal-score-final .appraisal-score-value{font-size:30px}}
 /* Smaller screens use labelled document cards while assessment tables stay scrollable. */
 .appraisal-swipe-hint{display:none}
 @media (max-width: 767px) {
