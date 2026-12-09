@@ -27,13 +27,67 @@
 .appraisal-modal section table{width:100%;table-layout:auto}
 @media (min-width: 768px){.appraisal-modal{max-width:96vw}}
 @media (hover: hover){
-  .appraisal-workspace button:not(:disabled):not([data-info]):not(.appraisal-stage):not(.appraisal-doc-button):not(.appraisal-create):hover{background-color:#d6eee9;color:#075e56}
-  .appraisal-workspace button.bg-blue-600:not(:disabled):hover,.appraisal-workspace button.bg-emerald-600:not(:disabled):hover{background-color:#075f58;color:#fff}
+  .appraisal-workspace button:where(:not(:disabled):not([data-info]):not(.appraisal-stage):not(.appraisal-doc-button):not(.appraisal-create)):hover{background-color:var(--color-sky-100);color:var(--color-sky-900)}
+  .appraisal-workspace button.bg-blue-600:not(:disabled):hover{background-color:var(--color-sky-800);color:#fff}
+  .appraisal-workspace button.bg-emerald-600:not(:disabled):hover{background-color:#047857;color:#fff}
+  .appraisal-workspace button.bg-green-100:not(:disabled):hover{background-color:#bbf7d0;color:#166534}
+  .appraisal-workspace button.bg-red-100:not(:disabled):hover{background-color:#fecaca;color:#991b1b}
+  .appraisal-workspace button.bg-slate-500:not(:disabled):hover{background-color:#475569;color:#fff}
   .appraisal-workspace button.text-red-500:not(:disabled):hover,.appraisal-workspace button.text-red-600:not(:disabled):hover{background-color:#fee2e2;color:#b91c1c}
   .appraisal-workspace button[data-info]:hover{background-color:#a5d9f7;color:#075985}
   .appraisal-doc-button:hover{background:#0a8178!important;border-color:#0a8178!important;color:#fff!important}
   .dark .appraisal-doc-button:hover{background:#28a997!important;border-color:#28a997!important;color:#062d29!important}
 }
+/* Follow the user's accent preference throughout Performance Appraisal. */
+.appraisal-workspace{--app-accent:var(--color-sky-700);--app-accent-dark:var(--color-sky-800)}
+.appraisal-hero{background:linear-gradient(112deg,var(--color-sky-100),var(--color-sky-50) 58%,#f8fafc);border-color:var(--color-sky-100)}
+.appraisal-eyebrow,.appraisal-overline,.appraisal-hero-art,.appraisal-modal > div:first-child p{color:var(--color-sky-800)}
+.appraisal-eyebrow-dot,.appraisal-list-indicator{background:var(--color-sky-700)}
+.appraisal-eyebrow-dot{box-shadow:0 0 0 4px rgba(var(--accent-rgb),.14)}
+.appraisal-hero-meta{color:var(--color-sky-900)}
+.appraisal-meta-separator{background:var(--color-sky-200)}
+.appraisal-art-ring,.appraisal-art-icon{border-color:rgba(var(--accent-rgb),.2)}
+.appraisal-art-icon{box-shadow:0 14px 30px -16px rgba(var(--accent-rgb),.4)}
+.appraisal-stage:hover{border-color:var(--color-sky-300);background:var(--color-sky-50)}
+.appraisal-stage:focus-visible,.appraisal-create:focus-visible,.appraisal-doc-button:focus-visible{outline-color:var(--color-sky-400)}
+.appraisal-stage.is-active{background:var(--color-sky-50);border-color:var(--color-sky-400);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.14)}
+.appraisal-stage.is-active .appraisal-stage-number,.appraisal-create{background:var(--color-sky-700)!important}
+.appraisal-stage.is-active .appraisal-stage-copy strong,.appraisal-stage.is-active .appraisal-stage-arrow{color:var(--color-sky-800)}
+.appraisal-create{box-shadow:0 5px 12px -8px var(--color-sky-800)}
+.appraisal-create:hover{background:var(--color-sky-800)!important}
+.appraisal-doc-button{background:var(--color-sky-50)!important;border-color:var(--color-sky-200)!important;color:var(--color-sky-800)!important}
+.appraisal-modal > div:first-child{background:linear-gradient(100deg,var(--color-sky-50),#fff);border-color:var(--color-sky-100)}
+.appraisal-workspace [role="dialog"] input:focus,.appraisal-workspace [role="dialog"] select:focus,.appraisal-workspace [role="dialog"] textarea:focus{border-color:var(--color-sky-600);--tw-ring-color:rgba(var(--accent-rgb),.2)}
+.appraisal-workspace button[data-info]{background-color:var(--color-sky-100);color:var(--color-sky-800)}
+.dark .appraisal-hero{background:linear-gradient(112deg,color-mix(in srgb,var(--color-sky-900) 45%,#111827),#172f40);border-color:var(--color-sky-900)}
+.dark .appraisal-eyebrow,.dark .appraisal-overline,.dark .appraisal-hero-art,.dark .appraisal-modal > div:first-child p{color:var(--color-sky-300)}
+.dark .appraisal-hero-meta{color:var(--color-sky-200)}
+.dark .appraisal-stage:hover,.dark .appraisal-stage.is-active{background:color-mix(in srgb,var(--color-sky-900) 40%,#1b303b);border-color:var(--color-sky-600)}
+.dark .appraisal-stage.is-active .appraisal-stage-copy strong,.dark .appraisal-stage.is-active .appraisal-stage-arrow{color:var(--color-sky-200)}
+.dark .appraisal-stage.is-active .appraisal-stage-number{background:var(--color-sky-700)!important}
+.dark .appraisal-modal > div:first-child{background:linear-gradient(100deg,color-mix(in srgb,var(--color-sky-900) 40%,#111827),#192b37);border-color:#304a55}
+.dark .appraisal-doc-button{background:color-mix(in srgb,var(--color-sky-900) 42%,#111827)!important;color:var(--color-sky-200)!important;border-color:var(--color-sky-800)!important}
+.dark .appraisal-workspace button[data-info]{background:var(--color-sky-900);color:var(--color-sky-200)}
+@media (hover:hover){
+  .appraisal-workspace button[data-info]:hover{background-color:var(--color-sky-200);color:var(--color-sky-900)}
+  .appraisal-workspace .appraisal-doc-button:hover{background:var(--color-sky-700)!important;border-color:var(--color-sky-700)!important;color:#fff!important}
+  .dark .appraisal-workspace button[data-info]:hover{background-color:var(--color-sky-800);color:var(--color-sky-100)}
+  .dark .appraisal-workspace .appraisal-doc-button:hover{background:var(--color-sky-700)!important;border-color:var(--color-sky-700)!important;color:#fff!important}
+}
+/* Announcement stays readable and follows the selected accent and motion preference. */
+.appraisal-announcement{display:flex;align-items:center;gap:14px;min-width:0;padding:11px 38px;background:var(--color-sky-50);border-bottom:1px solid var(--color-sky-100);color:var(--color-sky-900)}
+.appraisal-announcement-label{flex:none;border-radius:999px;padding:5px 10px;background:var(--color-sky-700);color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.appraisal-announcement-window{min-width:0;overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.appraisal-announcement-track{display:flex;width:max-content;animation:appraisal-announcement-scroll 30s linear infinite}
+.appraisal-announcement:hover .appraisal-announcement-track{animation-play-state:paused}
+.appraisal-announcement-message{display:inline-flex;align-items:center;gap:7px;padding-right:80px;white-space:nowrap;font-size:12px;line-height:1.5;font-weight:500}
+.appraisal-announcement-message strong{font-weight:800}
+.appraisal-announcement-icon{width:17px;height:17px;flex:none;color:var(--color-sky-700)}
+@keyframes appraisal-announcement-scroll{to{transform:translateX(-50%)}}
+.dark .appraisal-announcement{background:color-mix(in srgb,var(--color-sky-900) 35%,#111827);border-color:var(--color-sky-900);color:var(--color-sky-100)}
+.dark .appraisal-announcement-icon{color:var(--color-sky-300)}
+@media(max-width:767px){.appraisal-announcement{gap:10px;padding:10px 20px}.appraisal-announcement-message{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.appraisal-announcement-window{overflow:visible;mask-image:none}.appraisal-announcement-track{width:auto;animation:none}.appraisal-announcement-message{white-space:normal;padding-right:0}.appraisal-announcement-message[aria-hidden="true"]{display:none}}
 /* Smaller screens use labelled document cards while assessment tables stay scrollable. */
 .appraisal-swipe-hint{display:none}
 @media (max-width: 767px) {

@@ -5849,6 +5849,7 @@ class CanvassController extends Controller
                     $cs->save();
 
                     // Email requester
+                    try {
                     app(ApprovalController::class)->notifyRequesterOnStatus(
                         $cs->csid,
                         'CS',
@@ -5865,6 +5866,9 @@ class CanvassController extends Controller
                             'createdby' => $fullname,
                         ]
                     );
+                    } catch (\Throwable $e) {
+                        \Log::warning('CS revise notification failed', ['csid' => $cs->csid, 'error' => $e->getMessage()]);
+                    }
 
                     try {
                         app('App\Http\Controllers\SendCommentController')->sendmsg($cs->id, 'CS', request());
@@ -5876,7 +5880,8 @@ class CanvassController extends Controller
                     \DB::connection('pgsql')->rollBack();
                     throw $e;
                 }
-            }
+            },
+            true
         );
 
         if (!($result['ok'] ?? false)) {
