@@ -3,40 +3,52 @@
 @section('title', 'My APP')
 
 @section('card')
-    <form class="card" method="POST" action="{{ route('my-page.login.submit') }}">
+    @php($visitor = json_decode((string) request()->cookie('login_visitor'), true)['name'] ?? '')
+
+    <h1 class="sl-title">Welcome back{{ $visitor ? ', ' . $visitor : '' }}</h1>
+    <p class="sl-lead">Sign in with your company account.</p>
+
+    @if ($errors->any())
+        <div class="sl-error">{{ $errors->first() }}</div>
+    @elseif (session('error'))
+        <div class="sl-error">{{ session('error') }}</div>
+    @elseif (session('status'))
+        <div class="sl-status">{{ session('status') }}</div>
+    @endif
+
+    <form method="POST" action="{{ route('my-page.login.submit') }}" style="margin-top:24px" x-data="{ busy: false }" @submit="busy = true">
         @csrf
 
-        <div class="head"><h2 class="brand">My <b>APP</b></h2></div>
-
-        @if ($errors->any())
-            <div class="err">{{ $errors->first() }}</div>
-        @elseif (session('error'))
-            <div class="err">{{ session('error') }}</div>
-        @elseif (session('status'))
-            <div class="ok">{{ session('status') }}</div>
-        @endif
-
-        <div class="fl">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-            <input id="login" name="login" type="text" value="{{ old('login') }}" placeholder=" " autocomplete="username" autocapitalize="none" autocorrect="off" required autofocus>
+        <div class="sl-field">
             <label for="login">Email or username</label>
+            <div class="sl-in">
+                <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>
+                <input id="login" name="login" type="text" value="{{ old('login') }}" placeholder="Enter your email or username" autocomplete="username" autocapitalize="none" autocorrect="off" required autofocus>
+            </div>
         </div>
 
-        <div class="fl">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-            <input id="password" name="password" type="password" placeholder=" " autocomplete="current-password" required>
+        <div class="sl-field" x-data="{ show: false }">
             <label for="password">Password</label>
-            <button type="button" class="eye" id="togglePw" aria-label="Show password">
-                <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-                <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.6 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-            </button>
+            <div class="sl-in">
+                <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+                <input id="password" name="password" type="password" x-bind:type="show ? 'text' : 'password'" placeholder="Enter your password" autocomplete="current-password" required>
+                <button type="button" class="sl-eye" @click="show = !show" aria-label="Show or hide password">
+                    <svg x-show="!show" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg x-show="show" x-cloak width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.9 5.1A9.8 9.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.1 4.1M6.4 6.4A17 17 0 002 12s3.5 7 10 7a9.8 9.8 0 004.9-1.3"/></svg>
+                </button>
+            </div>
         </div>
 
-        <div class="row">
-            <label class="keep"><input class="sw" type="checkbox" name="remember" value="1" checked> Keep me signed in</label>
+        <div class="sl-row">
+            <label><input type="checkbox" name="remember" value="1" checked> Keep me signed in</label>
             <a href="{{ route('my-page.forgot') }}">Forgot password?</a>
         </div>
 
-        <button type="submit" class="go"><span>Let's go</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+        <button type="submit" class="sl-submit" :style="busy ? 'opacity:.7;pointer-events:none' : ''">
+            Sign in
+            <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16M14 6l6 6-6 6"/></svg>
+        </button>
     </form>
+
+    <p class="sl-help">For account activation or access requests, contact the IT Department.</p>
 @endsection
