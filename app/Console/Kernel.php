@@ -97,6 +97,12 @@ class Kernel extends ConsoleKernel
             ->dailyAt('07:15')
             ->withoutOverlapping();
 
+        // H-7 / H-3 reminder before a Team / Project task's end date (bell + push)
+        $schedule->command('pm:task-due-reminder')
+            ->dailyAt('07:00')
+            ->timezone('Asia/Jakarta')
+            ->withoutOverlapping();
+
         // Auto Process IFCA Supplier
         $schedule->command('ifca:supplier-auto-process')
             ->everySixHours()

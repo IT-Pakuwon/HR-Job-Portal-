@@ -83,7 +83,7 @@ class PmChatAccess
         );
     }
 
-    // Who may Cancel / Archive a Task: the people assigned to it (or, when it
+    // Who may Cancel / Archive a Task: its creator, the people assigned to it (or, when it
     // has none, to the nearest parent that has), and PROADMINACCESS as the
     // recovery path. A Task with nobody assigned anywhere up the line can only
     // be cancelled/archived by PROADMINACCESS. $rows = every task of the board
@@ -96,7 +96,8 @@ class PmChatAccess
         $admin = self::isAdmin($user);
 
         return $byId->map(function ($task) use ($byId, $assigned, $me, $admin) {
-            if ($admin) {
+            // The task's own creator may always cancel/archive it.
+            if ($admin || ($me !== '' && strtolower(trim((string) ($task->created_by ?? ''))) === $me)) {
                 return true;
             }
 
@@ -133,7 +134,7 @@ class PmChatAccess
         abort_unless(
             self::canManage($doctype, $task, auth()->user()),
             403,
-            'Only the people assigned to this task can cancel or archive it.'
+            'Only the creator, the people assigned to this task and project admins can cancel or archive it.'
         );
     }
 

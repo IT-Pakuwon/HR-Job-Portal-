@@ -88,7 +88,7 @@
                         <div class="mb-2 flex flex-wrap items-center gap-2">
                             <template x-if="!staged">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" @click="toggleAdd()" :disabled="busy" :class="addMode ? 'bg-blue-600! text-white! border-blue-600!' : ''" class="{{ $btn }}">
+                                    <button type="button" @click="toggleAdd()" :disabled="busy || editing" :class="addMode ? 'bg-blue-600! text-white! border-blue-600!' : ''" class="{{ $btn }}">
                                         <i class="fa-solid fa-location-dot"></i> <span x-text="addMode ? 'Click on the plan…' : 'Add Pin'"></span>
                                     </button>
                                     <button type="button" @click="$refs.file.click()" :disabled="busy" class="{{ $btn }}"><i class="fa-solid fa-upload"></i> Replace Floor Plan</button>
@@ -162,7 +162,7 @@
                     {{-- selected pin --}}
                     <div x-show="sel && !pend" x-cloak class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-white/[0.03]">
                         <div class="flex items-center justify-between gap-2 px-4 pt-3">
-                            <p class="{{ $caption }}">Selected pin</p>
+                            <p class="{{ $caption }}">Selected pin <span x-show="dirty" class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[0.625rem] font-semibold normal-case tracking-normal text-amber-700">Unsaved</span></p>
                             <span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-200">
                                 <span class="h-2 w-2 rounded-full" :style="'background:' + (sel ? hex(sel.color) : '#64748b')"></span>
                                 <span x-text="sel ? ((colors.find(c => c.key === sel.color) || {}).label || '') : ''"></span>
@@ -181,14 +181,20 @@
                                         :class="sel && sel.color === c.key ? 'ring-2 ring-blue-600 ring-offset-1' : ''" :style="'background:' + c.hex"></button>
                                 </template>
                             </div>
-                            <p class="mt-2.5 text-xs text-blue-700 dark:text-blue-300"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Drag the pin on the plan to move it.</p>
+                            <p class="mt-2.5 text-xs text-blue-700 dark:text-blue-300"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Drag the pin on the plan, then click Save to lock it.</p>
                         </div>
 
                         <div class="flex items-center gap-2 border-t border-gray-100 px-4 py-3 dark:border-white/[0.06]">
-                            <button type="button" @click="askEdit()" :class="editing ? 'bg-blue-600! text-white! border-blue-600!' : ''" class="{{ $btn }} h-9 flex-1">
-                                <i class="fa-solid" :class="editing ? 'fa-check' : 'fa-pen'"></i> <span x-text="editing ? 'Done' : 'Edit'"></span>
-                            </button>
-                            <button type="button" @click="removePin()" title="Delete pin" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition hover:bg-red-50 dark:border-red-500/30 dark:hover:bg-red-500/10">
+                            <button type="button" x-show="!editing" @click="askEdit()" class="{{ $btn }} h-9 flex-1"><i class="fa-solid fa-pen"></i> Edit</button>
+                            <template x-if="editing">
+                                <div class="flex flex-1 items-center gap-2">
+                                    <button type="button" @click="saveEdit()" :disabled="busy" class="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">
+                                        <i class="fa-solid fa-floppy-disk"></i> <span x-text="busy ? 'Saving…' : 'Save'"></span>
+                                    </button>
+                                    <button type="button" @click="revertEdit()" :disabled="busy" class="{{ $btn }} h-9">Cancel</button>
+                                </div>
+                            </template>
+                            <button type="button" @click="removePin()" :disabled="editing || busy" title="Delete pin" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition hover:bg-red-50 disabled:opacity-40 dark:border-red-500/30 dark:hover:bg-red-500/10">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -243,12 +249,12 @@
                 mallIds: @json($malls->pluck('id')->map(fn ($c) => (string) $c)->values()),
                 floorsByMall: @json($floors),
                 cpny: '', floor: '', map: null, pins: [], sel: null, pend: null, addMode: false,
-                zoom: 1, loading: false, busy: false, q: '', results: [], searching: false, dlg: null, editing: false, staged: null, fs: false, drag: null,
+                zoom: 1, loading: false, busy: false, q: '', results: [], searching: false, dlg: null, editing: false, editOrig: null, staged: null, fs: false, drag: null,
 
                 get ready() { return !!(this.cpny && this.floor); },
                 init() {
                     window.addEventListener('resize', () => this.fit());
-                    this.$watch('sel', () => { this.editing = false; });
+                    this.$watch('sel', () => { if (this.editing && (!this.sel || this.sel.eid !== this.editOrig.eid)) this.revertEdit(); });
                     document.addEventListener('fullscreenchange', () => { this.fs = !!document.fullscreenElement; setTimeout(() => this.fit(), 150); });
                     try { const s = JSON.parse(localStorage.getItem('mallmap2') || '{}'); this.cpny = this.mallIds.includes(s.cpny) ? s.cpny : ''; this.floor = (this.floorsByMall[this.cpny] || []).some(f => f.id === String(s.floor)) ? String(s.floor) : ''; } catch (e) {}
                     if (this.ready) this.load();
@@ -264,9 +270,23 @@
                 },
                 ask(o) { return new Promise(res => { this.dlg = { ...o, resolve: res }; }); },
                 answer(v) { const d = this.dlg; this.dlg = null; if (d) d.resolve(v); },
+                get dirty() { const o = this.editOrig, p = this.sel; return !!(this.editing && o && p && (p.x !== o.x || p.y !== o.y || p.color !== o.color)); },
                 async askEdit() {
-                    if (this.editing) { this.editing = false; return; }
-                    if (await this.ask({ title: 'Edit this pin?', msg: 'You will be able to move ' + (this.sel ? this.sel.tenant : 'the pin') + ' on the plan and change its colour.', ok: 'Edit' })) this.editing = true;
+                    if (this.editing || !this.sel) return;
+                    if (await this.ask({ title: 'Edit this pin?', msg: 'You will be able to move ' + this.sel.tenant + ' on the plan and change its colour. Nothing is kept until you click Save.', ok: 'Edit' })) {
+                        this.editOrig = { eid: this.sel.eid, x: this.sel.x, y: this.sel.y, color: this.sel.color }; this.editing = true;
+                    }
+                },
+                revertEdit() {
+                    const o = this.editOrig, p = o && this.pins.find(x => x.eid === o.eid);
+                    if (p) { p.x = o.x; p.y = o.y; p.color = o.color; }
+                    this.editing = false; this.editOrig = null;
+                },
+                async saveEdit() {
+                    const p = this.sel; if (!this.editing || !p) return;
+                    this.busy = true;
+                    try { await json(U.base + '/pin/' + p.eid, { method: 'PUT', json: { x: p.x, y: p.y, color: p.color } }); this.editing = false; this.editOrig = null; }
+                    catch (e) { this.err(e); } finally { this.busy = false; }
                 },
                 hex(k) { return (this.colors.find(c => c.key === k) || { hex: '#64748b' }).hex; },
                 err(e) { alert(e.message || e); },
@@ -340,7 +360,7 @@
                     return { x: clamp((ev.clientX - r.left) / r.width * 100), y: clamp((ev.clientY - r.top) / r.height * 100) };
                 },
                 stageClick(ev) {
-                    if (this.staged) return;
+                    if (this.staged || this.editing) return;
                     if (!this.addMode) { this.sel = null; return; }
                     const c = this.pct(ev);
                     this.pend = { ...c, tenant: null, color: 'VACANT' };
@@ -366,18 +386,14 @@
 
                 // select / edit
                 select(p, scroll) {
+                    if (this.editing && (!this.sel || this.sel.eid !== p.eid)) return; // finish (Save / Cancel) the edit first
                     this.sel = p; this.cancelPend();
                     if (scroll) this.$nextTick(() => {
                         const vp = this.$refs.viewport, st = this.$refs.stage;
                         vp.scrollTo({ left: st.offsetWidth * p.x / 100 - vp.clientWidth / 2, top: st.offsetHeight * p.y / 100 - vp.clientHeight / 2, behavior: 'smooth' });
                     });
                 },
-                async recolor(color) {
-                    if (!this.sel || this.sel.color === color) return;
-                    const p = this.sel, old = p.color; p.color = color;
-                    try { await json(U.base + '/pin/' + p.eid, { method: 'PUT', json: { x: p.x, y: p.y, color } }); }
-                    catch (e) { p.color = old; this.err(e); }
-                },
+                recolor(color) { if (this.editing && this.sel) this.sel.color = color; },
                 async removePin() {
                     if (!this.sel || !(await this.ask({ title: 'Delete pin?', msg: 'The pin of ' + this.sel.tenant + ' will be removed from this map.', ok: 'Delete', danger: true }))) return;
                     const p = this.sel;
@@ -387,8 +403,8 @@
 
                 // drag and drop
                 dragStart(ev, p) {
-                    this.select(p);
-                    if (!this.editing) return; // pins only move after clicking Edit
+                    if (!this.editing) { this.select(p); return; } // pins only move in edit mode
+                    if (!this.sel || this.sel.eid !== p.eid) return;
                     this.drag = { eid: p.eid, sx: ev.clientX, sy: ev.clientY, ox: p.x, oy: p.y, moved: false };
                     ev.currentTarget.setPointerCapture(ev.pointerId);
                 },
@@ -399,13 +415,7 @@
                     const c = this.pct(ev), p = this.pins.find(x => x.eid === this.drag.eid);
                     if (p) { p.x = c.x; p.y = c.y; }
                 },
-                async dragEnd(ev) {
-                    const d = this.drag; this.drag = null;
-                    if (!d || !d.moved) return;
-                    const p = this.pins.find(x => x.eid === d.eid);
-                    try { await json(U.base + '/pin/' + p.eid, { method: 'PUT', json: { x: p.x, y: p.y, color: p.color } }); }
-                    catch (e) { p.x = d.ox; p.y = d.oy; this.err(e); }
-                },
+                dragEnd(ev) { this.drag = null; }, // the new position is only kept by Save
             };
         }
     </script>

@@ -1888,6 +1888,21 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.violationlog.destroy');
         });
         Route::get('showviolation/{eid}', [App\Http\Controllers\Tenancy\TsViolationLogController::class, 'show'])->name('tenantsupport.violationlog.show');
+        // Master Unit (tab of Tenancy Support > Master Data), ACCESSFITOUTADMIN
+        Route::controller(App\Http\Controllers\Tenancy\TsUnitController::class)->prefix('tenant-support/unit')->group(function () {
+            Route::get('/options', 'options')->name('tenantsupport.unit.options');
+            Route::get('/list', 'index')->name('tenantsupport.unit.list');
+            Route::get('/ifca-units', 'ifcaUnits')->name('tenantsupport.unit.ifca');
+            Route::post('/', 'store')->name('tenantsupport.unit.store');
+            Route::get('/{eid}', 'show')->name('tenantsupport.unit.show');
+            Route::put('/{eid}', 'update')->name('tenantsupport.unit.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.unit.destroy');
+            Route::get('/{eid}/history', 'historyList')->name('tenantsupport.unit.history');
+            Route::post('/{eid}/files', 'upload')->name('tenantsupport.unit.upload');
+            Route::get('/{eid}/file/{fid}', 'file')->name('tenantsupport.unit.file');
+            Route::delete('/{eid}/file/{fid}', 'destroyFile')->name('tenantsupport.unit.file.destroy');
+        });
+
         Route::controller(App\Http\Controllers\Tenancy\TsMallMapController::class)->prefix('tenant-support/mall-map')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.mallmap');
             Route::get('/map', 'map')->name('tenantsupport.mallmap.map');

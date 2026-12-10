@@ -25,12 +25,19 @@ class TenantSupportController extends Controller
     public function master()
     {
         $user = Auth::user();
-        abort_unless($user && ($user->hasRole('ACCESSTR') || $user->hasRole('ACCESSFINTS') || $user->isPrimaryAdmin()), 403);
+        $unitAccess = $user && ($user->hasRole('ACCESSFITOUTADMIN') || $user->hasRole('ACCESSFITOUT') || $user->isPrimaryAdmin());
+        abort_unless($user && ($user->hasRole('ACCESSTR') || $user->hasRole('ACCESSFINTS') || $unitAccess), 403);
 
         // ACCESSFINTS (without ACCESSTR) only gets the Warning tab.
-        $warningOnly = $user->hasRole('ACCESSFINTS') && ! $user->hasRole('ACCESSTR') && ! $user->isPrimaryAdmin();
+        $warningOnly = $user->hasRole('ACCESSFINTS') && ! $user->hasRole('ACCESSTR') && ! $user->isPrimaryAdmin() && ! $unitAccess;
+        // ACCESSFITOUTADMIN alone only gets the Master Unit tab.
+        $unitOnly = $unitAccess && ! $user->hasRole('ACCESSTR') && ! $user->hasRole('ACCESSFINTS') && ! $user->isPrimaryAdmin();
 
-        return view('pages.tenancy.master', ['tenantRelation' => true, 'warningOnly' => $warningOnly]);
+        if ($unitOnly) {
+            return view('pages.tenancy.master-unit-only');
+        }
+
+        return view('pages.tenancy.master', ['tenantRelation' => true, 'warningOnly' => $warningOnly, 'unitAccess' => $unitAccess, 'unitOnly' => $unitOnly]);
     }
 
     /** SIK status letters in trsik.status */

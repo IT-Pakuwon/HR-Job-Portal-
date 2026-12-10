@@ -19,13 +19,22 @@
                     <i class="fas fa-layer-group text-xs"></i> Floor
                 </button>
                 @endunless
+                @if ($unitAccess ?? false)
+                <button type="button" @click="activeTab = 'unit'"
+                    :class="activeTab === 'unit' ?
+                        'bg-blue-600 text-white shadow-sm' :
+                        'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white'"
+                    class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200">
+                    <i class="fas fa-door-open text-xs"></i> Master Unit
+                </button>
+                @endif
                 @unless ($warningOnly ?? false)
                 <button type="button" @click="activeTab = 'tenant'; $nextTick(() => tsAdjustTable('tenant'))"
                     :class="activeTab === 'tenant' ?
                         'bg-blue-600 text-white shadow-sm' :
                         'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white'"
                     class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200">
-                    <i class="fas fa-store text-xs"></i> Tenant
+                    <i class="fas fa-store text-xs"></i> Master Tenant
                 </button>
                 <button type="button" @click="activeTab = 'user_tenant'; $nextTick(() => tsAdjustTable('user_tenant'))"
                     :class="activeTab === 'user_tenant' ?
@@ -47,6 +56,10 @@
         </nav>
 
         <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+
+            @if ($unitAccess ?? false)
+                @include('pages.tenancy.partials.master-unit')
+            @endif
 
             @include('pages.tenancy.partials.master-panels')
 
