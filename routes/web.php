@@ -135,6 +135,7 @@ use App\Http\Controllers\ReceiptListController;
 use App\Http\Controllers\RecruitmentDashboardController;
 use App\Http\Controllers\ReportBastController;
 use App\Http\Controllers\ReportDetailPurchaseController;
+use App\Http\Controllers\ReportParkingController;
 use App\Http\Controllers\ReportKontrakController;
 use App\Http\Controllers\ReportCanvassSheetController;
 use App\Http\Controllers\ReportFixedAssetController;
@@ -4384,6 +4385,13 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/view/{type}', function ($type) {
             return view('pages.report.'.$type);
         });
+    });
+
+    Route::prefix('report-parking')->middleware('access:REPORTPARKING,VIEW')->group(function () {
+        Route::get('/', [ReportParkingController::class, 'index'])->name('reportparking');
+        Route::get('/json', [ReportParkingController::class, 'json'])->name('report.parking.json');
+        Route::get('/excel', [ReportParkingController::class, 'exportExcel'])->name('report.parking.excel');
+        Route::get('/pdf', [ReportParkingController::class, 'exportPdf'])->name('report.parking.pdf');
     });
 
     // Route::middleware('access:REPORTCS,VIEW')->group(function () {

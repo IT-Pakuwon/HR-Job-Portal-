@@ -82,6 +82,14 @@ class TsMallMapController extends Controller
         return $floor;
     }
 
+    /** A mall / floor name as a bucket folder name: letters, digits, space, dash and underscore only. */
+    private function folderName(?string $name): string
+    {
+        $clean = trim(preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9 _-]+/', ' ', (string) $name)));
+
+        return $clean !== '' ? $clean : 'UNNAMED';
+    }
+
     private function db()
     {
         return DB::connection(self::CONN);
@@ -164,7 +172,7 @@ class TsMallMapController extends Controller
             'pins' => $pins->map(fn ($p) => [
                 'eid'       => Hashids::encode($p->id),
                 'tenantid'  => (int) $p->tenant_id,
-                'tenant'    => $tenants[$p->tenant_id]->storename ?? '(tenant dihapus)',
+                'tenant'    => $tenants[$p->tenant_id]->storename ?? '(tenant deleted)',
                 'unit'      => $tenants[$p->tenant_id]->unit ?? '',
                 'x'         => (float) $p->pos_x,
                 'y'         => (float) $p->pos_y,
@@ -201,7 +209,8 @@ class TsMallMapController extends Controller
 
         $file = $request->file('image');
         $size = @getimagesize($file->getRealPath()) ?: [null, null];
-        $path = $this->gcsUpload($file, 'att-mallmap/' . $mall->id . '/' . $floor->id);
+        // pkwjkt-attachment/att-fitoutme/<MALL>/<floor name>/<file>
+        $path = $this->gcsUpload($file, 'att-fitoutme/' . $this->folderName($mall->site_name) . '/' . $this->folderName($floor->location_name));
         $now = now();
         $user = Auth::user()->username;
         $old = $this->mapRow((int) $mall->id, (int) $floor->id);
