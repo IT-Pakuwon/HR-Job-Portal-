@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Usercpny;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Site scoping for Tenant Relation (role ACCESSTR) and Finance Tenant Support (role ACCESSFINTS) users in the legacy tenancy data.
@@ -12,13 +13,39 @@ use Illuminate\Support\Facades\Auth;
  */
 class TenantRelationScope
 {
-    /** legacy mssite.siteid => ms_company.cpny_id candidates */
-    public const SITE_COMPANY = [
-        'GC'  => ['AW'],
-        'KK'  => ['EP', 'EPH'], // ms_company holds Elite Prima Hutama as EP
-        'PMB' => ['GPS'],
-        'PBM' => ['PSA'],
-    ];
+    private static ?array $siteCompany = null;
+
+    /**
+     * legacy tenancy mssite.siteid => ms_company.cpny_id candidates, from the Purchasing site master:
+     * ms_site rows (status A) whose tenancy_site_id is set. No hardcoded fallback: when none can be read nothing maps,
+     * so restricted users see no site (it is logged).
+     *
+     * @return array<string, string[]>
+     */
+    public static function siteCompany(): array
+    {
+        if (self::$siteCompany !== null) {
+            return self::$siteCompany;
+        }
+
+        try {
+            $map = [];
+            foreach (DB::connection('pgsql')->table('ms_site')->whereNotNull('tenancy_site_id')->where('status', 'A')->orderBy('id')->get(['tenancy_site_id', 'cpny_id']) as $r) {
+                $map[trim($r->tenancy_site_id)][] = strtoupper(trim($r->cpny_id));
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('ms_site (tenancy_site_id) could not be read', ['err' => $e->getMessage()]);
+            $map = [];
+        }
+
+        return self::$siteCompany = $map;
+    }
+
+    /** The primary company of each site (site => cpny_id): the malls shown in Mall Map. */
+    public static function mallCompanies(): array
+    {
+        return array_map(fn ($c) => $c[0], self::siteCompany());
+    }
 
     /**
      * @param \App\Models\User|null $user  defaults to the signed-in user (pass one outside a web request)
@@ -55,7 +82,7 @@ class TenantRelationScope
             ->all();
 
         $sites = [];
-        foreach (self::SITE_COMPANY as $site => $cpnies) {
+        foreach (self::siteCompany() as $site => $cpnies) {
             if (array_intersect($cpnies, $companies)) {
                 $sites[] = $site;
             }

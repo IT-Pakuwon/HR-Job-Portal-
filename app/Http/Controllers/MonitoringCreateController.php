@@ -43,7 +43,15 @@ class MonitoringCreateController extends Controller
                 foreach ($idToNpk->keys() as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
             })->pluck('employee_id')->flatMap(fn ($value) => array_map('trim', explode(',', (string) $value)))->map(fn ($id) => $idToNpk->get($id))->filter()->unique();
         }
+        // Only people whose Planning for this period is already approved can get a Monitoring.
+        $plannedIds = collect();
+        if ($idToNpk->isNotEmpty()) {
+            $plannedIds = MsHrTargetappraisalHdr::where('periode', $period->periode)->where('template_id', 'like', 'PLN%')->where('status', 'C')->where(function ($q) use ($idToNpk) {
+                foreach ($idToNpk->keys() as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\s*,\s*'))", [$id]);
+            })->pluck('employee_id')->flatMap(fn ($value) => array_map('trim', explode(',', (string) $value)))->map(fn ($id) => $idToNpk->get($id))->filter()->unique();
+        }
         $employees = $employees->reject(fn ($employee) => $existingIds->contains((string) $employee->employee_id))
+            ->filter(fn ($employee) => $plannedIds->contains((string) $employee->employee_id))
             ->map(fn ($e) => ['id' => (string) $e->employee_id, 'name' => trim($e->first_name.' '.$e->last_name), 'organization' => $e->organization_name, 'position' => $e->job_position])->values();
         return response()->json(['year' => (string) $period->periode, 'start' => substr((string) $period->start, 0, 10), 'end' => substr((string) $period->end, 0, 10), 'employees' => $employees]);
     }

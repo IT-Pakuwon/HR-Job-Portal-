@@ -371,6 +371,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/performance-management/master-data/update-user-transfer', [PerformanceMasterDataController::class, 'updateUserTransfer'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
         ->name('performance-management.master-data.update-user-transfer');
+    Route::get('/performance-management/master-data/period-data', [PerformanceMasterDataController::class, 'periodData'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.period-data');
+    Route::post('/performance-management/master-data/period-save', [PerformanceMasterDataController::class, 'periodSave'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
+        ->name('performance-management.master-data.period-save');
     Route::post('/performance-management/master-data/approval-update',[PerformanceMasterDataController::class, 'approvalUpdate'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
         ->name('performance-management.master-data.approval-update');
@@ -1881,6 +1887,17 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.violationlog.destroy');
         });
         Route::get('showviolation/{eid}', [App\Http\Controllers\Tenancy\TsViolationLogController::class, 'show'])->name('tenantsupport.violationlog.show');
+        Route::controller(App\Http\Controllers\Tenancy\TsMallMapController::class)->prefix('tenant-support/mall-map')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.mallmap');
+            Route::get('/map', 'map')->name('tenantsupport.mallmap.map');
+            Route::get('/image/{eid}', 'image')->name('tenantsupport.mallmap.image');
+            Route::get('/tenants', 'tenantSearch')->name('tenantsupport.mallmap.tenants');
+            Route::post('/upload', 'upload')->name('tenantsupport.mallmap.upload');
+            Route::delete('/map/{eid}', 'destroyMap')->name('tenantsupport.mallmap.destroy');
+            Route::post('/pin', 'storePin')->name('tenantsupport.mallmap.pin.store');
+            Route::put('/pin/{eid}', 'updatePin')->name('tenantsupport.mallmap.pin.update');
+            Route::delete('/pin/{eid}', 'destroyPin')->name('tenantsupport.mallmap.pin.destroy');
+        });
         Route::controller(App\Http\Controllers\Tenancy\TsTenantEventController::class)->prefix('tenant-support/calendar')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.calendar');
             Route::get('/data', 'data')->name('tenantsupport.calendar.data');
@@ -2039,6 +2056,7 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('tenancy/organization')->middleware('admin')->name('tenancy.organization.')->group(function () {
             Route::controller(TsSiteController::class)->prefix('sites')->name('sites.')->group(function () {
                 Route::get('/json', 'json')->name('json');
+                Route::get('/purchasing-sites', 'purchasingSites')->name('purchasing-sites');
                 Route::post('/', 'store')->name('store');
                 Route::get('/{id}/edit', 'edit')->name('edit');
                 Route::put('/{id}', 'update')->name('update');

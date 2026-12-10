@@ -6,7 +6,8 @@ namespace App\Support;
  * Definitions for the generic Tenancy Settings screen (legacy mysql5 master tables).
  * Every table has: id, <fields>, status (A/X) and the created_/lastupdate_ audit columns.
  *
- * Field types: text | textarea | number | integer | time | site | doctype | department
+ * Field types: text | textarea | number | integer | time | site | doctype | department | company (ms_company) | yesno
+ * Options per table: conn (default mysql5), audit ('pg' = created_by/updated_* columns; default legacy created_user/lastupdate_*), unique (column or list of columns).
  * Options: required, max, list (show in table), suggest (datalist of existing values), placeholder, help.
  */
 class TenancySettings

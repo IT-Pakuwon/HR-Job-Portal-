@@ -13,6 +13,7 @@
                     @foreach ([
                         ['approval', 'Approval', 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
                         ['update-user', 'Update User', 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z'],
+                        ['period', 'Period', 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5'],
                     ] as [$key, $label, $icon])
                         <li class="flex-1 md:flex-none">
                             <button type="button" @click="tab = '{{ $key }}'"
@@ -590,6 +591,110 @@
                             $tm.add($hm).on('click', function (e) { if (e.target === this) modal($(this), false); });
                             $(document).on('keydown', e => { if (e.key === 'Escape') { modal($tm, false); modal($hm, false); } });
                         });
+                    </script>
+                    </div>
+                </section>
+
+                <section x-show="tab === 'period'" x-cloak>
+                    <div x-ignore>
+                    <x-ts-list-header title="Period" hint="Planning, Monitoring and Year-End windows per year (ms_hr_periode)" icon="fa-calendar-days" />
+                    <x-ts-list-assets />
+                    <div class="flex items-center justify-between gap-2 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
+                        <p class="text-sm text-slate-500">Create and Copy Template only work while today is inside the window and the period is Active.</p>
+                        @if ($canEdit)
+                            <button type="button" id="pdAdd" class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-transparent bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500 active:scale-95"><i class="fa-solid fa-plus text-xs"></i>Add period</button>
+                        @endif
+                    </div>
+                    <div class="relative overflow-x-auto">
+                        <table id="pdTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                    <th class="px-4 py-3 text-left font-medium">Year</th>
+                                    <th class="px-4 py-3 text-left font-medium">Status</th>
+                                    <th class="px-4 py-3 text-left font-medium">Planning</th>
+                                    <th class="px-4 py-3 text-left font-medium">Monitoring</th>
+                                    <th class="px-4 py-3 text-left font-medium">Year-End</th>
+                                    <th class="px-4 py-3 text-left font-medium">Period</th>
+                                    @if ($canEdit)<th class="px-4 py-3 text-left font-medium">Action</th>@endif
+                                </tr>
+                            </thead>
+                            <tbody id="pdBody"><tr><td colspan="7" class="px-4 py-6 text-slate-400">Loading…</td></tr></tbody>
+                        </table>
+                    </div>
+
+                    <div id="pdModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+                        <div class="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-900">
+                            <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-white/10">
+                                <h3 id="pdTitle" class="text-base font-bold tracking-tight text-slate-900 dark:text-white">Period</h3>
+                                <button type="button" class="pd-close flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <form id="pdForm" class="grid grid-cols-1 gap-4 px-6 py-5 sm:grid-cols-2">
+                                <input type="hidden" name="id">
+                                @php($pin = 'mt-1 h-10 w-full rounded-[.625rem] border border-slate-200 bg-slate-50 px-3 text-[.8125rem] text-slate-700 focus:border-sky-600 focus:bg-white focus:outline-none')
+                                @php($plb = 'block text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-400')
+                                <label class="{{ $plb }}">Year<input type="number" name="periode" min="2000" max="2100" required class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Status
+                                    <select name="status" class="{{ $pin }}"><option value="A">Active</option><option value="X">Inactive</option></select>
+                                </label>
+                                <label class="{{ $plb }}">Period start<input type="date" name="start" required class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Period end<input type="date" name="end" required class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Planning start<input type="date" name="plan_start" class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Planning end<input type="date" name="plan_end" class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Monitoring start<input type="date" name="monitoring_start" class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Monitoring end<input type="date" name="monitoring_end" class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Year-End start<input type="date" name="year_end_start" class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Year-End end<input type="date" name="year_end_end" class="{{ $pin }}"></label>
+                                <label class="{{ $plb }}">Due date<input type="date" name="duedate" class="{{ $pin }}"></label>
+                                <p id="pdErr" class="hidden rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600 sm:col-span-2"></p>
+                            </form>
+                            <div class="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-4 dark:border-white/10 dark:bg-white/[0.02]">
+                                <button type="button" class="pd-close inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+                                <button type="button" id="pdSave" class="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-500 active:scale-95 disabled:opacity-60">Save</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        (function () {
+                            const dataUrl = @json(route('performance-management.master-data.period-data'));
+                            const saveUrl = @json(route('performance-management.master-data.period-save'));
+                            const canEdit = @json((bool) $canEdit);
+                            const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                            const body = document.getElementById('pdBody'), modal = document.getElementById('pdModal'), form = document.getElementById('pdForm');
+                            const err = document.getElementById('pdErr'), save = document.getElementById('pdSave');
+                            const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                            const range = (a, b) => a && b ? `${esc(a)} → ${esc(b)}` : '<span class="text-slate-300">—</span>';
+                            const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+                            const open = (a, b) => a && b && today >= a && today <= b ? ' <span class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-700">open</span>' : '';
+                            let rows = [];
+                            const show = on => { modal.classList.toggle('hidden', !on); modal.classList.toggle('flex', on); };
+                            const load = () => fetch(dataUrl, { headers: { Accept: 'application/json' } }).then(r => r.json()).then(j => {
+                                rows = j.data;
+                                body.innerHTML = rows.length ? rows.map((r, i) => `<tr class="border-b border-gray-100">
+                                    <td class="px-4 py-3 font-semibold">${esc(r.periode)}</td>
+                                    <td class="px-4 py-3">${r.status === 'A' ? 'Active' : 'Inactive'}</td>
+                                    <td class="px-4 py-3">${range(r.plan_start, r.plan_end)}${open(r.plan_start, r.plan_end)}</td>
+                                    <td class="px-4 py-3">${range(r.monitoring_start, r.monitoring_end)}${open(r.monitoring_start, r.monitoring_end)}</td>
+                                    <td class="px-4 py-3">${range(r.year_end_start, r.year_end_end)}${open(r.year_end_start, r.year_end_end)}</td>
+                                    <td class="px-4 py-3">${range(r.start, r.end)}</td>
+                                    ${canEdit ? `<td class="px-4 py-3"><button type="button" class="pd-edit ${window.tsEditCls || ''}" data-i="${i}" title="Edit period"><i class="fa-solid fa-pen"></i></button></td>` : ''}
+                                </tr>`).join('') : '<tr><td colspan="7" class="px-4 py-6 text-slate-400">No period yet.</td></tr>';
+                            });
+                            const fill = r => { form.reset(); err.classList.add('hidden'); Object.keys(r || {}).forEach(k => { if (form.elements[k]) form.elements[k].value = r[k] ?? ''; }); };
+                            body.addEventListener('click', e => { const b = e.target.closest('.pd-edit'); if (!b) return; fill(rows[b.dataset.i]); document.getElementById('pdTitle').textContent = 'Edit period ' + rows[b.dataset.i].periode; show(true); });
+                            document.getElementById('pdAdd')?.addEventListener('click', () => { fill({ status: 'A' }); document.getElementById('pdTitle').textContent = 'Add period'; show(true); });
+                            modal.querySelectorAll('.pd-close').forEach(b => b.addEventListener('click', () => show(false)));
+                            save.addEventListener('click', () => {
+                                if (!form.reportValidity()) return;
+                                save.disabled = true; err.classList.add('hidden');
+                                const payload = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v === '' ? null : v]));
+                                fetch(saveUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify(payload) })
+                                    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || Object.values(j.errors || {})[0]?.[0] || 'Failed to save.'); show(false); return load(); })
+                                    .catch(e => { err.textContent = e.message; err.classList.remove('hidden'); })
+                                    .finally(() => { save.disabled = false; });
+                            });
+                            load();
+                        })();
                     </script>
                     </div>
                 </section>

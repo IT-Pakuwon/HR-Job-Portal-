@@ -112,7 +112,7 @@
                         $addSearchItem('vms-setup.users', 'Users', 'VMS Setup');
 
                         $addSearchItem('tenancy.user.index', 'User', 'Tenancy Setup');
-                        $addSearchItem('tenancy.organization.index', 'Master Data', 'Tenancy Setup');
+                        $addSearchItem('tenancy.organization.index', 'Master Data TR', 'Tenancy Setup');
                         $addSearchItem('tenancy.settings.index', 'Settings', 'Tenancy Setup');
                         $addSearchItem('tenancy.approval.index', 'Approval', 'Tenancy Setup');
                     } elseif (\App\Models\SysUserRole::where('username', auth()->user()->username ?? '')
@@ -777,7 +777,7 @@
                                                 class="{{ Request::segment(2) === 'approval' ? 'text-indigo-600' : '' }} sidebar-link text-sm">Approval</a>
                                         </li>
                                         <li><a href="{{ route('tenancy.organization.index') }}"
-                                                class="{{ Request::segment(2) === 'organization' ? 'text-indigo-600' : '' }} sidebar-link text-sm">Master Data</a>
+                                                class="{{ Request::segment(2) === 'organization' ? 'text-indigo-600' : '' }} sidebar-link text-sm">Master Data TR</a>
                                         </li>
                                     </ul>
                                 </li>

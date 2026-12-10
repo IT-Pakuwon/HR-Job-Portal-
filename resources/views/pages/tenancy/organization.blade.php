@@ -1,17 +1,16 @@
 <x-app-layout>
     <x-spp-list-styles />
     <x-setting-skin />
+    <style>
+        #siteModal { --itm-icon: "\f64f"; }
+        #categoryModal { --itm-icon: "\f02c"; }
+        #departmentModal { --itm-icon: "\f0e8"; }
+        #tenantCompanyModal { --itm-icon: "\f1ad"; }
+    </style>
     @php $isAdminUser = (bool) auth()->user()?->isPrimaryAdmin(); @endphp
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="{ activeTab: 'company' }">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="{ activeTab: 'site' }">
         <nav class="mb-3 flex w-full gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-gray-100/80 p-1 dark:border-white/[0.06] dark:bg-white/[0.04]">
-                <button type="button" @click="activeTab = 'company'; $nextTick(() => tsAdjustTable('company'))"
-                    :class="activeTab === 'company' ?
-                        'bg-indigo-600 text-white shadow-sm' :
-                        'text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'"
-                    class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200">
-                    <i class="fas fa-building text-xs"></i> Company
-                </button>
                 <button type="button" @click="activeTab = 'category'; $nextTick(() => tsAdjustTable('category'))"
                     :class="activeTab === 'category' ?
                         'bg-indigo-600 text-white shadow-sm' :
@@ -54,13 +53,6 @@
                     class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200">
                     <i class="fas fa-id-badge text-xs"></i> Tenant Company
                 </button>
-                <button type="button" @click="activeTab = 'tenant'; $nextTick(() => tsAdjustTable('tenant'))"
-                    :class="activeTab === 'tenant' ?
-                        'bg-indigo-600 text-white shadow-sm' :
-                        'text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'"
-                    class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200">
-                    <i class="fas fa-store text-xs"></i> Tenant
-                </button>
         </nav>
 
         <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a] set-card dt-pretty">
@@ -82,30 +74,6 @@
                                 <th class="px-4 py-3 text-left font-medium">Site ID</th>
                                 <th class="px-4 py-3 text-left font-medium">Site Name</th>
                                 <th class="px-4 py-3 text-left font-medium">Company</th>
-                                <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- COMPANY PANEL -->
-            <div x-show="activeTab === 'company'" x-cloak>
-                <div class="flex flex-row items-start justify-between gap-4 border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] sm:flex-row sm:items-center set-head">
-                    <h2 class="set-title"><span class="set-ico"><i class="fa-solid fa-building"></i></span><span>Company List<span class="set-hint">Manage companies</span></span></h2>
-                    <button id="addCompanyBtn"
-                        class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
-                        + Add Company
-                    </button>
-                </div>
-                <div class="relative overflow-hidden p-2">
-                    <table id="companiesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
-                        <thead>
-                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Company Name</th>
-                                <th class="px-4 py-3 text-left font-medium">City</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
                             </tr>
                         </thead>
@@ -190,298 +158,199 @@
         </div>
 
         <!-- SITE MODAL -->
-        <div id="siteModal" class="tsModalBackdrop fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/60 p-4 opacity-0 backdrop-blur-sm transition-opacity duration-200">
-            <div class="ts-modal-panel relative flex max-h-[90vh] w-full max-w-2xl scale-95 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white opacity-0 shadow-2xl transition-all duration-200 dark:border-white/10 dark:bg-[#0f172a]">
-                <div class="flex items-center justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-indigo-50/80 to-white px-6 py-4 dark:border-white/[0.06] dark:from-indigo-500/10 dark:to-transparent">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
-                            <i class="fas fa-city"></i>
-                        </span>
-                        <div>
-                            <h2 id="siteModalTitle" class="text-base font-semibold leading-tight text-gray-800 dark:text-gray-100">Add Site</h2>
-                            <p class="text-xs text-gray-400 dark:text-gray-500">Site profile &amp; company assignment</p>
-                        </div>
+        <div id="siteModal" class="tsModalBackdrop itm sf-field fixed inset-0 z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+            <div class="ts-modal-panel itm-dialog relative flex max-h-[90vh] w-full max-w-2xl scale-95 flex-col overflow-hidden bg-white opacity-0 transition-all duration-200 dark:bg-[#0f172a]">
+                <div class="itm-head">
+                    <div>
+                        <h2 id="siteModalTitle">Add Site</h2>
+                        <p>Site profile &amp; company assignment</p>
                     </div>
-                    <button type="button" class="tsModalClose flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200"
-                        data-modal="siteModal" aria-label="Close"><i class="fas fa-times"></i></button>
+                    <button type="button" class="tsModalClose itm-close inline-flex items-center justify-center" data-modal="siteModal" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
                 <form id="siteForm" class="flex flex-1 flex-col overflow-hidden">
                     <input type="hidden" id="site_id" name="id">
-                    <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-
-                        <div>
-                            <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Site Info</p>
+                    <div class="itm-body flex-1 space-y-4 overflow-y-auto p-5">
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
+                            <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Site Info</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Site ID <span class="text-red-500">*</span></label>
-                                    <input type="text" id="site_siteid" name="siteid" maxlength="5"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]" required>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Site Name <span class="text-red-500">*</span></label>
-                                    <input type="text" id="site_sitename" name="sitename"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]" required>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Site Type</label>
-                                    <input type="text" id="site_sitetype" name="sitetype"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Company <span class="text-red-500">*</span></label>
-                                    <select id="site_companyid" name="companyid" class="ts-select2 w-full" required>
-                                        <option value="">-- Select Company --</option>
-                                    </select>
-                                </div>
+                            <div>
+                                <label class="mb-1.5 block">Site ID <span class="text-red-500">*</span></label>
+                                <input type="text" id="site_siteid" name="siteid" maxlength="5" class="w-full" required>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Site Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="site_sitename" name="sitename" class="w-full" required>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Site Type</label>
+                                <input type="text" id="site_sitetype" name="sitetype" class="w-full">
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Company Site <span class="text-red-500">*</span></label>
+                                <select id="site_ms_site_id" name="ms_site_id" class="ts-select2 w-full" required><option value="">-- Select Company --</option></select>
+                            </div>
                             </div>
                         </div>
-
-                        <div class="border-t border-gray-100 pt-5 dark:border-white/[0.06]">
-                            <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Contact</p>
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
+                            <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Contact</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Site Company Name</label>
-                                    <input type="text" id="site_sitecompanyname" name="sitecompanyname"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Phone</label>
-                                    <input type="text" id="site_sitephone" name="sitephone"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Fax</label>
-                                    <input type="text" id="site_sitefax" name="sitefax"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                                </div>
-                                <div class="md:col-span-3">
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Address</label>
-                                    <textarea id="site_siteaddress" name="siteaddress" rows="2"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]"></textarea>
-                                </div>
+                            <div>
+                                <label class="mb-1.5 block">Site Company Name</label>
+                                <input type="text" id="site_sitecompanyname" name="sitecompanyname" class="w-full">
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Phone</label>
+                                <input type="text" id="site_sitephone" name="sitephone" class="w-full">
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Fax</label>
+                                <input type="text" id="site_sitefax" name="sitefax" class="w-full">
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="mb-1.5 block">Address</label>
+                                <textarea id="site_siteaddress" name="siteaddress" rows="2" class="w-full"></textarea>
+                            </div>
                             </div>
                         </div>
-
                     </div>
-                    <div class="flex justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
-                        <button type="button" class="tsModalClose rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/5"
-                            data-modal="siteModal">Cancel</button>
-                        <button type="submit" id="siteSaveBtn"
-                            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 hover:shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/50"><i class="fas fa-save"></i> Save</button>
+                    <div class="itm-foot flex items-center justify-between gap-2 px-6 py-3.5">
+                        <p class="hidden text-xs text-gray-400 sm:block"><span class="text-red-500">*</span> Required</p>
+                        <div class="ml-auto flex gap-2">
+                            <button type="button" class="tsModalClose itm-btn" data-modal="siteModal">Cancel</button>
+                            <button type="submit" id="siteSaveBtn" class="itm-primary"><i class="fas fa-save"></i> Save</button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
-
-        <!-- COMPANY MODAL -->
-        <div id="companyModal" class="tsModalBackdrop fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/60 p-4 opacity-0 backdrop-blur-sm transition-opacity duration-200">
-            <div class="ts-modal-panel relative flex max-h-[90vh] w-full max-w-xl scale-95 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white opacity-0 shadow-2xl transition-all duration-200 dark:border-white/10 dark:bg-[#0f172a]">
-                <div class="flex items-center justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-indigo-50/80 to-white px-6 py-4 dark:border-white/[0.06] dark:from-indigo-500/10 dark:to-transparent">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
-                            <i class="fas fa-building"></i>
-                        </span>
-                        <div>
-                            <h2 id="companyModalTitle" class="text-base font-semibold leading-tight text-gray-800 dark:text-gray-100">Add Company</h2>
-                            <p class="text-xs text-gray-400 dark:text-gray-500">Parent company profile</p>
-                        </div>
-                    </div>
-                    <button type="button" class="tsModalClose flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200"
-                        data-modal="companyModal" aria-label="Close"><i class="fas fa-times"></i></button>
-                </div>
-                <form id="companyForm" class="flex flex-1 flex-col overflow-hidden">
-                    <input type="hidden" id="cmp_id" name="id">
-                    <div class="grid flex-1 grid-cols-1 gap-4 overflow-y-auto px-6 py-5 md:grid-cols-2">
-                        <div class="md:col-span-2">
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Company Name <span class="text-red-500">*</span></label>
-                            <input type="text" id="cmp_companyname" name="companyname"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]" required>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">City</label>
-                            <input type="text" id="cmp_companycity" name="companycity"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                        </div>
-                    </div>
-                    <div class="flex justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
-                        <button type="button" class="tsModalClose rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/5"
-                            data-modal="companyModal">Cancel</button>
-                        <button type="submit" id="companySaveBtn"
-                            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 hover:shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/50"><i class="fas fa-save"></i> Save</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
         <!-- CATEGORY MODAL -->
-        <div id="categoryModal" class="tsModalBackdrop fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/60 p-4 opacity-0 backdrop-blur-sm transition-opacity duration-200">
-            <div class="ts-modal-panel relative flex max-h-[90vh] w-full max-w-xl scale-95 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white opacity-0 shadow-2xl transition-all duration-200 dark:border-white/10 dark:bg-[#0f172a]">
-                <div class="flex items-center justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-indigo-50/80 to-white px-6 py-4 dark:border-white/[0.06] dark:from-indigo-500/10 dark:to-transparent">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
-                            <i class="fas fa-tags"></i>
-                        </span>
-                        <div>
-                            <h2 id="categoryModalTitle" class="text-base font-semibold leading-tight text-gray-800 dark:text-gray-100">Add Category</h2>
-                            <p class="text-xs text-gray-400 dark:text-gray-500">Category master</p>
-                        </div>
+        <div id="categoryModal" class="tsModalBackdrop itm sf-field fixed inset-0 z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+            <div class="ts-modal-panel itm-dialog relative flex max-h-[90vh] w-full max-w-xl scale-95 flex-col overflow-hidden bg-white opacity-0 transition-all duration-200 dark:bg-[#0f172a]">
+                <div class="itm-head">
+                    <div>
+                        <h2 id="categoryModalTitle">Add Category</h2>
+                        <p>Category master</p>
                     </div>
-                    <button type="button" class="tsModalClose flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200"
-                        data-modal="categoryModal" aria-label="Close"><i class="fas fa-times"></i></button>
+                    <button type="button" class="tsModalClose itm-close inline-flex items-center justify-center" data-modal="categoryModal" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
                 <form id="categoryForm" class="flex flex-1 flex-col overflow-hidden" autocomplete="off">
                     <input type="hidden" id="cat_id" name="id">
-                    <div class="grid flex-1 grid-cols-1 gap-4 overflow-y-auto px-6 py-5">
-                        <div>
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Category Name <span class="text-red-500">*</span></label>
-                            <input type="text" id="cat_name" name="name" maxlength="100"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]" required>
-                        </div>
-                        <div>
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Type</label>
-                            <input type="text" id="cat_type" name="type" maxlength="50" list="categoryTypeList" placeholder="e.g. Complaint"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                            <datalist id="categoryTypeList"></datalist>
+                    <div class="itm-body flex-1 space-y-4 overflow-y-auto p-5">
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02] grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="mb-1.5 block">Category Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="cat_name" name="name" maxlength="100" class="w-full" required>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Type</label>
+                                <input type="text" id="cat_type" name="type" maxlength="50" list="categoryTypeList" placeholder="e.g. Complaint" class="w-full"><datalist id="categoryTypeList"></datalist>
+                            </div>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
-                        <button type="button" class="tsModalClose rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/5"
-                            data-modal="categoryModal">Cancel</button>
-                        <button type="submit" id="categorySaveBtn"
-                            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 hover:shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/50"><i class="fas fa-save"></i> Save</button>
+                    <div class="itm-foot flex items-center justify-between gap-2 px-6 py-3.5">
+                        <p class="hidden text-xs text-gray-400 sm:block"><span class="text-red-500">*</span> Required</p>
+                        <div class="ml-auto flex gap-2">
+                            <button type="button" class="tsModalClose itm-btn" data-modal="categoryModal">Cancel</button>
+                            <button type="submit" id="categorySaveBtn" class="itm-primary"><i class="fas fa-save"></i> Save</button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
-
         <!-- DEPARTMENT MODAL -->
-        <div id="departmentModal" class="tsModalBackdrop fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/60 p-4 opacity-0 backdrop-blur-sm transition-opacity duration-200">
-            <div class="ts-modal-panel relative flex max-h-[90vh] w-full max-w-2xl scale-95 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white opacity-0 shadow-2xl transition-all duration-200 dark:border-white/10 dark:bg-[#0f172a]">
-                <div class="flex items-center justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-indigo-50/80 to-white px-6 py-4 dark:border-white/[0.06] dark:from-indigo-500/10 dark:to-transparent">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
-                            <i class="fas fa-sitemap"></i>
-                        </span>
-                        <div>
-                            <h2 id="departmentModalTitle" class="text-base font-semibold leading-tight text-gray-800 dark:text-gray-100">Add Department</h2>
-                            <p class="text-xs text-gray-400 dark:text-gray-500">Department under a site &amp; doctype</p>
-                        </div>
+        <div id="departmentModal" class="tsModalBackdrop itm sf-field fixed inset-0 z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+            <div class="ts-modal-panel itm-dialog relative flex max-h-[90vh] w-full max-w-2xl scale-95 flex-col overflow-hidden bg-white opacity-0 transition-all duration-200 dark:bg-[#0f172a]">
+                <div class="itm-head">
+                    <div>
+                        <h2 id="departmentModalTitle">Add Department</h2>
+                        <p>Department under a site &amp; doctype</p>
                     </div>
-                    <button type="button" class="tsModalClose flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200"
-                        data-modal="departmentModal" aria-label="Close"><i class="fas fa-times"></i></button>
+                    <button type="button" class="tsModalClose itm-close inline-flex items-center justify-center" data-modal="departmentModal" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
                 <form id="departmentForm" class="flex flex-1 flex-col overflow-hidden">
                     <input type="hidden" id="dep_id" name="id">
-                    <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-
-                        <div>
-                            <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Assignment</p>
+                    <div class="itm-body flex-1 space-y-4 overflow-y-auto p-5">
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
+                            <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Assignment</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Doctype <span class="text-red-500">*</span></label>
-                                    <select id="dep_doctype" name="doctype" class="ts-select2 w-full" required>
-                                        <option value="">-- Select Doctype --</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Site <span class="text-red-500">*</span></label>
-                                    <select id="dep_siteid" name="siteid" class="ts-select2 w-full" required>
-                                        <option value="">-- Select Site --</option>
-                                    </select>
-                                </div>
+                            <div>
+                                <label class="mb-1.5 block">Doctype <span class="text-red-500">*</span></label>
+                                <select id="dep_doctype" name="doctype" class="ts-select2 w-full" required><option value="">-- Select Doctype --</option></select>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Site <span class="text-red-500">*</span></label>
+                                <select id="dep_siteid" name="siteid" class="ts-select2 w-full" required><option value="">-- Select Site --</option></select>
+                            </div>
                             </div>
                         </div>
-
-                        <div class="border-t border-gray-100 pt-5 dark:border-white/[0.06]">
-                            <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Department Info</p>
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
+                            <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Department Info</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Department ID <span class="text-red-500">*</span></label>
-                                    <select id="dep_departmentid" name="departmentid" class="ts-select2 w-full" required>
-                                        <option value="">-- Select Department ID --</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Department Name</label>
-                                    <select id="dep_departmentname" name="departmentname" class="ts-select2 w-full">
-                                        <option value="">-- Select Department Name --</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Template</label>
-                                    <input type="text" id="dep_template" name="template"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">URL Access</label>
-                                    <input type="text" id="dep_urlaccess" name="urlaccess"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]">
-                                </div>
+                            <div>
+                                <label class="mb-1.5 block">Department ID <span class="text-red-500">*</span></label>
+                                <select id="dep_departmentid" name="departmentid" class="ts-select2 w-full" required><option value="">-- Select Department ID --</option></select>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Department Name</label>
+                                <select id="dep_departmentname" name="departmentname" class="ts-select2 w-full"><option value="">-- Select Department Name --</option></select>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Template</label>
+                                <input type="text" id="dep_template" name="template" class="w-full">
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">URL Access</label>
+                                <input type="text" id="dep_urlaccess" name="urlaccess" class="w-full">
+                            </div>
                             </div>
                         </div>
-
                     </div>
-                    <div class="flex justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
-                        <button type="button" class="tsModalClose rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/5"
-                            data-modal="departmentModal">Cancel</button>
-                        <button type="submit" id="departmentSaveBtn"
-                            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 hover:shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/50"><i class="fas fa-save"></i> Save</button>
+                    <div class="itm-foot flex items-center justify-between gap-2 px-6 py-3.5">
+                        <p class="hidden text-xs text-gray-400 sm:block"><span class="text-red-500">*</span> Required</p>
+                        <div class="ml-auto flex gap-2">
+                            <button type="button" class="tsModalClose itm-btn" data-modal="departmentModal">Cancel</button>
+                            <button type="submit" id="departmentSaveBtn" class="itm-primary"><i class="fas fa-save"></i> Save</button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
-
         @include('pages.tenancy.partials.master-modals')
 
         <!-- TENANT COMPANY MODAL (Add / View / Edit) -->
-        <div id="tenantCompanyModal" class="tsModalBackdrop fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/60 p-4 opacity-0 backdrop-blur-sm transition-opacity duration-200">
-            <div class="ts-modal-panel relative flex max-h-[92vh] w-full max-w-xl scale-95 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white opacity-0 shadow-2xl transition-all duration-200 dark:border-white/10 dark:bg-[#0f172a]">
-                <div class="relative flex items-center justify-between gap-4 overflow-hidden border-b border-gray-100 bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-5 text-white dark:border-white/[0.06]">
-                    <div class="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10"></div>
-                    <div class="relative flex items-center gap-3.5">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-lg ring-1 ring-white/30">
-                            <i class="fas fa-building"></i>
-                        </span>
-                        <div>
-                            <h2 id="tenantCompanyModalTitle" class="text-base font-semibold leading-tight">Add Tenant Company</h2>
-                            <p class="text-xs text-indigo-100">The company that owns one or more stores</p>
-                        </div>
+        <div id="tenantCompanyModal" class="tsModalBackdrop itm sf-field fixed inset-0 z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+            <div class="ts-modal-panel itm-dialog relative flex max-h-[90vh] w-full max-w-xl scale-95 flex-col overflow-hidden bg-white opacity-0 transition-all duration-200 dark:bg-[#0f172a]">
+                <div class="itm-head">
+                    <div>
+                        <h2 id="tenantCompanyModalTitle">Add Tenant Company</h2>
+                        <p>The company that owns one or more stores</p>
                     </div>
-                    <button type="button" class="tsModalClose relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/80 transition hover:bg-white/15 hover:text-white"
-                        data-modal="tenantCompanyModal" aria-label="Close"><i class="fas fa-times"></i></button>
+                    <button type="button" class="tsModalClose itm-close inline-flex items-center justify-center" data-modal="tenantCompanyModal" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
                 <form id="tenantCompanyForm" class="flex flex-1 flex-col overflow-hidden" autocomplete="off">
                     <input type="hidden" id="tc_id" name="id">
-                    <div class="flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-6 py-6">
-                        <div>
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Legal Entity</label>
-                            <div class="relative">
-                                <i class="fas fa-gavel pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400"></i>
-                                <input type="text" id="tc_badanusaha" name="badanusaha" list="tc_badanusaha_list" placeholder="e.g. PT, CV, UD" class="ut-input">
-                                <datalist id="tc_badanusaha_list"><option value="PT"><option value="CV"><option value="UD"><option value="PD"><option value="Firma"></datalist>
+                    <div class="itm-body flex-1 space-y-4 overflow-y-auto p-5">
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02] grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="mb-1.5 block">Legal Entity</label>
+                                <input type="text" id="tc_badanusaha" name="badanusaha" list="tc_badanusaha_list" placeholder="e.g. PT, CV, UD" class="w-full"><datalist id="tc_badanusaha_list"><option value="PT"><option value="CV"><option value="UD"><option value="PD"><option value="Firma"></datalist>
                             </div>
-                        </div>
-                        <div>
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Tenant Company Name <span class="text-red-500">*</span></label>
-                            <div class="relative">
-                                <i class="fas fa-building pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400"></i>
-                                <input type="text" id="tc_name" name="tenantcompanyname" placeholder="Company name" class="ut-input" required>
+                            <div>
+                                <label class="mb-1.5 block">Tenant Company Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="tc_name" name="tenantcompanyname" placeholder="Company name" class="w-full" required>
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                    <div class="itm-foot flex items-center justify-between gap-2 px-6 py-3.5">
                         <p class="hidden text-xs text-gray-400 sm:block"><span class="text-red-500">*</span> Required</p>
                         <div class="ml-auto flex gap-2">
-                            <button type="button" class="tsModalClose rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/5"
-                                data-modal="tenantCompanyModal">Cancel</button>
-                            <button type="submit" id="tenantCompanySaveBtn"
-                                class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 hover:shadow focus:outline-none focus:ring-4 focus:ring-indigo-500/30"><i class="fas fa-save"></i> Save</button>
+                            <button type="button" class="tsModalClose itm-btn" data-modal="tenantCompanyModal">Cancel</button>
+                            <button type="submit" id="tenantCompanySaveBtn" class="itm-primary"><i class="fas fa-save"></i> Save</button>
                         </div>
                     </div>
                 </form>
             </div>
         </div>
-
         <div id="loadingOverlay" class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-black/40">
             <div class="flex items-center gap-3 rounded-xl bg-white px-6 py-4 shadow-lg dark:bg-gray-800">
                 <svg class="h-6 w-6 animate-spin text-indigo-600" viewBox="0 0 24 24">
@@ -613,126 +482,18 @@
                 tsCloseModal($(this).data('modal'));
             });
 
-            /* =========================================================
-             * COMPANY (loaded first — Site depends on its options)
-             * ========================================================= */
-            let companyTable = $('#companiesTable').DataTable({
-                ajax: "{{ route('tenancy.organization.companies.json') }}",
-                processing: true,
-                serverSide: false,
-                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
-                dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleCompanyStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewCompanyBtn bg-gray-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editCompanyBtn bg-blue-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
-                    { data: 'companyname' },
-                    { data: 'companycity', render: d => d ?? '-' },
-                    { data: 'status', render: statusBadge },
-                ]
-            });
-            window.tsTables.company = companyTable;
-
-            function loadCompanyOptions($select, selectedId) {
-                return $.get("{{ route('tenancy.organization.companies.options') }}", function(res) {
+            /* The Site form's company comes from the Purchasing site master (ms_site, which also carries the company). */
+            function loadPurchasingSites($select, selectedId) {
+                return $.get("{{ route('tenancy.organization.sites.purchasing-sites') }}", function(res) {
                     $select.find('option:not(:first)').remove();
                     (res.data || []).forEach(function(c) {
-                        $select.append(`<option value="${c.id}">${c.companyname}</option>`);
+                        $select.append($('<option>').val(c.id).attr('data-name', c.site_name).text(c.site_name + ' (' + c.cpny_id + ' / ' + c.siteid + ')'));
                     });
                     tsAutoSelect($select, selectedId, (res.data || []).map(c => c.id));
                     $select.trigger('change');
                 });
             }
 
-            function openCompanyModal(mode, data) {
-                let readOnly = mode === 'view';
-                $('#companyForm')[0].reset();
-                $('#cmp_id').val('');
-                $('#companyModalTitle').text(mode === 'add' ? 'Add Company' : (mode === 'view' ? 'View Company' : 'Edit Company'));
-                $('#companyForm input, #companyForm select').prop('disabled', readOnly);
-                $('#companySaveBtn').toggle(!readOnly);
-
-                if (data) {
-                    $('#cmp_id').val(data.id);
-                    $('#cmp_companyname').val(data.companyname);
-                    $('#cmp_companycity').val(data.companycity);
-                }
-
-                tsOpenModal('companyModal');
-            }
-
-            $('#addCompanyBtn').click(function() {
-                openCompanyModal('add', null);
-            });
-
-            $(document).on('click', '.viewCompanyBtn, .editCompanyBtn', function() {
-                let id = $(this).data('id');
-                let mode = $(this).hasClass('viewCompanyBtn') ? 'view' : 'edit';
-
-                showLoading();
-                $.get(`/tenancy/organization/companies/${id}/edit`, function(d) {
-                    hideLoading();
-                    openCompanyModal(mode, d);
-                }).fail(function(xhr) {
-                    hideLoading();
-                    toastError('Gagal mengambil data company');
-                    console.error(xhr.responseText);
-                });
-            });
-
-            $('#companyForm').submit(function(e) {
-                e.preventDefault();
-                let id = $('#cmp_id').val();
-                let url = id ? `/tenancy/organization/companies/${id}` : "{{ route('tenancy.organization.companies.store') }}";
-                let formData = new FormData(document.getElementById('companyForm'));
-                if (id) formData.append('_method', 'PUT');
-
-                showLoading();
-                $.ajax({
-                    url: url,
-                    type: 'POST',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success: function() {
-                        hideLoading();
-                        tsCloseModal('companyModal');
-                        companyTable.ajax.reload(null, false);
-                        toastSuccess('Company saved successfully');
-                    },
-                    error: function(xhr) {
-                        hideLoading();
-                        toastError(xhr.responseJSON?.message || 'Gagal menyimpan company');
-                        console.error(xhr.responseText);
-                    }
-                });
-            });
-
-            $(document).on('change', '.toggleCompanyStatus', function() {
-                let id = $(this).data('id');
-                let newStatus = $(this).is(':checked') ? 'A' : 'X';
-                $.ajax({
-                    url: `/tenancy/organization/companies/${id}/toggle-status`,
-                    type: 'PUT',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                    data: { status: newStatus },
-                    success: function() { companyTable.ajax.reload(null, false); }
-                });
-            });
 
             /* =========================================================
              * CATEGORY
@@ -882,13 +643,13 @@
                     },
                     { data: 'siteid' },
                     { data: 'sitename' },
-                    { data: 'company.companyname', defaultContent: '-' },
+                    { data: 'cpny_name', defaultContent: '-' },
                     { data: 'status', render: statusBadge },
                 ]
             });
             window.tsTables.site = siteTable;
 
-            $('#site_companyid').select2({
+            $('#site_ms_site_id').select2({
                 width: '100%',
                 dropdownParent: $('#siteModal'),
                 placeholder: '-- Select Company --',
@@ -904,10 +665,10 @@
                 $('#siteModalTitle').text(mode === 'add' ? 'Add Site' : (mode === 'view' ? 'View Site' : 'Edit Site'));
                 $('#siteForm input, #siteForm select, #siteForm textarea').prop('disabled', readOnly);
                 $('#site_siteid').prop('disabled', readOnly || mode === 'edit');
-                $('#site_companyid').prop('disabled', readOnly).trigger('change');
+                $('#site_ms_site_id').prop('disabled', readOnly).trigger('change');
                 $('#siteSaveBtn').toggle(!readOnly);
 
-                loadCompanyOptions($('#site_companyid'), data ? data.companyid : null);
+                loadPurchasingSites($('#site_ms_site_id'), data ? data.ms_site_id : null);
 
                 if (data) {
                     $('#site_id').val(data.id);
@@ -1335,7 +1096,6 @@
                 // companyOf(siteid) -> company id, siteOf(row) -> site id
                 function build() {
                     const specs = [
-                        { tab: 'company',       table: companyTable,       tableId: 'companiesTable',       status: true },
                         { tab: 'site',          table: siteTable,          tableId: 'sitesTable',           status: true, company: r => r.companyid },
                         { tab: 'department',    table: departmentTable,    tableId: 'departmentsTable',     status: true, site: r => r.siteid },
                         { tab: 'location',      table: locationTable,      tableId: 'locationsTable',       status: true, site: r => r.siteid },

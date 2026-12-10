@@ -291,7 +291,7 @@ class TenantSupportComplaintController extends Controller
         $tenant = $this->db()->table('msusertenant')->where('username', $c->created_user)->value('name');
         $out[strtolower($c->created_user)] = ['username' => $c->created_user, 'name' => $tenant ?: $c->created_user, 'role' => 'Tenant'];
 
-        $cpnies = TenantRelationScope::SITE_COMPANY[$c->siteid] ?? [];
+        $cpnies = TenantRelationScope::siteCompany()[$c->siteid] ?? [];
         if ($cpnies) {
             $inCpny = Usercpny::where('status', 'A')->whereIn(DB::raw('upper(trim(cpny_id))'), $cpnies)->pluck('username')->map(fn ($u) => strtolower($u))->unique()->all();
             $tr = SysUserRole::where('role_id', 'ACCESSTR')->where('status', 'A')->pluck('username')->map(fn ($u) => strtolower($u))->unique()->all();
@@ -327,7 +327,7 @@ class TenantSupportComplaintController extends Controller
 
         // Company that owns the complaint's site (legacy site -> ms_company), e.g. GC -> "AW · PT. ARTISAN WAHYU".
         $company = null;
-        if ($cands = TenantRelationScope::SITE_COMPANY[$c->siteid] ?? []) {
+        if ($cands = TenantRelationScope::siteCompany()[$c->siteid] ?? []) {
             $m = \App\Models\MsCompany::whereIn('cpny_id', $cands)->first(['cpny_id', 'cpny_name']);
             $company = $m ? trim($m->cpny_id . ' · ' . $m->cpny_name) : $cands[0];
         }
@@ -479,7 +479,7 @@ class TenantSupportComplaintController extends Controller
     /** The WO company that follows a complaint's site: the site's company that this user has access to (null = no match, form stays free). */
     public static function woCompany(?string $siteid, string $username): ?string
     {
-        $cands = TenantRelationScope::SITE_COMPANY[$siteid] ?? [];
+        $cands = TenantRelationScope::siteCompany()[$siteid] ?? [];
         if (! $cands) return null;
 
         $mine = Usercpny::where('username', $username)->where('status', 'A')->pluck('cpny_id')->map(fn ($x) => strtoupper(trim($x)))->all();

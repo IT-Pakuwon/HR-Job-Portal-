@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\ArrayExport;
 use App\Models\MsHrApproval;
+use App\Models\MsHrPeriode;
 use App\Models\SysAccessRight;
 use App\Models\SysUserRole;
 use App\Models\TrHrNpkTransfer;
@@ -566,5 +567,61 @@ class PerformanceMasterDataController extends Controller
             'by' => $r->transferred_by, 'at' => substr((string) $r->transferred_at, 0, 16), 'note' => $r->note,
             'counts' => json_decode((string) $r->rows_affected, true) ?: [],
         ])->values()]);
+    }
+
+    // ───────────────────────── Period (planning / monitoring / year-end windows) ─────────────────────────
+
+    private const PERIOD_PAIRS = [
+        'start' => 'end', 'plan_start' => 'plan_end', 'monitoring_start' => 'monitoring_end', 'year_end_start' => 'year_end_end',
+    ];
+
+    public function periodData()
+    {
+        return response()->json(['data' => MsHrPeriode::orderByDesc('periode')->get()->map(fn ($r) => [
+            'id' => $r->id, 'periode' => $r->periode, 'status' => $r->status, 'duedate' => $this->periodDate($r->duedate),
+            'start' => $this->periodDate($r->start), 'end' => $this->periodDate($r->end),
+            'plan_start' => $this->periodDate($r->plan_start), 'plan_end' => $this->periodDate($r->plan_end),
+            'monitoring_start' => $this->periodDate($r->monitoring_start), 'monitoring_end' => $this->periodDate($r->monitoring_end),
+            'year_end_start' => $this->periodDate($r->year_end_start), 'year_end_end' => $this->periodDate($r->year_end_end),
+        ])]);
+    }
+
+    private function periodDate($value): ?string
+    {
+        return $value ? substr((string) $value, 0, 10) : null;
+    }
+
+    public function periodSave(Request $request)
+    {
+        $data = $request->validate([
+            'id' => 'nullable|integer', 'periode' => 'required|integer|between:2000,2100', 'status' => 'required|in:A,X', 'duedate' => 'nullable|date',
+            'start' => 'required|date', 'end' => 'required|date',
+            'plan_start' => 'nullable|date', 'plan_end' => 'nullable|date',
+            'monitoring_start' => 'nullable|date', 'monitoring_end' => 'nullable|date',
+            'year_end_start' => 'nullable|date', 'year_end_end' => 'nullable|date',
+        ]);
+        foreach (self::PERIOD_PAIRS as $from => $to) {
+            if (empty($data[$from]) !== empty($data[$to])) {
+                return response()->json(['message' => 'Fill both start and end dates, or leave both empty.'], 422);
+            }
+            if (! empty($data[$from]) && $data[$from] > $data[$to]) {
+                return response()->json(['message' => 'A start date cannot be after its end date.'], 422);
+            }
+        }
+        $dup = MsHrPeriode::where('periode', $data['periode'])->when($data['id'] ?? null, fn ($q, $id) => $q->where('id', '<>', $id))->exists();
+        if ($dup) {
+            return response()->json(['message' => 'This period year already exists.'], 422);
+        }
+
+        $username = auth()->user()->username;
+        $fields = collect($data)->except('id')->all();
+        if (! empty($data['id'])) {
+            $row = MsHrPeriode::findOrFail($data['id']);
+            $row->forceFill($fields + ['updated_user' => $username, 'updated_at' => now()])->save();
+        } else {
+            MsHrPeriode::create($fields + ['created_user' => $username, 'created_at' => now()]);
+        }
+
+        return response()->json(['ok' => true]);
     }
 }

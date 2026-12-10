@@ -31,11 +31,38 @@
     <div class="max-w-9xl mx-auto w-full p-2" x-data="tsCalendar()">
         <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <x-ts-list-header title="Calendar Event" hint="Jadwal kegiatan Tenant Relation: klik tanggal untuk menambah" icon="fa-calendar-days">
-                <button type="button" @click="openCreate()"
+                <button type="button" @click="openCreate(isMobile ? key(selected) : '')"
                     class="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
                     <i class="fa-solid fa-plus"></i> Tambah kegiatan
                 </button>
             </x-ts-list-header>
+
+            {{-- Phones: week strip, the chosen day's events below; tap the month name for the month grid --}}
+            <div x-show="isMobile" x-cloak class="mx-3 mt-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700">
+                <div class="mb-2 flex items-center justify-between">
+                    <button type="button" @click="shift(-1)" class="h-8 w-8 rounded-full text-gray-500 active:bg-gray-100 dark:active:bg-gray-700" aria-label="Sebelumnya">‹</button>
+                    <button type="button" @click="toggleMonth()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white">
+                        <span x-text="stripTitle"></span>
+                        <i class="fa-solid text-[0.625rem] text-gray-400" :class="monthMode ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                    <button type="button" @click="shift(1)" class="h-8 w-8 rounded-full text-gray-500 active:bg-gray-100 dark:active:bg-gray-700" aria-label="Berikutnya">›</button>
+                </div>
+                <div x-show="!monthMode" class="grid grid-cols-7 text-center">
+                    <template x-for="d in weekDays" :key="d.key">
+                        <button type="button" @click="pickDay(d.date)" class="flex flex-col items-center gap-1 py-1">
+                            <span class="text-[0.6875rem] text-gray-500 dark:text-gray-400" x-text="d.label"></span>
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl text-base"
+                                :class="d.selected ? 'bg-sky-100 font-semibold text-sky-700 dark:bg-sky-900/40 dark:text-sky-200' : (d.today ? 'font-semibold text-red-500' : 'text-gray-800 dark:text-gray-200')"
+                                x-text="d.num"></span>
+                            <span class="h-1 w-1 rounded-full" :class="d.hasEvent ? 'bg-sky-600' : 'bg-transparent'"></span>
+                        </button>
+                    </template>
+                </div>
+                <div class="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                    <span x-text="selectedTitle"></span>
+                    <button type="button" @click="pickDay(new Date())" class="font-semibold text-sky-600">Today</button>
+                </div>
+            </div>
 
             <div class="p-4">
                 <div class="tse-cal fc-skin fc-modern">
@@ -236,6 +263,64 @@
                 busy: false,
                 err: '',
 
+                // phone week strip
+                isMobile: window.innerWidth < 640,
+                selected: new Date(),
+                monthMode: false,
+                dots: {},
+
+                key(d) { return localDay(d); },
+                startOfWeek(d) {
+                    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                    x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // Monday first
+                    return x;
+                },
+                get weekDays() {
+                    const start = this.startOfWeek(this.selected);
+                    const today = this.key(new Date()), sel = this.key(this.selected);
+                    return ['M', 'Tu', 'W', 'Th', 'F', 'Sa', 'Su'].map((label, i) => {
+                        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+                        const k = this.key(date);
+                        return { key: k, date, label, num: date.getDate(), selected: k === sel, today: k === today, hasEvent: !!this.dots[k] };
+                    });
+                },
+                get stripTitle() { return this.selected.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); },
+                get selectedTitle() { return this.selected.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); },
+                pickDay(date) {
+                    this.selected = date;
+                    this.monthMode = false;
+                    calendar.changeView('listDay', date);
+                    this.loadDots();
+                },
+                shift(n) {
+                    const d = this.selected;
+                    if (this.monthMode) {
+                        this.selected = new Date(d.getFullYear(), d.getMonth() + n, 1);
+                        calendar.gotoDate(this.selected);
+                    } else {
+                        this.pickDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * n));
+                    }
+                },
+                toggleMonth() {
+                    this.monthMode = !this.monthMode;
+                    calendar.changeView(this.monthMode ? 'dayGridMonth' : 'listDay', this.selected);
+                    this.loadDots();
+                },
+                // dots under the days of the strip that have an event
+                async loadDots() {
+                    const from = this.key(this.startOfWeek(this.selected)), to = addDays(from, 7);
+                    try {
+                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to }), { headers: { 'Accept': 'application/json' } });
+                        if (!res.ok) return;
+                        const map = {};
+                        (await res.json()).data.forEach((r) => {
+                            const days = r.date_mode === 'S' ? r.dates : Array.from({ length: 60 }, (_, i) => addDays(r.start_date, i)).filter((d) => d <= r.end_date);
+                            days.forEach((d) => { if (d >= from && d < to) map[d] = true; });
+                        });
+                        this.dots = map;
+                    } catch (e) { /* the dots are optional */ }
+                },
+
                 categoryName(id) {
                     return this.categories.find((c) => c.id === Number(id))?.name || '';
                 },
@@ -250,9 +335,10 @@
                         this.initSelects();
 
                         calendar = new FullCalendar.Calendar(this.$refs.cal, {
-                            initialView: window.innerWidth < 640 ? 'listMonth' : 'dayGridMonth',
+                            initialView: this.isMobile ? 'listDay' : 'dayGridMonth',
                             initialDate: /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : undefined,
-                            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridWeek,dayGridMonth,multiMonthYear,listMonth' },
+                            headerToolbar: this.isMobile ? false : { left: 'prev,next today', center: 'title', right: 'dayGridWeek,dayGridMonth,multiMonthYear,listMonth' },
+                            dateClick: (info) => { if (this.isMobile) this.pickDay(info.date); },
                             buttonText: { today: 'Today' },
                             views: {
                                 dayGridWeek: { buttonText: 'Weekly', dayMaxEvents: false },
@@ -263,7 +349,7 @@
                             height: 'auto',
                             firstDay: 1,
                             dayMaxEvents: 4,
-                            selectable: true,
+                            selectable: !this.isMobile,
                             eventDisplay: 'block',
                             noEventsContent: 'Belum ada kegiatan pada periode ini',
                             events: (info, success, failure) => this.load(info, success, failure),
@@ -294,6 +380,11 @@
                             },
                         });
                         calendar.render();
+                        if (this.isMobile) {
+                            const d = params.get('date');
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(d || '')) this.selected = new Date(d + 'T00:00:00');
+                            this.loadDots();
+                        }
                         // the sidebar changes the width without resizing the window
                         new ResizeObserver(() => requestAnimationFrame(() => calendar.updateSize())).observe(this.$refs.cal.parentElement);
                     });
@@ -494,8 +585,13 @@
                         this.mode = null;
                         toastr.success(json.message);
                         // show the saved event if it falls outside the visible period
-                        if (first < localDay(calendar.view.currentStart) || first >= localDay(calendar.view.currentEnd)) calendar.gotoDate(first);
+                        if (this.isMobile && !this.monthMode) {
+                            this.pickDay(new Date(first + 'T00:00:00'));
+                        } else if (first < localDay(calendar.view.currentStart) || first >= localDay(calendar.view.currentEnd)) {
+                            calendar.gotoDate(first);
+                        }
                         calendar.refetchEvents();
+                        if (this.isMobile) this.loadDots();
                     } catch (e) {
                         this.fail(e.message);
                     } finally {
