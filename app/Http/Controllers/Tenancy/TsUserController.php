@@ -13,13 +13,17 @@ use Illuminate\Validation\Rule;
 
 class TsUserController extends Controller
 {
-    /** ms_user.origin_cpny_id => tenancy site (mssite.siteid) and company (mscompany.id). */
-    private const ORIGIN_MAP = [
-        'AW'  => ['site' => 'GC',  'company_id' => 2], // PT. ARTISAN WAHYU
-        'EP'  => ['site' => 'KK',  'company_id' => 1], // PT. ELITE PRIMA HUTAMA
-        'GPS' => ['site' => 'PMB', 'company_id' => 4], // PT. GRAMA PRAMESI SIDDHI
-        'PSA' => ['site' => 'PBM', 'company_id' => 3], // PT. PAKUWON SENTOSA ABADI
-    ];
+    /** ms_user.origin_cpny_id => tenancy site (mssite.siteid), from the Purchasing ms_site.tenancy_site_id link. */
+    private function originSite(string $origin): ?string
+    {
+        foreach (\App\Support\TenantRelationScope::siteCompany() as $site => $cpnies) {
+            if (in_array($origin, $cpnies, true)) {
+                return $site;
+            }
+        }
+
+        return null;
+    }
 
     public function json()
     {
@@ -298,7 +302,7 @@ class TsUserController extends Controller
      * One-way copy ms_user -> tenancy user, by username. Never deletes, never writes back.
      * Existing tenancy rows are skipped (admin owns them). New rows get:
      *  - chosen usertype, random unusable password
-     *  - site + company from ms_user.origin_cpny_id (ORIGIN_MAP); SUPERADMIN gets every site
+     *  - site + company from ms_user.origin_cpny_id (ms_site.tenancy_site_id); SUPERADMIN gets every site
      *  - NO department: always left for an admin, and reported back in `needs`.
      */
     public function copyFromMsUser(Request $request)
@@ -315,7 +319,7 @@ class TsUserController extends Controller
         $needs   = [];
 
         $allSites     = DB::connection('mysql5')->table('mssite')->where('status', 'A')->orderBy('siteid')->pluck('siteid')->all();
-        $companyNames = DB::connection('mysql5')->table('mscompany')->pluck('companyname', 'id')->all();
+        $companyNames = DB::connection('pgsql2')->table('ms_company')->pluck('cpny_name', 'cpny_id')->all();
 
         $source = DB::connection('pgsql2')->table('ms_user')
             ->whereIn('username', $request->usernames)
@@ -341,13 +345,13 @@ class TsUserController extends Controller
             // Site / company follow the user's origin company; SUPERADMIN gets every site.
             $isSuper = $request->usertype === 'SUPERADMIN';
             $origin  = strtoupper(trim((string) $src->origin_cpny_id));
-            $map     = self::ORIGIN_MAP[$origin] ?? null;
-            $siteIds = $isSuper ? $allSites : ($map && in_array($map['site'], $allSites, true) ? [$map['site']] : []);
-            $primary = $map['site'] ?? ($siteIds[0] ?? null);
+            $mapSite = $this->originSite($origin);
+            $siteIds = $isSuper ? $allSites : ($mapSite && in_array($mapSite, $allSites, true) ? [$mapSite] : []);
+            $primary = $mapSite ?? ($siteIds[0] ?? null);
             if ($isSuper && $primary && in_array($primary, $siteIds, true)) {
                 $siteIds = array_values(array_unique(array_merge([$primary], $siteIds))); // primary site first
             }
-            $companyName = $map ? ($companyNames[$map['company_id']] ?? null) : null;
+            $companyName = $mapSite ? ($companyNames[$origin] ?? null) : null;
 
             try {
                 DB::connection('mysql5')->transaction(function () use ($src, $email, $username, $request, $by, $siteIds, $companyName, $isSuper) {

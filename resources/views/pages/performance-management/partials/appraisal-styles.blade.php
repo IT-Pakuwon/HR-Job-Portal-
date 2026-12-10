@@ -137,4 +137,113 @@
   .dark .appraisal-list tbody tr,.dark .appraisal-list tbody tr:hover{background:#1b303b}.dark .appraisal-list-count{background:#304a55;color:#d0e2e5}
 }
 @media (max-width: 380px){.appraisal-list-heading h2{font-size:18px}.appraisal-stage-copy strong{font-size:10px}.appraisal-modal-footer > button{font-size:12px}}
+/* standard list card */
+.appraisal-workspace .appraisal-shell{border:0;box-shadow:none;background:transparent}
+.appraisal-workspace .appraisal-list{border:0;box-shadow:none;border-radius:0}.appraisal-workspace .appraisal-list thead{background:transparent}.dark .appraisal-workspace .appraisal-list thead{background:rgba(255,255,255,.02)}.appraisal-workspace .appraisal-period-filter{margin-top:0}.appraisal-workspace .appraisal-period-filter select{height:40px;padding-top:0;padding-bottom:0}.appraisal-workspace .appraisal-create{min-height:40px;padding:0 20px;box-shadow:none}
+/* standard select (same as .sf-select fields elsewhere) */
+.appraisal-workspace [role="dialog"] select,.appraisal-workspace .appraisal-period-filter select{-webkit-appearance:none;appearance:none;height:2.5rem;padding:0 2.25rem 0 .75rem;border:1px solid #d1d5db;border-radius:.5rem;background-color:#fff;color:#1f2937;font-size:.875rem;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:pointer;transition:border-color .15s,box-shadow .15s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239ca3af'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center;background-size:1.1rem}
+.appraisal-workspace [role="dialog"] select:focus,.appraisal-workspace .appraisal-period-filter select:focus{outline:0;border-color:var(--color-sky-600);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-sky-600) 14%,transparent)}
+.dark .appraisal-workspace [role="dialog"] select,.dark .appraisal-workspace .appraisal-period-filter select{border-color:#4b5563;background-color:#1f2937;color:#f3f4f6}
+/* numbered form sections: separator line + header band so each section reads as its own block */
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary){margin-top:0}
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary):not(:first-child){margin-top:2rem;padding-top:1.5rem;border-top:1px solid #d1d5db}
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child{display:block;padding:.5rem .75rem;border-left:3px solid var(--color-sky-600);border-radius:.25rem;background:var(--color-sky-50);color:var(--color-sky-900);font-size:.9375rem}
+.dark .appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary):not(:first-child){border-top-color:#4b5563}
+.dark .appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child{background:color-mix(in srgb,var(--color-sky-900) 35%,#111827);color:var(--color-sky-100);border-left-color:var(--color-sky-500)}
+/* compact form controls in the create / edit modals */
+.appraisal-workspace [role="dialog"] select,.appraisal-workspace [role="dialog"] button[aria-labelledby$="-employee-label"]{height:2.25rem!important;min-height:2.25rem!important;padding-top:0!important;padding-bottom:0!important;font-size:.8125rem!important}
+.appraisal-workspace [role="dialog"] select{padding-left:.625rem;padding-right:2rem}
+.appraisal-workspace [role="dialog"] label.block,.appraisal-workspace [role="dialog"] [id$="-employee-label"]{font-size:.75rem!important;line-height:1rem!important}
+.appraisal-workspace [role="dialog"] label.block > span.relative,.appraisal-workspace [role="dialog"] button[aria-labelledby$="-employee-label"]{margin-top:.25rem!important}
+.appraisal-workspace [role="dialog"] .space-y-7>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
+.appraisal-workspace [role="dialog"] .space-y-6>:not([hidden])~:not([hidden]){margin-top:1rem!important}
+.appraisal-workspace [role="dialog"] .sm\:p-6{padding:1rem 1.25rem}
+.appraisal-workspace .appraisal-content{padding-top:.5rem!important}
+.appraisal-workspace .appraisal-period-filter select{min-width:9rem;width:9rem;font-size:.8125rem!important;font-weight:500;color:#374151}.dark .appraisal-workspace .appraisal-period-filter select{color:#e5e7eb}
+.appraisal-workspace .appraisal-period-filter select{padding-left:2.25rem;border-color:#e5e7eb;border-radius:.5rem;min-width:10rem;width:10rem}.dark .appraisal-workspace .appraisal-period-filter select{border-color:#4b5563}
+/* Select2 skin (x-s2) sizing inside this module */
+.appraisal-workspace [role="dialog"] .sf-field .select2-container--default .select2-selection--single{height:2.25rem}
+.appraisal-workspace [role="dialog"] .sf-field .select2-container--default .select2-selection--single .select2-selection__rendered{line-height:34px;font-size:.8125rem}
+.appraisal-workspace [role="dialog"] .sf-field .select2-container--default .select2-selection--single .select2-selection__arrow{height:34px}
+.appraisal-workspace .appraisal-period-filter .sf-field .select2-selection--single .select2-selection__rendered{padding-left:2.25rem;font-size:.8125rem;font-weight:500}
+.appraisal-workspace .appraisal-period-filter .select2-container{min-width:10rem}
+body > .select2-container{z-index:2000}.sf-field .select2-container{z-index:auto}
+/* delete (trash) buttons: flat outlined square, fills red on hover */
+.appraisal-workspace button[aria-label^="Hapus"]{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:1px solid #fecaca;border-radius:.5rem;background:#fff;color:#dc2626;transition:background-color .15s,border-color .15s,color .15s}
+.appraisal-workspace button[aria-label^="Hapus"] svg{width:1rem;height:1rem}
+.appraisal-workspace button[aria-label^="Hapus"]:hover:not(:disabled){background:#dc2626;border-color:#dc2626;color:#fff}
+.appraisal-workspace button[aria-label^="Hapus"]:focus-visible{outline:2px solid #fca5a5;outline-offset:2px}
+.appraisal-workspace button[aria-label^="Hapus"]:disabled{border-color:#e5e7eb;color:#9ca3af;background:#f9fafb;opacity:1;cursor:not-allowed}
+.dark .appraisal-workspace button[aria-label^="Hapus"]{background:transparent;border-color:rgba(248,113,113,.35);color:#f87171}
+.dark .appraisal-workspace button[aria-label^="Hapus"]:hover:not(:disabled){background:#dc2626;border-color:#dc2626;color:#fff}
+.dark .appraisal-workspace button[aria-label^="Hapus"]:disabled{background:transparent;border-color:rgba(255,255,255,.1);color:#6b7280}
+.appraisal-workspace .appraisal-period-filter{isolation:isolate;position:relative;z-index:0}
+/* section headings v2: plain title, hairline under it with a short accent segment */
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary):not(:first-child){margin-top:2.25rem;padding-top:0;border-top:0}
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child{position:relative;display:block;margin-bottom:1rem;padding:0 0 .625rem;border:0;border-bottom:1px solid #e5e7eb;border-radius:0;background:transparent;color:#111827;font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child::after{content:"";position:absolute;left:0;bottom:-1px;width:3rem;height:2px;border-radius:2px;background:var(--color-sky-600)}
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child + p{margin-top:-.5rem;margin-bottom:.75rem;font-size:.8125rem;color:#6b7280}
+.dark .appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary):not(:first-child){border-top:0}
+.dark .appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child{background:transparent;border-bottom-color:rgba(255,255,255,.1);color:#f3f4f6}
+.dark .appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child::after{background:var(--color-sky-500)}
+/* behaviour targets as a bullet list, one point per line */
+.ap-points{margin:0;padding-left:1.1rem;list-style:disc}.ap-points li{padding:.125rem 0;line-height:1.45}.ap-points li::marker{color:var(--color-sky-600)}
+/* tables fill the full width: the free space goes to the text column, not to Action */
+.appraisal-modal section table{width:100%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):last-child{width:100%}
+.appraisal-modal section table:has(button[aria-label^="Hapus"]) :is(th,td):last-child{width:1%;white-space:nowrap}
+.appraisal-modal section table:has(button[aria-label^="Hapus"]) textarea{width:100%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):not(:last-child){width:1%;white-space:nowrap}
+/* competency table: fixed proportional columns spread across the whole width */
+.appraisal-modal section table:has(.ap-points){table-layout:fixed}
+.appraisal-modal section table:has(.ap-points) :is(th,td){width:auto;white-space:normal}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(1){width:8%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(2){width:20%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(3){width:8%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(4){width:14%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(5){width:50%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(1){width:7%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(2){width:16%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(3){width:6%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(4){width:11%}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(5){width:auto}
+.appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(n+6){width:13%}
+/* friendly notice dialog (SweetAlert) */
+.swal2-popup.ap-swal{width:26rem;max-width:92vw;padding:1.75rem 1.5rem 1.25rem;border:1px solid #e5e7eb;border-radius:.875rem;box-shadow:0 20px 40px -20px rgba(15,23,42,.35)}
+.ap-swal .ap-swal-icon{width:3.5rem;height:3.5rem;margin:.25rem auto .75rem;border-width:.2rem;font-size:.75em}
+.ap-swal .ap-swal-icon.swal2-info{border-color:var(--color-sky-200);color:var(--color-sky-600)}
+.ap-swal .ap-swal-title{padding:0;margin:0 0 .5rem;font-size:1.125rem;font-weight:700;color:#111827}
+.ap-swal .ap-swal-text{margin:0;padding:0;font-size:.875rem;line-height:1.5;color:#6b7280}
+.ap-swal .ap-swal-actions{margin-top:1.25rem}
+.ap-swal .ap-swal-ok{min-width:6rem;height:2.5rem;padding:0 1.25rem;border:0;border-radius:.5rem;background:var(--color-sky-700);color:#fff;font-size:.875rem;font-weight:600;cursor:pointer;transition:background-color .15s}
+.ap-swal .ap-swal-ok:hover{background:var(--color-sky-800)}
+.ap-swal .ap-swal-ok:focus-visible{outline:2px solid var(--color-sky-400);outline-offset:2px}
+.dark .swal2-popup.ap-swal{border-color:rgba(255,255,255,.1)}
+.dark .ap-swal .ap-swal-title{color:#f3f4f6}.dark .ap-swal .ap-swal-text{color:#9ca3af}
+/* document summary card (employee / period / status ...) */
+.appraisal-modal div.grid.rounded-xl.bg-slate-50{padding:1.25rem 1.5rem;row-gap:1.25rem;column-gap:1.5rem;background:#fff;border-color:#e5e7eb;align-content:start}
+.appraisal-modal div.grid.rounded-xl.bg-slate-50 > div{min-width:0}
+.appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > span:first-child{display:block;font-size:.6875rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b7280}
+.appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > p{margin-top:.25rem!important;font-size:.9375rem;font-weight:600;color:#111827;overflow-wrap:anywhere}
+.appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > p > span.rounded-full{padding:.125rem .625rem;font-size:.75rem}
+.dark .appraisal-modal div.grid.rounded-xl.bg-slate-50{background:transparent;border-color:rgba(255,255,255,.1)}
+.dark .appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > span:first-child{color:#9ca3af}
+.dark .appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > p{color:#f3f4f6}
+/* tab panels: the tab already names the panel, so drop the repeated inner title */
+.appraisal-modal section[role="tabpanel"] > h3:first-child{display:none}
+/* summary + tabs become ONE card, both halves the same height, hairline between them */
+.appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50){align-items:stretch!important;gap:0!important;border:1px solid #e5e7eb;border-radius:.75rem;overflow:hidden;background:#fff}
+.appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div.grid.bg-slate-50{border:0;border-radius:0;align-content:space-evenly;padding:1.25rem 1.5rem}
+.appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div:last-child{display:flex;flex-direction:column;border-top:1px solid #e5e7eb;background:#f9fafb}
+.appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div:last-child > [role="tablist"]{padding:0 .5rem;background:#fff}
+.appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div:last-child > div:last-child{flex:1;margin-top:0;border:0;border-radius:0;background:#fff;border-top:1px solid #e5e7eb}
+@media (min-width:1024px){.appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div:last-child{border-top:0;border-left:1px solid #e5e7eb}}
+.dark .appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50){background:transparent;border-color:rgba(255,255,255,.1)}
+.dark .appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div:last-child{background:transparent;border-color:rgba(255,255,255,.1)}
+.dark .appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div:last-child > [role="tablist"],.dark .appraisal-modal div.grid[class~="lg:grid-cols-5"]:not(.bg-slate-50) > div:last-child > div:last-child{background:transparent;border-color:rgba(255,255,255,.1)}
+.ap-swal .ap-swal-icon.swal2-warning{border-color:#fde68a;color:#d97706}
+.ap-swal .ap-swal-actions-2{gap:.5rem}
+.ap-swal .ap-swal-cancel{min-width:6rem;height:2.5rem;padding:0 1.25rem;border:1px solid #d1d5db;border-radius:.5rem;background:#fff;color:#374151;font-size:.875rem;font-weight:600;cursor:pointer;transition:background-color .15s}
+.ap-swal .ap-swal-cancel:hover{background:#f3f4f6}
+.dark .ap-swal .ap-swal-cancel{background:transparent;border-color:rgba(255,255,255,.2);color:#e5e7eb}
 </style>

@@ -170,7 +170,7 @@
                 ],
                 'Tenancy Setup' => [
                     'tenancy.user.index' => 'User', 'tenancy.settings.index' => 'Settings', 'tenancy.approval.index' => 'Approval',
-                    'tenancy.organization.index' => 'Master Data',
+                    'tenancy.organization.index' => 'Master Data TR',
                 ],
                 'Integration Setup' => [
                     'integration.ifcaintegration' => 'IFCA Integration', 'integration.acumvms.index' => 'ACUM VMS Integration',

@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\DB;
 
 class MsSiteController extends Controller
 {
+    /** A tenancy site belongs to one active Site only. */
+    private function uniqueTenancySite(?int $ignoreId)
+    {
+        return \Illuminate\Validation\Rule::unique('pgsql.ms_site', 'tenancy_site_id')->where('status', 'A')->ignore($ignoreId);
+    }
+
     public function json()
     {
         $rows = MsSite::select([
@@ -20,6 +26,7 @@ class MsSiteController extends Controller
                 'site_name',
                 'site_default',
                 'site_parking',
+                'site_fitout',
                 'site_addr1',
                 'site_addr2',
                 'site_city',
@@ -28,6 +35,7 @@ class MsSiteController extends Controller
                 'site_pic',
                 'site_phone',
                 'site_fax',
+                'tenancy_site_id',
                 'status',
             ])
             ->orderBy('cpny_id')
@@ -47,6 +55,7 @@ class MsSiteController extends Controller
             'site_name' => 'required|string|max:255',
             'site_default' => 'nullable|boolean',
             'site_parking' => 'nullable|boolean',
+            'site_fitout' => 'nullable|boolean',
             'site_addr1' => 'nullable|string|max:255',
             'site_addr2' => 'nullable|string|max:255',
             'site_city' => 'nullable|string|max:255',
@@ -55,6 +64,7 @@ class MsSiteController extends Controller
             'site_pic' => 'nullable|string|max:100',
             'site_phone' => 'nullable|string|max:50',
             'site_fax' => 'nullable|string|max:50',
+            'tenancy_site_id' => ['nullable', 'string', 'max:5', 'exists:mysql5.mssite,siteid', $this->uniqueTenancySite(null)],
         ]);
 
         DB::beginTransaction();
@@ -73,6 +83,7 @@ class MsSiteController extends Controller
                 'site_name' => trim($request->site_name),
                 'site_default' => $request->boolean('site_default'),
                 'site_parking' => $request->boolean('site_parking'),
+                'site_fitout' => $request->boolean('site_fitout'),
                 'site_addr1' => $request->filled('site_addr1') ? trim($request->site_addr1) : null,
                 'site_addr2' => $request->filled('site_addr2') ? trim($request->site_addr2) : null,
                 'site_city' => $request->filled('site_city') ? trim($request->site_city) : null,
@@ -81,6 +92,7 @@ class MsSiteController extends Controller
                 'site_pic' => $request->filled('site_pic') ? trim($request->site_pic) : null,
                 'site_phone' => $request->filled('site_phone') ? trim($request->site_phone) : null,
                 'site_fax' => $request->filled('site_fax') ? trim($request->site_fax) : null,
+                'tenancy_site_id' => $request->filled('tenancy_site_id') ? trim($request->tenancy_site_id) : null,
                 'status' => 'A',
                 'created_by' => $createdBy,
                 'created_at' => $now,
@@ -115,6 +127,7 @@ class MsSiteController extends Controller
             'site_name' => $row->site_name,
             'site_default' => (bool) $row->site_default,
             'site_parking' => (bool) $row->site_parking,
+            'site_fitout' => (bool) $row->site_fitout,
             'site_addr1' => $row->site_addr1,
             'site_addr2' => $row->site_addr2,
             'site_city' => $row->site_city,
@@ -123,6 +136,7 @@ class MsSiteController extends Controller
             'site_pic' => $row->site_pic,
             'site_phone' => $row->site_phone,
             'site_fax' => $row->site_fax,
+            'tenancy_site_id' => $row->tenancy_site_id,
             'status' => $row->status,
         ]);
     }
@@ -137,6 +151,7 @@ class MsSiteController extends Controller
             'site_name' => 'required|string|max:255',
             'site_default' => 'nullable|boolean',
             'site_parking' => 'nullable|boolean',
+            'site_fitout' => 'nullable|boolean',
             'site_addr1' => 'nullable|string|max:255',
             'site_addr2' => 'nullable|string|max:255',
             'site_city' => 'nullable|string|max:255',
@@ -145,6 +160,7 @@ class MsSiteController extends Controller
             'site_pic' => 'nullable|string|max:100',
             'site_phone' => 'nullable|string|max:50',
             'site_fax' => 'nullable|string|max:50',
+            'tenancy_site_id' => ['nullable', 'string', 'max:5', 'exists:mysql5.mssite,siteid', $this->uniqueTenancySite($row->id)],
         ]);
 
         DB::beginTransaction();
@@ -163,6 +179,7 @@ class MsSiteController extends Controller
                 'site_name' => trim($request->site_name),
                 'site_default' => $request->boolean('site_default'),
                 'site_parking' => $request->boolean('site_parking'),
+                'site_fitout' => $request->boolean('site_fitout'),
                 'site_addr1' => $request->filled('site_addr1') ? trim($request->site_addr1) : null,
                 'site_addr2' => $request->filled('site_addr2') ? trim($request->site_addr2) : null,
                 'site_city' => $request->filled('site_city') ? trim($request->site_city) : null,
@@ -171,6 +188,7 @@ class MsSiteController extends Controller
                 'site_pic' => $request->filled('site_pic') ? trim($request->site_pic) : null,
                 'site_phone' => $request->filled('site_phone') ? trim($request->site_phone) : null,
                 'site_fax' => $request->filled('site_fax') ? trim($request->site_fax) : null,
+                'tenancy_site_id' => $request->filled('tenancy_site_id') ? trim($request->tenancy_site_id) : null,
                 'updated_by' => $updatedBy,
                 'updated_at' => $now,
             ]);

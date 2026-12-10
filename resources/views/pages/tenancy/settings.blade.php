@@ -90,7 +90,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         const ST_DEFS = @json($defs);
-        const ST_BASE = "{{ url('tenancy/settings') }}";
+        const ST_BASE = "{{ $base ?? url('tenancy/settings') }}";
         const ST_CSRF = "{{ csrf_token() }}";
 
         function showLoading() { $('#loadingOverlay').removeClass('hidden'); }
@@ -120,7 +120,7 @@
         }
 
         $(document).ready(function() {
-            let LK = { sites: [], doctypes: [], departments: [], suggest: {} };
+            let LK = { sites: [], doctypes: [], departments: [], companies: [], suggest: {} };
             let siteName = {};
             let cur = null, dt = null;
 
@@ -147,6 +147,7 @@
                     if (d === null || d === undefined || d === '') return '<span class="text-gray-400">-</span>';
                     if (f.type === 'site') return esc(siteName[d] ? siteName[d] + ' (' + d + ')' : d);
                     if (f.type === 'time') return esc(String(d).substring(0, 5));
+                    if (f.type === 'yesno') return (d === true || d === 1 || d === '1') ? 'Yes' : 'No';
                     let s = String(d);
                     return s.length > 90 ? `<span title="${esc(s)}">${esc(s.substring(0, 90))}…</span>` : esc(s);
                 };
@@ -199,7 +200,7 @@
                 let ctl;
                 if (f.type === 'textarea') {
                     ctl = `<textarea id="${id}" name="${f.name}" class="st-input" ${f.max ? 'maxlength="' + f.max + '"' : ''} placeholder="${esc(f.placeholder || '')}" ${req}></textarea>`;
-                } else if (f.type === 'site' || f.type === 'doctype' || f.type === 'department') {
+                } else if (['site', 'doctype', 'department', 'company', 'yesno'].includes(f.type)) {
                     ctl = `<select id="${id}" name="${f.name}" class="st-input bg-none" ${req}><option value="">-- Select ${esc(f.label)} --</option>${optionsFor(f)}</select>`;
                 } else {
                     let type = f.type === 'time' ? 'time' : (f.type === 'integer' ? 'number' : (f.type === 'number' ? 'number' : 'text'));
@@ -214,6 +215,8 @@
 
             function optionsFor(f) {
                 if (f.type === 'site') return LK.sites.map(s => `<option value="${esc(s.siteid)}">${esc(s.sitename)} (${esc(s.siteid)})</option>`).join('');
+                if (f.type === 'company') return LK.companies.map(c => `<option value="${esc(c.cpny_id)}">${esc(c.cpny_name)} (${esc(c.cpny_id)})</option>`).join('');
+                if (f.type === 'yesno') return '<option value="1">Yes</option><option value="0">No</option>';
                 if (f.type === 'doctype') return LK.doctypes.map(d => `<option value="${esc(d.doctype)}">${esc(d.doctype)} - ${esc(d.documentname)}</option>`).join('');
                 return LK.departments.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
             }
@@ -232,6 +235,7 @@
                         let v = row[f.name];
                         if (v === null || v === undefined) v = '';
                         if (f.type === 'time') v = String(v).substring(0, 5);
+                        if (f.type === 'yesno') v = (v === true || v === 1 || v === '1') ? '1' : '0';
                         let $el = $('#sf_' + f.name);
                         // keep a value that is no longer in the dropdown (inactive / removed)
                         if ($el.is('select') && v !== '' && !$el.find('option[value="' + String(v).replace(/"/g, '\\"') + '"]').length) {

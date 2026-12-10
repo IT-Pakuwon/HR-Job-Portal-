@@ -1,16 +1,10 @@
 <x-app-layout>
     @include('pages.performance-management.partials.appraisal-styles')
-    <div class="appraisal-workspace mx-auto w-full max-w-none p-4 sm:p-6" x-data="{ tab: @js((!empty($initialYearEndHash) || request('tab') === 'year-end') ? 'year-end' : ((request('tab') === 'monitoring' || !empty($initialMonitoringHash)) ? 'monitoring' : 'planning')), createOpen: false, detailOpen: false, detailLoading: false, detailError: '', planningDetail: null, editRows: [], editDevelopment: [], detailSaving: false, detailRequest: 0, rows: [{id: 1, weight: 0}, {id: 2, weight: 0}], development: [{id: 1}], nextId: 3, selectedEmployees: @js($employees->where('employee_id', auth()->user()->npk)->pluck('employee_id')->map(fn ($id) => (string) $id)->values()), employeeOptions: @js($employees->map(fn ($employee) => ['id' => (string) $employee->employee_id, 'name' => trim($employee->first_name.' '.$employee->last_name), 'level' => $employee->job_level])->values()), competencies: @js($competencies), approvalLines: @js($approvalLines), year: @js($periods->contains(fn ($p) => (string) $p->periode === (string) now('Asia/Jakarta')->year) ? (string) now('Asia/Jakarta')->year : ''), unavailableByYear: @js((object) $unavailableByYear), saving: false }" x-init="selectedEmployees = selectedEmployees.filter(id => !(unavailableByYear[year] || {})[id]); if (@js($initialPlanningHash ?? null)) openPlanningDetail($data, window.location.href, false); window.addEventListener('popstate', () => { if (window.location.pathname.includes('/showplanning/')) openPlanningDetail($data, window.location.href, false); else { detailRequest++; detailOpen = false; } })" @keydown.escape.window="createOpen = false; if (detailOpen) closePlanningDetail($data)">
-        <div class="appraisal-shell overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-900">
-            <div class="appraisal-hero">
-                <div class="appraisal-hero-content">
-                    <div class="appraisal-eyebrow"><span class="appraisal-eyebrow-dot"></span> PERFORMANCE MANAGEMENT</div>
-                    <h1>Performance Appraisal</h1>
-                    <p>Rencanakan target, pantau perkembangan, dan tinjau hasil kinerja dalam satu tempat.</p>
-                    <div class="appraisal-hero-meta"><span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v7l4 2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Siklus penilaian kinerja</span><span class="appraisal-meta-separator"></span><span>Planning <span aria-hidden="true">&rarr;</span> Monitoring <span aria-hidden="true">&rarr;</span> Year-End Review</span></div>
-                </div>
-                <div class="appraisal-hero-art" aria-hidden="true"><div class="appraisal-art-ring appraisal-art-ring-one"></div><div class="appraisal-art-ring appraisal-art-ring-two"></div><div class="appraisal-art-icon"><svg viewBox="0 0 48 48" fill="none"><path d="M12 34V24m12 10V14m12 20V20" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M9 38h30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
-            </div>
+    <x-spp-form-styles />
+    @include('pages.performance-management.partials.select2-directive')
+    @include('pages.performance-management.partials.modal-guard')
+    <div class="appraisal-workspace -m-2 w-[calc(100%+1rem)] max-w-none p-0" x-data="{ tab: @js((!empty($initialYearEndHash) || request('tab') === 'year-end') ? 'year-end' : ((request('tab') === 'monitoring' || !empty($initialMonitoringHash)) ? 'monitoring' : 'planning')), createOpen: false, detailOpen: false, detailLoading: false, detailError: '', planningDetail: null, editRows: [], editDevelopment: [], detailSaving: false, detailRequest: 0, rows: [{id: 1, weight: 0}, {id: 2, weight: 0}], development: [{id: 1}], nextId: 3, selectedEmployees: @js($employees->where('employee_id', auth()->user()->npk)->pluck('employee_id')->map(fn ($id) => (string) $id)->values()), employeeOptions: @js($employees->map(fn ($employee) => ['id' => (string) $employee->employee_id, 'name' => trim($employee->first_name.' '.$employee->last_name), 'level' => $employee->job_level])->values()), competencies: @js($competencies), approvalLines: @js($approvalLines), year: @js($periods->contains(fn ($p) => (string) $p->periode === (string) now('Asia/Jakarta')->year) ? (string) now('Asia/Jakarta')->year : ''), unavailableByYear: @js((object) $unavailableByYear), saving: false }" x-init="const autoPickEmployee = () => { if (!createOpen || !year) return; const free = employeeOptions.filter(item => !(unavailableByYear[year] || {})[item.id]); if (free.length === 1) selectedEmployees = [free[0].id]; }; $watch('createOpen', autoPickEmployee); $watch('year', autoPickEmployee); selectedEmployees = selectedEmployees.filter(id => !(unavailableByYear[year] || {})[id]); if (@js($initialPlanningHash ?? null)) openPlanningDetail($data, window.location.href, false); window.addEventListener('popstate', () => { if (window.location.pathname.includes('/showplanning/')) openPlanningDetail($data, window.location.href, false); else { detailRequest++; detailOpen = false; } })" @keydown.escape.window="if (createOpen) apConfirmClose(() => createOpen = false); else if (detailOpen) apConfirmClose(() => closePlanningDetail($data), planningDetail?.can_edit)">
+        <div class="appraisal-shell">
             <div class="appraisal-announcement" aria-label="Pengumuman Performance Management">
                 <span class="appraisal-announcement-label">Informasi</span>
                 <div class="appraisal-announcement-window">
@@ -24,8 +18,7 @@
                     </div>
                 </div>
             </div>
-            <div class="appraisal-content px-4 sm:px-8">
-                <div class="appraisal-stage-heading"><div><span class="appraisal-overline">WORKSPACE</span><h2>Tahapan penilaian</h2></div><p>Pilih tahap untuk melihat dan mengelola dokumen.</p></div>
+            <div class="appraisal-content px-4 pb-4">
                 <div class="appraisal-stages" role="tablist" aria-label="Tahapan penilaian kinerja">
                     @foreach ([['planning', '01', 'Planning', 'Tentukan target kinerja'], ['monitoring', '02', 'Monitoring', 'Pantau perkembangan'], ['year-end', '03', 'Year-End Review', 'Tinjau hasil akhir']] as [$key, $number, $label, $description])
                         <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="panel-{{ $key }}" :aria-selected="tab === '{{ $key }}'" @click="tab = '{{ $key }}'" class="appraisal-stage" :class="{ 'is-active': tab === '{{ $key }}' }">
@@ -34,17 +27,16 @@
                     @endforeach
                 </div>
 
-                <section x-show="tab === 'planning'" role="tabpanel" id="panel-planning" aria-labelledby="tab-planning" class="py-7">
-                    <div class="appraisal-list-heading flex flex-wrap items-center justify-between gap-3">
-                        <div><span class="appraisal-overline">01 / PLANNING</span><h2 class="text-lg font-semibold text-slate-900 dark:text-white">List Planning</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Daftar template perencanaan kinerja.</p></div>
-                        <button type="button" @click="rows = [{id: 1, weight: 0}, {id: 2, weight: 0}]; development = [{id: 1}]; nextId = 3; selectedEmployees = []; year = @js($periods->contains(fn ($p) => (string) $p->periode === (string) now('Asia/Jakarta')->year) ? (string) now('Asia/Jakarta')->year : ''); createOpen = true" class="appraisal-create inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"><span class="text-lg leading-none">+</span> Create</button>
-                    </div>
-                    @include('pages.performance-management.partials.period-filter', ['filterTab' => 'planning', 'filterYears' => $planningYears])
-                    <div class="appraisal-list-meta"><span><span class="appraisal-list-indicator"></span> Dokumen yang dapat Anda akses</span><span class="appraisal-list-count">{{ $planningError ? '-' : $planning->total() }} dokumen</span></div>
-                    <div class="appraisal-list mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
+                <section x-show="tab === 'planning'" role="tabpanel" id="panel-planning" aria-labelledby="tab-planning" class="pt-2">
+<div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+<x-list-page-header title="List Planning" :subtitle="'Daftar template perencanaan kinerja · '.($planningError ? '-' : $planning->total()).' dokumen'">
+@include('pages.performance-management.partials.period-filter', ['filterTab' => 'planning', 'filterYears' => $planningYears])
+<button type="button" @click="rows = [{id: 1, weight: 0}, {id: 2, weight: 0}]; development = [{id: 1}]; nextId = 3; selectedEmployees = []; year = @js($periods->contains(fn ($p) => (string) $p->periode === (string) now('Asia/Jakarta')->year) ? (string) now('Asia/Jakarta')->year : ''); if (!employeeOptions.some(e => @js($periods->pluck('periode')->map(fn ($p) => (string) $p)->values()).some(y => !(unavailableByYear[y] || {})[e.id]))) { apNotice('Cannot create Planning', 'Every employee you can create a Planning for already has one in the open periods.'); } else { createOpen = true }" class="appraisal-create inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500"><i class="fa-solid fa-plus text-xs"></i>Create</button>
+</x-list-page-header>
+<div class="appraisal-list overflow-x-auto">
                         <table class="min-w-full text-left text-sm">
-                            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-white/5 dark:text-slate-400"><tr>
-                                <th class="px-5 py-4">No. Planning</th><th class="px-5 py-4">Periode (Year)</th><th class="px-5 py-4">Template Date</th><th class="px-5 py-4">Employee</th><th class="px-5 py-4">Status</th><th class="px-5 py-4">Action</th>
+                            <thead class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400"><tr>
+                                <th class="px-4 py-3 font-medium">No. Planning</th><th class="px-4 py-3 font-medium">Periode (Year)</th><th class="px-4 py-3 font-medium">Template Date</th><th class="px-4 py-3 font-medium">Employee</th><th class="px-4 py-3 font-medium">Status</th><th class="px-4 py-3 font-medium">Action</th>
                             </tr></thead>
                             <tbody class="divide-y divide-slate-100 dark:divide-white/10">
                                 @if ($planningError)
@@ -67,18 +59,19 @@
                             </tbody>
                         </table>
                     </div>
+</div>
                     @if (!$planningError && $planning->hasPages())<div class="mt-4">{{ $planning->links() }}</div>@endif
                 </section>
 
-                <section x-show="tab === 'monitoring'" x-cloak role="tabpanel" id="panel-monitoring" aria-labelledby="tab-monitoring" class="py-7">
-                    <div class="appraisal-list-heading flex flex-wrap items-center justify-between gap-3"><div><span class="appraisal-overline">02 / MONITORING</span><h2 class="text-lg font-semibold text-slate-900 dark:text-white">List Monitoring Performance</h2>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Daftar monitoring kinerja yang dapat Anda akses.</p></div>
-                    <button type="button" @click="$dispatch('open-monitoring-create')" class="appraisal-create inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"><span class="text-lg leading-none">+</span> Create</button></div>
-                    @include('pages.performance-management.partials.period-filter', ['filterTab' => 'monitoring', 'filterYears' => $monitoringYears])
-                    <div class="appraisal-list-meta"><span><span class="appraisal-list-indicator"></span> Dokumen yang dapat Anda akses</span><span class="appraisal-list-count">{{ $monitoringError ? '-' : $monitoring->total() }} dokumen</span></div>
-                    <div class="appraisal-list mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
-                        <table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-white/5"><tr>
-                            <th class="px-5 py-4">Doc No</th><th class="px-5 py-4">Name</th><th class="px-5 py-4">Periode</th><th class="px-5 py-4">Branch</th><th class="px-5 py-4">Dept Name</th><th class="px-5 py-4">Position</th><th class="px-5 py-4">Status</th>
+                <section x-show="tab === 'monitoring'" x-cloak role="tabpanel" id="panel-monitoring" aria-labelledby="tab-monitoring" class="pt-2">
+<div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+<x-list-page-header title="List Monitoring Performance" :subtitle="'Daftar monitoring kinerja yang dapat Anda akses · '.($monitoringError ? '-' : $monitoring->total()).' dokumen'">
+@include('pages.performance-management.partials.period-filter', ['filterTab' => 'monitoring', 'filterYears' => $monitoringYears])
+<button type="button" @click="$dispatch('open-monitoring-create')" class="appraisal-create inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500"><i class="fa-solid fa-plus text-xs"></i>Create</button>
+</x-list-page-header>
+<div class="appraisal-list overflow-x-auto">
+                        <table class="min-w-full text-left text-sm"><thead class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400"><tr>
+                            <th class="px-4 py-3 font-medium">Doc No</th><th class="px-4 py-3 font-medium">Name</th><th class="px-4 py-3 font-medium">Periode</th><th class="px-4 py-3 font-medium">Branch</th><th class="px-4 py-3 font-medium">Dept Name</th><th class="px-4 py-3 font-medium">Position</th><th class="px-4 py-3 font-medium">Status</th>
                         </tr></thead><tbody class="divide-y divide-slate-100 dark:divide-white/10">
                             @if ($monitoringError)
                                 <tr><td colspan="7" class="px-5 py-10 text-center text-red-600">Data monitoring belum dapat dimuat. Silakan coba kembali.</td></tr>
@@ -95,14 +88,17 @@
                             @endif
                         </tbody></table>
                     </div>
+</div>
                     @if (!$monitoringError && $monitoring->hasPages())<div class="mt-4">{{ $monitoring->links() }}</div>@endif
                 </section>
 
-                <section x-show="tab === 'year-end'" x-cloak role="tabpanel" id="panel-year-end" aria-labelledby="tab-year-end" class="py-7">
-                    <div class="appraisal-list-heading flex flex-wrap items-center justify-between gap-3"><div><span class="appraisal-overline">03 / YEAR-END REVIEW</span><h2 class="text-lg font-semibold">List Year-End Review</h2><p class="mt-1 text-sm text-slate-500">Daftar penilaian akhir tahun dari Monitoring yang sudah selesai.</p></div><button type="button" @click="$dispatch('open-year-end-create')" class="appraisal-create rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">+ Create</button></div>
-                    @include('pages.performance-management.partials.period-filter', ['filterTab' => 'year-end', 'filterYears' => $yearEndYears])
-                    <div class="appraisal-list-meta"><span><span class="appraisal-list-indicator"></span> Dokumen yang dapat Anda akses</span><span class="appraisal-list-count">{{ $yearEndError ? '-' : $yearEnd->total() }} dokumen</span></div>
-                    <div class="appraisal-list mt-5 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-5 py-4">Doc No</th><th class="px-5 py-4">Name</th><th class="px-5 py-4">Periode</th><th class="px-5 py-4">Branch</th><th class="px-5 py-4">Dept Name</th><th class="px-5 py-4">Position</th><th class="px-5 py-4">Status</th></tr></thead><tbody class="divide-y divide-slate-100">
+                <section x-show="tab === 'year-end'" x-cloak role="tabpanel" id="panel-year-end" aria-labelledby="tab-year-end" class="pt-2">
+<div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+<x-list-page-header title="List Year-End Review" :subtitle="'Daftar penilaian akhir tahun dari Monitoring yang sudah selesai · '.($yearEndError ? '-' : $yearEnd->total()).' dokumen'">
+@include('pages.performance-management.partials.period-filter', ['filterTab' => 'year-end', 'filterYears' => $yearEndYears])
+<button type="button" @click="$dispatch('open-year-end-create')" class="appraisal-create inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500"><i class="fa-solid fa-plus text-xs"></i>Create</button>
+</x-list-page-header>
+<div class="appraisal-list overflow-x-auto"><table class="min-w-full text-left text-sm"><thead class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400"><tr><th class="px-4 py-3 font-medium">Doc No</th><th class="px-4 py-3 font-medium">Name</th><th class="px-4 py-3 font-medium">Periode</th><th class="px-4 py-3 font-medium">Branch</th><th class="px-4 py-3 font-medium">Dept Name</th><th class="px-4 py-3 font-medium">Position</th><th class="px-4 py-3 font-medium">Status</th></tr></thead><tbody class="divide-y divide-slate-100">
                         @if ($yearEndError)<tr><td colspan="7" class="p-10 text-center text-red-600">Data Year-End belum dapat dimuat.</td></tr>
                         @elseif ($yearEnd->isEmpty())<tr><td colspan="7" class="p-10 text-center text-slate-500">Belum ada data Year-End Review.</td></tr>
                         @else @foreach ($yearEnd as $item)
@@ -110,6 +106,7 @@
                             <tr><td data-label="Doc No" class="px-5 py-4"><button type="button" @click="$dispatch('open-year-end-detail', {url: @js(route('performance-management.appraisals.year-end.show', \Vinkla\Hashids\Facades\Hashids::encode($item->id)))})" class="appraisal-doc-button min-w-[120px] rounded-md bg-slate-600 px-3 py-2 text-xs font-semibold text-white">{{ \App\Services\PerformanceDocument::yearEnd($item->docid) }}</button></td><td data-label="Karyawan" class="px-5 py-4">{{ trim($item->first_name.' '.$item->last_name) ?: $item->employee_id }}</td><td data-label="Periode" class="px-5 py-4">{{ $item->periode }}</td><td data-label="Branch" class="px-5 py-4">{{ $item->branch }}</td><td data-label="Department" class="px-5 py-4">{{ $item->organization_name }}</td><td data-label="Position" class="px-5 py-4">{{ $item->job_position }}</td><td data-label="Status" class="px-5 py-4"><span class="rounded-full px-3 py-1 text-xs font-semibold" style="{{ $yearStyle }}">{{ $yearStatus }}</span></td></tr>
                         @endforeach @endif
                     </tbody></table></div>
+</div>
                     @if (!$yearEndError && $yearEnd->hasPages())<div class="mt-4">{{ $yearEnd->links() }}</div>@endif
                 </section>
             </div>

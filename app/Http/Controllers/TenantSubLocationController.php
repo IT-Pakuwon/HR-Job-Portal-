@@ -26,14 +26,14 @@ class TenantSubLocationController extends Controller
     {
         $tenants = DB::connection('mysql5')->table('mstenant as t')
             ->leftJoin('msfloor as f', 'f.id', '=', 't.floorid')
-            ->where('t.status', 'A')->whereIn('t.siteid', array_keys(TenantRelationScope::SITE_COMPANY))
+            ->where('t.status', 'A')->whereIn('t.siteid', array_keys(TenantRelationScope::siteCompany()))
             ->orderBy('t.storename')->get(['t.siteid', 't.storename', 't.unit', 'f.floor'])
             ->groupBy('siteid');
 
         $links = Matcher::links();
         $rows = [];
         $sites = [];
-        foreach (TenantRelationScope::SITE_COMPANY as $site => $cpnies) {
+        foreach (TenantRelationScope::siteCompany() as $site => $cpnies) {
             $locations = Matcher::locations($cpnies);
             $sites[$site] = $locations->whereIn('cpny_id', $cpnies)
                 ->map(fn ($l) => ['id' => $l->location_id, 'name' => $l->location_name])->values();
@@ -126,7 +126,7 @@ class TenantSubLocationController extends Controller
     {
         $in = $request->validate([
             'items'               => 'required|array|min:1|max:1000',
-            'items.*.site'        => ['required', Rule::in(array_keys(TenantRelationScope::SITE_COMPANY))],
+            'items.*.site'        => ['required', Rule::in(array_keys(TenantRelationScope::siteCompany()))],
             'items.*.location_id' => 'required|string|max:20',
             'items.*.name'        => 'required|string|max:255',
         ]);
@@ -138,14 +138,14 @@ class TenantSubLocationController extends Controller
             // sub_location_id has no unique index: one batch at a time so two users cannot get the same number.
             $db->select("select pg_advisory_xact_lock(hashtext('ms_sub_location_id'))");
 
-            $locations = Matcher::locations(array_merge(...array_values(TenantRelationScope::SITE_COMPANY)));
+            $locations = Matcher::locations(array_merge(...array_values(TenantRelationScope::siteCompany())));
             $created = [];
             $skipped = [];
 
             foreach ($in['items'] as $item) {
                 $name = mb_strtoupper(trim($item['name']));
                 $location = $locations->get($item['location_id']);
-                if (! $location || ! in_array($location->cpny_id, TenantRelationScope::SITE_COMPANY[$item['site']], true)) {
+                if (! $location || ! in_array($location->cpny_id, TenantRelationScope::siteCompany()[$item['site']], true)) {
                     $skipped[] = "$name (location not valid for site {$item['site']})";
                     continue;
                 }
@@ -192,7 +192,7 @@ class TenantSubLocationController extends Controller
         ]);
         if (! Matcher::canLink()) return $this->noLinkTable();
 
-        $cpnies = TenantRelationScope::SITE_COMPANY[$in['site']];
+        $cpnies = TenantRelationScope::siteCompany()[$in['site']];
         $locations = Matcher::locations($cpnies);
         $sub = MsSubLocation::where('sub_location_id', $in['sub_location_id'])->first();
         if (! $sub || ! $locations->has($sub->location_id)) {
@@ -254,7 +254,7 @@ class TenantSubLocationController extends Controller
     private function tenantRules(): array
     {
         return [
-            'site'       => ['required', Rule::in(array_keys(TenantRelationScope::SITE_COMPANY))],
+            'site'       => ['required', Rule::in(array_keys(TenantRelationScope::siteCompany()))],
             'tenant_key' => 'required|string|max:255',
             'floor_code' => 'nullable|string|max:50',
         ];

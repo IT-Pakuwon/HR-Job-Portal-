@@ -98,8 +98,10 @@
                                 <th class="px-4 py-3 text-left font-medium">Site ID</th>
                                 <th class="px-4 py-3 text-left font-medium">Site Name</th>
                                 <th class="px-4 py-3 text-left font-medium">City</th>
+                                <th class="px-4 py-3 text-left font-medium">Tenancy Site</th>
                                 <th class="w-24 px-4 py-3 text-left font-medium">Default</th>
                                 <th class="w-24 px-4 py-3 text-left font-medium">Parking</th>
+                                <th class="w-24 px-4 py-3 text-left font-medium">Fit Out</th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
                             </tr>
                         </thead>
@@ -444,6 +446,15 @@
                                 class="w-full rounded-lg border px-3 py-2 dark:bg-gray-700">
                         </div>
 
+                        <div class="mb-3 md:col-span-2">
+                            <label class="block text-gray-700 dark:text-white">Tenancy Site (TR / Fit Out)</label>
+                            <select id="site_tenancy_site_id" name="tenancy_site_id"
+                                class="w-full rounded-lg border px-3 py-2 dark:bg-gray-700">
+                                <option value="">-- None --</option>
+                            </select>
+                            <p class="mt-1 text-xs text-gray-400">Links this site to a Tenant Relation site. It decides which tenancy data and Mall Map a user of this company sees.</p>
+                        </div>
+
                         <div class="mb-3 flex items-center gap-2">
                             <input type="checkbox" id="site_default" name="site_default" value="1"
                                 class="h-4 w-4 rounded border-gray-300 dark:border-gray-700">
@@ -453,6 +464,11 @@
                             <input type="checkbox" id="site_parking" name="site_parking" value="1"
                                 class="h-4 w-4 rounded border-gray-300 dark:border-gray-700">
                             <label for="site_parking" class="text-gray-700 dark:text-white">Parking Site</label>
+                        </div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <input type="checkbox" id="site_fitout" name="site_fitout" value="1"
+                                class="h-4 w-4 rounded border-gray-300 dark:border-gray-700">
+                            <label for="site_fitout" class="text-gray-700 dark:text-white">Fit Out Site <span class="text-xs text-gray-500">(listed in Mall Map)</span></label>
                         </div>
                     </div>
 
@@ -1182,6 +1198,12 @@
                             data: 'site_city'
                         },
                         {
+                            data: 'tenancy_site_id',
+                            render: function(data) {
+                                return data || '';
+                            }
+                        },
+                        {
                             data: 'site_default',
                             className: 'text-center',
                             render: function(data) {
@@ -1190,6 +1212,13 @@
                         },
                         {
                             data: 'site_parking',
+                            className: 'text-center',
+                            render: function(data) {
+                                return data ? '✅' : '';
+                            }
+                        },
+                        {
+                            data: 'site_fitout',
                             className: 'text-center',
                             render: function(data) {
                                 return data ? '✅' : '';
@@ -1208,11 +1237,24 @@
                 });
             };
 
+            // tenancy sites for the "Tenancy Site" dropdown
+            function loadTenancySites(selected) {
+                $.get("{{ route('tenancy.master.sites.options') }}", function(res) {
+                    let $s = $('#site_tenancy_site_id');
+                    $s.find('option:not(:first)').remove();
+                    (res.data || []).forEach(function(t) {
+                        $s.append($('<option>').val(t.siteid).text(t.sitename + ' (' + t.siteid + ')'));
+                    });
+                    $s.val(selected || '');
+                });
+            }
+
             // Add
             $('#addSiteBtn').click(function() {
                 $('#modalSiteTitle').text("Add Site");
                 $('#siteForm')[0].reset();
                 $('#site_id').val('');
+                loadTenancySites('');
                 $('#siteModal').removeClass('hidden');
             });
 
@@ -1240,8 +1282,10 @@
                     $('#site_pic').val(data.site_pic);
                     $('#site_phone').val(data.site_phone);
                     $('#site_fax').val(data.site_fax);
+                    loadTenancySites(data.tenancy_site_id);
                     $('#site_default').prop('checked', !!data.site_default);
                     $('#site_parking').prop('checked', !!data.site_parking);
+                    $('#site_fitout').prop('checked', !!data.site_fitout);
 
                     hideLoading();
                 }).fail(function(xhr) {
@@ -1444,6 +1488,13 @@
                         },
                         {
                             data: 'group_cpny_id'
+                        },
+                        {
+                            data: 'site_fitout',
+                            className: 'text-center',
+                            render: function(data) {
+                                return data ? '✅' : '';
+                            }
                         },
                         {
                             data: 'status',

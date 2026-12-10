@@ -31,8 +31,11 @@ class PerformanceAppraisalController extends Controller
         $planningPeriod = request()->query('planning_period');
         $monitoringPeriod = request()->query('monitoring_period');
         $yearEndPeriod = request()->query('year_end_period');
-        foreach (['planningPeriod', 'monitoringPeriod', 'yearEndPeriod'] as $periodName) {
+        // Default to the current year; an explicit empty value ("Semua periode") means all years.
+        foreach (['planning_period' => 'planningPeriod', 'monitoring_period' => 'monitoringPeriod', 'year_end_period' => 'yearEndPeriod'] as $queryKey => $periodName) {
+            if (!request()->query->has($queryKey)) $$periodName = (string) now('Asia/Jakarta')->year;
             if (!is_string($$periodName) || !preg_match('/^\d{4}$/', $$periodName)) $$periodName = null;
+            request()->query->set($queryKey, $$periodName ?? '');
         }
         $npk = trim((string) auth()->user()->npk);
         $username = trim((string) auth()->user()->username);
