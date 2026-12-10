@@ -394,22 +394,25 @@ class PerformanceAppraisalController extends Controller
 
     public function showPlanning(Request $request, string $hash)
     {
+        $trackingRead = app(\App\Services\TrackingAppraisalAccess::class)->canRead($request);
         $roles = \App\Models\SysUserRole::where('username', $request->user()->username)->where('status', 'A')->pluck('role_id');
-        abort_unless(\App\Models\SysRoleMenu::whereIn('role_id', $roles)->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists()
+        abort_unless($trackingRead || \App\Models\SysRoleMenu::whereIn('role_id', $roles)->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists()
             && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
         $decoded = Hashids::decode($hash);
         abort_unless(count($decoded) === 1 && Hashids::encode($decoded[0]) === $hash, 404);
         $npk = trim((string) $request->user()->npk);
-        abort_if($npk === '', 403);
+        abort_if(!$trackingRead && $npk === '', 403);
         $allowed = \App\Services\HrApprovalIdentity::npks(MsHrApproval::where(function ($q) use ($npk, $request) {
             foreach (['approval_line1', 'approval_line2', 'approval_line3', 'approval_line4'] as $column) $q->orWhereIn($column, array_filter([$npk, $request->user()->username]));
         })->pluck('employee_id'))->push($npk)->filter()->unique();
         $allowedNpks = $allowed;
         $allowed = \App\Services\HrApprovalIdentity::identifiers($allowed);
-        $planning = MsHrTargetappraisalHdr::query()->where(function ($query) use ($allowed) {
+        $planningQuery = MsHrTargetappraisalHdr::query();
+        if (!$trackingRead) $planningQuery->where(function ($query) use ($allowed) {
             $query->whereRaw('1 = 0');
             foreach ($allowed as $employeeId) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [(string) $employeeId]);
-        })->findOrFail($decoded[0]);
+        });
+        $planning = $planningQuery->findOrFail($decoded[0]);
 
         if (!$request->expectsJson()) {
             return $this->index()->with('initialPlanningHash', $hash);
@@ -451,9 +454,9 @@ class PerformanceAppraisalController extends Controller
             'timeline' => $approvalTimeline->map(fn ($row) => ['level' => $row->aprv_leveling, 'name' => $row->aprv_name ?: $row->aprv_username, 'status' => $row->status, 'date' => $row->aprv_dateafter ?: $row->aprv_datebefore])->values(),
             'history' => $history,
             'attachments' => $attachments->map(fn ($row) => ['name' => $row->attachment_name.($row->extention ? '.'.$row->extention : ''), 'doctype' => 'PLN', 'created_by' => $row->created_by, 'date' => $row->created_at, 'url' => route('performance-management.appraisals.planning.attachment', ['hash' => $hash, 'attachment' => $row->id])])->values(),
-            'comments' => $comments, 'can_upload' => true,
-            'can_edit' => in_array($planning->status, ['H', null], true) && $resolvedIds->isNotEmpty() && $resolvedIds->diff($allowedNpks)->isEmpty(),
-            'can_approve' => (bool) $canApprove,
+            'comments' => $comments, 'can_upload' => !$trackingRead, 'tracking_readonly' => $trackingRead,
+            'can_edit' => !$trackingRead && in_array($planning->status, ['H', null], true) && $resolvedIds->isNotEmpty() && $resolvedIds->diff($allowedNpks)->isEmpty(),
+            'can_approve' => !$trackingRead && (bool) $canApprove,
         ]);
     }
 

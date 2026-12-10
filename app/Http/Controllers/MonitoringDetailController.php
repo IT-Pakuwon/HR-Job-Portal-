@@ -15,22 +15,23 @@ use Vinkla\Hashids\Facades\Hashids;
 
 class MonitoringDetailController extends Controller
 {
-    private function document(Request $request, string $hash): TrHrAppraisal
+    private function document(Request $request, string $hash, bool $trackingRead = false): TrHrAppraisal
     {
         $roles = \App\Models\SysUserRole::where('username', $request->user()->username)->where('status', 'A')->pluck('role_id');
-        abort_unless(\App\Models\SysRoleMenu::whereIn('role_id', $roles)->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists() && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
+        abort_unless($trackingRead || \App\Models\SysRoleMenu::whereIn('role_id', $roles)->where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists() && \App\Models\SysMenu::where('menu_id', 'PERFORMANCE_PLANNING')->where('status', 'A')->exists(), 403);
         $ids = Hashids::decode($hash);
         abort_unless(count($ids) === 1 && Hashids::encode($ids[0]) === $hash, 404);
         $doc = PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->findOrFail($ids[0]);
         $visible = app(MonitoringVisibility::class)->query($request->user())->whereKey($doc->id)->exists();
         $approval = !$visible && TrApproval::where('refnbr', PerformanceDocument::monitoring($doc->docid))->where('aprv_doctype', 'MNR')->whereRaw("(',' || lower(regexp_replace(coalesce(aprv_username,''), '\\s+', '', 'g')) || ',') like ?", ['%,'.strtolower(trim($request->user()->username)).',%'])->exists();
-        abort_unless($visible || $approval, 403);
+        abort_unless($trackingRead || $visible || $approval, 403);
         return $doc;
     }
 
     public function show(Request $request, string $hash)
     {
-        $doc = $this->document($request, $hash);
+        $trackingRead = app(\App\Services\TrackingAppraisalAccess::class)->canRead($request);
+        $doc = $this->document($request, $hash, $trackingRead);
         if (!$request->expectsJson()) {
             return app(PerformanceAppraisalController::class)->index()->with('initialMonitoringHash', $hash);
         }
@@ -64,7 +65,7 @@ class MonitoringDetailController extends Controller
             'history' => $history,
             'attachments' => $attachments->map(fn ($row) => ['name' => $row->attachment_name.($row->extention ? '.'.$row->extention : ''), 'doctype' => 'MNR', 'created_by' => $row->created_by, 'date' => $row->created_at, 'url' => route('performance-management.appraisals.monitoring.attachment', ['hash' => $hash, 'attachment' => $row->id])])->values(),
             'comments' => $comments,
-            'can_approve' => (bool) $canApprove, 'can_edit' => $canEdit, 'can_upload' => true, 'approvers' => $approvers,
+            'can_approve' => !$trackingRead && (bool) $canApprove, 'can_edit' => !$trackingRead && $canEdit, 'can_upload' => !$trackingRead, 'tracking_readonly' => $trackingRead, 'approvers' => $approvers,
         ]);
     }
 
