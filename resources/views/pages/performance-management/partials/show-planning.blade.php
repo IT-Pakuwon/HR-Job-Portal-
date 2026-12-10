@@ -2,7 +2,7 @@
     <div class="absolute inset-0 bg-slate-950/60"></div>
     <div class="appraisal-modal relative flex max-h-[94vh] w-full max-w-[1500px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-900">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-white/10">
-            <div><p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Performance Appraisal</p><h2 id="show-planning-title" class="mt-1 text-xl font-bold"><span x-text="planningDetail?.can_edit ? 'Edit Draft Planning' : 'Detail Planning'"></span> <span x-text="planningDetail?.planning?.template_id || ''"></span></h2></div>
+            <div><p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Performance Appraisal</p><h2 id="show-planning-title" class="mt-1 text-lg font-bold"><span x-text="planningDetail?.can_edit ? 'Edit Draft Planning' : 'Detail Planning'"></span> <span x-text="planningDetail?.planning?.template_id || ''"></span></h2></div>
             <div class="flex flex-wrap items-center justify-end gap-2">
                 <template x-if="planningDetail?.can_approve"><div class="flex flex-wrap gap-2">
                     <button type="button" @click="actPlanning($data, 'approve')" class="rounded-lg bg-green-100 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-200">👍 Approve</button>

@@ -342,6 +342,9 @@ Route::middleware(['auth'])->group(function () {
 
         return app(PerformanceAppraisalController::class)->index();
     })->name('performance-management.appraisals.index');
+    Route::get('/performance-management/tracking', [\App\Http\Controllers\TrackingAppraisalController::class, 'index'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.index');
+    Route::get('/performance-management/tracking/data', [\App\Http\Controllers\TrackingAppraisalController::class, 'data'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.data');
+    Route::get('/performance-management/tracking/{stage}/{hash}', [\App\Http\Controllers\TrackingAppraisalController::class, 'detail'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.detail');
     Route::get('/performance-management/master-data', [PerformanceMasterDataController::class, 'index'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
         ->name('performance-management.master-data.index');
@@ -378,6 +381,16 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/performance-management/master-data/period-save', [PerformanceMasterDataController::class, 'periodSave'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
         ->name('performance-management.master-data.period-save');
+    Route::get('/performance-management/master-data/competency-data', [PerformanceMasterDataController::class, 'competencyData'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.master-data.competency-data');
+    Route::post('/performance-management/master-data/competency/{kind}', [PerformanceMasterDataController::class, 'competencySave'])
+        ->whereIn('kind', ['competency', 'level', 'legend'])->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')->name('performance-management.master-data.competency-save');
+    Route::get('/performance-management/master-data/reference/{type}', [PerformanceMasterDataController::class, 'referenceData'])
+        ->whereIn('type', ['aspect', 'uom'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.reference-data');
+    Route::post('/performance-management/master-data/reference/{type}', [PerformanceMasterDataController::class, 'referenceSave'])
+        ->whereIn('type', ['aspect', 'uom'])->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
+        ->name('performance-management.master-data.reference-save');
     Route::post('/performance-management/master-data/approval-update',[PerformanceMasterDataController::class, 'approvalUpdate'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
         ->name('performance-management.master-data.approval-update');

@@ -185,38 +185,38 @@ class PerformanceMasterDataController extends Controller
     private function approvalRows($approvals)
     {
         $ids = $approvals->flatMap(fn ($r) => [$r->employee_id, $r->approval_line1, $r->approval_line2, $r->approval_line3, $r->approval_line4])
-            ->filter()->unique()->values();
-        $identityUsers = User::whereIn('username', $ids)->get(['username', 'npk']);
-        $npkByUsername = $identityUsers->groupBy('username')->map(fn ($rows) => $rows->pluck('npk')->filter()->unique())->filter(fn ($v) => $v->count() === 1)->map(fn ($v) => (string) $v->first());
-        $ids = $ids->merge($npkByUsername->values())->unique();
-        $people = ViewUsersTalenta::whereIn('employee_id', $ids)->get(['employee_id', 'first_name', 'last_name', 'organization_name', 'branch', 'approval_line'])
-            ->keyBy(fn ($e) => (string) $e->employee_id);
-        $personId = fn ($id) => $npkByUsername->get((string) $id, (string) $id);
-        $nameOf = fn ($id) => $id && isset($people[$personId($id)]) ? trim($people[$personId($id)]->first_name.' '.$people[$personId($id)]->last_name) : '';
-
-        $taIds = $people->pluck('approval_line')->filter(fn ($v) => $v !== null && $v !== '' && (string) $v !== '-1')->unique()->values();
-        $taApprovers = $taIds->isEmpty() ? collect() : ViewUsersTalenta::whereIn('user_id', $taIds)
+            ->filter(fn ($id) => $id !== null && trim((string) $id) !== '')->map(fn ($id) => trim((string) $id))->unique()->values()->all();
+        $people = $this->resolvePeople($ids);
+        $talentaIds = collect($people)->pluck('ta_line')->filter(fn ($v) => $v !== null && $v !== '' && (string) $v !== '-1')->unique()->values();
+        $talentaApprovers = $talentaIds->isEmpty() ? collect() : ViewUsersTalenta::whereIn('user_id', $talentaIds)
             ->get(['user_id', 'employee_id', 'first_name', 'last_name'])->keyBy(fn ($e) => (string) $e->user_id);
+        $person = function ($value) use ($people) {
+            $id = trim((string) $value);
+            if ($id === '') return null;
+            return ($people[$id] ?? ['name' => '', 'username' => '', 'npk' => '']) + ['raw' => $id];
+        };
 
-        return $approvals->map(function ($r) use ($people, $nameOf, $taApprovers, $personId) {
-            $emp = $people[$personId($r->employee_id)] ?? null;
-            $lineIds = array_map(fn ($v) => $v === null ? '' : $personId(trim((string) $v)), [$r->approval_line1, $r->approval_line2, $r->approval_line3, $r->approval_line4]);
-            $lines = array_map(fn ($id) => $id === '' ? '' : trim($nameOf($id).' ('.$id.')'), $lineIds);
-
-            $ta = $emp ? ($taApprovers[(string) $emp->approval_line] ?? null) : null;
+        return $approvals->map(function ($row) use ($people, $talentaApprovers, $person) {
+            $key = trim((string) $row->employee_id);
+            $employee = $person($key);
+            $linePeople = array_map($person, [$row->approval_line1, $row->approval_line2, $row->approval_line3, $row->approval_line4]);
+            $ta = $talentaApprovers[(string) ($people[$key]['ta_line'] ?? '')] ?? null;
             $talenta = $ta ? ['id' => (string) $ta->employee_id, 'name' => trim($ta->first_name.' '.$ta->last_name)] : null;
+            $lineIds = array_map(fn ($p) => $p ? ($p['npk'] ?: $p['username'] ?: $p['raw']) : '', $linePeople);
 
             return [
-                'employee_id' => $personId($r->employee_id),
-                'name' => $nameOf($r->employee_id),
-                'department' => $emp->organization_name ?? '',
-                'company' => $emp->branch ?? '',
-                'lines' => $lines,
+                'key' => $employee['npk'] ?: $key,
+                'employee_id' => $employee['npk'] ?: $key,
+                'username' => $employee['username'],
+                'name' => $employee['name'],
+                'department' => $employee['department'] ?? '',
+                'company' => $employee['company'] ?? '',
+                'line_people' => $linePeople,
                 'line_ids' => $lineIds,
-                'line_names' => array_map(fn ($id) => $id === '' ? '' : $nameOf($id), $lineIds),
+                'line_names' => array_map(fn ($p) => $p['name'] ?? '', $linePeople),
                 'talenta' => $talenta,
-                'talenta_match' => $talenta ? $talenta['id'] === $personId($lineIds[0]) : ($lineIds[0] === ''),
-                'status' => $r->status === 'A' ? 'Active' : 'Inactive',
+                'talenta_match' => $talenta ? $talenta['id'] === $lineIds[0] : ($lineIds[0] === ''),
+                'status' => $row->status === 'A' ? 'Active' : 'Inactive',
             ];
         })->values();
     }
@@ -256,6 +256,9 @@ class PerformanceMasterDataController extends Controller
 
         $row = MsHrApproval::whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers(collect([$npk])))->first();
         $mine = $row ? array_map(fn ($v) => $v ? (\App\Services\HrApprovalIdentity::npks(collect([$v]))->first() ?? $v) : '', [$row->approval_line1, $row->approval_line2, $row->approval_line3, $row->approval_line4]) : ['', '', '', ''];
+
+        $currentPeople = $this->resolvePeople(array_filter($mine));
+        $mineNames = array_map(fn ($id) => $id !== '' ? ($currentPeople[$id]['name'] ?? $id) : '', $mine);
 
         return response()->json([
             'employee' => ['id' => (string) $emp->employee_id, 'name' => trim($emp->first_name.' '.$emp->last_name)],
@@ -317,7 +320,8 @@ class PerformanceMasterDataController extends Controller
             }
         }
 
-        $row = MsHrApproval::whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers(collect([$data['employee_id']])))->first();
+        $employeeNpks = \App\Services\HrApprovalIdentity::npks(collect([$data['employee_id']]));
+        $row = MsHrApproval::whereIn('employee_id', \App\Services\HrApprovalIdentity::identifiers($employeeNpks))->first();
         if (! $row) {
             return response()->json(['message' => 'Employee has no approval record.'], 404);
         }
@@ -570,6 +574,102 @@ class PerformanceMasterDataController extends Controller
     }
 
     // ───────────────────────── Period (planning / monitoring / year-end windows) ─────────────────────────
+
+    public function competencyData()
+    {
+        $competencies = \App\Models\MsHrCompetency::orderBy('group')->orderBy('competency_name')->get();
+        return response()->json([
+            'competencies' => $competencies,
+            'levels' => \App\Models\MsHrCompetencyJoblevel::orderBy('job_level')->orderBy('competency_id')->get(),
+            'legends' => \App\Models\MsHrLegendCompetencyJoblevel::orderBy('group')->orderBy('competency_id')->orderBy('competency_level')->get(),
+            'job_levels' => ViewUsersTalenta::whereNotNull('job_level')->where('job_level', '<>', '')->distinct()->orderBy('job_level')->pluck('job_level'),
+        ]);
+    }
+
+    public function competencySave(Request $request, string $kind)
+    {
+        abort_unless(in_array($kind, ['competency', 'level', 'legend'], true), 404);
+        $rules = [
+            'id' => 'nullable|integer', 'group' => 'required|in:staff,manager',
+            'competency_id' => 'required|string|max:10',
+        ];
+        if ($kind === 'competency') $rules += ['competency_name' => 'required|string|max:50', 'type' => 'required|integer|between:1,6', 'status' => 'required|in:A,X'];
+        if ($kind === 'level') $rules += ['job_level' => 'required|string|max:50', 'competency_level' => 'required|integer|between:1,5'];
+        if ($kind === 'legend') $rules += ['competency_level' => 'required|integer|between:1,5', 'competency_level_name' => 'required|string|max:50', 'competency_descr' => 'nullable|string|max:255', 'legend_description' => 'required|string'];
+        $data = $request->validate($rules);
+        foreach (['competency_id', 'competency_name', 'job_level', 'competency_level_name', 'legend_description'] as $key) {
+            if (isset($data[$key])) { $data[$key] = trim($data[$key]); if ($data[$key] === '') throw ValidationException::withMessages([$key => 'Field ini wajib diisi.']); }
+        }
+        $models = ['competency' => \App\Models\MsHrCompetency::class, 'level' => \App\Models\MsHrCompetencyJoblevel::class, 'legend' => \App\Models\MsHrLegendCompetencyJoblevel::class];
+        $model = $models[$kind];
+        $row = !empty($data['id']) ? $model::findOrFail($data['id']) : new $model();
+        if ($row->exists && ((string) $row->competency_id !== $data['competency_id'] || $row->group !== $data['group'])) throw ValidationException::withMessages(['competency_id' => 'Kode dan group tidak dapat diubah setelah disimpan.']);
+        if ($kind === 'competency' && !in_array([$data['group'], (int) $data['type']], [['staff', 4], ['manager', 5], ['manager', 6]], true)) throw ValidationException::withMessages(['type' => 'Gunakan Staff tipe 4 atau Manager tipe 5/6 untuk Performance Appraisal.']);
+        $parent = null;
+        if ($kind !== 'competency') {
+            $parents = \App\Models\MsHrCompetency::where('group', $data['group'])->where('competency_id', $data['competency_id'])->get();
+            if ($parents->count() !== 1) throw ValidationException::withMessages(['competency_id' => 'Competency harus tersedia dan unik untuk group ini.']);
+            $parent = $parents->first();
+        }
+        $duplicate = $model::where('group', $data['group'])->where('competency_id', $data['competency_id'])->when($row->exists, fn ($q) => $q->where('id', '<>', $row->id));
+        if ($kind === 'level') $duplicate->where('job_level', $data['job_level']);
+        if ($kind === 'legend') $duplicate->where('competency_level', $data['competency_level']);
+        if ($duplicate->exists()) throw ValidationException::withMessages(['competency_id' => 'Kombinasi data ini sudah ada.']);
+        if ($kind === 'level' && !\App\Models\MsHrLegendCompetencyJoblevel::where('group', $data['group'])->where('competency_id', $data['competency_id'])->where('competency_level', $data['competency_level'])->exists()) throw ValidationException::withMessages(['competency_level' => 'Buat keterangan level dan target perilaku terlebih dahulu.']);
+        if ($kind === 'legend' && $row->exists && (int) $row->competency_level !== (int) $data['competency_level'] && \App\Models\MsHrCompetencyJoblevel::where('group', $row->group)->where('competency_id', $row->competency_id)->where('competency_level', $row->competency_level)->exists()) throw ValidationException::withMessages(['competency_level' => 'Level sudah digunakan oleh job level dan tidak dapat diubah.']);
+        $row->fill(collect($data)->except('id')->all());
+        if ($kind === 'legend') { $row->competency_name = $parent->competency_name; $row->status = $row->status ?: 'A'; }
+        if ($kind === 'level') $row->status = $row->status ?: 'A';
+        if (!$row->exists) $row->created_user = $request->user()->username;
+        $row->updated_user = $request->user()->username;
+        $row->save();
+        return response()->json(['ok' => true]);
+    }
+
+    public function referenceData(string $type)
+    {
+        abort_unless(in_array($type, ['aspect', 'uom'], true), 404);
+        $model = $type === 'aspect' ? \App\Models\MsHrAspect::class : \App\Models\MsHrUom::class;
+        $code = $type.'_id';
+        $name = $type.'_name';
+        return response()->json(['data' => $model::orderBy($name)->get()->map(fn ($row) => [
+            'id' => $row->id, 'code' => $row->$code, 'name' => $row->$name,
+            'description' => $type === 'uom' ? $row->uom_desc : null, 'status' => $row->status,
+        ])]);
+    }
+
+    public function referenceSave(Request $request, string $type)
+    {
+        abort_unless(in_array($type, ['aspect', 'uom'], true), 404);
+        $data = $request->validate([
+            'id' => 'nullable|integer',
+            'code' => 'required|string|max:'.($type === 'aspect' ? 25 : 10),
+            'name' => 'required|string|max:'.($type === 'aspect' ? 255 : 20),
+            'description' => 'nullable|string|max:50',
+            'status' => 'required|in:A,X',
+        ]);
+        $code = trim($data['code']);
+        $name = trim($data['name']);
+        if ($code === '' || $name === '') throw ValidationException::withMessages(['name' => 'Kode dan nama wajib diisi.']);
+        $model = $type === 'aspect' ? \App\Models\MsHrAspect::class : \App\Models\MsHrUom::class;
+        $codeColumn = $type.'_id';
+        $nameColumn = $type.'_name';
+        if (!empty($data['id'])) {
+            $row = $model::findOrFail($data['id']);
+            if ($code !== (string) $row->$codeColumn) throw ValidationException::withMessages(['code' => 'Kode tidak dapat diubah karena digunakan oleh dokumen.']);
+        } else {
+            if ($model::whereRaw('LOWER('.$codeColumn.') = LOWER(?)', [$code])->exists()) throw ValidationException::withMessages(['code' => 'Kode sudah digunakan.']);
+            $row = new $model();
+            $row->$codeColumn = $code;
+            if ($type === 'aspect') $row->created_user = $request->user()->username;
+        }
+        $row->$nameColumn = $name;
+        $row->status = $data['status'];
+        if ($type === 'uom') $row->uom_desc = isset($data['description']) ? trim($data['description']) : null;
+        else $row->updated_user = $request->user()->username;
+        $row->save();
+        return response()->json(['ok' => true]);
+    }
 
     private const PERIOD_PAIRS = [
         'start' => 'end', 'plan_start' => 'plan_end', 'monitoring_start' => 'monitoring_end', 'year_end_start' => 'year_end_end',
