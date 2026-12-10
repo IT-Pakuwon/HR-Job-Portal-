@@ -133,6 +133,28 @@ class EvaluasiVendorController extends Controller
         return $this->scopeEvaluasi(TrVendorPerfomance::query()->whereNull('deleted_at'));
     }
 
+    /** Allow an assigned approver to access this document even across departments or companies. */
+    private function accessibleEvaluation(int $id, bool $lock = false): TrVendorPerfomance
+    {
+        $scoped = $this->evaluations();
+        if ($lock) $scoped->lockForUpdate();
+        $evaluation = $scoped->find($id);
+        if ($evaluation) return $evaluation;
+
+        $query = TrVendorPerfomance::query()->whereNull('deleted_at');
+        if ($lock) $query->lockForUpdate();
+        $evaluation = $query->findOrFail($id);
+        $username = strtolower(trim((string) request()->user()->username));
+        abort_if($username === '', 404);
+        $approvers = TrApproval::query()->where('refnbr', $evaluation->vendor_perfomance_id)
+            ->where('aprv_doctype', 'VE')->where('aprv_cpnyid', $evaluation->cpny_id)
+            ->where('aprv_departementid', $evaluation->department_id)->where('status', '<>', 'X')
+            ->pluck('aprv_username');
+        $approvalCtl = app(ApprovalController::class);
+        abort_unless($approvers->contains(fn ($names) => in_array($username, $approvalCtl->normalizeApproverList($names), true)), 404);
+        return $evaluation;
+    }
+
     public function indexEvaluasi()
     {
         $counts = $this->evaluations()->selectRaw('status, count(*) AS total')->groupBy('status')->pluck('total', 'status');
@@ -610,7 +632,7 @@ class EvaluasiVendorController extends Controller
 
     public function legacyShowEvaluasi(int $id)
     {
-        $this->evaluations()->findOrFail($id);
+        $this->accessibleEvaluation($id);
         return redirect($this->showUrlEvaluasi($id));
     }
 
@@ -619,7 +641,7 @@ class EvaluasiVendorController extends Controller
         $decoded = Hashids::decode($hash);
         abort_unless(count($decoded) === 1, 404);
         $id = (int) $decoded[0];
-        $evaluation = $this->evaluations()->findOrFail($id);
+        $evaluation = $this->accessibleEvaluation($id);
         $details = $this->detailQuery($evaluation)->orderBy('template_vpe_subaspect_id')->get();
         $approvals = TrApproval::query()->where('refnbr', $evaluation->vendor_perfomance_id)
             ->where('aprv_doctype', 'VE')->where('aprv_cpnyid', $evaluation->cpny_id)
@@ -683,7 +705,7 @@ class EvaluasiVendorController extends Controller
     {
         $decoded = Hashids::decode($hash);
         abort_unless(count($decoded) === 1, 404);
-        return $this->evaluations()->findOrFail((int) $decoded[0]);
+        return $this->accessibleEvaluation((int) $decoded[0]);
     }
 
     public function commentsEvaluasi(string $hash)
@@ -812,7 +834,7 @@ class EvaluasiVendorController extends Controller
     {
         DB::connection('pgsql2')->transaction(function () use ($id, $status, $comment, $request) {
             DB::connection('pgsql')->transaction(function () use ($id, $status, $comment, $request) {
-                $evaluation = $this->evaluations()->lockForUpdate()->findOrFail($id);
+                $evaluation = $this->accessibleEvaluation($id, true);
                 abort_unless($evaluation->status === 'P', 409, 'Hanya penilaian On Progress yang dapat diproses.');
                 $ctl = app(ApprovalController::class);
                 $action = ['C' => 'approve', 'D' => 'revise', 'R' => 'reject'][$status];

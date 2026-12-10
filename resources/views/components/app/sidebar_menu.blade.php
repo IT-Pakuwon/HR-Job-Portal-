@@ -1,5 +1,6 @@
             @php
                 $rootMenus = app(\App\Services\SidebarMenuVisibility::class)->tree(collect($rootMenus ?? []), collect($allowedMenuIds ?? []));
+                $trackingAccess = auth()->check() && \App\Models\SysAccessRight::whereIn('role_id', \App\Models\SysUserRole::where('username', auth()->user()->username)->where('status', 'A')->select('role_id'))->where('screen_id', 'PERFORMANCE_MASTER_DATA')->where('access_name', 'VIEW')->where('access_right', true)->where('status', 'A')->exists();
                 $menuSearchIndex = collect();
                 $allowedIdsForSearch = collect($allowedMenuIds ?? [])->all();
 
@@ -353,7 +354,7 @@
                                 @php
                                     $isActive = $children->contains(
                                         fn ($c) => $c->menu_route && Route::is([$c->menu_route, $c->menu_route . '.*'])
-                                    );
+                                    ) || ($menu->menu_id === 'PERFORMANCE_MANAGEMENT' && Route::is('performance-management.tracking.*'));
                                 @endphp
 
                                 <li x-data="{ open: {{ $isActive ? 'true' : 'false' }} }">
@@ -412,7 +413,9 @@
                                             </li>
 
                                         @endforeach
-
+                                        @if ($menu->menu_id === 'PERFORMANCE_MANAGEMENT' && $trackingAccess)
+                                            <li class="sb-subrow {{ Route::is('performance-management.tracking.*') ? 'is-active' : '' }}"><a href="{{ route('performance-management.tracking.index') }}" class="sb-sub">Tracking Appraisal</a></li>
+                                        @endif
                                     </ul>
 
                                 </li>

@@ -3073,7 +3073,7 @@
                     this.teamTaskStatuses.forEach(status => {
                         const items = this.teamTasks.filter(t => t.status_id === status.status_id);
                         const group = $(`
-                            <div class="overflow-hidden rounded-lg border border-gray-100 dark:border-white/[0.06]">
+                            <div class="relative overflow-hidden rounded-lg border border-gray-100 dark:border-white/[0.06]">
                                 <div class="flex items-center gap-2 px-3 py-2" style="background:${hexToRgba(status.color, 0.1)}">
                                     <span class="h-2.5 w-2.5 rounded-full" style="background:${status.color}"></span>
                                     <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">${this.escapeHtml(status.status_name)}</span>
@@ -3082,7 +3082,7 @@
                                     </button>
                                     <span class="text-xs text-gray-400">${items.length}</span>
                                 </div>
-                                <div class="spreadsheet-top-drop mx-3 mt-2 hidden items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 px-3 py-2 text-xs text-gray-400 transition dark:border-gray-700" data-status-id="${status.status_id}">
+                                <div class="spreadsheet-top-drop absolute inset-x-3 top-11 z-10 hidden items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-300 bg-white/95 px-3 py-2 text-xs text-gray-500 dark:border-gray-600 dark:bg-gray-900/95" data-status-id="${status.status_id}">
                                     <i class="fas fa-arrow-turn-up text-[0.625rem]"></i> Drop here to make it a main task in ${this.escapeHtml(status.status_name)}
                                 </div>
                                 <div class="overflow-x-auto">
@@ -4580,6 +4580,10 @@
         // an ancestor task_id chain per row (data-ancestors) so a click can
         // set taskDetailStack directly and the collapse toggle can hide/show
         // every descendant regardless of depth (see applySpreadsheetCollapse).
+        function spreadsheetEsc(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         function spreadsheetRowsHtml(nodes, depth, ancestors) {
             return (nodes || []).map(t => {
                 const cancelled = t.status === 'C';
@@ -4607,7 +4611,7 @@
                                 <button type="button" class="spreadsheet-check flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400 dark:border-white/20'}" title="Mark ${done ? 'incomplete' : 'complete'}" ${cancelled ? 'disabled' : ''}>
                                     <i class="fas fa-check text-[0.5rem]"></i>
                                 </button>
-                                <span class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${(done || cancelled) ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[0.625rem] text-amber-500"></i>' : ''}${t.task_name}</span>
+                                <span class="truncate text-sm font-medium text-gray-700 dark:text-gray-200 ${(done || cancelled) ? 'text-gray-400 line-through dark:text-gray-500' : ''}">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[0.625rem] text-amber-500"></i>' : ''}${spreadsheetEsc(t.task_name)}</span>
                                 ${cancelled ? `<span class="shrink-0 rounded-full bg-gray-200 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-gray-500 dark:bg-white/10 dark:text-gray-400">Cancelled</span>` : ''}
                                 ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Late</span>` : ''}
                                 ${activeChildren.length ? `<span class="shrink-0 rounded-full bg-gray-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-400">${childDone}/${activeChildren.length}</span>` : ''}

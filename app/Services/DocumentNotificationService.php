@@ -638,7 +638,8 @@ class DocumentNotificationService
                         : !self::isCommentExpired($row->message_date, $commentHolidays))
                     ->reject(fn($row) => $readKeys->contains('CMT_' . $commentDoctype . '_' . $row->id))
                     ->when(in_array($commentDoctype, \App\Models\TrProjectMessage::DOCTYPES, true), fn ($c) => $c->filter(
-                        fn($row) => PmChatNotify::allows($pmNotify->get("$commentDoctype/$row->refnbr"), $row, $username)));
+                        fn($row) => str_starts_with((string) $row->message_type, 'S_DUE') // deadline reminders ignore chat mute
+                            || PmChatNotify::allows($pmNotify->get("$commentDoctype/$row->refnbr"), $row, $username)));
 
                 if ($rows->isEmpty()) {
                     continue;
@@ -746,9 +747,11 @@ class DocumentNotificationService
                             continue;
                         }
 
-                        $recipients = $commentDoctype === 'TRN'
-                            ? self::trnSystemEventRecipients($eventCode, $doc)
-                            : self::resolveCommentRecipients($commentDoctype, $doc);
+                        $recipients = match (true) {
+                            $commentDoctype === 'TRN' => self::trnSystemEventRecipients($eventCode, $doc),
+                            in_array($eventCode, ['DUE7', 'DUE3'], true) => self::taskDueRecipients($commentDoctype, $doc),
+                            default => self::resolveCommentRecipients($commentDoctype, $doc),
+                        };
                         if (!$recipients->contains($username)) {
                             continue;
                         }
@@ -1395,6 +1398,8 @@ class DocumentNotificationService
             'CANCEL'  => ['TRN_CANCELLED', 'Registration Cancelled'],
             'ONLINE'  => ['TRN_ONLINE_LINK', 'Online Link'],
             'JOIN'    => ['TRN_ONLINE_LINK', 'Join Online Training'],
+            'DUE7'    => ['TASK_DUE7', 'Task Due in 7 Days'],
+            'DUE3'    => ['TASK_DUE3', 'Task Due in 3 Days'],
         ];
 
         return $map[$eventCode] ?? ['COMMENT', 'New Comment'];
@@ -1433,6 +1438,32 @@ class DocumentNotificationService
         };
 
         return $recipients->filter()->map(fn($u) => strtolower(trim($u)))->unique();
+    }
+
+    // H-7 / H-3 task deadline reminder: the people assigned to the task (or to
+    // the nearest parent that has some, same as its chat), and when nobody is
+    // assigned anywhere up the line, everyone on the Team / Project.
+    private static function taskDueRecipients(string $doctype, $task): \Illuminate\Support\Collection
+    {
+        $assigned = PmChatAccess::bubblePeople($doctype, $task)
+            ->pluck('username')
+            ->map(fn($u) => strtolower(trim((string) $u)))
+            ->filter()->unique();
+
+        if ($assigned->isNotEmpty()) {
+            return $assigned->values();
+        }
+
+        if ($doctype === 'TTK') {
+            return \App\Models\TrTeamMember::where('team_id', $task->team_id)->where('status', 'A')
+                ->pluck('username')
+                ->map(fn($u) => strtolower(trim((string) $u)))
+                ->filter()->unique()->values();
+        }
+
+        $project = \App\Models\MsProject::where('project_id', $task->project_id)->first();
+
+        return $project ? self::resolveCommentRecipients('PRJ', $project) : collect();
     }
 
     private static function resolveCommentRecipients(string $doctype, $doc): \Illuminate\Support\Collection

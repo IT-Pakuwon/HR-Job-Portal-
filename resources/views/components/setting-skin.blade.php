@@ -13,8 +13,8 @@
     .dark .set-hint { color: #9ca3af; }
 
     /* ---- tabs ---- */
-    .set-tabs { display: inline-flex !important; flex-wrap: wrap; gap: .25rem !important; margin-bottom: .75rem !important; padding: .25rem; background: #fff; border: 1px solid #e5e7eb !important; border-radius: .75rem; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
-    .set-tabs > button { border: 0 !important; border-radius: .5rem !important; padding: .5rem 1rem !important; background: transparent !important; color: #4b5563 !important; font-size: .875rem; font-weight: 600; transition: background-color .15s, color .15s; }
+    .set-tabs { display: flex !important; width: 100%; flex-wrap: wrap; gap: .25rem !important; margin-bottom: .75rem !important; padding: .25rem; background: #fff; border: 1px solid #e5e7eb !important; border-radius: .75rem; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+    .set-tabs > button { flex: 1 1 0; border: 0 !important; border-radius: .5rem !important; padding: .5rem 1rem !important; background: transparent !important; color: #4b5563 !important; font-size: .875rem; font-weight: 600; transition: background-color .15s, color .15s; }
     .set-tabs > button:hover { background: #f3f4f6 !important; color: #111827 !important; }
     .set-tabs > button.text-indigo-600, .set-tabs > button.text-blue-600 { background: var(--color-blue-600) !important; color: #fff !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
     .set-tabs ~ .set-card { border-radius: .75rem !important; border-top-width: 1px !important; }

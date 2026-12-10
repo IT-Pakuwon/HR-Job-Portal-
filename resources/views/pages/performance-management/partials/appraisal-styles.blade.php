@@ -208,6 +208,24 @@ body > .select2-container{z-index:2000}.sf-field .select2-container{z-index:auto
 .appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(4){width:11%}
 .appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(5){width:auto}
 .appraisal-modal section table:has(.ap-points) :is(th,td):nth-child(n+6){width:13%}
+/* Year-End Review: readable status and competency columns. */
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child{padding:0;border:0;background:none;font-size:1rem;font-weight:700}
+.appraisal-modal section:not([role="tabpanel"]):not(.appraisal-score-summary) > h3:first-child::after{content:none}
+.year-end-status{display:inline-flex;margin-top:3px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4}
+.year-end-status.is-draft{background:#e0e7ff;color:#3730a3}.year-end-status.is-progress{background:#fef3c7;color:#92400e}.year-end-status.is-completed{background:#dcfce7;color:#166534}.year-end-status.is-rejected{background:#fee2e2;color:#991b1b}.year-end-status.is-revise{background:#ffedd5;color:#9a3412}.year-end-status.is-cancelled{background:#e2e8f0;color:#334155}
+.appraisal-modal section table.year-end-competency-table{min-width:1400px;table-layout:fixed}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td){white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(1){width:6%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(2){width:11%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(3){width:5%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(4){width:9%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(5){width:33%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(6){width:8%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(7){width:11%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(8){width:6%}
+.appraisal-modal section table.year-end-competency-table:has(.ap-points) :is(th,td):nth-child(9){width:11%}
+.appraisal-modal section table.year-end-competency-table .ap-points{white-space:normal;overflow-wrap:anywhere}
+.appraisal-modal section table.year-end-competency-table input{max-width:100%}
 /* friendly notice dialog (SweetAlert) */
 .swal2-popup.ap-swal{width:26rem;max-width:92vw;padding:1.75rem 1.5rem 1.25rem;border:1px solid #e5e7eb;border-radius:.875rem;box-shadow:0 20px 40px -20px rgba(15,23,42,.35)}
 .ap-swal .ap-swal-icon{width:3.5rem;height:3.5rem;margin:.25rem auto .75rem;border-width:.2rem;font-size:.75em}

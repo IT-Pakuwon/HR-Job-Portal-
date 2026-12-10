@@ -135,6 +135,7 @@ use App\Http\Controllers\ReceiptListController;
 use App\Http\Controllers\RecruitmentDashboardController;
 use App\Http\Controllers\ReportBastController;
 use App\Http\Controllers\ReportDetailPurchaseController;
+use App\Http\Controllers\ReportParkingController;
 use App\Http\Controllers\ReportKontrakController;
 use App\Http\Controllers\ReportCanvassSheetController;
 use App\Http\Controllers\ReportFixedAssetController;
@@ -341,6 +342,9 @@ Route::middleware(['auth'])->group(function () {
 
         return app(PerformanceAppraisalController::class)->index();
     })->name('performance-management.appraisals.index');
+    Route::get('/performance-management/tracking', [\App\Http\Controllers\TrackingAppraisalController::class, 'index'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.index');
+    Route::get('/performance-management/tracking/data', [\App\Http\Controllers\TrackingAppraisalController::class, 'data'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.data');
+    Route::get('/performance-management/tracking/{stage}/{hash}', [\App\Http\Controllers\TrackingAppraisalController::class, 'detail'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.detail');
     Route::get('/performance-management/master-data', [PerformanceMasterDataController::class, 'index'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
         ->name('performance-management.master-data.index');
@@ -377,6 +381,16 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/performance-management/master-data/period-save', [PerformanceMasterDataController::class, 'periodSave'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
         ->name('performance-management.master-data.period-save');
+    Route::get('/performance-management/master-data/competency-data', [PerformanceMasterDataController::class, 'competencyData'])
+        ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.master-data.competency-data');
+    Route::post('/performance-management/master-data/competency/{kind}', [PerformanceMasterDataController::class, 'competencySave'])
+        ->whereIn('kind', ['competency', 'level', 'legend'])->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')->name('performance-management.master-data.competency-save');
+    Route::get('/performance-management/master-data/reference/{type}', [PerformanceMasterDataController::class, 'referenceData'])
+        ->whereIn('type', ['aspect', 'uom'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')
+        ->name('performance-management.master-data.reference-data');
+    Route::post('/performance-management/master-data/reference/{type}', [PerformanceMasterDataController::class, 'referenceSave'])
+        ->whereIn('type', ['aspect', 'uom'])->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
+        ->name('performance-management.master-data.reference-save');
     Route::post('/performance-management/master-data/approval-update',[PerformanceMasterDataController::class, 'approvalUpdate'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')
         ->name('performance-management.master-data.approval-update');
@@ -1887,6 +1901,21 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.violationlog.destroy');
         });
         Route::get('showviolation/{eid}', [App\Http\Controllers\Tenancy\TsViolationLogController::class, 'show'])->name('tenantsupport.violationlog.show');
+        // Master Unit (tab of Tenancy Support > Master Data), ACCESSFITOUTADMIN
+        Route::controller(App\Http\Controllers\Tenancy\TsUnitController::class)->prefix('tenant-support/unit')->group(function () {
+            Route::get('/options', 'options')->name('tenantsupport.unit.options');
+            Route::get('/list', 'index')->name('tenantsupport.unit.list');
+            Route::get('/ifca-units', 'ifcaUnits')->name('tenantsupport.unit.ifca');
+            Route::post('/', 'store')->name('tenantsupport.unit.store');
+            Route::get('/{eid}', 'show')->name('tenantsupport.unit.show');
+            Route::put('/{eid}', 'update')->name('tenantsupport.unit.update');
+            Route::delete('/{eid}', 'destroy')->name('tenantsupport.unit.destroy');
+            Route::get('/{eid}/history', 'historyList')->name('tenantsupport.unit.history');
+            Route::post('/{eid}/files', 'upload')->name('tenantsupport.unit.upload');
+            Route::get('/{eid}/file/{fid}', 'file')->name('tenantsupport.unit.file');
+            Route::delete('/{eid}/file/{fid}', 'destroyFile')->name('tenantsupport.unit.file.destroy');
+        });
+
         Route::controller(App\Http\Controllers\Tenancy\TsMallMapController::class)->prefix('tenant-support/mall-map')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.mallmap');
             Route::get('/map', 'map')->name('tenantsupport.mallmap.map');
@@ -4384,6 +4413,13 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/view/{type}', function ($type) {
             return view('pages.report.'.$type);
         });
+    });
+
+    Route::prefix('report-parking')->middleware('access:REPORTPARKING,VIEW')->group(function () {
+        Route::get('/', [ReportParkingController::class, 'index'])->name('reportparking');
+        Route::get('/json', [ReportParkingController::class, 'json'])->name('report.parking.json');
+        Route::get('/excel', [ReportParkingController::class, 'exportExcel'])->name('report.parking.excel');
+        Route::get('/pdf', [ReportParkingController::class, 'exportPdf'])->name('report.parking.pdf');
     });
 
     // Route::middleware('access:REPORTCS,VIEW')->group(function () {
