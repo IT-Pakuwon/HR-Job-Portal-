@@ -39,7 +39,7 @@ class MonitoringCreateController extends Controller
         foreach (HrApprovalIdentity::usernames($employeeIds) as $npk => $username) $idToNpk->put($username, (string) $npk);
         $existingIds = collect();
         if ($idToNpk->isNotEmpty()) {
-            $existingIds = PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->where('periode', $period->periode)->where(function ($q) use ($idToNpk) {
+            $existingIds = PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->where(fn ($q) => $q->whereNull('status_monitoring')->orWhere('status_monitoring', '<>', 'X'))->where('periode', $period->periode)->where(function ($q) use ($idToNpk) {
                 foreach ($idToNpk->keys() as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
             })->pluck('employee_id')->flatMap(fn ($value) => array_map('trim', explode(',', (string) $value)))->map(fn ($id) => $idToNpk->get($id))->filter()->unique();
         }
@@ -66,7 +66,7 @@ class MonitoringCreateController extends Controller
         $employee = $query->firstOrFail();
         $ids = HrApprovalIdentity::identifiers(collect([$data['employee']]));
         $match = function ($q) use ($ids) { foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]); };
-        abort_if(PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->where('periode', $period->periode)->where($match)->exists(), 422, 'Monitoring untuk karyawan ini sudah dibuat.');
+        abort_if(PerformanceDocument::monitoringQuery(TrHrAppraisal::query())->where(fn ($q) => $q->whereNull('status_monitoring')->orWhere('status_monitoring', '<>', 'X'))->where('periode', $period->periode)->where($match)->exists(), 422, 'Monitoring untuk karyawan ini sudah dibuat.');
         $header = MsHrTargetappraisalHdr::where('periode', $period->periode)->where('template_id', 'like', 'PLN%')->where($match)->orderByDesc('id')->first();
         abort_unless($header, 422, 'Planning untuk karyawan ini belum dibuat.');
         abort_unless($header->status === 'C', 422, 'Planning belum selesai diapprove.');
@@ -113,7 +113,7 @@ class MonitoringCreateController extends Controller
             $db->transaction(function () use ($db, $approvalDb, $input, $source, $user, $username, $employee, $period, $submit, $approvers, &$created) {
                 $db->select("select pg_advisory_xact_lock(hashtext('performance_monitoring_create'))");
                 $ids = HrApprovalIdentity::identifiers(collect([$input['employee']]));
-                if (PerformanceDocument::monitoringQuery($db->table('tr_hr_appraisal'))->where('periode', $period->periode)->where(function ($q) use ($ids) { foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]); })->exists()) throw ValidationException::withMessages(['employee' => 'Monitoring untuk karyawan ini sudah dibuat.']);
+                if (PerformanceDocument::monitoringQuery($db->table('tr_hr_appraisal'))->where(fn ($q) => $q->whereNull('status_monitoring')->orWhere('status_monitoring', '<>', 'X'))->where('periode', $period->periode)->where(function ($q) use ($ids) { foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]); })->exists()) throw ValidationException::withMessages(['employee' => 'Monitoring untuk karyawan ini sudah dibuat.']);
                 $year = (int) now('Asia/Jakarta')->year;
                 $docid = app(\App\Services\PerformanceNumber::class)->next('PM', $year, $user->username, fn ($id) =>
                     $db->table('tr_hr_appraisal')->whereIn('docid', [$id, 'MNR'.$id, 'YER'.$id])->exists()

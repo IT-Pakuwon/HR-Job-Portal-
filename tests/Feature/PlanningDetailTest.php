@@ -56,6 +56,44 @@ class PlanningDetailTest extends TestCase
         return $request;
     }
 
+    public function test_reopen_cancels_documents_and_pending_approvals_for_the_employee_and_period(): void
+    {
+        $hr = DB::connection('pgsql5'); $iam = DB::connection('pgsql2');
+        $hr->table('tr_hr_appraisal')->insert(['id' => 20, 'docid' => '2600001', 'employee_id' => 'tester', 'periode' => 2027, 'status_monitoring' => 'P', 'status_yearendreview' => 'H']);
+        $iam->table('tr_approval')->insert([
+            ['refnbr' => 'PLN000012', 'aprv_doctype' => 'PLN', 'status' => 'P'],
+            ['refnbr' => 'MNR2600001', 'aprv_doctype' => 'MNR', 'status' => 'P'],
+            ['refnbr' => 'YER2600001', 'aprv_doctype' => 'YER', 'status' => 'P'],
+        ]);
+        $user = new User(); $user->username = 'tester'; $user->npk = 'NPK1';
+        $request = Request::create('/performance-management/tracking/reopen', 'POST', ['employee_id' => 'NPK1', 'period' => 2027]);
+        $request->setUserResolver(fn () => $user);
+        $response = app(\App\Http\Controllers\TrackingAppraisalController::class)->reopen($request);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('X', $hr->table('ms_hr_targetappraisal_hdr')->where('id', 12)->value('status'));
+        $this->assertSame('H', $hr->table('ms_hr_targetappraisal_hdr')->where('id', 13)->value('status'));
+        $this->assertSame('H', $hr->table('ms_hr_targetappraisal_hdr')->where('id', 14)->value('status'));
+        $this->assertSame('X', $hr->table('tr_hr_appraisal')->where('id', 20)->value('status_monitoring'));
+        $this->assertSame('X', $hr->table('tr_hr_appraisal')->where('id', 20)->value('status_yearendreview'));
+        $this->assertSame(3, $iam->table('tr_approval')->where('status', 'X')->count());
+    }
+
+    public function test_reopen_rejects_documents_shared_with_another_employee(): void
+    {
+        $hr = DB::connection('pgsql5');
+        $hr->table('ms_hr_targetappraisal_hdr')->where('id', 12)->update(['employee_id' => 'NPK1,OTHER']);
+        $user = new User(); $user->username = 'tester'; $user->npk = 'NPK1';
+        $request = Request::create('/performance-management/tracking/reopen', 'POST', ['employee_id' => 'NPK1', 'period' => 2027]);
+        $request->setUserResolver(fn () => $user);
+        try {
+            app(\App\Http\Controllers\TrackingAppraisalController::class)->reopen($request);
+            $this->fail('Shared documents must not be reopened for a single employee.');
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->assertArrayHasKey('employee_id', $exception->errors());
+        }
+        $this->assertSame('H', $hr->table('ms_hr_targetappraisal_hdr')->where('id', 12)->value('status'));
+    }
+
     public function test_delete_removes_planning_and_its_details(): void
     {
         $response = (new PerformanceAppraisalController())->deletePlanning($this->requestFor('NPK1'), Hashids::encode(12));
