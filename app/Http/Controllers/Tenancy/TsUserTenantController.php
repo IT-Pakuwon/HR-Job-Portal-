@@ -15,11 +15,16 @@ use Illuminate\Validation\Rule;
 
 class TsUserTenantController extends Controller
 {
+    /** TENANT = the tenant's own staff; TENANTFO = the tenant's fit-out side (contractor / project manager). */
+    public const USER_TYPES = ['TENANT' => 'Tenant', 'TENANTFO' => 'Tenant Fit Out'];
+
     public function json()
     {
-        $userTenants = TsUserTenant::with('tenant:id,storename')
-            ->select(['id', 'tenantid', 'name', 'companyname', 'email', 'phone', 'username', 'status'])
+        $userTenants = TsUserTenant::with('tenant:id,tenantid,storename')
+            ->select(['id', 'tenantid', 'name', 'companyname', 'email', 'phone', 'username', 'usertype', 'status'])
             ->when(TenantRelationScope::siteIds() !== null, fn ($q) => $q->whereIn('siteid', TenantRelationScope::siteIds()))
+            ->when(request('usertype') === 'TENANTFO', fn ($q) => $q->where('usertype', 'TENANTFO'))
+            ->when(request('usertype') === 'TENANT', fn ($q) => $q->where(fn ($w) => $w->where('usertype', 'TENANT')->orWhereNull('usertype')))
             ->orderByDesc('id')
             ->get();
 
@@ -29,7 +34,8 @@ class TsUserTenantController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'tenantid'    => 'required|exists:mysql5.mstenant,id',
+            'tenantid'    => 'required|exists:mysql5.mstenant,tenantid',
+            'usertype'    => ['required', Rule::in(array_keys(self::USER_TYPES))],
             'name'        => 'required|string|max:100',
             'companyname' => 'nullable|string|max:100',
             'email'       => 'required|email|max:50',
@@ -41,7 +47,7 @@ class TsUserTenantController extends Controller
         DB::connection('mysql5')->beginTransaction();
         try {
             $loginUser = Auth::user();
-            $tenant = TsTenant::findOrFail($request->tenantid);
+            $tenant = TsTenant::where('tenantid', $request->tenantid)->firstOrFail();
             TenantRelationScope::abortUnless($tenant->siteid);
             $hashed = Hash::make($request->password);
             $now = now();
@@ -54,9 +60,9 @@ class TsUserTenantController extends Controller
                 'username'            => $request->username,
                 'password'            => $hashed,
                 'is_admin'            => 0,
-                'usertype'            => 'TENANT',
+                'usertype'            => $request->usertype,
                 'siteid'              => $tenant->siteid,
-                'refid'               => $tenant->id,
+                'refid'               => $tenant->tenantid,
                 'status'              => 'A',
                 'created_user'        => $loginUser->username ?? 'system',
                 'created_datetime'    => $now,
@@ -73,8 +79,8 @@ class TsUserTenantController extends Controller
                 'password'            => $hashed,
                 'userid'              => $user->id,
                 'siteid'              => $tenant->siteid,
-                'usertype'            => 'TENANT',
-                'tenantid'            => $tenant->id,
+                'usertype'            => $request->usertype,
+                'tenantid'            => $tenant->tenantid,
                 'status'              => 'A',
                 'created_user'        => $loginUser->username ?? 'system',
                 'created_datetime'    => $now,
@@ -106,6 +112,7 @@ class TsUserTenantController extends Controller
             'email'       => $userTenant->email,
             'phone'       => $userTenant->phone,
             'username'    => $userTenant->username,
+            'usertype'    => $userTenant->usertype,
             'status'      => $userTenant->status,
         ]);
     }
@@ -116,7 +123,8 @@ class TsUserTenantController extends Controller
         TenantRelationScope::abortUnless($userTenant->siteid);
 
         $request->validate([
-            'tenantid'    => 'required|exists:mysql5.mstenant,id',
+            'tenantid'    => 'required|exists:mysql5.mstenant,tenantid',
+            'usertype'    => ['required', Rule::in(array_keys(self::USER_TYPES))],
             'name'        => 'required|string|max:100',
             'companyname' => 'nullable|string|max:100',
             'email'       => 'required|email|max:50',
@@ -128,7 +136,7 @@ class TsUserTenantController extends Controller
         DB::connection('mysql5')->beginTransaction();
         try {
             $loginUser = Auth::user();
-            $tenant = TsTenant::findOrFail($request->tenantid);
+            $tenant = TsTenant::where('tenantid', $request->tenantid)->firstOrFail();
             TenantRelationScope::abortUnless($tenant->siteid);
             $now = now();
 
@@ -139,6 +147,7 @@ class TsUserTenantController extends Controller
                 'email'               => $request->email,
                 'username'            => $request->username,
                 'siteid'              => $tenant->siteid,
+                'usertype'            => $request->usertype,
                 'lastupdate_user'     => $loginUser->username ?? 'system',
                 'lastupdate_datetime' => $now,
             ];
@@ -147,8 +156,8 @@ class TsUserTenantController extends Controller
                 $shared['password'] = Hash::make($request->password);
             }
 
-            TsUser::where('id', $userTenant->userid)->update($shared + ['refid' => $tenant->id]);
-            $userTenant->update($shared + ['tenantid' => $tenant->id]);
+            TsUser::where('id', $userTenant->userid)->update($shared + ['refid' => $tenant->tenantid]);
+            $userTenant->update($shared + ['tenantid' => $tenant->tenantid]);
 
             DB::connection('mysql5')->commit();
             return response()->json(['success' => true]);

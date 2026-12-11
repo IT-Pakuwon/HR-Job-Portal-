@@ -2130,8 +2130,10 @@
                     this.quickAddStatusId = statusId;
                     this.quickAddParentId = parent?.task_id || null;
                     this.quickAddParentName = parent?.task_name || '';
-                    $('#qc_name, #qc_start_date, #qc_end_date').val('');
-                    syncDatePickers();
+                    $('#qc_name').val('');
+                    clearDatePickers('#qc_start_date', '#qc_end_date');
+                    $('#qc_pic').val(null).trigger('change');
+                    $('#qc_tags').val(null).trigger('change');
                     stagedQcFiles = [];
                     renderStagedQcFiles();
                     initQcDescrEditor();
@@ -3258,6 +3260,8 @@
                 // the sidebar's plain "New Project" button.
                 openNewProject(statusId = null) {
                     $('#projectForm')[0].reset();
+                    $('#project_name, #project_description').val('');
+                    clearDatePickers('#project_start_date', '#project_end_date');
                     $('#projectForm').data('mode', 'create').data('project-id', '');
                     $('#projectModalIcon').removeClass('fa-pen').addClass('fa-diagram-project');
                     $('#projectModalTitle').text('New Project');
@@ -4071,10 +4075,25 @@
                 const end = document.querySelector(endSel);
                 if (start && start._flatpickr) start._flatpickr.setDate(start.value || null, false);
                 if (end && end._flatpickr) {
+                    // Remember the end date BEFORE touching minDate: an end
+                    // date the user never picked must stay empty.
+                    const keep = end.value || '';
                     end._flatpickr.set('minDate', (start && start.value) || null);
-                    end._flatpickr.setDate(end.value || null, false);
+                    if (keep) end._flatpickr.setDate(keep, false);
+                    else end._flatpickr.clear(false);
                 }
             });
+        }
+
+        // Empty the given date fields, pickers included.
+        function clearDatePickers(...selectors) {
+            selectors.forEach(sel => {
+                const el = document.querySelector(sel);
+                if (!el) return;
+                el.value = '';
+                if (el._flatpickr) el._flatpickr.clear(false);
+            });
+            syncDatePickers();
         }
 
         (function initDatePickers() {
@@ -4094,7 +4113,13 @@
                 const endPicker = flatpickr(end, { ...base, minDate: start.value || null });
                 flatpickr(start, {
                     ...base,
-                    onChange: (_d, str) => endPicker.set('minDate', str || null),
+                    onChange: (_d, str) => {
+                        const keep = end.value || '';
+                        endPicker.set('minDate', str || null);
+                        // Picking a start date must never auto-fill the end date.
+                        if (keep && (!str || keep >= str)) endPicker.setDate(keep, false);
+                        else endPicker.clear(false);
+                    },
                 });
                 $(start).closest('form').on('reset', () => setTimeout(syncDatePickers, 0));
             });
@@ -5334,7 +5359,8 @@
 
         function resetTaskForm() {
             $('#taskForm')[0].reset();
-            $('#task_id').val('');
+            $('#task_id, #task_name').val('');
+            clearDatePickers('#task_start_date', '#task_end_date');
             $('#task_assignees').prop('disabled', false).val(null).trigger('change');
             $('#taskAssigneesNote').addClass('hidden');
             $('#task_tags').empty().trigger('change');

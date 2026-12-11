@@ -268,7 +268,7 @@ class TsUserController extends Controller
         $rows = DB::connection('pgsql2')->table('ms_user')
             ->where('status', 'A')
             ->whereNotNull('username')->where('username', '<>', '')
-            ->when($request->query('usertype') !== 'USER', fn ($query) => $query->whereIn('username', $this->accessTsUsernames()))
+            ->when(! in_array($request->query('usertype'), ['USER', 'FITOUT'], true), fn ($query) => $query->whereIn('username', $this->accessTsUsernames()))
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%' . mb_strtolower($q) . '%';
                 $query->where(fn ($w) => $w->whereRaw('lower(name) like ?', [$like])
@@ -310,7 +310,7 @@ class TsUserController extends Controller
         $request->validate([
             'usernames'   => 'required|array|min:1|max:500',
             'usernames.*' => 'string|max:50',
-            'usertype'    => 'required|in:SUPERADMIN,ADMIN,CHECKER,USER', // TENANT is managed in tenancy, not copied. Non-USER types need ACCESSTS.
+            'usertype'    => 'required|in:SUPERADMIN,ADMIN,USER,FITOUT', // TENANT is managed in tenancy, not copied. Non-USER types need ACCESSTS.
         ]);
 
         $by = Auth::user()->username ?? 'system';
@@ -320,17 +320,19 @@ class TsUserController extends Controller
 
         $allSites     = DB::connection('mysql5')->table('mssite')->where('status', 'A')->orderBy('siteid')->pluck('siteid')->all();
         $companyNames = DB::connection('pgsql2')->table('ms_company')->pluck('cpny_name', 'cpny_id')->all();
+        $validDepts   = $this->tenancyDepartments();
+        $msDepts      = $this->userDepartments();
 
         $source = DB::connection('pgsql2')->table('ms_user')
             ->whereIn('username', $request->usernames)
-            ->when($request->usertype !== 'USER', fn ($query) => $query->whereIn('username', $this->accessTsUsernames()))
+            ->when(! in_array($request->usertype, ['USER', 'FITOUT'], true), fn ($query) => $query->whereIn('username', $this->accessTsUsernames()))
             ->where('status', 'A')
-            ->get(['username', 'name', 'email', 'phonenumber', 'origin_cpny_id'])
+            ->get(['username', 'name', 'email', 'phonenumber', 'origin_cpny_id', 'department_id'])
             ->keyBy('username');
 
         foreach (array_unique($request->usernames) as $username) {
             $src = $source[$username] ?? null;
-            if (! $src) { $skipped[] = ['username' => $username, 'reason' => ($request->usertype === 'USER' ? 'Not an active ms_user' : 'Not an active ms_user with role ACCESSTS')]; continue; }
+            if (! $src) { $skipped[] = ['username' => $username, 'reason' => (in_array($request->usertype, ['USER', 'FITOUT'], true) ? 'Not an active ms_user' : 'Not an active ms_user with role ACCESSTS')]; continue; }
 
             $email = trim((string) $src->email);
             if ($email === '' || mb_strlen($email) > 50) { $skipped[] = ['username' => $username, 'reason' => 'Missing or too-long email']; continue; }
@@ -352,9 +354,10 @@ class TsUserController extends Controller
                 $siteIds = array_values(array_unique(array_merge([$primary], $siteIds))); // primary site first
             }
             $companyName = $mapSite ? ($companyNames[$origin] ?? null) : null;
+            $dept = $this->proposeDept(array_merge([$src->department_id], $msDepts[mb_strtolower(trim($username))] ?? []), $validDepts);
 
             try {
-                DB::connection('mysql5')->transaction(function () use ($src, $email, $username, $request, $by, $siteIds, $companyName, $isSuper) {
+                DB::connection('mysql5')->transaction(function () use ($src, $email, $username, $request, $by, $siteIds, $companyName, $isSuper, $dept) {
                     TsUser::create([
                         'name'                => mb_substr((string) $src->name, 0, 100) ?: $username,
                         'companyname'         => $companyName,
@@ -365,7 +368,7 @@ class TsUserController extends Controller
                         'is_admin'            => false,
                         'usertype'            => $request->usertype,
                         'siteid'              => $siteIds[0] ?? null,
-                        'departmentid'        => null, // always filled by an admin afterwards
+                        'departmentid'        => $dept, // from ms_user department when it exists in tenancy, else an admin fills it
                         'status'              => 'A',
                         'created_user'        => $by,
                         'created_datetime'    => now(),
@@ -376,16 +379,304 @@ class TsUserController extends Controller
                 });
                 $created[] = $username;
                 // Reminders for the admin: department is always empty; site/company only when origin company is unmapped.
-                $todo = ['Department'];
+                $todo = $dept ? [] : ['Department'];
                 if (! $siteIds) $todo[] = 'Site';
                 if (! $companyName) $todo[] = 'Company name';
-                $needs[] = ['username' => $username, 'todo' => $todo, 'origin' => $origin ?: null];
+                if ($todo) $needs[] = ['username' => $username, 'todo' => $todo, 'origin' => $origin ?: null];
             } catch (\Throwable $e) {
                 $skipped[] = ['username' => $username, 'reason' => 'Error: ' . $e->getMessage()];
             }
         }
 
         return response()->json(['success' => true, 'created' => $created, 'skipped' => $skipped, 'needs' => $needs]);
+    }
+
+    /** Lower-case name without punctuation / extra spaces, so "Budi  Santoso." and "budi santoso" match. */
+    private function normName(?string $s): string
+    {
+        return trim(preg_replace('/\s+/', ' ', preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower((string) $s))));
+    }
+
+    /**
+     * Sites a user should have, from the user's companies (ms_user_cpny) through mssite.cpny_id.
+     * Primary = the site of the user's origin company, else the first site of any of their companies.
+     * Superadmin gets every site of their companies (primary first), everyone else only the primary.
+     *
+     * @return string[] site ids, primary first; [] when nothing can be derived
+     */
+    private function proposeSites(?string $origin, array $companies, bool $super): array
+    {
+        $companies = array_map(fn ($c) => strtoupper(trim($c)), $companies);
+        $cpSites = [];
+        foreach (\App\Support\TenantRelationScope::siteCompany() as $site => $cpnies) {
+            if (array_intersect($cpnies, $companies)) $cpSites[] = $site;
+        }
+
+        $primary = $this->originSite(strtoupper(trim((string) $origin))) ?: ($cpSites[0] ?? null);
+        if (! $primary) return [];
+
+        return $super ? array_values(array_unique(array_merge([$primary], $cpSites))) : [$primary];
+    }
+
+    /** Active tenancy department ids (msdepartment has one row per site and doctype), lower-case => as written. */
+    private function tenancyDepartments(): array
+    {
+        $out = [];
+        foreach (DB::connection('mysql5')->table('msdepartment')->where('status', 'A')->distinct()->pluck('departmentid') as $d) {
+            $out[mb_strtolower(trim($d))] = trim($d);
+        }
+
+        return $out;
+    }
+
+    /** username (lower-case) => active department ids from ms_user_dept (a user can belong to several). */
+    private function userDepartments(): array
+    {
+        $out = [];
+        try {
+            foreach (DB::connection('pgsql2')->table('ms_user_dept')->where('status', 'A')->whereNull('deleted_at')->get(['username', 'department_id']) as $r) {
+                $out[mb_strtolower(trim($r->username))][] = $r->department_id;
+            }
+        } catch (\Throwable $e) {
+            // ms_user_dept unavailable: fall back to ms_user.department_id only
+        }
+
+        return $out;
+    }
+
+    /** First of the user's IAM departments that also exists in the tenancy department master (primary first), else null. */
+    private function proposeDept(array $ids, array $valid): ?string
+    {
+        foreach ($ids as $id) {
+            $k = mb_strtolower(trim((string) $id));
+            if ($k !== '' && isset($valid[$k])) return $valid[$k];
+        }
+
+        return null;
+    }
+
+    /** username (lower-case) => active company codes, from ms_user_cpny. */
+    private function userCompanies(): array
+    {
+        $out = [];
+        foreach (\App\Models\Usercpny::where('status', 'A')->get(['username', 'cpny_id']) as $r) {
+            $out[mb_strtolower(trim($r->username))][] = $r->cpny_id;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Sync preview: tenancy users (not TENANT) that need something:
+     *  - username is not an active ms_user (suggested by exact name, or picked by hand), and/or
+     *  - site differs from the site(s) of their ms_user companies.
+     * Nothing is written here; the admin ticks the rows to apply.
+     */
+    public function syncPreview()
+    {
+        $source = DB::connection('pgsql2')->table('ms_user')
+            ->where('status', 'A')->whereNotNull('username')->where('username', '<>', '')
+            ->get(['username', 'name', 'email', 'origin_cpny_id', 'department_id']);
+
+        $byUsername = $source->keyBy(fn ($r) => mb_strtolower(trim($r->username)));
+        $byName = $source->groupBy(fn ($r) => $this->normName($r->name));
+        $taken = TsUser::pluck('username')->map(fn ($u) => mb_strtolower(trim($u)))->flip();
+        $companies = $this->userCompanies();
+        $validDepts = $this->tenancyDepartments();
+        $msDepts = $this->userDepartments();
+        $msSites = DB::connection('mysql5')->table('msusersite')->where('status', 'A')->get(['username', 'siteid'])
+            ->groupBy(fn ($r) => mb_strtolower(trim($r->username)))->map(fn ($g) => $g->pluck('siteid')->all());
+
+        // proposed sites per ms_user, once for "single" and once for "superadmin"
+        $info = [];
+        foreach ($source as $r) {
+            $k = mb_strtolower(trim($r->username));
+            $one = $this->proposeSites($r->origin_cpny_id, $companies[$k] ?? [], false);
+            if ($one) $info[$k] = ['p' => $one[0], 'a' => $this->proposeSites($r->origin_cpny_id, $companies[$k] ?? [], true)];
+        }
+
+        $rows = [];
+        $alreadyOk = 0;
+        foreach (TsUser::where('usertype', '<>', 'TENANT')->orderBy('name')->get() as $u) {
+            $matched = $byUsername->has(mb_strtolower(trim($u->username)));
+            $row = [
+                'id' => $u->id, 'name' => $u->name, 'usertype' => $u->usertype, 'old' => $u->username,
+                'new' => null, 'problem' => null, 'matched' => $matched,
+            ];
+
+            if ($matched) {
+                $row['new'] = $u->username;
+            } else {
+                $cands = $byName[$this->normName($u->name)] ?? collect();
+                if ($cands->count() === 1) {
+                    $new = $cands->first()->username;
+                    $row['new'] = $new;
+                    if (mb_strlen($new) > 50) { $row['problem'] = 'Username too long'; $row['new'] = null; }
+                    elseif ($taken->has(mb_strtolower(trim($new)))) { $row['problem'] = 'Username already used by another tenancy user'; $row['new'] = null; }
+                } elseif ($cands->count() > 1) {
+                    $row['problem'] = 'Several ms_user have this name';
+                } else {
+                    $row['problem'] = 'No ms_user with this name';
+                }
+            }
+
+            $super = $u->usertype === 'SUPERADMIN';
+            $cur = $super
+                ? collect([$u->siteid])->filter()->merge($msSites[mb_strtolower(trim($u->username))] ?? [])->unique()->values()->all()
+                : array_values(array_filter([$u->siteid]));
+            $row['cur'] = $cur;
+
+            $siteChange = false;
+            if ($row['new'] && isset($info[mb_strtolower(trim($row['new']))])) {
+                $prop = $super ? $info[mb_strtolower(trim($row['new']))]['a'] : [$info[mb_strtolower(trim($row['new']))]['p']];
+                $siteChange = $super ? (array_diff($prop, $cur) || array_diff($cur, $prop) || ($cur[0] ?? null) !== $prop[0]) : (($cur[0] ?? null) !== $prop[0]);
+            }
+
+            $deptFill = null;
+            if (! $u->departmentid && $row['new']) {
+                $tk = mb_strtolower(trim($row['new']));
+                $deptFill = $this->proposeDept(array_merge([$byUsername[$tk]->department_id ?? null], $msDepts[$tk] ?? []), $validDepts);
+            }
+            $row['dept'] = $deptFill;
+
+            // name follows ms_user (exact compare, so a case-only difference counts too)
+            $nameNew = null;
+            if ($row['new']) {
+                $s = $byUsername[mb_strtolower(trim($row['new']))] ?? null;
+                $n = $s ? mb_substr(trim((string) $s->name), 0, 100) : '';
+                if ($n !== '' && $n !== trim((string) $u->name)) $nameNew = $n;
+            }
+            $row['name_new'] = $nameNew;
+
+            if ($matched && ! $siteChange && ! $deptFill && ! $nameNew) { $alreadyOk++; continue; }
+            $rows[] = $row;
+        }
+
+        // needs a username first (suggested before unsuggested), then site-only
+        usort($rows, fn ($a, $b) => [$a['matched'] ? 2 : ($a['new'] ? 0 : 1), $a['name']] <=> [$b['matched'] ? 2 : ($b['new'] ? 0 : 1), $b['name']]);
+
+        // every active ms_user not yet used by a tenancy user, for the manual search (name / username / email)
+        $candidates = $source
+            ->reject(fn ($r) => $taken->has(mb_strtolower(trim($r->username))) || mb_strlen($r->username) > 50)
+            ->sortBy(fn ($r) => mb_strtolower((string) $r->name))
+            ->map(fn ($r) => ['username' => $r->username, 'name' => $r->name, 'email' => $r->email])
+            ->values();
+
+        return response()->json(['data' => $rows, 'already_ok' => $alreadyOk, 'candidates' => $candidates, 'info' => (object) $info]);
+    }
+
+    /**
+     * Apply the ticked rows: username becomes the ms_user username (msusersite follows) and, when asked,
+     * the site(s) are recomputed on the server from the ms_user companies.
+     * Password is copied only for rows whose username changes, and only when asked for (it puts the IAM hash into dbtenancy).
+     */
+    public function syncApply(Request $request)
+    {
+        $request->validate([
+            'items' => 'required|array|min:1|max:500',
+            'items.*.id' => 'required|integer',
+            'items.*.username' => 'required|string|max:50',
+            'site' => 'nullable|boolean',
+            'name' => 'nullable|boolean',
+            'password' => 'nullable|boolean',
+        ]);
+
+        $by = Auth::user()->username ?? 'system';
+        $copyPassword = (bool) $request->boolean('password');
+        $syncSite = (bool) $request->boolean('site');
+        $syncName = (bool) $request->boolean('name');
+        $updated = []; $skipped = [];
+
+        $source = DB::connection('pgsql2')->table('ms_user')->where('status', 'A')
+            ->whereNotNull('username')->get(['username', 'name', 'password', 'origin_cpny_id', 'department_id'])
+            ->keyBy(fn ($r) => mb_strtolower(trim($r->username)));
+        $companies = $this->userCompanies();
+        $validDepts = $this->tenancyDepartments();
+        $msDepts = $this->userDepartments();
+        $picked = collect($request->items)->pluck('username', 'id');
+
+        foreach (TsUser::whereIn('id', $picked->keys())->where('usertype', '<>', 'TENANT')->get() as $u) {
+            $src = $source[mb_strtolower(trim($picked[$u->id]))] ?? null;
+            if (! $src) { $skipped[] = $u->username . ': ' . $picked[$u->id] . ' is not an active ms_user'; continue; }
+            $new = $src->username;
+            $old = $u->username;
+            $rename = mb_strtolower(trim($new)) !== mb_strtolower(trim($old));
+
+            if ($rename && (mb_strlen($new) > 50 || TsUser::whereRaw('lower(username) = ?', [mb_strtolower($new)])->where('id', '<>', $u->id)->exists())) {
+                $skipped[] = $old . ': username ' . $new . ' is taken'; continue;
+            }
+
+            $super = $u->usertype === 'SUPERADMIN';
+            $sites = $syncSite ? $this->proposeSites($src->origin_cpny_id, $companies[mb_strtolower(trim($new))] ?? [], $super) : [];
+            $dept = ! $u->departmentid ? $this->proposeDept(array_merge([$src->department_id], $msDepts[mb_strtolower(trim($new))] ?? []), $validDepts) : null;
+            $srcName0 = mb_substr(trim((string) $src->name), 0, 100);
+            $nameChanged = $syncName && $srcName0 !== '' && $srcName0 !== trim((string) $u->name);
+
+            DB::connection('mysql5')->transaction(function () use ($u, $old, $new, $src, $rename, $copyPassword, $by, $sites, $super, $dept, $syncName) {
+                $data = ['lastupdate_user' => $by, 'lastupdate_datetime' => now()];
+                $srcName = mb_substr(trim((string) $src->name), 0, 100);
+                if ($syncName && $srcName !== '' && $srcName !== trim((string) $u->name)) $data['name'] = $srcName;
+                if ($rename) {
+                    $data['username'] = $new;
+                    if ($copyPassword && $src->password) $data['password'] = $src->password;
+                }
+                if ($sites) $data['siteid'] = $sites[0];
+                if ($dept) $data["departmentid"] = $dept;
+                $u->update($data);
+                if ($rename) {
+                    DB::connection('mysql5')->table('msusersite')->where('username', $old)->update(['username' => $new]);
+                    $this->renameApprover($old, $new);
+                }
+                if ($sites) $this->syncUserSites($new, $sites, $by, $super);
+            });
+
+            $what = [];
+            if ($rename) $what[] = $old . ' → ' . $new;
+            if ($sites) $what[] = 'site ' . implode(', ', $sites);
+            if ($dept) $what[] = 'department ' . $dept;
+            if ($nameChanged) $what[] = 'name';
+            $updated[] = ($what ? implode('; ', $what) : $old . ' (no change)');
+        }
+
+        return response()->json(['success' => true, 'updated' => $updated, 'skipped' => $skipped]);
+    }
+
+    /**
+     * A renamed user must stay the approver: the approval master (msapproval) and the steps still waiting
+     * (trapproval, result P) hold the username inside comma-separated lists. Finished steps keep the old name as history.
+     */
+    private function renameApprover(string $old, string $new): void
+    {
+        $db = DB::connection('mysql5');
+        foreach (['msapproval' => false, 'trapproval' => true] as $table => $pendingOnly) {
+            $q = $db->table($table)->whereRaw("FIND_IN_SET(?, REPLACE(username, ' ', '')) > 0", [$old]);
+            if ($pendingOnly) $q->where('aprvresult', 'P');
+
+            foreach ($q->get(['id', 'username']) as $r) {
+                $parts = array_map(fn ($p) => strcasecmp(trim($p), $old) === 0 ? $new : trim($p), explode(',', (string) $r->username));
+                $db->table($table)->where('id', $r->id)->update(['username' => implode(',', $parts)]);
+            }
+        }
+    }
+
+    /** Permanent delete (user row + its msusersite rows). Not for TENANT users, never your own account. */
+    public function destroy($id)
+    {
+        $user = TsUser::findOrFail($id);
+
+        if ($user->usertype === 'TENANT') {
+            return response()->json(['message' => 'Tenant users are managed in Tenant User.'], 422);
+        }
+        if (mb_strtolower($user->username) === mb_strtolower((string) (Auth::user()->username ?? ''))) {
+            return response()->json(['message' => 'You cannot delete your own account.'], 422);
+        }
+
+        DB::connection('mysql5')->transaction(function () use ($user) {
+            DB::connection('mysql5')->table('msusersite')->where('username', $user->username)->delete();
+            $user->delete();
+        });
+
+        return response()->json(['success' => true]);
     }
 
     public function resetPassword($id)

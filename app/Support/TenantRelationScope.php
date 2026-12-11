@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Site scoping for Tenant Relation (role ACCESSTR) and Finance Tenant Support (role ACCESSFINTS) users in the legacy tenancy data.
- * A legacy site is visible when the user has access (ms_user_cpny) to the matching ms_company.
+ * A legacy site is visible when the user has access (ms_user_cpny) to the company of the site (dbtenancy mssite.cpny_id).
  * Admins and TRACCESS users are unrestricted, as are users with neither ACCESSTR nor ACCESSFINTS (existing behaviour).
  */
 class TenantRelationScope
@@ -16,9 +16,9 @@ class TenantRelationScope
     private static ?array $siteCompany = null;
 
     /**
-     * legacy tenancy mssite.siteid => ms_company.cpny_id candidates, from the Purchasing site master:
-     * ms_site rows (status A) whose tenancy_site_id is set. No hardcoded fallback: when none can be read nothing maps,
-     * so restricted users see no site (it is logged).
+     * legacy tenancy mssite.siteid => ms_company.cpny_id candidates, from dbtenancy itself (mssite.cpny_id, a copy kept in sync from the
+     * Purchasing site master), so it also works for apps that cannot read Purchasing. No hardcoded fallback: when none can be read
+     * nothing maps, so restricted users see no site (it is logged).
      *
      * @return array<string, string[]>
      */
@@ -30,11 +30,11 @@ class TenantRelationScope
 
         try {
             $map = [];
-            foreach (DB::connection('pgsql')->table('ms_site')->whereNotNull('tenancy_site_id')->where('status', 'A')->orderBy('id')->get(['tenancy_site_id', 'cpny_id']) as $r) {
-                $map[trim($r->tenancy_site_id)][] = strtoupper(trim($r->cpny_id));
+            foreach (DB::connection('mysql5')->table('mssite')->whereNotNull('cpny_id')->where('cpny_id', '<>', '')->where('status', 'A')->orderBy('id')->get(['siteid', 'cpny_id']) as $r) {
+                $map[trim($r->siteid)][] = strtoupper(trim($r->cpny_id));
             }
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('ms_site (tenancy_site_id) could not be read', ['err' => $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('mssite (cpny_id) could not be read', ['err' => $e->getMessage()]);
             $map = [];
         }
 
@@ -54,8 +54,9 @@ class TenantRelationScope
     public static function siteIds($user = null): ?array
     {
         $user ??= Auth::user();
-        if (! $user || $user->isPrimaryAdmin() || $user->hasRole('TRACCESS')
-            || (! $user->hasRole('ACCESSTR') && ! $user->hasRole('ACCESSFINTS'))) {
+        // ACCESSFITOUTADMIN sees every site; ACCESSFITOUT / ACCESSTR / ACCESSFINTS only the sites of their companies.
+        if (! $user || $user->isPrimaryAdmin() || $user->hasRole('TRACCESS') || $user->hasRole('ACCESSFITOUTADMIN')
+            || (! $user->hasRole('ACCESSTR') && ! $user->hasRole('ACCESSFINTS') && ! $user->hasRole('ACCESSFITOUT'))) {
             return null;
         }
 

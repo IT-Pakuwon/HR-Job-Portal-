@@ -22,22 +22,31 @@ class TenantSupportController extends Controller
      * Master Data for Tenant Relation (ACCESSTR): Tenant list + User Tenant (usertype TENANT only).
      * Reuses the Tenancy Master page without the Location / Floor tabs.
      */
+    /** Master Data tab => screen id. */
+    public const MASTER_TABS = [
+        'unit'           => 'TSMASTERUNIT',
+        'tenant'         => 'TSMASTERTENANT',
+        'user_tenant'    => 'TSUSERTENANT',
+        'user_tenant_fo' => 'TSUSERTENANTFO',
+        'warning'        => 'TSWARNING',
+    ];
+
     public function master()
     {
         $user = Auth::user();
-        $unitAccess = $user && ($user->hasRole('ACCESSFITOUTADMIN') || $user->hasRole('ACCESSFITOUT') || $user->isPrimaryAdmin());
-        abort_unless($user && ($user->hasRole('ACCESSTR') || $user->hasRole('ACCESSFINTS') || $unitAccess), 403);
+        // One screen per tab (sys_screen / sys_access_right): who sees which tab is set on the role, not here.
+        $tabs = array_values(array_filter(array_keys(self::MASTER_TABS), fn ($tab) => $user && $user->canScreen(self::MASTER_TABS[$tab])));
+        abort_unless($tabs, 403);
 
-        // ACCESSFINTS (without ACCESSTR) only gets the Warning tab.
-        $warningOnly = $user->hasRole('ACCESSFINTS') && ! $user->hasRole('ACCESSTR') && ! $user->isPrimaryAdmin() && ! $unitAccess;
-        // ACCESSFITOUTADMIN alone only gets the Master Unit tab.
-        $unitOnly = $unitAccess && ! $user->hasRole('ACCESSTR') && ! $user->hasRole('ACCESSFINTS') && ! $user->isPrimaryAdmin();
+        $unitAccess = in_array('unit', $tabs, true);
+        $warningOnly = $tabs === ['warning'];
+        $unitOnly = $tabs === ['unit'];
 
         if ($unitOnly) {
             return view('pages.tenancy.master-unit-only');
         }
 
-        return view('pages.tenancy.master', ['tenantRelation' => true, 'warningOnly' => $warningOnly, 'unitAccess' => $unitAccess, 'unitOnly' => $unitOnly]);
+        return view('pages.tenancy.master', ['tenantRelation' => true, 'warningOnly' => $warningOnly, 'unitAccess' => $unitAccess, 'unitOnly' => $unitOnly, 'tabs' => $tabs, 'firstTab' => $tabs[0]]);
     }
 
     /** SIK status letters in trsik.status */
@@ -349,6 +358,7 @@ class TenantSupportController extends Controller
     {
         $this->authorizeSik();
         $sik = $this->sikFindOrFail($eid);
+        abort_unless(in_array($sik->status, ['C', 'E'], true), 403, 'A permit can only be printed for a completed document.');
         $db  = $this->sikDb();
 
         // Live approval steps only (cancelled "L" rows and rounds voided by a revise are left out).

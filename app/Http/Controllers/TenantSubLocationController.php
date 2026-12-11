@@ -25,9 +25,10 @@ class TenantSubLocationController extends Controller
     public function json()
     {
         $tenants = DB::connection('mysql5')->table('mstenant as t')
-            ->leftJoin('msfloor as f', 'f.id', '=', 't.floorid')
+            ->leftJoin('msunit as tu', 'tu.unitid', '=', 't.unitid')
+            ->leftJoin('msfloor as f', fn ($j) => $j->whereRaw("lower(f.floor) in (lower(tu.floorcode), concat('lantai ', lower(tu.floorcode)))"))
             ->where('t.status', 'A')->whereIn('t.siteid', array_keys(TenantRelationScope::siteCompany()))
-            ->orderBy('t.storename')->get(['t.siteid', 't.storename', 't.unit', 'f.floor'])
+            ->orderBy('t.storename')->get(['t.siteid', 't.storename', \App\Support\TenantUnit::selectName(), 'f.floor'])
             ->groupBy('siteid');
 
         $links = Matcher::links();

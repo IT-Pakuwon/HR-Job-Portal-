@@ -1,5 +1,6 @@
 <x-app-layout>
     <x-spp-list-styles />
+    <x-ts-row-menu />
     <x-setting-skin />
     @php
         $currentPage = in_array(Route::currentRouteName(), ['users', 'users-sby']) ? 'Users' : '';
@@ -557,7 +558,7 @@
                         <tr
                             class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
-                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
                             <th class="px-4 py-3 text-left font-medium">NPK</th>
@@ -572,7 +573,8 @@
                             <th class="w-10 px-4 py-3 text-center">
                                 <input type="checkbox" id="selectAllUsers" title="Select all (filtered)">
                             </th>
-                        </tr>
+                            <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
@@ -598,7 +600,7 @@
                         <tr
                             class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
-                            <th class="w-40 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
                             <th class="px-4 py-3 text-left font-medium">Matched By</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
@@ -611,7 +613,8 @@
                             <th class="px-4 py-3 text-left font-medium">Created</th>
                             <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
                             <th class="w-36 px-4 py-3 text-left font-medium">Talenta Status</th>
-                        </tr>
+                            <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
@@ -637,7 +640,7 @@
                         <tr
                             class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
-                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
                             <th class="px-4 py-3 text-left font-medium">NPK</th>
@@ -648,7 +651,8 @@
                             <th class="px-4 py-3 text-left font-medium">Jabatan</th>
                             <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
                             <th class="w-36 px-4 py-3 text-left font-medium">Talenta Status</th>
-                        </tr>
+                            <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
@@ -673,14 +677,15 @@
                         <tr
                             class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"></th>
-                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
                             <th class="px-4 py-3 text-left font-medium">Email</th>
                             <th class="px-4 py-3 text-left font-medium">Division</th>
                             <th class="px-4 py-3 text-left font-medium">Jabatan</th>
                             <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
-                        </tr>
+                            <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
@@ -708,14 +713,15 @@
                 <table id="setupNpkTable" class="um-table w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
                             <th class="px-4 py-3 text-left font-medium">Suggested Username</th>
                             <th class="px-4 py-3 text-left font-medium">NPK</th>
                             <th class="px-4 py-3 text-left font-medium">Email</th>
                             <th class="px-4 py-3 text-left font-medium">Company</th>
-                        </tr>
+                            <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
@@ -725,13 +731,14 @@
                 <table id="setupGmailTable" class="um-table w-full min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
+                            <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
                             <th class="px-4 py-3 text-left font-medium">NPK</th>
                             <th class="px-4 py-3 text-left font-medium">Email</th>
                             <th class="px-4 py-3 text-left font-medium">Company</th>
-                        </tr>
+                            <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
@@ -749,7 +756,6 @@
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
                             <th class="w-10 px-4 py-3"><input type="checkbox" id="setupSelectAll"></th>
-                            <th class="w-48 px-4 py-3 text-left font-medium">Actions</th>
                             <th class="px-4 py-3 text-left font-medium">Name</th>
                             <th class="px-4 py-3 text-left font-medium">Username</th>
                             <th class="px-4 py-3 text-left font-medium">NPK</th>
@@ -757,7 +763,8 @@
                             <th class="px-4 py-3 text-left font-medium">Origin Dept</th>
                             <th class="px-4 py-3 text-left font-medium">Talenta</th>
                             <th class="px-4 py-3 text-left font-medium">Will Fill</th>
-                        </tr>
+                            <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
@@ -1180,16 +1187,13 @@
         const ulEsc = v => $('<i>').text(v ?? '').html();
         function ulActions(data, type, row, withDelete) {
             if (type !== 'display') return data;
-            return `<div class="ul-act">
-                <label class="switch cursor-pointer" title="Active / Inactive">
-                    <input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                    <span class="slider round"></span>
-                </label>
-                <button type="button" class="editAppBtn ul-btn edit" data-id="${data}" title="Edit User"><i class="fas fa-pen"></i></button>
-                <button type="button" class="impersonateBtn ul-btn key" data-id="${data}" title="Login As"><i class="fas fa-key"></i></button>
-                <button type="button" class="resetPwdBtn ul-btn rst" data-id="${data}" title="Reset Password"><i class="fas fa-rotate-left"></i></button>
-                ${withDelete ? `<button type="button" class="hardDeleteBtn ul-btn del" data-id="${data}" data-name="${ulEsc(row.name)}" title="Delete Permanently"><i class="fas fa-trash"></i></button>` : ''}
-            </div>`;
+            const attrs = `data-id="${data}"`;
+            return window.tsRowMenu([
+                { cls: 'editAppBtn', icon: 'fa-pen', label: 'Edit User', attrs },
+                { cls: 'impersonateBtn', icon: 'fa-key', label: 'Login As', attrs },
+                { cls: 'resetPwdBtn', icon: 'fa-rotate-left', label: 'Reset Password', attrs },
+                withDelete ? { cls: 'hardDeleteBtn', icon: 'fa-trash', label: 'Delete Permanently', tone: 'danger', attrs: `${attrs} data-name="${ulEsc(row.name)}"` } : null,
+            ]);
         }
         function ulName(data, type) {
             if (type !== 'display') return data;
@@ -1306,70 +1310,70 @@
                             $(row).addClass('group-alt');
                         }
                     },
-                    columns: [{
+                    columns: [
+                    {
                             data: null,
                             defaultContent: ''
                         },
-                        {
-                            data: 'id',
-                            render: (d, t, r) => ulActions(d, t, r, true)
-                        },
-                        {
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch cursor-pointer" title="Active / Inactive"><input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
+                    {
                             data: 'duplicate_reason',
                             className: 'no-pointer',
                             render: ulMatched
                         },
-                        {
+                    {
                             data: 'name',
                             className: 'no-pointer ul-name-cell',
                             render: ulName
                         },
-                        {
+                    {
                             data: 'username',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'email',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'npk',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'cpny_id',
                             className: 'no-pointer',
                             render: renderChipList
                         },
-                        {
+                    {
                             data: 'department_id',
                             className: 'no-pointer'
                         },
-                        {
+                    {
                             data: 'business_unit_id',
                             className: 'no-pointer',
                             render: renderChipList
                         },
-                        {
+                    {
                             data: 'jabatan',
                             className: 'no-pointer'
                         },
-                        {
+                    {
                             data: 'created_at',
                             className: 'no-pointer',
                             render: ulDate
                         },
-                        {
+                    {
                             data: 'status',
                             className: 'no-pointer',
                             render: ulStatus
                         },
-                        {
+                    {
                             data: 'talenta_status',
                             className: 'no-pointer',
                             render: renderTalentaStatusBadge
-                        }
-                    ]
+                        },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right', render: (d, t, r) => ulActions(d, t, r, true) }
+                ]
                 });
             }
 
@@ -1423,60 +1427,60 @@
                         orderable: false
                     }],
                     dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                    columns: [{
+                    columns: [
+                    {
                             data: null,
                             defaultContent: ''
                         },
-                        {
-                            data: 'id',
-                            render: (d, t, r) => ulActions(d, t, r, false)
-                        },
-                        {
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch cursor-pointer" title="Active / Inactive"><input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
+                    {
                             data: 'name',
                             className: 'no-pointer ul-name-cell',
                             render: ulName
                         },
-                        {
+                    {
                             data: 'username',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'npk',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'email',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'cpny_id',
                             className: 'no-pointer',
                             render: renderChipList
                         },
-                        {
+                    {
                             data: 'department_id',
                             className: 'no-pointer'
                         },
-                        {
+                    {
                             data: 'business_unit_id',
                             className: 'no-pointer',
                             render: renderChipList
                         },
-                        {
+                    {
                             data: 'jabatan',
                             className: 'no-pointer'
                         },
-                        {
+                    {
                             data: 'status',
                             className: 'no-pointer',
                             render: ulStatus
                         },
-                        {
+                    {
                             data: 'talenta_status',
                             className: 'no-pointer',
                             render: renderTalentaStatusBadge
-                        }
-                    ]
+                        },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right', render: (d, t, r) => ulActions(d, t, r, false) }
+                ]
                 });
             }
 
@@ -1509,41 +1513,41 @@
                         orderable: false
                     }],
                     dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                    columns: [{
+                    columns: [
+                    {
                             data: null,
                             defaultContent: ''
                         },
-                        {
-                            data: 'id',
-                            render: (d, t, r) => ulActions(d, t, r, false)
-                        },
-                        {
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch cursor-pointer" title="Active / Inactive"><input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
+                    {
                             data: 'name',
                             className: 'no-pointer ul-name-cell',
                             render: ulName
                         },
-                        {
+                    {
                             data: 'username',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'email',
                             className: 'no-pointer ul-muted'
                         },
-                        {
+                    {
                             data: 'division_id',
                             className: 'no-pointer'
                         },
-                        {
+                    {
                             data: 'jabatan',
                             className: 'no-pointer'
                         },
-                        {
+                    {
                             data: 'status',
                             className: 'no-pointer',
                             render: ulStatus
-                        }
-                    ]
+                        },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right', render: (d, t, r) => ulActions(d, t, r, false) }
+                ]
                 });
             }
 
@@ -1554,33 +1558,30 @@
 
             const setupCols = {
                 base: [
-                    { data: 'id', render: (d, t, r) => ulActions(d, t, r, false) },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch cursor-pointer" title="Active / Inactive"><input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
                     { data: 'username', className: 'no-pointer ul-muted' },
                     { data: 'npk', className: 'no-pointer ul-muted', defaultContent: '' },
                     { data: 'email', className: 'no-pointer ul-muted', defaultContent: '' },
-                    { data: 'cpny_id', className: 'no-pointer', defaultContent: '' }
+                    { data: 'cpny_id', className: 'no-pointer', defaultContent: '' },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right', render: (d, t, r) => ulActions(d, t, r, false) }
                 ],
                 npk: [
-                    { data: 'id', render: (d, t, r) => ulActions(d, t, r, false) },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch cursor-pointer" title="Active / Inactive"><input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
                     { data: 'username', className: 'no-pointer ul-muted' },
                     { data: 'suggested_username', className: 'no-pointer', render: (d, t, r) => t !== 'display' ? (d || '') :
                         (d ? `<span class="ul-tag npk">${ulEsc(d)}</span>` + (r.suggested_taken ? ' <span class="ul-pill off">already used</span>' : '') : '') },
                     { data: 'npk', className: 'no-pointer ul-muted', defaultContent: '' },
                     { data: 'email', className: 'no-pointer ul-muted', defaultContent: '' },
-                    { data: 'cpny_id', className: 'no-pointer', defaultContent: '' }
+                    { data: 'cpny_id', className: 'no-pointer', defaultContent: '' },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right', render: (d, t, r) => ulActions(d, t, r, false) }
                 ],
                 origin: [
                     { data: 'id', orderable: false, render: (d, t, r) => t !== 'display' ? d :
                         (r.can_sync ? `<input type="checkbox" class="setup-sel" value="${d}">` : '') },
-                    { data: 'id', render: (d, t, r) => {
-                        if (t !== 'display') return d;
-                        // Edit is always there so origin company / department / NPK can be set by hand
-                        return `<div class="ul-act">`
-                            + (r.can_sync ? `<button type="button" class="setup-sync-one ul-btn sync" data-id="${d}" title="Sync from Talenta"><i class="fas fa-cloud-arrow-down"></i></button>` : '')
-                            + `<button type="button" class="editAppBtn ul-btn edit" data-id="${d}" title="Set NPK / origin company / department"><i class="fas fa-pen"></i></button></div>`;
-                    } },
                     { data: 'name', className: 'no-pointer ul-name-cell', render: ulName },
                     { data: 'username', className: 'no-pointer ul-muted' },
                     { data: 'npk', className: 'no-pointer ul-muted', defaultContent: '' },
@@ -1594,6 +1595,14 @@
                     { data: 'fill_cpny', className: 'no-pointer', render: (d, t, r) => {
                         const txt = [r.fill_npk ? 'NPK ' + r.fill_npk : '', r.fill_cpny, r.fill_dept].filter(Boolean).join(' / ');
                         return t === 'display' ? (txt ? `<span class="ul-tag npk">${ulEsc(txt)}</span>` : '<span class="ul-muted">—</span>') : txt;
+                    } },
+                    { data: 'id', orderable: false, className: 'text-right', render: (d, t, r) => {
+                        if (t !== 'display') return d;
+                        // Edit is always there so origin company / department / NPK can be set by hand
+                        return window.tsRowMenu([
+                            r.can_sync ? { cls: 'setup-sync-one', icon: 'fa-cloud-arrow-down', label: 'Sync from Talenta', attrs: `data-id="${d}"` } : null,
+                            { cls: 'editAppBtn', icon: 'fa-pen', label: 'Set NPK / Origin / Department', attrs: `data-id="${d}"` },
+                        ]);
                     } }
                 ]
             };
@@ -1866,25 +1875,13 @@
                         }
                     }
                 ],
-                columns: [{
+                columns: [
+                    {
                         data: null,
                         defaultContent: ''
-                    }, {
-                        data: 'id',
-                        render: function(data, type, row) {
-                            if (type !== 'display') return data;
-                            return `<div class="ul-act">
-                                <label class="switch cursor-pointer" title="Active / Inactive">
-                                    <input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                    <span class="slider round"></span>
-                                </label>
-                                <button type="button" class="editAppBtn ul-btn edit" data-id="${data}" title="Edit User"><i class="fas fa-pen"></i></button>
-                                <button type="button" class="impersonateBtn ul-btn key" data-id="${data}" title="Login As"><i class="fas fa-key"></i></button>
-                                <button type="button" class="resetPwdBtn ul-btn rst" data-id="${data}" title="Reset Password"><i class="fas fa-rotate-left"></i></button>
-                            </div>`;
-                        }
                     },
-
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch cursor-pointer" title="Active / Inactive"><input type="checkbox" class="toggleStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     {
                         data: 'name',
                         className: 'no-pointer ul-name-cell',
@@ -1951,7 +1948,8 @@
                         render: function(data) {
                             return `<input type="checkbox" class="userRowCheckbox" value="${data}">`;
                         }
-                    }
+                    },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right', render: (d, t, r) => ulActions(d, t, r, false) }
                 ]
             });
 

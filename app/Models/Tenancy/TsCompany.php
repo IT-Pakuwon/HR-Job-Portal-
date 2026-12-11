@@ -11,7 +11,7 @@ class TsCompany extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'companyname', 'companycity', 'status',
+        'companyid', 'companyname', 'companycity', 'status',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];
 }

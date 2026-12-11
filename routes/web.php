@@ -1914,6 +1914,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/{eid}', 'show')->name('tenantsupport.unit.show');
             Route::put('/{eid}', 'update')->name('tenantsupport.unit.update');
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.unit.destroy');
+            Route::put('/{eid}/active', 'setActive')->name('tenantsupport.unit.active');
             Route::get('/{eid}/history', 'historyList')->name('tenantsupport.unit.history');
             Route::post('/{eid}/files', 'upload')->name('tenantsupport.unit.upload');
             Route::get('/{eid}/file/{fid}', 'file')->name('tenantsupport.unit.file');
@@ -1930,6 +1931,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/pin', 'storePin')->name('tenantsupport.mallmap.pin.store');
             Route::put('/pin/{eid}', 'updatePin')->name('tenantsupport.mallmap.pin.update');
             Route::delete('/pin/{eid}', 'destroyPin')->name('tenantsupport.mallmap.pin.destroy');
+            Route::get('/pin/{eid}/detail', 'detail')->name('tenantsupport.mallmap.pin.detail');
         });
         Route::controller(App\Http\Controllers\Tenancy\TsTenantEventController::class)->prefix('tenant-support/calendar')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.calendar');
@@ -2027,11 +2029,19 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/json', 'json')->name('json');
                 Route::get('/options', 'options')->name('options');
                 Route::get('/form-options', 'formOptions')->name('form-options');
+                Route::get('/units', 'unitChoices')->name('units');
                 Route::post('/', 'store')->name('store');
                 Route::get('/{id}/edit', 'edit')->name('edit');
                 Route::get('/{id}/history', 'history')->name('history');
                 Route::put('/{id}', 'update')->name('update');
                 Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status');
+            });
+
+            Route::controller(App\Http\Controllers\Tenancy\TsTenantLeaseController::class)->prefix('tenants/{id}')->name('tenants.')->group(function () {
+                Route::get('/lease', 'show')->name('lease');
+                Route::post('/documents', 'upload')->name('documents.upload');
+                Route::get('/documents/{eid}', 'file')->name('documents.file');
+                Route::delete('/documents/{eid}', 'destroyDoc')->name('documents.destroy');
             });
 
             Route::controller(App\Http\Controllers\Tenancy\TsTenantCorrespondentController::class)->prefix('tenants/{id}/correspondents')->name('tenants.correspondents.')->group(function () {
@@ -2080,6 +2090,9 @@ Route::middleware(['auth'])->group(function () {
             Route::put('/{id}/reset-password', 'resetPassword')->name('reset-password');
             Route::get('/ms-users', 'msUsers')->name('ms-users');
             Route::post('/copy-from-ms-user', 'copyFromMsUser')->name('copy-from-ms-user');
+            Route::get('/sync-preview', 'syncPreview')->name('sync-preview');
+            Route::post('/sync-apply', 'syncApply')->name('sync-apply');
+            Route::delete('/{id}', 'destroy')->name('destroy');
         });
 
         Route::controller(TenancyOrganizationController::class)->middleware('admin')->prefix('tenancy/organization')->name('tenancy.organization.')->group(function () {

@@ -27,6 +27,18 @@
         #tenantsTable tr.tnt-group div > span:last-child { font-size: .75rem; color: #6b7280; }
         .dark #tenantsTable tbody tr.tnt-group td { background: #111c31 !important; border-color: rgba(255,255,255,.06); }
 
+        #tnt_lease_months[readonly] { background: #f3f4f6; color: #6b7280; cursor: default; }
+        /* date picker popup: above the modal, softer than the default */
+        .flatpickr-calendar { z-index: 10050; border: 1px solid #e5e7eb; border-radius: 0.75rem; box-shadow: 0 12px 32px -8px rgb(15 23 42 / 0.18); padding: 0.25rem; font-family: inherit; }
+        .flatpickr-calendar:before, .flatpickr-calendar:after { display: none; }
+        .flatpickr-months .flatpickr-month { height: 2.5rem; }
+        .flatpickr-current-month { font-size: 0.9375rem; font-weight: 600; padding-top: 0.5rem; }
+        .flatpickr-current-month .cur-month, .flatpickr-current-month input.cur-year { font-weight: 600; }
+        .flatpickr-weekday { font-size: 0.6875rem; font-weight: 600; color: #9ca3af; text-transform: uppercase; }
+        .flatpickr-day { border-radius: 0.5rem; max-width: 2.25rem; height: 2.25rem; line-height: 2.25rem; border-color: transparent; }
+        .flatpickr-day:hover { background: #f3f4f6; border-color: transparent; }
+        .flatpickr-day.today { border-color: var(--color-blue-600, #2563eb); }
+        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: var(--color-blue-600, #2563eb); border-color: var(--color-blue-600, #2563eb); color: #fff; }
         /* Periode: month picker (same field and dropdown look as the selects) */
         .mp { position: relative; }
         .mp-field { display: flex; width: 100%; height: 2.5rem; align-items: center; gap: .625rem; padding: 0 .75rem; border: 1px solid #d1d5db; border-radius: .5rem; background: #fff; font-size: .875rem; color: #1f2937; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: border-color .15s, box-shadow .15s; }
@@ -244,14 +256,15 @@
                     <div id="tvDetails" class="min-w-0 space-y-4 lg:col-span-3 lg:min-h-0 lg:overflow-y-auto"></div>
                     {{-- taken out of the flow on wide screens, so the popup is only as tall as the details --}}
                     <div class="min-w-0 lg:relative lg:col-span-2">
-                        <div class="flex flex-col gap-4 lg:absolute lg:inset-0">
-                            <div class="itm-card flex flex-col border bg-white p-4 dark:bg-white/[0.02] lg:max-h-[45%] lg:shrink-0">
+                        <div class="flex flex-col gap-4 lg:absolute lg:inset-0 lg:overflow-y-auto">
+                            <div id="tvLease" class="shrink-0"></div>
+                            <div class="itm-card flex shrink-0 flex-col border bg-white p-4 dark:bg-white/[0.02]">
                                 <p class="mb-3 flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-xs text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300"><i class="fas fa-address-card"></i></span>Correspondents</p>
-                                <div id="tvCorrespondents" class="space-y-2 lg:min-h-0 lg:overflow-y-auto"></div>
+                                <div id="tvCorrespondents" class="space-y-2 lg:max-h-64 lg:overflow-y-auto"></div>
                             </div>
-                            <div class="itm-card flex flex-col border bg-white p-4 dark:bg-white/[0.02] lg:min-h-0 lg:flex-1">
+                            <div class="itm-card flex shrink-0 flex-col border bg-white p-4 dark:bg-white/[0.02]">
                                 <p class="mb-3 flex items-center gap-2.5 text-sm font-bold text-gray-800 dark:text-gray-100"><span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-500 dark:bg-white/10 dark:text-slate-300"><i class="fas fa-clock-rotate-left"></i></span>History</p>
-                                <div id="tvHistory" class="lg:min-h-0 lg:flex-1 lg:overflow-y-auto"></div>
+                                <div id="tvHistory" class="lg:max-h-96 lg:overflow-y-auto"></div>
                             </div>
                         </div>
                     </div>
@@ -269,15 +282,59 @@
                 <div class="itm-head">
                     <div>
                         <h2 id="tenantModalTitle">Add Tenant</h2>
-                        <p>Store details &amp; where it is located</p>
+                        <p>Pick the unit first, then fill in the store details</p>
                     </div>
                     <button type="button" class="tsModalClose itm-close inline-flex items-center justify-center" data-modal="tenantModal" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
-                <form id="tenantForm" class="flex flex-1 flex-col overflow-hidden" autocomplete="off">
+                <div id="tntTabs" class="flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-gray-100 bg-white px-5 dark:border-white/[0.06] dark:bg-[#0f172a]">
+                    @foreach (['Unit', 'Store', 'Status & Lease', 'PIC & Lessee', 'Documents'] as $i => $label)
+                        <button type="button" data-tnt-tab="{{ $i }}" class="tnt-tab -mb-px inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-3 text-sm font-semibold text-gray-500 transition hover:text-gray-800 dark:hover:text-gray-200">
+                            <span class="tnt-tabno flex h-5 w-5 items-center justify-center rounded-md bg-gray-100 text-[0.6875rem] font-bold text-gray-600 dark:bg-white/10 dark:text-gray-300">{{ $i + 1 }}</span>
+                            <span>{{ $label }}</span>
+                        </button>
+                    @endforeach
+                </div>
+                <form id="tenantForm" class="flex flex-1 flex-col overflow-hidden" autocomplete="off" novalidate>
                     <input type="hidden" id="tnt_id" name="id">
                     <div class="itm-body flex-1 space-y-4 overflow-y-auto overflow-x-hidden p-5">
 
-                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="0">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Unit <span class="font-normal normal-case tracking-normal text-gray-400">· step 1: pick a Master Unit that has no tenant yet</span></p>
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div class="md:col-span-2">
+                                    <label class="mb-1.5 block">Unit <span class="text-red-500">*</span></label>
+                                    <select id="tnt_unitid" name="unitid" class="ts-select2 w-full" required data-placeholder="-- Select Unit --">
+                                        <option value="">-- Select Unit --</option>
+                                    </select>
+                                    <p id="tntUnitNote" class="mt-1.5 hidden text-xs text-gray-400"></p>
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Mall</label>
+                                    <input type="text" id="tnt_u_mall" disabled placeholder="From the unit" class="tnt-ro w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Floor</label>
+                                    <input type="text" id="tnt_u_floor" disabled placeholder="From the unit" class="tnt-ro w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Tenant Name <span class="font-normal normal-case text-gray-400">(IFCA)</span></label>
+                                    <input type="text" id="tnt_u_trade" disabled placeholder="From the unit" class="tnt-ro w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Tenant Company <span class="font-normal normal-case text-gray-400">(IFCA)</span></label>
+                                    <input type="text" id="tnt_u_company" disabled placeholder="From the unit" class="tnt-ro w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Unit Type</label>
+                                    <input type="text" id="tnt_u_type" disabled placeholder="From the unit" class="tnt-ro w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Size (m&sup2;)</label>
+                                    <input type="text" id="tnt_u_size" disabled placeholder="From the unit" class="tnt-ro w-full">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="1">
                             <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Store</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
@@ -295,6 +352,10 @@
                                     <input type="text" id="tnt_perusahaan" name="perusahaan" maxlength="255" placeholder="e.g. PT Example Indonesia" class="w-full">
                                 </div>
                                 <div class="md:col-span-2">
+                                    <label class="mb-1.5 block">Company Address</label>
+                                    <textarea id="tnt_perusahaan_alamat" name="perusahaan_alamat" rows="2" maxlength="1000" placeholder="Company address" class="w-full"></textarea>
+                                </div>
+                                <div>
                                     <label class="mb-1.5 block">Category <span class="font-normal normal-case tracking-normal text-gray-400">(can choose more than one)</span></label>
                                     <select id="tnt_categoryids" name="categoryids[]" class="ts-select2 w-full" multiple data-placeholder="-- Select one or more categories --"></select>
                                 </div>
@@ -318,15 +379,15 @@
                             </div>
                         </div>
 
-                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
-                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Status &amp; Contract</p>
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="2">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Status</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
                                     <label class="mb-1.5 block">Type</label>
                                     <select id="tnt_unittype" name="unittype" class="ts-select2 w-full">
                                         <option value="">-- Select Type --</option>
                                     </select>
-                                    <p class="mt-1 text-xs text-gray-400">Vacant stops the tenant from creating new requests.</p>
+                                    <p class="mt-1 text-xs text-gray-400">Vacant and Pull Out stop the tenant from creating new requests. Future is the next tenant of a unit that already has a tenant; it does not take the unit yet.</p>
                                 </div>
                                 <div>
                                     <label class="mb-1.5 block">Type Status</label>
@@ -334,109 +395,103 @@
                                         <option value="">-- Select Type Status --</option>
                                     </select>
                                 </div>
-                                {{-- .tnt-typedate: shown and required only while Type is its data-type --}}
-                                <div class="tnt-typedate hidden" data-type="{{ \App\Models\Tenancy\TsTenant::FIT_OUT_TYPE }}">
-                                    <label class="mb-1.5 block">Fit Out Date <span class="text-red-500">*</span></label>
-                                    <input type="date" id="tnt_fitoutdate" name="fitoutdate" class="w-full">
-                                </div>
-                                <div class="tnt-typedate hidden" data-type="{{ \App\Models\Tenancy\TsTenant::FIT_OUT_TYPE }}">
-                                    <label class="mb-1.5 block">Target Opening Date <span class="text-red-500">*</span></label>
-                                    <input type="date" id="tnt_targetopeningdate" name="targetopeningdate" class="w-full">
-                                </div>
-                                <div class="tnt-typedate hidden" data-type="{{ \App\Models\Tenancy\TsTenant::OCCUPIED_TYPE }}">
-                                    <label class="mb-1.5 block">Opening Date <span class="text-red-500">*</span></label>
-                                    <input type="date" id="tnt_openingdate" name="openingdate" class="w-full">
-                                </div>
-                                <div class="tnt-typedate hidden" data-type="{{ \App\Models\Tenancy\TsTenant::VACANT_TYPE }}">
-                                    <label class="mb-1.5 block">Pullout Date <span class="text-red-500">*</span></label>
-                                    <input type="date" id="tnt_pulloutdate" name="pulloutdate" class="w-full">
-                                </div>
+                            </div>
+                        </div>
+
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="2">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Data Sewa</p>
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                <div><label class="mb-1.5 block">Lease Start</label><input type="date" id="tnt_lease_start" name="lease_start" placeholder="dd/mm/yyyy" class="tnt-date w-full"></div>
+                                <div><label class="mb-1.5 block">Lease End</label><input type="date" id="tnt_lease_end" name="lease_end" placeholder="dd/mm/yyyy" class="tnt-date w-full"></div>
+                                <div><label class="mb-1.5 block">Lease Period (Months)</label><input type="number" id="tnt_lease_months" name="lease_months" readonly tabindex="-1" placeholder="Auto from start to end" class="w-full"></div>
+                            </div>
+                            <div class="mt-4"><label class="mb-1.5 block">Negotiation Note</label><input type="text" id="tnt_negotiation_note" name="negotiation_note" maxlength="500" placeholder="e.g. LOI process / rent negotiation" class="w-full"></div>
+                        </div>
+
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="2">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Data Memo Leasing</p>
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                <div><label class="mb-1.5 block">Memo No.</label><input type="text" id="tnt_memo_no" name="memo_no" maxlength="60" placeholder="e.g. 012/ML-KOKAS/XII/2026" class="w-full"></div>
+                                <div><label class="mb-1.5 block">Memo Date</label><input type="date" id="tnt_memo_date" name="memo_date" placeholder="dd/mm/yyyy" class="tnt-date w-full"></div>
+                                <div><label class="mb-1.5 block">Handover Date</label><input type="date" id="tnt_handover_date" name="handover_date" placeholder="dd/mm/yyyy" class="tnt-date w-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="2">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Jadwal Proyek Fit Out / Renovasi</p>
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                <div><label class="mb-1.5 block">Target Start</label><input type="date" id="tnt_project_start" name="project_start" placeholder="dd/mm/yyyy" class="tnt-date w-full"></div>
                                 <div>
-                                    <label class="mb-1.5 block">Periode</label>
-                                    <div id="tntPeriodePicker" class="mp">
-                                        <input type="hidden" id="tnt_periode" name="periode">
-                                        <button type="button" class="mp-field" aria-haspopup="dialog" aria-expanded="false">
-                                            <i class="fa-regular fa-calendar"></i>
-                                            <span class="mp-text"></span>
-                                            <i class="fas fa-chevron-down mp-chev"></i>
-                                        </button>
-                                        <div class="mp-pop" role="dialog" aria-label="Select periode" hidden>
-                                            <div class="mp-year">
-                                                <button type="button" data-step="-1" aria-label="Previous year"><i class="fas fa-chevron-left"></i></button>
-                                                <strong></strong>
-                                                <button type="button" data-step="1" aria-label="Next year"><i class="fas fa-chevron-right"></i></button>
-                                            </div>
-                                            <div class="mp-grid"></div>
-                                            <div class="mp-foot">
-                                                <button type="button" class="mp-clear">Clear</button>
-                                                <button type="button" class="mp-now">This month</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block">Contract Status</label>
-                                    <select id="tnt_contractstatus" name="contractstatus" class="ts-select2 w-full">
-                                        <option value="">-- Select Contract Status --</option>
-                                        @foreach (\App\Models\Tenancy\TsTenant::CONTRACT_STATUSES as $option)
-                                            <option value="{{ $option }}">{{ $option }}</option>
-                                        @endforeach
+                                    <label class="mb-1.5 block">Project Duration (Weeks)</label>
+                                    <select id="tnt_project_weeks" name="project_weeks" class="ts-select2 w-full">
+                                        <option value="">-- Select duration --</option>
+                                        @foreach (\App\Http\Controllers\Tenancy\TsTenantLeaseController::durations() as $w)<option value="{{ $w }}">{{ $w }} weeks</option>@endforeach
                                     </select>
                                 </div>
-                                <div>
-                                    <span class="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Close ?</span>
-                                    <label class="flex h-10 cursor-pointer items-center gap-2.5 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-sm has-disabled:cursor-not-allowed has-disabled:bg-gray-100 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100">
-                                        <input type="checkbox" id="tnt_isclosed" name="isclosed" value="1" class="h-4 w-4 rounded border-gray-300 text-blue-600">
-                                        <span>Yes, this tenant is closed</span>
-                                    </label>
-                                </div>
-                                <div id="tntCloseDate" class="hidden">
-                                    <label class="mb-1.5 block">Close Date <span class="text-red-500">*</span></label>
-                                    <input type="date" id="tnt_closedate" name="closedate" class="w-full">
+                                <div><label class="mb-1.5 block">Target End</label><input type="date" id="tnt_project_end" name="project_end" placeholder="dd/mm/yyyy" class="tnt-date w-full"></div>
+                                <div class="md:col-span-3">
+                                    <label class="mb-1.5 block">PIC FO (Fit Out staff in charge)</label>
+                                    <select id="tnt_pic_fo" name="pic_fo" class="ts-select2 w-full"><option value="">-- Not assigned --</option></select>
+                                    <p class="mt-1 text-xs text-gray-400">Users of type FITOUT (Master User) in the same mall.</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
-                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Placement</p>
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="3">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>PIC</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div>
-                                    <label class="mb-1.5 block">Location <span class="text-red-500">*</span></label>
-                                    <select id="tnt_location_id" name="locationid" class="ts-select2 w-full" required>
-                                        <option value="">-- Select Location --</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block">Floor <span class="text-red-500">*</span></label>
-                                    <select id="tnt_floor_id" name="floorid" class="ts-select2 w-full" required>
-                                        <option value="">-- Select Floor --</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block">Unit</label>
-                                    <input type="text" id="tnt_unit" name="unit" placeholder="e.g. IU - L2 - 17" class="w-full">
-                                </div>
-                                <div>
-                                    <label class="mb-1.5 block">Size (m&sup2;)</label>
-                                    <input type="number" id="tnt_unitsize" name="unitsize" min="0" step="0.01" placeholder="e.g. 122" class="w-full">
-                                </div>
                                 <div>
                                     <label class="mb-1.5 block">PIC Name <span class="text-red-500">*</span></label>
                                     <input type="text" id="tnt_picname" name="picname" maxlength="100" required placeholder="e.g. Budi Santoso" class="w-full">
                                 </div>
                                 <div>
-                                    <label class="mb-1.5 block">PIC Phone Number <span class="text-red-500">*</span></label>
+                                    <label class="mb-1.5 block">PIC WhatsApp <span class="text-red-500">*</span></label>
                                     <input type="tel" id="tnt_picphone" name="picphone" maxlength="30" required placeholder="e.g. 0812 3456 7890" class="w-full">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="mb-1.5 block">PIC Email</label>
+                                    <input type="email" id="tnt_picemail" name="picemail" maxlength="150" placeholder="e.g. budi@store.com" autocomplete="off" class="w-full">
                                 </div>
                             </div>
                         </div>
 
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="3">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Lessee (Penyewa) <span class="font-normal normal-case tracking-normal text-gray-400">not the same as the PIC</span></p>
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div>
+                                    <label class="mb-1.5 block">Lessee Name</label>
+                                    <input type="text" id="tnt_lessee_name" name="lessee_name" maxlength="100" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Lessee Phone</label>
+                                    <input type="tel" id="tnt_lessee_phone" name="lessee_phone" maxlength="30" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Lessee Email</label>
+                                    <input type="email" id="tnt_lessee_email" name="lessee_email" maxlength="150" autocomplete="off" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">Lessee Contact Person</label>
+                                    <input type="text" id="tnt_lessee_contact" name="lessee_contact" maxlength="100" class="w-full">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="4">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Documents</p>
+                            <p id="tntLeaseNote" class="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">Save the tenant first (the Fit Out documents can be uploaded after that).</p>
+                            <p class="mb-2 text-xs text-gray-400">.jpg / .jpeg / .png and .pdf, max 5 MB per file.</p>
+                            <div id="tntDocs" class="space-y-2"></div>
+                        </div>
                     </div>
                     <div class="itm-foot flex items-center justify-between gap-2 px-6 py-3.5">
-                        <p class="hidden text-xs text-gray-400 sm:block"><span class="text-red-500">*</span> Required</p>
-                        <div class="ml-auto flex gap-2">
-                            <button type="button" class="tsModalClose itm-btn" data-modal="tenantModal">Cancel</button>
-                            <button type="submit" id="tenantSaveBtn" class="itm-primary"><i class="fas fa-save"></i> Save</button>
+                        <p id="tntSaved" class="hidden items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700"><i class="fas fa-circle-check"></i><span>Saved</span></p>
+                        <p id="tntRequired" class="hidden text-xs text-gray-400 sm:block"><span class="text-red-500">*</span> Required</p>
+                        <div class="ml-auto flex flex-wrap justify-end gap-2">
+                            <button type="button" id="tntCancel" class="tsModalClose itm-btn" data-modal="tenantModal">Cancel</button>
+                            <button type="button" id="tntBack" class="itm-btn inline-flex items-center justify-center gap-2 px-4"><i class="fas fa-arrow-left text-xs"></i> Back</button>
+                            <button type="button" id="tntNext" class="itm-btn inline-flex items-center justify-center gap-2 px-4">Next <i class="fas fa-arrow-right text-xs"></i></button>
+                            <button type="submit" id="tenantSaveBtn" class="itm-primary inline-flex items-center justify-center gap-2 px-5"><i class="fas fa-save"></i> Save</button>
                         </div>
                     </div>
                 </form>

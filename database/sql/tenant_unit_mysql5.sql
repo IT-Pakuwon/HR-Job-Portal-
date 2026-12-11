@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS `msunitdetail` (
 CREATE TABLE IF NOT EXISTS `msunitfile` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `unitid` bigint(20) unsigned NOT NULL,
-  `filepath` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'pkwjkt-attachment/att-fitoutme/<Mall>/Unit/<Unit code>/...',
+  `filepath` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'pkwjkt-attachment/att-fitoutme/masterunit/<Mall>/<Unit code>/...',
   `filename` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `fileext` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'jpeg, png, pdf, dwg',
   `filesize` bigint(20) unsigned DEFAULT NULL,
@@ -90,3 +90,18 @@ ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `propertycd` varchar(10) COLLATE u
 ALTER TABLE `msunit` DROP INDEX IF EXISTS `idx_unit_site_floor`;
 ALTER TABLE `msunit` DROP COLUMN IF EXISTS `floorid`, DROP COLUMN IF EXISTS `floorname`;
 ALTER TABLE `msunit` ADD KEY IF NOT EXISTS `idx_unit_site_floor` (`ms_site_id`, `floorcode`, `status`);
+
+-- Our own floor / unit name (typed by the user) and the IFCA data saved into the header at creation (read-only afterwards).
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `floorname` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'our own floor name' AFTER `floorcode`;
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `unitname` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'our own unit name' AFTER `unitcode`;
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_area` decimal(12,2) DEFAULT NULL COMMENT 'IFCA area at creation';
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_area_uom` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL;
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_trade_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'IFCA latest tenant at creation';
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_tenant_no` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL;
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_contract_no` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL;
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_commence_date` datetime DEFAULT NULL;
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_terminate_date` datetime DEFAULT NULL;
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_status_kontrak` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL;
+
+-- The IFCA tenant company (contract holder, staging_contract_agreement.name) saved next to the trade name.
+ALTER TABLE `msunit` ADD COLUMN IF NOT EXISTS `ifca_company` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `ifca_trade_name`;

@@ -84,9 +84,10 @@ class TsTenantEventController extends Controller
 
         $dates = TsTenantEvent::specificDates($events);
         $tenants = TsTenant::query()
-            ->whereIn('id', $events->pluck('tenantid')->filter()->unique()->values())
-            ->get(['id', 'storename', 'unit', 'siteid'])
-            ->keyBy('id');
+            ->whereIn('tenantid', $events->pluck('tenantid')->filter()->unique()->values())
+            ->get(['id', 'tenantid', 'storename', 'unitid', 'siteid'])
+            ->keyBy('tenantid');
+        TsTenant::primeUnits($tenants);
         $sites = TsSite::query()->pluck('sitename', 'siteid');
         $names = User::query()
             ->whereIn('username', $events->pluck('created_user')->merge($events->pluck('lastupdate_user'))->filter()->unique()->values())
@@ -103,7 +104,7 @@ class TsTenantEventController extends Controller
                 'dates'       => $dates[$e->id] ?? [],
                 'location'    => $e->location ?? '',
                 'color'       => $e->color,
-                'tenantid'    => $e->tenantid ? (int) $e->tenantid : null,
+                'tenantid'    => $e->tenantid ? (string) $e->tenantid : null,
                 'all_tenants' => (bool) $e->all_tenant_sites,
                 // filled only when the event is for one tenant
                 'tenant_name' => ! $e->all_tenant_sites && $tenants->has($e->tenantid) ? (string) $tenants[$e->tenantid]->storename : '',
@@ -137,7 +138,7 @@ class TsTenantEventController extends Controller
             'dates.*'     => 'date_format:Y-m-d|distinct',
             'location'    => 'nullable|string|max:200',
             'color'       => ['required', Rule::in(array_keys(TsTenantEvent::COLORS))],
-            'tenantid'    => 'nullable|integer',
+            'tenantid'    => 'nullable|string|max:20',
             'all_tenants' => 'nullable|boolean',
             'description' => 'nullable|string|max:5000',
         ], [
@@ -166,7 +167,7 @@ class TsTenantEventController extends Controller
             $tenantId = null;
         }
         abort_if(
-            $tenantId && (int) $event?->tenantid !== (int) $tenantId && ! $this->tenants()->where('id', $tenantId)->exists(),
+            $tenantId && (string) $event?->tenantid !== (string) $tenantId && ! $this->tenants()->where('tenantid', $tenantId)->exists(),
             422,
             'Tenant tersebut di luar akses Anda.'
         );

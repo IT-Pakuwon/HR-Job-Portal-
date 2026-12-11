@@ -1,11 +1,13 @@
 <x-app-layout>
     <x-spp-list-styles />
+    <x-ts-row-menu />
     <x-setting-skin />
     <style>
         #siteModal { --itm-icon: "\f64f"; }
         #categoryModal { --itm-icon: "\f02c"; }
         #departmentModal { --itm-icon: "\f0e8"; }
         #tenantCompanyModal { --itm-icon: "\f1ad"; }
+        #companyModal { --itm-icon: "\f1ad"; }
     </style>
     @php $isAdminUser = (bool) auth()->user()?->isPrimaryAdmin(); @endphp
 
@@ -17,6 +19,13 @@
                         'text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'"
                     class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200">
                     <i class="fas fa-tags text-xs"></i> Category
+                </button>
+                <button type="button" @click="activeTab = 'company'; $nextTick(() => tsAdjustTable('company'))"
+                    :class="activeTab === 'company' ?
+                        'bg-indigo-600 text-white shadow-sm' :
+                        'text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'"
+                    class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200">
+                    <i class="fas fa-building text-xs"></i> Company
                 </button>
                 <button type="button" @click="activeTab = 'site'; $nextTick(() => tsAdjustTable('site'))"
                     :class="activeTab === 'site' ?
@@ -70,11 +79,12 @@
                     <table id="sitesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Site ID</th>
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="px-4 py-3 text-left font-medium">Site ID</th>
                                 <th class="px-4 py-3 text-left font-medium">Site Name</th>
-                                <th class="px-4 py-3 text-left font-medium">Company</th>
+                                <th class="px-4 py-3 text-left font-medium">Company ID</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -95,10 +105,12 @@
                     <table id="categoriesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="px-4 py-3 text-left font-medium">Category ID</th>
                                 <th class="px-4 py-3 text-left font-medium">Category Name</th>
                                 <th class="px-4 py-3 text-left font-medium">Type</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -119,11 +131,12 @@
                     <table id="departmentsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Doctype</th>
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="px-4 py-3 text-left font-medium">Doctype</th>
                                 <th class="px-4 py-3 text-left font-medium">Site</th>
                                 <th class="px-4 py-3 text-left font-medium">Department</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -132,6 +145,31 @@
             </div>
             @include('pages.tenancy.partials.master-panels')
 
+            <!-- COMPANY PANEL -->
+            <div x-show="activeTab === 'company'" x-cloak>
+                <div class="flex flex-row items-start justify-between gap-4 border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] sm:flex-row sm:items-center set-head">
+                    <h2 class="set-title"><span class="set-ico"><i class="fa-solid fa-building"></i></span><span>Company List<span class="set-hint">Manage companies (company ID and name)</span></span></h2>
+                    <button id="addCompanyBtn"
+                        class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
+                        + Add Company
+                    </button>
+                </div>
+                <div class="relative overflow-hidden p-2">
+                    <table id="companiesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="w-32 px-4 py-3 text-left font-medium">Company ID</th>
+                                <th class="px-4 py-3 text-left font-medium">Company Name</th>
+                                <th class="w-40 px-4 py-3 text-left font-medium">City</th>
+                                <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
             <!-- TENANT COMPANY PANEL -->
             <div x-show="activeTab === 'tenantcompany'" x-cloak>
                 <div class="flex flex-row items-start justify-between gap-4 border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] sm:flex-row sm:items-center set-head">
@@ -145,10 +183,11 @@
                     <table id="tenantCompaniesTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Tenant Company</th>
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="px-4 py-3 text-left font-medium">Tenant Company</th>
                                 <th class="px-4 py-3 text-left font-medium">Legal Entity</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -237,6 +276,11 @@
                     <input type="hidden" id="cat_id" name="id">
                     <div class="itm-body flex-1 space-y-4 overflow-y-auto p-5">
                         <div class="itm-card border bg-white p-4 dark:bg-white/[0.02] grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="mb-1.5 block">Category ID <span class="text-red-500">*</span></label>
+                                <input type="text" id="cat_categoryid" name="categoryid" maxlength="50" pattern="[a-z0-9_-]+" placeholder="e.g. design_approved" class="w-full font-mono" required>
+                                <p class="mt-1 text-xs text-gray-400">Lower-case letters, numbers, _ or -. Unique within the Type. Suggested from the name.</p>
+                            </div>
                             <div>
                                 <label class="mb-1.5 block">Category Name <span class="text-red-500">*</span></label>
                                 <input type="text" id="cat_name" name="name" maxlength="100" class="w-full" required>
@@ -346,6 +390,44 @@
                         <div class="ml-auto flex gap-2">
                             <button type="button" class="tsModalClose itm-btn" data-modal="tenantCompanyModal">Cancel</button>
                             <button type="submit" id="tenantCompanySaveBtn" class="itm-primary"><i class="fas fa-save"></i> Save</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- COMPANY MODAL (Add / View / Edit) -->
+        <div id="companyModal" class="tsModalBackdrop itm sf-field fixed inset-0 z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+            <div class="ts-modal-panel itm-dialog relative flex max-h-[90vh] w-full max-w-xl scale-95 flex-col overflow-hidden bg-white opacity-0 transition-all duration-200 dark:bg-[#0f172a]">
+                <div class="itm-head">
+                    <div>
+                        <h2 id="companyModalTitle">Add Company</h2>
+                        <p>Company ID is the company code, the same as in IAM</p>
+                    </div>
+                    <button type="button" class="tsModalClose itm-close inline-flex items-center justify-center" data-modal="companyModal" aria-label="Close"><i class="fas fa-times"></i></button>
+                </div>
+                <form id="companyForm" class="flex flex-1 flex-col overflow-hidden" autocomplete="off">
+                    <input type="hidden" id="co_id" name="id">
+                    <div class="itm-body flex-1 space-y-4 overflow-y-auto p-5">
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02] grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="mb-1.5 block">Company ID <span class="text-red-500">*</span></label>
+                                <input type="text" id="co_companyid" name="companyid" maxlength="20" placeholder="e.g. EP, AW, PSA, GPS" class="w-full uppercase" required>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">Company Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="co_name" name="companyname" placeholder="Company name" class="w-full" required>
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block">City</label>
+                                <input type="text" id="co_city" name="companycity" maxlength="50" placeholder="e.g. JAKARTA" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itm-foot flex items-center justify-between gap-2 px-6 py-3.5">
+                        <p class="hidden text-xs text-gray-400 sm:block"><span class="text-red-500">*</span> Required</p>
+                        <div class="ml-auto flex gap-2">
+                            <button type="button" class="tsModalClose itm-btn" data-modal="companyModal">Cancel</button>
+                            <button type="submit" id="companySaveBtn" class="itm-primary"><i class="fas fa-save"></i> Save</button>
                         </div>
                     </div>
                 </form>
@@ -502,28 +584,18 @@
                 ajax: "{{ route('tenancy.organization.categories.json') }}",
                 processing: true,
                 serverSide: false,
+                order: [],
                 lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleCategoryStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewCategoryBtn bg-gray-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editCategoryBtn bg-blue-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleCategoryStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
+                    { data: 'categoryid', render: d => d ? `<span class="font-mono text-xs text-gray-600">${$('<div>').text(d).html()}</span>` : '<span class="text-xs text-amber-600">missing</span>' },
                     { data: 'name' },
                     { data: 'type', render: d => d ?? '-' },
                     { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewCategoryBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editCategoryBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
                 ]
             });
             window.tsTables.category = categoryTable;
@@ -537,10 +609,17 @@
                 });
             }
 
+            // Category ID is suggested from the name until the user edits it by hand
+            let catIdTouched = false;
+            const catSlug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50);
+            $('#cat_categoryid').on('input', function() { catIdTouched = true; });
+            $('#cat_name').on('input', function() { if (!catIdTouched) $('#cat_categoryid').val(catSlug($(this).val())); });
+
             function openCategoryModal(mode, data) {
                 let readOnly = mode === 'view';
                 $('#categoryForm')[0].reset();
                 $('#cat_id').val('');
+                catIdTouched = mode !== 'add';
                 $('#categoryModalTitle').text(mode === 'add' ? 'Add Category' : (mode === 'view' ? 'View Category' : 'Edit Category'));
                 $('#categoryForm input').prop('disabled', readOnly);
                 $('#categorySaveBtn').toggle(!readOnly);
@@ -548,6 +627,7 @@
                 if (data) {
                     $('#cat_id').val(data.id);
                     $('#cat_name').val(data.name);
+                    $('#cat_categoryid').val(data.categoryid || '');
                     $('#cat_type').val(data.type);
                 }
 
@@ -622,29 +702,19 @@
                 ajax: "{{ route('tenancy.organization.sites.json') }}",
                 processing: true,
                 serverSide: false,
+                order: [],
                 lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleSiteStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewSiteBtn bg-gray-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editSiteBtn bg-blue-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleSiteStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     { data: 'siteid' },
                     { data: 'sitename' },
-                    { data: 'cpny_name', defaultContent: '-' },
+                    // the company code of the app (EP, AW, PSA, GPS), as in the Purchasing site master
+                    { data: 'cpny_id', defaultContent: '-' },
                     { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewSiteBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editSiteBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
                 ]
             });
             window.tsTables.site = siteTable;
@@ -751,29 +821,18 @@
                 ajax: "{{ route('tenancy.organization.departments.json') }}",
                 processing: true,
                 serverSide: false,
+                order: [],
                 lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleDepartmentStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewDepartmentBtn bg-gray-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editDepartmentBtn bg-blue-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleDepartmentStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     { data: 'doctype' },
                     { data: 'site.sitename', render: (d, type, row) => d ? `${d} (${row.siteid})` : row.siteid },
                     { data: 'departmentname', render: (d, type, row) => d || row.departmentid },
                     { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewDepartmentBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editDepartmentBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
                 ]
             });
             window.tsTables.department = departmentTable;
@@ -966,28 +1025,17 @@
                 ajax: "{{ route('tenancy.organization.tenant-companies.json') }}",
                 processing: true,
                 serverSide: false,
+                order: [],
                 lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleTenantCompanyStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewTenantCompanyBtn bg-gray-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editTenantCompanyBtn bg-blue-500 text-white px-2 py-1 rounded" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleTenantCompanyStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     { data: 'tenantcompanyname' },
                     { data: 'badanusaha', render: d => d || '-' },
                     { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewTenantCompanyBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editTenantCompanyBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
                 ]
             });
             window.tsTables.tenantcompany = tenantCompanyTable;
@@ -1069,6 +1117,106 @@
                 });
             });
 
+            /* =========================================================
+             * COMPANY (mscompany: company ID + name)
+             * ========================================================= */
+            let companyTable = $('#companiesTable').DataTable({
+                ajax: "{{ route('tenancy.organization.companies.json') }}",
+                processing: true,
+                serverSide: false,
+                order: [[1, 'asc']],
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+                dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleCompanyStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
+                    { data: 'companyid', render: d => d || '-' },
+                    { data: 'companyname' },
+                    { data: 'companycity', render: d => d || '-' },
+                    { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewCompanyBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editCompanyBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
+                ]
+            });
+            window.tsTables.company = companyTable;
+
+            function openCompanyModal(mode, data) {
+                let readOnly = mode === 'view';
+                $('#companyForm')[0].reset();
+                $('#co_id').val('');
+                $('#companyModalTitle').text(mode === 'add' ? 'Add Company' : (mode === 'view' ? 'View Company' : 'Edit Company'));
+                $('#companyForm input').prop('disabled', readOnly);
+                $('#co_companyid').prop('disabled', readOnly || mode === 'edit'); // the code is the key: set once
+                $('#companySaveBtn').toggle(!readOnly);
+
+                if (data) {
+                    $('#co_id').val(data.id);
+                    $('#co_companyid').val(data.companyid);
+                    $('#co_name').val(data.companyname);
+                    $('#co_city').val(data.companycity);
+                }
+
+                tsOpenModal('companyModal');
+            }
+
+            $('#addCompanyBtn').click(function() { openCompanyModal('add', null); });
+
+            $(document).on('click', '.viewCompanyBtn, .editCompanyBtn', function() {
+                let id = $(this).data('id');
+                let mode = $(this).hasClass('viewCompanyBtn') ? 'view' : 'edit';
+
+                showLoading();
+                $.get(`/tenancy/organization/companies/${id}/edit`, function(d) {
+                    hideLoading();
+                    openCompanyModal(mode, d);
+                }).fail(function(xhr) {
+                    hideLoading();
+                    toastError('Gagal mengambil data company');
+                    console.error(xhr.responseText);
+                });
+            });
+
+            $('#companyForm').submit(function(e) {
+                e.preventDefault();
+                let id = $('#co_id').val();
+                let url = id ? `/tenancy/organization/companies/${id}` : "{{ route('tenancy.organization.companies.store') }}";
+                let formData = new FormData(document.getElementById('companyForm'));
+                if (id) formData.append('_method', 'PUT');
+
+                showLoading();
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function() {
+                        hideLoading();
+                        tsCloseModal('companyModal');
+                        companyTable.ajax.reload(null, false);
+                        toastSuccess('Company saved successfully');
+                    },
+                    error: function(xhr) {
+                        hideLoading();
+                        let errs = xhr.responseJSON?.errors;
+                        toastError(errs ? Object.values(errs)[0][0] : (xhr.responseJSON?.message || 'Gagal menyimpan company'));
+                        console.error(xhr.responseText);
+                    }
+                });
+            });
+
+            $(document).on('change', '.toggleCompanyStatus', function() {
+                let id = $(this).data('id');
+                let newStatus = $(this).is(':checked') ? 'A' : 'X';
+                $.ajax({
+                    url: `/tenancy/organization/companies/${id}/toggle-status`,
+                    type: 'PUT',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    data: { status: newStatus },
+                    success: function() { companyTable.ajax.reload(null, false); }
+                });
+            });
             // Site filter on the Tenant tab (admin only)
             if ($('#filterTenantSite').length) {
                 $.get("{{ route('tenancy.master.sites.options') }}", function(res) {

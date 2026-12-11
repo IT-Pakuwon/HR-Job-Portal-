@@ -68,6 +68,14 @@ class TsUnitController extends Controller
         return $query->get(['id', 'cpny_id', 'site_name', 'tenancy_site_id']);
     }
 
+    /** The Fit Out mall of a unit: the unit keeps the tenancy site (siteid); mssite and Purchasing ms_site meet at ms_site.tenancy_site_id. */
+    private function mallOfUnit($unit)
+    {
+        $sid = trim((string) $unit->siteid);
+
+        return $sid === '' ? null : $this->malls()->first(fn ($m) => trim((string) $m->tenancy_site_id) === $sid);
+    }
+
     private function mallOrFail($id)
     {
         $mall = $this->malls()->firstWhere('id', (int) $id);
@@ -76,10 +84,10 @@ class TsUnitController extends Controller
         return $mall;
     }
 
-    /** IFCA staging (db_das): one row per contract and lot. */
+    /** IFCA staging (db_das): one row per contract and lot. Mall units only (property MALL); office lots (OFF) are not Fit Out units. */
     private function ifca()
     {
-        return DB::connection('pgsql5')->table('staging_contract_agreement')->where('status', 'A');
+        return DB::connection('pgsql5')->table('staging_contract_agreement')->where('status', 'A')->where('property_cd', 'MALL');
     }
 
     /** IFCA floors (level_no) of every Fit Out mall: mall id => [level, ...]. */
@@ -98,10 +106,11 @@ class TsUnitController extends Controller
     /** The latest IFCA contract row of every lot of a mall floor (by commence date), keyed by lot_no. */
     private function ifcaLots($mall, string $level, string $term = ''): array
     {
-        $rows = $this->ifca()->where('cpny_id', trim($mall->cpny_id))->where('level_no', $level)
+        $rows = $this->ifca()->where('cpny_id', trim($mall->cpny_id))
+            ->when($level !== '', fn ($q) => $q->where('level_no', $level))
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('lot_no', 'ilike', "%$term%")->orWhere('trade_name', 'ilike', "%$term%")))
             ->orderByDesc('commence_date')->orderByDesc('id')
-            ->get(['lot_no', 'level_no', 'property_cd', 'area', 'area_uom', 'trade_name', 'tenant_no', 'contract_no', 'commence_date', 'terminate_date', 'status_kontrak']);
+            ->get(['lot_no', 'level_no', 'property_cd', 'area', 'area_uom', 'trade_name', 'name', 'tenant_no', 'contract_no', 'commence_date', 'terminate_date', 'status_kontrak', 'npwp_addr', 'mailing_addr', 'email_addr', 'email_addr2']);
         $lots = [];
         foreach ($rows as $r) {
             $lots[trim($r->lot_no)] ??= $r;
@@ -114,8 +123,20 @@ class TsUnitController extends Controller
     private function ifcaInfo($r): array
     {
         return [
-            'property'   => $r->property_cd, 'area' => $r->area, 'area_uom' => $r->area_uom, 'trade_name' => $r->trade_name, 'tenant_no' => $r->tenant_no,
+            'property'   => $r->property_cd, 'area' => $r->area, 'area_uom' => $r->area_uom, 'trade_name' => $r->trade_name, 'company' => $r->name, 'tenant_no' => $r->tenant_no,
             'contract_no' => $r->contract_no, 'commence_date' => $r->commence_date, 'terminate_date' => $r->terminate_date, 'status_kontrak' => $r->status_kontrak,
+        ];
+    }
+
+    /** The IFCA data saved into the header when the unit was created (read-only). */
+    private function ifcaSaved($unit): array
+    {
+        return [
+            'property' => $unit->propertycd, 'area' => $unit->ifca_area, 'area_uom' => $unit->ifca_area_uom, 'trade_name' => $unit->ifca_trade_name, 'company' => $unit->ifca_company,
+            'tenant_no' => $unit->ifca_tenant_no, 'contract_no' => $unit->ifca_contract_no,
+            'commence_date' => $unit->ifca_commence_date ? substr($unit->ifca_commence_date, 0, 10) : null,
+            'terminate_date' => $unit->ifca_terminate_date ? substr($unit->ifca_terminate_date, 0, 10) : null,
+            'status_kontrak' => $unit->ifca_status_kontrak,
         ];
     }
 
@@ -126,12 +147,26 @@ class TsUnitController extends Controller
         return $clean !== '' ? $clean : 'UNNAMED';
     }
 
-    private function unitByEid(string $eid)
+    /** $any: also an inactive (deleted) unit, to view it and its history; every change needs an active one. */
+    /** msunit.id is the IFCA unit code (text), so the URL key is the hex-hashed code. */
+    private function eidOf(?string $id): string
     {
-        $id = Hashids::decode($eid)[0] ?? null;
-        $unit = $id ? $this->db()->table('msunit')->where('id', $id)->where('status', 'A')->first() : null;
+        return Hashids::encodeHex(bin2hex((string) $id));
+    }
+
+    private function idOf(string $eid): ?string
+    {
+        $hex = Hashids::decodeHex($eid);
+
+        return $hex !== '' && ctype_xdigit($hex) && strlen($hex) % 2 === 0 ? hex2bin($hex) : null;
+    }
+
+    private function unitByEid(string $eid, bool $any = false)
+    {
+        $id = $this->idOf($eid);
+        $unit = $id ? $this->db()->table('msunit')->where('unitid', $id)->when(! $any, fn ($q) => $q->where('status', 'A'))->first() : null;
         abort_unless($unit, 404);
-        abort_unless($this->malls()->contains('id', (int) $unit->ms_site_id), 403, 'This unit is outside your company access.');
+        abort_unless($this->mallOfUnit($unit), 403, 'This unit is outside your company access.');
 
         return $unit;
     }
@@ -149,7 +184,7 @@ class TsUnitController extends Controller
             'floors'   => $this->ifcaFloors($malls),
             'types'    => $this->unitTypes(),
             'acTypes'  => $this->categories('master_AC'),
-            'statuses' => ['VACANT' => 'Vacant', 'FITOUT' => 'Under Fit Out', 'OPERATIONAL' => 'Operational', 'PULLOUT' => 'Pull Out', 'RENOVASI' => 'Renovasi'],
+            'statuses' => ['VACANT' => 'Vacant', 'FITOUT' => 'Under Fit Out', 'OPERATIONAL' => 'Operational', 'PULLOUT' => 'Pull Out', 'RENOVASI' => 'Renovasi', 'FUTURE' => 'Future Tenant'],
         ]);
     }
 
@@ -159,13 +194,12 @@ class TsUnitController extends Controller
         $this->authorizeUnit();
         $mall = $this->mallOrFail($request->query('site_id'));
         $level = trim((string) $request->query('level'));
-        abort_if($level === '', 422, 'Select a floor first.');
 
-        $used = $this->db()->table('msunit')->where('status', 'A')->where('ms_site_id', $mall->id)->pluck('unitcode')->map(fn ($c) => trim($c))->flip();
+        $used = $this->db()->table('msunit')->where('status', 'A')->where('siteid', trim((string) $mall->tenancy_site_id))->pluck('unitcode')->map(fn ($c) => trim($c))->flip();
 
         return response()->json(collect($this->ifcaLots($mall, $level, trim((string) $request->query('q'))))->map(fn ($r, $lot) => [
-            'lot' => $lot, 'area' => $r->area, 'trade_name' => $r->trade_name, 'used' => $used->has($lot), 'info' => $this->ifcaInfo($r),
-        ])->values());
+            'lot' => $lot, 'level' => trim($r->level_no), 'area' => $r->area, 'trade_name' => $r->trade_name, 'company' => $r->name, 'used' => $used->has($lot), 'info' => $this->ifcaInfo($r),
+        ])->values()->take(200));
     }
 
     /** Options kept in mscategory by type: master_unit (Type Unit), master_AC (AC). */
@@ -194,31 +228,34 @@ class TsUnitController extends Controller
         $term = trim((string) $request->query('q'));
 
         $query = $this->db()->table('msunit as u')
-            ->leftJoin('mstenant as t', 't.id', '=', 'u.tenantid')
-            ->where('u.status', 'A')
-            ->whereIn('u.ms_site_id', $this->malls()->pluck('id')->all() ?: [0])
-            ->when($request->filled('site_id'), fn ($q) => $q->where('u.ms_site_id', (int) $request->query('site_id')))
+            ->leftJoin('mstenant as t', 't.tenantid', '=', 'u.tenantid')
+            ->when($request->query('active', 'A') !== 'all', fn ($q) => $q->where('u.status', $request->query('active', 'A') === 'X' ? 'X' : 'A'))
+            ->whereIn('u.siteid', $this->malls()->map(fn ($m) => trim((string) $m->tenancy_site_id))->filter()->all() ?: ['-'])
+            ->when($request->filled('site_id'), fn ($q) => $q->where('u.siteid', trim((string) ($this->malls()->firstWhere('id', (int) $request->query('site_id'))->tenancy_site_id ?? '-'))))
             ->when($request->filled('floor'), fn ($q) => $q->where('u.floorcode', $request->query('floor')))
             ->when($request->filled('unitstatus'), fn ($q) => $q->where('u.unitstatus', $request->query('unitstatus')))
-            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('u.unitcode', 'like', "%$term%")->orWhere('u.unittype', 'like', "%$term%")->orWhere('t.storename', 'like', "%$term%")));
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('u.unitcode', 'like', "%$term%")->orWhere('u.unitname', 'like', "%$term%")->orWhere('u.unittype', 'like', "%$term%")->orWhere('t.storename', 'like', "%$term%")));
 
         $total = (clone $query)->count();
         $page = max(1, (int) $request->query('page', 1));
-        $rows = $query->orderBy('u.ms_site_id')->orderBy('u.floorcode')->orderBy('u.unitcode')
+        $rows = $query->orderBy('u.siteid')->orderBy('u.floorcode')->orderBy('u.unitcode')
             ->forPage($page, $per)->get(['u.*', 't.storename as tenantname']);
 
-        $sites = $this->malls()->keyBy('id');
+        $sites = $this->malls()->keyBy(fn ($m) => trim((string) $m->tenancy_site_id));
 
         return response()->json([
             'total' => $total, 'page' => $page, 'last' => max(1, (int) ceil($total / $per)),
             'data'  => $rows->map(fn ($u) => [
-                'eid'        => Hashids::encode($u->id),
-                'mall'       => $sites[$u->ms_site_id]->site_name ?? ('#' . $u->ms_site_id),
+                'eid'        => $this->eidOf($u->unitid),
+                'mall'       => $sites[trim((string) $u->siteid)]->site_name ?? $u->siteid,
                 'floor'      => $u->floorcode,
+                'floorname'  => $u->floorname,
                 'unitcode'   => $u->unitcode,
+                'unitname'   => $u->unitname,
                 'unittype'   => $u->unittype,
                 'unitsize'   => $u->unitsize,
                 'unitstatus' => $u->unitstatus,
+                'active'     => $u->status,
                 'tenant'     => $u->tenantname,
             ])->values(),
         ]);
@@ -226,45 +263,47 @@ class TsUnitController extends Controller
 
     // ----------------------------------------------------------------- detail
 
-    private function detailRow(int $unitId)
+    private function detailRow(string $unitId)
     {
         return $this->db()->table('msunitdetail')->where('unitid', $unitId)->first();
     }
 
-    private function files(int $unitId): array
+    private function files(string $unitId): array
     {
         return $this->db()->table('msunitfile')->where('unitid', $unitId)->where('status', 'A')->orderBy('id')->get()->map(fn ($f) => [
             'eid'  => Hashids::encode($f->id),
             'name' => $f->filename,
             'ext'  => $f->fileext,
             'size' => (int) $f->filesize,
-            'url'  => route('tenantsupport.unit.file', [Hashids::encode($f->unitid), Hashids::encode($f->id)]),
+            'url'  => route('tenantsupport.unit.file', [$this->eidOf($f->unitid), Hashids::encode($f->id)]),
         ])->all();
     }
 
     private function payload($unit): array
     {
-        $detail = (array) ($this->detailRow($unit->id) ?: []);
-        $tenant = $unit->tenantid ? $this->db()->table('mstenant')->where('id', $unit->tenantid)->value('storename') : null;
-        $mall = $this->malls()->firstWhere('id', (int) $unit->ms_site_id);
-        $lot = $mall ? ($this->ifcaLots($mall, (string) $unit->floorcode)[trim($unit->unitcode)] ?? null) : null;
+        $detail = (array) ($this->detailRow($unit->unitid) ?: []);
+        $tenant = $unit->tenantid ? $this->db()->table('mstenant')->where('tenantid', $unit->tenantid)->value('storename') : null;
+        $mall = $this->mallOfUnit($unit);
 
         return [
-            'eid'        => Hashids::encode($unit->id),
-            'ms_site_id' => (string) $unit->ms_site_id,
+            'eid'        => $this->eidOf($unit->unitid),
+            'ms_site_id' => (string) ($mall->id ?? ''),
             'mall'       => $mall->site_name ?? null,
             'floorcode'  => $unit->floorcode,
+            'floorname'  => $unit->floorname,
             'propertycd' => $unit->propertycd,
             'unitcode'   => $unit->unitcode,
+            'unitname'   => $unit->unitname,
             'unittype'   => $unit->unittype,
             'unitsize'   => $unit->unitsize,
             'pos_x'      => $unit->pos_x,
             'pos_y'      => $unit->pos_y,
             'unitstatus' => $unit->unitstatus,
+            'active'     => $unit->status,
             'tenant'     => $tenant,
-            'ifca'       => $lot ? $this->ifcaInfo($lot) : null,
+            'ifca'       => $this->ifcaSaved($unit),
             'detail'     => collect(array_keys(self::DETAIL))->mapWithKeys(fn ($c) => [$c => $detail[$c] ?? null])->all(),
-            'files'      => $this->files($unit->id),
+            'files'      => $this->files($unit->unitid),
         ];
     }
 
@@ -272,7 +311,7 @@ class TsUnitController extends Controller
     {
         $this->authorizeUnit();
 
-        return response()->json($this->payload($this->unitByEid($eid)));
+        return response()->json($this->payload($this->unitByEid($eid, true)));
     }
 
     // ------------------------------------------------------------ create / edit
@@ -281,6 +320,8 @@ class TsUnitController extends Controller
     private function validated(Request $request, bool $creating, ?string $currentType = null, ?string $currentAc = null): array
     {
         $rules = [
+            'floorname' => ['required', 'string', 'max:100'],
+            'unitname' => ['required', 'string', 'max:150'],
             'unittype' => ['nullable', 'string', 'max:50'],
             'unitsize' => ['nullable', 'numeric', 'min:0'],
         ];
@@ -305,11 +346,14 @@ class TsUnitController extends Controller
 
         if ($creating) {
             $mall = $this->mallOrFail($data['ms_site_id']);
+            if (trim((string) $mall->tenancy_site_id) === '') {
+                throw ValidationException::withMessages(['ms_site_id' => 'This mall is not linked to a tenancy site yet (Master Site).']);
+            }
             $lot = $this->ifcaLots($mall, trim($data['floorcode']))[trim($data['unitcode'])] ?? null;
             if (! $lot) {
                 throw ValidationException::withMessages(['unitcode' => 'This floor / unit does not exist in IFCA for this mall.']);
             }
-            if ($this->db()->table('msunit')->where('status', 'A')->where('ms_site_id', $mall->id)->where('unitcode', trim($data['unitcode']))->exists()) {
+            if ($this->db()->table('msunit')->where('status', 'A')->where('unitid', trim($data['unitcode']))->exists()) {
                 throw ValidationException::withMessages(['unitcode' => 'A Master Unit already exists for this unit.']);
             }
             $data['_mall'] = $mall;
@@ -317,6 +361,14 @@ class TsUnitController extends Controller
         }
 
         return $data;
+    }
+
+    /** mscategory.categoryid (the code) of a category found by Type and name (the name stays saved too); null when blank or unknown. */
+    private function categoryIdByName(string $type, ?string $name): ?string
+    {
+        $name = trim((string) $name);
+
+        return $name === '' ? null : ($this->db()->table('mscategory')->where('type', $type)->where('name', $name)->value('categoryid') ?: null);
     }
 
     private function blank($v)
@@ -328,7 +380,10 @@ class TsUnitController extends Controller
     private function editColumns(array $data): array
     {
         return [
+            'floorname' => $this->blank(trim((string) ($data['floorname'] ?? ''))),
+            'unitname' => $this->blank(trim((string) ($data['unitname'] ?? ''))),
             'unittype' => $this->blank($data['unittype'] ?? null),
+            'unittype_categoryid' => $this->categoryIdByName('master_unit', $data['unittype'] ?? null),
             'unitsize' => $this->blank($data['unitsize'] ?? null),
             // pos_x / pos_y are not edited here: they will be set from Mall Map
         ];
@@ -341,12 +396,22 @@ class TsUnitController extends Controller
         $lot = $data['_lot'];
 
         return [
-            'ms_site_id' => (int) $m->id,
             'siteid'     => $this->blank(trim((string) $m->tenancy_site_id)),
-            'cpny_id'    => $this->blank(trim((string) $m->cpny_id)),
+            'cpny_id'    => \App\Support\TenantRelationScope::mallCompanies()[trim((string) $m->tenancy_site_id)] ?? null,
             'floorcode'  => trim($lot->level_no),
             'propertycd' => $this->blank(trim((string) $lot->property_cd)),
             'unitcode'   => trim($lot->lot_no),
+            'ifca_area'  => $this->blank($lot->area),
+            'ifca_area_uom' => $this->blank(trim((string) $lot->area_uom)),
+            'ifca_trade_name' => $this->blank(trim((string) $lot->trade_name)),
+            'ifca_company' => $this->blank(trim((string) $lot->name)),
+            'ifca_tenant_no' => $this->blank(trim((string) $lot->tenant_no)),
+            'ifca_contract_no' => $this->blank(trim((string) $lot->contract_no)),
+            'ifca_commence_date' => $this->blank($lot->commence_date),
+            'ifca_terminate_date' => $this->blank($lot->terminate_date),
+            'ifca_status_kontrak' => $this->blank(trim((string) $lot->status_kontrak)),
+            'ifca_address' => $this->blank(trim((string) ($lot->npwp_addr ?: $lot->mailing_addr))),
+            'ifca_email' => $this->blank(trim((string) ($lot->email_addr ?: $lot->email_addr2))),
         ];
     }
 
@@ -357,6 +422,7 @@ class TsUnitController extends Controller
             $v = $data['detail'][$c] ?? null;
             $out[$c] = ($v === '' || $v === null) ? null : $v;
         }
+        $out['ac_type_categoryid'] = $this->categoryIdByName('master_AC', $out['ac_type'] ?? null);
 
         return $out;
     }
@@ -365,7 +431,7 @@ class TsUnitController extends Controller
     private function tracked($unit, $detail): array
     {
         $out = [];
-        foreach (['ms_site_id', 'floorcode', 'propertycd', 'unitcode', 'unittype', 'unitsize', 'pos_x', 'pos_y', 'tenantid', 'unitstatus'] as $c) {
+        foreach (['siteid', 'floorcode', 'floorname', 'propertycd', 'unitcode', 'unitname', 'unittype', 'unitsize', 'pos_x', 'pos_y', 'tenantid', 'unitstatus'] as $c) {
             $out[$c] = $unit->$c ?? null;
         }
         foreach (array_keys(self::DETAIL) as $c) {
@@ -375,7 +441,7 @@ class TsUnitController extends Controller
         return array_map(fn ($v) => $v === null ? null : (string) (is_numeric($v) ? (float) $v + 0 : $v), $out);
     }
 
-    private function history(int $unitId, string $action, ?array $changes, array $snapshot): void
+    private function history(string $unitId, string $action, ?array $changes, array $snapshot): void
     {
         $this->db()->table('trunithistory')->insert([
             'unitid' => $unitId, 'action' => $action,
@@ -397,37 +463,51 @@ class TsUnitController extends Controller
         $now = now();
 
         $id = $this->db()->transaction(function () use ($data, $user, $now) {
-            $id = $this->db()->table('msunit')->insertGetId($this->ifcaColumns($data) + $this->editColumns($data) + [
-                'unitstatus' => 'VACANT', 'status' => 'A', 'created_user' => $user, 'created_datetime' => $now,
-            ]);
-            $this->db()->table('msunitdetail')->insert(['unitid' => $id, 'created_user' => $user, 'created_datetime' => $now] + $this->detailColumns($data));
-            $this->history($id, 'CREATE', null, $this->tracked($this->db()->table('msunit')->find($id), $this->detailRow($id)));
+            $id = trim($data['unitcode']);
+            $row = $this->ifcaColumns($data) + $this->editColumns($data);
+            // the id is the IFCA unit code: a unit that was deleted earlier is brought back under the same id
+            if ($this->db()->table('msunit')->where('unitid', $id)->exists()) {
+                $this->db()->table('msunit')->where('unitid', $id)->update($row + [
+                    'tenantid' => null, 'unitstatus' => 'VACANT', 'status' => 'A', 'lastupdate_user' => $user, 'lastupdate_datetime' => $now,
+                ]);
+            } else {
+                $this->db()->table('msunit')->insert(['unitid' => $id] + $row + [
+                    'unitstatus' => 'VACANT', 'status' => 'A', 'created_user' => $user, 'created_datetime' => $now,
+                ]);
+            }
+            $detail = $this->detailColumns($data);
+            if ($this->detailRow($id)) {
+                $this->db()->table('msunitdetail')->where('unitid', $id)->update($detail + ['lastupdate_user' => $user, 'lastupdate_datetime' => $now]);
+            } else {
+                $this->db()->table('msunitdetail')->insert(['unitid' => $id, 'created_user' => $user, 'created_datetime' => $now] + $detail);
+            }
+            $this->history($id, 'CREATE', null, $this->tracked($this->db()->table('msunit')->where('unitid', $id)->first(), $this->detailRow($id)));
 
             return $id;
         });
 
-        return response()->json($this->payload($this->db()->table('msunit')->find($id)));
+        return response()->json($this->payload($this->db()->table('msunit')->where('unitid', $id)->first()));
     }
 
     public function update(Request $request, string $eid)
     {
         $this->authorizeUnit();
         $unit = $this->unitByEid($eid);
-        $data = $this->validated($request, false, $unit->unittype, $this->detailRow($unit->id)->ac_type ?? null);
+        $data = $this->validated($request, false, $unit->unittype, $this->detailRow($unit->unitid)->ac_type ?? null);
         $user = Auth::user()->username;
         $now = now();
 
         $this->db()->transaction(function () use ($unit, $data, $user, $now) {
-            $before = $this->tracked($unit, $this->detailRow($unit->id));
+            $before = $this->tracked($unit, $this->detailRow($unit->unitid));
             $this->db()->table('msunit')->where('id', $unit->id)->update($this->editColumns($data) + ['lastupdate_user' => $user, 'lastupdate_datetime' => $now]);
             $detail = $this->detailColumns($data);
-            if ($this->detailRow($unit->id)) {
-                $this->db()->table('msunitdetail')->where('unitid', $unit->id)->update($detail + ['lastupdate_user' => $user, 'lastupdate_datetime' => $now]);
+            if ($this->detailRow($unit->unitid)) {
+                $this->db()->table('msunitdetail')->where('unitid', $unit->unitid)->update($detail + ['lastupdate_user' => $user, 'lastupdate_datetime' => $now]);
             } else {
-                $this->db()->table('msunitdetail')->insert(['unitid' => $unit->id, 'created_user' => $user, 'created_datetime' => $now] + $detail);
+                $this->db()->table('msunitdetail')->insert(['unitid' => $unit->unitid, 'created_user' => $user, 'created_datetime' => $now] + $detail);
             }
 
-            $after = $this->tracked($this->db()->table('msunit')->find($unit->id), $this->detailRow($unit->id));
+            $after = $this->tracked($this->db()->table('msunit')->find($unit->id), $this->detailRow($unit->unitid));
             $changes = [];
             foreach ($after as $k => $v) {
                 if (($before[$k] ?? null) !== $v) {
@@ -435,10 +515,12 @@ class TsUnitController extends Controller
                 }
             }
             if ($changes) {
-                $onlyDetail = ! array_intersect(array_keys($changes), ['ms_site_id', 'floorcode', 'propertycd', 'unitcode', 'unittype', 'unitsize', 'pos_x', 'pos_y']);
-                $this->history($unit->id, $onlyDetail ? 'DETAIL' : 'UPDATE', $changes, $after);
+                $onlyDetail = ! array_intersect(array_keys($changes), ['siteid', 'floorcode', 'floorname', 'propertycd', 'unitcode', 'unitname', 'unittype', 'unitsize', 'pos_x', 'pos_y']);
+                $this->history($unit->unitid, $onlyDetail ? 'DETAIL' : 'UPDATE', $changes, $after);
             }
         });
+
+        \App\Support\TenantUnit::syncTenantColumns($unit->unitid);
 
         return response()->json($this->payload($this->db()->table('msunit')->find($unit->id)));
     }
@@ -451,7 +533,24 @@ class TsUnitController extends Controller
 
         $this->db()->transaction(function () use ($unit) {
             $this->db()->table('msunit')->where('id', $unit->id)->update(['status' => 'X', 'lastupdate_user' => Auth::user()->username, 'lastupdate_datetime' => now()]);
-            $this->history($unit->id, 'DEACTIVATE', null, $this->tracked($unit, $this->detailRow($unit->id)));
+            $this->history($unit->unitid, 'DEACTIVATE', null, $this->tracked($unit, $this->detailRow($unit->unitid)));
+        });
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** The Active switch: A brings an inactive unit back, X takes it out of the list (same rule as Delete). */
+    public function setActive(Request $request, string $eid)
+    {
+        $this->authorizeUnit();
+        $request->validate(['status' => ['required', 'in:A,X']]);
+        $unit = $this->unitByEid($eid, true);
+        if ($unit->status === $request->status) return response()->json(['ok' => true]);
+        abort_if($request->status === 'X' && $unit->tenantid, 422, 'This unit is linked to a tenant. Unlink it from the tenant first.');
+
+        $this->db()->transaction(function () use ($unit, $request) {
+            $this->db()->table('msunit')->where('id', $unit->id)->update(['status' => $request->status, 'lastupdate_user' => Auth::user()->username, 'lastupdate_datetime' => now()]);
+            $this->history($unit->unitid, $request->status === 'A' ? 'ACTIVATE' : 'DEACTIVATE', null, $this->tracked($unit, $this->detailRow($unit->unitid)));
         });
 
         return response()->json(['ok' => true]);
@@ -465,8 +564,8 @@ class TsUnitController extends Controller
         $unit = $this->unitByEid($eid);
         $request->validate(['files' => ['required', 'array', 'min:1', 'max:20'], 'files.*' => ['file', 'max:' . self::FILE_MAX_KB]]);
 
-        $mall = $this->malls()->firstWhere('id', (int) $unit->ms_site_id);
-        $folder = 'att-fitoutme/' . $this->folderName($mall->site_name ?? 'UNNAMED') . '/Unit/' . $this->folderName($unit->unitcode);
+        $mall = $this->mallOfUnit($unit);
+        $folder = 'att-fitoutme/masterunit/' . $this->folderName($mall->site_name ?? 'UNNAMED') . '/' . $this->folderName($unit->unitcode);
         $user = Auth::user()->username;
 
         foreach ($request->file('files') as $file) {
@@ -477,13 +576,13 @@ class TsUnitController extends Controller
             $size = $file->getSize();
             $path = $this->gcsUpload($file, $folder);
             $fid = $this->db()->table('msunitfile')->insertGetId([
-                'unitid' => $unit->id, 'filepath' => $path, 'filename' => $file->getClientOriginalName(), 'fileext' => $ext, 'filesize' => $size,
+                'unitid' => $unit->unitid, 'filepath' => $path, 'filename' => $file->getClientOriginalName(), 'fileext' => $ext, 'filesize' => $size,
                 'status' => 'A', 'created_user' => $user, 'created_datetime' => now(),
             ]);
-            $this->history($unit->id, 'FILE_ADD', ['file' => [null, $file->getClientOriginalName()]], ['file_id' => $fid, 'file' => $file->getClientOriginalName()]);
+            $this->history($unit->unitid, 'FILE_ADD', ['file' => [null, $file->getClientOriginalName()]], ['file_id' => $fid, 'file' => $file->getClientOriginalName()]);
         }
 
-        return response()->json($this->files($unit->id));
+        return response()->json($this->files($unit->unitid));
     }
 
     public function destroyFile(string $eid, string $fid)
@@ -491,23 +590,23 @@ class TsUnitController extends Controller
         $this->authorizeUnit();
         $unit = $this->unitByEid($eid);
         $fileId = Hashids::decode($fid)[0] ?? null;
-        $file = $fileId ? $this->db()->table('msunitfile')->where('id', $fileId)->where('unitid', $unit->id)->where('status', 'A')->first() : null;
+        $file = $fileId ? $this->db()->table('msunitfile')->where('id', $fileId)->where('unitid', $unit->unitid)->where('status', 'A')->first() : null;
         abort_unless($file, 404);
 
         $this->db()->table('msunitfile')->where('id', $file->id)->update(['status' => 'X', 'lastupdate_user' => Auth::user()->username, 'lastupdate_datetime' => now()]);
         $this->gcsDelete($file->filepath);
-        $this->history($unit->id, 'FILE_DEL', ['file' => [$file->filename, null]], ['file_id' => $file->id, 'file' => $file->filename]);
+        $this->history($unit->unitid, 'FILE_DEL', ['file' => [$file->filename, null]], ['file_id' => $file->id, 'file' => $file->filename]);
 
-        return response()->json($this->files($unit->id));
+        return response()->json($this->files($unit->unitid));
     }
 
     /** Streams a file (the bucket is private). */
     public function file(string $eid, string $fid)
     {
         $this->authorizeUnit();
-        $unit = $this->unitByEid($eid);
+        $unit = $this->unitByEid($eid, true);
         $fileId = Hashids::decode($fid)[0] ?? null;
-        $file = $fileId ? $this->db()->table('msunitfile')->where('id', $fileId)->where('unitid', $unit->id)->where('status', 'A')->first() : null;
+        $file = $fileId ? $this->db()->table('msunitfile')->where('id', $fileId)->where('unitid', $unit->unitid)->where('status', 'A')->first() : null;
         abort_unless($file, 404);
         $bytes = $this->gcsDownload($file->filepath);
         abort_unless($bytes !== null, 404);
@@ -527,9 +626,9 @@ class TsUnitController extends Controller
     public function historyList(string $eid)
     {
         $this->authorizeUnit();
-        $unit = $this->unitByEid($eid);
+        $unit = $this->unitByEid($eid, true);
 
-        return response()->json($this->db()->table('trunithistory')->where('unitid', $unit->id)->orderByDesc('id')->limit(200)
+        return response()->json($this->db()->table('trunithistory')->where('unitid', $unit->unitid)->orderByDesc('id')->limit(200)
             ->get(['id', 'action', 'changes', 'created_user', 'created_datetime'])
             ->map(fn ($h) => [
                 'id'      => $h->id,

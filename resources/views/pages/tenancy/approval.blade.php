@@ -184,7 +184,7 @@
                     let cls = 'border-indigo-100 bg-indigo-50 text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-500/10 dark:text-indigo-300';
                     let icon = 'fa-user', title = info ? info.name : '';
                     if (approverMap && !info) { cls = 'border-red-200 bg-red-50 text-red-700 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-300'; icon = 'fa-exclamation-circle'; title = 'Not in the tenancy user list'; }
-                    else if (info && !info.in_ms_user) { cls = 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300'; icon = 'fa-exclamation-triangle'; title = (info.name || '') + ' - not an active ms_user (cannot log in)'; }
+                    else if (info && (!info.in_ms_user || !info.active)) { cls = 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300'; icon = 'fa-exclamation-triangle'; title = (info.name || '') + (!info.in_ms_user ? ' - not an active ms_user (cannot log in)' : ' - inactive in tenancy user list'); }
                     return `<span title="${esc(title)}" class="inline-flex items-center gap-1 rounded-full border ${cls} px-2 py-0.5 text-xs font-medium"><i class="fas ${icon} text-[0.5625rem]"></i>${esc(u)}</span>`;
                 }).join('') + '</div>';
         }

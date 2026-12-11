@@ -276,6 +276,110 @@
     top: 0 !important;
 }
 
+/* ---------------------------------------------------------------------------
+   Select2 — one look everywhere (same as the .sf-field form fields): white
+   40px field, rounded-lg, gray border, slim chevron, sky focus ring, rounded
+   dropdown with soft highlight. Prefixed with "html body" so it also beats the
+   per-layout Select2 rules; .sf-field / .prf-select2 rules still win and look
+   the same. Does not touch widths or heights set by a page.
+   --------------------------------------------------------------------------- */
+html body .select2-container--default .select2-selection--single,
+html body .select2-container--default .select2-selection--multiple {
+    background-color: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: .5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+    transition: border-color .15s, box-shadow .15s;
+}
+html body .select2-container--default .select2-selection--single .select2-selection__rendered {
+    font-size: .875rem;
+    color: #1f2937;
+    padding-left: .75rem;
+    padding-right: 2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html body .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #9ca3af; }
+html body .select2-container--default .select2-selection--single .select2-selection__arrow {
+    right: 4px;
+    width: 26px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239ca3af'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") no-repeat center / 16px;
+}
+html body .select2-container--default .select2-selection--single .select2-selection__arrow b { display: none; }
+html body .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow { transform: rotate(180deg); }
+html body .select2-container--default:hover .select2-selection--single,
+html body .select2-container--default:hover .select2-selection--multiple { border-color: var(--color-sky-300); }
+html body .select2-container--default.select2-container--focus .select2-selection--single,
+html body .select2-container--default.select2-container--open .select2-selection--single,
+html body .select2-container--default.select2-container--focus .select2-selection--multiple,
+html body .select2-container--default.select2-container--open .select2-selection--multiple {
+    border-color: var(--color-sky-600);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky-600) 14%, transparent);
+}
+html body .select2-container--default.select2-container--disabled .select2-selection--single,
+html body .select2-container--default.select2-container--disabled .select2-selection--multiple { background-color: #f3f4f6; cursor: not-allowed; }
+html body .select2-container--default.select2-container--disabled .select2-selection__rendered { color: #9ca3af; }
+
+/* multi-select chips */
+html body .select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background: var(--color-sky-50);
+    border: 1px solid var(--color-sky-200);
+    border-radius: .375rem;
+    color: var(--color-sky-800);
+    padding: .125rem .5rem;
+}
+html body .select2-container--default .select2-selection--multiple .select2-selection__choice__remove { color: var(--color-sky-400); background: transparent; border: 0; }
+html body .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover { color: #ef4444; background: transparent; }
+
+/* open list (appended to <body>) */
+html body .select2-dropdown {
+    border: 1px solid #e5e7eb;
+    border-radius: .75rem;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .10);
+    margin: 4px 0;
+}
+html body .select2-container--default .select2-results__option { padding: .5rem .875rem; font-size: .875rem; }
+html body .select2-container--default .select2-results__option--highlighted[aria-selected],
+html body .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background: var(--color-sky-50);
+    color: var(--color-sky-800);
+}
+html body .select2-container--default .select2-results__option[aria-selected=true],
+html body .select2-container--default .select2-results__option--selected {
+    background: var(--color-sky-100);
+    color: var(--color-sky-800);
+    font-weight: 600;
+}
+html body .select2-container--default .select2-results__option[aria-disabled=true] { color: #9ca3af; }
+html body .select2-search--dropdown { padding: .5rem; }
+html body .select2-search--dropdown .select2-search__field {
+    border: 1px solid #d1d5db;
+    border-radius: .5rem;
+    padding: .35rem .6rem;
+}
+html body .select2-search--dropdown .select2-search__field:focus { outline: 0; border-color: var(--color-sky-600); }
+
+/* dark */
+html.dark body .select2-container--default .select2-selection--single,
+html.dark body .select2-container--default .select2-selection--multiple { background-color: #1f2937; border-color: #4b5563; }
+html.dark body .select2-container--default .select2-selection--single .select2-selection__rendered { color: #f3f4f6; }
+html.dark body .select2-container--default.select2-container--disabled .select2-selection--single,
+html.dark body .select2-container--default.select2-container--disabled .select2-selection--multiple { background-color: rgba(255, 255, 255, .04); }
+html.dark body .select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background: color-mix(in srgb, var(--color-sky-600) 18%, transparent);
+    border-color: color-mix(in srgb, var(--color-sky-600) 35%, transparent);
+    color: var(--color-sky-200);
+}
+html.dark body .select2-dropdown { background: #1f2937; border-color: #374151; }
+html.dark body .select2-container--default .select2-results__option { color: #e5e7eb; }
+html.dark body .select2-container--default .select2-results__option--highlighted[aria-selected],
+html.dark body .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background: #374151; color: #fff; }
+html.dark body .select2-container--default .select2-results__option[aria-selected=true],
+html.dark body .select2-container--default .select2-results__option--selected { background: var(--color-sky-900); color: var(--color-sky-200); }
+html.dark body .select2-search--dropdown .select2-search__field { background: #111827; border-color: #4b5563; color: #f3f4f6; }
+
 /* PRF Education / Jurusan — make Select2 look like the surrounding Tailwind inputs
    (rounded-lg, gray border, indigo focus ring). Scoped to .prf-select2 so other
    Select2 fields are untouched; the dropdown is appended to <body>, so it gets

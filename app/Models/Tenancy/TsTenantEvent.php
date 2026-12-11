@@ -58,7 +58,7 @@ class TsTenantEvent extends Model
 
         return $query->where('status', 'A')->when($sites !== null, fn ($q) => $q->where(function ($w) use ($sites) {
             $w->where(fn ($none) => $none->whereNull('tenantid')->whereNull('all_tenant_sites'))
-                ->orWhereIn('tenantid', TsTenant::query()->select('id')->whereIn('siteid', $sites));
+                ->orWhereIn('tenantid', TsTenant::query()->select('tenantid')->whereIn('siteid', $sites));
             foreach ($sites as $site) {
                 $w->orWhereRaw('FIND_IN_SET(?, all_tenant_sites)', [$site]);
             }
@@ -90,7 +90,7 @@ class TsTenantEvent extends Model
             ->get();
 
         $dates = self::specificDates($events);
-        $tenants = TsTenant::query()->whereIn('id', $events->pluck('tenantid')->filter()->unique()->values())->pluck('storename', 'id');
+        $tenants = TsTenant::query()->whereIn('tenantid', $events->pluck('tenantid')->filter()->unique()->values())->pluck('storename', 'tenantid');
         $creators = User::query()->whereIn('username', $events->pluck('created_user')->filter()->unique()->values())->pluck('name', 'username');
 
         return $events->map(function (self $e) use ($today, $limit, $dates, $tenants, $creators) {

@@ -118,7 +118,7 @@ class TenantSupportCheckerController extends Controller
         }
         $today = now('Asia/Jakarta')->toDateString();
         // tenants on this page that are under warning
-        $warned = DB::connection('mysql5')->table('mstenant')->whereIn('id', $rows->pluck('tenantid')->filter()->unique())->where('is_warned', 1)->pluck('id')->flip();
+        $warned = DB::connection('mysql5')->table('mstenant')->whereIn('tenantid', $rows->pluck('tenantid')->filter()->unique())->where('is_warned', 1)->pluck('tenantid')->flip();
 
         return response()->json(['total' => $total, 'per_page' => 10, 'years' => $years, 'data' => $rows->map(function ($r) use ($last, $today, $warned) {
             $l = $last[$r->type . $r->id] ?? null;
@@ -230,7 +230,7 @@ class TenantSupportCheckerController extends Controller
     /** PIC name / number kept on the tenant master (Tenancy Support > Master Data). */
     private function tenantPic($tenantId): array
     {
-        $t = $tenantId ? DB::connection('mysql5')->table('mstenant')->where('id', $tenantId)->first(['picname', 'picphone']) : null;
+        $t = $tenantId ? DB::connection('mysql5')->table('mstenant')->where('tenantid', $tenantId)->first(['picname', 'picphone']) : null;
 
         return ['name' => trim((string) ($t->picname ?? '')) ?: null, 'phone' => trim((string) ($t->picphone ?? '')) ?: null];
     }
@@ -241,9 +241,9 @@ class TenantSupportCheckerController extends Controller
         if (! $tenantId) return null;
         try {
             $db = DB::connection('mysql5');
-            $t  = $db->table('mstenant')->where('id', $tenantId)->where('is_warned', 1)->first(['storename', 'warning_reason']);
+            $t  = $db->table('mstenant')->where('tenantid', $tenantId)->where('is_warned', 1)->first(['id', 'storename', 'warning_reason']);
             if (! $t) return null;
-            $w = $db->table('trtenantwarning')->where('tenantid', $tenantId)->where('status', 'A')->orderByDesc('id')->first();
+            $w = $db->table('trtenantwarning')->where('tenantid', $t->id)->where('status', 'A')->orderByDesc('id')->first();
 
             return [
                 'reason' => $t->warning_reason ?: ($w->reason ?? null) ?: 'This tenant is under warning.',

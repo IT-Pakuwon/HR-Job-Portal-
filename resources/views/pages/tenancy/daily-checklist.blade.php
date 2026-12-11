@@ -716,7 +716,7 @@
                             : item.text,
                         language: { searching: () => 'Mencari…', loadingMore: () => 'Memuat…', noResults: () => 'Tenant tidak ditemukan', errorLoading: () => 'Tenant gagal dimuat' },
                     })
-                        .on('change', (e) => { this.form.tenantid = e.target.value ? Number(e.target.value) : null; })
+                        .on('change', (e) => { this.form.tenantid = e.target.value || null; })
                         // picking a tenant fills its floor
                         .on('select2:select', (e) => { if (e.params.data.floorid) this.setFloor(e.params.data.floorid); });
 

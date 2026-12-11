@@ -13,10 +13,11 @@
                         <thead>
                             <tr
                                 class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Site</th>
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="px-4 py-3 text-left font-medium">Site</th>
                                 <th class="px-4 py-3 text-left font-medium">Location Name</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -37,11 +38,12 @@
                         <thead>
                             <tr
                                 class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Site Type</th>
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="px-4 py-3 text-left font-medium">Site Type</th>
                                 <th class="px-4 py-3 text-left font-medium">Floor</th>
                                 <th class="w-20 px-4 py-3 text-left font-medium">Order</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -98,21 +100,14 @@
                         <thead>
                             <tr
                                 class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Type</th>
+                                <th class="w-20 px-4 py-3 text-center font-medium">Active</th>
+                            <th class="px-4 py-3 text-left font-medium">Type</th>
                                 <th class="px-4 py-3 text-left font-medium">Store Name</th>
                                 <th class="px-4 py-3 text-left font-medium">Location</th>
                                 <th class="px-4 py-3 text-left font-medium">Floor</th>
                                 <th class="px-4 py-3 text-left font-medium">Unit</th>
                                 <th class="px-4 py-3 text-left font-medium">Category</th>
                                 <th class="px-4 py-3 text-left font-medium">Type Status</th>
-                                <th class="px-4 py-3 text-left font-medium">Contract Status</th>
-                                <th class="px-4 py-3 text-left font-medium">Fit Out Date</th>
-                                <th class="px-4 py-3 text-left font-medium">Target Opening Date</th>
-                                <th class="px-4 py-3 text-left font-medium">Opening Date</th>
-                                <th class="px-4 py-3 text-left font-medium">Pullout Date</th>
-                                <th class="px-4 py-3 text-left font-medium">Close Date</th>
-                                <th class="px-4 py-3 text-left font-medium">Periode</th>
                                 <th class="px-4 py-3 text-left font-medium">Size (m&sup2;)</th>
                                 <th class="px-4 py-3 text-left font-medium">Brand Type</th>
                                 <th class="px-4 py-3 text-left font-medium">Brand Origin</th>
@@ -121,6 +116,7 @@
                                 <th class="px-4 py-3 text-left font-medium">PIC Name</th>
                                 <th class="px-4 py-3 text-left font-medium">PIC WhatsApp</th>
                                 <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
+                                <th class="w-40 px-4 py-3 text-right font-medium">Action</th>
                             </tr>
                         </thead>
                         <tbody></tbody>

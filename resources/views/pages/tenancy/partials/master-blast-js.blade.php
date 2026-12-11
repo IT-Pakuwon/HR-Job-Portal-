@@ -76,9 +76,9 @@
                         </span>
                         ${blastTick}
                     </label>`;
-                let icon = name => /manager|operational/i.test(name) ? 'fa-user-tie' : (/market/i.test(name) ? 'fa-bullhorn' : 'fa-user');
+                let icon = name => /^PIC$/i.test(name) ? 'fa-user-check' : (/lessee|penyewa|manager|operational/i.test(name) ? 'fa-user-tie' : (/market/i.test(name) ? 'fa-bullhorn' : 'fa-user'));
                 $('#blastTypes').html(
-                    option('all', 'fa-users', 'All correspondents', `${blast.chosen.size} of ${blast.types.length} types selected · ${blastContacts(blast.rows.length)}`, blast.chosen.size === blast.types.length)
+                    option('all', 'fa-users', 'All contacts', `${blast.chosen.size} of ${blast.types.length} types selected · ${blastContacts(blast.rows.length)}`, blast.chosen.size === blast.types.length)
                     + '<div class="my-1 border-t border-dashed border-gray-200 dark:border-white/10"></div>'
                     + blast.types.map(t => option(t.id, icon(t.name), tntText(t.name), blastContacts(blast.rows.filter(r => r.categoryid === t.id).length), blast.chosen.has(t.id))).join(''));
             }
@@ -87,7 +87,7 @@
             function blastRenderTenants() {
                 let tenants = new Map();
                 blastOfType().forEach(r => {
-                    let t = tenants.get(r.tenantid) || { id: r.tenantid, name: r.storename, place: [r.locationname, r.unit].filter(Boolean).join(' · '), count: 0 };
+                    let t = tenants.get(r.tenantid) || { id: r.tenantid, name: r.storename, place: [r.floorname, r.unit].filter(Boolean).join(' · '), count: 0 };
                     t.count++;
                     tenants.set(r.tenantid, t);
                 });
@@ -172,11 +172,11 @@
             });
             $('#blastSearch').on('input', blastRenderTenants);
             $('#blastTenants').on('change', 'input', function() {
-                this.checked ? blast.picked.add(Number(this.value)) : blast.picked.delete(Number(this.value));
+                this.checked ? blast.picked.add(this.value) : blast.picked.delete(this.value);
                 blastRenderSummary();
             });
             $('#blastPickShown').click(function() {
-                $('#blastTenants input').each(function() { blast.picked.add(Number(this.value)); });
+                $('#blastTenants input').each(function() { blast.picked.add(this.value); });
                 blastRefresh();
             });
             $('#blastPickNone').click(function() {

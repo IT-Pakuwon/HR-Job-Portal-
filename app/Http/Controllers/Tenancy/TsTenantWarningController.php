@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tenancy;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenancy\TsTenant;
+use App\Support\TenantHistory;
 use App\Support\TenantRelationScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class TsTenantWarningController extends Controller
     ];
 
     /** Writes what changed in the allowed documents to the history. A missing log table never stops the real change. */
-    private function logDocs(int $tenantId, object|array $before, array $after, string $source, string $user): void
+    private function logDocs(?string $tenantId, object|array $before, array $after, string $source, string $user): void
     {
         $before = (array) $before;
         $parts = [];
@@ -72,16 +73,20 @@ class TsTenantWarningController extends Controller
         abort_unless(self::canWarn(), 403);
 
         $tenants = TsTenant::with([
-                'location:id,locationname,siteid',
-                'floor:id,floor',
                 'tenantCompany:id,tenantcompanyname',
             ])
             ->where('status', 'A')
-            ->select(['id', 'storename', 'tenantcompanyid', 'siteid', 'locationid', 'floorid', 'unit', 'is_warned', 'warning_reason', 'allow_sik', 'allow_sia', 'allow_simkb_in', 'allow_simkb_out', 'allow_simkb_inout'])
+            ->select(['id', 'storename', 'tenantcompanyid', 'siteid', 'unitid', 'is_warned', 'warning_reason', 'allow_sik', 'allow_sia', 'allow_simkb_in', 'allow_simkb_out', 'allow_simkb_inout'])
             ->when(TenantRelationScope::siteIds() !== null, fn ($q) => $q->whereIn('siteid', TenantRelationScope::siteIds()))
             ->orderByDesc('is_warned')
             ->orderBy('storename')
             ->get();
+
+        TsTenant::primeUnits($tenants);
+        foreach ($tenants as $t) {
+            $t->setAttribute('unit', $t->unit);
+            $t->setAttribute('floor', $t->unitRow()->floorname ?? $t->unitRow()->floorcode ?? null);
+        }
 
         return response()->json(['data' => $tenants]);
     }
@@ -90,13 +95,14 @@ class TsTenantWarningController extends Controller
     public function show($id)
     {
         $t = $this->tenantOrFail($id);
-        $t->load(['location:id,locationname', 'floor:id,floor', 'tenantCompany:id,tenantcompanyname']);
+        $t->load(['tenantCompany:id,tenantcompanyname']);
+        $unitRow = $t->unitRow();
 
         $history = DB::connection('mysql5')->table('trtenantwarning')
-            ->where('tenantid', $t->id)->orderByDesc('id')->limit(100)->get();
+            ->where('tenantid', $t->tenantid)->orderByDesc('id')->limit(100)->get();
         try {
             $docLog = DB::connection('mysql5')->table('trtenantdoclog')
-                ->where('tenantid', $t->id)->orderByDesc('id')->limit(100)->get();
+                ->where('tenantid', $t->tenantid)->orderByDesc('id')->limit(100)->get();
         } catch (\Throwable $e) {
             $docLog = collect();   // table not created yet
         }
@@ -105,7 +111,7 @@ class TsTenantWarningController extends Controller
             'id'             => $t->id,
             'storename'      => $t->storename,
             'company'        => $t->tenantCompany?->tenantcompanyname,
-            'place'          => collect([$t->location?->locationname, $t->floor?->floor, $t->unit])->filter()->implode(' · '),
+            'place'          => collect([$unitRow ? ($unitRow->floorname ?: $unitRow->floorcode) : null, $t->unit])->filter()->implode(' · '),
             'is_warned'      => (int) $t->is_warned,
             'warning_reason' => $t->warning_reason,
             'allow_sik'      => (int) $t->allow_sik,
@@ -125,6 +131,7 @@ class TsTenantWarningController extends Controller
         $data = $request->validate(['reason' => 'required|string|max:500']);
         $user = Auth::user()->username ?? 'system';
         $db = DB::connection('mysql5');
+        TenantHistory::beforeChange((int) $id);
 
         $error = $db->transaction(function () use ($db, $id, $data, $user) {
             $t = $db->table('mstenant')->where('id', $id)->lockForUpdate()->first();
@@ -132,7 +139,7 @@ class TsTenantWarningController extends Controller
 
             $now = now();
             $db->table('trtenantwarning')->insert([
-                'tenantid' => $id, 'reason' => trim($data['reason']), 'status' => 'A',
+                'tenantid' => $t->tenantid, 'reason' => trim($data['reason']), 'status' => 'A',
                 'issued_user' => $user, 'issued_datetime' => $now,
             ]);
             $db->table('mstenant')->where('id', $id)->update([
@@ -142,6 +149,7 @@ class TsTenantWarningController extends Controller
 
             return null;
         });
+        if (! $error) TenantHistory::afterChange((int) $id, 'WARNING');
 
         return $error ? response()->json(['message' => $error], 422) : response()->json(['success' => true]);
     }
@@ -152,13 +160,14 @@ class TsTenantWarningController extends Controller
         $data = $request->validate(['clear_reason' => 'required|string|max:500']);
         $user = Auth::user()->username ?? 'system';
         $db = DB::connection('mysql5');
+        TenantHistory::beforeChange((int) $id);
 
         $error = $db->transaction(function () use ($db, $id, $data, $user) {
             $t = $db->table('mstenant')->where('id', $id)->lockForUpdate()->first();
             if (! $t->is_warned) return 'This tenant has no active warning.';
 
             $now = now();
-            $db->table('trtenantwarning')->where('tenantid', $id)->where('status', 'A')->update([
+            $db->table('trtenantwarning')->where('tenantid', $t->tenantid)->where('status', 'A')->update([
                 'status' => 'C', 'cleared_user' => $user, 'cleared_datetime' => $now, 'clear_reason' => trim($data['clear_reason']),
             ]);
             // a cleared tenant is back to normal: every document can be created again
@@ -167,10 +176,11 @@ class TsTenantWarningController extends Controller
                 'is_warned' => 0, 'warning_reason' => null,
                 'lastupdate_user' => $user, 'lastupdate_datetime' => $now,
             ] + $all);
-            $this->logDocs((int) $id, $t, $all, 'CLEAR', $user);
+            $this->logDocs($t->tenantid, $t, $all, 'CLEAR', $user);
 
             return null;
         });
+        if (! $error) TenantHistory::afterChange((int) $id, 'WARNING');
 
         return $error ? response()->json(['message' => $error], 422) : response()->json(['success' => true]);
     }
@@ -189,6 +199,7 @@ class TsTenantWarningController extends Controller
         ]);
 
         $user = Auth::user()->username ?? 'system';
+        TenantHistory::beforeChange((int) $tenant->id);
         $before = $tenant->only(array_keys(self::DOC_FIELDS));
         $tenant->update([
             'allow_sik'           => (int) $data['allow_sik'],
@@ -199,7 +210,8 @@ class TsTenantWarningController extends Controller
             'lastupdate_user'     => $user,
             'lastupdate_datetime' => now(),
         ]);
-        $this->logDocs((int) $tenant->id, $before, array_map('intval', $data), 'MANUAL', $user);
+        $this->logDocs($tenant->tenantid, $before, array_map('intval', $data), 'MANUAL', $user);
+        TenantHistory::afterChange((int) $tenant->id, 'WARNING');
 
         return response()->json(['success' => true]);
     }

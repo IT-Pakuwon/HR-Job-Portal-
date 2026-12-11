@@ -12,8 +12,8 @@ class TsCompanyController extends Controller
 {
     public function json()
     {
-        $companies = TsCompany::select(['id', 'companyname', 'companycity', 'status'])
-            ->orderByDesc('id')
+        $companies = TsCompany::select(['id', 'companyid', 'companyname', 'companycity', 'status'])
+            ->orderBy('companyid')
             ->get();
 
         return response()->json(['data' => $companies]);
@@ -30,7 +30,9 @@ class TsCompanyController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['companyid' => strtoupper(trim((string) $request->companyid))]);
         $request->validate([
+            'companyid'   => ['required', 'string', 'max:20', 'regex:/^[A-Z0-9_-]+$/', 'unique:mysql5.mscompany,companyid'],
             'companyname' => 'required|string|max:255',
             'companycity' => 'nullable|string|max:50',
         ]);
@@ -40,6 +42,7 @@ class TsCompanyController extends Controller
             $loginUser = Auth::user();
 
             $company = TsCompany::create([
+                'companyid'           => $request->companyid,
                 'companyname'         => $request->companyname,
                 'companycity'         => $request->companycity,
                 'status'              => 'A',
@@ -66,6 +69,7 @@ class TsCompanyController extends Controller
 
         return response()->json([
             'id'          => $company->id,
+            'companyid'   => $company->companyid,
             'companyname' => $company->companyname,
             'companycity' => $company->companycity,
             'status'      => $company->status,

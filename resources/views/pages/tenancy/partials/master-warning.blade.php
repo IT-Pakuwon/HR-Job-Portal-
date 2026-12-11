@@ -28,8 +28,7 @@
         <table id="tenantWarningsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
             <thead>
                 <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                    <th class="w-28 px-4 py-3 text-left font-medium">Actions</th>
-                    <th class="px-4 py-3 text-left font-medium">Location</th>
+                    <th class="w-32 px-4 py-3 text-left font-medium">Action</th>
                     <th class="px-4 py-3 text-left font-medium">Floor</th>
                     <th class="px-4 py-3 text-left font-medium">Tenant Company</th>
                     <th class="px-4 py-3 text-left font-medium">Store Name</th>
@@ -37,7 +36,7 @@
                     <th class="px-4 py-3 text-left font-medium">Warning</th>
                     <th class="px-4 py-3 text-left font-medium">Warning Reason</th>
                     <th class="px-4 py-3 text-left font-medium">Allowed Documents</th>
-                </tr>
+                            </tr>
             </thead>
             <tbody></tbody>
         </table>

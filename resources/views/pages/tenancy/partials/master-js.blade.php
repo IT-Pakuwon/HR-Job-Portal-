@@ -5,31 +5,20 @@
                 ajax: "{{ route('tenancy.master.locations.json') }}",
                 processing: true,
                 serverSide: false,
+                order: [],
                 lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleLocationStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewLocationBtn ${window.listCls.view}" title="View" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editLocationBtn ${window.tsEditCls}" title="Edit" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleLocationStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     {
                         data: 'site.sitename',
                         render: (d, type, row) => d ? `${d} (${row.siteid})` : row.siteid
                     },
                     { data: 'locationname' },
                     { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewLocationBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editLocationBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
                 ]
             });
             window.tsTables.location = locationTable;
@@ -140,29 +129,18 @@
                 ajax: "{{ route('tenancy.master.floors.json') }}",
                 processing: true,
                 serverSide: false,
+                order: [],
                 lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleFloorStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewFloorBtn ${window.listCls.view}" title="View" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editFloorBtn ${window.tsEditCls}" title="Edit" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleFloorStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     { data: 'sitetype' },
                     { data: 'floor' },
                     { data: 'order', render: d => d ?? '-' },
                     { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewFloorBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editFloorBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
                 ]
             });
             window.tsTables.floor = floorTable;
@@ -339,8 +317,8 @@
             };
 
             // The table is grouped by Type: these first, other types next, tenants without a type last
-            const tntTypeOrder = ['Fit Out', 'Vacant', 'Occupied'];
-            const tntTypeBadge = tntBadge({ 'Occupied': 'green', 'Fit Out': 'yellow', 'Vacant': 'orange' });
+            const tntTypeOrder = ['Under Fit Out', 'Renovasi', 'Operational', 'Vacant', 'Pull Out', 'Future'];
+            const tntTypeBadge = tntBadge({ 'Operational': 'green', 'Under Fit Out': 'yellow', 'Renovasi': 'yellow', 'Vacant': 'gray', 'Pull Out': 'orange', 'Future': 'blue' });
             const tntContractBadge = tntBadge({ 'Active': 'green', 'Expired': 'orange', 'Pending': 'red', 'Terminated': 'slate' });
             const tntStatusBadge = d => d === 'V' ? window.listBadge('orange', 'Vacant') : statusBadge(d);
             const tntTypeSortKey = type => {
@@ -376,25 +354,9 @@
                 // always sorted by Type first, so each group stays together whatever column is sorted
                 orderFixed: { pre: [[1, 'asc']] },
                 drawCallback: tntGroupRows,
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleTenantStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewTenantBtn ${window.listCls.view}" title="View" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editTenantBtn ${window.tsEditCls}" title="Edit" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                    <button type="button" class="tenantCorrBtn ${corBtnCls}" title="Add Correspondent" data-id="${data}"><i class="fas fa-user-plus"></i>${row.correspondents_count ? `<span class="${corCountCls}">${row.correspondents_count}</span>` : ''}</button>
-                                    <button type="button" class="tenantHistoryBtn ${histBtnCls}" title="History" data-id="${data}"><i class="fas fa-clock-rotate-left"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleTenantStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     {
                         data: 'unittype',
                         orderable: false,
@@ -402,19 +364,12 @@
                     },
                     // same order as the headers; "visible: false" ones are switched on in the Columns menu
                     { data: 'storename' },
-                    { data: 'location.locationname', defaultContent: '-' },
-                    { data: 'floor.floor', defaultContent: '-' },
+                    { data: 'unit_info.mall', defaultContent: '-' },
+                    { data: 'unit_info.floor', defaultContent: '-' },
                     { data: 'unit', render: d => d ?? '-' },
                     // some category names contain commas, so they are separated by "|"
                     { data: 'categories', render: d => tntText((d || []).map(c => c.name).join(' | ')) },
                     { data: 'typestatus', render: tntText },
-                    { data: 'contractstatus', render: tntContractBadge },
-                    { data: 'fitoutdate', render: tntDate, visible: false },
-                    { data: 'targetopeningdate', render: tntDate, visible: false },
-                    { data: 'openingdate', render: tntDate, visible: false },
-                    { data: 'pulloutdate', render: tntDate, visible: false },
-                    { data: 'closedate', render: tntDate, visible: false },
-                    { data: 'periode', render: tntText, visible: false },
                     { data: 'unitsize', visible: false, render: (d, type) => d === null ? (type === 'sort' ? -1 : '-') : (type === 'display' ? Number(d).toLocaleString('en-US') : Number(d)) },
                     { data: 'brandtype', render: tntText, visible: false },
                     { data: 'brandorigin', render: tntText, visible: false },
@@ -423,6 +378,8 @@
                     { data: 'picname', render: (d, type) => type === 'display' ? tntPicName(d) : (d || '') },
                     { data: 'picphone', render: (d, type) => type === 'display' ? (d ? waPhoneLink(d) : tntNoValue) : (d || '') },
                     { data: 'status', render: tntStatusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewTenantBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editTenantBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }, { cls: 'tenantCorrBtn', icon: 'fa-user-plus', label: 'Add Correspondent', attrs: `data-id="${data}"`, badge: row.correspondents_count || '' }, { cls: 'tenantHistoryBtn', icon: 'fa-clock-rotate-left', label: 'History', attrs: `data-id="${data}"` }]) }
                 ]
             });
             window.tsTables.tenant = tenantTable;
@@ -479,19 +436,25 @@
                 if (settings.nTable.id !== 'tenantsTable') return true;
                 let row = tenantTable.row(dataIndex).data() || {};
                 let floor = $('#filterTenantFloor').val(), status = $('#filterTenantStatus').val();
-                if (floor && (row.floor && row.floor.floor) !== floor) return false;
+                if (floor && (row.unit_info && row.unit_info.floor) !== floor) return false;
                 if (status && row.status !== status) return false;
                 return true;
             });
+            // a link from the Mall Map: ?view_tenant=<id> opens that tenant once the list is loaded
+            tenantTable.one('xhr.dt', function(e, settings, json) {
+                let vt = new URLSearchParams(location.search).get('view_tenant');
+                let row = vt && ((json && json.data) || []).find(r => String(r.id) === vt);
+                if (row) setTimeout(() => tvOpen(row), 0);
+            });
             tenantTable.on('xhr.dt', function(e, settings, json) {
                 let cur = $('#filterTenantFloor').val();
-                let floors = [...new Set(((json && json.data) || []).map(r => r.floor && r.floor.floor).filter(Boolean))]
+                let floors = [...new Set(((json && json.data) || []).map(r => r.unit_info && r.unit_info.floor).filter(Boolean))]
                     .sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric: true}));
                 $('#filterTenantFloor').html('<option value="">All Floors</option>' + floors.map(f => `<option value="${$('<div>').text(f).html()}">${$('<div>').text(f).html()}</option>`).join('')).val(floors.includes(cur) ? cur : '');
             });
             $('#filterTenantFloor, #filterTenantStatus').on('change', function() { tenantTable.draw(); });
 
-            const tenantSelects = '#tnt_location_id, #tnt_floor_id, #tnt_tenantcompanyid, #tnt_categoryids, #tnt_unittype, #tnt_typestatus, #tnt_brandtype, #tnt_brandorigin, #tnt_contractstatus';
+            const tenantSelects = '#tnt_unitid, #tnt_tenantcompanyid, #tnt_categoryids, #tnt_unittype, #tnt_typestatus, #tnt_brandtype, #tnt_brandorigin, #tnt_project_weeks, #tnt_pic_fo';
 
             $(tenantSelects).each(function() {
                 $(this).select2({
@@ -553,7 +516,7 @@
                 let type = $('#tnt_unittype').val() || '';
 
                 $('.tnt-typedate').each(function() {
-                    let show = $(this).data('type') === type;
+                    let show = String($(this).data('type')).split('|').includes(type);
                     $(this).toggleClass('hidden', !show).find('input').prop('required', show).prop('disabled', !show);
                 });
 
@@ -652,35 +615,208 @@
             // close when pressing anywhere outside the picker
             $(document).on('mousedown', function(e) { if (!$(e.target).closest($mp).length) mpToggle(false); });
 
+            /* ---------- Unit: a tenant is created in a Master Unit that has no tenant yet ---------- */
+            let tntUnits = {};
+            function tntShowUnit(u) {
+                $('#tnt_u_mall').val(u ? u.mall || '' : '');
+                $('#tnt_u_floor').val(u ? u.floor || '' : '');
+                $('#tnt_u_type').val(u ? u.unittype || '' : '');
+                $('#tnt_u_size').val(u && u.unitsize !== null ? Number(u.unitsize).toLocaleString('en-US') : '');
+                $('#tnt_u_trade').val(u ? u.ifca_trade_name || '' : '');
+                $('#tnt_u_company').val(u ? u.ifca_company || '' : '');
+            }
+            // a new tenant starts with the IFCA names of the unit; the user can change them
+            $('#tnt_unitid').on('change', function() {
+                let u = tntUnits[this.value];
+                tntShowUnit(u);
+                if (!$('#tnt_id').val()) $('#tntUnitNote').toggleClass('hidden', !(u && u.occupied_by)).text(u && u.occupied_by ? 'This unit already has a tenant (' + u.occupied_by + '). Set the Type to Future to queue this one as the next tenant.' : '');
+                if (u && !$('#tnt_id').val()) {
+                    $('#tnt_storename').val(u.ifca_trade_name || '');
+                    $('#tnt_perusahaan').val(u.ifca_company || '');
+                    $('#tnt_perusahaan_alamat').val(u.ifca_address || '');
+                    $('#tnt_lessee_email').val(u.ifca_email || '');
+                }
+            });
+            function loadUnitOptions(data) {
+                let $select = $('#tnt_unitid'), current = data && data.unitid ? data.unitid : '';
+                $select.find('option:not(:first)').remove();
+                tntShowUnit(null);
+                // a tenant keeps its unit; only one without (old data) can still pick
+                $('#tntUnitNote').toggleClass('hidden', !current).text(current ? 'The unit of an existing tenant cannot be changed. Make the tenant inactive to free the unit.' : '');
+                return $.get("{{ route('tenancy.master.tenants.units') }}", { current: current }, function(res) {
+                    tntUnits = {};
+                    (res.data || []).forEach(function(u) {
+                        tntUnits[u.id] = u;
+                        let label = `${u.unitname} — ${u.mall || ''}, ${u.floor || ''}` + (u.occupied_by ? ` · has tenant: ${u.occupied_by}` : '');
+                        $select.append($('<option>').val(u.id).text(label));
+                    });
+                    $select.val(current ? String(current) : '').trigger('change');
+                    $select.prop('disabled', !!current);
+                    if (!current && !(res.data || []).length) $('#tntUnitNote').removeClass('hidden').text('There is no Master Unit yet.');
+                });
+            }
+
+            /* ---------- Lease & Fit Out tab: lease fields save with the form; documents upload on their own once the tenant exists ---------- */
+            const tntEsc = s => $('<div>').text(s == null ? '' : s).html();
+            const leaseFields = ['lease_start', 'lease_end', 'lease_months', 'negotiation_note', 'memo_no', 'memo_date', 'handover_date', 'project_start', 'project_weeks', 'project_end'];
+            let tntDocTypes = [];
+            const tntLeaseUrl = id => `/tenancy/master/tenants/${id}`;
+            function tntRenderDocs(docs) {
+                let id = $('#tnt_id').val();
+                let html = tntDocTypes.map(function(type, n) {
+                    let files = (docs || []).filter(d => d.doctype === type);
+                    let list = files.length ? files.map(f => `
+                        <span class="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-xs text-blue-700">
+                            <a href="${f.url}" target="_blank" class="max-w-[14rem] truncate hover:underline" title="${tntEsc(f.name)}">${tntEsc(f.name)}</a>
+                            <button type="button" class="tntDocDel text-red-500" data-eid="${f.eid}" title="Delete"><i class="fas fa-times"></i></button>
+                        </span>`).join(' ') : '<span class="rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] text-gray-500">No file yet</span>';
+                    return `<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-100 px-3 py-2">
+                        <div class="flex items-center gap-2"><span class="flex h-5 w-5 items-center justify-center rounded-md bg-gray-100 text-[0.6875rem] font-bold text-gray-600">${n + 1}</span><span class="text-sm font-medium">${tntEsc(type)}</span></div>
+                        <div class="flex flex-wrap items-center gap-2">${list}
+                            <button type="button" class="tntDocUp rounded-md border border-gray-200 px-2 py-1 text-xs font-semibold" data-type="${tntEsc(type)}" ${id ? '' : 'disabled'}>+ Upload</button></div>
+                    </div>`;
+                }).join('');
+                $('#tntDocs').html(html || '<p class="text-xs text-gray-400">No document types yet (Master Category: tenant_document).</p>');
+            }
+            function tntLeaseLoad(id) {
+                leaseFields.forEach(f => $('#tnt_' + f).val(''));
+                $('#tnt_pic_fo').find('option:not(:first)').remove().end().val('');
+                tntSyncDates();
+                $('#tnt_project_weeks, #tnt_pic_fo').trigger('change.select2');
+                $('#tntLeaseNote').toggleClass('hidden', !!id);
+                if (!id) { tntDocTypes = []; $.get("{{ route('tenancy.master.tenants.form-options') }}", r => { tntDocTypes = r.doctypes || []; tntRenderDocs([]); }); return; }
+                $.get(tntLeaseUrl(id) + '/lease', function(res) {
+                    tntDocTypes = res.docTypes || [];
+                    let l = res.lease || {};
+                    leaseFields.forEach(f => $('#tnt_' + f).val(l[f] ?? ''));
+                    let $fo = $('#tnt_pic_fo');
+                    (res.foStaff || []).forEach(u => $fo.append(new Option(u.name + ' (' + u.username + ')', u.username)));
+                    if (l.pic_fo && !(res.foStaff || []).some(u => u.username === l.pic_fo)) $fo.append(new Option(l.pic_fo, l.pic_fo));
+                    $('#tnt_project_weeks').trigger('change.select2');
+                    tntSyncDates();
+                    $fo.val(l.pic_fo || '').trigger('change.select2');
+                    tntRenderDocs(res.docs);
+                }).fail(function() { toastError('Failed to load the lease data'); });
+            }
+            // Calendar for the date fields; the value stays Y-m-d, the box shows dd/mm/yyyy
+            flatpickr('.tnt-date', { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', allowInput: true, disableMobile: true, minDate: '2000-01-01', maxDate: '2100-12-31', appendTo: document.body });
+            // values set from code have to be shown by the calendar boxes too
+            const tntSyncDates = () => $('.tnt-date').each(function() { if (this._flatpickr) this._flatpickr.setDate(this.value || null, false); });
+            // Target End follows Target Start + weeks, but can still be edited
+            function tntProjectEnd() {
+                let s = $('#tnt_project_start').val(), w = Number($('#tnt_project_weeks').val());
+                if (!s || !w) return;
+                let d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + w * 7);
+                $('#tnt_project_end').val(flatpickr.formatDate(d, 'Y-m-d')); tntSyncDates();
+            }
+            $('#tnt_project_start, #tnt_project_weeks').on('change', tntProjectEnd);
+            // Lease Period = whole months from Lease Start to Lease End (the end day counts)
+            function tntLeaseMonths() {
+                let s = $('#tnt_lease_start').val(), e = $('#tnt_lease_end').val(), out = '';
+                if (s && e && e >= s) {
+                    let a = new Date(s + 'T00:00:00'), b = new Date(e + 'T00:00:00'); b.setDate(b.getDate() + 1);
+                    let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + (b.getDate() - a.getDate()) / 30;
+                    out = Math.max(1, Math.round(m));
+                }
+                $('#tnt_lease_months').val(out);
+            }
+            $('#tnt_lease_start, #tnt_lease_end').on('change input', tntLeaseMonths);
+            $(document).on('click', '.tntDocUp', function() {
+                let type = this.dataset.type, id = $('#tnt_id').val();
+                let $in = $('<input type="file" accept=".jpg,.jpeg,.png,.pdf">').on('change', function() {
+                    if (!this.files[0]) return;
+                    if (this.files[0].size > 5 * 1024 * 1024) { toastError('The file is larger than 5 MB.'); return; }
+                    let fd = new FormData(); fd.append('doctype', type); fd.append('file', this.files[0]);
+                    showLoading();
+                    $.ajax({ url: tntLeaseUrl(id) + '/documents', type: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }, data: fd, processData: false, contentType: false,
+                        success: res => { hideLoading(); tntRenderDocs(res.docs); toastSuccess('File uploaded'); },
+                        error: xhr => { hideLoading(); toastError(xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors)[0][0] : (xhr.responseJSON?.message || 'Upload failed')); } });
+                });
+                $in.trigger('click');
+            });
+            $(document).on('click', '.tntDocDel', function() {
+                let eid = this.dataset.eid, id = $('#tnt_id').val();
+                Swal.fire({ title: 'Delete this file?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete' }).then(r => {
+                    if (!r.isConfirmed) return;
+                    $.ajax({ url: tntLeaseUrl(id) + '/documents/' + eid, type: 'DELETE', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                        success: res => tntRenderDocs(res.docs), error: () => toastError('Failed to delete the file') });
+                });
+            });
+            /* ---------- one tab per section; Save writes the whole form, so any tab can save its own changes ---------- */
+            const tntLast = 4;
+            let tntTab = 0;
+            // an existing tenant keeps its unit, so the Unit tab is left out and the form starts at Store
+            const tntFirst = () => $('#tnt_id').val() ? 1 : 0;
+            function tntGo(i) {
+                i = Math.max(i, tntFirst());
+                $('.tnt-tab[data-tnt-tab="0"]').toggle(!tntFirst());
+                if (i > 0 && !$('#tnt_id').val() && !$('#tnt_unitid').val()) { toastError('Pick the unit first.'); i = 0; }
+                tntTab = i;
+                $('#tenantForm .itm-body > .itm-card').each(function() { $(this).toggleClass('hidden', Number(this.dataset.pane) !== i); });
+                $('.tnt-tab').each(function() {
+                    let on = Number(this.dataset.tntTab) === i;
+                    $(this).toggleClass('border-blue-600 text-blue-700', on).toggleClass('border-transparent text-gray-500', !on);
+                    $(this).find('.tnt-tabno').toggleClass('bg-blue-600 text-white', on).toggleClass('bg-gray-100 text-gray-600', !on);
+                });
+                $('#tntBack').toggle(i > tntFirst());
+                $('#tntNext').toggle(i < tntLast);
+                $('#tenantForm .itm-body').scrollTop(0);
+            }
+            $(document).on('click', '.tnt-tab', function() { tntGo(Number(this.dataset.tntTab)); });
+            $('#tntBack').click(() => tntGo(tntTab - 1));
+            $('#tntNext').click(() => tntGo(tntTab + 1));
+            // the footer follows the state: Saved pill after a save, Close instead of Cancel once the tenant exists
+            function tntFooter(saved) {
+                let exists = !!$('#tnt_id').val();
+                $('#tntCancel').text(exists ? 'Close' : 'Cancel');
+                $('#tntSaved').toggleClass('hidden', !saved).toggleClass('inline-flex', !!saved);
+                $('#tntRequired').toggleClass('hidden', !!saved);
+            }
+
             // data = null: add a tenant, otherwise edit it (viewing has its own popup)
+            // empties the form so nothing of this tenant is left for the next one
+            function tntClear() {
+                $('#tenantForm')[0].reset();
+                $('#tnt_id').val('');
+                $('#tenantForm input, #tenantForm select').prop('disabled', false);
+                $('.tnt-ro').prop('disabled', true).val('');
+                $('#tntDocs').empty();
+                $('#tnt_unitid').empty().append(new Option('-- Select Unit --', ''));
+                leaseFields.forEach(f => $('#tnt_' + f).val(''));
+                tntSyncDates();
+                $(tenantSelects + ', #tnt_pic_fo').val('').trigger('change.select2');
+                $('#tntUnitNote').addClass('hidden').text('');
+                tntShowUnit(null);
+                tntGo(0);
+            }
+            $(document).on('click', '.tsModalClose[data-modal="tenantModal"]', tntClear);
+
             function openTenantModal(data) {
                 $('#tenantForm')[0].reset();
                 $('#tnt_id').val('');
                 $('#tenantModalTitle').text(data ? 'Edit Tenant' : 'Add Tenant');
                 // unlock what the previous tenant left locked; the change events lock it again as needed
                 $('#tenantForm input, #tenantForm select').prop('disabled', false);
+                $('.tnt-ro').prop('disabled', true); // read-only copies of the unit
                 $(tenantSelects).trigger('change');
 
-                loadLocationOptions($('#tnt_location_id'), data ? data.locationid : null);
-                loadFloorOptions($('#tnt_floor_id'), data ? data.floorid : null);
+                loadUnitOptions(data);
                 loadTenantCompanyOptions($('#tnt_tenantcompanyid'), data ? data.tenantcompanyid : null);
                 loadTenantFormOptions(data);
-                // a form reset leaves hidden inputs as they are, so always set it
-                mpSet(data && data.periode);
-
                 if (data) {
-                    ['brandtype', 'contractstatus'].forEach(f => $('#tnt_' + f).val(data[f] || '').trigger('change'));
+                    ['brandtype'].forEach(f => $('#tnt_' + f).val(data[f] || '').trigger('change'));
                     // after brandtype, which fills the origin choices
                     $('#tnt_brandorigin').val(data.brandorigin || '').trigger('change');
-                    ['unitsize', 'perusahaan', 'fitoutdate', 'targetopeningdate', 'openingdate', 'pulloutdate', 'closedate'].forEach(f => $('#tnt_' + f).val(data[f]));
+                    ['perusahaan', 'perusahaan_alamat', 'lessee_name', 'lessee_phone', 'lessee_email', 'lessee_contact'].forEach(f => $('#tnt_' + f).val(data[f]));
                     $('#tnt_id').val(data.id);
                     $('#tnt_storename').val(data.storename);
-                    $('#tnt_unit').val(data.unit);
                     $('#tnt_picname').val(data.picname);
                     $('#tnt_picphone').val(data.picphone);
+                    $('#tnt_picemail').val(data.picemail);
                 }
-                $('#tnt_isclosed').prop('checked', !!(data && data.closedate));
-                tntSyncClose();
+                tntLeaseLoad(data ? data.id : null);
+                tntGo(0);
+                tntFooter(false);
 
                 tsOpenModal('tenantModal');
             }
@@ -724,49 +860,39 @@
             const tvPlain = tvField('');
             const tvTile = tvField('rounded-xl border border-gray-100 bg-gray-50/70 px-3 py-2.5 dark:border-white/10 dark:bg-white/5');
 
-            // the person in charge: initials, name and a WhatsApp link
-            function tvContact(row) {
-                let initials = tntInitials(row.picname);
+            // a person: initials, name and a WhatsApp link; tone = emerald (PIC) or sky (lessee)
+            function tvPerson({ label, name, phone, email, note, tone }) {
+                let initials = tntInitials(name);
+                const c = tone === 'sky'
+                    ? { box: 'border-sky-100 bg-sky-50/60 dark:border-sky-500/20 dark:bg-sky-500/10', av: 'bg-sky-600', link: 'text-sky-700' }
+                    : { box: 'border-emerald-100 bg-emerald-50/60 dark:border-emerald-500/20 dark:bg-emerald-500/10', av: 'bg-emerald-600', link: 'text-emerald-700' };
                 return `
-                    <div class="itm-card flex flex-wrap items-center gap-3.5 border border-emerald-100 bg-emerald-50/60 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/10">
-                        <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-base font-bold text-white shadow-sm">${initials ? tntText(initials) : '<i class="fas fa-user"></i>'}</span>
+                    <div class="itm-card flex flex-wrap items-center gap-3.5 border ${c.box} p-4">
+                        <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${c.av} text-base font-bold text-white shadow-sm">${initials ? tntText(initials) : '<i class="fas fa-user"></i>'}</span>
                         <div class="min-w-0 flex-1">
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Person in Charge (PIC)</p>
-                            <p class="mt-0.5 break-words text-base font-bold text-gray-800 dark:text-gray-100">${tvValue(tntText(row.picname))}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">${label}</p>
+                            <p class="mt-0.5 break-words text-base font-bold text-gray-800 dark:text-gray-100">${tvValue(tntText(name))}</p>
+                            ${note ? `<p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">${note}</p>` : ''}
                         </div>
-                        ${row.picphone ? waPhoneLink(row.picphone) : '<span class="text-sm text-gray-400">No phone number</span>'}
+                        <div class="flex flex-col items-end gap-1.5">
+                            ${phone ? waPhoneLink(phone) : '<span class="text-sm text-gray-400">No phone number</span>'}
+                            ${email ? `<a href="mailto:${tntEsc(email)}" class="break-all text-xs font-medium ${c.link} hover:underline"><i class="fas fa-envelope mr-1"></i>${tntEsc(email)}</a>` : ''}
+                        </div>
                     </div>`;
             }
+            const tvContact = row => tvPerson({ label: 'Person in Charge (PIC)', name: row.picname, phone: row.picphone, email: row.picemail, tone: 'emerald' });
 
             function tvRender(row) {
-                let location = row.location && row.location.locationname, floor = row.floor && row.floor.floor;
+                let location = row.unit_info && row.unit_info.mall, floor = row.unit_info && row.unit_info.floor;
                 $('#tvTitle').text(row.storename || '-');
                 $('#tvSubtitle').text([location, floor, row.unit].filter(Boolean).join(' · '));
                 $('#tvBadges').html(tntStatusBadge(row.status)
                     + (row.unittype ? tntTypeBadge(row.unittype) : '')
-                    + (row.closedate ? window.listBadge('red', 'Closed') : ''));
+                    + (row.typestatus ? window.listBadge('gray', tntText(row.typestatus)) : ''));
 
-                // a date is listed when it is filled in, or the current Type asks for it
-                let dates = [
-                    ['Fit Out Date', 'fitoutdate', 'Fit Out'],
-                    ['Target Opening Date', 'targetopeningdate', 'Fit Out'],
-                    ['Opening Date', 'openingdate', 'Occupied'],
-                    ['Pullout Date', 'pulloutdate', 'Vacant'],
-                    ['Close Date', 'closedate', null],
-                ].filter(([, field, type]) => row[field] || (type && type === row.unittype))
-                    .map(([label, field]) => [label, tntDate(row[field], 'display')]);
-
-                let periode = row.periode ? `${mpMonths[row.periode.slice(5) - 1]} ${row.periode.slice(0, 4)}` : '';
                 let categories = (row.categories || []).map(c => window.listBadge('blue', tntText(c.name))).join('');
                 let size = row.unitsize === null ? '-' : `${Number(row.unitsize).toLocaleString('en-US')} m&sup2;`;
 
-                let status = [
-                    ['Type', tntTypeBadge(row.unittype)],
-                    ['Type Status', tntText(row.typestatus)],
-                    ['Contract', tntContractBadge(row.contractstatus)],
-                    ['Periode', tntText(periode)],
-                    ...dates,
-                ];
                 let place = [
                     ['Location', location ? tntText(`${location} (${row.siteid})`) : tntText(row.siteid), 'col-span-2 sm:col-span-1'],
                     ['Floor', tntText(floor)],
@@ -775,19 +901,61 @@
                 ];
                 let store = [
                     ['Tenant Company', tntText(row.tenant_company && row.tenant_company.tenantcompanyname)],
+                    ['Unit Type', tntText(row.unit_info && row.unit_info.unittype)],
                     ['Perusahaan', tntText(row.perusahaan)],
                     ['Brand Type', tntText(row.brandtype)],
                     ['Brand Origin', tntText(row.brandorigin)],
+                    ['Company Address', tntText(row.perusahaan_alamat), 'col-span-full'],
                     ['Category', categories ? `<span class="flex flex-wrap gap-1.5">${categories}</span>` : '-', 'col-span-full'],
                 ];
                 const grid = (fields, render, gap) => `<dl class="grid grid-cols-2 sm:grid-cols-4 ${gap}">${fields.map(render).join('')}</dl>`;
 
                 $('#tvDetails').html(
-                    tvCard('Status &amp; Contract', 'fa-file-signature', 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300', grid(status, tvTile, 'gap-2.5'))
-                    + tvCard('Placement', 'fa-location-dot', 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300', grid(place, tvPlain, 'gap-x-4 gap-y-4'))
+                    tvCard('Placement', 'fa-location-dot', 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300', grid(place, tvPlain, 'gap-x-4 gap-y-4'))
                     + tvCard('Store', 'fa-store', 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300', grid(store, tvPlain, 'gap-x-4 gap-y-4'))
                     + tvContact(row)
+                    + tvPerson({ label: 'Lessee (Penyewa)', name: row.lessee_name, phone: row.lessee_phone, email: row.lessee_email, tone: 'sky',
+                        note: row.lessee_contact ? `Contact person: ${tntEsc(row.lessee_contact)}` : '' })
                 ).scrollTop(0);
+                tvLoadLease(row.id);
+            }
+
+            // lease data and documents (own table): shown below the tenant cards
+            function tvLoadLease(tenantId) {
+                let $box = $('#tvLease').html(historyMessage('Loading...', 'text-gray-400'));
+                $.get(`/tenancy/master/tenants/${tenantId}/lease`, function(res) {
+                    if (tenantId !== viewTenantId) return;
+                    let l = res.lease || {}, d = v => tntDate(v, 'display');
+                    let fo = (res.foStaff || []).find(u => u.username === l.pic_fo);
+                    const grid = (fields, cols = '') => `<dl class="grid grid-cols-2 ${cols} gap-x-4 gap-y-4">${fields.map(tvPlain).join('')}</dl>`;
+                    const tone = 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300';
+                    let docs = (res.docTypes || []).map(function(type, n) {
+                        let files = (res.docs || []).filter(x => x.doctype === type);
+                        let list = files.length ? files.map(f => `<a href="${f.url}" target="_blank" class="inline-flex max-w-[16rem] items-center gap-1 truncate rounded-md bg-blue-50 px-2 py-1 text-xs text-blue-700 hover:underline" title="${tntEsc(f.name)}"><i class="fas fa-paperclip"></i>${tntEsc(f.name)}</a>`).join(' ') : '<span class="rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] text-gray-500">No file yet</span>';
+                        return `<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-100 px-3 py-2 dark:border-white/10"><span class="text-sm text-gray-700 dark:text-gray-200"><span class="mr-2 text-xs text-gray-400">${n + 1}</span>${tntEsc(type)}</span><span class="flex flex-wrap gap-1.5">${list}</span></div>`;
+                    }).join('');
+                    const sub = (title, body) => `<div class="border-t border-gray-100 pt-4 first:border-t-0 first:pt-0 dark:border-white/10"><p class="mb-3 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">${title}</p>${body}</div>`;
+                    let months = l.lease_months;
+                    if (!months && l.lease_start && l.lease_end && l.lease_end >= l.lease_start) {
+                        let a = new Date(l.lease_start + 'T00:00:00'), b = new Date(l.lease_end + 'T00:00:00'); b.setDate(b.getDate() + 1);
+                        months = Math.max(1, Math.round((b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + (b.getDate() - a.getDate()) / 30));
+                    }
+                    $box.html(tvCard('Lease Information', 'fa-file-contract', tone, `<div class="space-y-4">`
+                        + sub('Data Sewa', grid([
+                            ['Lease Start', d(l.lease_start)], ['Lease End', d(l.lease_end)],
+                            ['Lease Period', months ? tntText(months + ' months') : '-'],
+                            ['Negotiation Note', tntText(l.negotiation_note), 'col-span-full'],
+                        ]))
+                        + sub('Data Memo Leasing', grid([['Memo No.', tntText(l.memo_no)], ['Memo Date', d(l.memo_date)], ['Handover Date', d(l.handover_date)]]))
+                        + sub('Jadwal Proyek Fit Out / Renovasi', grid([
+                            ['Target Start', d(l.project_start)], ['Duration', l.project_weeks ? tntText(l.project_weeks + ' weeks') : '-'], ['Target End', d(l.project_end)],
+                            ['PIC FO', l.pic_fo ? tntText(fo ? `${fo.name} (${fo.username})` : l.pic_fo) : '-', 'col-span-full'],
+                        ]))
+                        + sub('Documents', `<div class="space-y-2">${docs || '<p class="text-xs text-gray-400">No document types yet.</p>'}</div>`)
+                        + '</div>'));
+                }).fail(function() {
+                    if (tenantId === viewTenantId) $box.html(historyMessage('Failed to load the lease data.', 'text-red-500'));
+                });
             }
 
             // fills one side list, unless another tenant was opened in the meantime
@@ -804,14 +972,14 @@
                 });
             }
 
-            $(document).on('click', '.viewTenantBtn', function() {
-                let row = tenantTable.row($(this).closest('tr')).data();
+            function tvOpen(row) {
                 viewTenantId = row.id;
                 tvRender(row);
                 tvLoad(row.id, 'correspondents', $('#tvCorrespondents'), r => corCard(r), 'No correspondents yet.');
                 tvLoad(row.id, 'history', $('#tvHistory'), historyEntry, 'No history yet.');
                 tsOpenModal('tenantViewModal');
-            });
+            }
+            $(document).on('click', '.viewTenantBtn', function() { tvOpen(tenantTable.row($(this).closest('tr')).data()); });
 
             $('#tvEditBtn').click(function() {
                 tsCloseModal('tenantViewModal');
@@ -825,6 +993,8 @@
                 CREATE: ['Tenant created', 'fa-plus', 'bg-green-50 text-green-600 ring-green-200 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/30'],
                 UPDATE: ['Updated', 'fa-pen', 'bg-blue-50 text-blue-600 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/30'],
                 STATUS: ['Status changed', 'fa-power-off', 'bg-yellow-50 text-yellow-600 ring-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:ring-yellow-500/30'],
+                WARNING: ['Warning', 'fa-triangle-exclamation', 'bg-yellow-50 text-yellow-600 ring-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:ring-yellow-500/30'],
+                DOCUMENT: ['Document', 'fa-file-lines', 'bg-blue-50 text-blue-600 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/30'],
                 BASELINE: ['Starting record', 'fa-flag', 'bg-slate-100 text-slate-500 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10'],
                 EXTERNAL: ['Changed elsewhere', 'fa-right-left', 'bg-orange-50 text-orange-600 ring-orange-200 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-500/30'],
             };
@@ -1064,6 +1234,14 @@
 
             $('#tenantForm').submit(function(e) {
                 e.preventDefault();
+                // checked here, not by the browser, because a required field can sit on a tab that is not shown
+                let form = document.getElementById('tenantForm'), bad = form.querySelector(':invalid');
+                if (bad) {
+                    let pane = Number($(bad).closest('[data-pane]').data('pane'));
+                    tntGo(isNaN(pane) ? 0 : pane);
+                    setTimeout(() => form.reportValidity(), 0);
+                    return;
+                }
                 let id = $('#tnt_id').val();
                 let url = id ? `/tenancy/master/tenants/${id}` : "{{ route('tenancy.master.tenants.store') }}";
                 let formData = new FormData(document.getElementById('tenantForm'));
@@ -1077,11 +1255,16 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    success: function() {
+                    success: function(res) {
                         hideLoading();
+                        // after saving: close the form, empty it, and show the tenant
+                        let savedId = id || (res && res.tenant && res.tenant.id);
                         tsCloseModal('tenantModal');
-                        tenantTable.ajax.reload(null, false);
-                        toastSuccess('Tenant saved successfully');
+                        tntClear();
+                        tenantTable.ajax.reload(function() {
+                            let row = tenantTable.rows().data().toArray().find(r => String(r.id) === String(savedId));
+                            if (row) tvOpen(row); else toastSuccess('Tenant saved');
+                        }, false);
                     },
                     error: function(xhr) {
                         hideLoading();
