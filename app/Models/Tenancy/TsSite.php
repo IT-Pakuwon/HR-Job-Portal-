@@ -12,7 +12,7 @@ class TsSite extends Model
     protected $primaryKey = 'id';
 
     protected $fillable = [
-        'siteid', 'sitename', 'sitetype', 'companyid', 'sitecompanyname',
+        'siteid', 'sitename', 'sitetype', 'companyid', 'cpny_id', 'sitecompanyname',
         'siteaddress', 'sitephone', 'sitefax', 'sitefilename', 'status',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];

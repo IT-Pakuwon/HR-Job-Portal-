@@ -448,7 +448,7 @@
                         .on('select2:open', () => $('.select2-container--open .select2-search__field').attr('placeholder', 'Cari tenant, unit, perusahaan atau site…'))
                         .on('change', (e) => {
                             this.form.all_tenants = e.target.value === 'all';
-                            this.form.tenantid = this.form.all_tenants || !e.target.value ? null : Number(e.target.value);
+                            this.form.tenantid = this.form.all_tenants || !e.target.value ? null : e.target.value;
                         });
                 },
                 // active types, plus the retired one an older event still has

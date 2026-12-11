@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Traits\UploadsToGcs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -17,6 +18,8 @@ use Illuminate\Support\Str;
  */
 class PdfViewerController extends Controller
 {
+    use UploadsToGcs;
+
     public function show(Request $request)
     {
         $src = $this->allowedSource($request);
@@ -29,7 +32,7 @@ class PdfViewerController extends Controller
 
     public function file(Request $request)
     {
-        $src = $this->allowedSource($request);
+        $src = $this->freshSource($this->allowedSource($request));
 
         try {
             $upstream = Http::withOptions(['stream' => true, 'allow_redirects' => false])
@@ -41,8 +44,16 @@ class PdfViewerController extends Controller
             abort(502);
         }
 
-        // Storage answers 400 / 403 once a signed URL has expired.
-        abort_if(in_array($upstream->status(), [400, 403], true), 410);
+        // Storage answers 400 / 403 for an expired link but also for a bad signature or
+        // no access, so read its error code and tell them apart.
+        if (in_array($upstream->status(), [400, 403], true)) {
+            $xml  = (string) $upstream->toPsrResponse()->getBody()->read(2000);
+            $code = preg_match('~<Code>([^<]+)</Code>~', $xml, $m) ? $m[1] : 'Unknown';
+
+            Log::warning('PDF viewer storage refused', ['path' => parse_url($src, PHP_URL_PATH), 'status' => $upstream->status(), 'code' => $code]);
+
+            return response()->json(['code' => $code], stripos($code, 'expired') !== false ? 410 : 403);
+        }
         abort_if($upstream->status() === 404, 404);
         abort_unless($upstream->status() === 200, 502);
 
@@ -65,6 +76,26 @@ class PdfViewerController extends Controller
                 flush();
             }
         }, 200, $headers);
+    }
+
+    /**
+     * The link on the document page was signed when that page loaded and dies
+     * after a few minutes. For our own GCS bucket, sign a new one now (the user
+     * is logged in and the path is already checked), so the file always opens.
+     * Falls back to the original link if signing is not possible.
+     */
+    private function freshSource(string $src): string
+    {
+        $bucket = config('filesystems.disks.gcs.bucket');
+        $prefix = 'https://storage.googleapis.com/' . $bucket . '/';
+
+        if (!$bucket || !Str::startsWith($src, $prefix)) {
+            return $src;
+        }
+
+        $object = rawurldecode((string) parse_url(Str::after($src, $prefix), PHP_URL_PATH));
+
+        return $this->gcsSignedUrl($object, 5) ?: $src;
     }
 
     /** The ?src= address, only if it is a PDF in one of the allowed storage locations. */

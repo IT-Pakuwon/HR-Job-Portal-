@@ -3,6 +3,7 @@
     the app's list look (DataTables toolbar, row buttons, status pills) plus styled filter dropdowns.
     Include once per page, before the page script. Any <select class="ts-s2"> becomes a Select2 field.
 --}}
+<x-ts-row-menu />
 <x-spp-list-styles />
 <x-spp-list-scripts />
 
@@ -17,6 +18,7 @@
 <script>
     // amber "edit" icon button, partner of window.listCls.view
     window.tsEditCls = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-xs transition-all duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-md active:translate-y-0 active:scale-90 dark:hover:text-white border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-500 hover:bg-amber-500 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500';
+
 
     window.tsSelects = function() {
         $('select.ts-s2').each(function() {

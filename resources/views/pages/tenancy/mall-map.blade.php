@@ -113,8 +113,8 @@
                             </div>
                         </div>
                         <div x-ref="viewport" class="relative h-[70vh] overflow-auto rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5"
-                            @wheel.ctrl.prevent="zoomBy($event.deltaY < 0 ? 0.15 : -0.15)">
-                            <div x-ref="stage" class="relative mx-auto select-none" :style="'width:' + (zoom * 100) + '%'" :class="addMode ? 'cursor-crosshair' : ''" @click="stageClick($event)">
+                            @wheel.prevent="wheelZoom($event)" @pointerdown="panStart($event)" @pointermove="panMove($event)" @pointerup="panEnd($event)" @pointercancel="panEnd($event)">
+                            <div x-ref="stage" class="relative mx-auto select-none" :style="'width:' + (zoom * 100) + '%'" :class="addMode ? 'cursor-crosshair' : (editing ? '' : (pan && pan.moved ? 'cursor-grabbing' : 'cursor-grab'))" @click="stageClick($event)">
                                 <img x-ref="img" @load="fit()" :src="staged ? staged.url : (map && map.url)" alt="Mall map" class="block w-full" draggable="false">
                                 <template x-for="p in (staged ? [] : pins)" :key="p.eid">
                                     <div class="mm-pin" :class="{ 'mm-sel': sel && sel.eid === p.eid, 'mm-drag': drag && drag.eid === p.eid, 'mm-fixed': !(editing && sel && sel.eid === p.eid) }"
@@ -146,13 +146,7 @@
                             </template>
                             <p x-show="!results.length" class="px-3 py-3 text-xs text-gray-500" x-text="searching ? 'Searching…' : 'No tenants found.'"></p>
                         </div>
-                        <p class="{{ $caption }} mb-1.5 mt-3">Colour</p>
-                        <div class="flex flex-wrap gap-1.5">
-                            <template x-for="c in colors" :key="c.key">
-                                <button type="button" @click="pend.color = c.key" :title="c.label" class="h-7 w-7 rounded-full border-2 border-white shadow ring-offset-1"
-                                    :class="pend && pend.color === c.key ? 'ring-2 ring-blue-600' : ''" :style="'background:' + c.hex"></button>
-                            </template>
-                        </div>
+                        <p class="mt-3 flex items-center gap-2 text-xs text-gray-500"><span class="h-3 w-3 shrink-0 rounded-full" :style="'background:' + hex(pend && pend.color)"></span>The pin colour follows the tenant's status (Master Tenant).</p>
                         <div class="mt-3 flex gap-2">
                             <button type="button" @click="savePin()" :disabled="!pend || !pend.tenant || busy" class="h-9 flex-1 rounded-lg bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">Save Pin</button>
                             <button type="button" @click="cancelPend()" class="{{ $btn }} h-9">Cancel</button>
@@ -170,17 +164,28 @@
                         </div>
                         <div class="px-4 pb-3 pt-2">
                             <p class="break-words text-base font-semibold leading-snug text-gray-900 dark:text-white" x-text="sel && sel.tenant"></p>
-                            <p class="mt-0.5 text-xs text-gray-500" x-show="sel && sel.unit" x-text="sel && sel.unit ? 'Unit ' + sel.unit : ''"></p>
+                            <p class="mt-0.5 text-xs text-gray-500" x-show="sel && sel.info" x-text="sel && sel.info ? [sel.info.unit, sel.info.floor && ('Floor ' + sel.info.floor)].filter(Boolean).join(' · ') : ''"></p>
+                            <p x-show="sel && sel.info && sel.info.warned" x-cloak class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-red-700 dark:bg-red-500/10 dark:text-red-300"><i class="fa-solid fa-triangle-exclamation"></i> Tenant has a warning</p>
+                            <dl class="mt-3 divide-y divide-gray-100 border-t border-gray-100 text-xs dark:divide-white/[0.06] dark:border-white/[0.06]">
+                                <template x-for="r in selRows" :key="r[0]">
+                                    <div class="flex items-start justify-between gap-3 py-1.5">
+                                        <dt class="shrink-0 text-gray-500" x-text="r[0]"></dt>
+                                        <dd class="break-words text-right font-medium text-gray-900 dark:text-gray-100" x-text="r[1]"></dd>
+                                    </div>
+                                </template>
+                            </dl>
+                        </div>
+
+                        <div x-show="!editing && sel && sel.info" x-cloak class="flex gap-2 border-t border-gray-100 px-4 py-3 dark:border-white/[0.06]">
+                            @if ($canUnit ?? false)
+                            <a href="#" @click.prevent="openSheet('unit')" class="{{ $btn }} h-9 flex-1"><i class="fa-solid fa-door-open"></i> View Unit</a>
+                            @endif
+                            @if ($canTenant ?? false)
+                            <a href="#" @click.prevent="openSheet('tenant')" class="{{ $btn }} h-9 flex-1"><i class="fa-solid fa-store"></i> View Tenant</a>
+                            @endif
                         </div>
 
                         <div x-show="editing" x-cloak class="border-t border-gray-100 bg-blue-50/50 px-4 py-3 dark:border-white/[0.06] dark:bg-blue-500/5">
-                            <p class="{{ $caption }} mb-2">Colour</p>
-                            <div class="flex flex-wrap gap-2">
-                                <template x-for="c in colors" :key="c.key">
-                                    <button type="button" @click="recolor(c.key)" :title="c.label" class="h-7 w-7 rounded-full border-2 border-white shadow-sm transition hover:scale-110"
-                                        :class="sel && sel.color === c.key ? 'ring-2 ring-blue-600 ring-offset-1' : ''" :style="'background:' + c.hex"></button>
-                                </template>
-                            </div>
                             <p class="mt-2.5 text-xs text-blue-700 dark:text-blue-300"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Drag the pin on the plan, then click Save to lock it.</p>
                         </div>
 
@@ -224,6 +229,126 @@
                 </div>
             </div>
         </div>
+
+        {{-- Unit and tenant data of the selected pin: read from one light endpoint, editable in place (no Master Data page, no modal) --}}
+        <div x-show="sheet.open" x-cloak @keydown.escape.window="!dlg && requestClose()" x-effect="document.documentElement.style.overflow = sheet.open ? 'hidden' : ''" class="fixed inset-0 z-[60]">
+            <div class="absolute inset-0 bg-black/30" x-show="sheet.open" x-transition.opacity @click="requestClose()"></div>
+            <aside class="absolute inset-y-0 right-0 flex h-full w-full max-w-[640px] flex-col bg-white shadow-2xl dark:bg-[#0f172a]"
+                x-show="sheet.open" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
+                x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
+                <div class="shrink-0 px-5 pb-3 pt-4">
+                    <div class="flex items-start gap-2">
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-lg font-semibold leading-tight text-gray-900 dark:text-white" x-text="sheet.data ? sheet.data.name : (sel ? sel.tenant : '')"></p>
+                            <p class="mt-0.5 truncate text-xs text-gray-500" x-text="sheet.data ? sheet.data.subtitle : ''"></p>
+                        </div>
+                        <button type="button" x-show="sheetPart && canEditSheet && !sheet.editing" @click="startEdit()" :title="'Edit ' + sheet.tab" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5"><i class="fa-solid fa-pen text-[10px]"></i> Edit</button>
+                        <button type="button" @click="requestClose()" title="Close (Esc)" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <span x-show="sheet.data && sheet.data.status" class="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                        :style="'background:' + hex(sheet.data ? sheet.data.color : '') + '1f;color:' + hex(sheet.data ? sheet.data.color : '')">
+                        <span class="h-1.5 w-1.5 rounded-full" :style="'background:' + hex(sheet.data ? sheet.data.color : '')"></span><span x-text="sheet.data ? sheet.data.status : ''"></span>
+                    </span>
+                    <div x-show="sheetPart && sheetPart.kpis && !sheet.editing" class="mt-3 grid grid-cols-3 gap-2">
+                        <template x-for="k in (sheetPart && sheetPart.kpis) || []" :key="k[0]">
+                            <div class="min-w-0 rounded-lg bg-gray-50 px-3 py-2 dark:bg-white/5">
+                                <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400" x-text="k[0]"></p>
+                                <p class="truncate text-sm font-semibold" :class="k[1] === '-' ? 'text-gray-300' : 'text-gray-900 dark:text-white'" x-text="k[1]"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+                <div x-show="sheet.data && sheet.data.unit && sheet.data.tenant" class="flex shrink-0 border-b border-gray-100 px-5 dark:border-white/[0.06]">
+                    <button type="button" @click="switchTab('unit')" :class="sheet.tab === 'unit' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'" class="-mb-px flex-1 border-b-2 py-2.5 text-sm font-medium transition"><i class="fa-solid fa-door-open mr-1.5 text-xs"></i>Unit</button>
+                    <button type="button" @click="switchTab('tenant')" :class="sheet.tab === 'tenant' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'" class="-mb-px flex-1 border-b-2 py-2.5 text-sm font-medium transition"><i class="fa-solid fa-store mr-1.5 text-xs"></i>Tenant</button>
+                </div>
+
+                <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+                    <p x-show="sheet.loading" class="py-10 text-center text-sm text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading…</p>
+                    <p x-show="sheet.err" x-text="sheet.err" class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"></p>
+                    <p x-show="sheet.data && !sheet.loading && !sheetPart" class="py-10 text-center text-sm text-gray-500" x-text="'No ' + sheet.tab + ' data for this pin.'"></p>
+
+                    {{-- view: filled rows only, empty ones on request; a section folds by its heading --}}
+                    <template x-if="sheetPart && !sheet.editing">
+                        <div class="space-y-3 pb-2">
+                            <template x-for="g in sheetPart.groups" :key="g.title">
+                                <section class="rounded-xl border border-gray-100 dark:border-white/[0.06]">
+                                    <button type="button" @click="sheet.fold[g.title] = !sheet.fold[g.title]" class="flex w-full items-center justify-between px-4 py-2.5 text-left">
+                                        <span class="text-xs font-semibold uppercase tracking-wide text-gray-500" x-text="g.title"></span>
+                                        <span class="flex items-center gap-2 text-[11px] text-gray-400">
+                                            <span x-show="!rowsOf(g).length">empty</span>
+                                            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" :class="sheet.fold[g.title] ? '-rotate-90' : ''"></i>
+                                        </span>
+                                    </button>
+                                    <div x-show="!sheet.fold[g.title]" class="border-t border-gray-100 px-4 py-3 dark:border-white/[0.06]">
+                                        <p x-show="!rowsOf(g).length" class="text-xs text-gray-400">Nothing filled in yet.</p>
+                                        <dl :class="g.grid ? 'grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3' : 'space-y-2.5'" class="text-sm">
+                                            <template x-for="(r, i) in rowsOf(g)" :key="i">
+                                                <div :class="g.grid ? 'min-w-0' : 'flex items-start justify-between gap-4'">
+                                                    <dt class="text-xs text-gray-500" :class="g.grid ? '' : 'shrink-0 pt-px'" x-text="r[0]"></dt>
+                                                    <dd class="min-w-0 break-words font-medium" :class="[g.grid ? 'mt-0.5' : 'text-right', r[1] === '-' ? 'text-gray-300 dark:text-gray-600' : 'text-gray-900 dark:text-gray-100']">
+                                                        <a x-show="r[2]" :href="r[2]" class="text-blue-600 hover:underline" x-text="r[1]"></a>
+                                                        <span x-show="!r[2]" x-text="r[1]"></span>
+                                                    </dd>
+                                                </div>
+                                            </template>
+                                        </dl>
+                                    </div>
+                                </section>
+                            </template>
+                            <button type="button" x-show="emptyCount" @click="sheet.showEmpty = !sheet.showEmpty" class="w-full rounded-lg py-2 text-xs font-medium text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5">
+                                <span x-text="sheet.showEmpty ? 'Hide empty fields' : 'Show ' + emptyCount + ' empty fields'"></span>
+                            </button>
+                        </div>
+                    </template>
+
+                    {{-- edit: the values come from the master record; fixed identity on top, then the editable sections --}}
+                    <template x-if="sheet.editing && sheet.form">
+                        <div class="space-y-4 pb-2">
+                            <div class="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>Editing <b x-text="sheet.tab"></b> data. It is saved to Master <span x-text="sheet.tab === 'unit' ? 'Unit' : 'Tenant'"></span>.</span>
+                            </div>
+                            <template x-for="g in editGroups" :key="g.title">
+                                <section class="rounded-xl border border-gray-100 p-4 dark:border-white/[0.06]">
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-500" x-text="g.title"></p>
+                                    <p x-show="g.hint" class="mt-0.5 text-xs text-gray-400" x-text="g.hint"></p>
+                                    <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-3.5">
+                                        <template x-for="f in g.fields" :key="f.k">
+                                            <label :class="f.wide ? 'col-span-2' : ''" class="block">
+                                                <span class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400"><span x-text="f.label"></span><span x-show="f.req" class="text-red-500"> *</span></span>
+                                                <div x-show="f.opts" class="relative">
+                                                    <select :value="getF(f)" @change="setF(f, $event.target.value)" class="block h-10 w-full rounded-lg border border-gray-200 bg-gray-50/60 px-3 py-2 text-sm text-gray-900 placeholder-gray-300 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100 h-10 cursor-pointer appearance-none pr-9" :class="[sheet.errors[f.k] ? 'border-red-400' : '', getF(f) ? '' : 'text-gray-400']">
+                                                        <option value="">Select…</option>
+                                                        <template x-for="o in optsOf(f)" :key="o"><option :value="o" :selected="o === getF(f)" x-text="o" class="text-gray-900"></option></template>
+                                                    </select>
+                                                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400"></i>
+                                                </div>
+                                                <textarea x-show="f.area" rows="3" :value="getF(f)" @input="setF(f, $event.target.value)" class="block w-full rounded-lg border border-gray-200 bg-gray-50/60 px-3 py-2 text-sm text-gray-900 placeholder-gray-300 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100" :class="sheet.errors[f.k] ? 'border-red-400' : ''"></textarea>
+                                                <div x-show="!f.opts && !f.area" class="relative">
+                                                    <input :type="f.num ? 'number' : 'text'" :step="f.num ? 'any' : null" :min="f.num ? 0 : null" :placeholder="f.ph || ''" :value="getF(f)" @input="setF(f, $event.target.value)" class="block h-10 w-full rounded-lg border border-gray-200 bg-gray-50/60 px-3 py-2 text-sm text-gray-900 placeholder-gray-300 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100" :class="[f.suf ? 'pr-14' : '', sheet.errors[f.k] ? 'border-red-400' : '']">
+                                                    <span x-show="f.suf" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-400" x-text="f.suf"></span>
+                                                </div>
+                                                <span x-show="sheet.errors[f.k]" x-text="sheet.errors[f.k]" class="mt-1 block text-xs text-red-600"></span>
+                                            </label>
+                                        </template>
+                                    </div>
+                                </section>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
+                {{-- footer: only while editing --}}
+                <div x-show="sheet.editing" class="flex shrink-0 flex-wrap items-center gap-2 border-t border-gray-100 px-5 py-3 dark:border-white/[0.06]">
+                    <p x-show="sheetDirty" class="w-full text-xs text-amber-600"><i class="fa-solid fa-circle text-[6px] align-middle"></i> Unsaved changes</p>
+                    <button type="button" @click="saveSheet()" :disabled="sheet.saving || !sheetDirty" class="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">
+                        <i class="fa-solid fa-floppy-disk"></i> <span x-text="sheet.saving ? 'Saving…' : 'Save changes'"></span>
+                    </button>
+                    <button type="button" @click="cancelEdit()" :disabled="sheet.saving" class="{{ $btn }} h-9">Cancel</button>
+                </div>
+            </aside>
+        </div>
     </div>
 
     <script>
@@ -235,11 +360,14 @@
                 tenants: @json(route('tenantsupport.mallmap.tenants')),
                 pin: @json(route('tenantsupport.mallmap.pin.store')),
                 base: @json(url('tenant-support/mall-map')),
+                unit: @json(url('tenant-support/unit')),
+                tenantEdit: @json(url('tenancy/master/tenants')),
+                typeStatuses: @json(\App\Models\Tenancy\TsTenant::TYPE_STATUSES),
             };
             const json = async (url, opt = {}) => {
                 const res = await fetch(url, { ...opt, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf, ...(opt.json ? { 'Content-Type': 'application/json' } : {}), ...(opt.headers || {}) }, body: opt.json ? JSON.stringify(opt.json) : opt.body });
                 const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.message || (data.errors && Object.values(data.errors)[0][0]) || 'Terjadi kesalahan (' + res.status + ').');
+                if (!res.ok) { const er = new Error(data.message || (data.errors && Object.values(data.errors)[0][0]) || 'Terjadi kesalahan (' + res.status + ').'); er.errors = Object.fromEntries(Object.entries(data.errors || {}).map(([k, v]) => [k.replace(/^detail\./, 'd.'), v[0]])); throw er; }
                 return data;
             };
             const clamp = v => Math.min(100, Math.max(0, Math.round(v * 100000) / 100000));
@@ -249,7 +377,7 @@
                 mallIds: @json($malls->pluck('id')->map(fn ($c) => (string) $c)->values()),
                 floorsByMall: @json($floors),
                 cpny: '', floor: '', map: null, pins: [], sel: null, pend: null, addMode: false,
-                zoom: 1, loading: false, busy: false, q: '', results: [], searching: false, dlg: null, editing: false, editOrig: null, staged: null, fs: false, drag: null,
+                zoom: 1, loading: false, busy: false, q: '', results: [], searching: false, dlg: null, editing: false, editOrig: null, staged: null, fs: false, drag: null, pan: null, panned: false, detailCache: {}, sheet: { open: false, tab: 'unit', loading: false, err: '', data: null, editing: false, saving: false, form: null, errors: {}, opts: {}, fold: {}, showEmpty: false },
 
                 get ready() { return !!(this.cpny && this.floor); },
                 init() {
@@ -287,6 +415,127 @@
                     this.busy = true;
                     try { await json(U.base + '/pin/' + p.eid, { method: 'PUT', json: { x: p.x, y: p.y, color: p.color } }); this.editing = false; this.editOrig = null; }
                     catch (e) { this.err(e); } finally { this.busy = false; }
+                },
+                /** Unit / tenant data of the selected pin: one request, shown in the right panel. */
+                get sheetPart() { const d = this.sheet.data; return d ? d[this.sheet.tab] : null; },
+                /** Rows of a section: the filled ones, or all of them on request. */
+                rowsOf(g) { return this.sheet.showEmpty ? g.rows : g.rows.filter(r => r[1] !== '-'); },
+                get emptyCount() { const part = this.sheet.data && this.sheet.data[this.sheet.tab]; return part ? part.groups.reduce((n, g) => n + g.rows.filter(r => r[1] === '-').length, 0) : 0; },
+                get canEditSheet() { return this.sheet.tab === 'unit' ? {{ ($canUnit ?? false) ? 'true' : 'false' }} : {{ ($canTenant ?? false) ? 'true' : 'false' }}; },
+                /** The detail of a pin is fetched once when the pin is selected (while the user reads the card); View Unit / View Tenant then open at once. */
+                fetchDetail(p) {
+                    const c = this.detailCache;
+                    if (!c[p.eid]) c[p.eid] = json(U.base + '/pin/' + p.eid + '/detail').catch(e => { delete c[p.eid]; throw e; });
+                    return c[p.eid];
+                },
+                async openSheet(tab) {
+                    const p = this.sel; if (!p) return;
+                    this.sheet = { open: true, tab, loading: true, err: '', data: null, editing: false, saving: false, form: null, errors: {}, opts: {}, fold: {}, showEmpty: false };
+                    await this.loadSheet(p, tab);
+                },
+                async loadSheet(p, tab, fresh = false) {
+                    try {
+                        if (fresh) delete this.detailCache[p.eid];
+                        const d = await this.fetchDetail(p);
+                        if (!this.sheet.open) return;
+                        this.sheet.data = d; this.sheet.tab = d[tab] ? tab : (tab === 'unit' ? 'tenant' : 'unit');
+                    } catch (e) { this.sheet.err = e.message; } finally { this.sheet.loading = false; }
+                },
+                /** Leaving a form with unsaved changes (other tab, closing the panel) asks first. */
+                async confirmDiscard(what) {
+                    if (!this.sheet.editing) return true;
+                    return this.ask({
+                        title: 'Leave editing?',
+                        msg: (this.sheetDirty ? 'You changed the ' + this.sheet.tab + ' data but did not save it. ' + what + ' will discard those changes.' : 'You are editing the ' + this.sheet.tab + ' data. ' + what + ' will close the edit form.'),
+                        ok: this.sheetDirty ? 'Discard' : 'Leave', danger: this.sheetDirty,
+                    });
+                },
+                async cancelEdit() { if (await this.confirmDiscard('Cancelling')) { this.sheet.editing = false; this.sheet.err = ''; } },
+                async switchTab(t) {
+                    if (this.sheet.saving || t === this.sheet.tab) return;
+                    if (!(await this.confirmDiscard('Switching to the ' + t + ' tab'))) return;
+                    this.sheet.tab = t; this.sheet.editing = false; this.sheet.err = '';
+                },
+                async requestClose() { if (this.sheet.saving) return; if (await this.confirmDiscard('Closing the panel')) this.closeSheet(); },
+                /** The editable fields: unit = name, type, area and the technical facilities; tenant = name, PIC, lessee and company. */
+                get editGroups() {
+                    const n = (k, label, o = {}) => ({ k, label, ...o });
+                    if (this.sheet.tab === 'unit') return [
+                        { title: 'Unit', hint: 'Mall, floor code and unit code come from IFCA and cannot be changed.', fields: [
+                            n('unitname', 'Unit name', { req: true }), n('floorname', 'Floor name', { req: true }), n('unittype', 'Unit type', { opts: 'types' }), n('unitsize', 'Area', { num: true, suf: 'm²' }),
+                        ] },
+                        { title: 'Electrical & air conditioning', fields: [
+                            n('d.electric_watt', 'Electric', { num: true, suf: 'watt' }), n('d.ac_type', 'AC type', { opts: 'acTypes' }), n('d.ac_count', 'AC count', { ph: 'e.g. 2' }),
+                            n('d.exhaust_cfm', 'Exhaust', { num: true, suf: 'CFM' }), n('d.fresh_air_cfm', 'Fresh air', { num: true, suf: 'CFM' }),
+                        ] },
+                        { title: 'Water & gas', fields: [
+                            n('d.dirty_water_points', 'Dirty water points', { num: true, suf: 'pts' }), n('d.dirty_water_inch', 'Dirty water pipe', { suf: 'inch' }),
+                            n('d.clean_water_inch', 'Clean water pipe', { suf: 'inch' }), n('d.gas_inch', 'Gas pipe', { suf: 'inch' }),
+                        ] },
+                        { title: 'Fire protection', fields: [
+                            n('d.sprinkler_points', 'Sprinkler', { num: true, suf: 'pts' }), n('d.smoke_detector_points', 'Smoke detector', { num: true, suf: 'pts' }),
+                            n('d.heat_detector_points', 'Heat detector', { num: true, suf: 'pts' }), n('d.hydrant_box_units', 'Hydrant box', { num: true, suf: 'units' }),
+                        ] },
+                        { title: 'Communication', fields: [n('d.phone_cable_lines', 'Phone cable', { num: true, suf: 'lines' }), n('d.cable_tufur', 'Cable')] },
+                    ];
+                    return [
+                        { title: 'Tenant', fields: [
+                            n('storename', 'Store name', { wide: true, req: true }), n('unittype', 'Type', { opts: 'ttypes' }), n('typestatus', 'Type status', { opts: 'tstatus' }),
+                            n('perusahaan', 'Company', { wide: true }), n('perusahaan_alamat', 'Company address', { wide: true, area: true }),
+                        ] },
+                        { title: 'Person in charge (PIC)', fields: [n('picname', 'Name', { req: true }), n('picphone', 'WhatsApp', { req: true, ph: '08…' }), n('picemail', 'Email', { wide: true })] },
+                        { title: 'Lessee (Penyewa)', fields: [n('lessee_name', 'Name'), n('lessee_phone', 'Phone'), n('lessee_email', 'Email'), n('lessee_contact', 'Contact person')] },
+                    ];
+                },
+                /** Choices of a dropdown field; Type Status follows the chosen Type, and the saved value stays selectable even if it is no longer listed. */
+                optsOf(f) {
+                    const form = this.sheet.form || {};
+                    let list = f.opts === 'tstatus' ? (U.typeStatuses[form.unittype] || []) : (this.sheet.opts[f.opts] || []);
+                    const cur = this.getF(f);
+                    return cur && !list.includes(cur) ? [cur, ...list] : list;
+                },
+                get sheetDirty() { return !!this.sheet.form && JSON.stringify(this.sheet.form) !== this.sheet.orig; },
+                getF(f) { const v = f.k.startsWith('d.') ? this.sheet.form.detail[f.k.slice(2)] : this.sheet.form[f.k]; return v ?? ''; },
+                setF(f, v) {
+                    if (f.k.startsWith('d.')) this.sheet.form.detail[f.k.slice(2)] = v; else this.sheet.form[f.k] = v;
+                    // a Type without Type Status choices, or a status of another Type, is cleared
+                    if (f.k === 'unittype' && this.sheet.tab === 'tenant' && !(U.typeStatuses[v] || []).includes(this.sheet.form.typestatus)) this.sheet.form.typestatus = '';
+                },
+                /** Edit opens at once: the form values and dropdown lists came with the detail. */
+                startEdit() {
+                    const e = this.sheet.data && this.sheet.data.edit && this.sheet.data.edit[this.sheet.tab]; if (!e) return;
+                    this.sheet.err = ''; this.sheet.errors = {};
+                    this.sheet.opts = e.opts; this.sheet.form = JSON.parse(JSON.stringify(e.form));
+                    this.sheet.orig = JSON.stringify(this.sheet.form); this.sheet.editing = true;
+                },
+                async saveSheet() {
+                    const d = this.sheet.data, f = this.sheet.form; if (!d || !f) return;
+                    this.sheet.saving = true; this.sheet.err = ''; this.sheet.errors = {};
+                    try {
+                        if (this.sheet.tab === 'unit') {
+                            await json(U.unit + '/' + d.unit_eid, { method: 'PUT', json: { unitname: f.unitname, floorname: f.floorname, unittype: f.unittype, unitsize: f.unitsize, detail: f.detail } });
+                        } else {
+                            // the tenant form is a full save: the fields not shown here are sent back as they are
+                            await json(U.tenantEdit + '/' + d.tenant_pk, { method: 'PUT', json: f });
+                            if (this.sel) this.sel.tenant = f.storename;
+                        }
+                        this.sheet.editing = false;
+                        await this.loadSheet(this.sel, this.sheet.tab, true);
+                        // the pin colour follows the tenant Type
+                        if (this.sel && this.sheet.data) this.sel.color = this.sheet.data.color;
+                    } catch (e) { this.sheet.err = e.message; this.sheet.errors = e.errors || {}; } finally { this.sheet.saving = false; }
+                },
+                closeSheet() { this.sheet.open = false; },
+                /** Rows of the Selected Pin card. */
+                get selRows() {
+                    const i = this.sel && this.sel.info; if (!i) return [];
+                    const d = v => v ? v.split('-').reverse().join('/') : '';
+                    const lease = i.lease_start || i.lease_end ? (d(i.lease_start) || '?') + ' – ' + (d(i.lease_end) || '?') : '';
+                    return [
+                        ['Area', i.area ? Number(i.area).toLocaleString('en-US') + ' m²' : ''],
+                        ['Unit type', i.unit_type], ['Type status', i.typestatus], ['Company', i.company],
+                        ['PIC', [i.picname, i.picphone].filter(Boolean).join(' · ')], ['Lease', lease],
+                    ].filter(r => r[1]);
                 },
                 hex(k) { return (this.colors.find(c => c.key === k) || { hex: '#64748b' }).hex; },
                 err(e) { alert(e.message || e); },
@@ -351,7 +600,38 @@
                     catch (e) { this.err(e); } finally { this.busy = false; }
                 },
 
-                zoomBy(d) { this.zoom = Math.min(4, Math.max(0.5, Math.round((this.zoom + d) * 100) / 100)); },
+                zoomBy(d) { this.zoom = Math.min(4, Math.max(0.1, Math.round((this.zoom + d) * 100) / 100)); },
+                /** Mouse wheel zooms towards the pointer, so the spot under the cursor stays where it is. */
+                wheelZoom(ev) {
+                    const vp = this.$refs.viewport, st = this.$refs.stage;
+                    // zoom by how far the wheel / fingers moved: a mouse notch (~100) is about 15%, a trackpad swipe sends many small steps; pinch (ctrlKey) is finer-grained
+                    const dy = ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaY;
+                    const old = this.zoom, next = Math.min(4, Math.max(0.1, Math.round(old * Math.exp(-dy * (ev.ctrlKey ? 0.01 : 0.0015)) * 1000) / 1000));
+                    if (!vp || !st || next === old) return;
+                    const r = vp.getBoundingClientRect(), cx = ev.clientX - r.left, cy = ev.clientY - r.top;
+                    const fx = (vp.scrollLeft + cx - st.offsetLeft) / st.offsetWidth, fy = (vp.scrollTop + cy) / st.offsetHeight;
+                    this.zoom = next;
+                    this.$nextTick(() => { vp.scrollLeft = fx * st.offsetWidth + st.offsetLeft - cx; vp.scrollTop = fy * st.offsetHeight - cy; });
+                },
+                /** Drag the empty plan to move around (not while adding a pin or editing one). */
+                panStart(ev) {
+                    if (ev.button !== 0 || this.addMode || this.editing || ev.target.closest('.mm-pin')) return;
+                    const vp = this.$refs.viewport;
+                    this.pan = { x: ev.clientX, y: ev.clientY, l: vp.scrollLeft, t: vp.scrollTop, moved: false, id: ev.pointerId };
+                },
+                panMove(ev) {
+                    if (!this.pan) return;
+                    const vp = this.$refs.viewport, dx = ev.clientX - this.pan.x, dy = ev.clientY - this.pan.y;
+                    if (!this.pan.moved) {
+                        if (Math.hypot(dx, dy) < 4) return;
+                        this.pan.moved = true; vp.setPointerCapture(this.pan.id);
+                    }
+                    vp.scrollLeft = this.pan.l - dx; vp.scrollTop = this.pan.t - dy;
+                },
+                panEnd() {
+                    if (this.pan && this.pan.moved) { this.panned = true; setTimeout(() => { this.panned = false; }, 0); }
+                    this.pan = null;
+                },
 
                 // add
                 toggleAdd() { this.addMode = !this.addMode; if (!this.addMode) this.cancelPend(); this.sel = null; },
@@ -360,7 +640,7 @@
                     return { x: clamp((ev.clientX - r.left) / r.width * 100), y: clamp((ev.clientY - r.top) / r.height * 100) };
                 },
                 stageClick(ev) {
-                    if (this.staged || this.editing) return;
+                    if (this.panned || this.staged || this.editing) return;
                     if (!this.addMode) { this.sel = null; return; }
                     const c = this.pct(ev);
                     this.pend = { ...c, tenant: null, color: 'VACANT' };
@@ -388,6 +668,7 @@
                 select(p, scroll) {
                     if (this.editing && (!this.sel || this.sel.eid !== p.eid)) return; // finish (Save / Cancel) the edit first
                     this.sel = p; this.cancelPend();
+                    if (@json(($canUnit ?? false) || ($canTenant ?? false))) this.fetchDetail(p).catch(() => {});
                     if (scroll) this.$nextTick(() => {
                         const vp = this.$refs.viewport, st = this.$refs.stage;
                         vp.scrollTo({ left: st.offsetWidth * p.x / 100 - vp.clientWidth / 2, top: st.offsetHeight * p.y / 100 - vp.clientHeight / 2, behavior: 'smooth' });

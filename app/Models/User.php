@@ -133,6 +133,18 @@ class User extends Authenticatable
         return ($this->roleIdsMemo ??= $this->roleIds())->contains($roleId);
     }
 
+    private ?array $screenMemo = null;
+
+    /** Can the user open the screen? Read from the access rights of the user's roles (sys_access_right, VIEW), not from role names in code. The primary admin can open every screen. */
+    public function canScreen(string $screenId, string $action = 'VIEW'): bool
+    {
+        if ($this->isPrimaryAdmin()) return true;
+        $this->screenMemo ??= \App\Models\SysAccessRight::whereIn('role_id', $this->roleIds())->where('status', 'A')->where('access_right', true)
+            ->get(['screen_id', 'access_name'])->map(fn ($r) => $r->screen_id . '|' . $r->access_name)->all();
+
+        return in_array($screenId . '|' . $action, $this->screenMemo, true);
+    }
+
     // Holding any of these roles gives the Project module (Teams, Projects,
     // Tasks). USERACCESS follows the same rules as PROJECTACCESS; the module
     // admin (PROADMINACCESS) is checked separately.

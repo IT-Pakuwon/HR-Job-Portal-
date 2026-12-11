@@ -75,7 +75,8 @@ class TsViolationLogController extends Controller
     {
         return TsTenantViolation::query()
             ->visibleTo()
-            ->leftJoin('mstenant', 'mstenant.id', '=', 'tr_tenantviolation.tenantid')
+            ->leftJoin('mstenant', 'mstenant.tenantid', '=', 'tr_tenantviolation.tenantid')
+            ->leftJoin('msunit as tu', 'tu.unitid', '=', 'mstenant.unitid')
             ->leftJoin('msfloor', 'msfloor.id', '=', 'tr_tenantviolation.floorid')
             ->leftJoin('mscategory', 'mscategory.id', '=', 'tr_tenantviolation.categoryid')
             ->select('tr_tenantviolation.*');
@@ -83,7 +84,7 @@ class TsViolationLogController extends Controller
 
     private function withNames($query)
     {
-        return $query->addSelect('mstenant.storename', 'mstenant.unit', 'mstenant.siteid as tenant_siteid', 'msfloor.floor as floor_name', 'mscategory.name as category_name');
+        return $query->addSelect('mstenant.storename', \App\Support\TenantUnit::selectName(), 'mstenant.siteid as tenant_siteid', 'msfloor.floor as floor_name', 'mscategory.name as category_name');
     }
 
     private function isCreator(TsTenantViolation $row): bool
@@ -125,7 +126,7 @@ class TsViolationLogController extends Controller
             'eid'          => Hashids::encode($r->id),
             'docnbr'       => (string) $r->docnbr,
             'date'        => substr((string) $r->violation_date, 0, 10),
-            'tenantid'     => (int) $r->tenantid,
+            'tenantid'     => (string) $r->tenantid,
             'tenant'       => $r->storename !== null ? $this->tenantLabel((new TsTenant())->forceFill(['storename' => $r->storename, 'unit' => $r->unit, 'siteid' => $r->tenant_siteid])) : '',
             'tenant_name'  => (string) $r->storename,
             'tenant_info'  => implode(' · ', array_filter([$r->unit ? 'Unit ' . $r->unit : null, $sites[$r->tenant_siteid] ?? $r->tenant_siteid])),
@@ -165,7 +166,7 @@ class TsViolationLogController extends Controller
         }
         if ($request->filled('search')) {
             $term = '%' . trim($request->search) . '%';
-            $q->where(fn ($w) => $w->where('tr_tenantviolation.docnbr', 'like', $term)->orWhere('mstenant.storename', 'like', $term)->orWhere('mstenant.unit', 'like', $term)
+            $q->where(fn ($w) => $w->where('tr_tenantviolation.docnbr', 'like', $term)->orWhere('mstenant.storename', 'like', $term)->orWhereRaw(\App\Support\TenantUnit::NAME_SQL.' like ?', [$term])
                 ->orWhere('mscategory.name', 'like', $term)->orWhere('tr_tenantviolation.remarks', 'like', $term)
                 ->orWhere('tr_tenantviolation.created_user', 'like', $term));
         }
@@ -242,7 +243,7 @@ class TsViolationLogController extends Controller
     {
         $data = $request->validate([
             'date'          => 'required|date_format:Y-m-d',
-            'tenantid'      => 'required|integer',
+            'tenantid'      => 'required|string|max:20',
             'floorid'       => 'nullable|integer',
             'categoryid'    => 'required|integer',
             'take_action'   => 'required|in:' . implode(',', array_keys(TsTenantViolation::ACTIONS)),
@@ -262,8 +263,8 @@ class TsViolationLogController extends Controller
         ]);
 
         // a tenant, floor or category already saved on the entry stays valid even if it was retired since
-        $sameTenant = $row && (int) $row->tenantid === (int) $data['tenantid'];
-        $tenant = $sameTenant ? TsTenant::query()->find($data['tenantid']) : $this->tenants()->find($data['tenantid']);
+        $sameTenant = $row && (string) $row->tenantid === (string) $data['tenantid'];
+        $tenant = $sameTenant ? TsTenant::query()->where('tenantid', $data['tenantid'])->first() : $this->tenants()->where('tenantid', $data['tenantid'])->first();
         abort_if(! $sameTenant && ! $tenant, 422, 'Tenant tersebut di luar akses Anda.');
 
         $floorId = $data['floorid'] ?? null;

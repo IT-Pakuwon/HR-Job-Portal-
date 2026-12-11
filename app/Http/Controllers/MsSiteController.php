@@ -16,6 +16,26 @@ class MsSiteController extends Controller
         return \Illuminate\Validation\Rule::unique('pgsql.ms_site', 'tenancy_site_id')->where('status', 'A')->ignore($ignoreId);
     }
 
+    /**
+     * mssite.cpny_id is the copy of the company that WPS reads from dbtenancy (it cannot reach Purchasing).
+     * The tenancy site this site points to gets this site's company; a site that lost the link loses the company.
+     */
+    private function syncTenancySite(?string $oldCode, $row): void
+    {
+        try {
+            $new = $row->tenancy_site_id ? trim($row->tenancy_site_id) : null;
+            $db = DB::connection('mysql5');
+            if ($oldCode && $oldCode !== $new) {
+                $db->table('mssite')->where('siteid', $oldCode)->update(['cpny_id' => null]);
+            }
+            if ($new) {
+                $db->table('mssite')->where('siteid', $new)->update(['cpny_id' => trim($row->cpny_id)]);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('mssite.cpny_id could not be synced', ['err' => $e->getMessage()]);
+        }
+    }
+
     public function json()
     {
         $rows = MsSite::select([
@@ -99,6 +119,7 @@ class MsSiteController extends Controller
             ]);
 
             DB::commit();
+            $this->syncTenancySite(null, $row);
 
             return response()->json([
                 'success' => true,
@@ -171,6 +192,7 @@ class MsSiteController extends Controller
             $updatedBy = $user->username ?? 'system';
 
             $company = MsCompany::where('cpny_id', $request->cpny_id)->first();
+            $oldTenancySite = $row->tenancy_site_id ? trim($row->tenancy_site_id) : null;
 
             $row->update([
                 'cpny_id' => trim($request->cpny_id),
@@ -194,6 +216,7 @@ class MsSiteController extends Controller
             ]);
 
             DB::commit();
+            $this->syncTenancySite($oldTenancySite, $row->fresh());
 
             return response()->json([
                 'success' => true,

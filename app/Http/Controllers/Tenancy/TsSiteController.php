@@ -33,17 +33,13 @@ class TsSiteController extends Controller
     public function json()
     {
         $sites = TsSite::with('company:id,companyname')
-            ->select(['id', 'siteid', 'sitename', 'sitetype', 'companyid', 'status'])
+            ->select(['id', 'siteid', 'sitename', 'sitetype', 'companyid', 'cpny_id', 'status'])
             ->orderByDesc('id')
             ->get();
 
-        $linked = $this->linkedSites();
+        // the company code is the copy on mssite itself (kept in sync from the Purchasing site master)
         $names = $this->iamCompanyNames();
-        $sites->each(function ($site) use ($linked, $names) {
-            $cpny = $linked[$site->siteid]->cpny_id ?? null;
-            $site->setAttribute('cpny_id', $cpny);
-            $site->setAttribute('cpny_name', $cpny ? ($names[$cpny] ?? $cpny) : null);
-        });
+        $sites->each(fn ($site) => $site->setAttribute('cpny_name', $site->cpny_id ? ($names[$site->cpny_id] ?? $site->cpny_id) : null));
 
         return response()->json(['data' => $sites]);
     }
@@ -70,6 +66,7 @@ class TsSiteController extends Controller
                 'sitename'            => $request->sitename,
                 'sitetype'            => $request->sitetype,
                 'companyid'           => $this->legacyCompanyId($this->cpnyOfSite((int) $request->ms_site_id), null),
+                'cpny_id'             => trim($this->cpnyOfSite((int) $request->ms_site_id)),
                 'sitecompanyname'     => $request->sitecompanyname ?: ($this->iamCompanyNames()[$this->cpnyOfSite((int) $request->ms_site_id)] ?? null),
                 'siteaddress'         => $request->siteaddress,
                 'sitephone'           => $request->sitephone,
@@ -137,6 +134,7 @@ class TsSiteController extends Controller
                 'sitename'            => $request->sitename,
                 'sitetype'            => $request->sitetype,
                 'companyid'           => $this->legacyCompanyId($this->cpnyOfSite((int) $request->ms_site_id), $site->companyid),
+                'cpny_id'             => trim($this->cpnyOfSite((int) $request->ms_site_id)),
                 'sitecompanyname'     => $request->sitecompanyname ?: ($this->iamCompanyNames()[$this->cpnyOfSite((int) $request->ms_site_id)] ?? null),
                 'siteaddress'         => $request->siteaddress,
                 'sitephone'           => $request->sitephone,
@@ -158,10 +156,12 @@ class TsSiteController extends Controller
         }
     }
 
-    /** Active sites of the Purchasing site master (ms_site) for the Site form's "Site" dropdown. */
+    /** Active mall sites of the Purchasing site master (ms_site, ticked Fit Out) for the Site form's "Site" dropdown; offices and hotels are not tenancy sites. A site that is already linked stays listed. */
     public function purchasingSites()
     {
-        return response()->json(['data' => DB::connection('pgsql')->table('ms_site')->where('status', 'A')->orderBy('cpny_id')->orderBy('siteid')->get(['id', 'cpny_id', 'siteid', 'site_name'])]);
+        return response()->json(['data' => DB::connection('pgsql')->table('ms_site')->where('status', 'A')
+            ->where(fn ($q) => $q->where('site_fitout', true)->orWhereNotNull('tenancy_site_id'))
+            ->orderBy('cpny_id')->orderBy('siteid')->get(['id', 'cpny_id', 'siteid', 'site_name'])]);
     }
 
     /** tenancy site id => the ms_site row linked to it (ms_site.tenancy_site_id). */

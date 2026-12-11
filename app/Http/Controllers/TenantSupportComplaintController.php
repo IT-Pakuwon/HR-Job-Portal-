@@ -37,7 +37,8 @@ class TenantSupportComplaintController extends Controller
     {
         $q = DB::connection('mysql5')->table('tr_complaint as c')
             ->leftJoin('mssite as s', 's.siteid', '=', 'c.siteid')
-            ->leftJoin('mstenant as t', 't.id', '=', 'c.tenantid')
+            ->leftJoin('mstenant as t', 't.tenantid', '=', 'c.tenantid')
+            ->leftJoin('msunit as tu', 'tu.unitid', '=', 't.unitid')
             ->leftJoin('mstenantcompany as tc', 'tc.id', '=', 't.tenantcompanyid')
             ->leftJoin('msfloor as f', 'f.id', '=', 'c.floorid')
             ->leftJoin('mscategory as k', 'k.id', '=', 'c.categoryid');
@@ -82,7 +83,7 @@ class TenantSupportComplaintController extends Controller
 
     private function cols(): array
     {
-        return ['c.id', 'c.complaintnbr', 'c.complaintdate', 'c.siteid', 's.sitename', 't.storename', 'tc.tenantcompanyname', 't.unit',
+        return ['c.id', 'c.complaintnbr', 'c.complaintdate', 'c.siteid', 's.sitename', 't.storename', 'tc.tenantcompanyname', \App\Support\TenantUnit::selectName(),
             'f.floor', 'c.categoryid', 'k.name as category', 'c.description', 'c.action', 'c.woid', 'c.status', 'c.created_user', 'c.resolved_date'];
     }
 
@@ -419,7 +420,7 @@ class TenantSupportComplaintController extends Controller
 
         $c = (new self)->base()->where('c.id', $id)->whereIn('c.status', ['C', 'P'])
             ->whereNotExists(fn ($q) => $q->from('tr_complaint_activity as a')->whereColumn('a.complaintnbr', 'c.complaintnbr')->where('a.status', 'W'))
-            ->first(['c.complaintnbr', 'c.siteid', 'c.description', 'k.name as category', 't.storename', 't.unit', 'f.floor', 's.sitename']);
+            ->first(['c.complaintnbr', 'c.siteid', 'c.description', 'k.name as category', 't.storename', \App\Support\TenantUnit::selectName(), 'f.floor', 's.sitename']);
         if (! $c) return null;
 
         $text = "Complaint {$c->complaintnbr}" . ($c->category ? " ({$c->category})" : '') . "\n"
@@ -515,7 +516,7 @@ class TenantSupportComplaintController extends Controller
         $rows = (new self)->base()
             ->join('tr_complaint_activity as a', fn ($j) => $j->on('a.complaintnbr', '=', 'c.complaintnbr')->where('a.status', 'W'))
             ->orderByDesc('a.created_datetime')->orderByDesc('a.id')
-            ->get(['c.complaintnbr', 'c.complaintdate', 'c.status as complaint_status', 's.sitename', 't.storename', 't.unit', 'k.name as category',
+            ->get(['c.complaintnbr', 'c.complaintdate', 'c.status as complaint_status', 's.sitename', 't.storename', \App\Support\TenantUnit::selectName(), 'k.name as category',
                 'c.description', 'a.activity_description', 'a.created_name', 'a.created_user', 'a.created_datetime']);
 
         $woIds = $rows->map(fn ($r) => preg_match('/WO\d+/i', (string) $r->activity_description, $m) ? strtoupper($m[0]) : null)->all();

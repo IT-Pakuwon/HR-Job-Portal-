@@ -82,6 +82,10 @@
             const response = await fetch(fileUrl, { headers: { Accept: 'application/json' } });
 
             if (response.status === 410) return fail('This link has expired. Close this tab and open the file again from the document.');
+            if (response.status === 403) {
+                const info = await response.json().catch(() => ({}));
+                return fail('Storage refused this link (' + (info.code || 'no access') + '). Reload the document page and open the file again; if it still fails, tell IT this code.');
+            }
             if (response.status === 401) return fail('Your session has ended. Sign in again, then reopen the file.');
             if (response.status === 404) return fail('The file was not found in storage.');
             if (!response.ok) return fail('The file could not be downloaded (error ' + response.status + ').');

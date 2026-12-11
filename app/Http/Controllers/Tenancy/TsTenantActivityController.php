@@ -72,7 +72,8 @@ class TsTenantActivityController extends Controller
     {
         return TsTenantActivity::query()
             ->visibleTo()
-            ->leftJoin('mstenant', 'mstenant.id', '=', 'tr_tenantactivity.tenantid')
+            ->leftJoin('mstenant', 'mstenant.tenantid', '=', 'tr_tenantactivity.tenantid')
+            ->leftJoin('msunit as tu', 'tu.unitid', '=', 'mstenant.unitid')
             ->leftJoin('msfloor', 'msfloor.id', '=', 'tr_tenantactivity.floorid')
             ->leftJoin('mscategory', 'mscategory.id', '=', 'tr_tenantactivity.activitytypeid')
             ->select('tr_tenantactivity.*');
@@ -80,7 +81,7 @@ class TsTenantActivityController extends Controller
 
     private function withNames($query)
     {
-        return $query->addSelect('mstenant.storename', 'mstenant.unit', 'mstenant.siteid as tenant_siteid', 'msfloor.floor as floor_name', 'mscategory.name as type_name');
+        return $query->addSelect('mstenant.storename', \App\Support\TenantUnit::selectName(), 'mstenant.siteid as tenant_siteid', 'msfloor.floor as floor_name', 'mscategory.name as type_name');
     }
 
     private function isCreator(TsTenantActivity $row): bool
@@ -109,7 +110,7 @@ class TsTenantActivityController extends Controller
             'start_date'       => substr((string) $r->start_date, 0, 10),
             'end_date'         => substr((string) $r->end_date, 0, 10),
             'dates'            => $dates[$r->id] ?? [],
-            'tenantid'         => (int) $r->tenantid,
+            'tenantid'         => (string) $r->tenantid,
             'tenant'           => $r->storename !== null ? $this->tenantLabel((new TsTenant())->forceFill(['storename' => $r->storename, 'unit' => $r->unit, 'siteid' => $r->tenant_siteid])) : '',
             'tenant_name'      => (string) $r->storename,
             'tenant_info'      => implode(' · ', array_filter([$r->unit ? 'Unit ' . $r->unit : null, $sites[$r->tenant_siteid] ?? $r->tenant_siteid])),
@@ -160,7 +161,7 @@ class TsTenantActivityController extends Controller
         }
         if ($request->filled('search')) {
             $term = '%' . trim($request->search) . '%';
-            $q->where(fn ($w) => $w->where('tr_tenantactivity.docnbr', 'like', $term)->orWhere('mstenant.storename', 'like', $term)->orWhere('mstenant.unit', 'like', $term)
+            $q->where(fn ($w) => $w->where('tr_tenantactivity.docnbr', 'like', $term)->orWhere('mstenant.storename', 'like', $term)->orWhereRaw(\App\Support\TenantUnit::NAME_SQL.' like ?', [$term])
                 ->orWhere('mscategory.name', 'like', $term)->orWhere('tr_tenantactivity.description', 'like', $term)
                 ->orWhere('tr_tenantactivity.remarks', 'like', $term)->orWhere('tr_tenantactivity.created_user', 'like', $term));
         }
@@ -237,7 +238,7 @@ class TsTenantActivityController extends Controller
             'end_date'       => 'required_if:date_mode,R|nullable|date_format:Y-m-d|after_or_equal:start_date',
             'dates'          => 'required_if:date_mode,S|nullable|array|max:100',
             'dates.*'        => 'date_format:Y-m-d|distinct',
-            'tenantid'       => 'required|integer',
+            'tenantid'       => 'required|string|max:20',
             'floorid'        => 'nullable|integer',
             'activitytypeid' => 'required|integer',
             'description'    => 'nullable|string|max:5000',
@@ -260,7 +261,7 @@ class TsTenantActivityController extends Controller
 
         // a tenant, floor or type already saved on the entry stays valid even if it was retired since
         abort_if(
-            (int) $row?->tenantid !== (int) $data['tenantid'] && ! $this->tenants()->where('id', $data['tenantid'])->exists(),
+            (string) $row?->tenantid !== (string) $data['tenantid'] && ! $this->tenants()->where('tenantid', $data['tenantid'])->exists(),
             422,
             'Tenant tersebut di luar akses Anda.'
         );

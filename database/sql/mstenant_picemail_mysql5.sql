@@ -1,0 +1,1 @@
+ALTER TABLE mstenant ADD COLUMN IF NOT EXISTS picemail VARCHAR(150) NULL AFTER picphone;

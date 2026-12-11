@@ -32,21 +32,31 @@ class TsTenantBlastController extends Controller
     }
 
     /** Everything the compose screen picks from. */
+    /** Contacts kept on the tenant itself are offered next to the correspondent types, under negative ids. */
+    private const PIC_ID = -1;
+    private const LESSEE_ID = -2;
+    private const TENANT_CONTACTS = [
+        self::PIC_ID    => ['PIC', 'picname', 'picemail'],
+        self::LESSEE_ID => ['Lessee (Penyewa)', 'lessee_name', 'lessee_email'],
+    ];
+
     public function recipients()
     {
         $this->authorizeBlast();
 
         $rows = $this->correspondents()
             ->orderBy('t.storename')
-            ->get(['c.tenantid', 't.storename', 'l.locationname', 't.unit', 'c.categoryid', 'k.name as type', 'c.name', 'c.email']);
+            ->get(['c.tenantid', 't.storename', 'tu.floorname', \App\Support\TenantUnit::selectName(), 'c.categoryid', 'k.name as type', 'c.name', 'c.email'])
+            ->concat($this->tenantContacts(array_keys(self::TENANT_CONTACTS)));
 
         // active types, plus retired ones somebody still has
         $types = TsCategory::where('type', TsTenantCorrespondent::TYPE_CATEGORY)
             ->where(fn ($q) => $q->where('status', 'A')->orWhereIn('id', $rows->pluck('categoryid')->unique()->all()))
             ->orderBy('id')
             ->get(['id', 'name']);
+        $types = collect(self::TENANT_CONTACTS)->map(fn ($c, $id) => (object) ['id' => $id, 'name' => $c[0]])->values()->concat($types)->values();
 
-        $activeTenants = TsTenant::where('status', 'A')
+        $activeTenants = TsTenant::notFuture()->where('status', 'A')
             ->when(TenantRelationScope::siteIds() !== null, fn ($q) => $q->whereIn('siteid', TenantRelationScope::siteIds()))
             ->count();
 
@@ -106,7 +116,7 @@ class TsTenantBlastController extends Controller
         $data = $this->message($request) + $request->validate([
             'scope'       => 'required|in:all,selected',
             'tenantids'   => 'nullable|array',
-            'tenantids.*' => 'integer',
+            'tenantids.*' => 'string|max:20',
             'typeids'     => 'nullable|array',
             'typeids.*'   => 'integer',
             'excluded'    => 'nullable|array',
@@ -128,6 +138,7 @@ class TsTenantBlastController extends Controller
                 ->when($data['scope'] === 'selected', fn ($q) => $q->whereIn('c.tenantid', $tenantIds))
                 ->orderBy('t.storename')
                 ->get(['t.storename', 'c.name', 'c.email'])
+                ->concat($this->tenantContacts($typeIds, $data['scope'] === 'selected' ? $tenantIds : null))
             : collect();
 
         // one email per address, even when it stands for several tenants or roles
@@ -155,7 +166,8 @@ class TsTenantBlastController extends Controller
             ->concat($cc->map(fn ($email) => $row('CC', $email)));
 
         $db = DB::connection('mysql5');
-        $typeNames = $rows->isEmpty() ? '' : TsCategory::whereIn('id', $typeIds)->orderBy('id')->pluck('name')->implode(', ');
+        $typeNames = $rows->isEmpty() ? '' : collect(self::TENANT_CONTACTS)->only($typeIds)->pluck(0)
+            ->concat(TsCategory::whereIn('id', $typeIds)->orderBy('id')->pluck('name'))->implode(', ');
 
         $id = $db->transaction(function () use ($db, $data, $recipients, $typeNames) {
             $id = $db->table('trtenantblast')->insertGetId([
@@ -242,15 +254,48 @@ class TsTenantBlastController extends Controller
         return $blast;
     }
 
+    /**
+     * The PIC / Lessee of active tenants on the sites the user may see, shaped like a correspondent row.
+     * @param int[] $ids PIC_ID and/or LESSEE_ID (other ids are ignored)
+     * @param int[]|null $tenantIds only these tenants
+     */
+    private function tenantContacts(array $ids, ?array $tenantIds = null)
+    {
+        $sites = TenantRelationScope::siteIds();
+        $rows = collect();
+
+        foreach (self::TENANT_CONTACTS as $id => [$label, $nameColumn, $emailColumn]) {
+            if (! in_array($id, $ids, true)) continue;
+
+            $rows = $rows->concat(DB::connection('mysql5')->table('mstenant as t')
+                ->leftJoin('msunit as tu', 'tu.unitid', '=', 't.unitid')
+                ->where('t.status', 'A')
+                ->whereRaw("coalesce(t.unittype, '') <> ?", [TsTenant::FUTURE_TYPE])
+                ->whereRaw("trim(coalesce(t.{$emailColumn}, '')) <> ''")
+                ->when($sites !== null, fn ($q) => $q->whereIn('t.siteid', $sites))
+                ->when($tenantIds !== null, fn ($q) => $q->whereIn('t.tenantid', $tenantIds))
+                ->orderBy('t.storename')
+                ->get(['t.tenantid as tenantid', 't.storename', 'tu.floorname', \App\Support\TenantUnit::selectName(), "t.{$nameColumn} as name", "t.{$emailColumn} as email"])
+                ->map(function ($r) use ($id, $label) {
+                    $r->categoryid = $id;
+                    $r->type = $label;
+
+                    return $r;
+                }));
+        }
+
+        return $rows;
+    }
+
     /** Active correspondents of active tenants on the sites the user may see. */
     private function correspondents()
     {
         $sites = TenantRelationScope::siteIds();
 
         return DB::connection('mysql5')->table('mstenantcorrespondent as c')
-            ->join('mstenant as t', 't.id', '=', 'c.tenantid')
+            ->join('mstenant as t', 't.tenantid', '=', 'c.tenantid')
             ->join('mscategory as k', 'k.id', '=', 'c.categoryid')
-            ->leftJoin('mslocation as l', 'l.id', '=', 't.locationid')
+            ->leftJoin('msunit as tu', 'tu.unitid', '=', 't.unitid')
             ->where('c.status', 'A')
             ->where('t.status', 'A')
             ->when($sites !== null, fn ($q) => $q->whereIn('t.siteid', $sites));

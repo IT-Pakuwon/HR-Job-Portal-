@@ -20,7 +20,7 @@ class TsUserTenant extends Model
 
     public function tenant()
     {
-        return $this->belongsTo(TsTenant::class, 'tenantid');
+        return $this->belongsTo(TsTenant::class, 'tenantid', 'tenantid');
     }
 
     public function user()

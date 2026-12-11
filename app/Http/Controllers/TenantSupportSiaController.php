@@ -334,6 +334,7 @@ class TenantSupportSiaController extends Controller
     {
         $this->authorizeSia();
         $sia = $this->siaFindOrFail($eid);
+        abort_unless(in_array($sia->status, ['C', 'E'], true), 403, 'A permit can only be printed for a completed document.');
         $db  = $this->siaDb();
 
         // Live approval steps only (cancelled "L" rows and rounds voided by a revise are left out).

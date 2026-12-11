@@ -12,7 +12,7 @@ trait PicksTenants
 {
     private function tenants()
     {
-        return TsTenant::query()->whereIn('siteid', $this->ownSiteIds());
+        return TsTenant::query()->notFuture()->whereIn('siteid', $this->ownSiteIds());
     }
 
     private function tenantLabel(TsTenant $t): string
@@ -40,14 +40,15 @@ trait PicksTenants
             ->where('storename', '<>', '') // a row without a store name cannot be told apart
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('storename', 'like', $like)
-                ->orWhere('unit', 'like', $like)
+                ->orWhere(fn ($u) => $u->unitMatches($like))
                 ->orWhereIn('tenantcompanyid', TsTenantCompany::query()->select('id')->where('tenantcompanyname', 'like', $like))
                 ->orWhereIn('siteid', TsSite::query()->select('siteid')->where('sitename', 'like', $like))))
             ->orderBy('storename')
             ->orderBy('id')
             ->skip(($page - 1) * 30)
             ->take(31) // one extra tells whether there is a next page
-            ->get(['id', 'storename', 'unit', 'siteid', 'tenantcompanyid', 'floorid']);
+            ->get(['id', 'tenantid', 'storename', 'unitid', 'siteid', 'tenantcompanyid']);
+        TsTenant::primeUnits($tenants);
 
         $shown = $tenants->take(30);
         $sites = TsSite::query()->pluck('sitename', 'siteid');
@@ -56,7 +57,7 @@ trait PicksTenants
             ->pluck('tenantcompanyname', 'id');
 
         $results = $shown->map(fn (TsTenant $t) => [
-            'id'      => $t->id,
+            'id'      => $t->tenantid,
             'text'    => $this->tenantLabel($t),
             'meta'    => implode(' · ', array_filter([$sites[$t->siteid] ?? $t->siteid, $companies[$t->tenantcompanyid] ?? null])),
             'floorid' => $t->floorid ? (int) $t->floorid : null,

@@ -68,7 +68,7 @@ class TenantRelationDashboardController extends Controller
 
         if (($search = $this->input($request, 'search')) !== '') {
             $t = '%' . $search . '%';
-            $q->where(fn ($w) => $w->where('c.complaintnbr', 'like', $t)->orWhere('t.storename', 'like', $t)->orWhere('t.unit', 'like', $t)
+            $q->where(fn ($w) => $w->where('c.complaintnbr', 'like', $t)->orWhere('t.storename', 'like', $t)->orWhereRaw(\App\Support\TenantUnit::NAME_SQL.' like ?', [$t])
                 ->orWhere('c.description', 'like', $t)->orWhere('k.name', 'like', $t));
         }
 
@@ -77,7 +77,7 @@ class TenantRelationDashboardController extends Controller
 
         // the longest-waiting first: that is what needs chasing
         $rows = $q->orderBy('c.complaintdate')->orderBy('c.id')->forPage($page, $perPage)->get([
-            'c.id', 'c.complaintnbr', 'c.complaintdate', 'c.siteid', 's.sitename', 't.storename', 't.unit', 'f.floor',
+            'c.id', 'c.complaintnbr', 'c.complaintdate', 'c.siteid', 's.sitename', 't.storename', \App\Support\TenantUnit::selectName(), 'f.floor',
             'k.name as category', 'c.description', 'c.status',
         ]);
 
@@ -129,8 +129,9 @@ class TenantRelationDashboardController extends Controller
             $events = $events->filter(fn ($e) => $e['from'] <= $limit);
         }
 
-        $tenants = TsTenant::query()->whereIn('id', $events->pluck('event.tenantid')->filter()->unique()->values())
-            ->get(['id', 'storename', 'unit', 'siteid'])->keyBy('id');
+        $tenants = TsTenant::query()->whereIn('tenantid', $events->pluck('event.tenantid')->filter()->unique()->values())
+            ->get(['id', 'tenantid', 'storename', 'unitid', 'siteid'])->keyBy('tenantid');
+        \App\Models\Tenancy\TsTenant::primeUnits($tenants);
         $tenantName = function (TsTenantEvent $e) use ($tenants) {
             if ($e->all_tenant_sites) {
                 return TsTenantEvent::allTenantLabel($e->all_tenant_sites);
@@ -228,7 +229,8 @@ class TenantRelationDashboardController extends Controller
     {
         $q = DB::connection(self::CONN)->table('tr_complaint as c')
             ->leftJoin('mssite as s', 's.siteid', '=', 'c.siteid')
-            ->leftJoin('mstenant as t', 't.id', '=', 'c.tenantid')
+            ->leftJoin('mstenant as t', 't.tenantid', '=', 'c.tenantid')
+            ->leftJoin('msunit as tu', 'tu.unitid', '=', 't.unitid')
             ->leftJoin('msfloor as f', 'f.id', '=', 'c.floorid')
             ->leftJoin('mscategory as k', 'k.id', '=', 'c.categoryid')
             ->whereIn('c.status', array_keys(self::COMPLAINT_OPEN));

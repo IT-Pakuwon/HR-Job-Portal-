@@ -361,7 +361,7 @@ class ApprovalDashboardController extends Controller
                         DB::connection('mysql5')
                             ->table("{$docTable} as d")
                             ->leftJoin('mscompany as c', 'c.id', '=', 'd.companyid')
-                            ->leftJoin('mstenant as tn', 'tn.id', '=', 'd.tenantid')
+                            ->leftJoin('mstenant as tn', 'tn.tenantid', '=', 'd.tenantid')
                             ->leftJoinSub($deptNames, 'dp', function ($j) {
                                 $j->on('dp.departmentid', '=', 'd.departmentid')->on('dp.siteid', '=', 'd.siteid');
                             })

@@ -314,6 +314,7 @@ class TenantSupportSimkbController extends Controller
     {
         $this->authorizeSimkb();
         $simkb = $this->simkbFindOrFail($eid);
+        abort_unless(in_array($simkb->status, ['C', 'E'], true), 403, 'A permit can only be printed for a completed document.');
         $db    = $this->simkbDb();
 
         // the view has no workdescription_keluar column

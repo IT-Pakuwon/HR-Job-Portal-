@@ -30,6 +30,7 @@ class TsMallMapController extends Controller
         'OPERATIONAL' => ['Operational', '#16a34a'],
         'PULLOUT'     => ['Pull Out', '#ec4899'],
         'RENOVASI'    => ['Renovasi', '#f97316'],
+        'FUTURE'      => ['Future Tenant', '#3b82f6'],
     ];
 
     private function authorizeMap(): void
@@ -134,7 +135,12 @@ class TsMallMapController extends Controller
         $this->authorizeMap();
         $malls = $this->malls();
 
+        $user = Auth::user();
+
         return view('pages.tenancy.mall-map', [
+            // View Unit / View Tenant on the pin card follow the Master Data tab screens (access from the role)
+            'canUnit'   => (bool) $user?->canScreen('TSMASTERUNIT'),
+            'canTenant' => (bool) $user?->canScreen('TSMASTERTENANT'),
             'malls'  => $malls,
             'floors' => $malls->mapWithKeys(fn ($m) => [$m->id => $this->floorsOf($m)->map(fn ($f) => ['id' => (string) $f->id, 'name' => $f->location_name])->values()]),
             'colors' => collect(self::COLORS)->map(fn ($c, $k) => ['key' => $k, 'label' => $c[0], 'hex' => $c[1]])->values(),
@@ -159,7 +165,9 @@ class TsMallMapController extends Controller
         }
 
         $pins = $this->db()->table('ms_mall_map_pin')->where('map_id', $map->id)->where('status', 'A')->orderBy('id')->get();
-        $tenants = TsTenant::query()->whereIn('id', $pins->pluck('tenant_id'))->get(['id', 'storename', 'unit', 'siteid', 'unittype', 'typestatus'])->keyBy('id');
+        $tenants = TsTenant::query()->whereIn('tenantid', $pins->pluck('tenant_id'))->get(['id', 'tenantid', 'storename', 'unitid', 'siteid', 'status', 'unittype', 'typestatus', 'perusahaan', 'picname', 'picphone', 'is_warned'])->keyBy('tenantid');
+        TsTenant::primeUnits($tenants);
+        $leases = $this->leases($tenants->pluck('tenantid')->all());
 
         return [
             'map' => [
@@ -171,12 +179,14 @@ class TsMallMapController extends Controller
             ],
             'pins' => $pins->map(fn ($p) => [
                 'eid'       => Hashids::encode($p->id),
-                'tenantid'  => (int) $p->tenant_id,
+                'tenantid'  => (string) $p->tenant_id,
                 'tenant'    => $tenants[$p->tenant_id]->storename ?? '(tenant deleted)',
                 'unit'      => $tenants[$p->tenant_id]->unit ?? '',
                 'x'         => (float) $p->pos_x,
                 'y'         => (float) $p->pos_y,
-                'color'     => $p->color,
+                // the colour follows the tenant's current status (the stored colour is only a fallback)
+                'color'     => isset($tenants[$p->tenant_id]) ? $this->suggestColor($tenants[$p->tenant_id]) : $p->color,
+                'info'      => isset($tenants[$p->tenant_id]) ? $this->pinInfo($tenants[$p->tenant_id], $leases) : null,
             ])->values(),
         ];
     }
@@ -238,6 +248,7 @@ class TsMallMapController extends Controller
         $this->authorizeMap();
         $map = $this->mapByEid($eid);
         $stamp = ['status' => 'X', 'deleted_by' => Auth::user()->username, 'deleted_at' => now()];
+        foreach ($this->db()->table('ms_mall_map_pin')->where('map_id', $map->id)->where('status', 'A')->pluck('tenant_id') as $tid) $this->syncUnitPosition((string) $tid, null, null);
         $this->db()->table('ms_mall_map_pin')->where('map_id', $map->id)->where('status', 'A')->update($stamp);
         $this->db()->table('ms_mall_map')->where('id', $map->id)->update($stamp);
         $this->gcsDelete($map->image_path);
@@ -255,18 +266,19 @@ class TsMallMapController extends Controller
         $map = $this->mapRow((int) $mall->id, (int) $request->query('floor_id'));
         $taken = $map ? $this->db()->table('ms_mall_map_pin')->where('map_id', $map->id)->where('status', 'A')->pluck('tenant_id')->all() : [];
 
-        $tenants = TsTenant::query()
+        $tenants = TsTenant::query()->notFuture()
             ->whereIn('siteid', $sites ?: ['-'])
             ->where('status', '<>', 'X')
             ->where('storename', '<>', '')
-            ->when($taken, fn ($q) => $q->whereNotIn('id', $taken))
-            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('storename', 'like', "%$term%")->orWhere('unit', 'like', "%$term%")))
+            ->when($taken, fn ($q) => $q->whereNotIn('tenantid', $taken))
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('storename', 'like', "%$term%")->orWhere(fn ($u) => $u->unitMatches("%$term%"))))
             ->orderBy('storename')->orderBy('id')
             ->limit(40)
-            ->get(['id', 'storename', 'unit', 'status', 'unittype', 'typestatus']);
+            ->get(['id', 'tenantid', 'storename', 'unitid', 'status', 'unittype', 'typestatus']);
+        TsTenant::primeUnits($tenants);
 
         return response()->json($tenants->map(fn (TsTenant $t) => [
-            'id'    => $t->id,
+            'id'    => $t->tenantid,
             'text'  => $t->storename . ($t->unit ? ' - ' . $t->unit : ''),
             'color' => $this->suggestColor($t),
         ])->values());
@@ -278,12 +290,10 @@ class TsMallMapController extends Controller
         $type = (string) $t->unittype;
         $sub = (string) $t->typestatus;
 
-        if ($t->status === 'V' || $type === TsTenant::VACANT_TYPE) {
-            return $sub === 'Pullout' ? 'PULLOUT' : 'VACANT';
-        }
-        if ($type === TsTenant::FIT_OUT_TYPE) {
-            return $sub === 'Renovasi' ? 'RENOVASI' : 'FITOUT';
-        }
+        if ($type === TsTenant::PULL_OUT_TYPE) return 'PULLOUT';
+        if ($t->status === 'V' || $type === TsTenant::VACANT_TYPE) return 'VACANT';
+        if ($type === TsTenant::RENOVASI_TYPE) return 'RENOVASI';
+        if ($type === TsTenant::FIT_OUT_TYPE) return 'FITOUT';
 
         return 'OPERATIONAL';
     }
@@ -292,7 +302,7 @@ class TsMallMapController extends Controller
     {
         return $request->validate([
             'map'      => [$creating ? 'required' : 'nullable', 'string'],
-            'tenantid' => [$creating ? 'required' : 'nullable', 'integer'],
+            'tenantid' => [$creating ? 'required' : 'nullable', 'string'],
             'x'        => ['required', 'numeric', 'between:0,100'],
             'y'        => ['required', 'numeric', 'between:0,100'],
             'color'    => ['required', 'in:' . implode(',', array_keys(self::COLORS))],
@@ -304,14 +314,15 @@ class TsMallMapController extends Controller
         $this->authorizeMap();
         $data = $this->validatePin($request, true);
         $map = $this->mapByEid($data['map']);
-        $tenant = TsTenant::query()->whereIn('siteid', $this->sitesOf($this->mallOrFail($map->site_id)) ?: ['-'])->find($data['tenantid']);
+        $tenant = TsTenant::query()->whereIn('siteid', $this->sitesOf($this->mallOrFail($map->site_id)) ?: ['-'])->where('tenantid', $data['tenantid'])->first();
         abort_unless($tenant, 422, 'Tenant is not part of this mall.');
-        abort_if($this->db()->table('ms_mall_map_pin')->where('map_id', $map->id)->where('tenant_id', $tenant->id)->where('status', 'A')->exists(), 422, 'This tenant already has a pin on this map.');
+        abort_if($this->db()->table('ms_mall_map_pin')->where('map_id', $map->id)->where('tenant_id', $tenant->tenantid)->where('status', 'A')->exists(), 422, 'This tenant already has a pin on this map.');
 
         $id = $this->db()->table('ms_mall_map_pin')->insertGetId([
-            'map_id' => $map->id, 'tenant_id' => $tenant->id, 'pos_x' => $data['x'], 'pos_y' => $data['y'], 'color' => $data['color'],
+            'map_id' => $map->id, 'tenant_id' => $tenant->tenantid, 'pos_x' => $data['x'], 'pos_y' => $data['y'], 'color' => $data['color'],
             'status' => 'A', 'created_by' => Auth::user()->username, 'created_at' => now(),
         ]);
+        $this->syncUnitPosition($tenant->tenantid, $data['x'], $data['y']);
 
         return response()->json($this->pinJson($id));
     }
@@ -326,6 +337,7 @@ class TsMallMapController extends Controller
             'pos_x' => $data['x'], 'pos_y' => $data['y'], 'color' => $data['color'],
             'updated_by' => Auth::user()->username, 'updated_at' => now(),
         ]);
+        $this->syncUnitPosition((string) $pin->tenant_id, $data['x'], $data['y']);
 
         return response()->json($this->pinJson($pin->id));
     }
@@ -335,15 +347,164 @@ class TsMallMapController extends Controller
         $this->authorizeMap();
         $pin = $this->pinByEid($eid);
         $this->db()->table('ms_mall_map_pin')->where('id', $pin->id)->update(['status' => 'X', 'deleted_by' => Auth::user()->username, 'deleted_at' => now()]);
+        $this->syncUnitPosition((string) $pin->tenant_id, null, null);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Data of the pin's Master Unit and Master Tenant for the side panel (read-only, grouped rows; each part only for users whose role has that Master Data screen). */
+    public function detail(string $eid)
+    {
+        $this->authorizeMap();
+        $pin = $this->pinByEid($eid);
+        $tenant = TsTenant::query()->where('tenantid', $pin->tenant_id)->first();
+        abort_unless($tenant, 404, 'The tenant of this pin no longer exists.');
+        $user = Auth::user();
+        $db = DB::connection('mysql5');
+        $dash = fn ($v) => ($v === null || trim((string) $v) === '') ? '-' : (string) $v;
+        $date = fn ($v) => $v ? date('d/m/Y', strtotime((string) $v)) : '-';
+        $tel = fn ($v) => trim((string) $v) === '' ? null : 'tel:' . preg_replace('/[^0-9+]/', '', (string) $v);
+        $mail = fn ($v) => trim((string) $v) === '' ? null : 'mailto:' . trim((string) $v);
+        $size = fn ($b) => $b >= 1048576 ? round($b / 1048576, 1) . ' MB' : max(1, round($b / 1024)) . ' KB';
+
+        $unit = null;
+        $edit = [];
+        if ($user->canScreen('TSMASTERUNIT') && trim((string) $tenant->unitid) !== '') {
+            $u = $db->table('msunit')->where('unitid', trim($tenant->unitid))->first();
+            if ($u) {
+                $d = $db->table('msunitdetail')->where('unitid', $u->unitid)->first();
+                $files = $db->table('msunitfile')->where('unitid', $u->unitid)->where('status', 'A')->orderBy('id')->get(['filename', 'filesize']);
+                $mall = DB::connection('pgsql')->table('ms_site')->whereRaw('trim(tenancy_site_id) = ?', [trim((string) $u->siteid)])->value('site_name');
+                $dv = fn ($c) => $dash($d->$c ?? null);
+                $cat = fn ($type) => $db->table('mscategory')->where('type', $type)->where('status', 'A')->orderBy('id')->pluck('name')->all();
+                $edit['unit'] = [
+                    'opts' => ['types' => $cat('master_unit'), 'acTypes' => $cat('master_AC')],
+                    'form' => ['unitname' => $u->unitname, 'floorname' => $u->floorname, 'unittype' => $u->unittype, 'unitsize' => $u->unitsize, 'detail' => collect(['electric_watt', 'cable_tufur', 'dirty_water_points', 'dirty_water_inch', 'clean_water_inch', 'gas_inch', 'exhaust_cfm', 'fresh_air_cfm', 'sprinkler_points', 'smoke_detector_points', 'heat_detector_points', 'hydrant_box_units', 'phone_cable_lines', 'ac_type', 'ac_count'])->mapWithKeys(fn ($c) => [$c => $d->$c ?? null])->all()],
+                ];
+                $unit = [
+                    'title' => $u->unitname ?: $u->unitcode,
+                    'kpis' => [['Unit type', $dash($u->unittype)], ['Area', $u->unitsize === null ? '-' : number_format((float) $u->unitsize, 0) . ' m²'], ['Floor', $dash($u->floorname ?: $u->floorcode)]],
+                    'groups' => [
+                        ['title' => 'Unit', 'rows' => [
+                            ['Mall', $dash($mall)], ['Floor', $dash($u->floorname ?: $u->floorcode)], ['Unit code', $dash($u->unitcode)], ['Unit name', $dash($u->unitname)],
+                            ['Unit type', $dash($u->unittype)], ['Area', $u->unitsize === null ? '-' : number_format((float) $u->unitsize, 2) . ' m²'],
+                            ['Status unit', $dash($u->unitstatus)], ['Active', $u->status === 'A' ? 'Active' : 'Inactive'],
+                            ['Position', $u->pos_x === null ? '-' : round((float) $u->pos_x, 2) . '% , ' . round((float) $u->pos_y, 2) . '%'],
+                        ]],
+                        ['title' => 'Technical facilities', 'grid' => true, 'rows' => [
+                            ['Electric (watt)', $dv('electric_watt')], ['AC type', $dv('ac_type')], ['AC count', $dv('ac_count')],
+                            ['Exhaust (CFM)', $dv('exhaust_cfm')], ['Fresh air (CFM)', $dv('fresh_air_cfm')],
+                            ['Sprinkler points', $dv('sprinkler_points')], ['Smoke detector points', $dv('smoke_detector_points')], ['Heat detector points', $dv('heat_detector_points')],
+                            ['Hydrant box units', $dv('hydrant_box_units')], ['Phone cable lines', $dv('phone_cable_lines')],
+                            ['Dirty water (points / inch)', ($d && ($d->dirty_water_points !== null || $d->dirty_water_inch !== null)) ? ($d->dirty_water_points ?? '-') . ' / ' . ($d->dirty_water_inch ?? '-') : '-'],
+                            ['Clean water (inch)', $dv('clean_water_inch')], ['Gas (inch)', $dv('gas_inch')], ['Cable', $dv('cable_tufur')],
+                        ]],
+                        ['title' => 'IFCA', 'grid' => true, 'rows' => [
+                            ['Trade name', $dash($u->ifca_trade_name)], ['Company', $dash($u->ifca_company)], ['Tenant no.', $dash($u->ifca_tenant_no)], ['Contract no.', $dash($u->ifca_contract_no)],
+                            ['Area', $u->ifca_area === null ? '-' : number_format((float) $u->ifca_area, 2) . ' ' . $u->ifca_area_uom], ['Commence', $date($u->ifca_commence_date)],
+                            ['Terminate', $date($u->ifca_terminate_date)], ['Contract status', $dash($u->ifca_status_kontrak)],
+                        ]],
+                        ['title' => 'Documents & images (' . $files->count() . ')', 'rows' => $files->map(fn ($f) => [$f->filename, $size((int) $f->filesize)])->all() ?: [['-', 'No file']]],
+                    ],
+                ];
+            }
+        }
+
+        $ten = null;
+        if ($user->canScreen('TSMASTERTENANT')) {
+            $lease = $this->leases([$tenant->tenantid])[$tenant->tenantid] ?? null;
+            $catRows = $db->table('mstenantcategory as x')->join('mscategory as k', 'k.id', '=', 'x.categoryid')->where('x.tenantid', $tenant->tenantid)->orderBy('k.name')->get(['k.id', 'k.name']);
+            $cats = $catRows->pluck('name')->all();
+            $edit['tenant'] = [
+                'opts' => ['ttypes' => \App\Models\Tenancy\TsCategory::where('type', TsTenant::UNIT_TYPE_CATEGORY)->where('status', 'A')->orderBy('id')->pluck('name')->all()],
+                'form' => $tenant->only(['tenantcompanyid', 'unitid', 'storename', 'picname', 'picphone', 'picemail', 'unittype', 'typestatus', 'brandorigin', 'brandtype', 'perusahaan', 'perusahaan_alamat', 'lessee_name', 'lessee_phone', 'lessee_email', 'lessee_contact']) + ['categoryids' => $catRows->pluck('id')->all()],
+            ];
+            $docs = $db->table('mstenantdocument')->where('tenantid', $tenant->tenantid)->where('status', 'A')->orderBy('id')->get(['doctype', 'filename', 'filesize']);
+            $l = fn ($c) => $lease ? $lease->$c : null;
+            $ten = [
+                'title' => $tenant->storename,
+                'kpis' => [['Lease start', $date($l('lease_start'))], ['Lease end', $date($l('lease_end'))], ['PIC', $dash($tenant->picname)]],
+                'groups' => [
+                    ['title' => 'Tenant', 'rows' => [
+                        ['Tenant ID', $dash($tenant->tenantid)], ['Type', $dash($tenant->unittype)], ['Type status', $dash($tenant->typestatus)],
+                        ['Category', $dash(implode(', ', $cats))], ['Status', ['A' => 'Active', 'V' => 'Vacant', 'X' => 'Inactive'][$tenant->status] ?? $dash($tenant->status)],
+                        ['Company', $dash($tenant->perusahaan)], ['Company address', $dash($tenant->perusahaan_alamat)],
+                    ]],
+                    ['title' => 'Person in charge (PIC)', 'rows' => [['Name', $dash($tenant->picname)], ['WhatsApp', $dash($tenant->picphone), $tel($tenant->picphone)], ['Email', $dash($tenant->picemail), $mail($tenant->picemail)]]],
+                    ['title' => 'Lessee (Penyewa)', 'rows' => [['Name', $dash($tenant->lessee_name)], ['Phone', $dash($tenant->lessee_phone), $tel($tenant->lessee_phone)], ['Email', $dash($tenant->lessee_email), $mail($tenant->lessee_email)], ['Contact person', $dash($tenant->lessee_contact)]]],
+                    ['title' => 'Lease information', 'grid' => true, 'rows' => [
+                        ['Lease start', $date($l('lease_start'))], ['Lease end', $date($l('lease_end'))], ['Period', $l('lease_months') ? $l('lease_months') . ' months' : '-'],
+                        ['Memo no.', $dash($l('memo_no'))], ['Memo date', $date($l('memo_date'))], ['Handover', $date($l('handover_date'))],
+                        ['Project start', $date($l('project_start'))], ['Project duration', $l('project_weeks') ? $l('project_weeks') . ' weeks' : '-'], ['Project end', $date($l('project_end'))],
+                        ['PIC FO', $dash($l('pic_fo'))], ['Negotiation note', $dash($l('negotiation_note'))],
+                    ]],
+                    ['title' => 'Documents (' . $docs->count() . ')', 'rows' => $docs->map(fn ($f) => [$dash($f->doctype), $f->filename . ' · ' . $size((int) $f->filesize)])->all() ?: [['-', 'No document']]],
+                ],
+            ];
+        }
+
+        return response()->json([
+            'name'   => $tenant->storename,
+            'color'  => $this->suggestColor($tenant),
+            'status' => trim($tenant->unittype . ' ' . ($tenant->typestatus ? '· ' . $tenant->typestatus : '')),
+            'subtitle' => trim(($unit['groups'][0]['rows'][0][1] ?? '') . ' · ' . ($tenant->unit ?? ''), ' ·'),
+            'unit_eid'  => trim((string) $tenant->unitid) !== '' ? \Vinkla\Hashids\Facades\Hashids::encodeHex(bin2hex(trim((string) $tenant->unitid))) : null,
+            'tenant_pk' => $tenant->id,
+            'edit'   => $edit,
+            'unit'   => $unit,
+            'tenant' => $ten,
+        ]);
+    }
+
+    /** The pin is the position of the tenant's Master Unit: Position X / Y (%) on the unit follow the pin, and are cleared when the pin goes. */
+    private function syncUnitPosition(string $tenantId, $x, $y): void
+    {
+        $unitId = trim((string) TsTenant::query()->where('tenantid', $tenantId)->value('unitid'));
+        if ($unitId === '') return;
+
+        DB::connection('mysql5')->table('msunit')->where('unitid', $unitId)->update([
+            'pos_x' => $x, 'pos_y' => $y, 'lastupdate_user' => Auth::user()->username, 'lastupdate_datetime' => now(),
+        ]);
     }
 
     private function pinJson(int $id): array
     {
         $p = $this->db()->table('ms_mall_map_pin')->where('id', $id)->first();
-        $t = TsTenant::query()->find($p->tenant_id, ['id', 'storename', 'unit']);
+        $t = TsTenant::query()->where('tenantid', $p->tenant_id)->first(['id', 'tenantid', 'storename', 'unitid', 'siteid', 'status', 'unittype', 'typestatus', 'perusahaan', 'picname', 'picphone', 'is_warned']);
 
-        return ['eid' => Hashids::encode($p->id), 'tenantid' => (int) $p->tenant_id, 'tenant' => $t->storename ?? '', 'unit' => $t->unit ?? '', 'x' => (float) $p->pos_x, 'y' => (float) $p->pos_y, 'color' => $p->color];
+        return ['eid' => Hashids::encode($p->id), 'tenantid' => (string) $p->tenant_id, 'tenant' => $t->storename ?? '', 'unit' => $t->unit ?? '', 'x' => (float) $p->pos_x, 'y' => (float) $p->pos_y, 'color' => $t ? $this->suggestColor($t) : $p->color, 'info' => $t ? $this->pinInfo($t, $this->leases([$t->tenantid])) : null];
+    }
+
+    /** Current lease of each tenant code (mstenantlease), keyed by tenant code. */
+    private function leases(array $codes): array
+    {
+        $codes = array_values(array_filter(array_unique($codes)));
+        if (! $codes) return [];
+
+        return DB::connection('mysql5')->table('mstenantlease')->whereIn('tenantid', $codes)->where('is_current', 1)->where('status', 'A')->get()->keyBy('tenantid')->all();
+    }
+
+    /** What the Selected Pin card shows about the tenant (mstenant + its Master Unit + current lease). */
+    private function pinInfo(TsTenant $t, array $leases): array
+    {
+        $u = $t->unitRow();
+        $l = $leases[$t->tenantid] ?? null;
+        $date = fn ($d) => $d ? substr((string) $d, 0, 10) : null;
+
+        return [
+            'unit'        => $t->unit,
+            'unit_eid'    => $t->unitid ? \Vinkla\Hashids\Facades\Hashids::encodeHex(bin2hex(trim((string) $t->unitid))) : null,
+            'floor'       => $u ? ($u->floorname ?: $u->floorcode) : null,
+            'area'        => $t->unitsize,
+            'unittype'    => $t->unittype,
+            'typestatus'  => $t->typestatus,
+            'unit_type'   => $u->unittype ?? null,
+            'company'     => $t->perusahaan,
+            'picname'     => $t->picname,
+            'picphone'    => $t->picphone,
+            'lease_start' => $date($l->lease_start ?? null),
+            'lease_end'   => $date($l->lease_end ?? null),
+            'warned'      => (int) $t->is_warned === 1,
+        ];
     }
 }

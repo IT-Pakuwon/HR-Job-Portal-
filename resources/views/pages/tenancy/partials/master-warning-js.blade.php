@@ -16,10 +16,9 @@ let warningTable = $('#tenantWarningsTable').DataTable({
     order: [],
     dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
     columns: [
-        { data: 'id', orderable: false, searchable: false,
-          render: id => `<div class="flex justify-center"><button type="button" class="manageWarningBtn ${window.listCls.action.amber}" data-id="${id}" title="Warning & documents"><i class="fas fa-exclamation-triangle text-[0.625rem]"></i> Manage</button></div>` },
-        { data: 'location.locationname', defaultContent: '-' },
-        { data: 'floor.floor', defaultContent: '-' },
+    { data: 'id', orderable: false, searchable: false,
+          render: id => `<div class="flex justify-start"><button type="button" class="manageWarningBtn ${window.listCls.action.amber}" data-id="${id}" title="Warning & documents"><i class="fas fa-exclamation-triangle text-[0.625rem]"></i> Manage</button></div>` },
+    { data: 'floor', defaultContent: '-' },
         { data: 'tenant_company.tenantcompanyname', defaultContent: '-' },
         { data: 'storename' },
         { data: 'unit', render: d => d || '-' },
@@ -29,8 +28,8 @@ let warningTable = $('#tenantWarningsTable').DataTable({
         { data: 'warning_reason', render: (d, t, r) => r.is_warned == 1 && d
             ? `<span class="block max-w-[18rem] truncate text-left" title="${esc(d)}">${esc(d)}</span>`
             : '<span class="block text-left text-gray-400">-</span>' },
-        { data: 'allow_sik', render: (d, t, r) => docsText(r) },
-    ]
+        { data: 'allow_sik', render: (d, t, r) => docsText(r) }
+]
 });
 window.tsTables.warning = warningTable;
 
@@ -40,7 +39,7 @@ $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
     let f = $('#filterWarnState').val(), site = $('#filterWarnSite').val(), floor = $('#filterWarnFloor').val();
     if (f !== '' && String(row.is_warned) !== f) return false;
     if (site && row.siteid !== site) return false;
-    if (floor && (row.floor && row.floor.floor) !== floor) return false;
+    if (floor && row.floor !== floor) return false;
     return true;
 });
 $('#filterWarnState, #filterWarnSite, #filterWarnFloor').on('change', function() { warningTable.draw(); });
@@ -50,7 +49,7 @@ warningTable.on('xhr.dt', function(e, settings, json) {
     let $f = $('#filterWarnFloor');
     if (!$f.length) return;
     let cur = $f.val();
-    let floors = [...new Set(((json && json.data) || []).map(r => r.floor && r.floor.floor).filter(Boolean))]
+    let floors = [...new Set(((json && json.data) || []).map(r => r.floor).filter(Boolean))]
         .sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric: true}));
     $f.html('<option value="">All Floors</option>' + floors.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')).val(floors.includes(cur) ? cur : '');
 });

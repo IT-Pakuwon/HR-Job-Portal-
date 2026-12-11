@@ -1,7 +1,21 @@
 <x-app-layout>
-    @php $isAdminUser = (bool) auth()->user()?->isPrimaryAdmin(); @endphp
+    @php
+        $isAdminUser = (bool) auth()->user()?->isPrimaryAdmin();
+        // which tabs the user's roles open (screen ids, see TenantSupportController::MASTER_TABS); the admin page (/tenancy/master) passes none = all
+        $showTab = fn (string $tab) => ! isset($tabs) || in_array($tab, $tabs, true);
+    @endphp
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="{ activeTab: '{{ ($warningOnly ?? false) ? 'warning' : (($tenantRelation ?? false) ? 'tenant' : 'location') }}' }">
+    @php $embedView = request()->boolean('embed') && (request('view_unit') || request('view_tenant')); @endphp
+    @if ($embedView)
+    {{-- opened from the Mall Map side panel: only the Unit / Tenant view dialog is shown, closing it closes the panel --}}
+    <style>
+        .ts-embed-view > nav { display: none !important; }
+        .ts-embed-view > div.rounded-xl { visibility: hidden; height: 0; overflow: hidden; border: 0; }
+        .ts-embed-view .fixed { visibility: visible; }
+        .ts-embed-view .tsModalBackdrop { padding: 0.5rem; }
+    </style>
+    @endif
+    <div class="max-w-9xl mx-auto w-full p-2 {{ $embedView ? 'ts-embed-view' : '' }}" x-data="{ activeTab: '{{ (request('view_unit') && ($unitAccess ?? false)) ? 'unit' : (request('view_tenant') && ($tenantRelation ?? false) && $showTab('tenant') ? 'tenant' : (isset($firstTab) ? $firstTab : (($warningOnly ?? false) ? 'warning' : (($tenantRelation ?? false) ? (($unitAccess ?? false) ? 'unit' : 'tenant') : 'location'))) ) }}' }">
         <nav class="mb-3 flex w-full gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 @unless ($tenantRelation ?? false)
                 <button type="button" @click="activeTab = 'location'; $nextTick(() => tsAdjustTable('location'))"
@@ -29,6 +43,7 @@
                 </button>
                 @endif
                 @unless ($warningOnly ?? false)
+                @if ($showTab('tenant'))
                 <button type="button" @click="activeTab = 'tenant'; $nextTick(() => tsAdjustTable('tenant'))"
                     :class="activeTab === 'tenant' ?
                         'bg-blue-600 text-white shadow-sm' :
@@ -36,6 +51,8 @@
                     class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200">
                     <i class="fas fa-store text-xs"></i> Master Tenant
                 </button>
+                @endif
+                @if ($showTab('user_tenant'))
                 <button type="button" @click="activeTab = 'user_tenant'; $nextTick(() => tsAdjustTable('user_tenant'))"
                     :class="activeTab === 'user_tenant' ?
                         'bg-blue-600 text-white shadow-sm' :
@@ -43,8 +60,19 @@
                     class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200">
                     <i class="fas fa-user-tag text-xs"></i> User Tenant
                 </button>
+                @endif
+                @if ($showTab('user_tenant_fo'))
+                <button type="button" @click="activeTab = 'user_tenant_fo'; $nextTick(() => tsAdjustTable('user_tenant_fo'))"
+                    :class="activeTab === 'user_tenant_fo' ?
+                        'bg-blue-600 text-white shadow-sm' :
+                        'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white'"
+                    class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200">
+                    <i class="fas fa-hard-hat text-xs"></i> User Tenant Fit Out
+                </button>
+                @endif
                 @endunless
                 @if ($tenantRelation ?? false)
+                @if ($showTab('warning'))
                 <button type="button" @click="activeTab = 'warning'; $nextTick(() => tsAdjustTable('warning'))"
                     :class="activeTab === 'warning' ?
                         'bg-blue-600 text-white shadow-sm' :
@@ -52,6 +80,7 @@
                     class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200">
                     <i class="fas fa-exclamation-triangle text-xs"></i> Warning
                 </button>
+                @endif
                 @endif
         </nav>
 
@@ -67,46 +96,8 @@
                 @include('pages.tenancy.partials.master-warning')
             @endif
 
-            <!-- USER TENANT PANEL -->
-            <div class="dt-pretty" x-show="activeTab === 'user_tenant'" x-cloak>
-            <x-ts-list-header title="User Tenants" hint="Logins that tenants use to create their requests" icon="fa-user-tag">
-                @if ($isAdminUser)
-                <x-ts-filter icon="fa-building" class="w-52">
-                    <select id="filterUserTenantSite" class="js-site-filter ts-s2" title="Filter by site">
-                        <option value="">All Sites</option>
-                    </select>
-                </x-ts-filter>
-                @endif
-                <x-ts-filter icon="fa-circle-check" class="w-40">
-                    <select id="filterUserTenantStatus" class="ts-s2" title="Filter by status">
-                        <option value="">All Status</option>
-                        <option value="A">Active</option>
-                        <option value="X">Inactive</option>
-                    </select>
-                </x-ts-filter>
-                <button id="addUserTenantBtn" type="button"
-                    class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
-                    <i class="fa-solid fa-plus mr-2 text-xs"></i>Add User Tenant
-                </button>
-            </x-ts-list-header>
-                <div class="relative overflow-x-auto">
-                    <table id="userTenantsTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
-                        <thead>
-                            <tr
-                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
-                                <th class="px-4 py-3 text-left font-medium">Tenant</th>
-                                <th class="px-4 py-3 text-left font-medium">Name</th>
-                                <th class="px-4 py-3 text-left font-medium">Username</th>
-                                <th class="px-4 py-3 text-left font-medium">Email</th>
-                                <th class="px-4 py-3 text-left font-medium">Phone</th>
-                                <th class="w-28 px-4 py-3 text-left font-medium">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
+            @include('pages.tenancy.partials.master-user-panel', ['tab' => 'user_tenant', 'sfx' => '', 'title' => 'User Tenants', 'hint' => 'Logins that tenants use to create their requests', 'icon' => 'fa-user-tag', 'addLabel' => 'Add User Tenant'])
+            @include('pages.tenancy.partials.master-user-panel', ['tab' => 'user_tenant_fo', 'sfx' => 'Fo', 'title' => 'User Tenant Fit Out', 'hint' => 'Logins of the tenant fit-out side (contractor / project manager)', 'icon' => 'fa-helmet-safety', 'addLabel' => 'Add User Fit Out'])
         </div>
 
         @include('pages.tenancy.partials.master-modals')
@@ -120,12 +111,13 @@
                 <div class="itm-head">
                     <div>
                         <h2 id="userTenantModalTitle">Add User Tenant</h2>
-                        <p>Tenant login &mdash; account type is always <span class="font-semibold">TENANT</span></p>
+                        <p id="userTenantModalSub"></p>
                     </div>
                     <button type="button" class="tsModalClose itm-close inline-flex items-center justify-center" data-modal="userTenantModal" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
                 <form id="userTenantForm" class="flex flex-1 flex-col overflow-hidden" autocomplete="off">
                     <input type="hidden" id="ut_id" name="id">
+                    <input type="hidden" id="ut_usertype" name="usertype" value="TENANT">
                     <div class="itm-body flex-1 space-y-4 overflow-y-auto overflow-x-hidden p-5">
 
                         <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]">
@@ -257,6 +249,8 @@
             setTimeout(function() {
                 $modal.addClass('hidden').removeClass('flex');
             }, 200);
+            // inside the Mall Map side panel: closing the tenant dialog closes the panel
+            if (id === 'tenantViewModal' && window.parent !== window && /[?&]view_tenant=/.test(location.search)) window.parent.postMessage({ mallMapClose: true }, location.origin);
         }
 
         $(document).ready(function() {
@@ -274,47 +268,43 @@
             /* =========================================================
              * USER TENANT
              * ========================================================= */
-            let userTenantTable = $('#userTenantsTable').DataTable({
-                ajax: "{{ route('tenancy.master.user-tenants.json') }}",
+            function makeUserTenantTable(sel, type) {
+            return $(sel).DataTable({
+                ajax: "{{ route('tenancy.master.user-tenants.json') }}?usertype=" + type,
                 processing: true,
                 serverSide: false,
+                order: [],
                 lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                 dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
-                columns: [{
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <div class="flex justify-center items-center space-x-2">
-                                    <label class="switch">
-                                        <input type="checkbox" class="toggleUserTenantStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}>
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <button type="button" class="viewUserTenantBtn ${window.listCls.view}" title="View" data-id="${data}"><i class="fas fa-eye"></i></button>
-                                    <button type="button" class="editUserTenantBtn ${window.tsEditCls}" title="Edit" data-id="${data}"><i class="fas fa-edit"></i></button>
-                                </div>
-                            `;
-                        }
-                    },
+                columns: [
+                    { data: 'id', orderable: false, searchable: false, className: 'text-center',
+                      render: (data, type, row) => type === 'display' ? `<label class="switch"><input type="checkbox" class="toggleUserTenantStatus" data-id="${row.id}" ${row.status === 'A' ? 'checked' : ''}><span class="slider round"></span></label>` : row.status },
                     { data: 'tenant.storename', defaultContent: '-' },
                     { data: 'name' },
                     { data: 'username' },
                     { data: 'email', render: d => d ?? '-' },
                     { data: 'phone', render: d => d ?? '-' },
                     { data: 'status', render: statusBadge },
+                    { data: 'id', orderable: false, searchable: false, className: 'text-right',
+                      render: (data, type, row) => window.tsRowMenu([{ cls: 'viewUserTenantBtn', icon: 'fa-eye', label: 'View', attrs: `data-id="${data}"` }, { cls: 'editUserTenantBtn', icon: 'fa-edit', label: 'Edit', attrs: `data-id="${data}"` }]) }
                 ]
             });
+            }
+            let userTenantTable = makeUserTenantTable('#userTenantsTable', 'TENANT');
+            let userTenantFoTable = makeUserTenantTable('#userTenantsFoTable', 'TENANTFO');
             window.tsTables.user_tenant = userTenantTable;
+            window.tsTables.user_tenant_fo = userTenantFoTable;
 
             // Status filter for User Tenant
             $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-                if (settings.nTable.id !== 'userTenantsTable') return true;
-                let status = $('#filterUserTenantStatus').val();
+                let pair = { userTenantsTable: ['#filterUserTenantStatus', userTenantTable], userTenantsFoTable: ['#filterUserTenantFoStatus', userTenantFoTable] }[settings.nTable.id];
+                if (!pair) return true;
+                let status = $(pair[0]).val();
                 if (!status) return true;
-                return (userTenantTable.row(dataIndex).data() || {}).status === status;
+                return (pair[1].row(dataIndex).data() || {}).status === status;
             });
             $('#filterUserTenantStatus').on('change', function() { userTenantTable.draw(); });
+            $('#filterUserTenantFoStatus').on('change', function() { userTenantFoTable.draw(); });
 
             // Site filter (admins only): applies to both the Tenant and User Tenant tables
             if ($('.js-site-filter').length) {
@@ -323,7 +313,7 @@
                     $('.js-site-filter').append(opts);
                 });
                 $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-                    let map = { tenantsTable: ['#filterTenantSite', tenantTable], userTenantsTable: ['#filterUserTenantSite', userTenantTable] };
+                    let map = { tenantsTable: ['#filterTenantSite', tenantTable], userTenantsTable: ['#filterUserTenantSite', userTenantTable], userTenantsFoTable: ['#filterUserTenantFoSite', userTenantFoTable] };
                     let m = map[settings.nTable.id];
                     if (!m) return true;
                     let site = $(m[0]).val();
@@ -331,7 +321,7 @@
                     let row = m[1].row(dataIndex).data() || {};
                     return row.siteid === site;
                 });
-                $('.js-site-filter').on('change', function() { tenantTable.draw(); userTenantTable.draw(); });
+                $('.js-site-filter').on('change', function() { tenantTable.draw(); userTenantTable.draw(); userTenantFoTable.draw(); });
             }
 
             $('#ut_tenantid').select2({
@@ -344,12 +334,15 @@
             });
 
             function loadTenantOptions($select, selectedId) {
-                return $.get("{{ route('tenancy.master.tenants.options') }}", function(res) {
+                return $.ajax({ url: "{{ route('tenancy.master.tenants.options') }}", cache: false, dataType: 'json' }).fail(function(xhr) {
+                    $select.find('option:not(:first)').remove();
+                    $select.append('<option disabled>Could not load tenants (' + xhr.status + ')</option>').trigger('change');
+                }).done(function(res) {
                     $select.find('option:not(:first)').remove();
                     (res.data || []).forEach(function(t) {
-                        $select.append(`<option value="${t.id}">${t.storename}</option>`);
+                        $select.append(`<option value="${t.tenantid}">${t.storename}</option>`);
                     });
-                    tsAutoSelect($select, selectedId, (res.data || []).map(t => t.id));
+                    tsAutoSelect($select, selectedId, (res.data || []).map(t => t.tenantid));
                     $select.trigger('change');
                 });
             }
@@ -360,12 +353,15 @@
                 $(this).find('i').toggleClass('fa-eye', !show).toggleClass('fa-eye-slash', show);
             });
 
-            function openUserTenantModal(mode, data) {
+            function openUserTenantModal(mode, data, type) {
+                let fo = (data ? data.usertype : type) === 'TENANTFO', noun = fo ? 'User Tenant Fit Out' : 'User Tenant';
                 $('#ut_password').attr('type', 'password'); $('#ut_password_toggle i').removeClass('fa-eye-slash').addClass('fa-eye');
                 let readOnly = mode === 'view';
                 $('#userTenantForm')[0].reset();
                 $('#ut_id').val('');
-                $('#userTenantModalTitle').text(mode === 'add' ? 'Add User Tenant' : (mode === 'view' ? 'View User Tenant' : 'Edit User Tenant'));
+                $('#userTenantModalTitle').text((mode === 'add' ? 'Add ' : (mode === 'view' ? 'View ' : 'Edit ')) + noun);
+                $('#ut_usertype').val(fo ? 'TENANTFO' : 'TENANT');
+                $('#userTenantModalSub').html(fo ? 'Tenant fit-out login (contractor / project manager) &mdash; account type is always <span class="font-semibold">TENANTFO</span>' : 'Tenant login &mdash; account type is always <span class="font-semibold">TENANT</span>');
                 $('#userTenantForm input, #userTenantForm select').prop('disabled', readOnly);
                 $('#ut_tenantid').prop('disabled', readOnly).trigger('change');
                 $('#userTenantSaveBtn').toggle(!readOnly);
@@ -376,7 +372,7 @@
 
                 if (data) {
                     $('#ut_id').val(data.id);
-                    $('#ut_name').val(data.name);
+                                    $('#ut_name').val(data.name);
                     $('#ut_companyname').val(data.companyname);
                     $('#ut_email').val(data.email);
                     $('#ut_phone').val(data.phone);
@@ -386,9 +382,8 @@
                 tsOpenModal('userTenantModal');
             }
 
-            $('#addUserTenantBtn').click(function() {
-                openUserTenantModal('add', null);
-            });
+            $('#addUserTenantBtn').click(function() { openUserTenantModal('add', null, 'TENANT'); });
+            $('#addUserTenantFoBtn').click(function() { openUserTenantModal('add', null, 'TENANTFO'); });
 
             $(document).on('click', '.viewUserTenantBtn, .editUserTenantBtn', function() {
                 let id = $(this).data('id');
@@ -423,7 +418,7 @@
                     success: function() {
                         hideLoading();
                         tsCloseModal('userTenantModal');
-                        userTenantTable.ajax.reload(null, false);
+                        userTenantTable.ajax.reload(null, false); userTenantFoTable.ajax.reload(null, false);
                         toastSuccess('User Tenant saved successfully');
                     },
                     error: function(xhr) {
@@ -442,7 +437,7 @@
                     type: 'PUT',
                     headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
                     data: { status: newStatus },
-                    success: function() { userTenantTable.ajax.reload(null, false); }
+                    success: function() { userTenantTable.ajax.reload(null, false); userTenantFoTable.ajax.reload(null, false); }
                 });
             });
 

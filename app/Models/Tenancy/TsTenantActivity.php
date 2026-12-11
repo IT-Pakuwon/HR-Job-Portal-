@@ -39,7 +39,7 @@ class TsTenantActivity extends Model
 
         return $query->where($this->qualifyColumn('status'), 'A')->when($sites !== null, fn ($q) => $q->where(fn ($w) => $w
             ->where($this->qualifyColumn('created_user'), $user->username)
-            ->orWhereIn($this->qualifyColumn('tenantid'), TsTenant::query()->select('id')->whereIn('siteid', $sites))));
+            ->orWhereIn($this->qualifyColumn('tenantid'), TsTenant::query()->select('tenantid')->whereIn('siteid', $sites))));
     }
 
     /** activity id => ['Y-m-d', ...] of the "specific dates" entries. */

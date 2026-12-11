@@ -65,14 +65,15 @@ class TsDailyChecklistController extends Controller
     {
         return TsDailyChecklist::query()
             ->visibleTo()
-            ->leftJoin('mstenant', 'mstenant.id', '=', 'tr_dailychecklist.tenantid')
+            ->leftJoin('mstenant', 'mstenant.tenantid', '=', 'tr_dailychecklist.tenantid')
+            ->leftJoin('msunit as tu', 'tu.unitid', '=', 'mstenant.unitid')
             ->leftJoin('msfloor', 'msfloor.id', '=', 'tr_dailychecklist.floorid')
             ->select('tr_dailychecklist.*');
     }
 
     private function withNames($query)
     {
-        return $query->addSelect('mstenant.storename', 'mstenant.unit', 'mstenant.siteid as tenant_siteid', 'msfloor.floor as floor_name');
+        return $query->addSelect('mstenant.storename', \App\Support\TenantUnit::selectName(), 'mstenant.siteid as tenant_siteid', 'msfloor.floor as floor_name');
     }
 
     private function isCreator(TsDailyChecklist $row): bool
@@ -88,7 +89,7 @@ class TsDailyChecklistController extends Controller
             'eid'          => Hashids::encode($r->id),
             'date'         => substr((string) $r->checklist_date, 0, 10),
             'pic'          => $r->pic,
-            'tenantid'     => $r->tenantid ? (int) $r->tenantid : null,
+            'tenantid'     => $r->tenantid ? (string) $r->tenantid : null,
             'tenant'       => $r->storename !== null ? $this->tenantLabel((new TsTenant())->forceFill(['storename' => $r->storename, 'unit' => $r->unit, 'siteid' => $r->tenant_siteid])) : '',
             'floorid'      => $r->floorid ? (int) $r->floorid : null,
             'floor'        => $r->floor_name ?? '',
@@ -305,7 +306,7 @@ class TsDailyChecklistController extends Controller
     {
         $data = $request->validate([
             'date'        => 'required|date_format:Y-m-d',
-            'tenantid'    => 'nullable|integer',
+            'tenantid'    => 'nullable|string|max:20',
             'floorid'     => 'nullable|integer',
             'subject'     => 'required|string|max:200',
             'description' => 'nullable|string|max:5000',
@@ -317,8 +318,8 @@ class TsDailyChecklistController extends Controller
 
         // a tenant or floor already saved on the entry stays valid even if it was retired since
         $tenantId = $data['tenantid'] ?? null;
-        $sameTenant = $row && (int) $row->tenantid === (int) $tenantId;
-        $tenant = $tenantId && ! $sameTenant ? $this->tenants()->find($tenantId) : null;
+        $sameTenant = $row && (string) $row->tenantid === (string) $tenantId;
+        $tenant = $tenantId && ! $sameTenant ? $this->tenants()->where('tenantid', $tenantId)->first() : null;
         abort_if($tenantId && ! $sameTenant && ! $tenant, 422, 'Tenant tersebut di luar akses Anda.');
 
         $floorId = $data['floorid'] ?? null;

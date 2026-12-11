@@ -11,7 +11,7 @@ class TsCategory extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'name', 'type', 'status',
+        'categoryid', 'name', 'type', 'status',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];
 }
