@@ -12,7 +12,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 
 class AppraisalReportExport extends DefaultValueBinder implements FromCollection, WithHeadings, WithCustomValueBinder
 {
-    public function __construct(private Collection $rows) {}
+    public function __construct(private Collection $rows, private bool $performance = false) {}
 
     public function collection(): Collection
     {
@@ -21,7 +21,7 @@ class AppraisalReportExport extends DefaultValueBinder implements FromCollection
 
     public function headings(): array
     {
-        return ['Doc No', 'Employee Name', 'Periode', 'Branch', 'Organization Name', 'Employee Status', 'Join Date', 'Approval', 'Status'];
+        return $this->performance ? ['No', 'NPK', 'Employee Name', 'Periode', 'Branch', 'Organization Name', 'Employee Status', 'Skor KPI', 'Rata-rata Kompetensi', 'Nilai Akhir'] : ['Doc No', 'Employee Name', 'Periode', 'Branch', 'Organization Name', 'Employee Status', 'Join Date', 'Approval', 'Status'];
     }
 
     public function bindValue(Cell $cell, $value): bool
