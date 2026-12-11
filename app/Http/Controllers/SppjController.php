@@ -964,6 +964,10 @@ class SppjController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
+        $mandatoryNames = MsKontrakDocument::where('kontrakcategory', 'Kontrak')->where('status', 'A')
+            ->where('kontrakdocument_required', true)->pluck('kontrakdocument_descr')
+            ->map(fn ($name) => mb_strtolower(trim((string) $name)))->all();
+
         $config = config('filesystems.disks.gcs');
         $keyFilePath = $config['key_file'];
         if (!Str::startsWith($keyFilePath, ['/', 'C:\\', 'D:\\'])) {
@@ -975,7 +979,7 @@ class SppjController extends Controller
         ]);
         $bucket = $storage->bucket($config['bucket']);
 
-        $attachments = $rows->map(function ($r) use ($bucket) {
+        $attachments = $rows->map(function ($r) use ($bucket, $mandatoryNames, $sppj) {
             $objectPath = rtrim($r->folder, '/').'/'.$r->filename;
             $object = $bucket->object($objectPath);
             $signedUrl = null;
@@ -998,6 +1002,8 @@ class SppjController extends Controller
                 'filename' => $r->filename,
                 'extention' => $r->extention,
                 'size' => $r->filesize,
+                'mandatory_kontrak' => $sppj->bqtype === 'Kontrak' && strtoupper(trim((string) $r->doctype)) === 'PJ'
+                    && in_array(mb_strtolower(trim((string) $r->attachment_name)), $mandatoryNames, true),
             ];
         });
 
@@ -1533,6 +1539,10 @@ class SppjController extends Controller
 
     public function removeAttachment($id)
     {
+        $row = TrAttachment::findOrFail($id);
+        if ($row->mandatorySppjKontrakDocument()) {
+            return response()->json(['success' => false, 'message' => 'Attachment mandatory kontrak tidak dapat dihapus.'], 422);
+        }
         try {
             $attachment = TrAttachment::findOrFail($id);
             $attachment->update(['status' => 'X']); // Update status ke "D" (Deleted)
@@ -1541,6 +1551,35 @@ class SppjController extends Controller
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to update attachment status', 'error' => $e->getMessage()], 500);
         }
+    }
+
+    public function replaceMandatoryAttachment(Request $request, string $hash, int $attachmentId)
+    {
+        $id = Hashids::decode($hash)[0] ?? null;
+        abort_unless($id, 404);
+        $user = $request->user();
+        $sppj = TrSPPJ::where('id', $id)->whereIn('cpny_id', $user->scopedCompanyIds())->firstOrFail();
+        $request->validate(['file' => ['required', 'file', 'max:10240']]);
+        $attachment = TrAttachment::where('id', $attachmentId)->where('refnbr', $sppj->sppjid)
+            ->where('doctype', 'PJ')->where('status', 'A')->firstOrFail();
+        $doc = $attachment->mandatorySppjKontrakDocument();
+        abort_unless($doc, 422, 'Attachment bukan dokumen mandatory kontrak.');
+
+        return DB::connection('pgsql2')->transaction(function () use ($request, $user, $sppj, $attachment, $doc) {
+            $attachment = TrAttachment::whereKey($attachment->id)->where('status', 'A')->lockForUpdate()->firstOrFail();
+            $upload = app(TrAttachmentController::class)->uploadInternalKontrak([
+                'refnbr' => $sppj->sppjid, 'doctype' => 'PJ', 'cpny_id' => $sppj->cpny_id,
+                'department_id' => $sppj->department_id, 'base_folder' => 'att-purchasing-app/pj',
+                'created_by' => $user->username,
+                'kontrak_doc_map' => [$doc->kontrakdocument_id => $doc->kontrakdocument_descr],
+            ], [['kontrakdocument_id' => $doc->kontrakdocument_id, 'file' => $request->file('file')]]);
+            if (empty($upload['items'][0]['id'])) {
+                throw new \RuntimeException('Attachment pengganti gagal diunggah.');
+            }
+            $attachment->update(['status' => 'X', 'updated_by' => $user->username]);
+
+            return response()->json(['success' => true, 'message' => 'Attachment berhasil diganti.', 'id' => $upload['items'][0]['id']]);
+        });
     }
 
     public function showSppj($hash)

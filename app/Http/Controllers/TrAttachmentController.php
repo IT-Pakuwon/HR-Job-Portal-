@@ -622,6 +622,9 @@ public function uploadAttachments(Request $request, string $doctype, string $ref
         // Outside the try, so a refusal stays a 403.
         if ($row = TrAttachment::find($id)) {
             TrProjectTask::abortUnlessAccessible((string) $row->doctype, $row->refnbr);
+            if ($row->mandatorySppjKontrakDocument()) {
+                return response()->json(['success' => false, 'message' => 'Attachment mandatory kontrak tidak dapat dihapus.'], 422);
+            }
         }
 
         try {
