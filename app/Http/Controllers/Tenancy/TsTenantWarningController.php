@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Tenant warning + allowed documents (SIK / SIMKB) set by Tenant Relation (ACCESSTR) and Finance (ACCESSFINTS).
- * Warnings: ACCESSTR, ACCESSFINTS, admin. Allowed documents: ACCESSTR, admin only.
+ * Warnings: ACCESSTR, ACCESSFINTS, ACCESSFITOUTADMIN, ACCESSFITOUT, admin. Allowed documents: ACCESSTR, admin only.
  * Enforcement (blocking SIK / SIMKB creation) happens in the tenant-facing app, which reads mstenant.
  */
 class TsTenantWarningController extends Controller
@@ -22,7 +22,7 @@ class TsTenantWarningController extends Controller
     {
         $u = Auth::user();
 
-        return (bool) ($u && ($u->isPrimaryAdmin() || $u->hasRole('ACCESSTR') || $u->hasRole('ACCESSFINTS')));
+        return (bool) ($u && ($u->isPrimaryAdmin() || $u->hasRole('ACCESSTR') || $u->hasRole('ACCESSFINTS') || $u->hasRole('ACCESSFITOUTADMIN') || $u->hasRole('ACCESSFITOUT')));
     }
 
     public static function canDocuments(): bool

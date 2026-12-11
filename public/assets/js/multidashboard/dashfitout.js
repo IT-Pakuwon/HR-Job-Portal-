@@ -1,0 +1,154 @@
+/* Fit Out Dashboard: the "Reminder Report" tab and the KPI counts. The list is rendered (hidden) by
+   blocks/dashboard-fit-out/tabs.blade.php; this script adds a tab to the approval panel's tab bar and moves the list into the same
+   card. Same approach as dashtenantrelation.js. */
+(function () {
+    const TAB_SEL = 'button[id^="tab-"]';
+    const refreshMs = () => (window.dashRefreshSeconds || 20) * 1000;
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const TD = 'px-3 py-2 align-top text-slate-600 dark:text-slate-300';
+    const td = (html, wrap) => '<td class="' + (wrap ? '' : 'whitespace-nowrap ') + TD + '">' + html + '</td>';
+    const sub = (v) => (v ? '<div class="text-[0.6875rem] text-slate-400">' + esc(v) + '</div>' : '');
+    const pill = (text, tone) => '<span class="fo-pill fo-' + tone + '">' + esc(text) + '</span>';
+    const link = (url, text) => '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-gray-700 px-2 py-1 text-[0.6875rem] font-bold text-white transition-colors hover:bg-gray-800 dark:bg-blue-700 dark:hover:bg-blue-600">' + esc(text) + '</a>';
+
+    const ROWS = {
+        reminder: (r) => td(link(r.url, r.unit) + sub(r.mall + (r.floor ? ' · ' + r.floor : '')))
+            + td(esc(r.tenant || '-'), true)
+            + td(esc(r.pic || '-'))
+            + td(esc(r.status))
+            + td(r.last_date
+                ? esc(r.last_date) + '<div class="mt-1">' + pill(r.days_since === 0 ? 'today' : r.days_since + ' day' + (r.days_since > 1 ? 's' : '') + ' ago', r.late ? 'late' : 'ok') + '</div>'
+                : '<div>-</div><div class="mt-1">' + pill('never reported', r.late ? 'bad' : 'ok') + '</div>')
+            + td(r.last_progress == null ? '-' : r.last_progress + '%')
+            + td(r.end
+                ? esc(r.end) + '<div class="mt-1">' + (r.days_left < 0 ? pill('over by ' + (-r.days_left) + ' day' + (r.days_left < -1 ? 's' : ''), 'bad') : pill(r.days_left + ' day' + (r.days_left === 1 ? '' : 's') + ' left', r.days_left <= 3 ? 'late' : 'ok')) + '</div>'
+                : '-'),
+    };
+
+    function loadSummary() {
+        if (!window.foSummaryUrl) return;
+        fetch(window.foSummaryUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' }, credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+            .then((res) => {
+                Object.entries(res.data || {}).forEach(([key, n]) => {
+                    document.querySelectorAll('[data-fo-count="' + key + '"]').forEach((e) => {
+                        e.textContent = n == null ? '-' : n;
+                        e.classList.toggle('dsh-has', n > 0);
+                    });
+                });
+            })
+            .catch(() => {});
+    }
+
+    function setup() {
+        const first = document.getElementById('tab-waiting');
+        const sections = [...document.querySelectorAll('.fo-sec')];
+        if (!first || !sections.length) return;
+
+        const bar = first.parentElement;
+        const header = bar.parentElement;
+        const card = header && header.parentElement;
+        if (!card || card === document.body) return;
+
+        const mine = [];
+        const state = {};
+
+        sections.forEach((sec) => {
+            const key = sec.dataset.foKey;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'tab-' + key;
+            btn.className = 'dsh-tab';
+            btn.textContent = sec.dataset.label;
+            bar.appendChild(btn);
+            card.appendChild(sec);
+            mine.push({ key, btn, sec });
+            state[key] = { page: 1, timer: null, req: 0 };
+        });
+
+        const el = (sec, name) => sec.querySelector('[data-fo="' + name + '"]');
+        const bodyParts = () => [...card.children].filter((c) => c !== header && !c.classList.contains('fo-sec') && c.id !== 'myActivityRoot' && c.id !== 'evalWaitRoot');
+
+        function load(key) {
+            const { sec } = mine.find((x) => x.key === key);
+            const st = state[key];
+            const params = new URLSearchParams({ page: st.page, per_page: el(sec, 'size').value, search: el(sec, 'search').value.trim(), type: el(sec, 'type').value });
+            const myReq = ++st.req;
+
+            return fetch(sec.dataset.url + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' }, credentials: 'same-origin' })
+                .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+                .then((res) => {
+                    if (myReq !== st.req) return;
+                    if (st.page > res.last_page) { st.page = res.last_page; load(key); return; }
+                    const rows = res.data || [];
+                    el(sec, 'rows').innerHTML = rows.map((r) => '<tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/30">' + ROWS[key](r) + '</tr>').join('');
+                    el(sec, 'empty').classList.toggle('hidden', rows.length > 0);
+                    el(sec, 'info').textContent = 'Showing ' + res.from + ' to ' + res.to + ' of ' + res.total + ' entries';
+                    el(sec, 'prev').disabled = res.page <= 1;
+                    el(sec, 'next').disabled = res.page >= res.last_page;
+                })
+                .catch((status) => {
+                    if (myReq !== st.req) return;
+                    el(sec, 'info').textContent = status === 403 ? 'You do not have access to this list' : 'Could not load the list';
+                });
+        }
+
+        function open(key) {
+            const st = state[key];
+            bar.querySelectorAll(TAB_SEL + ', button[id^="my-tab-"], #eval-tab-waiting').forEach((b) => { b.className = 'dsh-tab'; });
+            mine.forEach((x) => {
+                if (x.key === key) x.btn.className = 'dsh-tab dsh-tab-on';
+                x.sec.hidden = x.key !== key;
+                clearInterval(state[x.key].timer);
+            });
+            bodyParts().forEach((c) => c.setAttribute('data-fo-hide', ''));
+            load(key);
+            const body = el(mine.find((x) => x.key === key).sec, 'rows');
+            st.timer = setInterval(() => { if (!document.hidden && !body.matches(':hover')) load(key); }, refreshMs());
+        }
+
+        function close() {
+            mine.forEach((x) => { x.sec.hidden = true; x.btn.className = 'dsh-tab'; clearInterval(state[x.key].timer); });
+            card.querySelectorAll('[data-fo-hide]').forEach((c) => c.removeAttribute('data-fo-hide'));
+        }
+
+        mine.forEach((x) => {
+            x.btn.addEventListener('click', () => open(x.key));
+            let t = null;
+            const reset = () => { state[x.key].page = 1; load(x.key); };
+            el(x.sec, 'search').addEventListener('input', () => { clearTimeout(t); t = setTimeout(reset, 300); });
+            el(x.sec, 'type').addEventListener('change', reset);
+            el(x.sec, 'size').addEventListener('change', reset);
+            el(x.sec, 'prev').addEventListener('click', () => { if (state[x.key].page > 1) { state[x.key].page--; load(x.key); } });
+            el(x.sec, 'next').addEventListener('click', () => { state[x.key].page++; load(x.key); });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) return;
+            const shown = mine.find((x) => !x.sec.hidden);
+            if (shown) load(shown.key);
+        });
+
+        // another tab (Waiting Approval / History, My Activity, Waiting Evaluation Vendor): close ours first (capture = before their handlers)
+        document.addEventListener('click', (e) => {
+            if (mine.every((x) => x.sec.hidden)) return;
+            const t = e.target.closest(TAB_SEL + ', button[id^="my-tab-"], #eval-tab-waiting');
+            if (t && !mine.some((x) => x.btn === t) && bar.contains(t)) close();
+        }, true);
+
+        document.addEventListener('click', (e) => {
+            const kpi = e.target.closest('[data-open-fo-tab]');
+            if (kpi) { document.getElementById('tab-' + kpi.dataset.openFoTab)?.click(); return; }
+            if (!e.target.closest('#refreshApproval')) return;
+            loadSummary();
+            const shown = mine.find((x) => !x.sec.hidden);
+            if (shown) load(shown.key);
+        });
+    }
+
+    setup();
+    loadSummary();
+    setInterval(() => { if (!document.hidden) loadSummary(); }, refreshMs());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadSummary(); });
+})();

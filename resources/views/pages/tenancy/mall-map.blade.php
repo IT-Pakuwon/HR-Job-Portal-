@@ -70,6 +70,10 @@
                     <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full" :style="'background:' + c.hex"></span><span x-text="c.label"></span></span>
                 </template>
                 <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full bg-red-600/20 ring-2 ring-red-600"></span>Selected Unit</span>
+                <span class="ml-auto inline-flex items-center gap-2">
+                    <select x-model="statusF" class="h-7 rounded-md border border-gray-300 bg-white px-2 text-xs dark:border-white/10 dark:bg-white/5"><option value="">All status</option><template x-for="c in colors" :key="c.key"><option :value="c.key" x-text="c.label"></option></template></select>
+                    <label class="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-red-700 dark:text-red-300"><input type="checkbox" x-model="lateOnly" class="rounded border-gray-300">No report 2+ days</label>
+                </span>
             </div>
 
             <div class="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -117,8 +121,8 @@
                             <div x-ref="stage" class="relative mx-auto select-none" :style="'width:' + (zoom * 100) + '%'" :class="addMode ? 'cursor-crosshair' : (editing ? '' : (pan && pan.moved ? 'cursor-grabbing' : 'cursor-grab'))" @click="stageClick($event)">
                                 <img x-ref="img" @load="fit()" :src="staged ? staged.url : (map && map.url)" alt="Mall map" class="block w-full" draggable="false">
                                 <template x-for="p in (staged ? [] : pins)" :key="p.eid">
-                                    <div class="mm-pin" :class="{ 'mm-sel': sel && sel.eid === p.eid, 'mm-drag': drag && drag.eid === p.eid, 'mm-fixed': !(editing && sel && sel.eid === p.eid) }"
-                                        :style="'left:' + p.x + '%;top:' + p.y + '%;background:' + hex(p.color)" :title="p.tenant + (p.unit ? ' - ' + p.unit : '')"
+                                    <div class="mm-pin" :class="{ 'opacity-20': !vis(p), 'mm-sel': sel && sel.eid === p.eid, 'mm-drag': drag && drag.eid === p.eid, 'mm-fixed': !(editing && sel && sel.eid === p.eid) }"
+                                        :style="'left:' + p.x + '%;top:' + p.y + '%;background:' + hex(p.color)" :title="p.tenant + (p.unit ? ' - ' + p.unit : '') + (p.fo ? ' · ' + (p.fo.progress == null ? 'no report yet' : p.fo.progress + '%') + (p.fo.late ? ' · LATE' : '') : '')"
                                         @pointerdown.stop.prevent="dragStart($event, p)" @pointermove="dragMove($event)" @pointerup="dragEnd($event)" @click.stop></div>
                                 </template>
                                 <template x-if="sel">
@@ -212,7 +216,7 @@
                             <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300" x-text="pins.length"></span>
                         </div>
                         <div class="max-h-96 divide-y divide-gray-100 overflow-y-auto border-t border-gray-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
-                            <template x-for="p in pins" :key="p.eid">
+                            <template x-for="p in pins.filter(vis)" :key="p.eid">
                                 <button type="button" @click="select(p, true)"
                                     :class="sel && sel.eid === p.eid ? 'border-l-blue-600 bg-blue-50/60 dark:bg-blue-500/10' : 'border-l-transparent hover:bg-gray-50 dark:hover:bg-white/5'"
                                     class="flex w-full items-center gap-3 border-l-[3px] px-4 py-2.5 text-left">
@@ -220,6 +224,7 @@
                                     <span class="min-w-0">
                                         <span class="block truncate text-sm font-medium text-gray-900 dark:text-gray-100" x-text="p.tenant"></span>
                                         <span class="block truncate text-xs text-gray-500" x-show="p.unit" x-text="p.unit"></span>
+                                        <span x-show="p.fo" class="mt-0.5 flex items-center gap-1.5 text-[0.6875rem] font-semibold"><span class="text-blue-700 dark:text-blue-300" x-text="p.fo && p.fo.progress != null ? p.fo.progress + '%' : 'No report'"></span><span x-show="p.fo && p.fo.late" class="rounded-full bg-red-50 px-1.5 py-0.5 text-red-700">Late</span></span>
                                     </span>
                                 </button>
                             </template>
@@ -376,7 +381,7 @@
                 colors: @json($colors),
                 mallIds: @json($malls->pluck('id')->map(fn ($c) => (string) $c)->values()),
                 floorsByMall: @json($floors),
-                cpny: '', floor: '', map: null, pins: [], sel: null, pend: null, addMode: false,
+                statusF: '', lateOnly: false, cpny: '', floor: '', map: null, pins: [], sel: null, pend: null, addMode: false,
                 zoom: 1, loading: false, busy: false, q: '', results: [], searching: false, dlg: null, editing: false, editOrig: null, staged: null, fs: false, drag: null, pan: null, panned: false, detailCache: {}, sheet: { open: false, tab: 'unit', loading: false, err: '', data: null, editing: false, saving: false, form: null, errors: {}, opts: {}, fold: {}, showEmpty: false },
 
                 get ready() { return !!(this.cpny && this.floor); },
@@ -385,7 +390,30 @@
                     this.$watch('sel', () => { if (this.editing && (!this.sel || this.sel.eid !== this.editOrig.eid)) this.revertEdit(); });
                     document.addEventListener('fullscreenchange', () => { this.fs = !!document.fullscreenElement; setTimeout(() => this.fit(), 150); });
                     try { const s = JSON.parse(localStorage.getItem('mallmap2') || '{}'); this.cpny = this.mallIds.includes(s.cpny) ? s.cpny : ''; this.floor = (this.floorsByMall[this.cpny] || []).some(f => f.id === String(s.floor)) ? String(s.floor) : ''; } catch (e) {}
+                    // the Unit / Tenant panel has its own address: /view/<pin>, /edit-tenant/<pin>, /edit-unit/<pin> (pin = hashid)
+                    const deep = @json($deep ?? null);
+                    this.$watch(() => this.urlFor(), u => { if (!this.urlLock && u !== location.pathname + location.search) history.pushState({}, '', u); });
+                    window.addEventListener('popstate', () => this.applyUrl());
+                    if (deep) { this.urlLock = true; this.cpny = deep.cpny; this.$nextTick(async () => { this.floor = deep.floor; await this.load(); await this.applyUrl(); this.urlLock = false; }); return; }
                     if (this.ready) this.load();
+                },
+                urlLock: false,
+                /** The address that matches the panel: closed = the map, open = view, editing = edit-unit / edit-tenant. */
+                urlFor() {
+                    const base = new URL(U.base).pathname;
+                    if (!this.sheet.open || !this.sel) return base;
+                    if (this.sheet.editing) return base + '/edit-' + this.sheet.tab + '/' + this.sel.eid;
+                    return base + '/view/' + this.sel.eid + (this.sheet.tab === 'tenant' ? '?tab=tenant' : '');
+                },
+                /** Opens the panel (and form) the address says; used for a link and for Back / Forward. */
+                async applyUrl() {
+                    const m = location.pathname.match(/\/mall-map\/(view|edit-tenant|edit-unit)\/([^/]+)/);
+                    if (!m) { this.sheet.open = false; this.sheet.editing = false; return; }
+                    const p = this.pins.find(x => x.eid === m[2]); if (!p) return;
+                    const tab = m[1] === 'edit-tenant' ? 'tenant' : m[1] === 'edit-unit' ? 'unit' : (new URLSearchParams(location.search).get('tab') === 'tenant' ? 'tenant' : 'unit');
+                    if (!this.sel || this.sel.eid !== p.eid) this.select(p, true);
+                    if (!this.sheet.open) await this.openSheet(tab); else { this.sheet.tab = tab; this.sheet.editing = false; }
+                    if (m[1] !== 'view' && this.canEditSheet && this.sheet.data) this.startEdit();
                 },
                 /** Zoom is the picture width in percent of the viewport; Fit = the whole picture visible, so the height decides when it is the tighter side. */
                 fit() {
@@ -549,6 +577,7 @@
                     catch (e) { this.err(e); } finally { this.loading = false; }
                 },
                 apply(d) { this.map = d.map; this.pins = d.pins; },
+                vis(p) { return (!this.statusF || p.color === this.statusF) && (!this.lateOnly || !!(p.fo && p.fo.late)); },
 
                 /** A PDF is drawn to a PNG in the browser (pdf.js, same CDN as the PDF viewer); pins are in percent so they follow the picture. */
                 async pdfToPng(file) {

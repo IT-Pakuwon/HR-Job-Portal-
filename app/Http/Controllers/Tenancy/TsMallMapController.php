@@ -130,7 +130,7 @@ class TsMallMapController extends Controller
         return $row;
     }
 
-    public function index()
+    public function index(?array $deep = null)
     {
         $this->authorizeMap();
         $malls = $this->malls();
@@ -141,10 +141,21 @@ class TsMallMapController extends Controller
             // View Unit / View Tenant on the pin card follow the Master Data tab screens (access from the role)
             'canUnit'   => (bool) $user?->canScreen('TSMASTERUNIT'),
             'canTenant' => (bool) $user?->canScreen('TSMASTERTENANT'),
+            'deep'   => $deep,
             'malls'  => $malls,
             'floors' => $malls->mapWithKeys(fn ($m) => [$m->id => $this->floorsOf($m)->map(fn ($f) => ['id' => (string) $f->id, 'name' => $f->location_name])->values()]),
             'colors' => collect(self::COLORS)->map(fn ($c, $k) => ['key' => $k, 'label' => $c[0], 'hex' => $c[1]])->values(),
         ]);
+    }
+
+    /** /mall-map/view|edit-tenant|edit-unit/{eid}: the same page, opened on the mall + floor of the pin with its Unit / Tenant panel (and edit form). */
+    public function deepLink(string $eid, string $mode)
+    {
+        $this->authorizeMap();
+        $pin = $this->pinByEid($eid);
+        $map = $this->mapById((int) $pin->map_id);
+
+        return $this->index(['eid' => $eid, 'mode' => $mode, 'cpny' => (string) $map->site_id, 'floor' => (string) $map->floor_id]);
     }
 
     /** A mall + floor: its picture (if any) and pins. */
@@ -168,6 +179,7 @@ class TsMallMapController extends Controller
         $tenants = TsTenant::query()->whereIn('tenantid', $pins->pluck('tenant_id'))->get(['id', 'tenantid', 'storename', 'unitid', 'siteid', 'status', 'unittype', 'typestatus', 'perusahaan', 'picname', 'picphone', 'is_warned'])->keyBy('tenantid');
         TsTenant::primeUnits($tenants);
         $leases = $this->leases($tenants->pluck('tenantid')->all());
+        $fo = $this->fitOutProgress($tenants);
 
         return [
             'map' => [
@@ -187,8 +199,31 @@ class TsMallMapController extends Controller
                 // the colour follows the tenant's current status (the stored colour is only a fallback)
                 'color'     => isset($tenants[$p->tenant_id]) ? $this->suggestColor($tenants[$p->tenant_id]) : $p->color,
                 'info'      => isset($tenants[$p->tenant_id]) ? $this->pinInfo($tenants[$p->tenant_id], $leases) : null,
+                // Daily Report progress of a unit in Fit Out / Renovasi / Pull Out; null for the others
+                'fo'        => $fo[$p->tenant_id] ?? null,
             ])->values(),
         ];
+    }
+
+    /** tenantid => [progress, days_since, late, last] of the last Daily Report, for the tenants whose unit is in Fit Out. */
+    private function fitOutProgress($tenants): array
+    {
+        $units = \Illuminate\Support\Facades\DB::connection('mysql5')->table('msunit')->where('status', 'A')->whereIn('unitstatus', ['FITOUT', 'RENOVASI', 'PULLOUT'])
+            ->whereIn('tenantid', $tenants->keys()->all() ?: ['-'])->get(['unitid', 'tenantid'])->keyBy('tenantid');
+        if ($units->isEmpty()) {
+            return [];
+        }
+        $last = $this->db()->table('tr_daily_report')->where('status', 'A')->whereIn('unit_id', $units->pluck('unitid')->all())
+            ->orderByDesc('report_date')->get(['unit_id', 'tenant_id', 'report_date', 'progress']);
+        $today = \Carbon\Carbon::today();
+        $out = [];
+        foreach ($units as $tid => $u) {
+            $l = $last->first(fn ($r) => $r->unit_id === $u->unitid && $r->tenant_id === $tid);
+            $since = $l ? (int) \Carbon\Carbon::parse($l->report_date)->diffInDays($today) : null;
+            $out[$tid] = ['progress' => $l ? (int) $l->progress : null, 'days_since' => $since, 'late' => $l ? $since >= 2 : true, 'last' => $l?->report_date];
+        }
+
+        return $out;
     }
 
     /** Streams the picture (the bucket is private). */

@@ -54,6 +54,7 @@ class DashboardLayout
         'DASHVPPRMTN'   => ['Dashboard Promotion', 'Approval • Expired Product • Settlement'],
         'DASHVPLOYALTY' => ['Dashboard Loyalty', 'Approval • Expired Voucher & Product'],
         'DASHTR'        => ['Tenant Relation Dashboard', 'Approval • Complaint • Event • Request'],
+        'DASHFITOUT'    => ['Fit Out Dashboard', 'Waiting Approval • Approval History • Reminder Report • Waiting Evaluation Vendor • My Activity'],
     ];
 
     /**

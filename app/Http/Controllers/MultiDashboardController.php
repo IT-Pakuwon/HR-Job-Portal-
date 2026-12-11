@@ -85,6 +85,7 @@ class MultiDashboardController extends Controller
         'DASHCORPTEK' => 'dashboard-corporate-teknik',
         'RECRUITDASH' => 'dashboard-recruitment',
         'DASHTR' => 'dashboard-tenant-relation',
+        'DASHFITOUT' => 'dashboard-fit-out',
     ];
 
     protected function resolveComponent(string $screenId): string

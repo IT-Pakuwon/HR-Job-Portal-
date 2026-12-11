@@ -42,6 +42,15 @@
                     <i class="fas fa-door-open text-xs"></i> Master Unit
                 </button>
                 @endif
+                @if ($checklistAccess ?? false)
+                <button type="button" @click="activeTab = 'unit_checklist'"
+                    :class="activeTab === 'unit_checklist' ?
+                        'bg-blue-600 text-white shadow-sm' :
+                        'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white'"
+                    class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200">
+                    <i class="fas fa-clipboard-check text-xs"></i> Unit Checklist
+                </button>
+                @endif
                 @unless ($warningOnly ?? false)
                 @if ($showTab('tenant'))
                 <button type="button" @click="activeTab = 'tenant'; $nextTick(() => tsAdjustTable('tenant'))"
@@ -88,6 +97,10 @@
 
             @if ($unitAccess ?? false)
                 @include('pages.tenancy.partials.master-unit')
+            @endif
+
+            @if ($checklistAccess ?? false)
+                @include('pages.tenancy.partials.master-unit-checklist')
             @endif
 
             @include('pages.tenancy.partials.master-panels')
