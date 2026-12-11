@@ -30,6 +30,11 @@ Schedule::command('datahub:om-snapshot-refresh')
     ->everyFifteenMinutes()
     ->withoutOverlapping();
 
+// Keep users' Google Calendars in step with their assigned Tasks / Subtasks (opt-in, one-way).
+Schedule::command('pm:google-sync')
+    ->everyTenMinutes()
+    ->withoutOverlapping();
+
 // Legacy command, replaced by datahub:om-snapshot-refresh above. Kept (not scheduled) until the
 // old Data Hub code is deleted; scheduling both would run every BigQuery MERGE twice.
 // Schedule::command('om:snapshot-refresh')

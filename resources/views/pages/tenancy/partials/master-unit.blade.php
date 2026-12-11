@@ -252,6 +252,31 @@
                         <p x-show="!m.hist.length" class="rounded-lg border border-dashed border-gray-200 px-3 py-6 text-center text-xs text-gray-500 dark:border-white/10" x-text="m.histLoading ? 'Loading…' : 'No history yet.'"></p>
                     </div>
                 </section>
+                <section x-show="m.tab === 5" x-cloak class="itm-card border bg-white p-5 dark:bg-white/[0.02]">
+                    <p x-show="!m.eid" class="rounded-lg border border-dashed border-gray-200 px-3 py-6 text-center text-xs text-gray-500 dark:border-white/10">Save the unit first.</p>
+                    <p x-show="m.eid && (m.repLoading || m.repErr)" class="rounded-lg border border-dashed border-gray-200 px-3 py-6 text-center text-xs text-gray-500 dark:border-white/10" x-text="m.repLoading ? 'Loading…' : m.repErr"></p>
+                    <div x-show="m.rep" class="space-y-3">
+                        <template x-if="m.rep">
+                            <div class="space-y-3">
+                                <div class="rounded-xl border border-gray-100 p-3 text-sm dark:border-white/[0.06]">
+                                    <div class="flex flex-wrap justify-between gap-2 text-xs text-gray-500"><span x-text="(m.rep.start || '-') + ' → ' + (m.rep.end || '-') + (m.rep.weeks ? ' (' + m.rep.weeks + ' weeks)' : '') + ' · PIC FO ' + (m.rep.pic || '-')"></span><span x-text="m.rep.days_left === null ? '' : (m.rep.days_left >= 0 ? m.rep.days_left + ' days left' : Math.abs(m.rep.days_left) + ' days over')"></span></div>
+                                    <div class="mt-2 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-white/10"><div class="h-full rounded-full bg-blue-600" :style="'width:' + (m.rep.reports[0] ? m.rep.reports[0].progress : 0) + '%'"></div></div>
+                                    <p class="mt-1 text-xs text-gray-500">Last progress <span class="font-semibold" x-text="(m.rep.reports[0] ? m.rep.reports[0].progress : 0) + '%'"></span> · Timeline <span x-text="(m.rep.timeline_pct ?? 0) + '%'"></span></p>
+                                </div>
+                                <p x-show="!m.rep.reports.length" class="rounded-lg border border-dashed border-gray-200 px-3 py-6 text-center text-xs text-gray-500 dark:border-white/10">No Daily Report yet.</p>
+                                <template x-for="r in m.rep.reports" :key="r.id">
+                                    <div class="rounded-xl border border-gray-100 p-3 dark:border-white/[0.06]">
+                                        <div class="flex items-center justify-between"><span class="text-sm font-bold" x-text="r.date"></span><span class="text-sm font-bold text-blue-600" x-text="r.progress + '%'"></span></div>
+                                        <p class="text-[0.6875rem] text-gray-500" x-text="'by ' + r.by"></p>
+                                        <p x-show="r.notes" class="mt-1 text-sm" x-text="r.notes"></p>
+                                        <div class="mt-2 flex flex-wrap gap-1.5"><template x-for="p in r.photos" :key="p.id"><a :href="p.url" target="_blank"><img :src="p.url" loading="lazy" class="h-14 w-14 rounded-lg object-cover"></a></template></div>
+                                        <ul class="mt-2 space-y-1 text-xs"><template x-for="i in r.items" :key="i.item_id"><li class="flex items-center justify-between gap-2"><span x-text="i.name"></span><span class="rounded-md px-2 py-0.5 font-semibold" :class="i.status === 'D' ? 'bg-green-50 text-green-700' : i.status === 'P' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600'" x-text="m.rep.item_status[i.status]"></span></li></template></ul>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </section>
             </div>
 
             <div class="itm-foot flex shrink-0 items-center justify-between gap-2 px-6 py-4">
@@ -291,9 +316,9 @@
             dt: null, loaded: false,
             f: { site: '', floor: '', status: '', active: 'A', q: '' },
             f2: emptyForm(),
-            m: { open: false, mode: 'add', tab: 0, ok: '', autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, lotsLoading: false, ifca: null, unitstatus: 'VACANT', tenant: null, files: [], staged: [], hist: [], histLoading: false },
+            m: { open: false, mode: 'add', tab: 0, ok: '', autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, lotsLoading: false, ifca: null, unitstatus: 'VACANT', tenant: null, files: [], staged: [], hist: [], histLoading: false, rep: null, repLoading: false, repErr: '' },
             dlg: null,
-            tabs: [{ k: 'ifca', l: 'Mall & Unit' }, { k: 'unit', l: 'Data Unit' }, { k: 'tech', l: 'Technical Facilities' }, { k: 'docs', l: 'Documents & Images' }, { k: 'history', l: 'History' }],
+            tabs: [{ k: 'ifca', l: 'Mall & Unit' }, { k: 'unit', l: 'Data Unit' }, { k: 'tech', l: 'Technical Facilities' }, { k: 'docs', l: 'Documents & Images' }, { k: 'history', l: 'History' }, { k: 'report', l: 'Daily Report' }],
             detailFields: [
                 { k: 'electric_watt', l: 'Electricity (Watt)', t: 'number', p: 'e.g. 16500' },
                 { k: 'cable_tufur', l: 'Tufur cable (size)', t: 'text', p: 'e.g. 4 x 16 mm²' },
@@ -425,6 +450,15 @@
                 const own = { floorname: 'Floor name', unitname: 'Unit name', unittype: 'Unit type', unitsize: 'Area (m²)', unitstatus: 'Status Unit', tenantid: 'Tenant', tenant: 'Tenant', file: 'File', floorcode: 'Floor', unitcode: 'Unit', pos_x: 'Position X', pos_y: 'Position Y' };
                 return own[k] || (this.detailFields.find(d => d.k === k) || {}).l || k;
             },
+            async loadReport() {
+                this.m.repLoading = true; this.m.repErr = ''; this.m.rep = null;
+                try {
+                    const r = await fetch(@json(url('tenant-support/daily-report/unit')) + '/' + this.m.eid, { headers: { Accept: 'application/json' } });
+                    if (r.status === 404) this.m.repErr = 'No Daily Report for this unit: it is not Under Fit Out / Renovasi / Pull Out, or you are not its PIC Fit Out.';
+                    else if (!r.ok) this.m.repErr = 'You have no access to the Daily Report.';
+                    else this.m.rep = await r.json();
+                } catch (e) { this.m.repErr = 'Could not load the Daily Report.'; } finally { this.m.repLoading = false; }
+            },
             async loadHistory() {
                 this.m.histLoading = true;
                 try { this.m.hist = await json(BASE + '/' + this.m.eid + '/history'); } catch (e) { this.m.err = e.message; } finally { this.m.histLoading = false; }
@@ -434,6 +468,7 @@
                 if (this.m.mode === 'add' && i > 0 && !this.f2.unitcode) { this.m.err = 'Select the mall and the unit first.'; this.m.tab = 0; return; }
                 this.m.err = ''; this.m.ok = ''; this.m.tab = i;
                 if (i === 4 && this.m.eid) this.loadHistory();
+                if (i === 5 && this.m.eid) this.loadReport();
                 this.$nextTick(() => { if (this.$refs.mbody) this.$refs.mbody.scrollTop = 0; });
             },
 

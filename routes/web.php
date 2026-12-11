@@ -1922,6 +1922,37 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/{eid}/file/{fid}', 'destroyFile')->name('tenantsupport.unit.file.destroy');
         });
 
+        // Daily Report PIC Fit Out: the PIC writes it per unit per day; admins see every unit and export the weekly report
+        Route::controller(App\Http\Controllers\Tenancy\TsDailyReportController::class)->prefix('tenant-support/daily-report')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.dailyreport');
+            Route::get('/units', 'units')->name('tenantsupport.dailyreport.units');
+            Route::get('/export', 'export')->name('tenantsupport.dailyreport.export');
+            Route::get('/photo/{pid}', 'photo')->name('tenantsupport.dailyreport.photo');
+            Route::get('/unit/{eid}', 'show')->name('tenantsupport.dailyreport.show');
+            Route::post('/unit/{eid}/report', 'store')->name('tenantsupport.dailyreport.store');
+            Route::post('/unit/{eid}/report/{rid}', 'update')->name('tenantsupport.dailyreport.update');
+            Route::post('/unit/{eid}/report/{rid}/cancel', 'cancel')->name('tenantsupport.dailyreport.cancel');
+            Route::post('/unit/{eid}/report/{rid}/comment', 'comment')->name('tenantsupport.dailyreport.comment');
+            Route::get('/unit/{eid}/report/{rid}/pdf', 'reportPdf')->name('tenantsupport.dailyreport.pdf');
+            Route::post('/unit/{eid}/status', 'changeStatus')->name('tenantsupport.dailyreport.status');
+            Route::post('/unit/{eid}/backup', 'backup')->name('tenantsupport.dailyreport.backup');
+            Route::delete('/unit/{eid}/backup', 'clearBackup')->name('tenantsupport.dailyreport.backup.clear');
+        });
+
+        // Unit Checklist (tab of Tenancy Support > Master Data): checklist items per Type Unit, screen TSUNITCHECKLIST
+        Route::controller(App\Http\Controllers\Tenancy\TsUnitChecklistController::class)->prefix('tenant-support/unit-checklist')->group(function () {
+            Route::get('/data', 'data')->name('tenantsupport.unitchecklist.data');
+            Route::put('/', 'save')->name('tenantsupport.unitchecklist.save');
+        });
+
+        Route::controller(App\Http\Controllers\Tenancy\TsFitOutWeeklyController::class)->prefix('tenant-support/fitout-report')->group(function () {
+            Route::get('/', 'index')->name('tenantsupport.fitoutreport');
+            Route::get('/options', 'options')->name('tenantsupport.fitoutreport.options');
+            Route::get('/preview', 'preview')->name('tenantsupport.fitoutreport.preview');
+            Route::post('/save', 'save')->name('tenantsupport.fitoutreport.save');
+            Route::get('/export', 'export')->name('tenantsupport.fitoutreport.export');
+        });
+
         Route::controller(App\Http\Controllers\Tenancy\TsMallMapController::class)->prefix('tenant-support/mall-map')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.mallmap');
             Route::get('/map', 'map')->name('tenantsupport.mallmap.map');
@@ -1933,6 +1964,10 @@ Route::middleware(['auth'])->group(function () {
             Route::put('/pin/{eid}', 'updatePin')->name('tenantsupport.mallmap.pin.update');
             Route::delete('/pin/{eid}', 'destroyPin')->name('tenantsupport.mallmap.pin.destroy');
             Route::get('/pin/{eid}/detail', 'detail')->name('tenantsupport.mallmap.pin.detail');
+            // shareable links of the Unit / Tenant panel of a pin (eid = the pin's hashid)
+            Route::get('/view/{eid}', 'deepLink')->defaults('mode', 'view')->name('tenantsupport.mallmap.view');
+            Route::get('/edit-tenant/{eid}', 'deepLink')->defaults('mode', 'edit-tenant')->name('tenantsupport.mallmap.edittenant');
+            Route::get('/edit-unit/{eid}', 'deepLink')->defaults('mode', 'edit-unit')->name('tenantsupport.mallmap.editunit');
         });
         Route::controller(App\Http\Controllers\Tenancy\TsTenantEventController::class)->prefix('tenant-support/calendar')->group(function () {
             Route::get('/', 'index')->name('tenantsupport.calendar');
@@ -3330,6 +3365,12 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/request-json', 'requestJson')->name('request-json');
         });
 
+        // Fit Out Dashboard: Reminder Report list + KPI counts
+        Route::prefix('fitout-dashboard')->controller(App\Http\Controllers\FitOutDashboardController::class)->name('fitout-dashboard.')->group(function () {
+            Route::get('/summary-json', 'summaryJson')->name('summary-json');
+            Route::get('/reminder-json', 'reminderJson')->name('reminder-json');
+        });
+
         Route::prefix('cost-control-dashboard')->controller(CostControlDashboardController::class)->group(function () {
             Route::get('/summary-json', 'summaryJson')->name('costdashboard.summary');
             Route::get('/waiting-approval-json', 'waitingApprovalJson')->name('costdashboard.waiting');
@@ -4175,6 +4216,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/google/calendar/events', [GoogleCalendarApiController::class, 'events']);
         Route::post('/google/calendar/event', [GoogleCalendarApiController::class, 'createEvent']);
         Route::post('/google/calendar/disconnect', [GoogleCalendarController::class, 'disconnect']);
+
+        // 🔹 Project Management → my Google Calendar (By Calendar tab)
+        Route::get('/pm/google-sync', [App\Http\Controllers\PmGoogleSyncController::class, 'show']);
+        Route::post('/pm/google-sync', [App\Http\Controllers\PmGoogleSyncController::class, 'save']);
+        Route::post('/pm/google-sync/run', [App\Http\Controllers\PmGoogleSyncController::class, 'run']);
 
         // 🔹 Tasks
         // TODO(retire): Google Calendar personal tasks (pgsql2.tr_task, 0 rows on

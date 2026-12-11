@@ -1407,6 +1407,8 @@
                 quickAddParentName: '',
                 // Status Settings side panel — admin (not adminsby) only.
                 isProjectAdmin: @json(auth()->user()->hasRole('PROADMINACCESS')),
+                // Google Calendar sync is limited to the literal "admin" role (not adminsby).
+                canGoogleSync: @json(auth()->user()->isPrimaryAdmin()),
                 statusPanelOpen: false,
                 statusRows: [],
                 newStatusRow: { status_id: '', status_name: '', color: '#56b1f3', sort_order: '' },
@@ -2670,6 +2672,88 @@
                     return { items, total: rows.length };
                 },
 
+                // "Google Calendar" — one-way push of MY assigned Tasks / Subtasks
+                // (PmGoogleSyncController / PmGoogleCalendarSync). Choose Task,
+                // Subtask or both; unticking both removes the events again.
+                async openGoogleSync() {
+                    const csrf = '{{ csrf_token() }}';
+                    const call = async (url, method = 'GET', body = null) => {
+                        const res = await fetch(url, {
+                            method,
+                            credentials: 'same-origin',
+                            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+                            body: body ? JSON.stringify(body) : null,
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) throw new Error(data.message || 'Something went wrong.');
+                        return data;
+                    };
+
+                    const gsRow = (icon, text) => `<div style="display:flex;gap:0.75rem;align-items:flex-start;text-align:left;font-size:0.875rem;color:#4b5563;line-height:1.35">
+                        <span style="flex:none;display:inline-flex;width:1.75rem;height:1.75rem;align-items:center;justify-content:center;border-radius:0.5rem;background:#f3f4f6;color:#6b7280;font-size:0.75rem"><i class="fas ${icon}"></i></span>
+                        <span style="padding-top:0.3rem">${text}</span></div>`;
+                    const gsHead = (title, sub) => `<div style="display:flex;align-items:center;gap:0.75rem;text-align:left;margin-bottom:1.25rem">
+                        <span style="flex:none;display:inline-flex;width:2.5rem;height:2.5rem;align-items:center;justify-content:center;border-radius:0.75rem;border:1px solid #e5e7eb;font-size:1.125rem;color:#4285f4"><i class="fab fa-google"></i></span>
+                        <span><span style="display:block;font-size:1.0625rem;font-weight:600;color:#1f2937">${title}</span><span style="display:block;font-size:0.8125rem;color:#9ca3af">${sub}</span></span></div>`;
+                    const gsClass = { popup: 'rounded-2xl', actions: 'gap-2', confirmButton: 'rounded-lg text-sm', cancelButton: 'rounded-lg text-sm', denyButton: 'rounded-lg text-sm' };
+
+                    let st;
+                    try { st = await call('/pm/google-sync'); }
+                    catch (e) { return Swal.fire({ icon: 'error', title: 'Error', text: e.message }); }
+
+                    if (!st.connected) {
+                        const r = await Swal.fire({
+                            width: 440,
+                            html: gsHead('Google Calendar', 'Use your own account')
+                                + `<div style="display:flex;flex-direction:column;gap:0.75rem">`
+                                + gsRow('fa-user-check', 'Only items <b>assigned to you</b> are sent.')
+                                + gsRow('fa-calendar-day', 'Items with a date show up as all-day events.')
+                                + gsRow('fa-arrow-right', 'One way: app to Google. Edits in Google are not sent back.')
+                                + `</div>`,
+                            showCancelButton: true,
+                            confirmButtonText: 'Connect Google',
+                            customClass: gsClass,
+                        });
+                        if (r.isConfirmed) window.location.href = '/google/calendar/connect?return=' + encodeURIComponent(window.location.pathname + window.location.search);
+                        return;
+                    }
+
+                    const last = st.last_synced_at ? `Last synced: ${dayjs(st.last_synced_at).format('DD MMM YYYY HH:mm')}` : 'Not synced yet';
+                    const opt = (id, checked, icon, label, hint) => `<label style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.75rem;cursor:pointer;text-align:left">
+                        <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} style="width:1rem;height:1rem;flex:none">
+                        <span style="flex:1"><span style="display:block;font-size:0.875rem;font-weight:500;color:#1f2937"><i class="fas ${icon}" style="color:#9ca3af;margin-right:0.375rem;font-size:0.75rem"></i>${label}</span><span style="display:block;font-size:0.75rem;color:#9ca3af">${hint}</span></span></label>`;
+                    const r = await Swal.fire({
+                        width: 440,
+                        html: gsHead('Google Calendar', 'Connected')
+                            + `<div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem">`
+                            + opt('gsTask', st.task, 'fa-square-check', 'Tasks', 'Top-level tasks assigned to me')
+                            + opt('gsSubtask', st.subtask, 'fa-list-check', 'Subtasks', 'Subtasks assigned to me')
+                            + `</div>`
+                            + `<p style="text-align:left;font-size:0.75rem;color:#9ca3af;line-height:1.4">Only items with a date are sent. Untick both to remove them from your calendar. ${last}.${st.last_error ? `<br><span style="color:#dc2626">${st.last_error}</span>` : ''}</p>`,
+                        showCancelButton: true,
+                        showDenyButton: true,
+                        confirmButtonText: 'Save & sync',
+                        denyButtonText: 'Sync now',
+                        customClass: gsClass,
+                        preConfirm: () => ({ task: document.getElementById('gsTask').checked, subtask: document.getElementById('gsSubtask').checked }),
+                    });
+                    if (r.isDismissed) return;
+
+                    Swal.fire({ title: 'Syncing…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                    try {
+                        let out = r.isConfirmed ? await call('/pm/google-sync', 'POST', r.value) : await call('/pm/google-sync/run', 'POST');
+                        const total = { created: out.created, updated: out.updated, deleted: out.deleted };
+                        // A first sync can be large: keep asking until nothing is left.
+                        for (let guard = 0; !out.error && out.remaining > 0 && guard < 100; guard++) {
+                            out = await call('/pm/google-sync/run', 'POST');
+                            total.created += out.created; total.updated += out.updated; total.deleted += out.deleted;
+                        }
+                        if (out.error) return Swal.fire({ icon: 'error', title: 'Sync stopped', text: out.error });
+                        Swal.fire({ icon: 'success', title: 'Google Calendar updated', text: `${total.created} added, ${total.updated} updated, ${total.deleted} removed.` });
+                    } catch (e) {
+                        Swal.fire({ icon: 'error', title: 'Error', text: e.message });
+                    }
+                },
                 openCalendarItem(ev) {
                     if (!(this.teamId || this.projectId)) return openProjectDetail(ev.id);
                     const t = findTaskInTree(ev.id, currentTasksCache);
@@ -2843,6 +2927,7 @@
                             <h3 class="ml-1 text-base font-semibold text-gray-800 dark:text-gray-100">${title}</h3>
                             ${undated > 0 ? `<span class="text-xs text-gray-400" title="Set a start or end date to place these on the calendar">${undated} ${noun}${undated > 1 ? 's' : ''} without dates</span>` : ''}
                             <div class="ml-auto flex flex-wrap items-center gap-2">
+                                ${this.canGoogleSync ? `<button type="button" class="cal-google inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:bg-gray-50 hover:text-indigo-600 dark:border-white/10 dark:text-gray-300 dark:hover:bg-gray-800" title="Show my assigned Tasks / Subtasks in my own Google Calendar"><i class="fab fa-google text-[0.6875rem]"></i>Google Calendar</button>` : ''}
                                 ${scoped ? `<div class="flex items-center rounded-lg bg-gray-100 p-0.5 dark:bg-gray-800">
                                     ${levelBtn('task', 'fa-square-check', 'Task')}${levelBtn('subtask', 'fa-list-check', 'Subtask')}
                                 </div>` : ''}
@@ -2855,6 +2940,7 @@
                     toolbar.find('.cal-nav').on('click', (e) => this.calendarGo(Number(e.currentTarget.dataset.step)));
                     toolbar.find('.cal-view-btn').on('click', (e) => { this.calView = e.currentTarget.dataset.view; this.renderCalendar(); });
                     toolbar.find('.cal-level-btn').on('click', (e) => { this.calLevel = e.currentTarget.dataset.level; this.renderCalendar(); });
+                    toolbar.find('.cal-google').on('click', () => this.openGoogleSync());
                     panel.append(toolbar);
 
                     const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

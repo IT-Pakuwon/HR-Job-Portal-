@@ -11,6 +11,12 @@ class GoogleCalendarController extends Controller
 {
     public function redirect()
     {
+        // Optional ?return=/some/page — where to land after Google sends the user back (same-site paths only).
+        $return = (string) request('return');
+        if ($return !== '' && str_starts_with($return, '/') && ! str_starts_with($return, '//')) {
+            session(['google_calendar_return' => $return]);
+        }
+
         return Socialite::driver('google')
             ->scopes(['https://www.googleapis.com/auth/calendar'])
             ->with([
@@ -47,6 +53,10 @@ class GoogleCalendarController extends Controller
                 'updated_at' => now(),
             ]
         );
+
+        if ($return = session()->pull('google_calendar_return')) {
+            return redirect($return);
+        }
 
         return redirect()->route('modules'); // ✅ YOUR PAGE
     }

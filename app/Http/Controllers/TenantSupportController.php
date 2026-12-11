@@ -25,6 +25,7 @@ class TenantSupportController extends Controller
     /** Master Data tab => screen id. */
     public const MASTER_TABS = [
         'unit'           => 'TSMASTERUNIT',
+        'unit_checklist' => 'TSUNITCHECKLIST',
         'tenant'         => 'TSMASTERTENANT',
         'user_tenant'    => 'TSUSERTENANT',
         'user_tenant_fo' => 'TSUSERTENANTFO',
@@ -41,12 +42,13 @@ class TenantSupportController extends Controller
         $unitAccess = in_array('unit', $tabs, true);
         $warningOnly = $tabs === ['warning'];
         $unitOnly = $tabs === ['unit'];
+        $checklistAccess = in_array('unit_checklist', $tabs, true);
 
         if ($unitOnly) {
             return view('pages.tenancy.master-unit-only');
         }
 
-        return view('pages.tenancy.master', ['tenantRelation' => true, 'warningOnly' => $warningOnly, 'unitAccess' => $unitAccess, 'unitOnly' => $unitOnly, 'tabs' => $tabs, 'firstTab' => $tabs[0]]);
+        return view('pages.tenancy.master', ['tenantRelation' => true, 'warningOnly' => $warningOnly, 'unitAccess' => $unitAccess, 'checklistAccess' => $checklistAccess, 'unitOnly' => $unitOnly, 'tabs' => $tabs, 'firstTab' => $tabs[0]]);
     }
 
     /** SIK status letters in trsik.status */

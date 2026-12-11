@@ -1300,6 +1300,15 @@ class DocumentNotificationService
             Log::warning('DocumentNotificationService: tenancy calendar reminder failed', ['err' => $e->getMessage()]);
         }
 
+        // ── Fit Out Log > Daily Report: units of the PIC (all units for the mall admin) with no report for 2 days or more ──
+        try {
+            if ($notificationUser) {
+                $data = $data->concat(\App\Http\Controllers\FitOutDashboardController::remindersFor($notificationUser));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('DocumentNotificationService: fit out report reminder failed', ['err' => $e->getMessage()]);
+        }
+
         return $data->sortByDesc(fn($r) => $r['updated_at'])->values()->all();
     }
 
