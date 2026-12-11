@@ -1031,6 +1031,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/editsppjs/{hash}', [SppjController::class, 'editSppj']);
         Route::put('/sppjs/{id}', [SppjController::class, 'updateSppj'])->name('sppjs.update');
         Route::put('/sppjs/remove-attachment/{id}', [SppjController::class, 'removeAttachment']);
+        Route::post('/sppjs/{hash}/attachments/{attachmentId}/replace', [SppjController::class, 'replaceMandatoryAttachment'])->name('sppjs.attachments.replace');
         // approval actions
         Route::post('/sppj/{id}/approve', [SppjController::class, 'approveSppj']);
         Route::post('/sppj/{id}/reject', [SppjController::class, 'rejectSppj']);

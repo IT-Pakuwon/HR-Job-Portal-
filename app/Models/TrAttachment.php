@@ -7,6 +7,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class TrAttachment extends Model
 {
+    public function mandatorySppjKontrakDocument()
+    {
+        if (strtoupper(trim((string) $this->doctype)) !== 'PJ') {
+            return null;
+        }
+
+        $sppj = TrSPPJ::where('sppjid', $this->refnbr)->where('bqtype', 'Kontrak')->first();
+        if (!$sppj) {
+            return null;
+        }
+
+        return MsKontrakDocument::where('kontrakcategory', 'Kontrak')
+            ->where('status', 'A')->where('kontrakdocument_required', true)
+            ->whereRaw('LOWER(TRIM(kontrakdocument_descr)) = ?', [mb_strtolower(trim((string) $this->attachment_name))])
+            ->first();
+    }
     // protected $connection = 'mysql2';
     protected $connection = 'pgsql2';
     protected $table = "tr_attachment";
