@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\MsHrPeriode;
+use App\Models\ViewUsersTalenta;
+use App\Services\AppraisalTrackingData;
+use Illuminate\Http\Request;
+
+class ReportAppraisalController extends Controller
+{
+    public function index()
+    {
+        $periods = MsHrPeriode::orderByDesc('periode')->pluck('periode')->push((int) now('Asia/Jakarta')->year)->filter()->unique()->sortDesc()->values();
+        $employmentStatuses = ViewUsersTalenta::whereNotNull('employment_status')->where('employment_status', '<>', '')->distinct()->orderBy('employment_status')->pluck('employment_status');
+        $reportMode = true;
+        return view('pages.performance-management.tracking', compact('periods', 'employmentStatuses', 'reportMode'));
+    }
+
+    public function data(Request $request, AppraisalTrackingData $data)
+    {
+        return $data->data($request);
+    }
+
+    public function export(Request $request, AppraisalTrackingData $data)
+    {
+        $rows = collect();
+        $page = 1;
+        do {
+            $result = $data->data($request, 500, $page)->getData(true);
+            foreach ($result['data'] as $row) {
+                $rows->push([
+                    $row['docid'] ?? '', $row['name'] ?? '', $row['period'] ?? '',
+                    $row['branch'] ?? '', $row['department'] ?? '', $row['employment_status'] ?? '',
+                    $row['join_date'] ?? '', $row['approval'] ?? '', $row['status'] ?? '',
+                ]);
+            }
+            $page++;
+        } while ($page <= $result['last_page']);
+
+        $stage = $request->input('stage');
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\AppraisalReportExport($rows),
+            'report_appraisal_'.$stage.'_'.now('Asia/Jakarta')->format('Ymd_His').'.xlsx'
+        );
+    }
+
+}

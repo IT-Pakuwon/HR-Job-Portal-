@@ -354,7 +354,7 @@
                                 @php
                                     $isActive = $children->contains(
                                         fn ($c) => $c->menu_route && Route::is([$c->menu_route, $c->menu_route . '.*'])
-                                    ) || ($menu->menu_id === 'PERFORMANCE_MANAGEMENT' && Route::is('performance-management.tracking.*'));
+                                    ) || ($menu->menu_id === 'PERFORMANCE_MANAGEMENT' && Route::is(['performance-management.tracking.*', 'performance-management.appraisal-report.*']));
                                 @endphp
 
                                 <li x-data="{ open: {{ $isActive ? 'true' : 'false' }} }">
@@ -415,6 +415,7 @@
                                         @endforeach
                                         @if ($menu->menu_id === 'PERFORMANCE_MANAGEMENT' && $trackingAccess)
                                             <li class="sb-subrow {{ Route::is('performance-management.tracking.*') ? 'is-active' : '' }}"><a href="{{ route('performance-management.tracking.index') }}" class="sb-sub">Tracking Appraisal</a></li>
+                                            <li class="sb-subrow {{ Route::is('performance-management.appraisal-report.*') ? 'is-active' : '' }}"><a href="{{ route('performance-management.appraisal-report.index') }}" class="sb-sub">Report Appraisal</a></li>
                                         @endif
                                     </ul>
 
