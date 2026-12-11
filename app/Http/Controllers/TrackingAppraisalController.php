@@ -18,12 +18,55 @@ class TrackingAppraisalController extends Controller
         $periods = MsHrPeriode::orderByDesc('periode')->pluck('periode')->push((int) now('Asia/Jakarta')->year)->filter()->unique()->sortDesc()->values();
         $employmentStatuses = ViewUsersTalenta::whereNotNull('employment_status')->where('employment_status', '<>', '')->distinct()->orderBy('employment_status')->pluck('employment_status');
         $reportMode = false;
-        return view('pages.performance-management.tracking', compact('periods', 'employmentStatuses', 'reportMode'));
+        $roles = \App\Models\SysUserRole::where('username', auth()->user()->username)->where('status', 'A')->select('role_id');
+        $canReopen = \App\Models\SysAccessRight::whereIn('role_id', $roles)->where('screen_id', 'PERFORMANCE_MASTER_DATA')->where('access_name', 'EDIT')->where('access_right', true)->where('status', 'A')->exists();
+        return view('pages.performance-management.tracking', compact('periods', 'employmentStatuses', 'reportMode', 'canReopen'));
     }
 
     public function data(Request $request, \App\Services\AppraisalTrackingData $data)
     {
         return $data->data($request);
+    }
+
+    public function reopen(Request $request)
+    {
+        $data = $request->validate(['employee_id' => 'required|string|max:100', 'period' => 'required|integer|between:1900,2100']);
+        $employee = trim($data['employee_id']);
+        $npks = \App\Services\HrApprovalIdentity::npks(collect([$employee]));
+        $identifiers = \App\Services\HrApprovalIdentity::identifiers($npks)->push($employee)->filter()->unique()->values();
+        $match = function ($query) use ($identifiers) {
+            $query->whereRaw('1 = 0');
+            foreach ($identifiers as $id) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
+        };
+        $hr = DB::connection('pgsql5'); $approval = DB::connection('pgsql2');
+        $approval->beginTransaction();
+        try {
+            $count = $hr->transaction(function () use ($hr, $approval, $data, $npks, $match, $request) {
+                $hr->select("select pg_advisory_xact_lock(hashtext('performance_planning_create'))");
+                $planning = MsHrTargetappraisalHdr::where('periode', $data['period'])->where($match)->lockForUpdate()->get();
+                $appraisals = TrHrAppraisal::where('periode', $data['period'])->where($match)->lockForUpdate()->get();
+                if ($planning->isEmpty() && $appraisals->isEmpty()) abort(404, 'Dokumen karyawan tidak ditemukan.');
+                $raw = $planning->concat($appraisals)->flatMap(fn ($doc) => explode(',', (string) $doc->employee_id))->map(fn ($id) => trim($id))->filter()->unique();
+                if (\App\Services\HrApprovalIdentity::npks($raw)->diff($npks)->isNotEmpty()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['employee_id' => 'Ada dokumen yang digunakan bersama karyawan lain. Reopen tidak dapat dilakukan per karyawan untuk dokumen tersebut.']);
+                }
+                $username = $request->user()->username;
+                $planningRefs = $planning->pluck('template_id')->filter()->unique()->values();
+                $monitoringRefs = $appraisals->pluck('docid')->filter()->map(fn ($id) => PerformanceDocument::monitoring((string) $id))->unique()->values();
+                $yearEndRefs = $appraisals->pluck('docid')->filter()->map(fn ($id) => PerformanceDocument::yearEnd((string) $id))->unique()->values();
+                foreach (['PLN' => $planningRefs, 'MNR' => $monitoringRefs, 'YER' => $yearEndRefs] as $type => $refs) {
+                    if ($refs->isNotEmpty()) $approval->table('tr_approval')->where('aprv_doctype', $type)->whereIn('refnbr', $refs)->where('status', 'P')->update(['status' => 'X', 'updated_by' => $username, 'updated_at' => now()]);
+                }
+                if ($planning->isNotEmpty()) MsHrTargetappraisalHdr::whereIn('id', $planning->pluck('id'))->update(['status' => 'X', 'updated_user' => $username, 'updated_at' => now()]);
+                if ($appraisals->isNotEmpty()) TrHrAppraisal::whereIn('id', $appraisals->pluck('id'))->update(['status_monitoring' => 'X', 'status_yearendreview' => 'X', 'updated_user' => $username, 'updated_at' => now()]);
+                return $planning->count() + $appraisals->count();
+            });
+            $approval->commit();
+        } catch (\Throwable $e) {
+            if ($approval->transactionLevel()) $approval->rollBack();
+            throw $e;
+        }
+        return response()->json(['message' => "Reopen berhasil. {$count} dokumen dibatalkan dan Planning dapat dibuat kembali sesuai periode aktif."]);
     }
 
     public function detail(string $stage, string $hash)

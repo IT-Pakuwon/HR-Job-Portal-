@@ -347,6 +347,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/performance-management/appraisal-report/export', [\App\Http\Controllers\ReportAppraisalController::class, 'export'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.appraisal-report.export');
     Route::get('/performance-management/tracking', [\App\Http\Controllers\TrackingAppraisalController::class, 'index'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.index');
     Route::get('/performance-management/tracking/data', [\App\Http\Controllers\TrackingAppraisalController::class, 'data'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.data');
+    Route::post('/performance-management/tracking/reopen', [\App\Http\Controllers\TrackingAppraisalController::class, 'reopen'])->middleware('access:PERFORMANCE_MASTER_DATA,EDIT')->name('performance-management.tracking.reopen');
     Route::get('/performance-management/tracking/{stage}/{hash}', [\App\Http\Controllers\TrackingAppraisalController::class, 'detail'])->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')->name('performance-management.tracking.detail');
     Route::get('/performance-management/master-data', [PerformanceMasterDataController::class, 'index'])
         ->middleware('access:PERFORMANCE_MASTER_DATA,VIEW')

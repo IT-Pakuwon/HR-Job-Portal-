@@ -29,7 +29,7 @@ class PlanningActions
         $employees = $this->employees($header);
         if ($employees->isEmpty() || $employees->diff($allowed)->isNotEmpty()) return false;
         $ids = HrApprovalIdentity::identifiers($employees);
-        return !TrHrAppraisal::where(function ($q) use ($ids) {
+        return !TrHrAppraisal::where(fn ($q) => $q->whereNull('status_monitoring')->orWhere('status_monitoring', '<>', 'X'))->where(function ($q) use ($ids) {
             foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
         })->where(function ($q) use ($header) {
             if ((int) $header->periode >= 2026) PerformanceDocument::monitoringQuery($q);
@@ -52,7 +52,7 @@ class PlanningActions
         foreach (HrApprovalIdentity::usernames($allNpks) as $npk => $username) $identifiers->put((string) $username, (string) $npk);
         $monitoring = []; $completedYearEnd = [];
         if ($identifiers->isNotEmpty()) {
-            $docs = TrHrAppraisal::where(function ($q) use ($identifiers) {
+            $docs = TrHrAppraisal::where(fn ($q) => $q->whereNull('status_monitoring')->orWhere('status_monitoring', '<>', 'X'))->where(function ($q) use ($identifiers) {
                 foreach ($identifiers->keys() as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
             })->get(['employee_id', 'docid', 'status_yearendreview']);
             foreach ($docs as $doc) {
@@ -76,7 +76,7 @@ class PlanningActions
         });
         $unavailable = [];
         if ($identifiers->isNotEmpty() && $openYears->isNotEmpty()) {
-            $existing = MsHrTargetappraisalHdr::whereIn('periode', $openYears)->where(fn ($q) => $q->whereNull('status')->orWhere('status', '<>', 'R'))->where(function ($q) use ($identifiers) {
+            $existing = MsHrTargetappraisalHdr::whereIn('periode', $openYears)->where(fn ($q) => $q->whereNull('status')->orWhereNotIn('status', ['R', 'X']))->where(function ($q) use ($identifiers) {
                 foreach ($identifiers->keys() as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
             })->get(['periode', 'employee_id']);
             foreach ($existing as $row) foreach (explode(',', (string) $row->employee_id) as $value) {
@@ -107,7 +107,7 @@ class PlanningActions
         if (!$period || !$period->plan_start || !$period->plan_end || $today < substr((string) $period->plan_start, 0, 10) || $today > substr((string) $period->plan_end, 0, 10)) return collect();
         return $this->employees($header)->intersect($allowed)->filter(function ($employee) use ($year) {
             $ids = HrApprovalIdentity::identifiers(collect([$employee]));
-            return !MsHrTargetappraisalHdr::where('periode', $year)->where(fn ($q) => $q->whereNull('status')->orWhere('status', '<>', 'R'))->where(function ($q) use ($ids) {
+            return !MsHrTargetappraisalHdr::where('periode', $year)->where(fn ($q) => $q->whereNull('status')->orWhereNotIn('status', ['R', 'X']))->where(function ($q) use ($ids) {
                 foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
             })->exists();
         })->values();

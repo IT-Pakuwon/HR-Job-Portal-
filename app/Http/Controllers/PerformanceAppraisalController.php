@@ -81,7 +81,7 @@ class PerformanceAppraisalController extends Controller
             if ($idToNpk->isNotEmpty()) {
                 $existing = MsHrTargetappraisalHdr::query()->where(function ($query) use ($idToNpk) {
                     foreach ($idToNpk->keys() as $identifier) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [(string) $identifier]);
-                })->where(fn ($query) => $query->whereNull('status')->orWhere('status', '<>', 'R'))->get(['employee_id', 'periode']);
+                })->where(fn ($query) => $query->whereNull('status')->orWhereNotIn('status', ['R', 'X']))->get(['employee_id', 'periode']);
                 foreach ($existing as $header) {
                     foreach (explode(',', (string) $header->employee_id) as $identifier) {
                         $employeeId = $idToNpk->get(trim($identifier));
@@ -272,7 +272,7 @@ class PerformanceAppraisalController extends Controller
         $db->transaction(function () use ($db, $approvalDb, $data, $npk, $usernames, $employeeSnapshots, $submit, $approvalByEmployee, $user, &$created) {
             $db->select("select pg_advisory_xact_lock(hashtext('performance_planning_create'))");
             foreach ($data['employees'] as $employee) {
-                if ($db->table('ms_hr_targetappraisal_hdr')->where('periode', $data['year'])->where(fn ($query) => $query->whereNull('status')->orWhere('status', '<>', 'R'))->where(function ($query) use ($employee, $usernames) {
+                if ($db->table('ms_hr_targetappraisal_hdr')->where('periode', $data['year'])->where(fn ($query) => $query->whereNull('status')->orWhereNotIn('status', ['R', 'X']))->where(function ($query) use ($employee, $usernames) {
                     foreach ([$employee, $usernames[$employee]] as $identifier) $query->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$identifier]);
                 })->exists()) throw ValidationException::withMessages(['employees' => "Planning untuk karyawan {$employee} pada periode ini sudah ada."]);
             }
