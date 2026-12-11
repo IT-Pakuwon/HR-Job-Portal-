@@ -13,7 +13,7 @@ class AppraisalTrackingData
 {
     public function data(Request $request, int $perPage = 15, ?int $currentPage = null)
     {
-        $input = $request->validate(['stage' => 'required|in:planning,monitoring,year-end,all', 'period' => 'nullable|integer|between:1900,2100', 'step' => 'nullable|in:0,1,2,3,4,5', 'employment_status' => 'nullable|string|max:100', 'search' => 'nullable|string|max:100', 'page' => 'nullable|integer|min:1']);
+        $input = $request->validate(['stage' => 'required|in:planning,monitoring,year-end,performance,all', 'period' => 'nullable|integer|between:1900,2100', 'step' => 'nullable|in:0,1,2,3,4,5', 'employment_status' => 'nullable|string|max:100', 'branch' => 'nullable|string|max:255', 'search' => 'nullable|string|max:100', 'page' => 'nullable|integer|min:1']);
         $stage = $input['stage']; $period = $input['period'] ?? null; $step = $input['step'] ?? null; $search = trim($input['search'] ?? '');
         if ($stage === 'all') return $this->allStages($input, $perPage, $currentPage);
         if ($stage === 'planning' && $step === '0') {
@@ -44,6 +44,15 @@ class AppraisalTrackingData
             $q->whereRaw('1 = 0');
             foreach ($ids as $id) $q->orWhereRaw("? = ANY(regexp_split_to_array(COALESCE(employee_id, ''), '\\s*,\\s*'))", [$id]);
         };
+        if ($stage === 'performance' && !empty($input['branch'])) {
+            $branchIds = HrApprovalIdentity::identifiers(ViewUsersTalenta::where('branch', $input['branch'])->pluck('employee_id'));
+            $query->where(function ($q) use ($input, $branchIds, $applyEmployees) {
+                $q->where('branch', $input['branch'])->orWhere(function ($fallback) use ($branchIds, $applyEmployees) {
+                    $fallback->where(fn ($empty) => $empty->whereNull('branch')->orWhere('branch', ''))
+                        ->where(fn ($employees) => $applyEmployees($employees, $branchIds));
+                });
+            });
+        }
         if (!empty($input['employment_status'])) {
             $employmentIds = HrApprovalIdentity::identifiers(ViewUsersTalenta::where('employment_status', $input['employment_status'])->pluck('employee_id'));
             $query->where(fn ($q) => $applyEmployees($q, $employmentIds));
@@ -68,6 +77,7 @@ class AppraisalTrackingData
         $approvals = TrApproval::whereIn('refnbr', $references)->where('aprv_doctype', $doctype)->orderBy('aprv_leveling')->orderBy('id')->get()->groupBy('refnbr');
         $data = $rows->getCollection()->map(function ($r) use ($users, $usernameToNpk, $planning, $stage, $statusColumn, $approvals) {
             $people = collect(explode(',', (string) $r->employee_id))->map(fn ($id) => trim($id))->filter()->map(fn ($id) => $users->get($usernameToNpk->get($id, $id)))->filter();
+            if ($stage === 'performance') return ['npk' => $people->pluck('employee_id')->filter()->join(', ') ?: $r->employee_id, 'name' => $people->map(fn ($u) => trim($u->first_name.' '.$u->last_name))->filter()->join(', ') ?: trim($r->first_name.' '.$r->last_name), 'period' => $r->periode, 'branch' => $r->branch ?: $people->pluck('branch')->filter()->unique()->join(', '), 'department' => $r->organization_name ?: $people->pluck('organization_name')->filter()->unique()->join(', '), 'employment_status' => $people->pluck('employment_status')->filter()->unique()->join(', '), 'performance_score' => $r->performance_score, 'competency_score' => $r->competency_score, 'total_score' => $r->total_score];
             $docid = $planning ? $r->template_id : ($stage === 'monitoring' ? PerformanceDocument::monitoring($r->docid) : PerformanceDocument::yearEnd($r->docid));
             $lines = $approvals->get($docid, collect()); $active = $lines->first(fn ($line) => $line->status === 'P' && $line->aprv_datebefore !== null) ?: $lines->first();
             $status = $r->$statusColumn; if ($planning && $status === 'P' && (int) $r->periode < 2026) $status = 'C';

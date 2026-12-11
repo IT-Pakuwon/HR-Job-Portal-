@@ -57,7 +57,12 @@
         </div>
     </div>
     <style>
-        #evaluation-table td{vertical-align:top;padding:12px 16px}#evaluation-table th{padding:12px 16px;font-weight:500;text-align:left}
+        #evaluation-table{min-width:2050px!important;table-layout:auto}
+        #evaluation-table td{vertical-align:top;padding:12px 16px;overflow-wrap:normal;word-break:normal}
+        #evaluation-table th{padding:12px 16px;font-weight:500;text-align:left;white-space:nowrap}
+        #evaluation-table .evaluation-type{min-width:90px;white-space:nowrap}
+        #evaluation-table .evaluation-vendor{min-width:220px;max-width:300px;overflow-wrap:break-word}
+        #evaluation-table .evaluation-job{min-width:320px;max-width:480px;overflow-wrap:break-word}
         .vendor-rating-layout:not([hidden]){display:grid;grid-template-columns:minmax(260px,30%) minmax(0,1fr);min-height:360px;--vr-line:#e2e8f0;--vr-muted:#64748b;--vr-ink:#1e293b;--vr-hover:#f1f5f9;--vr-accent:var(--color-sky-600,#0284c7);--vr-accent-bg:var(--color-sky-50,#f0f9ff);--vr-field:#fff}
         .dark .vendor-rating-layout{--vr-line:rgba(255,255,255,.08);--vr-muted:#94a3b8;--vr-ink:#e2e8f0;--vr-hover:rgba(255,255,255,.05);--vr-accent:var(--color-sky-300,#7dd3fc);--vr-accent-bg:rgba(56,189,248,.12);--vr-field:rgba(255,255,255,.04)}
         .vendor-rating-vendors{border-right:1px solid var(--vr-line);padding:20px}.vendor-rating-documents{padding:20px 28px}
@@ -165,15 +170,15 @@
                         ? (scope === 'jobs'
                             ? `<a class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-blue-100 bg-blue-50 px-3 text-[0.8125rem] font-semibold text-blue-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300" href="${escape(url)}"${row.blocked ? ` data-eval-blocked="Period ${escape(row.first_period_no)} has not been evaluated yet. Please fill Period ${escape(row.first_period_no)} first before Period ${escape(row.period_no)}."` : ''}><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.5a.56.56 0 011.04 0l2.13 5.11 5.52.44c.5.04.7.66.32.99l-4.2 3.6 1.28 5.38c.12.49-.41.88-.84.62L12 16.8l-4.73 2.84c-.43.26-.96-.13-.84-.62l1.28-5.38-4.2-3.6a.56.56 0 01.32-.99l5.52-.44 2.13-5.11z"/></svg>Evaluate</a>`
                             : `<a class="group/doc inline-flex min-w-[140px] items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1 text-[0.8125rem] font-semibold leading-6 tracking-wide text-blue-700 tabular-nums transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white" href="${escape(url)}"><span class="text-xs opacity-80 transition-transform duration-300 group-hover/doc:scale-125 group-hover/doc:opacity-100 group-hover/doc:-rotate-6"><i class="fa-regular fa-file-lines"></i></span><span>${escape(row.evaluation_no)}</span></a>`) : row.evaluation_no || url},
-                    {data: 'source_type', render: text},
+                    {data: 'source_type', className: 'evaluation-type', render: text},
                     {data: 'document_no', render: (value, type, row) => type === 'display'
                         ? `<strong>${escape(value)}</strong>` : value},
                     {data: null, orderable: false, searchable: false, defaultContent: '—', render: (value, type, row) => type === 'display' ? '<span class="whitespace-nowrap tabular-nums">' + escape(prettyDate(row.work_start || row.start_date)) + ' – ' + escape(prettyDate(row.work_end || row.end_date)) + '</span>' : ''},
                     {data: 'sppbjktid', defaultContent: '', render: text},
                     {data: 'cpny_id', defaultContent: '', render: text},
                     {data: 'department_id', defaultContent: '', render: text},
-                    {data: 'vendorname', defaultContent: '', render: text},
-                    {data: 'keperluan', defaultContent: '', render: text},
+                    {data: 'vendorname', className: 'evaluation-vendor', defaultContent: '', render: text},
+                    {data: 'keperluan', className: 'evaluation-job', defaultContent: '', render: text},
                     {data: 'start_date', defaultContent: '—', render: (value, type) => type === 'display' ? escape(prettyDate(value)) : value},
                     {data: 'end_date', defaultContent: '—', render: (value, type) => type === 'display' ? escape(prettyDate(value)) : value},
                     {data: 'period_no', orderable: false, searchable: false, defaultContent: '—', render: (value, type) => value ? (type === 'display' ? 'Period ' + escape(value) : value) : '—'},

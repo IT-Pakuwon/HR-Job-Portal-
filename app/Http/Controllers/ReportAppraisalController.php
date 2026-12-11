@@ -13,8 +13,10 @@ class ReportAppraisalController extends Controller
     {
         $periods = MsHrPeriode::orderByDesc('periode')->pluck('periode')->push((int) now('Asia/Jakarta')->year)->filter()->unique()->sortDesc()->values();
         $employmentStatuses = ViewUsersTalenta::whereNotNull('employment_status')->where('employment_status', '<>', '')->distinct()->orderBy('employment_status')->pluck('employment_status');
+        $branches = ViewUsersTalenta::whereNotNull('branch')->where('branch', '<>', '')->distinct()->pluck('branch')
+            ->merge(\App\Models\TrHrAppraisal::whereNotNull('branch')->where('branch', '<>', '')->distinct()->pluck('branch'))->unique()->sort()->values();
         $reportMode = true;
-        return view('pages.performance-management.tracking', compact('periods', 'employmentStatuses', 'reportMode'));
+        return view('pages.performance-management.tracking', compact('periods', 'employmentStatuses', 'branches', 'reportMode'));
     }
 
     public function data(Request $request, AppraisalTrackingData $data)
@@ -29,6 +31,10 @@ class ReportAppraisalController extends Controller
         do {
             $result = $data->data($request, 500, $page)->getData(true);
             foreach ($result['data'] as $row) {
+                if ($request->input('stage') === 'performance') {
+                    $rows->push([$rows->count() + 1, $row['npk'] ?? '', $row['name'] ?? '', $row['period'] ?? '', $row['branch'] ?? '', $row['department'] ?? '', $row['employment_status'] ?? '', $row['performance_score'] ?? '', $row['competency_score'] ?? '', $row['total_score'] ?? '']);
+                    continue;
+                }
                 $rows->push([
                     $row['docid'] ?? '', $row['name'] ?? '', $row['period'] ?? '',
                     $row['branch'] ?? '', $row['department'] ?? '', $row['employment_status'] ?? '',
@@ -40,7 +46,7 @@ class ReportAppraisalController extends Controller
 
         $stage = $request->input('stage');
         return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\AppraisalReportExport($rows),
+            new \App\Exports\AppraisalReportExport($rows, $stage === 'performance'),
             'report_appraisal_'.$stage.'_'.now('Asia/Jakarta')->format('Ymd_His').'.xlsx'
         );
     }
