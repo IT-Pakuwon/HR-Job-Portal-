@@ -25,7 +25,8 @@ class OpNonTeknikController extends Controller
                     ['name' => 'cpny_id', 'label' => 'Company', 'type' => 'select', 'required' => true, 'source' => 'company'],
                     ['name' => 'department_id', 'label' => 'Department', 'type' => 'select', 'required' => true, 'source' => 'department'],
                     ['name' => 'emp_type', 'label' => 'Type', 'type' => 'select', 'required' => true, 'options' => ['Inhouse', 'Outsource']],
-                    ['name' => 'position_name', 'label' => 'Position', 'type' => 'text', 'required' => true, 'max' => 100, 'unique_with' => ['cpny_id', 'department_id', 'emp_type']],
+                    ['name' => 'group_name', 'label' => 'Group', 'type' => 'text', 'max' => 100],
+                    ['name' => 'position_name', 'label' => 'Position', 'type' => 'text', 'required' => true, 'max' => 100, 'unique_with' => ['cpny_id', 'department_id', 'emp_type', 'group_name']],
                 ]],
             'shift' => ['label' => 'Shift', 'icon' => 'fa-clock', 'table' => 'ms_department_shift',
                 'hint' => 'Shift columns of Man Power, per employment type.',
@@ -55,6 +56,16 @@ class OpNonTeknikController extends Controller
                     ['name' => 'type_label', 'label' => 'Type', 'type' => 'text'],
                     ['name' => 'subtype_label', 'label' => 'Sub Type', 'type' => 'text'],
                     ['name' => 'is_auto', 'label' => 'Auto', 'type' => 'bool'],
+                ]],
+            'item' => ['label' => 'Item', 'icon' => 'fa-boxes-stacked', 'table' => 'ms_department_item',
+                'hint' => 'Daily Housekeeping rows: Consumable (stock), Garbage Handling (with its unit, e.g. kg / rit) and Pest Findings. Category groups Consumable items (Equipment, Chemical, Machinery ...).',
+                'fields' => [
+                    ['name' => 'cpny_id', 'label' => 'Company', 'type' => 'select', 'required' => true, 'source' => 'company'],
+                    ['name' => 'department_id', 'label' => 'Department', 'type' => 'select', 'required' => true, 'source' => 'department'],
+                    ['name' => 'section', 'label' => 'Section', 'type' => 'select', 'required' => true, 'options' => ['CONSUMABLE' => 'Consumable', 'GARBAGE' => 'Garbage Handling', 'PEST' => 'Pest Findings']],
+                    ['name' => 'item_name', 'label' => 'Item', 'type' => 'text', 'required' => true, 'max' => 150, 'unique_with' => ['cpny_id', 'department_id', 'section']],
+                    ['name' => 'category', 'label' => 'Category', 'type' => 'text', 'max' => 100],
+                    ['name' => 'unit', 'label' => 'Unit', 'type' => 'text', 'max' => 20],
                 ]],
             'equipment' => ['label' => 'Equipment', 'icon' => 'fa-toolbox', 'table' => 'ms_pk_equipment',
                 'hint' => 'Items of Parking Equipment.',
@@ -91,7 +102,7 @@ class OpNonTeknikController extends Controller
             $tabs[$key] = ['label' => $m['label'], 'icon' => $m['icon'], 'hint' => $m['hint'], 'fields' => $m['fields'], 'columns' => $m['columns'] ?? $m['fields']];
         }
 
-        return view('pages.opnonteknik.master', ['tabs' => $tabs, 'companies' => $this->companies()]);
+        return view('pages.opnonteknik.master', ['tabs' => $tabs, 'companies' => $this->companies(), 'departments' => $this->sourceOptions('department')]);
     }
 
     public function masterList(Request $request, string $key)

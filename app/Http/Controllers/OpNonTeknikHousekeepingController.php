@@ -1,0 +1,799 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SysCalendar;
+use App\Models\TrApproval;
+use App\Models\TrMessage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Vinkla\Hashids\Facades\Hashids;
+
+/**
+ * Operation Non Teknik > Daily Housekeeping (doctype DHK).
+ * Same flow as Daily Parking: one report per company + department + day, rows come from Master Setup
+ * (Position with its group, Shift, Item), the user only types the numbers. Approval, notes and attachments work the same way.
+ */
+class OpNonTeknikHousekeepingController extends Controller
+{
+    private const CONN = 'pgsql7';
+
+    private const DEPARTMENTS = ['HOUSEKEEPING' => 'Housekeeping'];
+
+    private const EMP_TYPES = ['Inhouse', 'Outsource'];
+
+    private const DOCTYPE = 'DHK';
+
+    /** Report status: D Draft (also after Revise), P On Progress, C Completed, R Rejected, X Cancelled. */
+    private const STATUS = ['D' => 'Draft', 'P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancelled'];
+
+    /** Item master sections. */
+    private const SECTIONS = ['CONSUMABLE', 'GARBAGE', 'PEST'];
+
+    /** Free rows of the report: key => [label, fixed labels (one row each) or null for rows the user adds]. */
+    private const LINES = [
+        'RKB' => ['label' => 'Pengalihan Pekerjaan RKB', 'fixed' => null],
+        'GLITCH' => ['label' => 'Glitch', 'fixed' => null],
+        'BRIEFING' => ['label' => 'Daily Briefing', 'fixed' => ['Shift 1', 'Shift 2', 'Shift 3']],
+        'TRAINING' => ['label' => 'Training', 'fixed' => ['Shift 1', 'Shift 2', 'Shift 3']],
+    ];
+
+    private const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+    private const PHOTOS_PER_ROW = 10;
+
+    public const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+
+    /** The report is filled for H-1: yesterday is the default and the latest date a report may have (never D-Day). */
+    private function maxDate(): string
+    {
+        return now()->subDay()->toDateString();
+    }
+
+    private function db()
+    {
+        return DB::connection(self::CONN);
+    }
+
+    private function authorizeAccess(): void
+    {
+        $user = Auth::user();
+        abort_unless($user && $user->hasRole('USERACCESS'), 403);
+    }
+
+    private function isApprover(?string $docNo): bool
+    {
+        $user = Auth::user();
+        if (! $user || ! $docNo) {
+            return false;
+        }
+        $ctl = app(ApprovalController::class);
+        foreach (TrApproval::where(['refnbr' => $docNo, 'aprv_doctype' => self::DOCTYPE])->pluck('aprv_username') as $names) {
+            if (in_array(strtolower($user->username), $ctl->normalizeApproverList($names), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function canOpen(object $report): bool
+    {
+        $user = Auth::user();
+        $own = $user && $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id);
+
+        return $own || $this->isApprover($report->doc_no);
+    }
+
+    /** Called by the shared attachment upload for doctype DHK: only the creator uploads, 5 MB per file. */
+    public static function checkAttachmentUpload(Request $request, string $docNo): ?\Illuminate\Http\JsonResponse
+    {
+        $creator = DB::connection(self::CONN)->table('tr_hk_daily')->where('doc_no', $docNo)->value('created_by');
+        if ($creator === null || $creator !== Auth::user()->username) {
+            return response()->json(['success' => false, 'message' => 'Only the creator of this report can upload attachments.'], 403);
+        }
+        foreach ((array) $request->file('attachments') as $f) {
+            if ($f && $f->getSize() > self::ATTACHMENT_MAX_BYTES) {
+                return response()->json(['success' => false, 'message' => '"'.$f->getClientOriginalName().'" is bigger than 5 MB.'], 422);
+            }
+        }
+
+        return null;
+    }
+
+    /** Companies this user may fill, in the order of the user's own company list. */
+    private function companies()
+    {
+        $ids = array_values(Auth::user()->scopedCompanyIds());
+
+        return DB::connection('pgsql2')->table('ms_company')->where('status', 'A')->whereIn('cpny_id', $ids)
+            ->get(['cpny_id', 'cpny_name'])
+            ->sortBy(fn ($c) => array_search($c->cpny_id, $ids))->values();
+    }
+
+    private function holidays(string $from, string $to)
+    {
+        return SysCalendar::where('status', 'A')->whereNull('deleted_at')->where('internal_date_exception', true)
+            ->whereBetween('date_calendar', [$from, $to])->pluck('date_calendar_descr', 'date_calendar')
+            ->mapWithKeys(fn ($d, $k) => [substr((string) $k, 0, 10) => $d]);
+    }
+
+    private function dayInfo(string $date, $holidays = null): array
+    {
+        $holiday = ($holidays ?? $this->holidays($date, $date))->get($date);
+        $w = (int) date('w', strtotime($date));
+
+        return ['type' => ($w === 0 || $w === 6 || $holiday) ? 'Weekend' : 'Weekday', 'holiday' => $holiday];
+    }
+
+    /** Company ids that have Housekeeping master data in Master Setup. */
+    private function withMasters(): array
+    {
+        $dept = array_key_first(self::DEPARTMENTS);
+
+        return collect(['ms_department_position', 'ms_department_shift', 'ms_department_item'])
+            ->flatMap(fn ($t) => $this->db()->table($t)->where(['status' => 'A', 'department_id' => $dept])->distinct()->pluck('cpny_id'))
+            ->unique()->values()->all();
+    }
+
+    private function scope(Request $request): array
+    {
+        $cpny = (string) $request->input('cpny_id');
+        $dept = (string) $request->input('department_id');
+        $date = (string) $request->input('report_date');
+
+        abort_unless($this->companies()->contains('cpny_id', $cpny), 403, 'You cannot fill this company.');
+        abort_unless(isset(self::DEPARTMENTS[$dept]), 422, 'Unknown department.');
+        abort_unless(preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) !== false, 422, 'Pick a valid date.');
+
+        return [$cpny, $dept, $date];
+    }
+
+    public function index()
+    {
+        $this->authorizeAccess();
+
+        return view('pages.opnonteknik.housekeeping', [
+            'companies' => $this->companies(),
+            'today' => now()->toDateString(),
+            'monthStart' => now()->startOfMonth()->toDateString(),
+        ]);
+    }
+
+    public function create(Request $request)
+    {
+        $this->authorizeAccess();
+
+        return $this->formView(null, null, (string) $request->query('cpny', ''));
+    }
+
+    /** Before the Add page opens: which companies already have a live report for H-1 (one report per company + day). */
+    public function check()
+    {
+        $this->authorizeAccess();
+        $date = $this->maxDate();
+        $dept = array_key_first(self::DEPARTMENTS);
+        $ok = $this->withMasters();
+        $companies = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true))->values();
+        $reports = $this->db()->table('tr_hk_daily')->where(['department_id' => $dept, 'report_date' => $date])
+            ->whereIn('cpny_id', $companies->pluck('cpny_id'))->whereNotIn('status', ['X', 'R'])->get()->keyBy('cpny_id');
+
+        return response()->json([
+            'date' => $date,
+            'companies' => $companies->map(function ($c) use ($reports) {
+                $r = $reports[$c->cpny_id] ?? null;
+
+                return ['cpny_id' => $c->cpny_id, 'cpny_name' => $c->cpny_name, 'report' => $r ? [
+                    'doc_no' => $r->doc_no, 'status' => $r->status, 'status_name' => self::STATUS[$r->status] ?? $r->status, 'eid' => Hashids::encode($r->id),
+                ] : null];
+            })->values(),
+        ]);
+    }
+
+    public function edit(string $eid)
+    {
+        $this->authorizeAccess();
+        $id = Hashids::decode($eid)[0] ?? null;
+        abort_if(! $id, 404);
+        $report = $this->db()->table('tr_hk_daily')->where('id', $id)->first();
+        abort_unless($report && $this->companies()->contains('cpny_id', $report->cpny_id), 404);
+
+        return $this->formView((int) $id, $report->cpny_id);
+    }
+
+    public function show(string $eid)
+    {
+        $id = Hashids::decode($eid)[0] ?? null;
+        abort_if(! $id, 404);
+        $report = $this->db()->table('tr_hk_daily')->where('id', $id)->first();
+        abort_unless($report && $this->canOpen($report), 404);
+
+        return view('pages.opnonteknik.housekeeping-view', [
+            'departments' => self::DEPARTMENTS,
+            'companies' => $this->companies()->values(),
+            'reportId' => (int) $id,
+            'eid' => $eid,
+            'initial' => $this->data(new Request(['report_id' => $id, 'view' => 1]))->getData(),
+            'approvalRows' => $this->approvalRows($report)->map(fn ($a) => $a->only(['aprv_leveling', 'aprv_name', 'aprv_dateafter', 'aprv_datebefore', 'status']))->values(),
+            'status' => $report->status,
+            'canAct' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
+            'isCreator' => strcasecmp((string) $report->created_by, (string) Auth::user()->username) === 0,
+        ]);
+    }
+
+    /** Approval line of a report: only the latest round; empty for a Draft. */
+    private function approvalRows(object $report)
+    {
+        if ($report->status === 'D') {
+            return collect();
+        }
+        $rows = TrApproval::where(['refnbr' => $report->doc_no, 'aprv_doctype' => self::DOCTYPE])->where('status', '!=', 'X')->orderBy('id')->get();
+        $start = 0;
+        foreach ($rows as $i => $a) {
+            if ($i > 0 && (int) $a->aprv_leveling <= (int) $rows[$i - 1]->aprv_leveling) {
+                $start = $i;
+            }
+        }
+
+        return $rows->slice($start)->values();
+    }
+
+    public function pdf(string $eid)
+    {
+        $id = Hashids::decode($eid)[0] ?? null;
+        abort_if(! $id, 404);
+        $report = $this->db()->table('tr_hk_daily')->where('id', $id)->first();
+        abort_unless($report && $this->canOpen($report), 404);
+
+        $d = $this->data(new Request(['report_id' => $id, 'view' => 1]))->getData(true);
+        $notes = TrMessage::where(['refnbr' => $report->doc_no, 'doctype' => self::DOCTYPE, 'message_type' => 'NOTE'])->whereNull('deleted_at')->orderBy('id')->get(['name', 'username', 'message', 'message_date', 'created_at'])
+            ->each(fn ($n) => $n->message = self::cleanNoteHtml((string) $n->message));
+
+        return \PDF::loadView('pages.opnonteknik.pdf_housekeeping', [
+            'd' => $d,
+            'approval' => $this->approvalRows($report),
+            'notes' => $notes,
+            'dept' => self::DEPARTMENTS[$report->department_id] ?? $report->department_id,
+        ])->setPaper('a4', 'portrait')->stream("daily_housekeeping_{$report->doc_no}.pdf");
+    }
+
+    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '')
+    {
+        $ok = $this->withMasters();
+        $list = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true) || $c->cpny_id === $keepCompany)->values();
+        if ($firstCompany !== '') {
+            $list = $list->sortBy(fn ($c) => $c->cpny_id === $firstCompany ? 0 : 1)->values();
+        }
+
+        return view('pages.opnonteknik.housekeeping-form', [
+            'departments' => self::DEPARTMENTS,
+            'companies' => $list,
+            'maxDate' => $this->maxDate(),
+            'reportId' => $reportId,
+        ]);
+    }
+
+    public function list(Request $request)
+    {
+        $this->authorizeAccess();
+        $companies = $this->companies()->keyBy('cpny_id');
+        $cpny = (string) $request->input('cpny_id');
+        abort_unless($cpny === '' || $companies->has($cpny), 403, 'You cannot see this company.');
+        $from = (string) $request->input('from');
+        $to = (string) $request->input('to');
+        foreach ([$from, $to] as $d) {
+            abort_unless($d === '' || (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false), 422, 'Pick a valid date.');
+        }
+
+        $rows = $this->db()->table('tr_hk_daily as r')
+            ->whereIn('r.cpny_id', $cpny !== '' ? [$cpny] : $companies->keys()->all())
+            ->when($from !== '', fn ($q) => $q->where('r.report_date', '>=', $from))
+            ->when($to !== '', fn ($q) => $q->where('r.report_date', '<=', $to))
+            ->orderByDesc('r.report_date')->orderBy('r.cpny_id')->limit(2000)
+            ->get(['r.id', 'r.doc_no', 'r.status', 'r.cpny_id', 'r.department_id', 'r.report_date', 'r.created_by', 'r.created_at', 'r.updated_by', 'r.updated_at',
+                DB::raw('(select coalesce(sum(m.qty), 0) from tr_hk_daily_manpower m where m.report_id = r.id) as manpower')]);
+
+        $holidays = $rows->isEmpty() ? collect() : $this->holidays($rows->min('report_date'), $rows->max('report_date'));
+
+        return response()->json(['rows' => $rows->map(function ($r) use ($companies, $holidays) {
+            $day = $this->dayInfo($r->report_date, $holidays);
+
+            return [
+                'id' => $r->id, 'eid' => Hashids::encode($r->id), 'doc_no' => $r->doc_no, 'status' => $r->status, 'status_name' => self::STATUS[$r->status] ?? $r->status, 'cpny_id' => $r->cpny_id, 'company' => $r->cpny_id.' - '.($companies[$r->cpny_id]->cpny_name ?? ''),
+                'department_id' => $r->department_id, 'department' => self::DEPARTMENTS[$r->department_id] ?? $r->department_id,
+                'report_date' => $r->report_date, 'day' => date('D', strtotime($r->report_date)), 'day_type' => $day['type'], 'holiday' => $day['holiday'],
+                'manpower' => (int) $r->manpower,
+                'saved_by' => $r->updated_by ?? $r->created_by, 'saved_at' => $r->updated_at ?? $r->created_at,
+            ];
+        })->values()]);
+    }
+
+    /** The form for one company + department + day: the master rows plus whatever was saved. */
+    public function data(Request $request)
+    {
+        if ($request->filled('report_id')) {
+            $report = $this->db()->table('tr_hk_daily')->where('id', (int) $request->input('report_id'))->first();
+            abort_unless($report && $this->canOpen($report), 404);
+            [$cpny, $dept, $date] = [$report->cpny_id, $report->department_id, $report->report_date];
+        } else {
+            $this->authorizeAccess();
+            [$cpny, $dept, $date] = $this->scope($request);
+            $report = $this->db()->table('tr_hk_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date])->whereNotIn('status', ['X', 'R'])->first();
+        }
+        $rid = $report?->id;
+
+        // ---- Man Power: Inhouse / Outsource, each split in groups (Housekeeping, Cleaning Mall, Landscape ...)
+        $mpValues = $rid ? $this->db()->table('tr_hk_daily_manpower')->where('report_id', $rid)->get()->groupBy('position_id') : collect();
+        $mpNotes = $rid ? $this->db()->table('tr_hk_daily_manpower_note')->where('report_id', $rid)->get()->keyBy('position_id') : collect();
+        $manpower = [];
+        foreach (self::EMP_TYPES as $emp) {
+            $shifts = $this->db()->table('ms_department_shift')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
+                ->orderBy('sort_no')->orderBy('id')->get(['id', 'shift_name', 'is_off', 'time_from', 'time_to']);
+            $positions = $this->db()->table('ms_department_position')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
+                ->orderBy('sort_no')->orderBy('id')->get(['id', 'position_name', 'group_name']);
+            $groups = [];
+            foreach ($positions->groupBy(fn ($p) => $p->group_name ?: $emp) as $name => $rows) {
+                $groups[] = ['name' => (string) $name, 'positions' => $rows->map(function ($p) use ($mpValues, $mpNotes) {
+                    $vals = [];
+                    foreach ($mpValues->get($p->id, collect()) as $v) {
+                        $vals[$v->shift_id] = (int) $v->qty;
+                    }
+
+                    return ['id' => $p->id, 'name' => $p->position_name, 'values' => (object) $vals, 'remark' => $mpNotes[$p->id]->remark ?? ''];
+                })->values()];
+            }
+            $manpower[] = [
+                'emp_type' => $emp,
+                'shifts' => $shifts->map(fn ($s) => [
+                    'id' => $s->id, 'name' => $s->shift_name, 'is_off' => (bool) $s->is_off,
+                    'time' => ($s->time_from && $s->time_to) ? str_replace(':', '.', substr($s->time_from, 0, 5)).'-'.str_replace(':', '.', substr($s->time_to, 0, 5)) : '',
+                ])->values(),
+                'groups' => $groups,
+            ];
+        }
+
+        // ---- Items: Consumable / Garbage Handling / Pest Findings
+        $saved = $rid ? $this->db()->table('tr_hk_daily_item')->where('report_id', $rid)->get()->keyBy('item_id') : collect();
+        $items = [];
+        foreach (self::SECTIONS as $sec) {
+            $rows = $this->db()->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'section' => $sec, 'status' => 'A'])
+                ->orderBy('sort_no')->orderBy('id')->get(['id', 'item_name', 'category', 'unit']);
+            // a new report starts the stock from the last ending stock of an earlier report (the user can change it)
+            $prev = ($sec === 'CONSUMABLE' && ! $report) ? $this->previousEnding($cpny, $dept, $date) : [];
+            $items[$sec] = $rows->map(function ($i) use ($saved, $prev) {
+                $s = $saved[$i->id] ?? null;
+                $n = fn ($v) => ($v === null || $v === '') ? '' : (float) $v;
+
+                return [
+                    'id' => $i->id, 'name' => $i->item_name, 'category' => $i->category, 'unit' => $i->unit,
+                    'balance' => $s ? $n($s->balance_stock) : ($prev[$i->id] ?? ''), 'delivery' => $s ? $n($s->delivery) : '', 'daily' => $s ? $n($s->daily_use) : '',
+                    'qty' => $s ? $n($s->qty) : '', 'remark' => $s->remark ?? '',
+                ];
+            })->values();
+        }
+
+        // ---- A-D free rows
+        $savedLines = $rid ? $this->db()->table('tr_hk_daily_line')->where('report_id', $rid)->orderBy('line_no')->orderBy('id')->get()->groupBy('section') : collect();
+        $lines = [];
+        foreach (self::LINES as $key => $def) {
+            $rows = $savedLines->get($key, collect());
+            $map = fn ($r) => [
+                'label' => $r->label ?? '', 'description' => (string) $r->description, 'remark' => (string) $r->remark,
+                'photos' => collect(json_decode($r->photos ?: '[]', true))->map(fn ($p) => $p + ['url' => Storage::disk('public')->url($p['path'] ?? '')])->values(),
+            ];
+            if ($def['fixed']) {
+                $byLabel = $rows->keyBy('label');
+                $lines[$key] = collect($def['fixed'])->map(fn ($l) => isset($byLabel[$l]) ? $map($byLabel[$l]) : ['label' => $l, 'description' => '', 'remark' => '', 'photos' => []])->values();
+            } else {
+                $lines[$key] = $rows->map($map)->values();
+            }
+        }
+
+        return response()->json([
+            'scope' => ['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date],
+            'company_name' => DB::connection('pgsql2')->table('ms_company')->where('cpny_id', $cpny)->value('cpny_name'),
+            'day' => $this->dayInfo($date),
+            'report' => $report ? [
+                'id' => $report->id, 'doc_no' => $report->doc_no, 'status' => $report->status, 'status_name' => self::STATUS[$report->status] ?? $report->status,
+                'eid' => Hashids::encode($report->id), 'note' => $this->lastNote($report->doc_no, $report->status),
+                'can_note' => $report->status !== 'D' && $this->isApprover($report->doc_no),
+                'can_act' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
+                'created_by' => $report->created_by, 'created_at' => $report->created_at,
+                'is_creator' => $report->created_by === Auth::user()->username,
+                'updated_by' => $report->updated_by ?? $report->created_by, 'updated_at' => $report->updated_at ?? $report->created_at, 'version' => (string) ($report->updated_at ?? $report->created_at),
+            ] : null,
+            'manpower' => $manpower,
+            'items' => $items,
+            'lines' => $lines,
+            'line_defs' => collect(self::LINES)->map(fn ($d, $k) => ['key' => $k, 'label' => $d['label'], 'fixed' => (bool) $d['fixed']])->values(),
+        ]);
+    }
+
+    /** Ending stock of every Consumable item in the latest earlier report of the same company (item_id => ending). */
+    private function previousEnding(string $cpny, string $dept, string $date): array
+    {
+        $prev = $this->db()->table('tr_hk_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept])->where('report_date', '<', $date)
+            ->whereNotIn('status', ['X', 'R'])->orderByDesc('report_date')->value('id');
+        if (! $prev) {
+            return [];
+        }
+
+        return $this->db()->table('tr_hk_daily_item')->where('report_id', $prev)->whereNotNull('ending_stock')->pluck('ending_stock', 'item_id')
+            ->map(fn ($v) => (float) $v)->all();
+    }
+
+    /** Upload one photo of a row (A-D). It is stored on the public disk; the path travels with the row when the report is saved. */
+    public function photo(Request $request)
+    {
+        $this->authorizeAccess();
+        $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.(self::PHOTO_MAX_BYTES / 1024)]], ['photo.max' => 'A photo can be 5 MB at most.', 'photo.mimes' => 'Only jpg, png, webp or gif photos.']);
+        $file = $request->file('photo');
+        $path = $file->store('hk-daily/'.date('Y/m'), 'public');
+
+        return response()->json(['ok' => true, 'path' => $path, 'name' => $file->getClientOriginalName(), 'url' => Storage::disk('public')->url($path)]);
+    }
+
+    public function save(Request $request)
+    {
+        $this->authorizeAccess();
+        [$cpny, $dept, $date] = $this->scope($request);
+        abort_unless($date <= $this->maxDate(), 422, 'The daily report is filled for H-1 (yesterday) or earlier, never for today.');
+        $submit = $request->input('action') === 'submit';
+
+        $request->validate([
+            'manpower' => ['array'], 'manpower.*.position_id' => ['required', 'integer'], 'manpower.*.shift_id' => ['required', 'integer'], 'manpower.*.qty' => ['required', 'integer', 'min:0'],
+            'notes' => ['array'], 'notes.*.position_id' => ['required', 'integer'], 'notes.*.remark' => ['nullable', 'string', 'max:500'],
+            'items' => ['array'], 'items.*.item_id' => ['required', 'integer'],
+            'items.*.balance' => ['nullable', 'numeric', 'min:0'], 'items.*.delivery' => ['nullable', 'numeric', 'min:0'], 'items.*.daily' => ['nullable', 'numeric', 'min:0'],
+            'items.*.qty' => ['nullable', 'numeric', 'min:0'], 'items.*.remark' => ['nullable', 'string', 'max:500'],
+            'lines' => ['array'], 'lines.*.section' => ['required', 'string'], 'lines.*.label' => ['nullable', 'string', 'max:100'],
+            'lines.*.description' => ['nullable', 'string', 'max:5000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
+            'lines.*.photos' => ['nullable', 'array', 'max:'.self::PHOTOS_PER_ROW], 'lines.*.photos.*.path' => ['required', 'string', 'max:300'], 'lines.*.photos.*.name' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        // every id must be a master row of this company (and department); rows whose master row is gone are skipped and counted
+        $okPos = $this->db()->table('ms_department_position')->where(['cpny_id' => $cpny, 'department_id' => $dept])->pluck('id')->all();
+        $okShift = $this->db()->table('ms_department_shift')->where(['cpny_id' => $cpny, 'department_id' => $dept])->pluck('id')->all();
+        $okItem = $this->db()->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept])->pluck('id')->all();
+        $skipped = 0;
+        $keep = function (string $list, array $rules) use ($request, &$skipped) {
+            $rows = collect($request->input($list, []));
+            $kept = $rows->filter(function ($r) use ($rules) {
+                foreach ($rules as $key => $allowed) {
+                    if (! in_array($r[$key] ?? null, $allowed)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            })->values()->all();
+            $skipped += $rows->count() - count($kept);
+            $request->merge([$list => $kept]);
+        };
+        $keep('manpower', ['position_id' => $okPos, 'shift_id' => $okShift]);
+        $keep('notes', ['position_id' => $okPos]);
+        $keep('items', ['item_id' => $okItem]);
+        $keep('lines', ['section' => array_keys(self::LINES)]);
+        // a photo path must be one this module stored
+        foreach ($request->input('lines', []) as $i => $l) {
+            foreach ($l['photos'] ?? [] as $p) {
+                abort_unless(str_starts_with($p['path'], 'hk-daily/') && ! str_contains($p['path'], '..'), 422, 'Invalid photo.');
+            }
+        }
+        if ($submit) {
+            $missing = $this->missingForSubmit($request, $cpny, $dept);
+            if ($missing !== null) {
+                throw ValidationException::withMessages(['_' => $missing]);
+            }
+        }
+
+        $user = Auth::user()->username;
+        [$rid, $docNo] = DB::connection(self::CONN)->transaction(function () use ($request, $cpny, $dept, $date, $user) {
+            $db = $this->db();
+            $existing = $db->table('tr_hk_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date])->whereNotIn('status', ['X', 'R'])->lockForUpdate()->first();
+            if ($existing && $request->boolean('is_new')) {
+                throw ValidationException::withMessages(['_' => 'A report for this date already exists ('.$existing->doc_no.'). Open it from the list and edit it.']);
+            }
+            if ($existing && $existing->status !== 'D') {
+                throw ValidationException::withMessages(['_' => 'This report is already '.strtolower(self::STATUS[$existing->status]).' and can no longer be changed.']);
+            }
+            if ($existing) {
+                if (strcasecmp((string) $existing->created_by, $user) !== 0) {
+                    throw ValidationException::withMessages(['_' => 'This Draft belongs to '.$existing->created_by.'. Only the creator can change it.']);
+                }
+                if ($request->has('base_version') && (string) $request->input('base_version') !== (string) ($existing->updated_at ?? $existing->created_at)) {
+                    throw ValidationException::withMessages(['_' => 'This report was changed after you opened it. Reload the page and try again.']);
+                }
+                $rid = $existing->id;
+                $docNo = $existing->doc_no;
+                $db->table('tr_hk_daily')->where('id', $rid)->update(['updated_by' => $user, 'updated_at' => now()]);
+            } else {
+                $docNo = $this->nextDocNo($date);
+                try {
+                    $rid = $db->table('tr_hk_daily')->insertGetId(['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()]);
+                } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+                    throw ValidationException::withMessages(['_' => 'A report for this date was just created by someone else. Open it from the list and edit it.']);
+                }
+            }
+
+            foreach (['tr_hk_daily_manpower', 'tr_hk_daily_manpower_note', 'tr_hk_daily_item', 'tr_hk_daily_line'] as $t) {
+                $db->table($t)->where('report_id', $rid)->delete();
+            }
+            $ins = fn ($table, $rows) => $rows ? $db->table($table)->insert($rows) : null;
+            $ins('tr_hk_daily_manpower', collect($request->input('manpower', []))->map(fn ($r) => ['report_id' => $rid, 'position_id' => $r['position_id'], 'shift_id' => $r['shift_id'], 'qty' => $r['qty']])->all());
+            $ins('tr_hk_daily_manpower_note', collect($request->input('notes', []))
+                ->map(fn ($r) => ['report_id' => $rid, 'position_id' => $r['position_id'], 'remark' => trim((string) ($r['remark'] ?? '')) ?: null])
+                ->filter(fn ($r) => $r['remark'] !== null)->values()->all());
+            $num = fn ($v) => ($v === null || $v === '') ? null : (float) $v;
+            $ins('tr_hk_daily_item', collect($request->input('items', []))->map(function ($r) use ($rid, $num) {
+                $b = $num($r['balance'] ?? null);
+                $de = $num($r['delivery'] ?? null);
+                $da = $num($r['daily'] ?? null);
+
+                return [
+                    'report_id' => $rid, 'item_id' => $r['item_id'], 'balance_stock' => $b, 'delivery' => $de, 'daily_use' => $da,
+                    'ending_stock' => ($b === null && $de === null && $da === null) ? null : ($b ?? 0) + ($de ?? 0) - ($da ?? 0),
+                    'qty' => $num($r['qty'] ?? null), 'remark' => trim((string) ($r['remark'] ?? '')) ?: null,
+                ];
+            })->all());
+            $lineNo = [];
+            $ins('tr_hk_daily_line', collect($request->input('lines', []))->map(function ($r) use ($rid, &$lineNo) {
+                $sec = $r['section'];
+                $fixed = self::LINES[$sec]['fixed'];
+                $label = $fixed ? ($r['label'] ?? null) : null;
+                $desc = trim((string) ($r['description'] ?? ''));
+                $remark = trim((string) ($r['remark'] ?? ''));
+                $photos = collect($r['photos'] ?? [])->map(fn ($p) => ['path' => $p['path'], 'name' => $p['name'] ?? basename($p['path'])])->values()->all();
+                if ($fixed && ! in_array($label, $fixed, true)) {
+                    return null;
+                }
+                if ($desc === '' && $remark === '' && ! $photos) {
+                    return null;    // an empty row is not saved
+                }
+                $lineNo[$sec] = ($lineNo[$sec] ?? 0) + 1;
+
+                return ['report_id' => $rid, 'section' => $sec, 'line_no' => $lineNo[$sec], 'label' => $label, 'description' => $desc ?: null, 'remark' => $remark ?: null, 'photos' => json_encode($photos)];
+            })->filter()->values()->all());
+
+            return [$rid, $docNo];
+        });
+
+        $status = 'D';
+        if ($submit) {
+            try {
+                app(ApprovalController::class)->generateForDocument($docNo, self::DOCTYPE, $cpny, $dept, $user, []);
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+                return response()->json(['message' => ($e->getMessage() ?: 'The approval line is not set up.').' The report is saved as Draft.'], 422);
+            }
+            try {
+                $this->db()->table('tr_hk_daily')->where('id', $rid)->where('status', 'D')->update(['status' => 'P', 'updated_by' => $user, 'updated_at' => now()]);
+                $status = 'P';
+            } catch (\Throwable $e) {
+                TrApproval::where(['refnbr' => $docNo, 'aprv_doctype' => self::DOCTYPE, 'status' => 'P'])->delete();
+                throw $e;
+            }
+        }
+
+        if ($status === 'P') {
+            $this->mailFirstApprover($docNo, $cpny, $dept, $date, $user, Hashids::encode($rid));
+        }
+
+        return response()->json(['ok' => true, 'id' => $rid, 'eid' => Hashids::encode($rid), 'doc_no' => $docNo, 'status' => $status, 'skipped' => $skipped]);
+    }
+
+    /** Server-side twin of the form's checks: every number box of the report must be filled (A-D rows are free). Returns a message, or null when complete. */
+    private function missingForSubmit(Request $request, string $cpny, string $dept): ?string
+    {
+        $db = $this->db();
+        $mp = collect($request->input('manpower', []))->map(fn ($r) => $r['position_id'].'|'.$r['shift_id'])->flip();
+        $items = collect($request->input('items', []))->keyBy('item_id');
+        $miss = ['Man Power' => 0, 'Consumable' => 0, 'Garbage Handling' => 0, 'Pest Findings' => 0];
+        $blank = fn ($v) => $v === null || $v === '';
+
+        foreach (self::EMP_TYPES as $emp) {
+            $shifts = $db->table('ms_department_shift')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])->pluck('id');
+            foreach ($db->table('ms_department_position')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])->pluck('id') as $pid) {
+                foreach ($shifts as $sid) {
+                    if (! $mp->has($pid.'|'.$sid)) {
+                        $miss['Man Power']++;
+                    }
+                }
+            }
+        }
+        $names = ['CONSUMABLE' => 'Consumable', 'GARBAGE' => 'Garbage Handling', 'PEST' => 'Pest Findings'];
+        foreach ($db->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A'])->get(['id', 'section']) as $i) {
+            $row = $items[$i->id] ?? [];
+            $bad = $i->section === 'CONSUMABLE'
+                ? ($blank($row['balance'] ?? null) || $blank($row['delivery'] ?? null) || $blank($row['daily'] ?? null))
+                : $blank($row['qty'] ?? null);
+            if ($bad) {
+                $miss[$names[$i->section]]++;
+            }
+        }
+        $bad = collect($miss)->filter()->map(fn ($n, $k) => "$k ($n empty)")->values();
+
+        return $bad->isEmpty() ? null : 'Fill every box before submitting (type 0 when there is none): '.$bad->implode(', ').'.';
+    }
+
+    public function cancel(Request $request, int $id)
+    {
+        $this->authorizeAccess();
+        $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
+
+        $report = $this->db()->table('tr_hk_daily')->where('id', $id)->first();
+        abort_unless($report && $this->companies()->contains('cpny_id', $report->cpny_id), 404);
+        abort_unless(in_array($report->status, ['D', 'P'], true), 422, 'Only a Draft or an On Progress report can be cancelled.');
+
+        $user = Auth::user();
+        abort_unless(strcasecmp((string) $report->created_by, $user->username) === 0, 403, 'Only the creator ('.$report->created_by.') can cancel this report.');
+        $done = $this->db()->table('tr_hk_daily')->where('id', $id)->whereIn('status', ['D', 'P'])->update(['status' => 'X', 'updated_by' => $user->username, 'updated_at' => now()]);
+        abort_unless($done > 0, 422, 'The report just changed status and can no longer be cancelled.');
+        TrApproval::where(['refnbr' => $report->doc_no, 'aprv_doctype' => self::DOCTYPE, 'status' => 'P'])->update(['status' => 'X']);
+        $this->note($report, 'CANCEL', trim((string) $request->input('reason')));
+
+        return response()->json(['ok' => true, 'doc_no' => $report->doc_no]);
+    }
+
+    private function actor(int $id): array
+    {
+        $user = Auth::user();
+        abort_unless($user, 401);
+        $report = $this->db()->table('tr_hk_daily')->where('id', $id)->first();
+        abort_unless($report && $this->isApprover($report->doc_no), 404);
+        abort_unless($report->status === 'P', 422, 'This report is not waiting for approval.');
+
+        return [$report, $user];
+    }
+
+    private function docUrl(object $report): string
+    {
+        return url('/viewdaily-housekeeping/'.Hashids::encode($report->id));
+    }
+
+    private function mailData(object $report): array
+    {
+        return [
+            'info' => 'Daily Housekeeping '.$report->report_date, 'createdby' => $report->created_by, 'date' => now()->toDateTimeString(),
+            'cpnyid' => $report->cpny_id, 'cpny_id' => $report->cpny_id, 'deptname' => self::DEPARTMENTS[$report->department_id] ?? $report->department_id, 'department_id' => $report->department_id,
+        ];
+    }
+
+    private function mailFirstApprover(string $docNo, string $cpny, string $dept, string $date, string $user, string $eid): void
+    {
+        try {
+            $report = (object) ['doc_no' => $docNo, 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user];
+            app(ApprovalController::class)->notifyFirstApprover($docNo, self::DOCTYPE, 'P', 'Daily Housekeeping', url('/viewdaily-housekeeping/'.$eid), $this->mailData($report));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    public function approve(Request $request, int $id)
+    {
+        [$report, $user] = $this->actor($id);
+        $ctl = app(ApprovalController::class);
+        $url = $this->docUrl($report);
+
+        $result = $ctl->approveStep(
+            $report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username,
+            function (string $refnbr, $now) use ($report, $user) {
+                $this->db()->table('tr_hk_daily')->where('id', $report->id)->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+            },
+            function ($next, $now) use ($ctl, $report, $url) {
+                try {
+                    $ctl->notifyFirstApprover($report->doc_no, self::DOCTYPE, 'P', 'Daily Housekeeping', $url, $this->mailData($report));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            },
+            function (string $refnbr, $now) use ($ctl, $report, $url) {
+                try {
+                    $ctl->notifyRequesterOnStatus($report->doc_no, 'Daily Housekeeping', 'C', $report->created_by, $url, $this->mailData($report));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+        );
+
+        return $this->actionResponse($result);
+    }
+
+    private static function cleanNoteHtml(string $html): string
+    {
+        $html = strip_tags($html, '<b><strong><i><em><u><s><strike><ul><ol><li><br><p><div>');
+
+        return trim(preg_replace('/<(\/?)(b|strong|i|em|u|s|strike|ul|ol|li|br|p|div)\b[^>]*>/i', '<$1$2>', $html));
+    }
+
+    public function addNote(Request $request, int $id)
+    {
+        $request->validate(['note' => ['required', 'string', 'max:5000']]);
+        $report = $this->db()->table('tr_hk_daily')->where('id', $id)->first();
+        abort_unless($report && $this->isApprover($report->doc_no), 403, 'Only an approver of this report can add a note.');
+        abort_if($report->status === 'D', 422, 'Notes can be added once the report is submitted.');
+        $html = self::cleanNoteHtml((string) $request->input('note'));
+        abort_if(trim(html_entity_decode(strip_tags(str_replace(['<br>', '</p>', '</div>', '</li>'], ' ', $html)))) === '', 422, 'Write a note first.');
+        $this->note($report, 'NOTE', $html);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function reject(Request $request, int $id)
+    {
+        $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        return $this->endApproval($id, 'R', 'REJECT', trim((string) $request->input('reason')), 'reject');
+    }
+
+    public function revise(Request $request, int $id)
+    {
+        $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        return $this->endApproval($id, 'D', 'REVISE', trim((string) $request->input('reason')), 'revise');
+    }
+
+    private function endApproval(int $id, string $newStatus, string $noteType, string $reason, string $step)
+    {
+        [$report, $user] = $this->actor($id);
+        $ctl = app(ApprovalController::class);
+        $after = function (string $refnbr, $now) use ($report, $user, $newStatus, $noteType, $reason, $ctl) {
+            $this->db()->table('tr_hk_daily')->where('id', $report->id)->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
+            try {
+                $this->note($report, $noteType, $reason, $user);
+                $ctl->notifyRequesterOnStatus($report->doc_no, 'Daily Housekeeping', $newStatus, $report->created_by, $this->docUrl($report), $this->mailData($report));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        };
+        $result = $step === 'reject'
+            ? $ctl->rejectStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after)
+            : $ctl->reviseStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after);
+
+        return $this->actionResponse($result);
+    }
+
+    private function actionResponse(array $result)
+    {
+        return ($result['ok'] ?? false)
+            ? response()->json(['ok' => true, 'completed' => (bool) ($result['completed'] ?? false)])
+            : response()->json(['message' => $result['message'] ?? 'Failed'], 422);
+    }
+
+    private function note(object $report, string $type, string $text, $user = null): void
+    {
+        if ($text === '') {
+            return;
+        }
+        $user = $user ?? Auth::user();
+        TrMessage::create([
+            'refnbr' => $report->doc_no, 'doctype' => self::DOCTYPE, 'message_date' => now(), 'message_type' => $type,
+            'cpny_id' => $report->cpny_id, 'department_id' => $report->department_id,
+            'username' => $user->username, 'name' => $user->name, 'message' => $text, 'status' => 'A',
+            'created_by' => $user->username, 'updated_by' => $user->username,
+        ]);
+    }
+
+    private function lastNote(?string $docNo, string $status): ?array
+    {
+        $type = ['X' => 'CANCEL', 'R' => 'REJECT', 'D' => 'REVISE'][$status] ?? null;
+        if (! $docNo || ! $type) {
+            return null;
+        }
+        $m = TrMessage::where(['refnbr' => $docNo, 'doctype' => self::DOCTYPE, 'message_type' => $type])->whereNull('deleted_at')->orderByDesc('id')->first(['message', 'name', 'created_at']);
+
+        return $m ? ['type' => $type, 'text' => $m->message, 'by' => $m->name, 'at' => (string) $m->created_at] : null;
+    }
+
+    /** DHK + YY + MM + 5 digit running number per month, e.g. DHK261200001. Call inside the save transaction. */
+    private function nextDocNo(string $date): string
+    {
+        $prefix = 'DHK'.date('ym', strtotime($date));
+        $this->db()->select('select pg_advisory_xact_lock(?)', [770113]);
+        $last = (int) $this->db()->table('tr_hk_daily')->where('doc_no', 'like', $prefix.'%')->max(DB::raw('substring(doc_no from 8)::int'));
+
+        return $prefix.str_pad((string) ($last + 1), 5, '0', STR_PAD_LEFT);
+    }
+}

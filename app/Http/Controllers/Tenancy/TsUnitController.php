@@ -326,7 +326,9 @@ class TsUnitController extends Controller
             'unitsize' => ['nullable', 'numeric', 'min:0'],
         ];
         if ($creating) {
-            $rules += ['ms_site_id' => ['required', 'integer'], 'floorcode' => ['required', 'string', 'max:20'], 'unitcode' => ['required', 'string', 'max:50']];
+            $manual = $request->boolean('manual');
+            $codeRule = $manual ? ['nullable', 'string'] : ['required', 'string'];
+            $rules += ['ms_site_id' => ['required', 'integer'], 'manual' => ['nullable', 'boolean'], 'floorcode' => array_merge($codeRule, ['max:20']), 'unitcode' => array_merge($codeRule, ['max:50'])];
         }
         foreach (self::DETAIL as $col => $rule) {
             $rules['detail.' . $col] = explode('|', $rule);
@@ -349,6 +351,14 @@ class TsUnitController extends Controller
             if (trim((string) $mall->tenancy_site_id) === '') {
                 throw ValidationException::withMessages(['ms_site_id' => 'This mall is not linked to a tenancy site yet (Master Site).']);
             }
+            $data['_mall'] = $mall;
+            $data['_manual'] = $request->boolean('manual');
+            if ($data['_manual']) {
+                // not in IFCA: the user fills the unit in step 2; the codes are made in store()
+                $data['_lot'] = null;
+
+                return $data;
+            }
             $lot = $this->ifcaLots($mall, trim($data['floorcode']))[trim($data['unitcode'])] ?? null;
             if (! $lot) {
                 throw ValidationException::withMessages(['unitcode' => 'This floor / unit does not exist in IFCA for this mall.']);
@@ -356,7 +366,6 @@ class TsUnitController extends Controller
             if ($this->db()->table('msunit')->where('status', 'A')->where('unitid', trim($data['unitcode']))->exists()) {
                 throw ValidationException::withMessages(['unitcode' => 'A Master Unit already exists for this unit.']);
             }
-            $data['_mall'] = $mall;
             $data['_lot'] = $lot;
         }
 
@@ -394,6 +403,15 @@ class TsUnitController extends Controller
     {
         $m = $data['_mall'];
         $lot = $data['_lot'];
+
+        if (! $lot) { // created by hand, not in IFCA: no IFCA data, the codes were made from the names
+            return [
+                'siteid'     => $this->blank(trim((string) $m->tenancy_site_id)),
+                'cpny_id'    => \App\Support\TenantRelationScope::mallCompanies()[trim((string) $m->tenancy_site_id)] ?? null,
+                'floorcode'  => $data['floorcode'],
+                'unitcode'   => $data['unitcode'],
+            ];
+        }
 
         return [
             'siteid'     => $this->blank(trim((string) $m->tenancy_site_id)),
@@ -456,8 +474,18 @@ class TsUnitController extends Controller
         $this->authorizeUnit();
         $data = $this->validated($request, true);
         // the area comes from IFCA unless the user typed one
-        if (! isset($data['unitsize']) || $data['unitsize'] === '') {
+        if ($data['_lot'] && (! isset($data['unitsize']) || $data['unitsize'] === '')) {
             $data['unitsize'] = $data['_lot']->area;
+        }
+        if (! $data['_lot']) {
+            // not in IFCA: the unit key (unitid) is MAN-<site>-<unit name>, made unique; the floor code follows the floor name
+            $base = 'MAN-' . trim((string) $data['_mall']->tenancy_site_id) . '-' . substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $data['unitname'])) ?: 'UNIT', 0, 30);
+            $code = $base;
+            for ($n = 2; $this->db()->table('msunit')->where('unitid', $code)->exists(); $n++) {
+                $code = $base . '-' . $n;
+            }
+            $data['unitcode'] = $code;
+            $data['floorcode'] = substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $data['floorname'])) ?: 'FLOOR', 0, 20);
         }
         $user = Auth::user()->username;
         $now = now();

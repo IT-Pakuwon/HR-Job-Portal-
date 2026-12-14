@@ -915,6 +915,22 @@ class ApprovalDashboardController extends Controller
             Log::warning('approvalJson DPKR fetch failed', ['err' => $e->getMessage()]);
         }
 
+        // DHK (Daily Housekeeping, Operation Non Teknik): same as DPKR
+        try {
+            $dhkDocids = $docids->filter(fn ($id) => str_starts_with($id, 'DHK'))->values();
+            foreach ($dhkDocids->chunk(1200) as $chunk) {
+                $rows = DB::connection('pgsql7')->table('tr_hk_daily')
+                    ->whereIn('doc_no', $chunk->all())
+                    ->select('id', 'report_date as docdate', 'cpny_id as cpnyid', 'department_id as departementid', 'doc_no as docid', 'created_by as created_user',
+                        DB::raw("'Daily Housekeeping ' || department_id || ' ' || report_date as infohd"))
+                    ->get()
+                    ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/viewdaily-housekeeping']));
+                $data = $data->concat($rows);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalJson DHK fetch failed', ['err' => $e->getMessage()]);
+        }
+
         // Planning headers live in pgsql5 and are not guaranteed to be in the shared views.
         try {
             $planningDocids = $docids->filter(fn ($id) => preg_match('/^PLN[0-9]+$/', $id))->values();
