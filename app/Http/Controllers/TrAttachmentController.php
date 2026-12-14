@@ -186,6 +186,10 @@ public function uploadAttachments(Request $request, string $doctype, string $ref
     if (strtoupper($doctype) === 'DPKR' && ($blocked = OpNonTeknikDailyController::checkAttachmentUpload($request, $refnbr))) {
         return $blocked;
     }
+    // Daily Housekeeping report: same rule
+    if (strtoupper($doctype) === 'DHK' && ($blocked = OpNonTeknikHousekeepingController::checkAttachmentUpload($request, $refnbr))) {
+        return $blocked;
+    }
 
     $user = Auth::user();
     $username = $user->username ?? 'system';

@@ -6,6 +6,9 @@
         .dd-in:hover { border-color: #cbd5e1; }
         .dd-in:focus { background: #fff; }
         .dd-in.dd-wide { width: 100%; min-width: 0; padding: 0 .75rem; text-align: left; }
+        /* multi-line text boxes (Reports A-D): normal padding, readable placeholder, grow downwards */
+        textarea.dd-in.dd-area { height: auto; min-height: 3.25rem; padding: .5rem .75rem; font-size: .8125rem; line-height: 1.4; font-variant-numeric: normal; resize: vertical; text-align: left; }
+        textarea.dd-in.dd-area::placeholder { color: #9ca3af; }
         .dd-in:disabled { background: transparent; border-color: transparent; color: #374151; }
         .dd-in:disabled::placeholder { color: transparent; }
         /* Man Power grid: fixed columns so every shift column has the same width and the headers sit on top of their inputs */

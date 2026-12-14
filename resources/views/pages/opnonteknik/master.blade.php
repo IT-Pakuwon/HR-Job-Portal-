@@ -30,7 +30,7 @@
         #opntTable tbody tr.opnt-off td { opacity: .5; }
     </style>
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntMaster({{ Illuminate\Support\Js::from($tabsOut) }}, '{{ $baseUrl }}', {{ Illuminate\Support\Js::from($companies) }})" x-init="init()">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntMaster({{ Illuminate\Support\Js::from($tabsOut) }}, '{{ $baseUrl }}', {{ Illuminate\Support\Js::from($companies) }}, {{ Illuminate\Support\Js::from($departments) }})" x-init="init()">
 
         {{-- Company filter + tabs --}}
         <div class="mb-3 rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
@@ -44,7 +44,16 @@
                         <option :value="c.cpny_id" x-text="c.cpny_id + ' - ' + c.cpny_name"></option>
                     </template>
                 </select>
-                <span class="text-xs text-gray-500 dark:text-gray-400">Filters the table below. Pick a company to add data for it.</span>
+                <label class="ml-2 flex items-center gap-2 text-sm font-semibold text-gray-600 dark:text-gray-300">
+                    <i class="fa-solid fa-sitemap text-xs text-gray-400"></i> Department
+                </label>
+                <select x-model="dept" @change="render()" :disabled="!hasDept()" class="opnt-field !w-auto min-w-[14rem] disabled:opacity-50" :title="hasDept() ? '' : 'This master is not per department'">
+                    <option value="">All departments</option>
+                    <template x-for="o in departments" :key="o.value">
+                        <option :value="o.value" x-text="o.label"></option>
+                    </template>
+                </select>
+                <span class="text-xs text-gray-500 dark:text-gray-400">Filters the table below. Pick a company (and department) to add data for it.</span>
             </div>
             <nav class="flex w-full gap-1 overflow-x-auto p-1.5">
                 <template x-for="(t, key) in tabs" :key="key">
@@ -143,7 +152,7 @@
     </div>
 
     <script>
-        function opntMaster(tabs, baseUrl, companies) {
+        function opntMaster(tabs, baseUrl, companies, departments) {
             const csrf = document.querySelector('meta[name="csrf-token"]').content;
             const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
             // kept outside the Alpine state: a reactive proxy around a DataTable breaks it
@@ -152,7 +161,7 @@
             const esc = v => $('<div>').text(v === null || v === undefined ? '' : v).html();
 
             return {
-                tabs, companies, cpny: '', active: Object.keys(tabs)[0], lookups: {},
+                tabs, companies, departments, cpny: '', dept: '', active: Object.keys(tabs)[0], lookups: {},
                 modal: false, saving: false, form: {}, errors: {},
 
                 init() {
@@ -164,6 +173,11 @@
                 },
 
                 open(key) { this.active = key; this.load(); },
+
+                /** The Type master has no department; every other master does. */
+                hasDept() { return this.tabs[this.active].fields.some(f => f.name === 'department_id'); },
+                /** Rows of the active tab after the department filter. */
+                rows() { return (this.dept && this.hasDept()) ? rowsData.filter(r => r.department_id === this.dept) : rowsData; },
 
                 async load() {
                     const res = await fetch(baseUrl + '/' + this.active + '?cpny_id=' + encodeURIComponent(this.cpny), { headers });
@@ -214,7 +228,7 @@
                         + columns.map(c => '<th class="' + th + '">' + esc(c.title) + '</th>').join('') + '</tr></thead><tbody></tbody>');
 
                     dt = $t.DataTable({
-                        data: rowsData,
+                        data: this.rows(),
                         columns,
                         order: [],                       // keep the server order (a Type is followed by its Sub Types)
                         pageLength: 10,
@@ -237,14 +251,14 @@
                     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
-                    a.download = 'parking-' + this.active + '-' + (this.cpny || 'ALL') + '.csv';
+                    a.download = 'parking-' + this.active + '-' + (this.cpny || 'ALL') + (this.dept ? '-' + this.dept : '') + '.csv';
                     document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
                 },
 
                 blank() {
                     const o = { id: null, sort_no: '' };
-                    this.tabs[this.active].fields.forEach(f => o[f.name] = f.type === 'bool' ? false : (f.name === 'cpny_id' ? this.cpny : ''));
+                    this.tabs[this.active].fields.forEach(f => o[f.name] = f.type === 'bool' ? false : (f.name === 'cpny_id' ? this.cpny : (f.name === 'department_id' ? this.dept : '')));
                     return o;
                 },
                 add() { this.errors = {}; this.form = this.blank(); this.modal = true; },

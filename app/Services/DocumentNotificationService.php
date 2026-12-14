@@ -1625,6 +1625,8 @@ class DocumentNotificationService
 
             // Daily Parking (Operation Non Teknik): Message tab @mentions + comment notices to the creator and the approval line.
             'DPKR' => ['model' => \App\Models\TrPkrDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-parking', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DPKR'],
+            // Daily Housekeeping: same wiring as Daily Parking
+            'DHK' => ['model' => \App\Models\TrHkDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-housekeeping', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DHK'],
             'PKR' => ['model' => TrParkingRegistration::class, 'idCol' => 'docid',            'url' => '/showparkingregistration', 'creatorFields' => ['user_peminta', 'created_by'], 'approvalDoctype' => 'PKR'],
             'PRF' => ['model' => Personnel::class,              'idCol' => 'docid',            'url' => '/showpersonnels',          'creatorFields' => ['created_user'],               'approvalDoctype' => 'PRF'],
 

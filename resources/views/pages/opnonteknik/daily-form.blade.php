@@ -375,18 +375,72 @@
                         </div>
                     </template>
                 </div>
-                <div class="border-t border-gray-100 px-5 py-3 dark:border-white/[0.06]" x-show="!readonly">
-                    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                        <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm text-gray-700 dark:text-gray-200">
-                            <input type="checkbox" x-model="reviewChecked" class="rounded border-gray-300">
-                            <span>I checked the figures. I understand the report goes to approval and is locked after it is submitted.</span>
-                        </label>
-                        <button type="button" @click="submitConfirmed()" :disabled="!reviewChecked || saving"
-                            class="inline-flex h-10 shrink-0 items-center rounded-lg bg-blue-600 px-6 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-50">
-                            <i class="fa-solid fa-paper-plane mr-2 text-xs"></i><span x-text="saving ? 'Saving...' : 'Submit report'"></span>
-                        </button>
-                    </div>
-                    <p x-show="reviewOpen && reviewWarnings() > 0" class="mt-2 text-xs text-amber-700">The points above are warnings only; you can still submit if the figures are correct.</p>
+                <div class="space-y-6 border-t border-gray-100 px-5 py-4 dark:border-white/[0.06]">
+                    <div class="flex items-center gap-3"><p class="text-xs font-semibold uppercase tracking-wider text-gray-400">What you entered</p>
+                        <span class="ml-auto flex gap-3 text-xs font-semibold text-gray-500"><button type="button" @click="$root.querySelectorAll('details.group').forEach(x => x.open = true)" class="hover:text-gray-800">Expand all</button><button type="button" @click="$root.querySelectorAll('details.group').forEach(x => x.open = false)" class="hover:text-gray-800">Collapse all</button></span></div>
+                    <details open class="group overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.08]">
+                        <summary class="flex cursor-pointer select-none list-none items-center gap-3 bg-gray-50/70 px-4 py-2.5 hover:bg-gray-50 dark:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-users"></i></span>
+                            <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Man Power</h3>
+                            <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="d.manpower.map(g => g.emp_type + ' ' + sumGroup(g)).join(' · ') + ' · Total ' + people()"></span>
+                            <button type="button" @click.stop.prevent="goStep(0)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
+                        </summary>
+                        <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
+                        <template x-for="g in d.manpower" :key="g.emp_type"><div class="overflow-x-auto">
+                            <table class="dd-table dd-grid dd-compact w-full min-w-[34rem]"><thead><tr><th>Position (<span x-text="g.emp_type"></span>)</th><template x-for="s in g.shifts" :key="s.id"><th x-text="s.name"></th></template><th>Actual</th><template x-if="g.emp_type === 'Outsource'"><th>Contract</th></template><template x-if="g.emp_type === 'Outsource'"><th>Diff</th></template><th class="dd-l">Comment</th></tr></thead>
+                            <tbody><template x-for="p in g.positions" :key="p.id"><tr><td x-text="p.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="show(p.values[s.id])"></td></template><td class="dd-num font-semibold" x-text="sumPos(p)"></td><template x-if="g.emp_type === 'Outsource'"><td class="dd-num tabular-nums" x-text="show(p.existing)"></td></template><template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="diffClass(p)" x-text="diffText(p)"></span></td></template><td class="dd-l text-gray-600" x-text="p.remark || '-'"></td></tr></template></tbody>
+                            <tfoot><tr><td x-text="'Total ' + g.emp_type"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShift(g, s)"></td></template><td class="dd-num" x-text="sumGroup(g)"></td><template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="groupHasExisting(g) ? sumExisting(g) : '-'"></td></template><template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="groupDiffText(g)"></td></template><td></td></tr></tfoot></table></div></template>
+                        </div>
+                    </details>
+                    <details open class="group overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.08]">
+                        <summary class="flex cursor-pointer select-none list-none items-center gap-3 bg-gray-50/70 px-4 py-2.5 hover:bg-gray-50 dark:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-car"></i></span>
+                            <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Quantity & Income</h3>
+                            <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="grandSum(d.qty) + ' qty · ' + fmt(grandSum(d.income), 'income')"></span>
+                            <button type="button" @click.stop.prevent="goStep(1)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
+                        </summary>
+                        <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
+                        <div class="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
+                        <template x-for="blk in [{ key: 'qty', title: 'Quantity' }, { key: 'income', title: 'Income' }]" :key="blk.key"><table class="dd-table dd-grid dd-compact w-full"><thead><tr><th x-text="blk.title"></th><th class="dd-num" x-text="blk.key === 'income' ? 'Amount' : 'Qty'"></th></tr></thead>
+                            <template x-for="grp in d[blk.key]" :key="grp.id"><tbody><tr class="dd-head"><td x-text="grp.name"></td><td class="dd-num tabular-nums" x-text="fmt(groupSum(grp), blk.key)"></td></tr><template x-for="it in grp.items" :key="it.id"><tr><td class="pl-6 text-gray-700" x-text="it.name"></td><td class="dd-num tabular-nums" x-text="blank(it.value) ? '-' : fmt(num(it.value), blk.key)"></td></tr></template></tbody></template>
+                            <tfoot><tr><td>Total</td><td class="dd-num" x-text="fmt(grandSum(d[blk.key]), blk.key)"></td></tr></tfoot></table></template>
+                        </div>
+                        </div>
+                    </details>
+                    <details open class="group overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.08]">
+                        <summary class="flex cursor-pointer select-none list-none items-center gap-3 bg-gray-50/70 px-4 py-2.5 hover:bg-gray-50 dark:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-clock"></i></span>
+                            <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Statistik Lama Parkir & Total Lot</h3>
+                            <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="'Total lot ' + lotTotal()"></span>
+                            <button type="button" @click.stop.prevent="goStep(2)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
+                        </summary>
+                        <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
+                        <p class="text-sm text-gray-600">Lot: Car <b x-text="show(d.report_lot_car)"></b> · Motorcycle <b x-text="show(d.report_lot_motorcycle)"></b> · Box / Truck <b x-text="show(d.report_lot_truck)"></b> · Total <b x-text="lotTotal()"></b></p>
+                        <div class="grid grid-cols-1 items-start gap-3 xl:grid-cols-2"><template x-for="k in statKinds()" :key="k"><table class="dd-table dd-grid dd-compact w-full"><thead><tr><th x-text="k"></th><template x-for="c in statCols(k)" :key="c.id"><th class="dd-num" x-text="c.vehicle"></th></template><th class="dd-num">Total</th></tr></thead>
+                            <tbody><template x-for="b in d.stat.buckets" :key="b.code"><tr><td x-text="b.label"></td><template x-for="c in statCols(k)" :key="c.id"><td class="dd-num tabular-nums" x-text="show(d.stat.values[b.code + '|' + c.id])"></td></template><td class="dd-num font-semibold" x-text="statRow(b, k)"></td></tr></template></tbody>
+                            <tfoot><tr><td>Total</td><template x-for="c in statCols(k)" :key="c.id"><td class="dd-num" x-text="statCol(c)"></td></template><td class="dd-num" x-text="statAll(k)"></td></tr></tfoot></table></template></div>
+                        </div>
+                    </details>
+                    <details open class="group overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.08]">
+                        <summary class="flex cursor-pointer select-none list-none items-center gap-3 bg-gray-50/70 px-4 py-2.5 hover:bg-gray-50 dark:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                            <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Parking Equipment</h3>
+                            <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="d.equipment.length + ' items · ' + eqSum('rusak') + ' rusak'"></span>
+                            <button type="button" @click.stop.prevent="goStep(3)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
+                        </summary>
+                        <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
+                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Total</th><th class="dd-num">Baik</th><th class="dd-num">Rusak</th><th class="dd-l">Keterangan</th></tr></thead>
+                        <tbody><template x-for="e in d.equipment" :key="e.id"><tr><td x-text="e.name"></td><td class="dd-num" x-text="equipTotal(e)"></td><td class="dd-num tabular-nums" x-text="show(e.baik)"></td><td class="dd-num tabular-nums" x-text="show(e.rusak)"></td><td class="dd-l text-gray-600" x-text="e.remark || '-'"></td></tr></template></tbody></table>
+                        </div>
+                    </details>
+                </div>
+                <div class="border-t border-gray-100 px-5 py-3 dark:border-white/[0.06]" x-show="!readonly && reviewWarnings() > 0">
+                    
+                    <p class="text-xs text-amber-700">The points above are warnings only; you can still submit if the figures are correct.</p>
                 </div>
             </section>
             {{-- Fixed action bar: save state, the main totals and the actions are always in reach --}}
@@ -428,6 +482,10 @@
                                 class="inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium text-gray-600 transition hover:bg-gray-100 disabled:opacity-60 dark:text-gray-300 dark:hover:bg-white/10">
                                 <i class="fa-solid fa-arrow-left mr-2 text-xs"></i>Back
                             </button>
+                            <button type="button" @click="submitConfirmed()" x-show="step === steps.length - 1 && !readonly" :disabled="saving || !d"
+                                class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:opacity-60">
+                                <i class="fa-solid fa-paper-plane mr-2 text-xs"></i><span x-text="saving ? 'Saving...' : 'Submit report'"></span>
+                            </button>
                             <button type="button" @click="next()" x-show="step < steps.length - 1" :disabled="saving || !d"
                                 class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:opacity-60">
                                 <span x-text="step === steps.length - 2 ? 'Review' : 'Next'"></span><i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
@@ -448,6 +506,7 @@
             const blank = v => v === '' || v === null || v === undefined || (typeof v === 'number' && isNaN(v));
 
             return {
+                blank, num,
                 reportId: cfg.reportId,     // set on the edit page, empty on the create page
                 departments: cfg.departments, companies: cfg.companies, maxDate: cfg.maxDate,
                 dept: Object.keys(cfg.departments)[0], cpny: '', date: cfg.maxDate,
@@ -526,6 +585,7 @@
                     this.last = { cpny: this.cpny, date: this.date, dept: this.dept };
                 },
 
+                show(v) { return blank(v) ? '-' : v; },
                 hasExisting(p) { return p.existing !== null && p.existing !== undefined && p.existing !== ''; },
                 signed(x) { return x > 0 ? '+' + x : String(x); },
                 diffClass(p) { if (!this.hasExisting(p)) return 'dd-diff-na'; const x = this.sumPos(p) - Number(p.existing); return x === 0 ? 'dd-diff-ok' : (x < 0 ? 'dd-diff-short' : 'dd-diff-over'); },

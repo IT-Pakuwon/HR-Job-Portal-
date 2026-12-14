@@ -93,15 +93,15 @@
                             <input x-show="m.mode !== 'add'" type="text" :value="m.mall" disabled class="{{ $uField }}">
                         </div>
 
-                        <div :class="m.mode === 'add' && (!f2.unitcode || m.lotOpen) ? 'flex min-h-0 flex-1 flex-col' : ''">
+                        <div :class="m.mode === 'add' && (!(f2.unitcode || m.manual) || m.lotOpen) ? 'flex min-h-0 flex-1 flex-col' : ''">
                             <label class="{{ $uLabel }}">Unit <span class="text-red-500">*</span></label>
                             <template x-if="m.mode === 'add'">
                                 <div class="flex min-h-0 flex-1 flex-col">
-                                    <div x-show="f2.unitcode && !m.lotOpen" x-cloak class="flex h-10 items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50/60 px-3 text-sm dark:border-blue-500/30 dark:bg-blue-500/10">
-                                        <span class="min-w-0 truncate"><i class="fa-solid fa-circle-check mr-2 text-blue-600"></i><span class="font-semibold text-gray-900 dark:text-white" x-text="f2.unitcode"></span> <span class="text-gray-500" x-show="m.ifca && (m.ifca.trade_name || m.ifca.company)" x-text="'· ' + [m.ifca.trade_name, m.ifca.company].filter(Boolean).join(' · ')"></span></span>
+                                    <div x-show="(f2.unitcode || m.manual) && !m.lotOpen" x-cloak class="flex h-10 items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50/60 px-3 text-sm dark:border-blue-500/30 dark:bg-blue-500/10">
+                                        <span class="min-w-0 truncate"><i class="fa-solid fa-circle-check mr-2 text-blue-600"></i><span x-show="m.manual" class="font-semibold text-gray-900 dark:text-white">Not in IFCA <span class="font-normal text-gray-500">· fill the unit in step 2</span></span><span x-show="!m.manual" class="font-semibold text-gray-900 dark:text-white" x-text="f2.unitcode"></span> <span class="text-gray-500" x-show="m.ifca && (m.ifca.trade_name || m.ifca.company)" x-text="'· ' + [m.ifca.trade_name, m.ifca.company].filter(Boolean).join(' · ')"></span></span>
                                         <button type="button" @click="m.lotOpen = true" class="shrink-0 text-xs font-semibold text-blue-600 hover:underline">Change</button>
                                     </div>
-                                    <div x-show="!f2.unitcode || m.lotOpen" class="flex min-h-0 flex-1 flex-col">
+                                    <div x-show="!(f2.unitcode || m.manual) || m.lotOpen" class="flex min-h-0 flex-1 flex-col">
                                     <input type="search" x-model="m.lotQ" @input.debounce.300ms="loadLots()" :disabled="!f2.ms_site_id" placeholder="Search unit…" class="{{ $uField }}">
                                     <div x-show="f2.ms_site_id" class="mt-2 h-[min(22rem,40vh)] divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200 dark:divide-white/[0.06] dark:border-white/10">
                                         <template x-for="l in m.lots" :key="l.level + '/' + l.lot">
@@ -117,6 +117,7 @@
                                         </template>
                                         <p x-show="!m.lots.length" class="px-3 py-4 text-center text-xs text-gray-500" x-text="m.lotsLoading ? 'Loading…' : 'No unit found.'"></p>
                                     </div>
+                                    <p x-show="f2.ms_site_id" class="mt-2 text-xs text-gray-500">Unit not in IFCA? <button type="button" @click="pickManual()" class="font-semibold text-blue-600 hover:underline">Continue without IFCA</button> and fill in the unit yourself from step 2.</p>
                                     </div>
                                 </div>
                             </template>
@@ -125,7 +126,7 @@
 
                         <div>
                             <label class="{{ $uLabel }}">Floor <span class="font-normal text-gray-400" x-show="m.mode === 'add'">(follows the unit)</span></label>
-                            <input type="text" :value="f2.floorcode" disabled placeholder="Select a unit first" class="{{ $uField }}">
+                            <input type="text" :value="f2.floorcode" disabled :placeholder="m.manual ? 'Not in IFCA: made from the floor name' : 'Select a unit first'" class="{{ $uField }}">
                         </div>
 
                         {{-- the IFCA tenant of the unit: saved with the unit, cannot be changed --}}
@@ -316,7 +317,7 @@
             dt: null, loaded: false,
             f: { site: '', floor: '', status: '', active: 'A', q: '' },
             f2: emptyForm(),
-            m: { open: false, mode: 'add', tab: 0, ok: '', autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, lotsLoading: false, ifca: null, unitstatus: 'VACANT', tenant: null, files: [], staged: [], hist: [], histLoading: false, rep: null, repLoading: false, repErr: '' },
+            m: { open: false, mode: 'add', tab: 0, ok: '', autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, manual: false, lotsLoading: false, ifca: null, unitstatus: 'VACANT', tenant: null, files: [], staged: [], hist: [], histLoading: false, rep: null, repLoading: false, repErr: '' },
             dlg: null,
             tabs: [{ k: 'ifca', l: 'Mall & Unit' }, { k: 'unit', l: 'Data Unit' }, { k: 'tech', l: 'Technical Facilities' }, { k: 'docs', l: 'Documents & Images' }, { k: 'history', l: 'History' }, { k: 'report', l: 'Daily Report' }],
             detailFields: [
@@ -423,13 +424,13 @@
             openAdd() {
                 this.f2 = emptyForm();
                 if (this.opts.malls.length === 1) this.f2.ms_site_id = this.opts.malls[0].id; // only one mall: preselected
-                this.m = { ...this.m, open: true, mode: 'add', tab: 0, ok: '', hist: [], autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, ifca: null, unitstatus: 'VACANT', active: 'A', tenant: null, files: [], staged: [] };
+                this.m = { ...this.m, open: true, mode: 'add', tab: 0, ok: '', hist: [], autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, manual: false, ifca: null, unitstatus: 'VACANT', active: 'A', tenant: null, files: [], staged: [] };
             },
             async openEdit(eid) { try { const d = await json(BASE + '/' + eid); this.m.mode = 'edit'; this.fill(d); } catch (e) { this.err(e); } },
             async openView(eid) { try { const d = await json(BASE + '/' + eid); this.m.mode = 'view'; this.fill(d); } catch (e) { this.err(e); } },
             closeModal() { this.m.open = false; this.reloadKeep(); },
 
-            pickMall() { this.f2.floorcode = ''; this.f2.floorname = ''; this.f2.unitcode = ''; this.f2.unitname = ''; this.m.autoFloor = ''; this.m.autoUnit = ''; this.m.lots = []; this.m.ifca = null; this.m.lotQ = ''; this.m.lotOpen = true; this.loadLots(); },
+            pickMall() { this.m.manual = false; this.f2.floorcode = ''; this.f2.floorname = ''; this.f2.unitcode = ''; this.f2.unitname = ''; this.m.autoFloor = ''; this.m.autoUnit = ''; this.m.lots = []; this.m.ifca = null; this.m.lotQ = ''; this.m.lotOpen = true; this.loadLots(); },
             async loadLots() {
                 this.m.lots = [];
                 if (!this.f2.ms_site_id) return;
@@ -437,7 +438,12 @@
                 try { this.m.lots = await json(BASE + '/ifca-units?' + new URLSearchParams({ site_id: this.f2.ms_site_id, q: this.m.lotQ || '' }).toString()); }
                 catch (e) { this.m.err = e.message; } finally { this.m.lotsLoading = false; }
             },
+            pickManual() {
+                this.f2.floorcode = ''; this.f2.unitcode = ''; this.m.ifca = null; this.m.autoFloor = ''; this.m.autoUnit = '';
+                this.m.manual = true; this.m.lotOpen = false;
+            },
             pickLot(l) {
+                this.m.manual = false;
                 if (!this.f2.unitname || this.f2.unitname === this.m.autoUnit) this.f2.unitname = l.lot;
                 this.m.autoUnit = l.lot;
                 if (!this.f2.floorname || this.f2.floorname === this.m.autoFloor) this.f2.floorname = l.level; // our floor name follows the floor until the user types their own
@@ -465,7 +471,7 @@
             },
 
             go(i) {
-                if (this.m.mode === 'add' && i > 0 && !this.f2.unitcode) { this.m.err = 'Select the mall and the unit first.'; this.m.tab = 0; return; }
+                if (this.m.mode === 'add' && i > 0 && !(this.f2.unitcode || this.m.manual)) { this.m.err = 'Select the mall and the unit first.'; this.m.tab = 0; return; }
                 this.m.err = ''; this.m.ok = ''; this.m.tab = i;
                 if (i === 4 && this.m.eid) this.loadHistory();
                 if (i === 5 && this.m.eid) this.loadReport();
@@ -491,13 +497,13 @@
 
             body() {
                 const o = { floorname: this.f2.floorname, unitname: this.f2.unitname, unittype: this.f2.unittype, unitsize: this.f2.unitsize, detail: this.f2.detail }; // the position is set from Mall Map
-                if (this.m.mode === 'add') Object.assign(o, { ms_site_id: this.f2.ms_site_id, floorcode: this.f2.floorcode, unitcode: this.f2.unitcode });
+                if (this.m.mode === 'add') Object.assign(o, { ms_site_id: this.f2.ms_site_id, floorcode: this.f2.floorcode, unitcode: this.f2.unitcode, manual: this.m.manual });
                 return o;
             },
             /** Saves everything on the form, so any tab can save its own changes. The first save creates the unit; the dialog stays open as an edit. */
             async save() {
                 this.m.err = ''; this.m.ok = '';
-                if (this.m.mode === 'add' && !(this.f2.ms_site_id && this.f2.floorcode && this.f2.unitcode)) { this.m.err = 'Select the mall and the unit.'; this.m.tab = 0; return; }
+                if (this.m.mode === 'add' && !(this.f2.ms_site_id && (this.m.manual || (this.f2.floorcode && this.f2.unitcode)))) { this.m.err = 'Select the mall and the unit.'; this.m.tab = 0; return; }
                 if (!String(this.f2.floorname || '').trim() || !String(this.f2.unitname || '').trim()) { this.m.err = 'Floor name and Unit name are required.'; this.m.tab = 1; return; }
                 const adding = this.m.mode === 'add';
                 const sure = await this.ask(adding

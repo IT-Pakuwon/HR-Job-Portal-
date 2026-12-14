@@ -1867,6 +1867,24 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.daily.revise');
             Route::post('/{id}/note', 'addNote')->whereNumber('id')->name('opnonteknik.daily.note');
         });
+        // Daily Housekeeping (doctype DHK): same flow as Daily Parking
+        Route::get('/daily-housekeeping', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'index'])->name('opnonteknik.hk');
+        Route::get('/createdaily-housekeeping', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'create'])->name('opnonteknik.hk.create');
+        Route::get('/editdaily-housekeeping/{eid}', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'edit'])->name('opnonteknik.hk.edit');
+        Route::get('/viewdaily-housekeeping/{eid}', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'show'])->name('opnonteknik.hk.view');
+        Route::controller(App\Http\Controllers\OpNonTeknikHousekeepingController::class)->prefix('operation-non-teknik/housekeeping')->group(function () {
+            Route::get('/check', 'check')->name('opnonteknik.hk.check');
+            Route::get('/data', 'data')->name('opnonteknik.hk.data');
+            Route::get('/list', 'list')->name('opnonteknik.hk.list');
+            Route::get('/pdf/{eid}', 'pdf')->name('opnonteknik.hk.pdf');
+            Route::post('/save', 'save')->name('opnonteknik.hk.save');
+            Route::post('/photo', 'photo')->name('opnonteknik.hk.photo');
+            Route::post('/{id}/cancel', 'cancel')->whereNumber('id')->name('opnonteknik.hk.cancel');
+            Route::post('/{id}/approve', 'approve')->whereNumber('id')->name('opnonteknik.hk.approve');
+            Route::post('/{id}/reject', 'reject')->whereNumber('id')->name('opnonteknik.hk.reject');
+            Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.hk.revise');
+            Route::post('/{id}/note', 'addNote')->whereNumber('id')->name('opnonteknik.hk.note');
+        });
         Route::controller(App\Http\Controllers\OpNonTeknikController::class)->prefix('operation-non-teknik/master')->group(function () {
             Route::get('/', 'master')->name('opnonteknik.master');
             Route::get('/{key}', 'masterList')->name('opnonteknik.master.list');

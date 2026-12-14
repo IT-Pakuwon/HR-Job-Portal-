@@ -1,0 +1,135 @@
+<x-app-layout>
+    <x-ts-list-assets />
+    @include('pages.opnonteknik.partials.daily-styles')
+
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntHkList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.hk.list'), 'urlCreate' => route('opnonteknik.hk.create'), 'urlCheck' => route('opnonteknik.hk.check'), 'urlEdit' => url('editdaily-housekeeping'), 'urlView' => url('viewdaily-housekeeping')]) }})" x-init="init()">
+        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-6">
+            <x-status-card key="all" label="All" icon="📦" tone="all" />
+            <x-status-card key="D" label="Draft" icon="📝" tone="yellow" />
+            <x-status-card key="P" label="On Progress" icon="⏳" tone="blue" />
+            <x-status-card key="C" label="Completed" icon="✅" tone="green" />
+            <x-status-card key="R" label="Rejected" icon="⛔" tone="red" />
+            <x-status-card key="X" label="Cancelled" icon="🚫" tone="all" />
+        </div>
+        <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+            <div class="flex flex-col gap-3 rounded-t-xl border-b border-gray-100 px-5 py-3.5 dark:border-white/[0.06] xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><i class="fa-solid fa-clipboard-list"></i></span>
+                    <div class="min-w-0">
+                        <h2 class="text-base! font-bold tracking-tight text-gray-800 dark:text-gray-100">Daily Housekeeping</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Daily reports per company. Open one to edit it, or add today's report.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch max-sm:*:w-full!">
+                    <x-ts-filter icon="fa-building" class="w-56" x-show="companies.length > 1">
+                        <select x-model="lf.cpny" @change="loadList()" class="ts-s2" title="Company">
+                            <option value="">All Companies</option>
+                            @foreach ($companies as $c)<option value="{{ $c->cpny_id }}">{{ $c->cpny_id }} - {{ $c->cpny_name }}</option>@endforeach
+                        </select>
+                    </x-ts-filter>
+                    <x-ts-filter icon="fa-calendar" class="w-44">
+                        <input type="date" x-model="lf.from" @change="loadList()" title="From" class="h-10 w-full rounded-lg border border-gray-200 bg-slate-50 pl-9 pr-2 text-[0.8125rem] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-white focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-3 focus:ring-sky-600/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200">
+                    </x-ts-filter>
+                    <x-ts-filter icon="fa-calendar-check" class="w-44">
+                        <input type="date" x-model="lf.to" @change="loadList()" title="To" class="h-10 w-full rounded-lg border border-gray-200 bg-slate-50 pl-9 pr-2 text-[0.8125rem] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-white focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-3 focus:ring-sky-600/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200">
+                    </x-ts-filter>
+                    <button type="button" @click="addNew()" :disabled="!companies.length"
+                        class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-60">
+                        <i class="fa-solid fa-plus mr-2 text-xs"></i>Add
+                    </button>
+                </div>
+            </div>
+            <p x-show="!companies.length" class="p-6 text-center text-sm text-gray-500">No company is assigned to your account.</p>
+            <div class="relative overflow-x-auto" x-ignore>
+                <table id="opnthTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm"></table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function opntHkList(cfg) {
+            const csrf = document.querySelector('meta[name="csrf-token"]').content;
+            const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
+            const esc = v => $('<div>').text(v === null || v === undefined ? '' : v).html();
+            // kept outside the Alpine state: a reactive proxy around a DataTable breaks it
+            let dt = null;
+            let listRows = [];
+
+            return {
+                f: { status: 'P' }, counts: { all: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
+                companies: cfg.companies, today: cfg.today,
+                lf: { cpny: '', from: cfg.monthStart, to: cfg.today },
+
+                init() {
+                    $('#opnthTable').on('click', 'tbody tr', function (e) {
+                        const row = dt && dt.row(this).data();
+                        if (!row) return;
+                        // a Draft opens the editor (the eye opens the view); every other status opens the view
+                        const view = row.status !== 'D' || $(e.target).closest('.js-view').length;
+                        window.location.href = (view ? cfg.urlView : cfg.urlEdit) + '/' + row.eid;
+                    });
+                    this.loadList();
+                },
+                /** Add: one report per company and day, so a company that already has H-1's report is stopped here with a pop up, before the form opens. */
+                async addNew() {
+                    let j = null;
+                    try { const res = await fetch(cfg.urlCheck, { headers }); if (res.ok) j = await res.json(); } catch (e) { /* the form still checks on save */ }
+                    const free = j ? j.companies.filter(c => !c.report) : [];
+                    const used = j ? j.companies.filter(c => c.report) : [];
+                    if (!j || free.length) { window.location.href = cfg.urlCreate + (free.length && used.length ? '?cpny=' + encodeURIComponent(free[0].cpny_id) : ''); return; }
+                    if (!used.length) return;
+                    const link = c => (c.report.status === 'D' ? cfg.urlEdit : cfg.urlView) + '/' + c.report.eid;
+                    const day = new Date(j.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+                    const rows = used.map(c => '<div style="margin-top:10px;text-align:left"><b>' + esc(c.cpny_id + ' - ' + c.cpny_name) + '</b><br>' + esc(c.report.doc_no) + ' · ' + esc(c.report.status_name) + ' · <a href="' + link(c) + '" style="color:#2563eb;font-weight:600">' + (c.report.status === 'D' ? 'Edit the Draft' : 'Open the report') + '</a></div>').join('');
+                    if (window.Swal) Swal.fire({ icon: 'info', title: 'Report already created', html: 'The report for <b>' + esc(day) + '</b> already exists. Only one report per day.' + rows, confirmButtonText: 'OK' });
+                    else if (confirm('The report for ' + day + ' already exists (' + used[0].report.doc_no + '). Open it?')) window.location.href = link(used[0]);
+                },
+                /* ---------- listing ---------- */
+                async loadList() {
+                    const q = new URLSearchParams({ cpny_id: this.lf.cpny, from: this.lf.from, to: this.lf.to });
+                    const res = await fetch(cfg.urlList + '?' + q, { headers });
+                    listRows = res.ok ? (await res.json()).rows : [];
+                    this.counts = { all: listRows.length, D: 0, P: 0, C: 0, R: 0, X: 0 };
+                    listRows.forEach(r => { if (this.counts[r.status] !== undefined) this.counts[r.status]++; });
+                    this.renderList();
+                },
+                setStatus(key) { this.f.status = key; this.renderList(); },
+                renderList() {
+                    if (dt) { dt.destroy(); dt = null; }
+                    const $t = $('#opnthTable').empty();
+                    const rows = this.f.status === 'all' ? listRows : listRows.filter(r => r.status === this.f.status);
+                    const tone = { D: 'yellow', P: 'blue', C: 'green', R: 'red', X: 'slate' };
+                    const columns = [
+                        { title: 'Doc No', data: 'doc_no', render: (v, type, r) => {
+                            if (type !== 'display') return v;
+                            // Draft: the number opens the edit page and an eye button opens the read-only view; others: the number opens the view
+                            const draft = r.status === 'D';
+                            return '<div class="flex items-center gap-2.5"><span class="' + (draft ? window.listCls.docEdit : window.listCls.doc) + '">' + window.listDocText(esc(v), draft) + '</span>'
+                                + (draft ? '<button type="button" class="js-view ' + window.listCls.view + '" title="View"><i class="fas fa-eye"></i></button>' : '') + '</div>';
+                        } },
+                        { title: 'Date', data: 'report_date', render: (v, type, r) => type === 'display' ? '<span class="font-medium">' + esc(v) + '</span> <span class="text-xs text-gray-400">' + esc(r.day) + '</span>' : v },
+                        { title: 'Company', data: 'company', render: (v, type) => type === 'display' ? esc(v) : v },
+                        { title: 'Department', data: 'department', className: 'text-center' },
+                        { title: 'Day', data: 'day_type', render: (v, type, r) => type === 'display' ? window.listBadge(v === 'Weekend' ? 'orange' : 'slate', v) + (r.holiday ? ' <span class="text-xs text-gray-400">' + esc(r.holiday) + '</span>' : '') : v },
+                        { title: 'Man Power', data: 'manpower', className: 'text-center tabular-nums' },
+                        { title: 'Status', data: 'status_name', render: (v, type, r) => type === 'display' ? window.listBadge(tone[r.status] || 'slate', v) : v },
+                        { title: 'Saved by', data: 'saved_by', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
+                        { title: 'Saved at', data: 'saved_at', defaultContent: '-', render: (v) => v ? String(v).substring(0, 16) : '-' },
+                    ];
+                    const th = 'px-4 py-3 text-left font-medium';
+                    $t.append('<thead><tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">'
+                        + columns.map(c => '<th class="' + th + (c.className && c.className.indexOf('text-center') > -1 ? ' !text-center' : '') + '">' + esc(c.title) + '</th>').join('') + '</tr></thead><tbody></tbody>');
+                    dt = $t.DataTable({
+                        data: rows, columns, order: [], pageLength: 10,
+                        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+                        dom: '<"dt-toolbar flex items-center justify-start gap-4"lf>rtip',
+                        language: { emptyTable: 'No report yet. Use Add to create one.' },
+                        createdRow: (tr, r) => { if (r.status === 'X') $(tr).addClass('opacity-60'); },
+                    });
+                },
+
+            };
+        }
+    </script>
+</x-app-layout>
