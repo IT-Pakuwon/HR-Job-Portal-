@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-ga-styles />
     <div x-data="deliveryMessenger()" x-init="init()" class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-sky-600 text-white"><i class="fa-solid fa-truck" aria-hidden="true"></i></span><div><h1 class="text-base font-bold text-gray-800 dark:text-gray-100">Delivery Messanger</h1><p class="text-xs text-gray-500 dark:text-gray-400">Jadwal dan rincian permintaan pengiriman</p></div></div><div class="flex items-center gap-2"><a href="{{ route('delivery-messenger.setup') }}" title="Setup kategori" aria-label="Setup kategori" class="grid h-10 w-10 place-items-center rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"><i class="fa-solid fa-gear"></i></a><button type="button" @click="createOpen=true; createError=''" class="h-10 rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800">+ New Delivery</button></div>
+        <div class="delivery-page-header rounded-xl border border-gray-200 bg-white px-5 py-3.5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <div class="delivery-page-header-info"><span class="delivery-page-header-icon"><i class="fa-solid fa-truck" aria-hidden="true"></i></span><div class="delivery-page-header-text"><h1 class="text-base font-bold text-gray-800 dark:text-gray-100">Delivery Messanger</h1><p class="text-xs text-gray-500 dark:text-gray-400">Jadwal dan rincian permintaan pengiriman</p></div></div><div class="delivery-page-header-actions"><a href="{{ route('delivery-messenger.setup') }}" title="Setup kategori" aria-label="Setup kategori" class="delivery-page-header-setup rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"><i class="fa-solid fa-gear"></i></a><button type="button" @click="createOpen=true; createError=''" class="h-10 rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800">+ New Delivery</button></div>
         </div>
         <div class="grid items-start gap-5 lg:grid-cols-12"><div class="fc-skin fc-modern rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-gray-900 lg:col-span-8">
             <p x-show="error" x-text="error" role="alert" class="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700"></p>
@@ -19,6 +19,15 @@
             </div>
         </div>
     </div>
+    <style>
+        .delivery-page-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+        .delivery-page-header-info{display:flex;align-items:center;gap:.75rem;min-width:0;flex:1 1 auto}
+        .delivery-page-header-icon{display:flex;align-items:center;justify-content:center;flex:0 0 2.5rem;width:2.5rem;height:2.5rem;border-radius:.75rem;background:var(--color-sky-700,#0f766e);color:#fff}
+        .delivery-page-header-text{min-width:0;width:auto}
+        .delivery-page-header-actions{display:flex;align-items:center;gap:.5rem;flex:0 0 auto}
+        .delivery-page-header-setup{display:flex;align-items:center;justify-content:center;flex:0 0 2.5rem;width:2.5rem;height:2.5rem}
+        @media(max-width:480px){.delivery-page-header{flex-wrap:wrap}.delivery-page-header-actions{width:100%;justify-content:flex-end}}
+    </style>
     <script>
     function deliveryMessenger() { return {
         open:false, loading:false, data:null, error:'', detailError:'', requestId:0, calendar:null, items:[], search:'', createOpen:false, createError:'', saving:false, form:{deliveryreqdate:'',deliveryreq_categoryid:'',deliveryreq_descr:'',details:[{deliveryreq_penerima:'',deliveryreq_address:'',deliveryreq_refnbr:'',deliveryreq_descr:''}]}, get filtered(){const q=this.search.toLowerCase();return this.items.filter(row=>[row.title,row.extendedProps.requester,row.extendedProps.description].some(v=>String(v||'').toLowerCase().includes(q)))},

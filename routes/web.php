@@ -2468,6 +2468,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/setup', 'storeCategory')->name('category.store');
         });
         Route::put('/delivery-messenger/setup/{id}', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategory'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.update');
+        Route::patch('/delivery-messenger/setup/{id}/status', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategoryStatus'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.status');
 
         Route::controller(CarExpenseController::class)
             ->prefix('carexpense')
