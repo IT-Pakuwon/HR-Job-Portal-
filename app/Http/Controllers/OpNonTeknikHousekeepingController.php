@@ -64,10 +64,57 @@ class OpNonTeknikHousekeepingController extends Controller
         return DB::connection(self::CONN);
     }
 
-    private function authorizeAccess(): void
+    /** May fill reports: USERACCESS in this screen's department. Everyone else can open the screen but only sees reports they approve. */
+    private function canFill(): bool
     {
         $user = Auth::user();
-        abort_unless($user && $user->hasRole('USERACCESS') && $this->inMyDepartment(array_keys(self::DEPARTMENTS)), 403, 'This screen is only for users of the Housekeeping department.');
+
+        return (bool) ($user && $user->hasRole('USERACCESS') && $this->inMyDepartment(array_keys(self::DEPARTMENTS)));
+    }
+
+    /** Keep only the rows whose approval line includes the user (one query for all rows). */
+    private function onlyMyApprovals($rows)
+    {
+        if ($rows->isEmpty()) {
+            return $rows;
+        }
+        $me = strtolower(Auth::user()->username);
+        $ctl = app(ApprovalController::class);
+        $mine = TrApproval::where('aprv_doctype', self::DOCTYPE)->whereIn('refnbr', $rows->pluck('doc_no')->all())->get(['refnbr', 'aprv_username'])
+            ->filter(fn ($a) => in_array($me, $ctl->normalizeApproverList($a->aprv_username), true))->pluck("refnbr")->unique()->all();
+
+        return $rows->filter(fn ($r) => in_array($r->doc_no, $mine, true) || strcasecmp((string) $r->created_by, $me) === 0)->values();
+    }
+
+    /** Departments the user belongs to (id => name): the creator picks which one the report is created from when there is more than one. */
+    private function myDepartments(): array
+    {
+        $ids = Auth::user()->scopedDepartmentIds();
+        $names = \App\Models\MsDepartment::whereIn('department_id', $ids)->pluck('department_name', 'department_id')->all();
+
+        return collect($ids)->mapWithKeys(fn ($id) => [$id => $names[$id] ?? $id])->all();
+    }
+
+    /** The chosen creator department when it is one of the user's own, else the first one. */
+    private function creatorDepartment(Request $request): string
+    {
+        $mine = array_keys($this->myDepartments());
+        $pick = (string) $request->input('created_department');
+
+        return in_array($pick, $mine, true) ? $pick : (string) ($mine[0] ?? '');
+    }
+
+    /** Name of a department id (the creator's department shown on a saved report). */
+    private function departmentLabel(?string $id): string
+    {
+        $id = trim((string) $id);
+
+        return $id === '' ? '' : (string) (\App\Models\MsDepartment::where('department_id', $id)->value('department_name') ?? $id);
+    }
+
+    private function authorizeAccess(): void
+    {
+        abort_unless(Auth::check(), 403);
     }
 
     /** The user's own department (users.department_id, comma separated; full-scope roles have every department) covers one of these department ids. */
@@ -98,8 +145,9 @@ class OpNonTeknikHousekeepingController extends Controller
     {
         $user = Auth::user();
         $own = $user && $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id) && $this->inMyDepartment([$report->department_id]);
+        $mine = $user && strcasecmp((string) $report->created_by, (string) $user->username) === 0;
 
-        return $own || $this->isApprover($report->doc_no);
+        return $own || $mine || $this->isApprover($report->doc_no);
     }
 
     /** Called by the shared attachment upload for doctype DHK: only the creator uploads, 5 MB per file. */
@@ -168,9 +216,10 @@ class OpNonTeknikHousekeepingController extends Controller
 
     public function index()
     {
-        $this->authorizeAccess();
+        abort_unless(Auth::check(), 403);
 
         return view('pages.opnonteknik.housekeeping', [
+            'canFill' => $this->canFill(),
             'companies' => $this->companies(),
             'today' => now()->toDateString(),
             'monthStart' => now()->startOfMonth()->toDateString(),
@@ -215,6 +264,7 @@ class OpNonTeknikHousekeepingController extends Controller
         $report = $this->db()->table('tr_hk_daily')->where('id', $id)->first();
         abort_unless($report && $this->companies()->contains('cpny_id', $report->cpny_id), 404);
 
+        abort_unless(strcasecmp((string) $report->created_by, (string) Auth::user()->username) === 0, 403, "Only the creator (".$report->created_by.") can edit this report.");
         return $this->formView((int) $id, $report->cpny_id);
     }
 
@@ -284,6 +334,7 @@ class OpNonTeknikHousekeepingController extends Controller
 
         return view('pages.opnonteknik.housekeeping-form', [
             'departments' => self::DEPARTMENTS,
+            'myDepartments' => $this->myDepartments(),
             'companies' => $list,
             'maxDate' => $this->maxDate(),
             'reportId' => $reportId,
@@ -292,7 +343,7 @@ class OpNonTeknikHousekeepingController extends Controller
 
     public function list(Request $request)
     {
-        $this->authorizeAccess();
+        abort_unless(Auth::check(), 403);
         $companies = $this->companies()->keyBy('cpny_id');
         $cpny = (string) $request->input('cpny_id');
         abort_unless($cpny === '' || $companies->has($cpny), 403, 'You cannot see this company.');
@@ -307,17 +358,23 @@ class OpNonTeknikHousekeepingController extends Controller
             ->when($from !== '', fn ($q) => $q->where('r.report_date', '>=', $from))
             ->when($to !== '', fn ($q) => $q->where('r.report_date', '<=', $to))
             ->orderByDesc('r.report_date')->orderBy('r.cpny_id')->limit(2000)
-            ->get(['r.id', 'r.doc_no', 'r.status', 'r.cpny_id', 'r.department_id', 'r.report_date', 'r.created_by', 'r.created_at', 'r.updated_by', 'r.updated_at',
+            ->get(['r.id', 'r.doc_no', 'r.status', 'r.cpny_id', 'r.department_id', 'r.report_date', 'r.created_by', 'r.created_at', 'r.updated_by', 'r.updated_at', 'r.created_department',
                 DB::raw('(select coalesce(sum(m.qty), 0) from tr_hk_daily_manpower m where m.report_id = r.id) as manpower')]);
+
+        if (! $this->canFill()) {
+            $rows = $this->onlyMyApprovals($rows);
+        }
 
         $holidays = $rows->isEmpty() ? collect() : $this->holidays($rows->min('report_date'), $rows->max('report_date'));
 
-        return response()->json(['rows' => $rows->map(function ($r) use ($companies, $holidays) {
+        $deptNames = \App\Models\MsDepartment::whereIn('department_id', $rows->pluck('created_department')->filter()->unique()->all())->pluck('department_name', 'department_id');
+
+        return response()->json(['rows' => $rows->map(function ($r) use ($companies, $holidays, $deptNames) {
             $day = $this->dayInfo($r->report_date, $holidays);
 
             return [
                 'id' => $r->id, 'eid' => Hashids::encode($r->id), 'doc_no' => $r->doc_no, 'status' => $r->status, 'status_name' => self::STATUS[$r->status] ?? $r->status, 'cpny_id' => $r->cpny_id, 'company' => $r->cpny_id.' - '.($companies[$r->cpny_id]->cpny_name ?? ''),
-                'department_id' => $r->department_id, 'department' => self::DEPARTMENTS[$r->department_id] ?? $r->department_id,
+                'created_department' => $r->created_department ? ($deptNames[$r->created_department] ?? $r->created_department) : '', 'department_id' => $r->department_id, 'department' => self::DEPARTMENTS[$r->department_id] ?? $r->department_id,
                 'report_date' => $r->report_date, 'day' => date('D', strtotime($r->report_date)), 'day_type' => $day['type'], 'holiday' => $day['holiday'],
                 'manpower' => (int) $r->manpower,
                 'saved_by' => $r->updated_by ?? $r->created_by, 'saved_at' => $r->updated_at ?? $r->created_at,
@@ -336,6 +393,7 @@ class OpNonTeknikHousekeepingController extends Controller
             $this->authorizeAccess();
             [$cpny, $dept, $date] = $this->scope($request);
             $report = $this->db()->table('tr_hk_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date])->whereNotIn('status', ['X', 'R'])->first();
+            abort_unless(! $report || $this->canOpen($report), 403, "A report for this day already exists, created by ".$report?->created_by.".");
         }
         $rid = $report?->id;
 
@@ -416,6 +474,7 @@ class OpNonTeknikHousekeepingController extends Controller
                 'can_note' => $report->status !== 'D' && $this->isApprover($report->doc_no),
                 'can_act' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
                 'created_by' => $report->created_by, 'created_at' => $report->created_at,
+                'created_department' => $this->departmentLabel($report->created_department ?? null),
                 'is_creator' => $report->created_by === Auth::user()->username,
                 'updated_by' => $report->updated_by ?? $report->created_by, 'updated_at' => $report->updated_at ?? $report->created_at, 'version' => (string) ($report->updated_at ?? $report->created_at),
             ] : null,
@@ -548,7 +607,7 @@ class OpNonTeknikHousekeepingController extends Controller
             } else {
                 $docNo = $this->nextDocNo($date);
                 try {
-                    $rid = $db->table('tr_hk_daily')->insertGetId(['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()]);
+                    $rid = $db->table('tr_hk_daily')->insertGetId(['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()] + (\Illuminate\Support\Facades\Schema::connection(self::CONN)->hasColumn('tr_hk_daily', 'created_department') ? ['created_department' => $this->creatorDepartment($request)] : []));
                 } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
                     throw ValidationException::withMessages(['_' => 'A report for this date was just created by someone else. Open it from the list and edit it.']);
                 }

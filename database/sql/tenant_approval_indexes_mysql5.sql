@@ -17,3 +17,8 @@ ALTER TABLE trsik ADD INDEX IF NOT EXISTS idx_sik_nbr_site (siknbr, siteid);
 ALTER TABLE trsimkb ADD INDEX IF NOT EXISTS idx_simkb_nbr_site (simkbnbr, siteid);
 
 -- trsia already has idx_sia_nbr_site (sianbr, siteid).
+
+-- Fit Out documents (SIKFO / SIMBFO / SIKBFO), once WPS fitout_setup.sql has created the tables.
+ALTER TABLE trsikfo ADD INDEX IF NOT EXISTS idx_sikfo_nbr_site (siknbr, siteid);
+ALTER TABLE trsimbfo ADD INDEX IF NOT EXISTS idx_simbfo_nbr_site (simkbnbr, siteid);
+ALTER TABLE trsikbfo ADD INDEX IF NOT EXISTS idx_sikbfo_nbr_site (simkbnbr, siteid);

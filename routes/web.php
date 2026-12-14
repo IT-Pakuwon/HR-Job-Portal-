@@ -258,6 +258,9 @@ Route::post('/my-page/forgot-password', [App\Http\Controllers\MyPageController::
 Route::get('/verify/tenant-sik/{eid}', [App\Http\Controllers\TenantSupportController::class, 'sikVerify'])->middleware('signed')->name('tenantsupport.sik.verify');
 Route::get('/verify/tenant-simkb/{eid}', [App\Http\Controllers\TenantSupportSimkbController::class, 'simkbVerify'])->middleware('signed')->name('tenantsupport.simkb.verify');
 Route::get('/verify/tenant-sia/{eid}', [App\Http\Controllers\TenantSupportSiaController::class, 'siaVerify'])->middleware('signed')->name('tenantsupport.sia.verify');
+Route::get('/verify/tenant-sikfo/{eid}', [\App\Http\Controllers\TenantSupportSikfoController::class, 'sikfoVerify'])->middleware('signed')->name('tenantsupport.sikfo.verify');
+Route::get('/verify/tenant-simbfo/{eid}', [\App\Http\Controllers\TenantSupportSimbfoController::class, 'simbfoVerify'])->middleware('signed')->name('tenantsupport.simbfo.verify');
+Route::get('/verify/tenant-sikbfo/{eid}', [\App\Http\Controllers\TenantSupportSikbfoController::class, 'sikbfoVerify'])->middleware('signed')->name('tenantsupport.sikbfo.verify');
 Route::get('/my-page/reset-password', [App\Http\Controllers\MyPageController::class, 'resetForm'])->middleware('signed')->name('my-page.reset');
 Route::post('/my-page/reset-password', [App\Http\Controllers\MyPageController::class, 'resetPassword'])->middleware('throttle:10,1')->name('my-page.reset.submit');
 Route::post('/my-page/logout', [App\Http\Controllers\MyPageController::class, 'logout'])->name('my-page.logout');
@@ -2046,6 +2049,26 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/tenant-support/sia/{eid}/message', [TenantSupportSiaController::class, 'siaMessage'])->name('tenantsupport.sia.message');
         Route::post('/tenant-support/sia/{eid}/upload', [TenantSupportSiaController::class, 'siaUpload'])->name('tenantsupport.sia.upload');
         Route::get('/tenant-support/sia/{eid}', [TenantSupportSiaController::class, 'siaPage'])->name('tenantsupport.sia.show');
+
+        // Fit Out permits (WPS tables trsikfo / trsimbfo / trsikbfo): same screens as SIK / SIMKB, own data.
+        foreach ([
+            'sikfo'  => \App\Http\Controllers\TenantSupportSikfoController::class,
+            'simbfo' => \App\Http\Controllers\TenantSupportSimbfoController::class,
+            'sikbfo' => \App\Http\Controllers\TenantSupportSikbfoController::class,
+        ] as $fo => $foController) {
+            Route::get("/tenant-support/$fo", [$foController, $fo])->name("tenantsupport.$fo");
+            Route::get("/tenant-support/$fo/data", [$foController, $fo . 'Json'])->name("tenantsupport.$fo.data");
+            Route::get("/tenant-support/$fo/export", [$foController, $fo . 'Export'])->name("tenantsupport.$fo.export");
+            Route::get("/tenant-support/$fo/attachment/{aeid}", [$foController, $fo . 'Attachment'])->name("tenantsupport.$fo.attachment");
+            Route::get("/tenant-support/$fo/{eid}/permit", [$foController, $fo . 'Permit'])->name("tenantsupport.$fo.permit");
+            Route::get("/tenant-support/$fo/{eid}/print", [$foController, $fo . 'Print'])->name("tenantsupport.$fo.print");
+            Route::post("/tenant-support/$fo/{eid}/action", [$foController, $fo . 'Action'])->name("tenantsupport.$fo.action");
+            Route::get("/tenant-support/$fo/{eid}/approver-options", [$foController, $fo . 'ApproverOptions'])->name("tenantsupport.$fo.approver-options");
+            Route::post("/tenant-support/$fo/{eid}/approver", [$foController, $fo . 'AddApprover'])->name("tenantsupport.$fo.approver");
+            Route::post("/tenant-support/$fo/{eid}/message", [$foController, $fo . 'Message'])->name("tenantsupport.$fo.message");
+            Route::post("/tenant-support/$fo/{eid}/upload", [$foController, $fo . 'Upload'])->name("tenantsupport.$fo.upload");
+            Route::get("/tenant-support/$fo/{eid}", [$foController, $fo . 'Page'])->name("tenantsupport.$fo.show");
+        }
 
         Route::controller(TenancyMasterController::class)->prefix('tenancy')->name('tenancy.')->group(function () {
             Route::get('/master', 'index')->name('master');

@@ -1,7 +1,7 @@
 <x-app-layout>
     @include('pages.opnonteknik.partials.daily-styles')
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntDailyForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'companies' => $companies, 'maxDate' => $maxDate, 'reportId' => $reportId, 'urlData' => route('opnonteknik.daily.data'), 'urlSave' => route('opnonteknik.daily.save'), 'urlBase' => url('operation-non-teknik/daily'), 'urlEdit' => url('editdaily-parking'), 'urlView' => url('viewdaily-parking')]) }})" x-init="init()">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntDailyForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'reportId' => $reportId, 'urlData' => route('opnonteknik.daily.data'), 'urlSave' => route('opnonteknik.daily.save'), 'urlBase' => url('operation-non-teknik/daily'), 'urlEdit' => url('editdaily-parking'), 'urlView' => url('viewdaily-parking')]) }})" x-init="init()">
         <div>
             <div class="mb-3 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 {{-- Title row: the document and where it stands --}}
@@ -14,7 +14,7 @@
                     <span class="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600" x-show="dirty"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Unsaved changes</span>
                 </div>
                 {{-- Facts: company, report date, created --}}
-                <div class="grid grid-cols-1 gap-y-3 border-t border-gray-100 px-5 py-3.5 sm:grid-cols-3 dark:border-white/[0.06]">
+                <div class="grid grid-cols-1 gap-y-3 border-t border-gray-100 px-5 py-3.5 sm:grid-cols-4 dark:border-white/[0.06]">
                     <div class="min-w-0 sm:pr-5">
                         <div class="mb-1 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400"><i class="fa-regular fa-building text-[0.625rem]"></i> Company</div>
                         <select x-model="cpny" x-show="!reportId && companies.length > 1" @change="change()" class="dd-field h-9 w-full max-w-sm font-medium">
@@ -23,6 +23,13 @@
                             </template>
                         </select>
                         <div x-show="reportId || companies.length <= 1" class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="companyName()"></div>
+                    </div>
+                    <div class="sm:border-l sm:border-gray-100 sm:px-5 dark:sm:border-white/[0.06]">
+                        <div class="mb-1 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400"><i class="fa-regular fa-folder-open text-[0.625rem]"></i> Department</div>
+                        <div class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100" x-show="reportId || Object.keys(myDepartments).length <= 1" x-text="reportId ? ((d && d.report && d.report.created_department) || '-') : (myDepartments[createdDept] || '-')"></div>
+                        <select x-show="!reportId && Object.keys(myDepartments).length > 1" x-model="createdDept" title="Your department" class="dd-field h-9 w-full max-w-xs font-medium">
+                            <template x-for="(n, id) in myDepartments" :key="id"><option :value="id" x-text="n"></option></template>
+                        </select>
                     </div>
                     <div class="sm:border-l sm:border-gray-100 sm:px-5 dark:sm:border-white/[0.06]">
                         <div class="mb-1 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400"><i class="fa-regular fa-calendar text-[0.625rem]"></i> Report date</div>
@@ -508,7 +515,7 @@
             return {
                 blank, num,
                 reportId: cfg.reportId,     // set on the edit page, empty on the create page
-                departments: cfg.departments, companies: cfg.companies, maxDate: cfg.maxDate,
+                departments: cfg.departments, myDepartments: cfg.myDepartments, createdDept: Object.keys(cfg.myDepartments || {})[0] || '', companies: cfg.companies, maxDate: cfg.maxDate,
                 dept: Object.keys(cfg.departments)[0], cpny: '', date: cfg.maxDate,
                 statTab: '',    // Casual / Pass tab of Statistik Lama Parkir
                 last: null, d: null, loading: false, saving: false, dirty: false, errors: '',
@@ -787,7 +794,7 @@
                 async save(action) {
                     if (!this.d || this.saving) return;
                     this.saving = true; this.errors = '';
-                    const d = this.d, body = { action, base_version: (d.report && d.report.version) || '', cpny_id: this.cpny, department_id: this.dept, report_date: this.date, is_new: !this.reportId,
+                    const d = this.d, body = { action, base_version: (d.report && d.report.version) || '', cpny_id: this.cpny, department_id: this.dept, created_department: this.createdDept, report_date: this.date, is_new: !this.reportId,
                         lot_car: blank(d.report_lot_car) ? '' : d.report_lot_car, lot_motorcycle: blank(d.report_lot_motorcycle) ? '' : d.report_lot_motorcycle, lot_truck: blank(d.report_lot_truck) ? '' : d.report_lot_truck,
                         manpower: [], notes: [], values: [], stat: [], equipment: [] };
                     d.manpower.forEach(g => g.positions.forEach(p => {
