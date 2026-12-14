@@ -11,7 +11,43 @@ class DeliveryMessengerController extends Controller
 {
     public function index()
     {
-        return view('pages.delivery-messenger.index');
+        $categories = MsDeliveryCategory::where('status', 'A')->whereNull('deleted_at')->orderBy('deliveryreq_category_name')->get();
+        return view('pages.delivery-messenger.index', compact('categories'));
+    }
+
+    public function setup()
+    {
+        return view('pages.delivery-messenger.setup', ['categories' => MsDeliveryCategory::whereNull('deleted_at')->orderBy('deliveryreq_category_name')->get()]);
+    }
+
+    public function storeCategory(Request $request)
+    {
+        $data = $request->validate(['deliveryreq_categoryid' => 'required|string|max:50|unique:pgsql5.ms_delivery_category,deliveryreq_categoryid', 'deliveryreq_category_name' => 'required|string|max:100', 'status' => 'required|in:A,I']);
+        MsDeliveryCategory::create($data + ['created_by' => $request->user()->username, 'updated_by' => $request->user()->username]);
+        return response()->json(['message' => 'Kategori berhasil ditambahkan.']);
+    }
+
+    public function updateCategory(Request $request, int $id)
+    {
+        $data = $request->validate(['deliveryreq_category_name' => 'required|string|max:100', 'status' => 'required|in:A,I']);
+        $category = MsDeliveryCategory::whereNull('deleted_at')->findOrFail($id);
+        $category->update($data + ['updated_by' => $request->user()->username]);
+        return response()->json(['message' => 'Kategori berhasil diperbarui.']);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate(['deliveryreqdate' => 'required|date', 'deliveryreq_categoryid' => 'required|string|max:50', 'deliveryreq_descr' => 'nullable|string', 'details' => 'required|array|min:1', 'details.*.deliveryreq_penerima' => 'required|string', 'details.*.deliveryreq_address' => 'required|string', 'details.*.deliveryreq_refnbr' => 'nullable|string|max:100', 'details.*.deliveryreq_descr' => 'nullable|string']);
+        if (!MsDeliveryCategory::where('deliveryreq_categoryid', $data['deliveryreq_categoryid'])->where('status', 'A')->whereNull('deleted_at')->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['deliveryreq_categoryid' => 'Kategori tidak tersedia.']);
+        $user = $request->user();
+        $number = 'DLV'.now('Asia/Jakarta')->format('ymdHis').strtoupper(bin2hex(random_bytes(2)));
+        \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($data, $user, $number) {
+            $audit = ['created_by' => $user->username, 'updated_by' => $user->username];
+            $identity = ['deliveryreqid' => $number, 'cpny_id' => $user->origin_cpny_id, 'department_id' => $user->origin_department_id, 'user_peminta' => $user->username];
+            TrDeliveryRequest::create($audit + $identity + ['deliveryreqdate' => $data['deliveryreqdate'], 'deliveryreq_categoryid' => $data['deliveryreq_categoryid'], 'deliveryreq_descr' => $data['deliveryreq_descr'] ?? null, 'status' => 'H']);
+            foreach ($data['details'] as $index => $detail) TrDeliveryRequestDetail::create($audit + $identity + $detail + ['deliveryreqno' => $index + 1, 'status' => 'H']);
+        });
+        return response()->json(['message' => 'Delivery berhasil dibuat.', 'docid' => $number]);
     }
 
     public function events(Request $request)
