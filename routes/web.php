@@ -2434,6 +2434,12 @@ Route::middleware(['auth'])->group(function () {
                 });
             });
 
+        Route::middleware('access:CAREXPENSE,VIEW')->prefix('delivery-messenger')->name('delivery-messenger.')->controller(\App\Http\Controllers\DeliveryMessengerController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/events', 'events')->name('events');
+            Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+        });
+
         Route::controller(CarExpenseController::class)
             ->prefix('carexpense')
             ->name('carexpense.')

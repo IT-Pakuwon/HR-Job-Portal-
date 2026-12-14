@@ -55,6 +55,9 @@
 .appraisal-stage.is-active .appraisal-stage-copy strong,.appraisal-stage.is-active .appraisal-stage-arrow{color:var(--color-sky-800)}
 .appraisal-create{box-shadow:0 5px 12px -8px var(--color-sky-800)}
 .appraisal-create:hover{background:var(--color-sky-800)!important}
+.appraisal-workspace .appraisal-modal .appraisal-print-pdf{background:var(--color-sky-700)!important;color:#fff!important;border:1px solid var(--color-sky-700)!important}
+.appraisal-workspace .appraisal-modal .appraisal-print-pdf:hover{background:var(--color-sky-800)!important;border-color:var(--color-sky-800)!important;color:#fff!important}
+.appraisal-workspace .appraisal-modal .appraisal-print-pdf:focus-visible{outline:2px solid var(--color-sky-400);outline-offset:2px}
 .appraisal-doc-button{background:var(--color-sky-50)!important;border-color:var(--color-sky-200)!important;color:var(--color-sky-800)!important}
 .appraisal-modal > div:first-child{background:linear-gradient(100deg,var(--color-sky-50),#fff);border-color:var(--color-sky-100)}
 .appraisal-workspace [role="dialog"] input:focus,.appraisal-workspace [role="dialog"] select:focus,.appraisal-workspace [role="dialog"] textarea:focus{border-color:var(--color-sky-600);--tw-ring-color:rgba(var(--accent-rgb),.2)}
@@ -244,6 +247,9 @@ body > .select2-container{z-index:2000}.sf-field .select2-container{z-index:auto
 .appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > span:first-child{display:block;font-size:.6875rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b7280}
 .appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > p{margin-top:.25rem!important;font-size:.9375rem;font-weight:600;color:#111827;overflow-wrap:anywhere}
 .appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > p > span.rounded-full{padding:.125rem .625rem;font-size:.75rem}
+.appraisal-modal .appraisal-document-info > div > :first-child:not(.year-end-status){font-size:.75rem!important;line-height:1rem!important;font-weight:500!important;letter-spacing:normal!important;text-transform:none!important;color:#64748b!important}
+.appraisal-modal .appraisal-document-info > div > p:not(:first-child),.appraisal-modal .appraisal-document-info > div > strong{display:block;font-size:.8125rem!important;line-height:1.25rem!important;font-weight:600!important;overflow-wrap:anywhere}
+.dark .appraisal-modal .appraisal-document-info > div > :first-child:not(.year-end-status){color:#94a3b8!important}
 .dark .appraisal-modal div.grid.rounded-xl.bg-slate-50{background:transparent;border-color:rgba(255,255,255,.1)}
 .dark .appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > span:first-child{color:#9ca3af}
 .dark .appraisal-modal div.grid.rounded-xl.bg-slate-50 > div > p{color:#f3f4f6}
