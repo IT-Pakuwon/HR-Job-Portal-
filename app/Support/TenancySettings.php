@@ -107,6 +107,15 @@ class TenancySettings
                     self::f('posko_number', 'Posko Number', 'text', ['max' => 100, 'placeholder' => 'e.g. 021-29052990, 021-29052888', 'help' => 'One or more numbers, separated by commas. Printed in the emergency line of the Safety Regulation.']),
                 ],
             ],
+            'menuaccess' => [
+                'label' => 'Menu Access', 'group' => 'Access', 'icon' => 'fa-key', 'table' => 'msmenuaccess',
+                'desc' => 'Which user type may see which menu.',
+                'unique' => ['menu_key', 'usertype'],
+                'fields' => [
+                    self::f('menu_key', 'Menu Key', 'text', ['required' => true, 'max' => 50, 'suggest' => true]),
+                    self::f('usertype', 'User Type', 'text', ['required' => true, 'max' => 50, 'suggest' => true]),
+                ],
+            ],
         ];
     }
 

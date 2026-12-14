@@ -3139,6 +3139,11 @@
             html[data-accent="purple"] { --aur-1: #a855f7; --aur-2: #f472b6; --aur-3: #6366f1; }
             html[data-accent="rose"] { --aur-1: #f43f5e; --aur-2: #f59e0b; --aur-3: #fb7185; }
             html[data-accent="slate"] { --aur-1: #64748b; --aur-2: #8b5cf6; --aur-3: #94a3b8; }
+            html[data-accent="baby-blue"] { --aur-1: #86c3ee; --aur-2: #f9b9cd; --aur-3: #c9e6fb; }
+            html[data-accent="baby-pink"] { --aur-1: #f29ab6; --aur-2: #bb9bee; --aur-3: #fdd3e0; }
+            html[data-accent="baby-mint"] { --aur-1: #7dd3aa; --aur-2: #86c3ee; --aur-3: #c4eed9; }
+            html[data-accent="baby-lilac"] { --aur-1: #bb9bee; --aur-2: #f29ab6; --aur-3: #e2d3fa; }
+            html[data-accent="baby-peach"] { --aur-1: #f2a97b; --aur-2: #f29ab6; --aur-3: #fddcc2; }
 
             :root {
                 --aur-bg:

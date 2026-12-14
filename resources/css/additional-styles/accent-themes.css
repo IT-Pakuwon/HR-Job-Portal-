@@ -78,3 +78,79 @@ html[data-accent="slate"] {
     --color-sky-950: #0f172a;
     --accent-rgb: 98, 116, 142;
 }
+
+/* Baby (pastel) themes: light shades stay soft; 600+ are deeper tints so white button text stays readable. */
+html[data-accent="baby-blue"] {
+    --color-sky-50: #f2f9ff;
+    --color-sky-100: #e3f2fd;
+    --color-sky-200: #c9e6fb;
+    --color-sky-300: #a8d6f6;
+    --color-sky-400: #86c3ee;
+    --color-sky-500: #6bb0e2;
+    --color-sky-600: #4f98cf;
+    --color-sky-700: #3b7eb3;
+    --color-sky-800: #2f6490;
+    --color-sky-900: #274d6f;
+    --color-sky-950: #17304a;
+    --accent-rgb: 79, 152, 207;
+}
+
+html[data-accent="baby-pink"] {
+    --color-sky-50: #fff8fa;
+    --color-sky-100: #ffeff4;
+    --color-sky-200: #ffe0ea;
+    --color-sky-300: #fccddb;
+    --color-sky-400: #f9b7ca;
+    --color-sky-500: #f5a3bb;
+    --color-sky-600: #ee8fae;
+    --color-sky-700: #dc7396;
+    --color-sky-800: #9a4261;
+    --color-sky-900: #77344c;
+    --color-sky-950: #4a1f2f;
+    --accent-rgb: 238, 143, 174;
+}
+
+html[data-accent="baby-mint"] {
+    --color-sky-50: #f2fcf7;
+    --color-sky-100: #e0f7ec;
+    --color-sky-200: #c4eed9;
+    --color-sky-300: #a1e2c2;
+    --color-sky-400: #7dd3aa;
+    --color-sky-500: #5fc194;
+    --color-sky-600: #46a97c;
+    --color-sky-700: #368b65;
+    --color-sky-800: #2c6e52;
+    --color-sky-900: #245942;
+    --color-sky-950: #143527;
+    --accent-rgb: 70, 169, 124;
+}
+
+html[data-accent="baby-lilac"] {
+    --color-sky-50: #f9f5ff;
+    --color-sky-100: #f0e8fd;
+    --color-sky-200: #e2d3fa;
+    --color-sky-300: #d0b9f5;
+    --color-sky-400: #bb9bee;
+    --color-sky-500: #a784e3;
+    --color-sky-600: #9169d1;
+    --color-sky-700: #7650b3;
+    --color-sky-800: #5f408f;
+    --color-sky-900: #483270;
+    --color-sky-950: #2b1d45;
+    --accent-rgb: 145, 105, 209;
+}
+
+html[data-accent="baby-peach"] {
+    --color-sky-50: #fff8f3;
+    --color-sky-100: #ffeee0;
+    --color-sky-200: #fddcc2;
+    --color-sky-300: #f9c4a0;
+    --color-sky-400: #f2a97b;
+    --color-sky-500: #e89560;
+    --color-sky-600: #d37d46;
+    --color-sky-700: #b3642f;
+    --color-sky-800: #8f4f27;
+    --color-sky-900: #6f3d21;
+    --color-sky-950: #43230f;
+    --accent-rgb: 211, 125, 70;
+}

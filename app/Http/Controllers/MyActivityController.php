@@ -210,7 +210,7 @@ class MyActivityController extends Controller
             // Tenant Support SIK / SIMKB / SIA keep their lines in the Tenancy schema
             if (!$has) {
                 $has = DB::connection('mysql5')->table('trapproval')
-                    ->whereIn('doctype', ['SIK', 'SIMKB', 'SIA'])
+                    ->whereIn('doctype', ['SIK', 'SIMKB', 'SIA', 'SIKFO', 'SIMBFO', 'SIKBFO'])
                     ->where('accesstype', 'Approve')->where('status', 'A')
                     ->where('progressapproval', 1)->where('aprvresult', 'P')
                     ->whereRaw("FIND_IN_SET(?, REPLACE(username, ' ', '')) > 0", [$username])
