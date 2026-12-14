@@ -350,6 +350,15 @@
 
                                 </li>
 
+                                @if ($menu->menu_id === 'CAREXPENSE')
+                                    <li class="sb-item {{ Route::is('delivery-messenger.*') ? 'is-active' : '' }}">
+                                        <a href="{{ route('delivery-messenger.index') }}" class="flex min-h-9 min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-sm">
+                                            <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 6h12v11H3zM15 10h3l3 3v4h-6zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></svg>
+                                            <span class="truncate">Delivery Messanger</span>
+                                        </a>
+                                    </li>
+                                @endif
+
                             {{-- MENU WITH SUB --}}
                             @elseif ($children->isNotEmpty())
 
