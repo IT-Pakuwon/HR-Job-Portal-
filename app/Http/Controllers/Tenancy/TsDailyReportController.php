@@ -230,7 +230,7 @@ class TsDailyReportController extends Controller
             $started = $u->project_start ? Carbon::parse($u->project_start)->lte($today->copy()->subDays(2)) : true;
 
             return [
-                'eid' => $this->eidOf($u->unitid), 'mall' => $malls[trim($u->siteid)] ?? $u->siteid, 'unit' => $u->unitcode, 'floor' => $u->floorname, 'tenant' => $u->storename,
+                'eid' => $this->eidOf($u->unitid), 'siteid' => trim((string) $u->siteid), 'mall' => $malls[trim($u->siteid)] ?? $u->siteid, 'unit' => $u->unitcode, 'floor' => $u->floorname, 'tenant' => $u->storename,
                 'type' => $u->unittype, 'status' => $u->unitstatus, 'pic' => $u->pic_fo, 'mine' => $u->pic_fo === $me,
                 'last_progress' => $l ? (int) $l->progress : null, 'last_date' => $l?->report_date, 'days_since' => $since,
                 'no_report' => $archive ? false : ($l ? $since >= 2 : $started),

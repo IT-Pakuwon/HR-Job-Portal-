@@ -37,6 +37,12 @@
                         @foreach ($types as $type)<option value="{{ $type->id }}">{{ $type->name }}</option>@endforeach
                     </select>
                 </x-ts-filter>
+                <x-ts-filter icon="fa-building" class="w-52">
+                    <select x-model="f.siteid" @change="reload()" class="ts-s2" title="Site">
+                        <option value="">All Sites</option>
+                        @foreach ($sites as $s)<option value="{{ $s->siteid }}">{{ $s->sitename }}</option>@endforeach
+                    </select>
+                </x-ts-filter>
                 <x-ts-filter icon="fa-layer-group" class="w-52">
                     <select x-model="f.floorid" @change="reload()" class="ts-s2" title="Floor">
                         <option value="">All Floors</option>
@@ -405,7 +411,7 @@
             return {
                 types: @json($types),
                 floors: @json($floors),
-                f: { status: 'upcoming', typeid: '', floorid: '' },
+                f: { status: 'upcoming', typeid: '', siteid: '', floorid: '' },
                 counts: {}, mode: null, current: blank(), form: blank(), busy: false, err: '',
                 thousands: thousands,
                 dayCount: dayCount,

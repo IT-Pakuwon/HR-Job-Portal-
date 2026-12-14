@@ -21,3 +21,14 @@ INSERT INTO sys_access_right (role_id, screen_id, application_id, access_name, a
 SELECT 'ACCESSFITOUTADMIN', 'TSFITOUTREPORT', 'TENANTSUPPORTAPP', a.access_name, true, 'A', 'system', now()
 FROM (VALUES ('VIEW'), ('CREATE')) AS a(access_name)
 WHERE NOT EXISTS (SELECT 1 FROM sys_access_right x WHERE x.role_id = 'ACCESSFITOUTADMIN' AND x.screen_id = 'TSFITOUTREPORT' AND x.access_name = a.access_name);
+
+-- ACCESSFITOUT (PIC Fit Out) opens Report Detail FO too, but only for the sites of their companies (the controller scopes it).
+INSERT INTO sys_role_menu (role_id, menu_id, parent_menu_id, status, created_by, created_at)
+SELECT 'ACCESSFITOUT', 'TSFITOUTREPORT', 'TSFITOUTLOG', 'A', 'system', now()
+WHERE EXISTS (SELECT 1 FROM sys_menu m WHERE m.menu_id = 'TSFITOUTREPORT' AND m.application_id = 'TENANTSUPPORTAPP')
+  AND NOT EXISTS (SELECT 1 FROM sys_role_menu x WHERE x.role_id = 'ACCESSFITOUT' AND x.menu_id = 'TSFITOUTREPORT');
+
+INSERT INTO sys_access_right (role_id, screen_id, application_id, access_name, access_right, status, created_by, created_at)
+SELECT 'ACCESSFITOUT', 'TSFITOUTREPORT', 'TENANTSUPPORTAPP', a.access_name, true, 'A', 'system', now()
+FROM (VALUES ('VIEW'), ('CREATE')) AS a(access_name)
+WHERE NOT EXISTS (SELECT 1 FROM sys_access_right x WHERE x.role_id = 'ACCESSFITOUT' AND x.screen_id = 'TSFITOUTREPORT' AND x.access_name = a.access_name);

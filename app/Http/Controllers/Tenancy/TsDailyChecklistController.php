@@ -47,6 +47,7 @@ class TsDailyChecklistController extends Controller
             'years'    => $years,
             'statuses' => TsDailyChecklist::STATUSES,
             // retired floors stay in the list so older entries still show theirs
+            'sites'    => \App\Models\Tenancy\TsSite::query()->whereIn('siteid', $this->ownSiteIds())->orderBy('sitename')->get(['siteid', 'sitename']),
             'floors'   => TsFloor::query()->orderBy('order')->orderBy('id')->get(['id', 'floor', 'status']),
         ]);
     }
@@ -118,11 +119,14 @@ class TsDailyChecklistController extends Controller
     public function data(Request $request)
     {
         $this->authorizeChecklist();
-        $request->validate(['year' => 'nullable|digits:4', 'floorid' => 'nullable|integer']);
+        $request->validate(['year' => 'nullable|digits:4', 'floorid' => 'nullable|integer', 'siteid' => 'nullable|string|max:5']);
 
         $q = $this->base();
         if ($request->filled('year')) {
             $q->whereBetween('tr_dailychecklist.checklist_date', [$request->year . '-01-01', $request->year . '-12-31']);
+        }
+        if ($request->filled('siteid')) {
+            $q->where('mstenant.siteid', trim((string) $request->siteid));
         }
         if ($request->filled('floorid')) {
             $q->where('tr_dailychecklist.floorid', (int) $request->floorid);

@@ -128,7 +128,7 @@
                     <div x-show="permit.state === 'STALE'" x-cloak class="mt-4 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700 ring-1 ring-amber-200"><i class="fas fa-triangle-exclamation"></i> Checked in on an earlier day with no Check Out. Check In again for today, or Check Out to close it.</div>
 
                     <div class="mt-5 grid grid-cols-2 gap-3" x-show="permit.approved">
-                        <button type="button" :disabled="busy || permit.state === 'IN' || !permit.in_period" @click="permit.post === 'SECURITY' ? openCheckin() : record('IN')"
+                        <button type="button" :disabled="busy || permit.state === 'IN' || !permit.in_period" @click="permit.post === 'SECURITY' ? openCheckin() : openPosko()"
                             class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-4 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
                             <i class="fas fa-right-to-bracket"></i> Check In
                         </button>
@@ -186,6 +186,20 @@
                                         <span class="rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold" :class="l.post === 'SECURITY' ? 'bg-sky-100 text-sky-700' : 'bg-violet-100 text-violet-700'" x-text="l.post_label"></span>
                                         <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-500 dark:bg-white/10" x-text="l.by"></span>
                                     </span>
+                                    {{-- People checked in at Posko FCC, each with a photo --}}
+                                    <div class="w-full" x-show="l.people && l.people.length">
+                                        <div class="mt-1 flex flex-wrap gap-2">
+                                            <template x-for="p in l.people" :key="p.name">
+                                                <a :href="p.photo || '#'" target="_blank" rel="noopener" class="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-gray-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-200">
+                                                    <span class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-gray-100 dark:bg-white/10">
+                                                        <img x-show="p.photo" :src="p.photo" :alt="p.name" loading="lazy" class="h-full w-full object-cover">
+                                                        <i x-show="!p.photo" class="fas fa-user text-gray-400"></i>
+                                                    </span>
+                                                    <span x-text="cap(p.name)"></span><span x-show="p.phone" class="font-normal text-gray-400" x-text="'· ' + p.phone"></span>
+                                                </a>
+                                            </template>
+                                        </div>
+                                    </div>
                                     {{-- Filled in by Security at Check In --}}
                                     <div class="w-full" x-show="l.pic_name || l.media.length">
                                         <div x-show="l.pic_name" class="break-words text-xs text-gray-600 dark:text-gray-300">
@@ -218,6 +232,12 @@
                     <select x-model="f.year" @change="load(1)" class="ts-s2" title="Year">
                         <option value="">All years</option>
                         <template x-for="y in years" :key="y"><option :value="String(y)" :selected="String(y) === f.year" x-text="y"></option></template>
+                    </select>
+                </x-ts-filter>
+                <x-ts-filter icon="fa-building" class="w-full sm:w-52">
+                    <select x-model="f.siteid" @change="load(1)" class="ts-s2" title="Site">
+                        <option value="">All Sites</option>
+                        @foreach ($sites as $s)<option value="{{ $s->siteid }}">{{ $s->sitename }}</option>@endforeach
                     </select>
                 </x-ts-filter>
                 <x-ts-filter icon="fa-file-contract" class="w-[calc(50%-0.25rem)] sm:w-52">
@@ -312,6 +332,78 @@
             <x-pager page="page" per="10" total="total" go="load" />
         </section>
 
+        {{-- Posko FCC Check In: every person who comes in, with a name and a photo. Closes only with Cancel / X. --}}
+        <template x-teleport="body">
+            <div x-show="pk.open" x-cloak class="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4">
+                <form @submit.prevent="submitPosko()" class="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-w-lg sm:rounded-2xl dark:bg-[#0f172a]">
+                    <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 dark:border-white/[0.06]">
+                        <div class="min-w-0">
+                            <div class="text-base font-bold text-gray-800 dark:text-white">Posko FCC Check In</div>
+                            <div class="truncate text-xs text-gray-500" x-text="permit ? permit.number + ' · ' + (permit.store || '') : ''"></div>
+                        </div>
+                        <button type="button" @click="closePosko()" :disabled="pk.saving" title="Close" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-40 dark:hover:bg-white/10"><i class="fas fa-xmark"></i></button>
+                    </div>
+
+                    <div class="space-y-3 overflow-y-auto px-5 py-4">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Everyone who comes in needs a name and phone number. Names come from the permit; untick anyone who is not coming, or add others. Then add photos of the group below (in bulk, not one per person).</p>
+
+                        <template x-for="(p, i) in pk.people" :key="p.key">
+                            <div class="flex items-center gap-3 rounded-xl border p-2.5" :class="p.include ? 'border-gray-200 dark:border-white/10' : 'border-dashed border-gray-200 opacity-50 dark:border-white/10'">
+                                <input type="checkbox" x-model="p.include" :disabled="pk.saving" class="h-4 w-4 shrink-0 rounded border-gray-300 text-emerald-600" title="Coming today">
+                                <div class="min-w-0 flex-1">
+                                    <input x-model="p.name" type="text" maxlength="100" :readonly="p.from_permit" :disabled="!p.include || pk.saving" placeholder="Name" autocomplete="off"
+                                        class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 read-only:bg-gray-50 disabled:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
+                                    <input x-model="p.phone" type="tel" inputmode="tel" maxlength="30" :disabled="!p.include || pk.saving" placeholder="Phone / HP number" autocomplete="off"
+                                        class="mt-1.5 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
+                                    <div class="mt-0.5 text-[0.6875rem] text-gray-400" x-text="p.from_permit ? 'On the permit' : 'Added here'"></div>
+                                </div>
+                                <button type="button" x-show="!p.from_permit" @click="removePerson(i)" :disabled="pk.saving" title="Remove" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"><i class="fas fa-xmark"></i></button>
+                            </div>
+                        </template>
+
+                        <button type="button" @click="addPerson()" :disabled="pk.saving || pk.people.length >= 30" class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-white/20 dark:text-gray-300 dark:hover:bg-white/5">
+                            <i class="fas fa-user-plus"></i> Add person
+                        </button>
+
+                        <div>
+                            <div class="mb-1 flex items-center justify-between text-xs font-semibold text-gray-600 dark:text-gray-300">
+                                <span>Photos <span class="text-red-500">*</span></span>
+                                <span class="font-normal text-gray-400" x-text="pk.files.length + ' / ' + MAX_FILES"></span>
+                            </div>
+                            <div class="flex gap-2">
+                                <label class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-3 text-xs font-semibold text-white hover:bg-blue-700" :class="(pk.working || pk.saving) ? 'pointer-events-none opacity-50' : ''">
+                                    <i class="fas fa-camera"></i> Take photo
+                                    <input type="file" accept="image/*" capture="environment" class="hidden" @change="addPoskoFiles($event)">
+                                </label>
+                                <label class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-3 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-200" :class="(pk.working || pk.saving) ? 'pointer-events-none opacity-50' : ''">
+                                    <i class="fas fa-folder-open"></i> Choose photos
+                                    <input type="file" accept="image/*" multiple class="hidden" @change="addPoskoFiles($event)">
+                                </label>
+                            </div>
+                            <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4" x-show="pk.files.length">
+                                <template x-for="(m, i) in pk.files" :key="m.url">
+                                    <div class="relative overflow-hidden rounded-lg border border-gray-200 bg-gray-100 dark:border-white/10 dark:bg-white/5">
+                                        <img :src="m.url" alt="" class="h-24 w-full object-cover">
+                                        <button type="button" @click="removePoskoFile(i)" :disabled="pk.saving" title="Remove" class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[0.625rem] text-white hover:bg-rose-600"><i class="fas fa-xmark"></i></button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <p x-show="pk.working" class="text-xs text-blue-600"><i class="fas fa-spinner fa-spin mr-1"></i><span x-text="pk.working"></span></p>
+                        <p x-show="pk.error" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" x-text="pk.error"></p>
+                    </div>
+
+                    <div class="flex gap-2 border-t border-gray-100 px-5 py-4 dark:border-white/[0.06]">
+                        <button type="button" @click="closePosko()" :disabled="pk.saving" class="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-gray-200">Cancel</button>
+                        <button type="submit" :disabled="pk.saving || !!pk.working" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40">
+                            <i class="fas" :class="pk.saving ? 'fa-spinner fa-spin' : 'fa-right-to-bracket'"></i><span x-text="pk.saving ? 'Saving…' : 'Check In'"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </template>
+
         {{-- Security Check In: PIC on site + photos / videos. Closes only with Cancel / X. --}}
         <template x-teleport="body">
             <div x-show="ci.open" x-cloak class="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4">
@@ -382,7 +474,7 @@
     <script>
         function tsChecker() {
             return {
-                posts: @json($posts), postKey: '', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', today: true, search: '' }, error: '', busy: false, scanning: false, qr: null,
+                posts: @json($posts), postKey: '', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', siteid: '', today: true, search: '' }, error: '', busy: false, scanning: false, qr: null,
                 setPost(p) {
                     if (p === this.postKey) return;
                     this.postKey = p; try { localStorage.setItem('tsCheckerPost', p); } catch (e) {}
@@ -396,7 +488,7 @@
                 async load(p) {
                     this.loading = true; this.page = p;
                     try {
-                        const q = new URLSearchParams({ page: p, year: this.f.year, type: this.f.type, search: this.f.search, today: this.f.today ? 1 : 0, post: this.postKey });
+                        const q = new URLSearchParams({ page: p, year: this.f.year, type: this.f.type, siteid: this.f.siteid, search: this.f.search, today: this.f.today ? 1 : 0, post: this.postKey });
                         const r = await fetch('{{ route('tenantsupport.checker.list', [], false) }}?' + q, { headers: { Accept: 'application/json' } });
                         const j = await r.json(); this.rows = j.data; this.total = j.total; this.years = j.years;
                         if (!this.rows.length && p > 1) return this.load(p - 1);
@@ -438,6 +530,54 @@
                     this.error = '';
                     this.ci = { open: true, name: '', company: '', files: [], working: '', saving: false, error: '' };
                     this.$nextTick(() => this.$refs.ciName && this.$refs.ciName.focus());
+                },
+                // Posko FCC Check In: one row per person (name + photo). Rows from the permit's worker list can be unticked, others added.
+                pk: { open: false, people: [], files: [], working: '', saving: false, error: '' }, pkSeq: 0,
+                openPosko() {
+                    this.error = '';
+                    this.pk = { open: true, working: '', saving: false, error: '', files: [],
+                        people: (this.permit.workers || []).map(n => ({ key: ++this.pkSeq, name: n, from_permit: true, include: true, phone: '' })) };
+                    if (!this.pk.people.length) this.addPerson();
+                },
+                closePosko() { this.pk.files.forEach(m => URL.revokeObjectURL(m.url)); this.pk.files = []; this.pk.open = false; this.pk.people = []; },
+                addPerson() { this.pk.people.push({ key: ++this.pkSeq, name: '', from_permit: false, include: true, phone: '' }); },
+                removePerson(i) { this.pk.people.splice(i, 1); },
+                // Shared photos for the whole group, added in bulk.
+                async addPoskoFiles(e) {
+                    const picked = Array.from(e.target.files); e.target.value = '';
+                    const form = this.pk; form.error = '';
+                    for (const f of picked) {
+                        if (form.files.length >= this.MAX_FILES) { form.error = 'Up to ' + this.MAX_FILES + ' photos per Check In.'; break; }
+                        form.working = 'Preparing photo…';
+                        try {
+                            const file = await this.shrinkImage(f);
+                            if (!form.open || this.pk !== form) return;   // cancelled while the photo was being reduced
+                            if (form.files.reduce((n, m) => n + m.file.size, file.size) > this.MAX_TOTAL) { form.error = 'These photos are too big together. Remove some.'; break; }
+                            form.files.push({ file, url: URL.createObjectURL(file) });
+                        } catch (err) { form.error = err.message; }
+                    }
+                    form.working = '';
+                },
+                removePoskoFile(i) { URL.revokeObjectURL(this.pk.files[i].url); this.pk.files.splice(i, 1); },
+                async submitPosko() {
+                    if (this.pk.saving || this.pk.working || !this.ref) return;
+                    const people = this.pk.people.filter(p => p.include);
+                    const badPhone = people.find(p => !/^\+?[0-9][0-9 ()-]{5,28}$/.test(p.phone.trim()));
+                    const bad = people.find(p => !p.name.trim()) ? 'Fill in every name, or remove the empty row.' : (badPhone ? 'Fill in a valid phone number for ' + this.cap(badPhone.name.trim()) + '.' : '');
+                    this.pk.error = !people.length ? 'Tick or add at least one person.' : (bad || (!this.pk.files.length ? 'Add at least one photo.' : ''));
+                    if (this.pk.error) return;
+                    this.pk.saving = true;
+                    try {
+                        const fd = new FormData();
+                        Object.entries({ ...this.ref, post: this.postKey, action: 'IN' }).forEach(([k, v]) => fd.append(k, v));
+                        fd.append('people', JSON.stringify(people.map(p => ({ name: p.name.trim(), phone: p.phone.trim(), from_permit: p.from_permit }))));
+                        this.pk.files.forEach(m => fd.append('files[]', m.file));
+                        const r = await fetch('{{ route('tenantsupport.checker.record', [], false) }}', { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }, body: fd });
+                        const j = await r.json().catch(() => ({}));
+                        if (!r.ok) throw new Error(j.message || (r.status === 413 ? 'Files are too large. Remove some and try again.' : 'Check In failed (' + r.status + ')'));
+                        this.permit = j; this.closePosko(); this.load(this.page);
+                    } catch (err) { this.pk.error = err.message; }
+                    this.pk.saving = false;
                 },
                 closeCheckin() {
                     this.ci.files.forEach(m => URL.revokeObjectURL(m.url));

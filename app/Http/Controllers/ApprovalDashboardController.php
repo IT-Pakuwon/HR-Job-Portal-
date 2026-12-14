@@ -407,6 +407,18 @@ class ApprovalDashboardController extends Controller
 
             $docsByKey = $docs->groupBy(fn ($d) => $docKey($d->docid, $d->siteid));
 
+            // SIK waiting for the requester's signed Safety Regulation: shown as its own status
+            $safetyWait = collect();
+            if ($type === 'SIK' && $status === 'P') {
+                try {
+                    $safetyWait = DB::connection('mysql5')->table('trsafetyreg')->where('doctype', 'SIK')->where('status', 'P')
+                        ->whereIn('refnbr', $docs->pluck('docid')->unique()->values()->all())->get(['refnbr', 'siteid'])
+                        ->mapWithKeys(fn ($g) => [$docKey($g->refnbr, $g->siteid) => true]);
+                } catch (Throwable $e) {
+                    Log::warning('approvalDashboard safety regulation lookup failed', ['err' => $e->getMessage()]);
+                }
+            }
+
             foreach ($typeLines as $line) {
                 foreach ($docsByKey->get($docKey($line->refnbr, $line->siteid), []) as $r) {
                     $info = trim((string) $r->requestname);
@@ -426,6 +438,7 @@ class ApprovalDashboardController extends Controller
                         'url' => $url,
                         'query' => null,
                         'status' => $status,
+                        'safety_wait' => $safetyWait->has($docKey($r->docid, $r->siteid)),
                     ] + $this->createdFields($r->created_datetime));
                 }
             }

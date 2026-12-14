@@ -60,10 +60,15 @@
 
         /* the header and the page start to the right of the panel */
         html[data-sidebar="rail"] body > main,
-        html[data-sidebar="rail"] body > header {
+        html[data-sidebar="rail"] body > header,
+        html[data-sidebar="fixed"] body > main,
+        html[data-sidebar="fixed"] body > header {
             margin-left: 18rem;
             transition: margin-left .2s ease;
         }
+
+        /* fixed: never closes, so the header's menu button has nothing to do on large screens */
+        html[data-sidebar="fixed"] [data-rail-toggle] { display: none; }
 
         html[data-sidebar="rail"][data-rail="collapsed"] body > main,
         html[data-sidebar="rail"][data-rail="collapsed"] body > header { margin-left: 4.5rem; }
@@ -435,8 +440,10 @@
     .sbr-fly__link:active { transform: scale(.98); }
 
     /* ---- header (docked mode): same colour as the page, so only the sidebar stands out ---- */
-    html[data-sidebar="rail"] body > header { background: var(--color-gray-100, #f3f4f6) !important; }
-    html[data-sidebar="rail"].dark body > header { background: var(--color-gray-900, #111827) !important; }
+    html[data-sidebar="rail"] body > header,
+    html[data-sidebar="fixed"] body > header { background: var(--color-gray-100, #f3f4f6) !important; }
+    html[data-sidebar="rail"].dark body > header,
+    html[data-sidebar="fixed"].dark body > header { background: var(--color-gray-900, #111827) !important; }
 
     /* ---- footer (both menu styles): quiet bordered buttons that match the profile card ---- */
     .sb-root .sb-footer { padding: .75rem .75rem .5rem; }
@@ -535,6 +542,8 @@
 
     @media (prefers-reduced-motion: reduce) {
         html[data-sidebar="rail"] body > main,
-        html[data-sidebar="rail"] body > header { transition: none !important; }
+        html[data-sidebar="rail"] body > header,
+        html[data-sidebar="fixed"] body > main,
+        html[data-sidebar="fixed"] body > header { transition: none !important; }
     }
 </style>

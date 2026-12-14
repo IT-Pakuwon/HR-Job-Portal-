@@ -11,7 +11,7 @@ class TsApproval extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'doctype', 'siteid', 'departmentid', 'urutan', 'username', 'accesstype', 'conditiontype', 'status',
+        'doctype', 'siteid', 'departmentid', 'urutan', 'username', 'accesstype', 'conditiontype', 'categoryid', 'status',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];
 

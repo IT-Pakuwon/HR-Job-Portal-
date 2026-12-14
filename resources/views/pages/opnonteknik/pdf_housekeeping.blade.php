@@ -79,7 +79,8 @@
     $all = fn ($g) => collect($g['groups'])->flatMap(fn ($x) => $x['positions']);
     $sumP = fn ($p) => collect($p['values'])->sum(fn ($v) => $num($v));
     $people = collect($d['manpower'])->sum(fn ($g) => $all($g)->sum($sumP));
-    $photo = fn ($p) => is_file(storage_path('app/public/'.($p['path'] ?? ''))) ? storage_path('app/public/'.$p['path']) : null;
+    $photoCtl = app(\App\Http\Controllers\OpNonTeknikHousekeepingController::class);
+    $photo = fn ($p) => $photoCtl->photoPdfSrc($p['path'] ?? '');
 @endphp
 
 {{-- Man Power --}}
@@ -203,7 +204,7 @@
                         <td class="l" style="white-space: pre-line;">{{ ($def['fixed'] ? $r['description'] : $r['remark']) ?: '-' }}</td>
                         <td class="l">
                             @forelse ($r['photos'] as $p)
-                                @if ($photo($p))<img src="{{ $photo($p) }}" style="width:52px;height:52px;object-fit:cover;margin:0 2px 2px 0;border:1px solid #ccc">@endif
+                                @php $src = $photo($p); @endphp @if ($src)<img src="{{ $src }}" style="width:52px;height:52px;object-fit:cover;margin:0 2px 2px 0;border:1px solid #ccc">@endif
                             @empty - @endforelse
                         </td>
                     </tr>

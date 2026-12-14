@@ -37,6 +37,7 @@ class TsTenantEventController extends Controller
             // retired types stay in the list so older events still show their name
             'categories' => TsCategory::query()->where('type', TsTenantEvent::TYPE_CATEGORY)->orderBy('id')->get(['id', 'name', 'status']),
             'colors'     => TsTenantEvent::COLORS,
+            'sites'      => TsSite::query()->whereIn('siteid', $this->ownSiteIds())->orderBy('sitename')->get(['siteid', 'sitename']),
         ]);
     }
 
@@ -72,12 +73,20 @@ class TsTenantEventController extends Controller
         $range = $request->validate([
             'start' => 'required|date_format:Y-m-d',
             'end'   => 'required|date_format:Y-m-d|after:start',
+            'siteid' => 'nullable|string|max:5',
         ]);
+        $site = trim((string) $request->query('siteid'));
 
         $events = TsTenantEvent::query()
             ->visibleTo()
             ->where('start_date', '<', $range['end'])
             ->where('end_date', '>=', $range['start'])
+            // one site: its tenants' events, "all tenants" events that include it, and events not tied to a tenant
+            ->when($site !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('siteid', $site)
+                ->orWhereIn('tenantid', TsTenant::query()->select('tenantid')->where('siteid', $site))
+                ->orWhereRaw('FIND_IN_SET(?, all_tenant_sites)', [$site])
+                ->orWhere(fn ($none) => $none->whereNull('tenantid')->whereNull('all_tenant_sites'))))
             ->orderBy('start_date')
             ->orderBy('id')
             ->get();
@@ -138,13 +147,14 @@ class TsTenantEventController extends Controller
             'dates.*'     => 'date_format:Y-m-d|distinct',
             'location'    => 'nullable|string|max:200',
             'color'       => ['required', Rule::in(array_keys(TsTenantEvent::COLORS))],
-            'tenantid'    => 'nullable|string|max:20',
+            'tenantid'    => ['nullable', 'string', 'max:20', Rule::requiredIf(fn () => ! $request->boolean('all_tenants'))],
             'all_tenants' => 'nullable|boolean',
             'description' => 'nullable|string|max:5000',
         ], [
             'start_date.required_if' => 'Pilih tanggal kegiatan.',
             'end_date.required_if'   => 'Pilih tanggal kegiatan.',
             'dates.required_if'      => 'Pilih tanggal kegiatan.',
+            'tenantid.required'      => 'Pilih tenant (atau Semua tenant).',
         ], [
             'title' => 'judul kegiatan', 'categoryid' => 'jenis kegiatan', 'location' => 'lokasi',
             'color' => 'warna penanda', 'tenantid' => 'tenant', 'description' => 'deskripsi',
@@ -189,6 +199,8 @@ class TsTenantEventController extends Controller
             'location'    => $data['location'] ?? null,
             'color'       => $data['color'],
             'tenantid'    => $tenantId,
+            // the tenant's site; an event for all tenants keeps its list in all_tenant_sites, one without a tenant takes the user's site when they have only one
+            'siteid'      => $tenantId ? TsTenant::query()->where('tenantid', $tenantId)->value('siteid') : ($allSites ? null : (count($this->ownSiteIds()) === 1 ? $this->ownSiteIds()[0] : null)),
             'all_tenant_sites' => $allSites,
             'description' => $data['description'] ?? null,
         ], $dates];

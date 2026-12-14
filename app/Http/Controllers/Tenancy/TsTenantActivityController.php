@@ -52,6 +52,7 @@ class TsTenantActivityController extends Controller
         return view('pages.tenancy.activity-log', [
             // retired types and floors stay in the list so older entries still show theirs
             'types'       => TsCategory::query()->where('type', TsTenantActivity::TYPE_CATEGORY)->orderBy('name')->get(['id', 'name', 'status']),
+            'sites'       => \App\Models\Tenancy\TsSite::query()->whereIn('siteid', $this->ownSiteIds())->orderBy('sitename')->get(['siteid', 'sitename']),
             'floors'      => TsFloor::query()->orderBy('order')->orderBy('id')->get(['id', 'floor', 'status']),
             'chargeable'  => TsTenantActivity::CHARGEABLE,
             'chargeTypes' => TsTenantActivity::CHARGE_TYPES,
@@ -150,11 +151,14 @@ class TsTenantActivityController extends Controller
     public function data(Request $request)
     {
         $this->authorizeLog();
-        $request->validate(['typeid' => 'nullable|integer', 'floorid' => 'nullable|integer']);
+        $request->validate(['typeid' => 'nullable|integer', 'floorid' => 'nullable|integer', 'siteid' => 'nullable|string|max:5']);
 
         $q = $this->base();
         if ($request->filled('typeid')) {
             $q->where('tr_tenantactivity.activitytypeid', (int) $request->typeid);
+        }
+        if ($request->filled('siteid')) {
+            $q->where('tr_tenantactivity.siteid', trim((string) $request->siteid));
         }
         if ($request->filled('floorid')) {
             $q->where('tr_tenantactivity.floorid', (int) $request->floorid);
@@ -298,6 +302,7 @@ class TsTenantActivityController extends Controller
             'start_date'     => $start,
             'end_date'       => $end,
             'tenantid'       => $data['tenantid'],
+            'siteid'         => TsTenant::query()->where('tenantid', $data['tenantid'])->value('siteid'), // follows the tenant
             'floorid'        => $floorId,
             'activitytypeid' => $data['activitytypeid'],
             'description'    => $data['description'] ?? null,

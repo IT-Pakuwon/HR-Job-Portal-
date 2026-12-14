@@ -19,7 +19,7 @@ class TsTenantEvent extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'title', 'categoryid', 'date_mode', 'start_date', 'end_date', 'location', 'color', 'tenantid', 'all_tenant_sites', 'description', 'status',
+        'title', 'categoryid', 'date_mode', 'start_date', 'end_date', 'location', 'color', 'tenantid', 'siteid', 'all_tenant_sites', 'description', 'status',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];
 

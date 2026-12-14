@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="referrer" content="no-referrer">
     <title>{{ $fileName }}</title>
     <style>
@@ -222,6 +222,22 @@
                 button.disabled = false;
             }
         }
+
+        // Ctrl+wheel, trackpad pinch (arrives as Ctrl+wheel) and Ctrl +/-/0 would zoom the whole browser tab, and the
+        // browser keeps that zoom for the entire site. Zoom only the document instead.
+        window.addEventListener('wheel', (e) => {
+            if (!e.ctrlKey && !e.metaKey) return;
+            e.preventDefault();
+            if (pdf) setZoom(zoom + (e.deltaY < 0 ? 0.1 : -0.1));
+        }, { passive: false });
+        window.addEventListener('keydown', (e) => {
+            if (!(e.ctrlKey || e.metaKey)) return;
+            if (['+', '=', '-', '_', '0'].includes(e.key)) {
+                e.preventDefault();
+                if (pdf) setZoom(e.key === '0' ? 1 : zoom + (e.key === '-' || e.key === '_' ? -0.25 : 0.25));
+            }
+        });
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault()));
 
         $('zoomIn').addEventListener('click', () => setZoom(zoom + 0.25));
         $('zoomOut').addEventListener('click', () => setZoom(zoom - 0.25));

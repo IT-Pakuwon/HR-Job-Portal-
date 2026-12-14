@@ -71,5 +71,7 @@ return [
     'wps' => [
         'hashids_salt' => env('WPS_HASHIDS_SALT'),
         'hashids_length' => 8,
+        // base address of the WPS tenant app, for links in notifications sent to tenants
+        'url' => env('WPS_URL', 'http://localhost:8003'),
     ],
 ];

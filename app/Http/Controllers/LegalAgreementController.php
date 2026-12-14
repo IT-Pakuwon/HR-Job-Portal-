@@ -284,7 +284,7 @@ class LegalAgreementController extends Controller
 
         $query = TrAgreement::followUp()->whereNull('deleted_at');
 
-        if (! $this->isManagerRole() && ! $user->hasFullDataScope()) {
+        if (! $this->isManagerRole() && ! $user->hasFullDataScope() && ! $user->isPrimaryAdmin()) {
             $query->where(function ($q) use ($user) {
                 $q->where('created_user', $user->username)
                     ->orWhere(function ($q2) use ($user) {
@@ -312,7 +312,8 @@ class LegalAgreementController extends Controller
         return
             $agreement->created_user === $user->username
             || $agreement->hasPic($user->username)
-            || $this->isManagerRole();
+            || $this->isManagerRole()
+            || $user->isPrimaryAdmin();
     }
 
     /**
@@ -1626,7 +1627,7 @@ class LegalAgreementController extends Controller
                     ->whereColumn('fu.unit_id', 'tr_agreement.unit_id');
             }));
 
-        if (! $this->isManagerRole() && ! $user->hasFullDataScope()) {
+        if (! $this->isManagerRole() && ! $user->hasFullDataScope() && ! $user->isPrimaryAdmin()) {
             $query->where(function ($q) use ($user) {
                 $q->where('created_user', $user->username)
                     ->orWhere(fn ($q2) => $q2->wherePicLegalOrLeasing($user->username));

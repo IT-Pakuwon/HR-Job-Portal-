@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tenancy;
 
+use App\Support\TenantRelationScope;
 use App\Http\Controllers\Controller;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -35,7 +36,15 @@ class TsFitOutWeeklyController extends Controller
     private function authorizeScreen(): void
     {
         $u = Auth::user();
-        abort_unless($u && $u->canScreen('TSFITOUTREPORT') && ($u->isPrimaryAdmin() || $u->hasRole('ACCESSFITOUTADMIN')), 403);
+        abort_unless($u && $u->canScreen('TSFITOUTREPORT') && ($u->isPrimaryAdmin() || $u->hasRole('ACCESSFITOUTADMIN') || $u->hasRole('ACCESSFITOUT')), 403);
+    }
+
+    /** Sites the user may report on: null = every site (admin / ACCESSFITOUTADMIN), otherwise only the sites of the user's companies (ACCESSFITOUT). */
+    private function allowedSites(): ?array
+    {
+        $sites = TenantRelationScope::siteIds();
+
+        return $sites === null ? null : array_map('trim', $sites);
     }
 
     private function my() { return DB::connection('mysql5'); }
@@ -67,6 +76,18 @@ class TsFitOutWeeklyController extends Controller
         return [$d, $d->copy()->addDays(6)];
     }
 
+    /** The period of a report: the chosen range (from .. to, at most 62 days), or the Saturday..Friday week around the date. */
+    private function period(string $date, ?string $to = null): array
+    {
+        if (! $to) return $this->week($date);
+        $s = Carbon::parse($date)->startOfDay();
+        $e = Carbon::parse($to)->startOfDay();
+        abort_if($e->lt($s), 422, 'The end date must be on or after the start date.');
+        abort_if($s->diffInDays($e) > 61, 422, 'Choose a period of at most 62 days.');
+
+        return [$s, $e];
+    }
+
     private function fmt(Carbon $d, bool $dayName = true): string
     {
         return ($dayName ? self::DAYS[$d->dayOfWeek] . ', ' : '') . $d->day . ' ' . self::MONTHS[$d->month] . ' ' . $d->year;
@@ -74,7 +95,9 @@ class TsFitOutWeeklyController extends Controller
 
     private function weekLabel(Carbon $s, Carbon $e): string
     {
-        return 'Weekly Report: ' . $this->fmt($s) . ' – ' . $this->fmt($e);
+        $week = $s->dayOfWeek === Carbon::SATURDAY && $s->diffInDays($e) === 6;
+
+        return ($week ? 'Weekly Report: ' : 'Report Periode: ') . $this->fmt($s) . ' – ' . $this->fmt($e);
     }
 
     // ---------------------------------------------------------------- data
@@ -220,9 +243,9 @@ class TsFitOutWeeklyController extends Controller
         ];
     }
 
-    private function build(string $type, string $site, string $date, string $scope): array
+    private function build(string $type, string $site, string $date, string $scope, ?string $to = null): array
     {
-        [$s, $e] = $this->week($date);
+        [$s, $e] = $this->period($date, $to);
         $mall = $this->mallNames()[$site] ?? $site;
         $base = ['type' => $type, 'type_label' => self::TYPES[$type], 'site' => $site, 'mall' => $mall, 'week_start' => $s->toDateString(), 'week_end' => $e->toDateString(), 'label' => $this->weekLabel($s, $e)];
 
@@ -246,16 +269,22 @@ class TsFitOutWeeklyController extends Controller
     private function params(Request $r): array
     {
         $d = $r->validate([
-            'type' => ['required', 'in:G,T,P'], 'site' => ['required', 'string', 'max:20'], 'date' => ['required', 'date_format:Y-m-d'],
+            'type' => ['required', 'in:G,T,P'], 'site' => ['required', 'string', 'max:20'], 'date' => ['required', 'date_format:Y-m-d'], 'date_to' => ['nullable', 'date_format:Y-m-d'],
             'scope' => ['nullable', 'string', 'max:100'], 'v' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        return [$d['type'], trim($d['site']), $d['date'], (string) ($d['scope'] ?? ''), isset($d['v']) ? (int) $d['v'] : null];
+        $allowed = $this->allowedSites();
+        abort_if($allowed !== null && ! in_array(trim($d['site']), $allowed, true), 403, 'You have no access to this site.');
+
+        return [$d['type'], trim($d['site']), $d['date'], (string) ($d['scope'] ?? ''), isset($d['v']) ? (int) $d['v'] : null, $d['date_to'] ?? null];
     }
 
-    private function scopeKey(string $type, string $scope): string
+    /** Versions are kept per type + mall + start date + scope; a custom range adds its end date to the scope so it never mixes with the week. */
+    private function scopeKey(string $type, string $scope, ?string $to = null): string
     {
-        return $type === 'T' ? (string) $this->unitId($scope) : ($type === 'P' ? $scope : '');
+        $key = $type === 'T' ? (string) $this->unitId($scope) : ($type === 'P' ? $scope : '');
+
+        return $to ? $key . '|' . $to : $key;
     }
 
     private function versions(string $type, string $site, string $weekStart, string $scopeKey): Collection
@@ -267,9 +296,9 @@ class TsFitOutWeeklyController extends Controller
     /** The report to show or export: a saved version, or the live draft. */
     private function resolve(Request $request): array
     {
-        [$type, $site, $date, $scope, $v] = $this->params($request);
-        [$s] = $this->week($date);
-        $key = $this->scopeKey($type, $scope);
+        [$type, $site, $date, $scope, $v, $to] = $this->params($request);
+        [$s] = $this->period($date, $to);
+        $key = $this->scopeKey($type, $scope, $to);
         if ($v) {
             $row = $this->ops()->table('tr_fitout_weekly_report')->where('report_type', $type)->where('site_id', $site)->where('week_start', $s->toDateString())->where('scope', $key)->where('version', $v)->first();
             abort_unless($row, 404);
@@ -277,7 +306,7 @@ class TsFitOutWeeklyController extends Controller
             return [json_decode($row->payload, true), $v, $type, $site, $s->toDateString(), $key];
         }
 
-        return [$this->build($type, $site, $date, $scope), null, $type, $site, $s->toDateString(), $key];
+        return [$this->build($type, $site, $date, $scope, $to), null, $type, $site, $s->toDateString(), $key];
     }
 
     // ---------------------------------------------------------------- endpoints
@@ -297,6 +326,7 @@ class TsFitOutWeeklyController extends Controller
             ->leftJoin('mstenant as t', 't.tenantid', '=', 'u.tenantid')
             ->leftJoin('mstenantlease as l', fn ($j) => $j->on('l.tenantid', '=', 't.tenantid')->where('l.is_current', 1)->where('l.status', 'A'))
             ->where('u.status', 'A')->whereIn('u.unitstatus', array_keys(self::STATUS))
+            ->when($this->allowedSites() !== null, fn ($q) => $q->whereIn('u.siteid', $this->allowedSites() ?: ['']))
             ->orderBy('u.unitcode')->get(['u.unitid', 'u.unitcode', 'u.siteid', 'u.unitstatus', 't.storename', 'l.pic_fo']);
         $mallNames = $this->mallNames();
         $fitoutUsers = $this->my()->table('user')->where('usertype', 'FITOUT')->where('status', 'A')->get(['username', 'name', 'email', 'siteid']);
@@ -326,28 +356,12 @@ class TsFitOutWeeklyController extends Controller
         return response()->json(['data' => $data, 'saved_version' => $v, 'versions' => $this->versions($type, $site, $ws, $key), 'next_version' => ($this->versions($type, $site, $ws, $key)->max('v') ?? 0) + 1]);
     }
 
-    public function save(Request $request)
-    {
-        $this->authorizeScreen();
-        [$type, $site, $date, $scope] = $this->params($request);
-        [$s] = $this->week($date);
-        $key = $this->scopeKey($type, $scope);
-        $data = $this->build($type, $site, $date, $scope);
-        $next = (int) ($this->ops()->table('tr_fitout_weekly_report')->where('report_type', $type)->where('site_id', $site)->where('week_start', $s->toDateString())->where('scope', $key)->max('version') ?? 0) + 1;
-        $this->ops()->table('tr_fitout_weekly_report')->insert([
-            'report_type' => $type, 'site_id' => $site, 'week_start' => $s->toDateString(), 'scope' => $key, 'version' => $next,
-            'payload' => json_encode($data), 'created_by' => Auth::user()->username, 'created_at' => now(),
-        ]);
-
-        return response()->json(['ok' => true, 'version' => $next, 'versions' => $this->versions($type, $site, $s->toDateString(), $key)]);
-    }
-
     public function export(Request $request)
     {
         $this->authorizeScreen();
         $format = $request->validate(['format' => ['required', 'in:xlsx,pdf']])['format'];
         [$d, $v] = $this->resolve($request);
-        $name = $d['title'] . ' ' . $d['week_start'] . ($v ? ' v' . $v : '');
+        $name = $d['title'] . ' ' . $d['week_start'] . ($d['week_start'] !== $d['week_end'] ? ' - ' . $d['week_end'] : '') . ($v ? ' v' . $v : '');
 
         if ($format === 'pdf') {
             return Pdf::loadView('pages.tenancy.pdf.fitout-weekly', ['d' => $d, 'v' => $v])->setPaper('a4', 'landscape')->download($name . '.pdf');

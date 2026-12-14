@@ -2,6 +2,8 @@
     <x-spp-form-styles />
     <x-it-modal-skin />
     <x-ga-styles />
+    {{-- header filter look (Site dropdown): icon on the left, text clear of it --}}
+    <x-spp-list-styles />
     <style>
         /* event cards take the colour picked for the event */
         .tse-ev { --ga-bg: color-mix(in srgb, var(--ga-bar) 12%, #fff); --ga-fg: color-mix(in srgb, var(--ga-bar) 70%, #000); }
@@ -31,6 +33,12 @@
     <div class="max-w-9xl mx-auto w-full p-2" x-data="tsCalendar()">
         <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <x-ts-list-header title="Calendar Event" hint="Jadwal kegiatan Tenant Relation: klik tanggal untuk menambah" icon="fa-calendar-days">
+                <x-ts-filter icon="fa-building" class="w-52">
+                    <select x-ref="siteFilter" title="Site">
+                        <option value="">All Sites</option>
+                        @foreach ($sites as $s)<option value="{{ $s->siteid }}">{{ $s->sitename }}</option>@endforeach
+                    </select>
+                </x-ts-filter>
                 <button type="button" @click="openCreate(isMobile ? key(selected) : '')"
                     class="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
                     <i class="fa-solid fa-plus"></i> Tambah kegiatan
@@ -152,7 +160,7 @@
                                     <input id="tseLocation" type="text" x-model="form.location" maxlength="200" class="w-full" placeholder="Area / meeting point">
                                 </div>
                                 <div class="min-w-0 sm:col-span-2">
-                                    <label for="tseTenant" class="mb-1.5 block">Tenant Name (opsional)</label>
+                                    <label for="tseTenant" class="mb-1.5 block">Tenant Name <span class="text-red-500">*</span></label>
                                     <select id="tseTenant" x-ref="tenant" style="width: 100%"><option></option></select>
                                 </div>
                                 <div class="sm:col-span-2">
@@ -264,6 +272,7 @@
                 err: '',
 
                 // phone week strip
+                siteId: '',
                 isMobile: window.innerWidth < 640,
                 selected: new Date(),
                 monthMode: false,
@@ -310,7 +319,7 @@
                 async loadDots() {
                     const from = this.key(this.startOfWeek(this.selected)), to = addDays(from, 7);
                     try {
-                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to }), { headers: { 'Accept': 'application/json' } });
+                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to, siteid: this.siteId }), { headers: { 'Accept': 'application/json' } });
                         if (!res.ok) return;
                         const map = {};
                         (await res.json()).data.forEach((r) => {
@@ -393,7 +402,7 @@
                 async load(info, success, failure) {
                     try {
                         const from = info.startStr.slice(0, 10), to = info.endStr.slice(0, 10);
-                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to }), { headers: { 'Accept': 'application/json' } });
+                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to, siteid: this.siteId }), { headers: { 'Accept': 'application/json' } });
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         const rows = (await res.json()).data;
 
@@ -422,12 +431,13 @@
                 },
 
                 initSelects() {
+                    $(this.$refs.siteFilter).select2({ width: '100%', minimumResultsForSearch: 8, dropdownCssClass: 'sppb-s2-dropdown' })
+                        .on('change', (e) => { this.siteId = e.target.value; calendar && calendar.refetchEvents(); this.loadDots(); });
                     $(this.$refs.category).select2({ width: '100%', placeholder: 'Pilih jenis kegiatan', minimumResultsForSearch: 8 })
                         .on('change', (e) => { this.form.categoryid = e.target.value; });
                     $(this.$refs.tenant).select2({
                         width: '100%',
-                        placeholder: 'Tidak terkait tenant',
-                        allowClear: true,
+                        placeholder: 'Pilih tenant',
                         ajax: {
                             url: tenantUrl,
                             dataType: 'json',
@@ -575,6 +585,7 @@
                     if (this.busy) return;
                     const { eid, ...data } = this.form;
                     if (!data.categoryid) return this.fail('Pilih jenis kegiatan.');
+                    if (!data.all_tenants && !data.tenantid) return this.fail('Pilih tenant (atau Semua tenant).');
                     const first = data.date_mode === 'S' ? data.dates[0] : data.start_date;
                     if (!first) return this.fail('Pilih tanggal kegiatan.');
 

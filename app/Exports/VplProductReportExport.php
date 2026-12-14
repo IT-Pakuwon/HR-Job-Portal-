@@ -17,6 +17,10 @@ class VplProductReportExport implements FromView, WithEvents
     /** Column the blade table renders "Image Product" into. */
     private const PHOTO_COLUMN = 'C';
 
+    /** Excel width units (~7px each) and row height (pt) of the photo cell; the image is sized to fit inside. */
+    private const PHOTO_COL_WIDTH = 14;
+    private const PHOTO_ROW_HEIGHT = 42;
+
     public function __construct(
         private array $groups,
         private string $cpnyid,
@@ -40,8 +44,13 @@ class VplProductReportExport implements FromView, WithEvents
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
-                $this->drawPhotos($event->sheet->getDelegate());
-                $this->prettifySheet($event->sheet->getDelegate(), 1, '0284C7');
+                $sheet = $event->sheet->getDelegate();
+                $this->prettifySheet($sheet, 1, '0284C7');
+
+                // Fixed width so the photo has a real cell to sit in (autosize would
+                // collapse this column — its cells hold no text).
+                $sheet->getColumnDimension(self::PHOTO_COLUMN)->setAutoSize(false)->setWidth(self::PHOTO_COL_WIDTH);
+                $this->drawPhotos($sheet);
             },
         ];
     }
@@ -96,12 +105,27 @@ class VplProductReportExport implements FromView, WithEvents
         $drawing->setRenderingFunction($renderingFunction);
         $drawing->setMimeType($mimeType);
         $drawing->setResizeProportional(true);
-        $drawing->setHeight(48);
+
+        // Fit the image inside the cell (px: col ≈ 7/unit + 5, row = pt * 4/3), 4px margin.
+        $maxW = self::PHOTO_COL_WIDTH * 7 + 5 - 8;
+        $maxH = (int) (self::PHOTO_ROW_HEIGHT * 4 / 3) - 8;
+        $drawing->setHeight($maxH);
+        if ($drawing->getWidth() > $maxW) {
+            $drawing->setWidth($maxW);
+        }
+
+        // Two-cell anchor + editAs=twoCell: the image is tied to the cell, so it moves
+        // with it and is hidden when its row is filtered out or sorted away.
+        $cell = self::PHOTO_COLUMN.$row;
+        $drawing->setCoordinates($cell);
         $drawing->setOffsetX(4);
         $drawing->setOffsetY(4);
-        $drawing->setCoordinates(self::PHOTO_COLUMN.$row);
+        $drawing->setCoordinates2($cell);
+        $drawing->setOffsetX2(4 + $drawing->getWidth());
+        $drawing->setOffsetY2(4 + $drawing->getHeight());
+        $drawing->setEditAs('twoCell');
         $drawing->setWorksheet($sheet);
 
-        $sheet->getRowDimension($row)->setRowHeight(40);
+        $sheet->getRowDimension($row)->setRowHeight(self::PHOTO_ROW_HEIGHT);
     }
 }
