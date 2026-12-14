@@ -404,6 +404,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/performance-management/appraisals/monitoring/employee', [\App\Http\Controllers\MonitoringCreateController::class, 'employee'])->name('performance-management.appraisals.monitoring.employee');
     Route::post('/performance-management/appraisals/monitoring', [\App\Http\Controllers\MonitoringCreateController::class, 'store'])->name('performance-management.appraisals.monitoring.store');
     Route::get('/showyearend/{hash}', [\App\Http\Controllers\YearEndReviewController::class, 'show'])->name('performance-management.appraisals.year-end.show');
+    Route::get('/performance-management/appraisal-pdf/{stage}/{hash}', [\App\Http\Controllers\AppraisalPdfController::class, 'show'])->whereIn('stage', ['planning', 'monitoring', 'year-end'])->name('performance-management.appraisals.pdf');
     Route::post('/showyearend/{hash}/approval/{action}', [\App\Http\Controllers\YearEndReviewController::class, 'action'])->whereIn('action', ['approve', 'revise', 'reject'])->name('performance-management.appraisals.year-end.approval');
     Route::get('/showyearend/{hash}/attachment/{attachment}', [\App\Http\Controllers\YearEndReviewController::class, 'attachment'])->whereNumber('attachment')->name('performance-management.appraisals.year-end.attachment');
     Route::post('/showyearend/{hash}/attachments', [\App\Http\Controllers\YearEndReviewController::class, 'uploadAttachments'])->name('performance-management.appraisals.year-end.attachments.upload');

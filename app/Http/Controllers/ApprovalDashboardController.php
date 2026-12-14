@@ -29,6 +29,8 @@ use Vinkla\Hashids\Facades\Hashids;
 
 class ApprovalDashboardController extends Controller
 {
+    private const SHOW_TENANCY_APPROVALS = false;
+
     // doctype => [document table, number column, screen url, requester column, description column]
     // SIA has no requestname / workdescription: the PIC and the event type fill those two slots
     private const TENANCY_SOURCES = [
@@ -265,6 +267,11 @@ class ApprovalDashboardController extends Controller
      */
     private function getTenancyApprovals(Request $request, string $status): Collection
     {
+        // Tenancy (db_tenancy) approvals are hidden from the Approval Dashboard; set to true to show them again.
+        if (!self::SHOW_TENANCY_APPROVALS) {
+            return collect();
+        }
+
         $user = $request->user();
 
         if (!$user) {
