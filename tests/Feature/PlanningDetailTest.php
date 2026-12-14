@@ -94,12 +94,24 @@ class PlanningDetailTest extends TestCase
         $this->assertSame('H', $hr->table('ms_hr_targetappraisal_hdr')->where('id', 12)->value('status'));
     }
 
-    public function test_delete_removes_planning_and_its_details(): void
+    public function test_delete_cancels_planning_and_preserves_its_details(): void
     {
         $response = (new PerformanceAppraisalController())->deletePlanning($this->requestFor('NPK1'), Hashids::encode(12));
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertFalse(DB::connection('pgsql5')->table('ms_hr_targetappraisal_hdr')->where('id', 12)->exists());
-        $this->assertFalse(DB::connection('pgsql5')->table('ms_hr_targetappraisal_det')->where('template_id', 'PLN000012')->exists());
+        $this->assertSame('X', DB::connection('pgsql5')->table('ms_hr_targetappraisal_hdr')->where('id', 12)->value('status'));
+        $this->assertTrue(DB::connection('pgsql5')->table('ms_hr_targetappraisal_det')->where('template_id', 'PLN000012')->exists());
+    }
+
+    public function test_delete_is_only_available_for_draft_or_revise(): void
+    {
+        $header = \App\Models\MsHrTargetappraisalHdr::findOrFail(12);
+        $policy = app(\App\Services\PlanningActions::class);
+        foreach (['H', 'D', 'P', 'C', 'R', 'X'] as $status) {
+            $header->status = $status;
+            $expected = in_array($status, ['H', 'D'], true);
+            $this->assertSame($expected, $policy->canDelete($header, collect(['NPK1'])), $status);
+            $this->assertSame($expected, $policy->listPermissions(collect([$header]), collect(['NPK1']))[$header->id]['delete'], $status);
+        }
     }
 
     public function test_completed_year_end_prevents_deleting_older_planning(): void

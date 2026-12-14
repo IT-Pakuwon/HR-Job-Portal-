@@ -26,6 +26,7 @@ class PlanningActions
 
     public function canDelete($header, Collection $allowed): bool
     {
+        if (!in_array($header->status, ['D', 'H'], true)) return false;
         $employees = $this->employees($header);
         if ($employees->isEmpty() || $employees->diff($allowed)->isNotEmpty()) return false;
         $ids = HrApprovalIdentity::identifiers($employees);
@@ -89,7 +90,7 @@ class PlanningActions
             $employees = collect(explode(',', (string) $header->employee_id))->map(fn ($id) => trim($id))->filter()->map(fn ($id) => $canonical->get($id, $id))->unique()->values();
             $authorized = $employees->isNotEmpty() && $employees->diff($allowed)->isEmpty();
             $blocked = (int) $header->periode >= 2026 ? $monitoring : $completedYearEnd;
-            $canDelete = $authorized && !$employees->contains(fn ($id) => isset($blocked[$id]));
+            $canDelete = in_array($header->status, ['D', 'H'], true) && $authorized && !$employees->contains(fn ($id) => isset($blocked[$id]));
             $nextYear = (int) $header->periode + 1;
             $canCopy = ($header->status === 'C' || ($header->status === 'P' && (int) $header->periode < 2026)) && $openYears->contains($nextYear)
                 && $employees->intersect($allowed)->contains(fn ($id) => !isset($unavailable[(string) $nextYear][$id]));

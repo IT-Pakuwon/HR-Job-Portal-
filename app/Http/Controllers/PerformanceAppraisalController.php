@@ -52,6 +52,7 @@ class PerformanceAppraisalController extends Controller
 
             $planningIdentifiers = \App\Services\HrApprovalIdentity::identifiers($employeeIds);
             $planningQuery = MsHrTargetappraisalHdr::query()
+                ->where(fn ($query) => $query->whereNull('status')->orWhere('status', '<>', 'X'))
                 ->where(function ($query) use ($planningIdentifiers) {
                     if ($planningIdentifiers->isEmpty()) {
                         $query->whereRaw('1 = 0');
@@ -126,7 +127,8 @@ class PerformanceAppraisalController extends Controller
         }
 
         try {
-            $monitoringQuery = app(\App\Services\MonitoringVisibility::class)->query(auth()->user());
+            $monitoringQuery = app(\App\Services\MonitoringVisibility::class)->query(auth()->user())
+                ->where(fn ($query) => $query->whereNull('status_monitoring')->orWhere('status_monitoring', '<>', 'X'));
             $monitoringYears = (clone $monitoringQuery)->whereNotNull('periode')->distinct()->orderByDesc('periode')->pluck('periode');
             $monitoring = (clone $monitoringQuery)->when(is_scalar($monitoringPeriod) && $monitoringPeriod !== '', fn ($q) => $q->where('periode', $monitoringPeriod))
                 ->orderByRaw('periode DESC NULLS LAST')->orderByRaw("regexp_replace(docid, '^(MNR|YER)', '') DESC")->orderByDesc('id')
@@ -138,7 +140,8 @@ class PerformanceAppraisalController extends Controller
 
         $yearEnd = null; $yearEndError = false; $yearEndCandidates = collect();
         try {
-            $yearEndQuery = app(\App\Services\YearEndVisibility::class)->query(auth()->user());
+            $yearEndQuery = app(\App\Services\YearEndVisibility::class)->query(auth()->user())
+                ->where(fn ($query) => $query->whereNull('status_yearendreview')->orWhere('status_yearendreview', '<>', 'X'));
             $yearEndCandidates = (clone $yearEndQuery)->where('status_yearendreview', 'H')->where('status_monitoring', 'C')->orderBy('first_name')->get(['id', 'docid', 'first_name', 'last_name', 'employee_id', 'periode']);
             $yearEndYears = (clone $yearEndQuery)->whereNotNull('periode')->distinct()->orderByDesc('periode')->pluck('periode');
             $yearEnd = (clone $yearEndQuery)->when(is_scalar($yearEndPeriod) && $yearEndPeriod !== '', fn ($q) => $q->where('periode', $yearEndPeriod))
@@ -194,11 +197,12 @@ class PerformanceAppraisalController extends Controller
             $db->transaction(function () use ($db, $header, $allowed, $policy, $request) {
                 $db->select("select pg_advisory_xact_lock(hashtext('performance_planning_create'))");
                 $locked = MsHrTargetappraisalHdr::whereKey($header->id)->lockForUpdate()->firstOrFail();
+                abort_if($locked->status === 'X', 422, 'Planning sudah dihapus.');
                 abort_unless($policy->canDelete($locked, $allowed), 422, 'Planning tidak dapat dihapus karena sudah digunakan untuk Monitoring atau Year-End.');
                 \App\Models\TrApproval::where('refnbr', $locked->template_id)->where('aprv_doctype', 'PLN')->where('status', 'P')->update(['status' => 'X', 'updated_by' => $request->user()->username]);
-                $db->table('ms_hr_targetappraisal_det')->where('template_id', $locked->template_id)->delete();
-                $db->table('tr_hr_development')->where('docid', $locked->template_id)->delete();
-                $locked->delete();
+                $locked->status = 'X';
+                $locked->updated_user = $request->user()->username;
+                $locked->save();
             });
             $approvalDb->commit();
         } catch (\Throwable $exception) {
