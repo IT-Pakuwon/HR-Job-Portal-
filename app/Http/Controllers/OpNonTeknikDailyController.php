@@ -56,7 +56,15 @@ class OpNonTeknikDailyController extends Controller
     private function authorizeAccess(): void
     {
         $user = Auth::user();
-        abort_unless($user && $user->hasRole('USERACCESS'), 403);
+        abort_unless($user && $user->hasRole('USERACCESS') && $this->inMyDepartment(array_keys(self::DEPARTMENTS)), 403, 'This screen is only for users of the Car Park department.');
+    }
+
+    /** The user's own department (users.department_id, comma separated; full-scope roles have every department) covers one of these department ids. */
+    private function inMyDepartment(array $departments): bool
+    {
+        $mine = Auth::user()->scopedDepartmentIds();
+
+        return count(array_intersect(array_map('strtoupper', $departments), array_map('strtoupper', $mine))) > 0;
     }
 
     /** The user is on the approval line of this document (any level, any state). */
@@ -80,7 +88,7 @@ class OpNonTeknikDailyController extends Controller
     private function canOpen(object $report): bool
     {
         $user = Auth::user();
-        $own = $user && $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id);
+        $own = $user && $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id) && $this->inMyDepartment([$report->department_id]);
 
         return $own || $this->isApprover($report->doc_no);
     }
