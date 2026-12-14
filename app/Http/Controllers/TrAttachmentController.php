@@ -285,7 +285,11 @@ public function uploadAttachments(Request $request, string $doctype, string $ref
         'doctype'       => strtoupper($doctype),
         'cpny_id'       => $cpnyId,
         'department_id' => $deptId,
-        'base_folder'   => 'att-purchasing-app/' . strtolower($doctype),
+        'base_folder'   => match (strtoupper($doctype)) {
+            'DPKR'  => 'att-daily-department-rpt/parking',   // Daily Parking
+            'DHK'   => 'att-daily-department-rpt/hsk',       // Daily Housekeeping
+            default => 'att-purchasing-app/' . strtolower($doctype),
+        },
         'created_by'    => $username,
     ];
 

@@ -48,6 +48,9 @@ class OpNonTeknikHousekeepingController extends Controller
 
     private const PHOTOS_PER_ROW = 10;
 
+    /** Folder inside the GCS attachment bucket. 'hk-daily/' is the older folder; photos already saved there stay valid. */
+    private const PHOTO_FOLDER = 'att-daily-department-rpt/hsk';
+
     public const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
 
     /** The report is filled for H-1: yesterday is the default and the latest date a report may have (never D-Day). */
@@ -442,7 +445,7 @@ class OpNonTeknikHousekeepingController extends Controller
         $this->authorizeAccess();
         $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.(self::PHOTO_MAX_BYTES / 1024)]], ['photo.max' => 'A photo can be 5 MB at most.', 'photo.mimes' => 'Only jpg, png, webp or gif photos.']);
         $file = $request->file('photo');
-        $path = $this->gcsUpload($file, 'hk-daily/'.date('Y/m'));
+        $path = $this->gcsUpload($file, self::PHOTO_FOLDER);
 
         return response()->json(['ok' => true, 'path' => $path, 'name' => $file->getClientOriginalName(), 'url' => $this->photoUrl($path)]);
     }
@@ -512,7 +515,7 @@ class OpNonTeknikHousekeepingController extends Controller
         // a photo path must be one this module stored
         foreach ($request->input('lines', []) as $i => $l) {
             foreach ($l['photos'] ?? [] as $p) {
-                abort_unless(str_starts_with($p['path'], 'hk-daily/') && ! str_contains($p['path'], '..'), 422, 'Invalid photo.');
+                abort_unless((str_starts_with($p['path'], self::PHOTO_FOLDER.'/') || str_starts_with($p['path'], 'hk-daily/')) && ! str_contains($p['path'], '..'), 422, 'Invalid photo.');
             }
         }
         if ($submit) {
