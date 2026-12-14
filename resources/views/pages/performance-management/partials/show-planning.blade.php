@@ -4,7 +4,7 @@
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-white/10">
             <div><p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Performance Appraisal</p><h2 id="show-planning-title" class="mt-1 text-lg font-bold"><span x-text="planningDetail?.can_edit ? 'Edit Draft Planning' : 'Detail Planning'"></span> <span x-text="planningDetail?.planning?.template_id || ''"></span></h2></div>
             <div class="flex flex-wrap items-center justify-end gap-2">
-                <template x-if="planningDetail?.can_approve"><div class="flex flex-wrap gap-2">
+                <button type="button" x-show="planningDetail" @click="printAppraisalPdf('planning', location.href)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Print PDF</button><template x-if="planningDetail?.can_approve"><div class="flex flex-wrap gap-2">
                     <button type="button" @click="actPlanning($data, 'approve')" class="rounded-lg bg-green-100 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-200">👍 Approve</button>
                     <button type="button" @click="actPlanning($data, 'revise')" class="rounded-lg bg-slate-500 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-600">↻ Revise</button>
                     <button type="button" @click="actPlanning($data, 'reject')" class="rounded-lg bg-red-100 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-200">👎 Reject</button>
@@ -46,6 +46,14 @@
     </div>
 </div>
 <script>
+    function printAppraisalPdf(stage, source) {
+        const original = new URL(source, location.origin);
+        const hash = original.pathname.split('/').filter(Boolean).pop();
+        const target = new URL(@js(route('performance-management.appraisals.pdf', ['stage' => 'STAGE', 'hash' => 'HASH'])).replace('STAGE', encodeURIComponent(stage)).replace('HASH', encodeURIComponent(hash)), location.origin);
+        if (original.searchParams.get('tracking') === '1') target.searchParams.set('tracking', '1');
+        window.open(target.href, '_blank', 'noopener');
+    }
+
     function planningStatusColor(status) {
         const colors = {
             'Completed': 'background:#dcfce7;color:#166534', 'Approved': 'background:#dcfce7;color:#166534', 'A': 'background:#dcfce7;color:#166534',
