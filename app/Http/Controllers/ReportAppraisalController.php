@@ -45,6 +45,14 @@ class ReportAppraisalController extends Controller
         } while ($page <= $result['last_page']);
 
         $stage = $request->input('stage');
+        if ($request->input('format') === 'pdf') {
+            $headings = (new \App\Exports\AppraisalReportExport(collect(), $stage === 'performance'))->headings();
+            return \Barryvdh\DomPDF\Facade\Pdf::loadView('pages.performance-management.appraisal-report-pdf', [
+                'headings' => $headings, 'rows' => $rows, 'stage' => $stage,
+                'period' => $request->input('period'), 'branch' => $request->input('branch'),
+                'employmentStatus' => $request->input('employment_status'), 'search' => $request->input('search'),
+            ])->setPaper('a4', 'landscape')->download('report_appraisal_'.$stage.'_'.now('Asia/Jakarta')->format('Ymd_His').'.pdf');
+        }
         return \Maatwebsite\Excel\Facades\Excel::download(
             new \App\Exports\AppraisalReportExport($rows, $stage === 'performance'),
             'report_appraisal_'.$stage.'_'.now('Asia/Jakarta')->format('Ymd_His').'.xlsx'
