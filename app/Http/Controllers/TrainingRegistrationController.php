@@ -1995,10 +1995,24 @@ class TrainingRegistrationController extends Controller
             ->groupBy('registration_cpny_id')
             ->pluck('cnt', 'registration_cpny_id');
 
+        // Online attendees take no seat, so they are counted separately (live
+        // registrations only: not rejected / cancelled).
+        $onlineByCpny = TrLndTrainingRegistration::whereIn('schedule_id', $scheduleIds)
+            ->where('attendance_mode', 'ONLINE')
+            ->whereNotIn('status', [TrLndTrainingRegistration::STATUS_REJECTED, 'X'])
+            ->select('registration_cpny_id', DB::raw('count(*) as cnt'))
+            ->groupBy('registration_cpny_id')
+            ->pluck('cnt', 'registration_cpny_id');
+
+        $hasOnline = $cardSchedules->contains(fn ($s) => in_array(strtoupper((string) $s->training_mode), ['ONLINE', 'HYBRID'], true))
+            || $onlineByCpny->sum() > 0;
+
         $byCompany = $totalByCpny->keys()
             ->merge($reservedByCpny->keys())
+            ->merge($onlineByCpny->keys())
             ->unique()
             ->map(fn ($cpnyId) => [
+                'online' => (int) ($onlineByCpny[$cpnyId] ?? 0),
                 'cpny_id' => $cpnyId,
                 'cpny_name' => $companyNames[$cpnyId] ?? $cpnyId,
                 'reserved' => (int) ($reservedByCpny[$cpnyId] ?? 0),
@@ -2027,6 +2041,7 @@ class TrainingRegistrationController extends Controller
                 'total_quota' => (int) $byCompany->sum('total_quota'),
             ],
             'by_company' => $byCompany,
+            'has_online' => $hasOnline,
             'status_counts' => [
                 'waiting_approval' => $statusCounts['P'] ?? 0,
                 'approved' => $statusCounts['C'] ?? 0,

@@ -16,7 +16,7 @@ class TsTenantViolation extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'docnbr', 'violation_date', 'tenantid', 'floorid', 'categoryid', 'take_action', 'charge_amount', 'remarks', 'status',
+        'docnbr', 'violation_date', 'tenantid', 'siteid', 'floorid', 'categoryid', 'take_action', 'charge_amount', 'remarks', 'status',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];
 

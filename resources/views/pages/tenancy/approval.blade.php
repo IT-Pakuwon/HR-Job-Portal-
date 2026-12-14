@@ -113,7 +113,14 @@
                                 class="bg-none w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 shadow-sm transition hover:border-indigo-300 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]" required>
                                 <option value="Normal">Normal</option>
                                 <option value="Extend">Extend</option>
+                                <option value="Category">Category</option>
                             </select>
+                        </div>
+                        <div id="apr_category_wrap" class="hidden">
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">Category <span class="text-red-500">*</span></label>
+                            <select id="apr_categoryid" name="categoryid"
+                                class="bg-none w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-sm text-gray-900 shadow-sm transition hover:border-indigo-300 hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:disabled:bg-white/[0.03]" required disabled></select>
+                            <p class="mt-1 text-xs text-gray-400">This approver is added only for documents of this category.</p>
                         </div>
                         <div id="apr_steps_wrap" class="hidden min-w-0 md:col-span-2">
                             <div class="mb-2 flex items-center justify-between">
@@ -153,6 +160,25 @@
         #approvalsTable td:first-child, #approvalsTable th:first-child { width: 150px; }
         #approvalsTable td.apr-users { min-width: 260px; }
         #approvalsTable td .apr-wrap { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+
+        /* "Which category?" panel of an approval step */
+        .apr-cat-panel { margin: .75rem 0 0 2.75rem; padding: .75rem .875rem; border-radius: .75rem; border: 1px solid color-mix(in srgb, var(--color-indigo-600) 14%, transparent); background: color-mix(in srgb, var(--color-indigo-600) 4%, transparent); }
+        .apr-cat-head { display: flex; flex-wrap: wrap; align-items: center; column-gap: .5rem; margin-bottom: .5rem; }
+        .apr-cat-title { display: inline-flex; align-items: center; gap: .375rem; font-size: .75rem; font-weight: 700; color: var(--color-indigo-700); }
+        .apr-cat-hint { font-size: .75rem; color: #9ca3af; }
+        .apr-cat-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .apr-cat-pill { position: relative; margin: 0; cursor: pointer; }
+        .apr-cat-pill input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+        .apr-cat-pill span { display: inline-flex; min-height: 2.25rem; align-items: center; gap: .5rem; padding: .375rem .875rem; border-radius: 9999px; border: 1px solid #e5e7eb; background: #fff; font-size: .8125rem; font-weight: 600; color: #4b5563; transition: border-color .15s, background-color .15s, color .15s, box-shadow .15s; pointer-events: none; }
+        .apr-cat-pill span::before { content: ""; width: .5rem; height: .5rem; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px #cbd5e1; }
+        .apr-cat-pill:hover span { border-color: var(--color-indigo-300); color: var(--color-indigo-700); }
+        .apr-cat-pill input:checked + span { border-color: var(--color-indigo-600); background: var(--color-indigo-600); color: #fff; box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--color-indigo-600) 70%, transparent); }
+        .apr-cat-pill input:checked + span::before { background: #fff; box-shadow: none; }
+        .apr-cat-pill input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--color-indigo-600) 35%, transparent); outline-offset: 1px; }
+        .dark .apr-cat-pill span { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #d1d5db; }
+        .dark .apr-cat-pill input:checked + span { background: var(--color-indigo-600); border-color: var(--color-indigo-600); color: #fff; }
+        .dark .apr-cat-title { color: var(--color-indigo-300); }
+        @media (max-width: 640px) { .apr-cat-panel { margin-left: 0; } }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -187,6 +213,23 @@
                     else if (info && (!info.in_ms_user || !info.active)) { cls = 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300'; icon = 'fa-exclamation-triangle'; title = (info.name || '') + (!info.in_ms_user ? ' - not an active ms_user (cannot log in)' : ' - inactive in tenancy user list'); }
                     return `<span title="${esc(title)}" class="inline-flex items-center gap-1 rounded-full border ${cls} px-2 py-0.5 text-xs font-medium"><i class="fas ${icon} text-[0.5625rem]"></i>${esc(u)}</span>`;
                 }).join('') + '</div>';
+        }
+
+        // Categories per doctype, for approval steps with the condition "Category".
+        const approvalCategories = @json($categories);
+        const categoriesOf = doctype => approvalCategories.filter(c => c.type === doctype);
+
+        function categoryName(row) {
+            const found = categoriesOf(row.doctype).find(c => c.categoryid === row.categoryid);
+            return found ? found.name : (row.categoryid || '?');
+        }
+
+        function categoryOptions(doctype, selected) {
+            const list = categoriesOf(doctype);
+            let html = '<option value="">Select category</option>' + list.map(c => `<option value="${esc(c.categoryid)}">${esc(c.name)}</option>`).join('');
+            // keep a saved value that is no longer an active category, so it is visible (the server rejects it)
+            if (selected && !list.some(c => c.categoryid === selected)) html += `<option value="${esc(selected)}">${esc(selected)} (inactive / not listed)</option>`;
+            return html;
         }
 
         function statusBadge(data) {
@@ -258,7 +301,7 @@
                     { data: 'departmentid', render: d => d ? chip(d, 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300') : chip('ALL', 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300') },
                     { data: 'urutan', render: (d, t) => t === 'display' ? `<span class="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-indigo-600 px-2 text-xs font-bold text-white">${parseFloat(d)}</span>` : d },
                     { data: 'username', className: 'apr-users', render: (d, t) => t === 'display' ? usernameChips(d) : d },
-                    { data: 'conditiontype', render: d => d === 'Extend' ? chip('Extend', 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300') : chip(d || 'Normal', 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300') },
+                    { data: 'conditiontype', render: (d, t, row) => d === 'Category' ? chip('Category: ' + categoryName(row), 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300') : d === 'Extend' ? chip('Extend', 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300') : chip(d || 'Normal', 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300') },
                     { data: 'status', render: statusBadge },
                 ]
             });
@@ -371,16 +414,47 @@
                     $(this).toggleClass('bg-white text-indigo-700 shadow-sm dark:bg-indigo-500/30 dark:text-indigo-200', on)
                             .toggleClass('text-gray-500 hover:text-gray-700 dark:text-gray-400', !on);
                 });
+                $row.find('.apr-step-cat-wrap').toggleClass('hidden', v !== 'Category');
+                $row.find('.apr-step-cat').prop('disabled', v !== 'Category');
             }
+
+            // Only a doctype that has categories offers the "Category" condition; the pickers list its categories.
+            function refreshCategories() {
+                const doctype = $('#apr_doctype').val();
+                const has = categoriesOf(doctype).length > 0;
+                $('#apr_steps .apr-step').each(function() {
+                    const $row = $(this);
+                    $row.find('.apr-seg-btn[data-v="Category"]').toggleClass('hidden', !has);
+                    const keep = $row.find('.apr-step-cat:checked').val();
+                    $row.find('.apr-cat-pills').html(categoriesOf(doctype).map(c =>
+                        `<label class="apr-cat-pill"><input type="radio" class="apr-step-cat" value="${esc(c.categoryid)}" required><span>${esc(c.name)}</span></label>`).join(''));
+                    $row.find('.apr-step-cat').filter((i, el) => el.value === keep).prop('checked', true);
+                    if (!has && $row.find('.apr-step-cond').val() === 'Category') setSeg($row, 'Normal');
+                    else $row.find('.apr-step-cat').prop('disabled', $row.find('.apr-step-cond').val() !== 'Category');
+                });
+                renumberSteps(); // the new radios need their steps[n] names
+            }
+
+            // The single condition field of the edit / view form.
+            function syncCategoryField(doctype, selected) {
+                const isCategory = $('#apr_conditiontype').val() === 'Category' && !$('#apr_conditiontype').closest('#apr_condition_wrap').hasClass('hidden');
+                const $cat = $('#apr_categoryid');
+                const keep = selected !== undefined ? selected : $cat.val();
+                $cat.html(categoryOptions(doctype || $('#apr_doctype').val(), keep)).val(keep || '');
+                $cat.prop('disabled', !isCategory || !!$('#approvalForm').data('ro'));
+                $('#apr_category_wrap').toggleClass('hidden', !isCategory);
+            }
+            $('#apr_conditiontype').on('change', function() { syncCategoryField(); });
+            $('#apr_doctype').on('change', function() { refreshCategories(); syncCategoryField(); });
             $(document).on('click', '.apr-seg-btn', function() { setSeg($(this).closest('.apr-step'), $(this).data('v')); });
 
             function addStep(username, condition) {
                 let $row = $(`
                     <div class="apr-step rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition hover:border-indigo-200 dark:border-white/10 dark:bg-white/[0.03]">
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
                             <span class="apr-step-no inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white"></span>
                             <input type="hidden" class="apr-step-urutan">
-                            <div class="relative min-w-0 flex-1">
+                            <div class="relative min-w-[12rem] flex-1">
                                 <i class="fas fa-user-check pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400"></i>
                                 <input type="text" class="apr-step-username ${stepInput} !pl-10" placeholder="Type a name or username to pick approver(s)" autocomplete="off" required>
                             </div>
@@ -390,9 +464,17 @@
                                     <input type="hidden" class="apr-step-cond" value="Normal">
                                     <button type="button" data-v="Normal" class="apr-seg-btn rounded-md px-3 py-1.5 text-xs font-semibold transition">Normal</button>
                                     <button type="button" data-v="Extend" class="apr-seg-btn rounded-md px-3 py-1.5 text-xs font-semibold transition">Extend</button>
+                                    <button type="button" data-v="Category" class="apr-seg-btn rounded-md px-3 py-1.5 text-xs font-semibold transition">Category</button>
                                 </div>
                             </div>
                             <button type="button" class="apr-step-remove flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-500" title="Remove step"><i class="fas fa-trash-alt text-xs"></i></button>
+                        </div>
+                        <div class="apr-step-cat-wrap apr-cat-panel hidden">
+                            <div class="apr-cat-head">
+                                <span class="apr-cat-title"><i class="fas fa-tags text-[0.6875rem]"></i> Which category?</span>
+                                <span class="apr-cat-hint">This approver is added only for the one you choose.</span>
+                            </div>
+                            <div class="apr-cat-pills" role="radiogroup" aria-label="Which category?"></div>
                         </div>
                         <div class="apr-step-chips mt-2 flex flex-wrap gap-1.5 pl-11 empty:hidden"></div>
                     </div>`);
@@ -400,6 +482,7 @@
                 setSeg($row, condition || 'Normal');
                 $('#apr_steps').append($row);
                 renumberSteps();
+                refreshCategories();
                 $row.find('.apr-step-username').trigger('input').trigger('focus');
             }
 
@@ -411,6 +494,7 @@
                     $(this).find('.apr-step-urutan').attr('name', `steps[${i}][urutan]`).val(n);
                     $(this).find('.apr-step-username').attr('name', `steps[${i}][username]`);
                     $(this).find('.apr-step-cond').attr('name', `steps[${i}][conditiontype]`);
+                    $(this).find('.apr-step-cat').attr('name', `steps[${i}][categoryid]`);
                 });
                 $('#apr_steps .apr-step-remove').toggleClass('invisible', $rows.length <= 1);
             }
@@ -476,6 +560,8 @@
 
                 $('#apr_username').trigger('input');
                 setStepMode(mode === 'add');
+                // the doctype list is still loading here, so pass the row's own doctype
+                syncCategoryField(data ? data.doctype : '', data ? (data.categoryid || '') : '');
                 tsOpenModal('approvalModal');
             }
 

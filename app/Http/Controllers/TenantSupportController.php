@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\SikSafetyReg;
 use App\Http\Controllers\Traits\UploadsToGcs;
 use Vinkla\Hashids\Facades\Hashids;
 
@@ -243,8 +244,48 @@ class TenantSupportController extends Controller
             // Active users whose own site is this SIK's site (not just people who have access to it).
             ->where('u.siteid', $sik->siteid)
             ->orderByRaw('(u.departmentid = ?) desc', [$sik->departmentid])->orderByRaw("coalesce(d.departmentname, u.departmentid, 'zzz')")->orderBy('u.name')
-            ->get(['u.username', 'u.name', DB::raw("coalesce(d.departmentname, nullif(u.departmentid, '')) as department"), DB::raw('(u.departmentid = ' . $this->sikDb()->getPdo()->quote($sik->departmentid) . ') as same_dept')])
+            ->get(['u.username', 'u.name', 'u.departmentid as dept_id', DB::raw("coalesce(d.departmentname, nullif(u.departmentid, '')) as department"), DB::raw('(u.departmentid = ' . $this->sikDb()->getPdo()->quote($sik->departmentid) . ') as same_dept')])
             ->reject(fn ($u) => in_array(strtolower($u->username), $taken, true))->values();
+    }
+
+    /**
+     * Safety Regulation for a SIK that just got an approver of department SAFETY: a PDF for the requester to sign, stored as an
+     * attachment, plus the trsafetyreg row that blocks the Safety approver until the signed copy is uploaded. One per SIK.
+     * Runs inside the add-approver transaction; throws when the PDF cannot be made or stored, which rolls everything back.
+     */
+    private function sikSafetyRegulate($sik, $cur, $new, $user, int $approvalId, $now)
+    {
+        $db = $this->sikDb();
+        $has = $db->table('trsafetyreg')->where('doctype', 'SIK')->where('refnbr', $sik->siknbr)->where('siteid', $sik->siteid)->whereIn('status', ['P', 'U'])->exists();
+        if ($has) return null; // one document per SIK: it was already generated (and maybe signed)
+
+        $s   = $this->sikShow(Hashids::encode($sik->id))->getData(true)['data'];
+        $pdf = Pdf::loadView('pages.tenancy.pdf.safety-regulation', ['s' => $s, 'safetyName' => $new->name, 'posko' => SikSafetyReg::config($sik->siteid)['posko'], 'generated' => \Carbon\Carbon::parse($now)->format('d M Y')])->setPaper('a4')->output();
+
+        $period = \Carbon\Carbon::parse($sik->sikdate)->year;
+        $stored = Str::random(32) . '.pdf';
+        $this->gcsClient()->bucket(config('filesystems.disks.gcs.bucket'))->upload($pdf, ['name' => $this->tenantObjectPath($sik->siteid, 'SIK', $period, $sik->siknbr, $stored)]);
+
+        $audit = ['created_user' => $user->username, 'created_datetime' => $now, 'lastupdate_user' => $user->username, 'lastupdate_datetime' => $now];
+        $attId = $db->table('msattachment')->insertGetId([
+            'refnbr' => $sik->siknbr, 'doctype' => 'SIK', 'siteid' => $sik->siteid, 'period' => $period,
+            'name' => 'Safety Regulation', 'filename' => $stored, 'fileextension' => 'pdf', 'status' => 'A',
+        ] + $audit);
+        $regId = $db->table('trsafetyreg')->insertGetId([
+            'doctype' => 'SIK', 'refnbr' => $sik->siknbr, 'siteid' => $sik->siteid, 'approval_id' => $approvalId, 'safety_user' => $new->username,
+            'requester' => $sik->created_user, 'attachment_id' => $attId, 'status' => 'P', 'generated_user' => $user->username, 'generated_datetime' => $now,
+        ]);
+        $db->table('tractivity')->insert([
+            'refnbr' => $sik->siknbr, 'doctype' => 'SIK', 'siteid' => $sik->siteid, 'name' => $user->name,
+            'activitytype' => 'Safety Regulation', 'activity' => "Safety Regulation generated for Surat Izin Kerja {$sik->siknbr}",
+            'notes' => 'Waiting for the requester to upload the signed copy', 'status' => 'A',
+        ] + $audit);
+        $db->table('trmessage')->insert([
+            'refnbr' => $sik->siknbr, 'doctype' => 'SIK', 'siteid' => $sik->siteid, 'name' => $user->name, 'messagetype' => 'Message',
+            'message' => "{$sik->siknbr} Safety Regulation generated. Requester: please download it from the attachments, sign it and upload it again. Safety cannot approve before that.", 'status' => 'A',
+        ] + $audit);
+
+        return $db->table('trsafetyreg')->where('id', $regId)->first();
     }
 
     /** Only the user who created the SIK may add attachments (legacy status rules kept; approvers no longer can). */
@@ -334,12 +375,16 @@ class TenantSupportController extends Controller
             // Only the approver whose turn it is may add another approver (as a sub-level), and only while the SIK is On Progress.
             'extend'  => $sik->status === 'P' && $this->sikPendingRow($sik, $me) !== null,
         ];
+        // Safety Regulation waiting for the requester's signed copy (blocks the approvers of department SAFETY)
+        $reg = SikSafetyReg::pending('SIK', $sik->siknbr, $sik->siteid);
+        $can['safety_block'] = $reg !== null && $can['approve'] && SikSafetyReg::userIsSafety($me, $sik->siteid);
+        $safety = $reg ? ['generated_at' => substr((string) $reg->generated_datetime, 0, 16)] : null;
 
         unset($sik->id);
         $sik->status_label = self::SIK_STATUS[$sik->status] ?? $sik->status;
         $sik->created_name = $this->sikDb()->table('msusertenant')->where('username', $sik->created_user)->value('name') ?: $sik->created_user;
 
-        return response()->json(['data' => $sik, 'can' => $can] + $payload);
+        return response()->json(['data' => $sik, 'can' => $can, 'safety' => $safety] + $payload);
     }
 
     /** PDF of one SIK (same data as the detail popup). */
@@ -426,6 +471,10 @@ class TenantSupportController extends Controller
                 ->whereIn('status', ['P', 'E'])->lockForUpdate()->first();
             $mine = $cur ? $this->sikPendingRow($sik, $user->username) : null;
             if (! $cur || ! $mine) return 'This SIK is not waiting for your approval.';
+            // Safety cannot approve before the requester has uploaded the signed Safety Regulation
+            if ($in['action'] === 'A' && SikSafetyReg::userIsSafety($user->username, $sik->siteid) && SikSafetyReg::pending('SIK', $sik->siknbr, $sik->siteid)) {
+                return 'The requester has not uploaded the signed Safety Regulation yet, so Safety cannot approve this SIK.';
+            }
 
             $steps = fn () => $db->table('trapproval')->where('doctype', 'SIK')
                 ->where('refnbr', $sik->siknbr)->where('siteid', $sik->siteid)->where('status', 'A');
@@ -515,7 +564,8 @@ class TenantSupportController extends Controller
         $now   = $this->sikNow();
         $db    = $this->sikDb();
 
-        $error = $db->transaction(function () use ($new, $notes, $sik, $user, $now, $db) {
+        $safetyReg = null;
+        $error = $db->transaction(function () use ($new, $notes, $sik, $user, $now, $db, &$safetyReg) {
             // Same lock the approve action takes, so a concurrent last approval can't slip past this check.
             $cur = $db->table('trsik')->where('siknbr', $sik->siknbr)->where('siteid', $sik->siteid)->where('status', 'P')->lockForUpdate()->first();
             if (! $cur) return 'This SIK is no longer On Progress, so an approver can not be added.';
@@ -542,7 +592,7 @@ class TenantSupportController extends Controller
             $base  = ['refnbr' => $sik->siknbr, 'doctype' => 'SIK', 'siteid' => $sik->siteid, 'created_user' => $user->username, 'created_datetime' => $now] + $audit;
             $label = rtrim(rtrim(number_format($urutan, 1, '.', ''), '0'), '.');
 
-            $db->table('trapproval')->insert($base + [
+            $approvalId = $db->table('trapproval')->insertGetId($base + [
                 'departmentid' => $cur->departmentid, 'nomor' => $after + 1, 'urutan' => $urutan, 'username' => $new->username,
                 'accesstype' => 'Approve', 'conditiontype' => 'Extend', 'progressapproval' => 0, 'aprvresult' => 'P', 'aprvtotalday' => 0, 'status' => 'A',
             ]);
@@ -554,10 +604,22 @@ class TenantSupportController extends Controller
                 'name' => $user->name, 'messagetype' => 'Message', 'message' => "{$sik->siknbr} Approver added at level $label: {$new->name} ({$new->username}) - $notes", 'status' => 'A',
             ]);
 
+            // A SAFETY approver needs the requester's signed Safety Regulation first: generate it (once per SIK) for them to download.
+            if (SikSafetyReg::isSafety($new->dept_id ?? null, $sik->siteid)) {
+                try {
+                    $safetyReg = $this->sikSafetyRegulate($sik, $cur, $new, $user, $approvalId, $now);
+                } catch (Throwable $e) {
+                    Log::warning('Safety Regulation could not be generated: ' . $e->getMessage());
+
+                    return 'The Safety Regulation document could not be generated, so the approver was not added. Please try again.';
+                }
+            }
+
             return null;
         });
 
         if ($error) return response()->json(['message' => $error], 422);
+        if ($safetyReg) SikSafetyReg::notify($safetyReg, 'generated');
 
         return $this->sikShow($eid);
     }

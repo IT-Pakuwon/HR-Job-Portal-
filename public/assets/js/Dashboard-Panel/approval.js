@@ -324,6 +324,12 @@
                 : badge("Waiting IM Budget", "rgba(245,158,11,0.12)", "#b45309");
         }
 
+        if (row.status === "P" && row.safety_wait) {
+            return isDark
+                ? badge("Waiting for Tenant to Upload Safety Regulation", "rgba(245,158,11,0.15)", "#fbbf24")
+                : badge("Waiting for Tenant to Upload Safety Regulation", "rgba(245,158,11,0.12)", "#b45309");
+        }
+
         const map = isDark ? {
             P: { text: "Waiting Approval", bg: "rgba(86, 177, 243,0.15)", color: "#93c5fd" },
             A: { text: "Approved",         bg: "rgba(34,197,94,0.15)",  color: "#86efac" },

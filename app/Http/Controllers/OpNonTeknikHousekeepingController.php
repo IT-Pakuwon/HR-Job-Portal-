@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Traits\UploadsToGcs;
 use App\Models\SysCalendar;
 use App\Models\TrApproval;
 use App\Models\TrMessage;
@@ -19,6 +20,8 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikHousekeepingController extends Controller
 {
+    use UploadsToGcs;
+
     private const CONN = 'pgsql7';
 
     private const DEPARTMENTS = ['HOUSEKEEPING' => 'Housekeeping'];
@@ -390,7 +393,7 @@ class OpNonTeknikHousekeepingController extends Controller
             $rows = $savedLines->get($key, collect());
             $map = fn ($r) => [
                 'label' => $r->label ?? '', 'description' => (string) $r->description, 'remark' => (string) $r->remark,
-                'photos' => collect(json_decode($r->photos ?: '[]', true))->map(fn ($p) => $p + ['url' => Storage::disk('public')->url($p['path'] ?? '')])->values(),
+                'photos' => collect(json_decode($r->photos ?: '[]', true))->map(fn ($p) => $p + ['url' => $this->photoUrl($p['path'] ?? '')])->values(),
             ];
             if ($def['fixed']) {
                 $byLabel = $rows->keyBy('label');
@@ -439,9 +442,30 @@ class OpNonTeknikHousekeepingController extends Controller
         $this->authorizeAccess();
         $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.(self::PHOTO_MAX_BYTES / 1024)]], ['photo.max' => 'A photo can be 5 MB at most.', 'photo.mimes' => 'Only jpg, png, webp or gif photos.']);
         $file = $request->file('photo');
-        $path = $file->store('hk-daily/'.date('Y/m'), 'public');
+        $path = $this->gcsUpload($file, 'hk-daily/'.date('Y/m'));
 
-        return response()->json(['ok' => true, 'path' => $path, 'name' => $file->getClientOriginalName(), 'url' => Storage::disk('public')->url($path)]);
+        return response()->json(['ok' => true, 'path' => $path, 'name' => $file->getClientOriginalName(), 'url' => $this->photoUrl($path)]);
+    }
+
+    /** Browser URL of a row photo: GCS signed link; photos saved before the GCS move are still on the local public disk. */
+    private function photoUrl(string $path): ?string
+    {
+        if ($path !== '' && is_file(storage_path('app/public/'.$path))) {
+            return '/storage/'.ltrim($path, '/');
+        }
+
+        return $this->gcsSignedUrl($path, 180);
+    }
+
+    /** Image source for the PDF: local file path, or the GCS bytes as a data URI. */
+    public function photoPdfSrc(string $path): ?string
+    {
+        if ($path !== '' && is_file(storage_path('app/public/'.$path))) {
+            return storage_path('app/public/'.$path);
+        }
+        $bytes = $this->gcsDownload($path);
+
+        return $bytes ? 'data:'.((new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes) ?: 'image/jpeg').';base64,'.base64_encode($bytes) : null;
     }
 
     public function save(Request $request)

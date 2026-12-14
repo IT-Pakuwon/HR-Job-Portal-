@@ -865,6 +865,54 @@ class VplReportController extends Controller
             ];
         }
 
+        // Settlement leftovers (qty_remain) are posted back into the bal's period "in"
+        // (sp_process_vpl), so they must show as an In row or Ending won't reconcile.
+        // Dated by the ledger's postdate — the SP posts non-CUSTOMERSERVICE docs at run
+        // time, not at settlement_date — and bucketed by its perpost.
+        $perpost = $monthStart->format('Ym');
+
+        $settlements = TrxVplSettlementDetail::query()
+            ->join('tr_vpl_settlement', 'tr_vpl_settlement.settlement_id', '=', 'tr_vpl_settlement_detail.settlement_id')
+            ->join('tr_vpl_ledger', function ($join) {
+                $join->on('tr_vpl_ledger.refnbr', '=', 'tr_vpl_settlement_detail.settlement_id')
+                    ->on('tr_vpl_ledger.linenbr', '=', 'tr_vpl_settlement_detail.linenbr')
+                    ->on('tr_vpl_ledger.product_id', '=', 'tr_vpl_settlement_detail.product_id')
+                    ->where('tr_vpl_ledger.transaction_source', '=', 'Settlement')
+                    ->where('tr_vpl_ledger.transaction_activity', '=', 'Submit')
+                    ->where('tr_vpl_ledger.status', '=', 'A');
+            })
+            ->leftJoin('tr_vpl_usage', 'tr_vpl_usage.usage_id', '=', 'tr_vpl_settlement_detail.usage_id')
+            ->join('ms_vpl_product', 'ms_vpl_product.product_id', '=', 'tr_vpl_settlement_detail.product_id')
+            ->where('tr_vpl_settlement.cpnyid', $cpnyid)
+            ->where('tr_vpl_settlement.status', 'C')
+            ->where('ms_vpl_product.product_type', 'P')
+            ->where('tr_vpl_settlement_detail.qty_remain', '>', 0)
+            ->where('tr_vpl_ledger.perpost', $perpost)
+            ->select([
+                'tr_vpl_settlement_detail.product_id',
+                'tr_vpl_settlement_detail.expired_date',
+                'tr_vpl_settlement_detail.qty_remain as qty',
+                'tr_vpl_settlement.settlement_id as doc_no',
+                'tr_vpl_ledger.postdate as doc_date',
+                'tr_vpl_usage.created_user as requester_name',
+                'tr_vpl_settlement.department',
+            ])
+            ->get();
+
+        foreach ($settlements as $s) {
+            $key = $s->product_id.'|'.$this->expiredKey($s->expired_date);
+            $rows[$key][] = [
+                'direction'  => 'in',
+                'doc_label'  => 'Settlement',
+                'doc_no'     => $s->doc_no,
+                'date'       => Carbon::parse($s->doc_date),
+                'qty'        => (float) $s->qty,
+                'name'       => $s->requester_name,
+                'department' => $s->department,
+                'remark'     => null,
+            ];
+        }
+
         return $rows;
     }
 

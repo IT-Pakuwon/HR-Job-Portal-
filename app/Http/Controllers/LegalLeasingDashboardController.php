@@ -87,7 +87,7 @@ class LegalLeasingDashboardController extends Controller
     {
         $user = auth()->user();
 
-        if (! app(LegalAgreementController::class)->isManagerRole() && ! $user->hasFullDataScope()) {
+        if (! app(LegalAgreementController::class)->isManagerRole() && ! $user->hasFullDataScope() && ! $user->isPrimaryAdmin()) {
             $query->where(function ($q) use ($user) {
                 $q->where('created_user', $user->username)
                     ->orWhere(fn ($q2) => $q2->wherePicLegalOrLeasing($user->username));

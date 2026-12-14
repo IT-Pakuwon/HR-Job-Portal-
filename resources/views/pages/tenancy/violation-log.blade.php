@@ -45,6 +45,12 @@
                         @foreach ($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach
                     </select>
                 </x-ts-filter>
+                <x-ts-filter icon="fa-building" class="w-52">
+                    <select x-model="f.siteid" @change="reload()" class="ts-s2" title="Site">
+                        <option value="">All Sites</option>
+                        @foreach ($sites as $s)<option value="{{ $s->siteid }}">{{ $s->sitename }}</option>@endforeach
+                    </select>
+                </x-ts-filter>
                 <x-ts-filter icon="fa-layer-group" class="w-52">
                     <select x-model="f.floorid" @change="reload()" class="ts-s2" title="Floor">
                         <option value="">All Floors</option>
@@ -304,7 +310,7 @@
                 categories: @json($categories),
                 floors: @json($floors),
                 maxPhotos: {{ (int) $maxPhotos }},
-                f: { status: 'ALL', categoryid: '', floorid: '' },
+                f: { status: 'ALL', categoryid: '', siteid: '', floorid: '' },
                 counts: {}, mode: null, current: blank(), form: blank(), added: [], busy: false, shrinking: false, err: '',
                 pretty: pretty,
                 money(v) { return v === '' || v == null ? '' : Number(v).toLocaleString('id-ID'); },

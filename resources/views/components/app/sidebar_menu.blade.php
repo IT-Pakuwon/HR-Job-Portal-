@@ -139,11 +139,13 @@
 @php
     $isRail = auth()->check()
         && !(request()->boolean('embed') || request()->routeIs('my-page') || request()->header('Sec-Fetch-Dest') === 'iframe')
-        && auth()->user()->pref('sidebar_style') === 'rail';
+        && in_array(auth()->user()->pref('sidebar_style'), ['rail', 'fixed'], true);
+    // 'fixed' = the same docked menu but always open: no icon rail, no collapse
+    $isFixed = $isRail && auth()->user()->pref('sidebar_style') === 'fixed';
 @endphp
 
 {{-- Docked sidebar style: large screens get the rail; the slide-out menu below stays for phones/tablets --}}
-@if ($isRail)
+@if ($isRail && !$isFixed)
     @include('components.app.sidebar_rail')
 @endif
 

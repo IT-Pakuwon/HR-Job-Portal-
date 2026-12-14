@@ -17,6 +17,7 @@ class TenantSupportCheckerController extends Controller
     /** Security photos / videos live in msattachment under this doctype, so no permit or WPS attachment list ever shows them. */
     private const MEDIA_DOCTYPE = 'CHK';
     private const IMAGE_EXT = ['jpg', 'jpeg', 'png'];
+    private const PEOPLE_MAX = 30;                     // people (name + photo) in one Posko FCC Check In
     private const VIDEO_EXT = ['mp4', 'mov', 'webm', 'm4v', '3gp'];
     private const MEDIA_MAX_BYTES = 5 * 1024 * 1024;   // the browser shrinks photos / videos to fit; a video is at most 15 s (checked in the browser)
     private const CHECKIN_MAX_FILES = 10;              // photos / videos sent with one Security Check In
@@ -80,7 +81,10 @@ class TenantSupportCheckerController extends Controller
     {
         $this->authorizeChecker();
 
-        return view('pages.tenancy.checker', ['posts' => collect($this->allowedPosts())->mapWithKeys(fn ($p) => [$p => self::POSTS[$p]])->all()]);
+        return view('pages.tenancy.checker', [
+            'posts' => collect($this->allowedPosts())->mapWithKeys(fn ($p) => [$p => self::POSTS[$p]])->all(),
+            'sites' => DB::connection('mysql5')->table('mssite')->orderBy('siteid')->get(['siteid', 'sitename']),
+        ]);
     }
 
     /** Completed SIK + SIMKB + SIA (all tenants), with each permit's current check state. */
@@ -90,7 +94,7 @@ class TenantSupportCheckerController extends Controller
 
         $db = DB::connection('mysql5');
         $sel = fn ($tbl, $type, $nbr, $date) => $db->table($tbl)->where('status', 'C')->selectRaw(
-            "'{$type}' as type, id, tenantid, {$nbr} as number, {$date} as permit_date, sitename, companyname, storename, requestname, startdate, enddate, coalesce(extendenddate, enddate) as end_date");
+            "'{$type}' as type, id, tenantid, {$nbr} as number, {$date} as permit_date, siteid, sitename, companyname, storename, requestname, startdate, enddate, coalesce(extendenddate, enddate) as end_date");
         $q = $sel('viewtrsik', 'SIK', 'siknbr', 'sikdate')->unionAll($sel('viewtrsimkb', 'SIMKB', 'simkbnbr', 'simkbdate'))->unionAll($sel('viewtrsia', 'SIA', 'sianbr', 'siadate'));
         $u = $db->query()->fromSub($q, 'u');
 
@@ -100,6 +104,7 @@ class TenantSupportCheckerController extends Controller
 
         if ($request->filled('year')) $u->whereBetween('permit_date', [$request->year . '-01-01 00:00:00', $request->year . '-12-31 23:59:59']);
         if (in_array($request->type, ['SIK', 'SIMKB', 'SIA'])) $u->where('type', $request->type);
+        if ($request->filled('siteid')) $u->where('siteid', $request->siteid);
         if ($request->boolean('today')) { $d = now('Asia/Jakarta')->toDateString(); $u->where('startdate', '<=', $d)->where('end_date', '>=', $d); }
         if ($request->filled('search')) {
             $t = '%' . trim($request->search) . '%';
@@ -220,6 +225,64 @@ class TenantSupportCheckerController extends Controller
 
                 return response()->json(['message' => 'Check In was not saved. Please try again or contact IT.'], 500);
             }
+        } elseif ($post === 'POSKO' && $request->action === 'IN') {
+            // Posko FCC Check In records each person who comes in (name + phone; names start from the permit's worker list)
+            // plus a shared set of photos for the whole group, uploaded in bulk (not one per person).
+            $people = json_decode((string) $request->input('people', '[]'), true);
+            if (! is_array($people) || ! count($people)) return response()->json(['message' => 'Add at least one person.'], 422);
+            if (count($people) > self::PEOPLE_MAX) return response()->json(['message' => 'Up to ' . self::PEOPLE_MAX . ' people per Check In.'], 422);
+
+            $request->validate([
+                'files'   => 'required|array|max:' . self::CHECKIN_MAX_FILES,
+                'files.*' => 'required|file',
+            ], [
+                'files.required' => 'Add at least one photo.',
+                'files.max'      => 'Up to ' . self::CHECKIN_MAX_FILES . ' photos per Check In.',
+            ]);
+            $files = array_values($request->file('files'));
+            foreach ($files as $file) {
+                if (! in_array(strtolower($file->getClientOriginalExtension()), self::IMAGE_EXT, true)) return response()->json(['message' => 'The photos must be images (JPG, JPEG or PNG).'], 422);
+                if ($error = $this->mediaError($file)) return response()->json(['message' => $error], 422);
+            }
+
+            $clean = [];
+            foreach (array_values($people) as $i => $p) {
+                $name = trim((string) ($p['name'] ?? ''));
+                if ($name === '' || mb_strlen($name) > 100) return response()->json(['message' => 'Person ' . ($i + 1) . ': fill in the name (max 100 characters).'], 422);
+                $phone = trim((string) ($p['phone'] ?? ''));
+                if (! preg_match('/^\+?[0-9][0-9 ()-]{5,28}$/', $phone)) return response()->json(['message' => "{$name}: fill in a valid phone number."], 422);
+                $clean[] = ['name' => $name, 'phone' => $phone, 'from_permit' => ! empty($p['from_permit']) ? 1 : 0];
+            }
+
+            // All photos go to the bucket first; the rows are written only when every upload worked.
+            $attachments = [];
+            try {
+                foreach ($files as $file) $attachments[] = $this->putMedia($file, $row, $nbr);
+
+                $db  = DB::connection('mysql5');
+                $now = now('Asia/Jakarta')->format('Y-m-d H:i:s');
+                $db->transaction(function () use ($db, $attachments, $clean, $entry, $now) {
+                    $ids     = array_map(fn ($a) => $db->table('msattachment')->insertGetId($a), $attachments);
+                    $checkId = $db->table('tr_ts_checkinout')->insertGetId($entry + ['media_ids' => implode(',', $ids)]);
+                    foreach ($clean as $c) {
+                        $db->table('tr_ts_checkinout_person')->insert([
+                            'checkinout_id' => $checkId, 'name' => $c['name'], 'phone' => $c['phone'], 'from_permit' => $c['from_permit'],
+                            'created_user' => $entry['checked_by'], 'created_datetime' => $now,
+                        ]);
+                    }
+                });
+            } catch (\Throwable $e) {
+                report($e);
+                foreach ($attachments as $a) {
+                    try {
+                        $this->mediaBucket()->object($this->mediaObject((object) $a))->delete();
+                    } catch (\Throwable $ignored) {
+                        // bucket unreachable: the file stays, but no row points to it
+                    }
+                }
+
+                return response()->json(['message' => 'Check In was not saved. Please try again or contact IT.'], 500);
+            }
         } else {
             DB::connection('mysql5')->table('tr_ts_checkinout')->insert($entry);
         }
@@ -255,11 +318,59 @@ class TenantSupportCheckerController extends Controller
         }
     }
 
+    /** The permit's worker list as typed (the base table keeps the line breaks, its view does not). */
+    private function workerText(string $type, $r): ?string
+    {
+        if ($type === 'SIA') return null;
+        try {
+            return DB::connection('mysql5')->table(substr(self::TYPES[$type]['table'], 4))->where('id', $r->id)->value('workerdescription');
+        } catch (\Throwable $e) {
+            return $r->workerdescription ?? null;
+        }
+    }
+
+    /** Names from the permit's worker list ("1. Willeim" per line) for the Posko FCC Check In form. */
+    private function workerNames(?string $text): array
+    {
+        $names = [];
+        // one name per line, or "1. A 2. B 3. C" on one line (the permit views flatten line breaks to spaces)
+        foreach (preg_split('/\r?\n|\s+(?=\d+\s*[.)]\s)/', (string) $text) as $line) {
+            $n = trim(preg_replace('/^\s*\d+\s*[.)-]\s*/', '', $line));
+            if ($n !== '' && ! in_array(mb_strtolower($n), array_map('mb_strtolower', $names), true)) $names[] = mb_substr($n, 0, 100);
+        }
+
+        return array_slice($names, 0, self::PEOPLE_MAX);
+    }
+
+    /** People of each Posko FCC Check In: checkinout_id => [{name, from_permit, photo}]. */
+    private function people(array $checkIds, string $nbr): array
+    {
+        if (! $checkIds) return [];
+        try {
+            $db   = DB::connection('mysql5');
+            $rows = $db->table('tr_ts_checkinout_person')->whereIn('checkinout_id', $checkIds)->orderBy('id')->get();
+            $atts = $db->table('msattachment')->whereIn('id', $rows->pluck('attachment_id')->filter()->all())->where('status', 'A')->pluck('fileextension', 'id');
+            $out  = [];
+            foreach ($rows as $p) {
+                $eid = $p->attachment_id && isset($atts[$p->attachment_id]) ? Hashids::encode($p->attachment_id) : null;
+                $out[$p->checkinout_id][] = [
+                    'name' => $p->name, 'phone' => $p->phone ?? null, 'from_permit' => (bool) $p->from_permit,
+                    'photo' => $eid ? route('tenantsupport.checker.media', $eid, false) : null,
+                ];
+            }
+
+            return $out;
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
     /** Security evidence for one permit: photos / videos taken at the gate. Only the Security post adds them; every checker sees them. */
     private function media(string $nbr): array
     {
         try {
             return DB::connection('mysql5')->table('msattachment')->where('doctype', self::MEDIA_DOCTYPE)->where('refnbr', $nbr)->where('status', 'A')
+                ->whereNotIn('id', fn ($q) => $q->select('attachment_id')->from('tr_ts_checkinout_person')->whereNotNull('attachment_id'))
                 ->orderByDesc('created_datetime')->orderByDesc('id')->get()->map(fn ($a) => [
                     'id'   => Hashids::encode($a->id),
                     'can_delete' => $this->canDeleteMedia($a),
@@ -434,6 +545,7 @@ class TenantSupportCheckerController extends Controller
         $start = $r->startdate;
         $end   = max($r->enddate, $r->extendenddate ?? '');
         $media = $this->media($nbr);
+        $people = $this->people($log->pluck('id')->all(), $nbr);
 
         return [
             'type' => $type, 'number' => $nbr, 'status' => $r->status, 'approved' => $r->status === 'C',
@@ -446,12 +558,14 @@ class TenantSupportCheckerController extends Controller
             'can_upload' => $post === 'SECURITY' && $r->status === 'C', 'media' => $media,
             'warning' => $this->tenantWarning($r->tenantid ?? null),
             'pic' => $this->tenantPic($r->tenantid ?? null),
-            'log' => $log->map(function ($l) use ($media) {
+            'workers' => $this->workerNames($this->workerText($type, $r)),
+            'log' => $log->map(function ($l) use ($media, $people) {
                 $ids = array_map(fn ($id) => Hashids::encode((int) $id), array_filter(explode(',', (string) ($l->media_ids ?? ''))));
 
                 return [
                     'action' => $l->action, 'post' => $l->post, 'post_label' => self::POSTS[$l->post] ?? $l->post, 'at' => substr($l->checked_at, 0, 16), 'by' => $l->checked_by, 'notes' => $l->notes,
                     'pic_name' => $l->pic_name ?? null, 'pic_company' => $l->pic_company ?? null,
+                    'people' => $people[$l->id] ?? [],
                     'media' => array_values(array_filter($media, fn ($m) => in_array($m['id'], $ids, true))),
                 ];
             })->values(),

@@ -680,15 +680,15 @@
                 @if (!request()->boolean('embed'))
                     <section>
                         <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Sidebar style</h3>
-                        <div id="sidebarStyleChoice" role="radiogroup" aria-label="Sidebar style" class="grid grid-cols-2 gap-3">
-                            @foreach (['default' => 'Slide-out menu', 'rail' => 'Docked sidebar'] as $val => $label)
+                        <div id="sidebarStyleChoice" role="radiogroup" aria-label="Sidebar style" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            @foreach (['default' => 'Slide-out menu', 'rail' => 'Docked sidebar', 'fixed' => 'Fixed sidebar'] as $val => $label)
                                 <button type="button" role="radio" data-sidebar="{{ $val }}" data-label="{{ $label }}"
                                     class="{{ $prefCard }}">
                                     <span
                                         class="relative block h-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-900"
                                         aria-hidden="true">
                                         <span class="absolute inset-x-0 top-0 h-3.5 bg-gray-200 dark:bg-gray-700"></span>
-                                        @if ($val === 'rail')
+                                        @if ($val !== 'default')
                                             <span class="absolute bottom-1 left-1 top-4.5 flex w-1/4 flex-col gap-1 rounded bg-white p-1 dark:bg-gray-700">
                                                 <span class="h-1.5 w-full rounded-full bg-sky-200"></span>
                                                 <span class="h-1 w-full rounded-full bg-gray-300 dark:bg-gray-500"></span>
@@ -709,7 +709,7 @@
                                 </button>
                             @endforeach
                         </div>
-                        <p class="mt-2 text-xs text-gray-400">Docked sidebar stays beside the page on large screens and can shrink to icons. Phones and tablets keep the slide-out menu.</p>
+                        <p class="mt-2 text-xs text-gray-400">Docked sidebar stays beside the page on large screens and can shrink to icons. Fixed sidebar looks the same but is always open, with no hide or collapse button. Phones and tablets keep the slide-out menu.</p>
                     </section>
 
                     <section>

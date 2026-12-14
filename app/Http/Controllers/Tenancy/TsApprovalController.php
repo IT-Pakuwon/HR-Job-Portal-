@@ -7,13 +7,14 @@ use App\Models\Tenancy\TsApproval;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class TsApprovalController extends Controller
 {
     public function json()
     {
         $approvals = TsApproval::with('site:siteid,sitename')
-            ->select(['id', 'doctype', 'siteid', 'departmentid', 'urutan', 'username', 'accesstype', 'conditiontype', 'status'])
+            ->select(['id', 'doctype', 'siteid', 'departmentid', 'urutan', 'username', 'accesstype', 'conditiontype', 'categoryid', 'status'])
             ->orderByDesc('id')
             ->get();
 
@@ -73,6 +74,20 @@ class TsApprovalController extends Controller
         ], 422);
     }
 
+    /** A Category step names an active category of the document type; other conditions carry none. */
+    private function categoryRules(Request $request, string $conditionField): array
+    {
+        return [
+            'nullable', 'string', 'max:50', 'required_if:'.$conditionField.',Category',
+            Rule::exists('mysql5.mscategory', 'categoryid')->where('type', $request->input('doctype'))->where('status', 'A'),
+        ];
+    }
+
+    private function categoryFor(array $step): ?string
+    {
+        return $step['conditiontype'] === 'Category' ? ($step['categoryid'] ?? null) : null;
+    }
+
     public function doctypes()
     {
         $doctypes = DB::connection('mysql5')->table('msdoctype')
@@ -99,6 +114,7 @@ class TsApprovalController extends Controller
                 'steps.*.urutan'        => 'required|numeric|min:0|max:99.9',
                 'steps.*.username'      => 'required|string|max:255',
                 'steps.*.conditiontype' => 'required|string|max:50',
+                'steps.*.categoryid'    => $this->categoryRules($request, 'steps.*.conditiontype'),
             ]);
             $steps = array_values($request->input('steps'));
         } else {
@@ -106,11 +122,13 @@ class TsApprovalController extends Controller
                 'urutan'        => 'required|numeric|min:0|max:99.9',
                 'username'      => 'required|string|max:255',
                 'conditiontype' => 'required|string|max:50',
+                'categoryid'    => $this->categoryRules($request, 'conditiontype'),
             ]);
             $steps = [[
                 'urutan'        => $request->urutan,
                 'username'      => $request->username,
                 'conditiontype' => $request->conditiontype,
+                'categoryid'    => $request->categoryid,
             ]];
         }
 
@@ -130,6 +148,7 @@ class TsApprovalController extends Controller
                     'username'            => $step['username'],
                     'accesstype'          => $request->accesstype,
                     'conditiontype'       => $step['conditiontype'],
+                    'categoryid'          => $this->categoryFor($step),
                     'status'              => 'A',
                     'created_user'        => $loginUser->username ?? 'system',
                     'created_datetime'    => now(),
@@ -162,6 +181,7 @@ public function edit($id)
             'username'      => $approval->username,
             'accesstype'    => $approval->accesstype,
             'conditiontype' => $approval->conditiontype,
+            'categoryid'    => $approval->categoryid,
             'status'        => $approval->status,
         ]);
     }
@@ -178,6 +198,7 @@ public function edit($id)
             'username'      => 'required|string|max:255',
             'accesstype'    => 'required|string|max:10',
             'conditiontype' => 'required|string|max:50',
+            'categoryid'    => $this->categoryRules($request, 'conditiontype'),
         ]);
 
         if ($bad = $this->rejectUnknownApprovers([$request->username])) return $bad;
@@ -194,6 +215,7 @@ public function edit($id)
                 'username'            => $request->username,
                 'accesstype'          => $request->accesstype,
                 'conditiontype'       => $request->conditiontype,
+                'categoryid'          => $this->categoryFor($request->only(['conditiontype', 'categoryid'])),
                 'lastupdate_user'     => $loginUser->username ?? 'system',
                 'lastupdate_datetime' => now(),
             ]);

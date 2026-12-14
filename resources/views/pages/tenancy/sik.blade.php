@@ -220,6 +220,14 @@
                                     </div>
                                 </template>
 
+                                {{-- Safety Regulation: generated when a SAFETY approver was added; the requester must upload the signed copy first --}}
+                                <template x-if="detail.safety">
+                                    <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                                        <i class="fa-solid fa-triangle-exclamation mr-2 shrink-0"></i>
+                                        <span x-text="'Safety Regulation (generated ' + detail.safety.generated_at + ') is waiting for the requester to upload the signed copy. Safety cannot approve before that.'"></span>
+                                    </div>
+                                </template>
+
                                 {{-- Extend approval: the approver whose turn it is adds a sub-level approver (SIK On Progress) --}}
                                 <div x-show="detail.can.extend">
                                     <button type="button" @click="startAddApprover()" class="h-10 w-full rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"><i class="fa-solid fa-user-plus mr-1"></i> Extend Approval</button>
@@ -228,7 +236,7 @@
                                 {{-- Approve / Revise / Reject --}}
                                 <div x-show="detail.can.approve" class="space-y-3">
                                     <div class="flex items-center justify-between gap-2">
-                                        <button type="button" @click="startAction('A')" class="h-10 flex-1 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"><i class="fa-solid fa-check mr-1"></i> Approve</button>
+                                        <button type="button" @click="!detail.can.safety_block && startAction('A')" :disabled="detail.can.safety_block" :title="detail.can.safety_block ? 'Waiting for the requester to upload the signed Safety Regulation' : ''" class="h-10 flex-1 rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-emerald-600"><i class="fa-solid fa-check mr-1"></i> Approve</button>
                                         <button type="button" @click="startAction('D')" class="h-10 flex-1 rounded-lg bg-amber-400 px-3 text-sm font-semibold text-amber-950 shadow-sm transition hover:bg-amber-500"><i class="fa-solid fa-rotate-left mr-1"></i> Revise</button>
                                         <button type="button" @click="startAction('R')" class="h-10 flex-1 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700"><i class="fa-solid fa-xmark mr-1"></i> Reject</button>
                                     </div>

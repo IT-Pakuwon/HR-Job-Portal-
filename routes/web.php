@@ -1968,7 +1968,6 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', 'index')->name('tenantsupport.fitoutreport');
             Route::get('/options', 'options')->name('tenantsupport.fitoutreport.options');
             Route::get('/preview', 'preview')->name('tenantsupport.fitoutreport.preview');
-            Route::post('/save', 'save')->name('tenantsupport.fitoutreport.save');
             Route::get('/export', 'export')->name('tenantsupport.fitoutreport.export');
         });
 

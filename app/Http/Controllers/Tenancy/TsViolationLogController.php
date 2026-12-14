@@ -55,6 +55,7 @@ class TsViolationLogController extends Controller
         return view('pages.tenancy.violation-log', [
             // retired categories and floors stay in the list so older entries still show theirs
             'categories' => TsCategory::query()->where('type', TsTenantViolation::TYPE_CATEGORY)->orderBy('name')->get(['id', 'name', 'status']),
+            'sites'      => \App\Models\Tenancy\TsSite::query()->whereIn('siteid', $this->ownSiteIds())->orderBy('sitename')->get(['siteid', 'sitename']),
             'floors'     => TsFloor::query()->orderBy('order')->orderBy('id')->get(['id', 'floor', 'status']),
             'actions'    => TsTenantViolation::ACTIONS,
             'maxPhotos'  => self::MAX_PHOTOS,
@@ -155,11 +156,14 @@ class TsViolationLogController extends Controller
     public function data(Request $request)
     {
         $this->authorizeLog();
-        $request->validate(['categoryid' => 'nullable|integer', 'floorid' => 'nullable|integer']);
+        $request->validate(['categoryid' => 'nullable|integer', 'floorid' => 'nullable|integer', 'siteid' => 'nullable|string|max:5']);
 
         $q = $this->base();
         if ($request->filled('categoryid')) {
             $q->where('tr_tenantviolation.categoryid', (int) $request->categoryid);
+        }
+        if ($request->filled('siteid')) {
+            $q->where('tr_tenantviolation.siteid', trim((string) $request->siteid));
         }
         if ($request->filled('floorid')) {
             $q->where('tr_tenantviolation.floorid', (int) $request->floorid);
@@ -294,6 +298,7 @@ class TsViolationLogController extends Controller
         return [[
             'violation_date' => $data['date'],
             'tenantid'       => $data['tenantid'],
+            'siteid'         => $tenant?->siteid, // follows the tenant
             'floorid'        => $floorId,
             'categoryid'     => $data['categoryid'],
             'take_action'    => $data['take_action'],

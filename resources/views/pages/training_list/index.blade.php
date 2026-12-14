@@ -3956,6 +3956,7 @@
                         <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
                             <div class="h-full rounded-full" style="width:${pct}%;background:${barColor};"></div>
                         </div>
+                        ${res.has_online ? `<p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Online: <span class="font-semibold text-gray-700 dark:text-gray-200">${c.online ?? 0}</span></p>` : ''}
                     </div>
                 `);
             });

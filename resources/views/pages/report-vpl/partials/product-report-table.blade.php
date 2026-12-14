@@ -162,6 +162,8 @@
                             <td class="px-3 py-2.5 text-gray-600 dark:text-gray-400">
                                 @if($row && $row['doc_label'] === 'Return')
                                     <span class="inline-flex rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">Retur</span>
+                                @elseif($row && $row['doc_label'] === 'Settlement')
+                                    <span class="inline-flex rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">Sisa Settlement</span>
                                 @endif
                                 {{ $row['remark'] ?? '' }}
                             </td>

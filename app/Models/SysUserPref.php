@@ -24,7 +24,7 @@ class SysUserPref extends Model
         // header bell list: 'default' = under the bell, 'right' = drawer from the right
         'notif_panel' => ['default', 'right'],
         // desktop menu: 'default' = slide-out drawer, 'rail' = docked panel that collapses to an icon rail
-        'sidebar_style' => ['default', 'rail'],
+        'sidebar_style' => ['default', 'rail', 'fixed'],
     ];
 
     // Label and preview letter size (a text class) for the Profile page.

@@ -35,6 +35,11 @@ Schedule::command('pm:google-sync')
     ->everyTenMinutes()
     ->withoutOverlapping();
 
+// SIK Safety Regulation: day-3 / day-7 reminders to the requester (WPS bell + email) while the signed copy is missing.
+Schedule::command('tenancy:safety-reg-reminders')
+    ->dailyAt('08:00')
+    ->withoutOverlapping();
+
 // Legacy command, replaced by datahub:om-snapshot-refresh above. Kept (not scheduled) until the
 // old Data Hub code is deleted; scheduling both would run every BigQuery MERGE twice.
 // Schedule::command('om:snapshot-refresh')
