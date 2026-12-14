@@ -4,7 +4,7 @@
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-white/10">
             <div><p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Performance Appraisal</p><h2 id="show-planning-title" class="mt-1 text-lg font-bold"><span x-text="planningDetail?.can_edit ? 'Edit Draft Planning' : 'Detail Planning'"></span> <span x-text="planningDetail?.planning?.template_id || ''"></span></h2></div>
             <div class="flex flex-wrap items-center justify-end gap-2">
-                <button type="button" x-show="planningDetail" @click="printAppraisalPdf('planning', location.href)" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Print PDF</button><template x-if="planningDetail?.can_approve"><div class="flex flex-wrap gap-2">
+                <button type="button" x-show="planningDetail" @click="printAppraisalPdf('planning', location.href)" class="appraisal-print-pdf rounded-lg px-4 py-2 text-sm font-semibold"><i class="fa-solid fa-file-pdf mr-1" aria-hidden="true"></i> Print PDF</button><template x-if="planningDetail?.can_approve"><div class="flex flex-wrap gap-2">
                     <button type="button" @click="actPlanning($data, 'approve')" class="rounded-lg bg-green-100 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-200">👍 Approve</button>
                     <button type="button" @click="actPlanning($data, 'revise')" class="rounded-lg bg-slate-500 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-600">↻ Revise</button>
                     <button type="button" @click="actPlanning($data, 'reject')" class="rounded-lg bg-red-100 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-200">👎 Reject</button>
@@ -18,7 +18,7 @@
             <template x-if="planningDetail && !detailLoading">
                 <div class="space-y-6">
                     <div class="grid items-start gap-4 lg:grid-cols-5">
-                    <div class="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2 xl:grid-cols-4 lg:col-span-3">
+                    <div class="appraisal-document-info grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2 xl:grid-cols-4 lg:col-span-3">
                         <div><span class="text-slate-500">Employee</span><p class="mt-1 font-semibold" x-text="planningDetail.planning.employees || '—'"></p></div>
                         <div><span class="text-slate-500">Periode</span><p class="mt-1 font-semibold" x-text="planningDetail.planning.period || '—'"></p></div>
                         <div><span class="text-slate-500">Tanggal</span><p class="mt-1 font-semibold" x-text="planningDetail.planning.date || '—'"></p></div>
