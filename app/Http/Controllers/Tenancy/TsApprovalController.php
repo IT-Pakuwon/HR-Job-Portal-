@@ -101,7 +101,7 @@ class TsApprovalController extends Controller
     public function store(Request $request)
     {
         $base = [
-            'doctype'      => 'required|string|max:5|exists:mysql5.msdoctype,doctype',
+            'doctype'      => 'required|string|max:10|exists:mysql5.msdoctype,doctype',
             'siteid'       => 'required|string|max:5|exists:mysql5.mssite,siteid',
             'departmentid' => 'nullable|string|max:50',
             'accesstype'   => 'required|string|max:10',
@@ -191,7 +191,7 @@ public function edit($id)
         $approval = TsApproval::findOrFail($id);
 
         $request->validate([
-            'doctype'       => 'required|string|max:5|exists:mysql5.msdoctype,doctype',
+            'doctype'       => 'required|string|max:10|exists:mysql5.msdoctype,doctype',
             'siteid'        => 'required|string|max:5|exists:mysql5.mssite,siteid',
             'departmentid'  => 'nullable|string|max:50',
             'urutan'        => 'required|numeric|min:0|max:99.9',
@@ -234,7 +234,7 @@ public function edit($id)
     public function toggleStatus($id)
     {
         $approval = TsApproval::findOrFail($id);
-        $newStatus = request('status'); // A / X
+        $newStatus = request()->validate(['status' => 'required|in:A,X'])['status'];
 
         $approval->update([
             'status'              => $newStatus,

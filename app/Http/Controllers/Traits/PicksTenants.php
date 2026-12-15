@@ -15,6 +15,14 @@ trait PicksTenants
         return TsTenant::query()->notFuture()->whereIn('siteid', $this->ownSiteIds());
     }
 
+    /** The typed Select2 term; anything that is not plain text (a hand-edited ?q[]=) counts as empty. */
+    private function searchTerm(\Illuminate\Http\Request $request): string
+    {
+        $q = $request->query('q');
+
+        return is_string($q) ? trim($q) : '';
+    }
+
     private function tenantLabel(TsTenant $t): string
     {
         return $t->storename . ($t->unit ? ' - ' . $t->unit : '') . ($t->siteid ? ' (' . $t->siteid . ')' : '');
@@ -31,12 +39,12 @@ trait PicksTenants
      *
      * @return array{0: \Illuminate\Support\Collection, 1: bool}  [results, is there a next page]
      */
-    private function searchTenants(string $term, int $page): array
+    private function searchTenants(string $term, int $page, bool $activeOnly = true): array
     {
         $like = '%' . $term . '%';
 
         $tenants = $this->tenants()
-            ->where('status', 'A')
+            ->when($activeOnly, fn ($q) => $q->where('status', 'A'))
             ->where('storename', '<>', '') // a row without a store name cannot be told apart
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('storename', 'like', $like)

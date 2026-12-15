@@ -50,3 +50,26 @@ QA run: 52 tests, 44 pass, 8 fail (`qa/tenancy/out/report.md`). Login as tenant,
 - BELUM (tahap 3): kategori, correspondent, history, event, warning, daily checklist, activity, violation, pin Mall Map masih id.
 - ApprovalDashboardController: join tn.tenantid diperbaiki (disetujui user).
 - Tahap 3 SELESAI (test DB): mstenantcategory, mstenantcorrespondent, trtenantevent, trtenanthistory, trtenantwarning, tr_dailychecklist, tr_tenantactivity, tr_tenantviolation (SQL tenant_code_stage3_mysql5.sql) + pin Mall Map pgsql7 (tenant_code_stage3_mallmap_pgsql7.sql). Baris yatim & history lama tetap angka lama. Layar log/kalender/Mall Map belum diuji di browser. Urutan live: stage1, stage2, stage3 (+mallmap), lalu fix_tenancy_views_mysql5.sql.
+
+## QA 2026-12-15: every screen under the Tenancy Support menu
+
+Results: `run.ps1` 51 pass / 2 skip, `qa/fitoutlog/run.ps1` 82 pass / 1 fail (test data), `qa/tenancy/menus/` 37 pass.
+Menu tests: `php vendor/bin/phpunit qa/tenancy/menus/<file>.php` (each test rolls back its changes).
+
+### Fixed
+| Severity | Bug | Fix |
+|---|---|---|
+| Critical | Any signed-in user could call every `tenancy/master/*` endpoint, including creating tenant logins and switching tenants off. | `TenancyMasterAccess` middleware: same rights as the Master Data tabs. |
+| Medium | Checker never showed who issued a tenant warning, or when (looked up by row id, stored by tenant code). | `TenantSupportCheckerController::tenantWarning()` |
+| Low | Master Unit "Add Unit" threw a JavaScript error. | `partials/master-unit.blade.php` |
+| Low | Status toggles returned HTTP 500 on an unknown status; list filters returned 500 on array parameters. | Validation / string checks. |
+
+### Open
+- DONE 2026-12-15: Checker TS now also accepts SIKFO / SIMBFO / SIKBFO (PDF QR and WPS app QR).
+- Accepted by user 2026-12-15: a permit opened by direct link is not limited to own companies (only the lists are).
+- Tenant Activity Log is 403 for an admin without ACCESSTR (intended: no admin bypass).
+- Test data: PIC FO `bedriamaail` on TKK000001 has tenancy usertype SUPERADMIN, not FITOUT. (The earlier "duplicate msapproval rows" note was wrong: the rows differ by conditiontype Normal / Extend.)
+- Not covered: real file upload, real mail, camera scanning, live database.
+
+### Test setup note
+WPS `phpunit.xml` forces in-memory SQLite (guard for RefreshDatabase). `TenantPortalQaTest::createApplication()` takes the database name from WPS `.env` and refuses one not ending in `test`.

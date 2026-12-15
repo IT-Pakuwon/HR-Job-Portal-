@@ -39,6 +39,7 @@
 
         <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <x-ts-list-header title="Violation Log" hint="Catatan pelanggaran tenant oleh Tenant Relation" icon="fa-triangle-exclamation">
+                <x-ts-all-list />
                 <x-ts-filter icon="fa-tags" class="w-56">
                     <select x-model="f.categoryid" @change="reload()" class="ts-s2" title="Violation Category">
                         <option value="">All Categories</option>
@@ -310,7 +311,7 @@
                 categories: @json($categories),
                 floors: @json($floors),
                 maxPhotos: {{ (int) $maxPhotos }},
-                f: { status: 'ALL', categoryid: '', siteid: '', floorid: '' },
+                f: { allsites: '', tenantid: '', status: 'ALL', categoryid: '', siteid: '', floorid: '' },
                 counts: {}, mode: null, current: blank(), form: blank(), added: [], busy: false, shrinking: false, err: '',
                 pretty: pretty,
                 money(v) { return v === '' || v == null ? '' : Number(v).toLocaleString('id-ID'); },

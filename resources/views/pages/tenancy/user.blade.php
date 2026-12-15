@@ -122,7 +122,7 @@
                 </div>
 
                 <p class="border-b border-gray-100 bg-amber-50/60 px-6 py-2 text-[0.6875rem] leading-relaxed text-amber-800 dark:border-white/[0.06] dark:bg-amber-500/10 dark:text-amber-300">
-                    <b>Auto-filled:</b> Site &amp; Company from origin company (AW&rarr;GC, EP&rarr;KK, GPS&rarr;PMB, PSA&rarr;PBM). Superadmin gets all sites. <b>Department is left empty</b> &mdash; fill it in the User List (marked &ldquo;Fill department&rdquo;).
+                    <b>Auto-filled:</b> Site &amp; Company from origin company (AW&rarr;GC, EP&rarr;KK, GPS&rarr;PMB, PSA&rarr;PBM). Superadmin gets all sites. <b>Department</b>: Tenant Relation and Fit Out get their own; other types come from ms_user, else fill it in the User List (marked &ldquo;Fill department&rdquo;).
                 </p>
                 <div id="copyMsUserList" class="flex-1 space-y-1.5 overflow-y-auto bg-gray-50/50 px-4 py-3 text-sm dark:bg-transparent"></div>
                 <div id="copyMsUserPager" class="hidden items-center justify-between gap-3 border-t border-gray-100 px-6 py-2.5 dark:border-white/[0.06]"></div>
@@ -208,6 +208,10 @@
                                         <option value="FITOUT">FITOUT</option>
                                         <option value="TENANT">TENANT</option>
                                     </select>
+                                    <label id="usr_admin_wrap" class="mt-2 hidden items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                                        <input type="checkbox" id="usr_admin_flag" name="admin_flag" value="1" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                        <span>Is Admin <span class="text-xs text-gray-400">(sees every document of the site)</span></span>
+                                    </label>
                                 </div>
                                 <div id="usr_departmentid_wrap">
                                     <label class="ts-label">Department</label>
@@ -649,6 +653,20 @@
             function toggleTenantOnlyFields() {
                 let isTenant = $('#usr_usertype').val() === 'TENANT';
                 $('#usr_departmentid_wrap').toggleClass('hidden', isTenant);
+                let hasAdmin = ['TENANTRELATION', 'FITOUT'].includes($('#usr_usertype').val());
+                $('#usr_admin_wrap').toggleClass('hidden', !hasAdmin).toggleClass('flex', hasAdmin);
+                lockDepartment();
+            }
+
+            // Tenant Relation / Fit Out always belong to their own department (the server forces it too)
+            function lockDepartment() {
+                const fixed = @json(\App\Models\Tenancy\TsUser::TYPE_DEPARTMENTS)[$('#usr_usertype').val()];
+                const $dept = $('#usr_departmentid');
+                if (fixed) {
+                    if (!$dept.find(`option[value="${fixed}"]`).length) $dept.append(new Option(fixed, fixed));
+                    $dept.val(fixed);
+                }
+                $dept.prop('disabled', !!fixed || !!$('#userForm').data('ro')).trigger('change');
             }
 
             function toggleSiteMode() {
@@ -692,6 +710,7 @@
                     });
                     tsAutoSelect($select, selectedId, depts.map(d => d.departmentid));
                     $select.trigger('change');
+                    if ($select.is('#usr_departmentid')) lockDepartment();
                 });
             }
 
@@ -739,6 +758,7 @@
                     $('#usr_phone').val(data.phone);
                     $('#usr_username').val(data.username);
                     $('#usr_usertype').val(data.usertype).trigger('change');
+                    $('#usr_admin_flag').prop('checked', Number(data.is_admin) === 2);
                 }
 
                 toggleSiteMode();

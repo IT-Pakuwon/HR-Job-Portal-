@@ -31,6 +31,7 @@
 
         <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <x-ts-list-header title="Tenant Activity Log" hint="Catatan kegiatan tenant oleh Tenant Relation" icon="fa-clock-rotate-left">
+                <x-ts-all-list />
                 <x-ts-filter icon="fa-tags" class="w-56">
                     <select x-model="f.typeid" @change="reload()" class="ts-s2" title="Activity Type">
                         <option value="">All Activity Types</option>
@@ -411,7 +412,7 @@
             return {
                 types: @json($types),
                 floors: @json($floors),
-                f: { status: 'upcoming', typeid: '', siteid: '', floorid: '' },
+                f: { allsites: '', tenantid: '', status: 'upcoming', typeid: '', siteid: '', floorid: '' },
                 counts: {}, mode: null, current: blank(), form: blank(), busy: false, err: '',
                 thousands: thousands,
                 dayCount: dayCount,

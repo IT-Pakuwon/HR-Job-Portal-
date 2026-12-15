@@ -17,4 +17,14 @@ class TsUser extends Model
     ];
 
     protected $hidden = ['password', 'remember_token'];
+
+    /** User types whose department is fixed (user.usertype => user.departmentid). */
+    public const TYPE_DEPARTMENTS = ['FITOUT' => 'FITOUT', 'TENANTRELATION' => 'TENANTRELATION'];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $user) {
+            $user->departmentid = self::TYPE_DEPARTMENTS[$user->usertype] ?? $user->departmentid;
+        });
+    }
 }

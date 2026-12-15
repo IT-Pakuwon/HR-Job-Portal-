@@ -21,6 +21,7 @@
 
         <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <x-ts-list-header title="Complaint Jobs" hint="Tenant complaints: process, complete or transfer to a work order" icon="fa-triangle-exclamation">
+                <x-ts-all-list />
                 <x-ts-filter icon="fa-calendar" class="w-40">
                     <select x-model="f.year" @change="reload()" class="ts-s2" title="Year">
                         <option value="">All Years</option>
@@ -499,7 +500,7 @@
                         this.reload();
                     } catch (e) { this.err = 'Network error.'; } finally { this.busy = false; }
                 },
-                f: { status: 'C', year: '{{ now()->year }}', siteid: '', category: '' },
+                f: { allsites: '', tenantid: '', status: 'C', year: '{{ now()->year }}', siteid: '', category: '' },
                 init() {
                     const self = this;
                     dt = $('#complaintTable').DataTable({

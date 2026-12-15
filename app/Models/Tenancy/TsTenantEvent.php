@@ -52,9 +52,9 @@ class TsTenantEvent extends Model
     public const REMIND_DAYS = 7;
 
     /** Active events the user may see: those without a tenant, plus those of a tenant (or all tenants) on the user's sites. */
-    public function scopeVisibleTo(Builder $query, ?User $user = null): Builder
+    public function scopeVisibleTo(Builder $query, ?User $user = null, bool $mineOnly = false): Builder
     {
-        $sites = TenantRelationScope::siteIds($user);
+        $sites = $mineOnly ? TenantRelationScope::companySiteIds($user) : TenantRelationScope::siteIds($user);
 
         return $query->where('status', 'A')->when($sites !== null, fn ($q) => $q->where(function ($w) use ($sites) {
             $w->where(fn ($none) => $none->whereNull('tenantid')->whereNull('all_tenant_sites'))

@@ -645,19 +645,22 @@
 
                 <section>
                     <h3 class="mb-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Theme color</h3>
-                    <div id="themeColorChoice" role="radiogroup" aria-label="Theme color" class="space-y-2.5">
+                    <div id="themeColorChoice" role="radiogroup" aria-label="Theme color"
+                        class="divide-y divide-gray-100 rounded-xl border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
                         @foreach (['Classic' => false, 'Baby' => true] as $groupLabel => $isBaby)
-                            <div>
-                                <p class="mb-1 text-[0.625rem] font-medium uppercase tracking-wider text-gray-400">{{ $groupLabel }}</p>
-                                <div class="flex flex-wrap gap-2">
+                            <div class="px-2 pb-2 pt-2.5">
+                                <p class="mb-1 px-1.5 text-[0.6875rem] font-medium text-gray-400">{{ $groupLabel }}</p>
+                                <div class="grid grid-cols-6 gap-1">
                                     @foreach (\App\Models\SysUserPref::THEME_COLORS as $val => [$label, $swatch])
                                         @continue(str_starts_with($val, 'baby-') !== $isBaby)
-                                        <button type="button" role="radio" data-color="{{ $val }}" data-label="{{ $label }}" title="{{ $label }}" aria-label="{{ $label }}"
+                                        <button type="button" role="radio" data-color="{{ $val }}" data-label="{{ $label }}" aria-label="{{ $label }}"
                                             aria-checked="{{ $themeColor === $val ? 'true' : 'false' }}" style="--swatch: {{ $swatch }}"
-                                            class="group flex h-10 w-10 items-center justify-center rounded-xl border border-transparent bg-[color-mix(in_srgb,var(--swatch)_14%,white)] transition hover:border-(--swatch) aria-checked:border-(--swatch) aria-checked:shadow-[0_0_0_2px_color-mix(in_srgb,var(--swatch)_35%,transparent)] dark:bg-[color-mix(in_srgb,var(--swatch)_20%,#1f2937)]">
-                                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-(--swatch) text-white transition group-hover:scale-110">
-                                                <i class="fa-solid fa-check invisible text-[0.5rem] group-aria-checked:visible"></i>
+                                            class="group flex min-w-0 flex-col items-center gap-2 rounded-lg py-2 transition hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-(--swatch) text-white ring-(--swatch) ring-offset-2 ring-offset-white transition group-hover:scale-110 group-aria-checked:ring-2 dark:inset-ring dark:inset-ring-white/20 dark:ring-[color-mix(in_srgb,var(--swatch)_65%,white)] dark:ring-offset-gray-800">
+                                                <i class="fa-solid fa-check invisible text-xs group-aria-checked:visible"></i>
                                             </span>
+                                            {{-- the "Baby" heading already says it, so the name under the dot is just the color --}}
+                                            <span class="max-w-full truncate text-[0.6875rem] text-gray-500 group-aria-checked:font-semibold group-aria-checked:text-gray-900 dark:text-gray-400 dark:group-aria-checked:text-white">{{ str_replace('Baby ', '', $label) }}</span>
                                         </button>
                                     @endforeach
                                 </div>

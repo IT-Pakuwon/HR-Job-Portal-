@@ -12,7 +12,7 @@
 
         {{-- Scanner --}}
         <section class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-            <x-ts-list-header title="Checker TS" hint="Scan the QR on a SIK / SIMKB / SIA permit to check in or out" icon="fa-qrcode">
+            <x-ts-list-header title="Checker TS" hint="Scan the QR on a SIK / SIMKB / SIA / Fit Out permit to check in or out" icon="fa-qrcode">
                 {{-- Post: a switch when the user works at more than one post, a fixed badge otherwise --}}
                 <div class="flex w-full items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 sm:w-auto dark:border-white/10 dark:bg-white/5">
                     <span class="hidden pl-2 pr-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 sm:block">Post</span>
@@ -68,7 +68,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <span class="rounded-md px-3 py-1 text-xs font-bold tracking-wider"
-                                :class="({SIK: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[permit.type] || 'bg-amber-100 text-amber-700')" x-text="permit.type"></span>
+                                :class="({SIK: 'bg-blue-100 text-blue-700', SIKFO: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[permit.type] || 'bg-amber-100 text-amber-700')" x-text="permit.type"></span>
                             <span class="text-xl font-bold tracking-tight text-gray-800 dark:text-white" x-text="permit.number"></span>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -228,6 +228,7 @@
                 <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/30">
                     <span x-text="total.toLocaleString()"></span>&nbsp;permits
                 </span>
+                <x-ts-all-list change="load(1)" />
                 <x-ts-filter icon="fa-calendar" class="w-[calc(50%-0.25rem)] sm:w-36">
                     <select x-model="f.year" @change="load(1)" class="ts-s2" title="Year">
                         <option value="">All years</option>
@@ -242,7 +243,8 @@
                 </x-ts-filter>
                 <x-ts-filter icon="fa-file-contract" class="w-[calc(50%-0.25rem)] sm:w-52">
                     <select x-model="f.type" @change="load(1)" class="ts-s2" title="Permit type">
-                        <option value="">SIK + SIMKB + SIA</option><option value="SIK">SIK</option><option value="SIMKB">SIMKB</option><option value="SIA">SIA</option>
+                        <option value="">All permit types</option><option value="SIK">SIK</option><option value="SIMKB">SIMKB</option><option value="SIA">SIA</option>
+                        <option value="SIKFO">SIKFO (Fit Out)</option><option value="SIMBFO">SIMBFO (Fit Out)</option><option value="SIKBFO">SIKBFO (Fit Out)</option>
                     </select>
                 </x-ts-filter>
                 <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 text-[0.8125rem] font-medium text-gray-600 transition hover:border-blue-300 hover:bg-white has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:has-[:checked]:bg-blue-500/10">
@@ -259,14 +261,14 @@
             <div class="divide-y divide-gray-100 transition-opacity md:hidden dark:divide-white/5" :class="loading ? 'opacity-50' : ''">
                 <template x-for="r in rows" :key="r.type + r.eid">
                     <button type="button" @click="pick(r)" class="block w-full border-l-4 p-4 text-left transition active:bg-blue-50 dark:active:bg-white/5"
-                        :class="({SIK: 'border-blue-400', SIA: 'border-emerald-400'}[r.type] || 'border-amber-400')">
+                        :class="({SIK: 'border-blue-400', SIKFO: 'border-blue-400', SIA: 'border-emerald-400'}[r.type] || 'border-amber-400')">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-bold text-gray-900 dark:text-white" x-text="r.number"></span>
                                     <span x-show="r.warned" title="Tenant under warning" class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-px text-[0.625rem] font-bold text-rose-700"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Warning</span>
                                     <span class="rounded-md px-1.5 py-px text-[0.625rem] font-extrabold tracking-wider"
-                                        :class="({SIK: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[r.type] || 'bg-amber-100 text-amber-700')" x-text="r.type"></span>
+                                        :class="({SIK: 'bg-blue-100 text-blue-700', SIKFO: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[r.type] || 'bg-amber-100 text-amber-700')" x-text="r.type"></span>
                                 </div>
                                 <div class="mt-1 text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="r.company"></div>
                                 <div class="text-xs text-gray-500" x-text="r.store + (r.requester ? ' · ' + cap(r.requester) : '')"></div>
@@ -299,10 +301,10 @@
                         <template x-for="r in rows" :key="r.type + r.eid">
                             <tr @click="pick(r)" @keydown.enter="pick(r)" tabindex="0" role="button" :title="'Open ' + r.number + ' to check in / out'"
                                 class="group cursor-pointer transition hover:bg-blue-50/70 focus:bg-blue-50/70 focus:outline-none active:bg-blue-100/70 dark:hover:bg-white/5">
-                                <td class="whitespace-nowrap border-l-4 px-5 py-3 transition" :class="({SIK: 'border-blue-400', SIA: 'border-emerald-400'}[r.type] || 'border-amber-400')">
+                                <td class="whitespace-nowrap border-l-4 px-5 py-3 transition" :class="({SIK: 'border-blue-400', SIKFO: 'border-blue-400', SIA: 'border-emerald-400'}[r.type] || 'border-amber-400')">
                                     <div class="font-semibold tabular-nums text-blue-700 dark:text-blue-300" x-text="r.number"></div>
                                     <span class="mt-0.5 inline-block rounded-md px-1.5 py-px text-[0.625rem] font-extrabold tracking-wider"
-                                        :class="({SIK: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[r.type] || 'bg-amber-100 text-amber-700')" x-text="r.type"></span>
+                                        :class="({SIK: 'bg-blue-100 text-blue-700', SIKFO: 'bg-blue-100 text-blue-700', SIA: 'bg-emerald-100 text-emerald-700'}[r.type] || 'bg-amber-100 text-amber-700')" x-text="r.type"></span>
                                 </td>
                                 <td class="px-3 py-3"><i class="fas fa-location-dot mr-1 text-xs text-gray-400"></i><span x-text="r.site"></span></td>
                                 <td class="px-3 py-3"><div class="font-semibold" x-text="r.company"></div>
@@ -474,7 +476,7 @@
     <script>
         function tsChecker() {
             return {
-                posts: @json($posts), postKey: '', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', siteid: '', today: true, search: '' }, error: '', busy: false, scanning: false, qr: null,
+                posts: @json($posts), postKey: '', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', siteid: '', allsites: '', tenantid: '', today: true, search: '' }, error: '', busy: false, scanning: false, qr: null,
                 setPost(p) {
                     if (p === this.postKey) return;
                     this.postKey = p; try { localStorage.setItem('tsCheckerPost', p); } catch (e) {}
@@ -488,7 +490,7 @@
                 async load(p) {
                     this.loading = true; this.page = p;
                     try {
-                        const q = new URLSearchParams({ page: p, year: this.f.year, type: this.f.type, siteid: this.f.siteid, search: this.f.search, today: this.f.today ? 1 : 0, post: this.postKey });
+                        const q = new URLSearchParams({ page: p, year: this.f.year, type: this.f.type, siteid: this.f.siteid, allsites: this.f.allsites, tenantid: this.f.tenantid, search: this.f.search, today: this.f.today ? 1 : 0, post: this.postKey });
                         const r = await fetch('{{ route('tenantsupport.checker.list', [], false) }}?' + q, { headers: { Accept: 'application/json' } });
                         const j = await r.json(); this.rows = j.data; this.total = j.total; this.years = j.years;
                         if (!this.rows.length && p > 1) return this.load(p - 1);

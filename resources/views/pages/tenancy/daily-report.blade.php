@@ -29,6 +29,14 @@
                         </select>
                     </div>
 
+                    <div x-show="tenantOpts.length > 1" x-cloak class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex w-9 items-center justify-center text-xs text-gray-400"><i class="fa-solid fa-shop"></i></span>
+                        <select x-model="flt.tenant" title="Tenant" class="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-800 focus:border-blue-500 focus:ring-0 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
+                            <option value="">All Tenants</option>
+                            <template x-for="t in tenantOpts" :key="t"><option :value="t" x-text="t"></option></template>
+                        </select>
+                    </div>
+
                     <div class="flex items-center gap-2">
                         <div class="relative min-w-0 flex-1">
                             <span class="pointer-events-none absolute inset-y-0 left-0 flex w-9 items-center justify-center text-xs text-gray-400"><i class="fa-solid fa-magnifying-glass"></i></span>
@@ -366,7 +374,7 @@
             const csrf = () => document.querySelector('meta[name=csrf-token]')?.content || '';
             const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
             return {
-                isAdmin: @json($isAdmin), tab: 'mine', units: [], loading: false, today, flt: { status: 'ALL', q: '', site: '' }, page: 1, perPage: 10, isLg: window.matchMedia('(min-width:1024px)').matches,
+                isAdmin: @json($isAdmin), tab: 'mine', units: [], loading: false, today, flt: { status: 'ALL', q: '', site: '', tenant: '' }, page: 1, perPage: 10, isLg: window.matchMedia('(min-width:1024px)').matches,
                 ex: { from: '', to: today },
                 sheet: { open: false, loading: false }, d: null, f: null, saving: false, errs: [], ok: '',
                 get shown() { return this.tab === 'archive' ? this.arch : this.units.filter(u => this.tab === 'all' || u.mine); },
@@ -379,15 +387,16 @@
                 summary(r) { const n = { D: 0, P: 0, N: 0 }; r.items.forEach(i => { n[i.status]++; }); return n; },
                 chips: [{ k: 'ALL', l: 'Semua' }, { k: 'FITOUT', l: 'Fit Out' }, { k: 'RENOVASI', l: 'Renovasi' }, { k: 'PULLOUT', l: 'Pull Out' }, { k: 'LATE', l: 'Telat' }],
                 get siteOpts() { const m = new Map(); this.shown.forEach(u => { if (u.siteid) m.set(u.siteid, u.mall || u.siteid); }); return [...m].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)); },
-                get counts() { const s = this.shown.filter(u => !this.flt.site || u.siteid === this.flt.site), n = {}; this.chips.forEach(c => { n[c.k] = c.k === 'ALL' ? s.length : c.k === 'LATE' ? s.filter(u => u.no_report).length : s.filter(u => u.status === c.k).length; }); return n; },
+                get tenantOpts() { return [...new Set(this.shown.filter(u => u.tenant && (!this.flt.site || u.siteid === this.flt.site)).map(u => u.tenant))].sort((a, b) => a.localeCompare(b)); },
+                get counts() { const s = this.shown.filter(u => (!this.flt.site || u.siteid === this.flt.site) && (!this.flt.tenant || u.tenant === this.flt.tenant)), n = {}; this.chips.forEach(c => { n[c.k] = c.k === 'ALL' ? s.length : c.k === 'LATE' ? s.filter(u => u.no_report).length : s.filter(u => u.status === c.k).length; }); return n; },
                 get list() {
                     const q = this.flt.q.trim().toLowerCase(), k = this.flt.status, st = this.flt.site;
-                    return this.shown.filter(u => (!st || u.siteid === st) && (k === 'ALL' || (k === 'LATE' ? u.no_report : u.status === k)) && (!q || [u.unit, u.tenant, u.mall, u.pic].some(v => (v || '').toLowerCase().includes(q))));
+                    return this.shown.filter(u => (!st || u.siteid === st) && (!this.flt.tenant || u.tenant === this.flt.tenant) && (k === 'ALL' || (k === 'LATE' ? u.no_report : u.status === k)) && (!q || [u.unit, u.tenant, u.mall, u.pic].some(v => (v || '').toLowerCase().includes(q))));
                 },
                 get pages() { return Math.max(1, Math.ceil(this.list.length / this.perPage)); },
                 get paged() { const p = Math.min(this.page, this.pages); return this.list.slice((p - 1) * this.perPage, p * this.perPage); },
                 init() {
-                    ['flt.status', 'flt.q', 'flt.site', 'tab'].forEach(k => this.$watch(k, () => { this.page = 1; }));
+                    ['flt.status', 'flt.q', 'flt.site', 'flt.tenant', 'tab'].forEach(k => this.$watch(k, () => { this.page = 1; }));
                     this.$watch('tab', t => { if (t === 'archive') this.loadArchive(); });
                     window.matchMedia('(min-width:1024px)').addEventListener('change', e => { this.isLg = e.matches; });
                     // refresh / close tab / back with unsaved input: the browser asks first

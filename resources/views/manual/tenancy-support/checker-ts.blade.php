@@ -55,8 +55,8 @@
             </button>
             <div x-show="openSection==='s1'" x-transition class="space-y-6 px-6 pb-6">
                 <p class="text-gray-600 dark:text-gray-400">
-                    <span x-show="lang==='en'">Checker TS is used at the gate and at the Posko FCC to check visitors and goods in and out. The checker scans the QR code printed on an approved SIK, SIKMB or SIA permit, and the system records who entered or left and when.</span>
-                    <span x-show="lang==='id'">Checker TS digunakan di gerbang dan Posko FCC untuk mencatat orang dan barang yang masuk dan keluar. Petugas memindai kode QR pada izin SIK, SIKMB atau SIA yang sudah disetujui, dan sistem mencatat siapa yang masuk atau keluar serta waktunya.</span>
+                    <span x-show="lang==='en'">Checker TS is used at the gate and at the Posko FCC to check visitors and goods in and out. The checker scans the QR code printed on an approved SIK, SIKMB, SIA or Fit Out (SIKFO, SIMBFO, SIKBFO) permit, and the system records who entered or left and when.</span>
+                    <span x-show="lang==='id'">Checker TS digunakan di gerbang dan Posko FCC untuk mencatat orang dan barang yang masuk dan keluar. Petugas memindai kode QR pada izin SIK, SIKMB, SIA atau Fit Out (SIKFO, SIMBFO, SIKBFO) yang sudah disetujui, dan sistem mencatat siapa yang masuk atau keluar serta waktunya.</span>
                 </p>
                 <div class="manual-note manual-info">
                     <span x-show="lang==='en'">Access: roles <strong>ACCESSCHECKERTS</strong> and <strong>ACCESSCHECKERSEC</strong> (Security).</span>
@@ -133,8 +133,8 @@
                     <span x-show="lang==='id'">Check log</span>
                 </h3>
                 <p class="text-gray-600 dark:text-gray-400">
-                    <span x-show="lang==='en'">The check log lists every scan with its post, so you can see who scanned where. Filter by year and by permit type (SIK + SIMKB + SIA, SIK, SIMKB or SIA). Status labels show whether a permit is Inside, has No check-out, or is Not checked in.</span>
-                    <span x-show="lang==='id'">Check log menampilkan setiap pemindaian beserta post-nya, sehingga terlihat siapa memindai di mana. Filter berdasarkan tahun dan jenis izin (SIK + SIMKB + SIA, SIK, SIMKB atau SIA). Label status menunjukkan apakah izin sedang Inside, belum check-out, atau belum check in.</span>
+                    <span x-show="lang==='en'">The check log lists every scan with its post, so you can see who scanned where. Filter by year and by permit type (all types, SIK, SIMKB, SIA, SIKFO, SIMBFO or SIKBFO). Status labels show whether a permit is Inside, has No check-out, or is Not checked in.</span>
+                    <span x-show="lang==='id'">Check log menampilkan setiap pemindaian beserta post-nya, sehingga terlihat siapa memindai di mana. Filter berdasarkan tahun dan jenis izin (semua jenis, SIK, SIMKB, SIA, SIKFO, SIMBFO atau SIKBFO). Label status menunjukkan apakah izin sedang Inside, belum check-out, atau belum check in.</span>
                 </p>
             </div>
         </div>

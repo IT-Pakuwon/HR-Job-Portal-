@@ -37,7 +37,7 @@ class TsTenantEventController extends Controller
             // retired types stay in the list so older events still show their name
             'categories' => TsCategory::query()->where('type', TsTenantEvent::TYPE_CATEGORY)->orderBy('id')->get(['id', 'name', 'status']),
             'colors'     => TsTenantEvent::COLORS,
-            'sites'      => TsSite::query()->whereIn('siteid', $this->ownSiteIds())->orderBy('sitename')->get(['siteid', 'sitename']),
+            'sites'      => TsSite::query()->when(\App\Support\TenantRelationScope::filterSiteIds() !== null, fn ($q) => $q->whereIn('siteid', $this->ownSiteIds()))->orderBy('sitename')->get(['siteid', 'sitename']),
         ]);
     }
 
@@ -45,7 +45,7 @@ class TsTenantEventController extends Controller
     public function tenantSearch(Request $request)
     {
         $this->authorizeCalendar();
-        $term = trim((string) $request->query('q'));
+        $term = $this->searchTerm($request);
         $page = max(1, (int) $request->query('page', 1));
         [$results, $more] = $this->searchTenants($term, $page);
 
@@ -79,6 +79,12 @@ class TsTenantEventController extends Controller
 
         $events = TsTenantEvent::query()
             ->visibleTo()
+            ->when(\App\Support\TenantRelationScope::adminMyList(), fn ($q) => $q->visibleTo(null, true))
+            // one tenant: its own events plus the "all tenants" events of its site
+            ->when($request->filled('tenantid'), function ($q) use ($request) {
+                $tenantSite = (string) TsTenant::query()->where('tenantid', $request->tenantid)->value('siteid');
+                $q->where(fn ($w) => $w->where('tenantid', $request->tenantid)->orWhereRaw('FIND_IN_SET(?, all_tenant_sites)', [$tenantSite]));
+            })
             ->where('start_date', '<', $range['end'])
             ->where('end_date', '>=', $range['start'])
             // one site: its tenants' events, "all tenants" events that include it, and events not tied to a tenant

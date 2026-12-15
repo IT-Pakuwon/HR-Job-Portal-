@@ -62,7 +62,9 @@ class TenantSupportSikbfoController extends Controller
             'openEid'  => $openEid,
             'years'    => $years,
             'statuses' => self::SIKBFO_STATUS,
-            'sites'    => DB::connection('mysql5')->table('mssite')->orderBy('siteid')->get(['siteid', 'sitename']),
+            'sites'    => DB::connection('mysql5')->table('mssite')->orderBy('siteid')
+                ->when(\App\Support\TenantRelationScope::filterSiteIds() !== null, fn ($q) => $q->whereIn('siteid', \App\Support\TenantRelationScope::filterSiteIds()))
+                ->get(['siteid', 'sitename']),
         ]);
     }
 
@@ -114,11 +116,14 @@ class TenantSupportSikbfoController extends Controller
     private function sikbfoFiltered(Request $request)
     {
         $q = $this->sikbfoQuery();
+        // own company sites only; the admin's "All List" lifts it
+        if (($own = \App\Support\TenantRelationScope::listSiteIds()) !== null) $q->whereIn('s.siteid', $own ?: ['']);
+        if ($request->filled('tenantid')) $q->where('s.tenantid', $request->tenantid);
         if ($request->filled('year'))   $q->whereBetween('s.simkbdate', [$request->year . '-01-01 00:00:00', $request->year . '-12-31 23:59:59']);
         if ($request->filled('siteid')) $q->where('s.siteid', $request->siteid);
         if ($request->filled('from'))   $q->whereDate('s.simkbdate', '>=', $request->from);
         if ($request->filled('to'))     $q->whereDate('s.simkbdate', '<=', $request->to);
-        if ($request->filled('search')) {
+        if (is_string($request->search) && $request->filled('search')) {
             $t = '%' . trim($request->search) . '%';
             $q->where(fn ($w) => $w->where('s.simkbnbr', 'like', $t)->orWhere('s.storename', 'like', $t)
                 ->orWhere('s.requestname', 'like', $t)->orWhere('s.created_user', 'like', $t));

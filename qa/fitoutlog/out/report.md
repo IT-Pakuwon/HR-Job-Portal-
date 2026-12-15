@@ -1,10 +1,10 @@
-# Fit Out Log QA report - 2026-12-11 12:01
+# Fit Out Log QA report - 2026-12-15 05:56
 
-PASS 81 | FAIL 2 | ERROR 0 | SKIP 0 | total 83
+PASS 82 | FAIL 1 | ERROR 0 | SKIP 0 | total 83
 
 | Test | Result |
 |---|---|
-| fit out log menu has mall map and daily report with working routes | FAIL |
+| fit out log menu has mall map and daily report with working routes | PASS |
 | menu roles and screen access rights are set | PASS |
 | guests are sent to login | PASS |
 | user without a fit out role is refused everywhere | PASS |
@@ -77,7 +77,7 @@ PASS 81 | FAIL 2 | ERROR 0 | SKIP 0 | total 83
 | tenant week needs a unit in fit out | PASS |
 | pic week lists only the units of that pic | PASS |
 | weekly report validation | PASS |
-| saving makes versions and an old version stays as it was | PASS |
+| an unknown saved version is not found | PASS |
 | weekly export pdf and excel for each view | PASS |
 | weekly excel does not turn a note into a formula | PASS |
 | every fit out unit has a tenant a lease dates a pic fo and a type | PASS |
@@ -89,23 +89,6 @@ PASS 81 | FAIL 2 | ERROR 0 | SKIP 0 | total 83
 | checklist master has no duplicate names and every item is used | PASS |
 
 ## Not passing
-
-### [FAIL] test_fit_out_log_menu_has_mall_map_and_daily_report_with_working_routes
-```
-Tests\Feature\Qa\FitOutLogQaTest::test_fit_out_log_menu_has_mall_map_and_daily_report_with_working_routes
-Failed asserting that two arrays are identical.
---- Expected
-+++ Actual
-@@ @@
- Array &0 [
-     0 => 'TSDAILYREPORT',
--    1 => 'TSMALLMAP',
-+    1 => 'TSFITOUTREPORT',
-+    2 => 'TSMALLMAP',
- ]
-
-D:\Project IT\HR-Job-Portal-\qa\fitoutlog\FitOutLogQaTest.php:173
-```
 
 ### [FAIL] test_pic_fo_is_a_fit_out_user_of_the_mall
 ```
@@ -120,5 +103,5 @@ Failed asserting that two arrays are identical.
 +    0 => 'TKK000001: bedriamaail is not a FITOUT user of site KK (the lease form would refuse this PIC)',
 +]
 
-D:\Project IT\HR-Job-Portal-\qa\fitoutlog\FitOutLogQaTest.php:1180
+D:\Project IT\HR-Job-Portal-\qa\fitoutlog\FitOutLogQaTest.php:1165
 ```
