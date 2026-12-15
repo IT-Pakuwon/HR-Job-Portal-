@@ -213,7 +213,7 @@ class TenantSupportSiaController extends Controller
         $depts = $this->siaDb()->table('msdepartment')->where('status', 'A')->selectRaw('departmentid, min(departmentname) as departmentname')->groupBy('departmentid');
 
         return $this->siaDb()->table('user as u')->leftJoinSub($depts, 'd', 'd.departmentid', '=', 'u.departmentid')
-            ->where('u.status', 'A')->whereIn('u.usertype', ['SUPERADMIN', 'ADMIN', 'USER'])->where('u.is_admin', '!=', 0)
+            ->where('u.status', 'A')->whereIn('u.usertype', ['SUPERADMIN', 'TENANTRELATION', 'USER'])->where('u.is_admin', '!=', 0)
             // Active users whose own site is this SIA's site (not just people who have access to it).
             ->where('u.siteid', $sia->siteid)
             ->orderByRaw('(u.departmentid = ?) desc', [$sia->departmentid])->orderByRaw("coalesce(d.departmentname, u.departmentid, 'zzz')")->orderBy('u.name')

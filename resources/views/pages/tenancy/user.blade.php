@@ -43,12 +43,12 @@
                     class="flex-1 min-w-25 px-4 py-3 text-center text-sm font-medium transition-colors duration-200">
                     Superadmin <span id="countSUPERADMIN" class="ml-1 text-xs text-gray-400"></span>
                 </button>
-                <button type="button" @click="activeType = 'ADMIN'; setUserTypeFilter('ADMIN')"
-                    :class="activeType === 'ADMIN' ?
+                <button type="button" @click="activeType = 'TENANTRELATION'; setUserTypeFilter('TENANTRELATION')"
+                    :class="activeType === 'TENANTRELATION' ?
                         'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400' :
                         'border-b-2 border-transparent text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100'"
                     class="flex-1 min-w-25 px-4 py-3 text-center text-sm font-medium transition-colors duration-200">
-                    Admin <span id="countADMIN" class="ml-1 text-xs text-gray-400"></span>
+                    Tenant Relation <span id="countTENANTRELATION" class="ml-1 text-xs text-gray-400"></span>
                 </button>
                 <button type="button" @click="activeType = 'USER'; setUserTypeFilter('USER')"
                     :class="activeType === 'USER' ?
@@ -105,7 +105,7 @@
                         <div class="grid grid-cols-4 gap-2">
                             <button type="button" data-type="USER" class="copyTypeBtn rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-500/10">User</button>
                             <button type="button" data-type="SUPERADMIN" class="copyTypeBtn rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-500/10">Superadmin</button>
-                            <button type="button" data-type="ADMIN" class="copyTypeBtn rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-500/10">Admin</button>
+                            <button type="button" data-type="TENANTRELATION" class="copyTypeBtn rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-500/10">Tenant Relation</button>
                             <button type="button" data-type="FITOUT" class="copyTypeBtn rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-indigo-300 hover:bg-indigo-50/60 dark:border-white/10 dark:text-gray-300 dark:hover:bg-indigo-500/10">Fit Out</button>
                         </div>
                     </div>
@@ -203,7 +203,7 @@
                                     <select id="usr_usertype" name="usertype" class="w-full" required>
                                         <option value="">Select user type</option>
                                         <option value="SUPERADMIN">SUPERADMIN</option>
-                                        <option value="ADMIN">ADMIN</option>
+                                        <option value="TENANTRELATION">TENANT RELATION</option>
                                         <option value="USER">USER</option>
                                         <option value="FITOUT">FITOUT</option>
                                         <option value="TENANT">TENANT</option>
@@ -473,9 +473,11 @@
                 const type = $('#copyMsUserType').val();
                 $('#copyMsUserList').html('<p class="py-10 text-center text-gray-400"><i class="fas fa-spinner fa-spin mr-2"></i>Loading...</p>');
                 $('#copyMsUserPager').addClass('hidden').removeClass('flex');
-                $('#copyMsUserHint').html(['USER', 'FITOUT'].includes(type)
-                    ? (type === 'FITOUT' ? 'Fit Out' : 'User') + ': <b>any active ms_user</b> who isn\'t in tenancy yet.'
-                    : 'Superadmin / Admin: people with the <b>ACCESSTS</b> role who aren\'t in tenancy yet.');
+                $('#copyMsUserHint').html({
+                    USER: 'User: <b>any active ms_user</b> who isn\'t in tenancy yet.',
+                    TENANTRELATION: 'Tenant Relation: active ms_user in a <b>Tenant Relation department</b> who isn\'t in tenancy yet.',
+                    FITOUT: 'Fit Out: active ms_user in a <b>Fit Out department</b> who isn\'t in tenancy yet.'
+                }[type] || 'Superadmin: people with the <b>ACCESSTS</b> role who aren\'t in tenancy yet.');
                 $.get("{{ route('tenancy.user.ms-users') }}", { q: q, usertype: type }, function(res) {
                     msRows = res.data || [];
                     msPage = 1;
@@ -488,10 +490,9 @@
                 renderMsPage();
             });
             $(document).on('click', '.copyTypeBtn', function() {
-                const isOpenType = t => ['USER', 'FITOUT'].includes(t);
-                const wasUser = isOpenType($('#copyMsUserType').val());
+                const was = $('#copyMsUserType').val();
                 setCopyType($(this).data('type'));
-                if (wasUser !== isOpenType($(this).data('type'))) { msSel.clear(); loadMsUsers(); } // list scope changes only between USER and the rest
+                if (was !== $(this).data('type')) { msSel.clear(); loadMsUsers(); } // every type has its own list
             });
 
             $('#copyMsUserBtn').on('click', function() {
@@ -566,7 +567,7 @@
             });
 
             function updateUserTypeCounts(rows) {
-                let counts = { SUPERADMIN: 0, ADMIN: 0, USER: 0, FITOUT: 0, TENANT: 0 };
+                let counts = { SUPERADMIN: 0, TENANTRELATION: 0, USER: 0, FITOUT: 0, TENANT: 0 };
                 rows.forEach(function(row) {
                     if (Object.prototype.hasOwnProperty.call(counts, row.usertype)) counts[row.usertype]++;
                 });

@@ -487,6 +487,7 @@ class RfpNonPurchController extends Controller
     
     public function storeRfpNonPurch(Request $request)
     {
+        $request->validate(['perpost' => ['nullable', 'digits:4']]);
       
         $user = $request->user();
         $username = $user->username ?? 'system';
@@ -706,6 +707,15 @@ class RfpNonPurchController extends Controller
                     trim((string) $budgetAccountId) !== '' &&
                     trim((string) $budgetActivityId) !== ''
                 ) {
+                    $budgetExists = $request->filled('perpost') && BudgetDetail::query()
+                        ->where('status', 'C')->where('perpost', $request->input('perpost'))
+                        ->where('cpny_id', $request->cpnyid)->where('business_unit_id', $budgetBusinessUnitId)
+                        ->where('department_fin_id', $budgetDepartmentFinId)->where('account_id', $budgetAccountId)
+                        ->where('activity_id', $budgetActivityId)->exists();
+                    if (!$budgetExists) {
+                        DB::rollBack();
+                        return response()->json(['message' => 'Budget pada baris '.($i + 1).' tidak tersedia untuk Perpost yang dipilih.'], 422);
+                    }
                     $needsIMBudget = true;
                 }
 
@@ -726,7 +736,7 @@ class RfpNonPurchController extends Controller
                     'taxcodeid' => $taxCodeId,
                     'amount_request_taxamt' => $amountTax,
 
-                    'budget_perpost' => $year,
+                    'budget_perpost' => $request->input('perpost') ?: $year,
                     'budget_cpny_id' => $request->cpnyid,
                     'budget_business_unit_id' => $budgetBusinessUnitId,
                     'budget_department_fin_id' => $budgetDepartmentFinId,
@@ -2229,6 +2239,7 @@ class RfpNonPurchController extends Controller
 
     public function updateRfpNonPurch(Request $request, $hash)
     {
+        $request->validate(['perpost' => ['nullable', 'digits:4']]);
         $user = $request->user();
         $username = $user->username ?? 'system';
 
@@ -2456,6 +2467,15 @@ class RfpNonPurchController extends Controller
                     trim((string) $budgetAccountId) !== '' &&
                     trim((string) $budgetActivityId) !== ''
                 ) {
+                    $budgetExists = $request->filled('perpost') && BudgetDetail::query()
+                        ->where('status', 'C')->where('perpost', $request->input('perpost'))
+                        ->where('cpny_id', $request->cpnyid)->where('business_unit_id', $budgetBusinessUnitId)
+                        ->where('department_fin_id', $budgetDepartmentFinId)->where('account_id', $budgetAccountId)
+                        ->where('activity_id', $budgetActivityId)->exists();
+                    if (!$budgetExists) {
+                        DB::rollBack();
+                        return response()->json(['message' => 'Budget pada baris '.($i + 1).' tidak tersedia untuk Perpost yang dipilih.'], 422);
+                    }
                     $needsIMBudget = true;
                 }
 
@@ -2469,7 +2489,7 @@ class RfpNonPurchController extends Controller
                     'taxcodeid' => $taxCodeId,
                     'amount_request_taxamt' => $amountTax,
 
-                    'budget_perpost' => $year,
+                    'budget_perpost' => $request->input('perpost') ?: $year,
                     'budget_cpny_id' => $request->cpnyid,
                     'budget_business_unit_id' => $budgetBusinessUnitId,
                     'budget_department_fin_id' => $budgetDepartmentFinId,

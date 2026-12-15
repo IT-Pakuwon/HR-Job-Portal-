@@ -9,15 +9,24 @@
        padded      room for a leading icon (inside x-ts-filter) --}}
 @props(['model', 'options', 'placeholder' => "'Select'", 'clear' => false, 'change' => null, 'disabled' => 'false', 'padded' => false])
 
-<div class="relative w-full" x-data="{ open: false, term: '' }" @click.outside="open = false" @keydown.escape="open = false">
+<div class="relative w-full" x-data="{ open: false, term: '', up: false,
+        // open upward when the list would not fit between the button and the bottom of its scroll area / window
+        place() {
+            const n = (({!! $options !!}) || []).length + ({{ $clear ? 'true' : 'false' }} ? 1 : 0);
+            const need = Math.min(n * 36 + (n > 8 ? 48 : 0) + 16, 308);
+            const r = this.$el.getBoundingClientRect();
+            let bottom = window.innerHeight, top = 0, p = this.$el.parentElement;
+            while (p) { const o = getComputedStyle(p).overflowY; if (o === 'auto' || o === 'scroll') { const pr = p.getBoundingClientRect(); bottom = Math.min(bottom, pr.bottom); top = Math.max(top, pr.top); break; } p = p.parentElement; }
+            this.up = (bottom - r.bottom) < need && (r.top - top) > (bottom - r.bottom);
+        } }" @click.outside="open = false" @keydown.escape="open = false">
     <button type="button" :disabled="{!! $disabled !!}"
-        @click="open = !open; term = ''; if (open) $nextTick(() => $refs.q && $refs.q.focus())"
+        @click="open = !open; term = ''; if (open) { place(); $nextTick(() => $refs.q && $refs.q.focus()) }"
         class="relative flex h-10 w-full items-center rounded-lg border border-gray-200 bg-white text-left text-sm text-gray-800 shadow-sm transition hover:border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:border-white/10 dark:bg-white/5 dark:text-gray-100 {{ $padded ? 'pl-9' : 'pl-3' }} pr-9">
         <span class="block truncate" :class="String({!! $model !!} ?? '') === '' ? 'text-gray-400' : ''"
             x-text="((({!! $options !!}) || []).find(o => String(o.v) === String({!! $model !!} ?? '')) || {}).l || ({!! $placeholder !!})"></span>
         <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400"></i>
     </button>
-    <div x-show="open" x-cloak x-transition.opacity class="absolute left-0 right-0 z-[80] mt-1 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg dark:border-white/10 dark:bg-[#0f172a]">
+    <div x-show="open" x-cloak x-transition.opacity :class="up ? 'bottom-full mb-1' : 'mt-1'" class="absolute left-0 right-0 z-[80] rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg dark:border-white/10 dark:bg-[#0f172a]">
         <input type="text" x-ref="q" x-model="term" x-show="(({!! $options !!}) || []).length > 8" placeholder="Search…" autocomplete="off"
             class="mb-1.5 h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 focus:border-blue-500 focus:ring-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
         <div class="max-h-60 overflow-y-auto">

@@ -85,6 +85,13 @@
                                 </select>
                             </div>
 
+                            <div id="perpostBox" class="hidden flex-col gap-1.5">
+                                <label for="perpost" class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Perpost</label>
+                                <select id="perpost" name="perpost" class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+                                    <option value="{{ now()->year }}">{{ now()->year }}</option>
+                                    <option value="{{ now()->year + 1 }}">{{ now()->year + 1 }}</option>
+                                </select>
+                            </div>
                             {{-- Tanggal Diperlukan --}}
                             <div class="flex flex-col gap-1.5">
                                 <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -561,6 +568,8 @@
 
         window.applyBudgetColumnVisibility = function () {
             const isBudget = window.isBudgetSelected();
+            $('#perpostBox').toggleClass('hidden', !isBudget).toggleClass('flex', isBudget);
+            $('#perpost').prop('disabled', !isBudget).prop('required', isBudget);
 
             // Detail selalu tampil untuk RFP dan RCA
             $('#detailSection').removeClass('hidden');
@@ -596,7 +605,7 @@
 
             // Row 2 sudah terpakai oleh Tanggal Diperlukan.
             // Tambahan yang dihitung hanya Tanggal Realisasi saat RCA.
-            let usedSlots = 1;
+            let usedSlots = 1 + (window.isBudgetSelected() ? 1 : 0);
             if (isRCA) usedSlots++;
 
             const remaining = 5 - usedSlots;
@@ -1327,7 +1336,7 @@
 
                 const cpny = $('#cpnyid').val();
                 const dept = $('#departementid').val();
-                const perpost = new Date().getFullYear();
+                const perpost = $('#perpost').val();
                 const bu = $('#business_unit_id').val();
                 const groupbiayaId = $('#groupbiaya_id').val();
 
@@ -1519,7 +1528,7 @@
                     coaState.cpnyid = $('#cpnyid').val();
                     coaState.deptid = $('#departementid').val();
                     coaState.business_unit_id = $('#business_unit_id').val();
-                    coaState.perpost = new Date().getFullYear();
+                    coaState.perpost = $('#perpost').val();
 
                     $coaCpny.text(coaState.cpnyid || '-');
                     $coaDept.text(coaState.deptid || '-');
@@ -1807,6 +1816,10 @@
                 toggleDepositFields();
                 toggleBudgetMode();
                 window.applyBudgetColumnVisibility();
+            });
+
+            $('#perpost').on('change', function () {
+                $('.coaIdField, .coaNameField, .activityIdField, .businessUnitIdField, .departmentFinIdField, .actDescrField').val('');
             });
 
             // =====================================================

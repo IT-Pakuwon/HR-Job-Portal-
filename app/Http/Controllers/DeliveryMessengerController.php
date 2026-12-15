@@ -35,6 +35,14 @@ class DeliveryMessengerController extends Controller
         return response()->json(['message' => 'Kategori berhasil diperbarui.']);
     }
 
+    public function updateCategoryStatus(Request $request, int $id)
+    {
+        $data = $request->validate(['status' => 'required|in:A,I']);
+        $category = MsDeliveryCategory::whereNull('deleted_at')->findOrFail($id);
+        $category->update(['status' => $data['status'], 'updated_by' => $request->user()->username]);
+        return response()->json(['message' => 'Status kategori berhasil diperbarui.', 'status' => $category->status]);
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate(['deliveryreqdate' => 'required|date', 'deliveryreq_categoryid' => 'required|string|max:50', 'deliveryreq_descr' => 'nullable|string', 'details' => 'required|array|min:1', 'details.*.deliveryreq_penerima' => 'required|string', 'details.*.deliveryreq_address' => 'required|string', 'details.*.deliveryreq_refnbr' => 'nullable|string|max:100', 'details.*.deliveryreq_descr' => 'nullable|string']);
