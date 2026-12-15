@@ -106,20 +106,25 @@ class ReportParkingController extends Controller
 
     private function query(Request $request)
     {
-        // A row is visible when either the registration or the vehicle's company is one of the user's.
+        // A row is visible when the registration's company, the vehicle's company,
+        // or the company that owns the parking site (ms_site) is one of the user's.
         $companyIds = auth()->user()->scopedCompanyIds();
+        $siteIds = MsSite::whereIn('cpny_id', $companyIds)->pluck('siteid')->all();
+        $siteSql = "COALESCE(NULLIF(pd.site_id_parking, ''), pr.site_id_parking)";
 
         $q = DB::connection('pgsql5')
             ->table('tr_parking_registration_detail as pd')
             ->join('tr_parking_registration as pr', 'pr.docid', '=', 'pd.docid')
-            ->where(function ($w) use ($companyIds) {
-                $w->whereIn('pr.cpny_id', $companyIds)->orWhereIn('pd.cpny_id', $companyIds);
+            ->where(function ($w) use ($companyIds, $siteIds, $siteSql) {
+                $w->whereIn('pr.cpny_id', $companyIds)
+                    ->orWhereIn('pd.cpny_id', $companyIds)
+                    ->orWhereIn(DB::raw($siteSql), $siteIds);
             })
             ->select([
                 'pr.docid', 'pr.parking_regist_date',
                 'pd.nama', 'pd.cpny_id', 'pd.department_id', 'pd.nopol', 'pd.jenis_kendaraan',
                 'pd.startdate', 'pd.enddate', 'pd.parking_type', 'pd.status',
-                DB::raw("COALESCE(NULLIF(pd.site_id_parking, ''), pr.site_id_parking) as site_id"),
+                DB::raw("$siteSql as site_id"),
             ]);
 
         if ($request->year) {
