@@ -3,6 +3,8 @@
     <x-event-form-styles />
     <x-it-modal-skin />
     <x-ga-styles />
+    <x-meeting-skin />
+    <x-meeting-popup-styles />
         <style>
         /* =====================================
    🔥 GLOBAL (NO PAGE SCROLL)
@@ -60,7 +62,9 @@
         }
 
     </style>
-    <div class="max-w-9xl mx-auto flex h-screen min-h-0 w-full flex-col overflow-hidden p-2">
+    {{-- viewport minus the top bar and <main> padding; body doesn't scroll, so anything taller is unreachable --}}
+    <div class="max-w-9xl mx-auto flex min-h-0 w-full flex-col overflow-hidden p-2"
+        style="height: calc(100dvh - {{ request()->boolean('embed') ? '1rem' : '4.5rem' }})">
 
         {{-- HEADER --}}
         <div class="{{ request()->boolean('embed') ? 'hidden' : '' }} mb-4 rounded-xl border border-gray-200 bg-white px-5 py-3.5 shadow-sm dark:border-white/10 dark:bg-white/5">
@@ -173,9 +177,11 @@
         <div
             class="dark:border-white/1 flex h-full flex-1 flex-col rounded-2xl border border-gray-200 bg-white p-4 shadow-sm min-h-0 dark:bg-gray-800">
 
-            <div class="fc-skin relative flex-1 min-h-0 overflow-hidden">
+            <div class="fc-skin relative flex flex-1 min-h-0 flex-col overflow-hidden">
 
-                <div class="h-[90%] overflow-auto rounded-xl">
+                <x-meeting-bar />
+
+                <div class="min-h-0 flex-1 overflow-auto rounded-xl">
                     <div id="calendar" class="h-full w-full"></div>
                 </div>
 
@@ -184,218 +190,151 @@
         </div>
 
         {{-- Modal --}}
-        <div id="schedule-show"
-            class="itm sf-field ev-ts fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
-            <div class="itm-dialog w-full max-w-4xl rounded-2xl bg-white shadow-xl dark:bg-gray-900 max-h-[90vh] flex flex-col">
+        <div id="schedule-show" class="itm mtf sf-field ev-ts fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+            <div class="itm-dialog flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl bg-white shadow-xl dark:bg-gray-900">
                 <div class="overflow-y-auto">
 
-                        {{-- HEADER --}}
-                        <div class="itm-head flex items-center justify-between border-b px-6 py-4 dark:border-gray-700">
-                            <div>
-                                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                                    Create Meeting
-                                </h2>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">
-                                    Fill the details below to schedule a meeting
-                                </p>
+                    {{-- HEADER --}}
+                    <div class="itm-head">
+                        <div>
+                            <h2>Create Meeting</h2>
+                            <p>Fill the details below to schedule a meeting</p>
+                        </div>
+                        <button type="button" id="closeScheduleModal" class="itm-close">✕</button>
+                    </div>
+
+                    {{-- BODY --}}
+                    <form id="meetingForm" action="{{ url('/saveteams') }}" method="post">
+                        @csrf
+                        @if (request()->boolean('embed'))
+                            {{-- Links the booking to the PM subtask it was opened from (Activity List). --}}
+                            <input type="hidden" name="pm_doctype" value="{{ request('pm_doctype') }}">
+                            <input type="hidden" name="pm_task_id" value="{{ request('pm_task_id') }}">
+                        @endif
+
+                        <div class="mtf-body">
+
+                            {{-- WHEN & WHERE --}}
+                            <div class="mtf-row">
+                                <span class="mtf-ico"><i class="fa-solid fa-clock"></i></span>
+                                <div class="mtf-fields">
+                                    <div>
+                                        <label class="req">Start - End</label>
+                                        <input type="text" id="datetimes" name="datetimes" class="w-full" readonly required>
+                                    </div>
+                                    <span class="mtf-when" id="mtfWhen"></span>
+                                    <div>
+                                        <label class="req">Room</label>
+                                        <select id="room_id_display" class="w-full" disabled></select>
+                                        <input type="hidden" id="room_id" name="room_id">
+                                    </div>
+                                </div>
                             </div>
 
-                            <button type="button" id="closeScheduleModal"
-                                class="itm-close rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-400">
-                                ✕
+                            {{-- WHAT --}}
+                            <div class="mtf-row">
+                                <span class="mtf-ico"><i class="fa-solid fa-pen"></i></span>
+                                <div class="mtf-fields">
+                                    <div>
+                                        <label class="req">Title</label>
+                                        <input type="text" id="title" name="title" class="w-full" placeholder="e.g. Weekly Sync Meeting" required>
+                                    </div>
+                                    <div>
+                                        <label class="req">Description</label>
+                                        <textarea id="descr" name="descr" rows="4" class="w-full" placeholder="Write meeting details..." required></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- ACCESSORIES --}}
+                            <div class="mtf-row">
+                                <span class="mtf-ico"><i class="fa-solid fa-headphones"></i></span>
+                                <div class="mtf-fields">
+                                    <div>
+                                        <label class="req">Accessories</label>
+                                        <select id="acc_id" name="acc_id[]" class="meeting-multi w-full" multiple required></select>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {{-- FOOTER --}}
+                        <div class="itm-foot mtf-foot">
+                            <button type="button" id="cancelScheduleModal" class="itm-btn">Cancel</button>
+
+                            <button type="submit" id="submitBtn" class="itm-primary">
+                                <svg id="loadingSpinner" class="hidden h-4 w-4 animate-spin"
+                                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                </svg>
+                                <span id="submitText">Create Meeting</span>
                             </button>
                         </div>
 
-                        {{-- BODY --}}
-                        <form id="meetingForm" action="{{ url('/saveteams') }}" method="post">
-                            @csrf
-                            @if (request()->boolean('embed'))
-                                {{-- Links the booking to the PM subtask it was opened from (Activity List). --}}
-                                <input type="hidden" name="pm_doctype" value="{{ request('pm_doctype') }}">
-                                <input type="hidden" name="pm_task_id" value="{{ request('pm_task_id') }}">
-                            @endif
-
-                            <div class="space-y-5 px-6 py-5">
-
-                                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                                    {{-- DATE --}}
-                                    <div>
-                                        <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Start - End
-                                        </label>
-                                        <input type="text" id="datetimes" name="datetimes"
-                                            class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                            readonly required>
-                                    </div>
-
-                                    {{-- ROOM --}}
-                                    <div>
-                                        <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Room
-                                        </label>
-                                        <select id="room_id_display"
-                                            class="mt-1 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                            disabled>
-                                        </select>
-                                        <input type="hidden" id="room_id" name="room_id">
-                                    </div>
-
-                                    {{-- TITLE --}}
-                                    <div class="md:col-span-2">
-                                        <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Title
-                                        </label>
-                                        <input type="text" id="title" name="title"
-                                            class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                            placeholder="e.g. Weekly Sync Meeting" required>
-                                    </div>
-
-                                    {{-- DESCRIPTION --}}
-                                    <div class="md:col-span-2">
-                                        <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Description
-                                        </label>
-                                        <textarea name="descr" rows="4"
-                                            class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                            placeholder="Write meeting details..." required></textarea>
-                                    </div>
-
-                                    {{-- ACCESSORIES --}}
-                                    <div class="md:col-span-2">
-                                        <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Accessories
-                                        </label>
-                                        <select id="acc_id" name="acc_id[]"
-                                            class="meeting-multi mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                            multiple required>
-                                        </select>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            {{-- FOOTER --}}
-                            <div
-                                class="itm-foot flex items-center justify-between rounded-b-2xl border-t bg-gray-50 px-6 py-4 dark:border-gray-700 dark:bg-gray-800/50">
-
-                                <button type="button" id="cancelScheduleModal"
-                                    class="itm-btn rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700">
-                                    Cancel
-                                </button>
-
-                                <button type="submit" id="submitBtn"
-                                    class="itm-primary inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
-
-                                    <svg id="loadingSpinner" class="hidden h-4 w-4 animate-spin"
-                                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                            stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z">
-                                        </path>
-                                    </svg>
-
-                                    <span id="submitText">Create Meeting</span>
-                                </button>
-
-                            </div>
-
-                        </form>
-                    </div>
+                    </form>
                 </div>
+            </div>
         </div>
 
         <!-- MODAL -->
-        <div id="viewMeetingModal"
-            class="itm sf-field fixed inset-0 z-50 hidden items-center justify-center bg-black/40  ">
+        <div id="viewMeetingModal" class="itm mtf sf-field fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
 
-            <div class="itm-dialog w-full max-w-2xl rounded-2xl border bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900">
+            <div class="itm-dialog mtd flex max-h-[90vh] w-full max-w-xl flex-col bg-white shadow-2xl dark:bg-gray-900">
 
-                <!-- HEADER -->
-                <div class="itm-head flex items-center justify-between border-b px-6 py-4 dark:border-gray-700">
-                    <div>
-                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                            Meeting Details
-                        </h2>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Teams / Zoom Booking</p>
+                <!-- HERO: room colour -->
+                <div class="mtd-hero">
+                    <div class="mtd-top">
+                        <span class="mtd-chip ok">Active</span>
+                        <span id="view_room" class="mtd-chip"></span>
+                        <button type="button" onclick="closeViewModal()" class="mtd-close" aria-label="Close">✕</button>
                     </div>
-
-                    <button onclick="closeViewModal()"
-                        class="itm-close rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-400">
-                        ✕
-                    </button>
+                    <h3 id="view_title"></h3>
+                    <p id="view_time" class="mtd-time"></p>
+                    <p id="view_date" class="mtd-date"></p>
                 </div>
 
                 <!-- BODY -->
-                <div class="space-y-8 px-8 py-6 text-sm">
+                <div class="mtf-scroll mtd-body">
 
-                    <!-- TITLE -->
-                    <div>
-                        <h2 id="view_title" class="text-xl font-semibold text-gray-900 dark:text-white"></h2>
-                        <p id="view_time" class="mt-1 text-sm text-gray-500 dark:text-gray-400"></p>
-                    </div>
-
-                    <!-- META GRID (NOTION STYLE) -->
-                    <div class="grid grid-cols-2 gap-x-10 gap-y-4 text-sm">
-
-                        <div>
-                            <div class="text-xs text-gray-400">Platform</div>
-                            <div id="view_room" class="font-medium text-gray-900 dark:text-white"></div>
-                        </div>
-
-                        <div>
-                            <div class="text-xs text-gray-400">Accessories</div>
-                            <div id="view_acc" class="text-gray-700 dark:text-gray-300"></div>
-                        </div>
-
-                    </div>
-
-                    <!-- DESCRIPTION -->
-                    <div>
-                        <div class="mb-1 text-xs text-gray-400">Description</div>
-                        <div id="view_desc" class="leading-relaxed text-gray-700 dark:text-gray-300"></div>
-                    </div>
-
-                    <!-- PARTICIPANTS -->
-                    <div>
-                        <div class="mb-1 text-xs text-gray-400">Participants</div>
-                        <div id="view_participants" class="leading-relaxed text-gray-700 dark:text-gray-300"></div>
-                    </div>
-
-                    <!-- MEETING LINK (🔥 CLEAN NOTION STYLE) -->
-                    <div class="itm-card space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:bg-gray-800 dark:border-gray-700">
-
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium uppercase tracking-wide text-gray-400">
-                                Meeting Link
-                            </span>
+                    <!-- MEETING LINK -->
+                    <div class="mtd-join">
+                        <div class="mtd-join-head">
+                            <span class="mtd-join-ico"><i class="fa-solid fa-video"></i></span>
+                            <span class="mtd-join-title">Meeting Link</span>
                             <div id="link_status_badge"></div>
                         </div>
-
                         <div id="view_teams"></div>
+                    </div>
 
-                        @if (auth()->user()->isAdmin())
-                            <div id="link_action_area"></div>
-                        @endif
+                    @if (auth()->user()->isAdmin())
+                        <div id="link_action_area" class="mtd-action"></div>
+                    @endif
 
+                    <div class="mtd-rows">
+                        <div class="mtd-row">
+                            <i class="fa-solid fa-headphones"></i>
+                            <div><small>Accessories</small><div id="view_acc" class="mtd-value"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="mtd-section">
+                        <div class="mtd-section-head"><small>Participants</small></div>
+                        <div id="view_participants" class="mtd-people"></div>
+                    </div>
+
+                    <div class="mtd-section">
+                        <div class="mtd-section-head"><small>Description</small></div>
+                        <div id="view_desc"></div>
                     </div>
 
                 </div>
 
                 <!-- FOOTER -->
-                <div class="itm-foot flex items-center justify-between border-t px-6 py-4 dark:border-gray-700">
-
-                    <button id="cancelMeetingBtn" onclick="cancelMeeting()"
-                        class="hidden rounded-lg bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600">
-                        Cancel Meeting
-                    </button>
-
-                    <button onclick="closeViewModal()"
-                        class="itm-btn rounded-lg bg-gray-200 px-4 py-2 text-sm dark:bg-gray-700 dark:text-white">
-                        Close
-                    </button>
-
+                <div class="mtd-foot">
+                    <button type="button" onclick="closeViewModal()" class="mtd-btn">Close</button>
+                    <button type="button" id="cancelMeetingBtn" onclick="cancelMeeting()" class="mtd-btn danger hidden">Cancel Meeting</button>
                 </div>
 
             </div>
@@ -412,6 +351,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
 
     <script>
         let calendarInstance = null;
@@ -460,7 +401,8 @@
             function resetMeetingForm() {
                 $('#meetingForm')[0].reset();
                 $('#room_id').val('');
-                $('#room_id_display').empty();
+                window.roomDisplayTom?.clear(true);
+                window.roomDisplayTom?.clearOptions();
 
                 if (accTom) {
                     accTom.clear();
@@ -480,42 +422,35 @@
                 resetMeetingForm();
             });
 
+            @php
+                $calendarRooms = $rooms->map(fn ($r) => [
+                    'id' => (string) $r->room_id,
+                    'title' => $r->room_name,
+                    'color' => $r->eventcolor ?: '#2563eb',
+                    // Teams accounts take overlapping bookings, so they're never "busy".
+                    'shared' => $r->status === 'T',
+                ])->values();
+            @endphp
+            const isMobile = window.innerWidth < 768;
+            const skin = MeetingSkin.create({ rooms: @json($calendarRooms), isMobile, noun: 'accounts' });
+
             calendarInstance = new FullCalendar.Calendar(calendarEl, {
                 schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source',
                 now: new Date(),
                 scrollTime: '08:00:00',
                 editable: false,
                 selectable: true,
-                aspectRatio: 1.6,
-                headerToolbar: {
+                selectMirror: true,
+                height: '100%',
+                // desktop uses the .mt-bar above the calendar
+                headerToolbar: isMobile ? {
                     left: 'today prev,next',
                     center: 'title',
                     right: 'resourceTimelineDay,timeGridWeek,dayGridMonth,listWeek'
-                },
+                } : false,
                 initialView: 'resourceTimelineDay',
-                resourceAreaHeaderContent: 'Rooms',
-
-                resources: [
-                    @foreach ($rooms as $showroom)
-                        {
-                            id: @json($showroom->room_id),
-                            title: @json($showroom->room_name),
-                            eventColor: @json($showroom->eventcolor ?: '#2563eb')
-                        },
-                    @endforeach
-                ],
-
-                events: function(info, success, failure) {
-                    fetch('/calendar-json?start=' + info.startStr + '&end=' + info.endStr, {
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    })
-                    .then(res => res.json())
-                    .then(success)
-                    .catch(failure);
-                },
+                ...skin.options,
+                eventDidMount: skin.mount,
                 // selectOverlap: function(event) {
                 //     return event.rendering === 'background';
                 // },
@@ -529,52 +464,6 @@
                     openViewMeetingModal(info.event);
                 },
 
-                eventContent: function(arg) {
-                    const p = arg.event.extendedProps;
-
-                    let status = '';
-                    let bg = '';
-
-                    if (p.teams_url) {
-                        status = 'Link Ready';
-                        bg = 'bg-emerald-100 text-emerald-700';
-                    } else if (p.accTeamsEnabled || p.accZoomEnabled) {
-                        status = 'Waiting';
-                        bg = 'bg-yellow-100 text-yellow-700';
-                    } else {
-                        // No Teams/Zoom accessory: nothing is pending.
-                        status = 'No online link';
-                        bg = 'bg-gray-100 text-gray-600';
-                    }
-
-                    return {
-                        html: `
-                        <div class="rounded-lg px-2 py-1 text-[0.6875rem] space-y-1">
-
-                            <div class="font-semibold truncate">
-                                ${p.user || ''}
-                            </div>
-
-                            <div class="truncate opacity-90">
-                                ${arg.event.title}
-                            </div>
-
-                            <div class="flex items-center justify-between">
-
-                                <span class="text-[0.625rem] px-1.5 py-0.5 rounded ${bg}">
-                                    ${status}
-                                </span>
-
-                                <span class="text-[0.625rem] text-gray-400">
-                                    ${moment(arg.event.start).format('HH:mm')}
-                                </span>
-
-                            </div>
-
-                        </div>
-                        `
-                    };
-                },
                 select: function(info) {
 
                     if (!info.resource) {
@@ -597,15 +486,20 @@
                         $('#meetingForm [name="descr"]').val(window.meetingEmbed.descr || '');
                     }
 
+                    const minutes = end.diff(start, 'minutes');
+                    $('#mtfWhen').text(start.format('dddd, D MMMM') + ' \u00b7 ' +
+                        [minutes >= 60 ? Math.floor(minutes / 60) + 'h' : '', minutes % 60 ? (minutes % 60) + 'm' : ''].filter(Boolean).join(' '));
+
                     // Fill form
                     $('#datetimes').val(
                         start.format('YYYY-MM-DD HH:mm') + ' - ' + end.format('YYYY-MM-DD HH:mm')
                     );
 
                     $('#room_id').val(info.resource.id);
-                    $('#room_id_display')
-                        .empty()
-                        .append(`<option>${info.resource.title}</option>`);
+                    window.roomDisplayTom.clear(true);
+                    window.roomDisplayTom.clearOptions();
+                    window.roomDisplayTom.addOption({ value: info.resource.id, text: info.resource.title });
+                    window.roomDisplayTom.setValue(info.resource.id, true);
 
                     // 🔥 LOAD ACCESSORIES (CORRECT ENDPOINT)
                     fetch(`/get-accessories/${info.resource.id}`)
@@ -636,6 +530,7 @@
 
             });
 
+            skin.bind(calendarInstance);
             calendarInstance.render();
 
             if (window.meetingEmbed && window.meetingEmbed.date) {
@@ -737,9 +632,14 @@
                     plugins: ['remove_button'],
                     create: false,
                     persist: false,
-                    placeholder: 'Select accessories'
+                    placeholder: 'Select accessories',
+                    dropdownParent: 'body',
+                    onInitialize() { this.dropdown.classList.add('ev-dd'); }
                 });
             }
+
+            // locked: the room comes from the calendar row that was picked
+            window.roomDisplayTom ||= new TomSelect('#room_id_display', { controlInput: null });
         }
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -786,21 +686,9 @@
                         btoa(unescape(encodeURIComponent(props.teams_url)));
 
                     container.innerHTML = `
-                        <div class="flex items-center justify-between">
-
-                            <a href="${safeTeamsUrl}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="text-blue-600 font-medium hover:underline">
-                                Open Link Meeting
-                            </a>
-
-                            <button
-                                onclick="copyLink('${encodedTeamsLink}', true)"
-                                class="text-xs px-2 py-1 rounded bg-gray-200 hover:bg-gray-300">
-                                Copy
-                            </button>
-
+                        <div class="mtd-join-actions">
+                            <a href="${safeTeamsUrl}" target="_blank" rel="noopener noreferrer" class="mtd-btn solid">Join Meeting</a>
+                            <button type="button" onclick="copyLink('${encodedTeamsLink}', true)" class="mtd-btn">Copy Link</button>
                         </div>
                     `;
 
@@ -851,7 +739,7 @@
                     const encodedText = btoa(unescape(encodeURIComponent(rawMeetingText)));
 
                     const meetingTitle = document.getElementById('view_title').innerText;
-                    const meetingTime = document.getElementById('view_time').innerText;
+                    const meetingTime = document.getElementById('view_date').innerText + ' ' + document.getElementById('view_time').innerText;
 
                     let detailsText = `${meetingTitle}\n${meetingTime}\n\n`;
                     if (props.zoom_id) detailsText += `Meeting ID: ${props.zoom_id}\n`;
@@ -861,55 +749,21 @@
                     const encodedDetails = btoa(unescape(encodeURIComponent(detailsText)));
 
                     container.innerHTML = `
-                        <div class="space-y-4">
-
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-
-                                <a href="${extractedUrl}" target="_blank" rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-purple-700">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
-                                    Open Zoom
-                                </a>
-
-                                <div class="flex items-center gap-2">
-
-                                    <button onclick="copyLink('${encodedDetails}', true)"
-                                        class="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-medium text-purple-700 transition hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-900/30 dark:text-purple-300 dark:hover:bg-purple-900/50">
-                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                                        Copy Details
-                                    </button>
-
-                                    <button onclick="copyLink('${encodedText}', true)"
-                                        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800">
-                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
-                                        Copy Link
-                                    </button>
-
+                        <div class="mtd-stack">
+                            ${(props.zoom_id || props.zoom_password) ? `
+                                <div class="mtd-codes">
+                                    ${props.zoom_id ? `<div><small>Meeting ID</small><p>${escapeHtml(String(props.zoom_id))}</p></div>` : ''}
+                                    ${props.zoom_password ? `<div><small>Passcode</small><p>${escapeHtml(String(props.zoom_password))}</p></div>` : ''}
                                 </div>
+                            ` : ''}
 
+                            <div class="mtd-join-actions">
+                                <a href="${extractedUrl}" target="_blank" rel="noopener noreferrer" class="mtd-btn solid">Open Zoom</a>
+                                <button type="button" onclick="copyLink('${encodedDetails}', true)" class="mtd-btn">Copy Details</button>
+                                <button type="button" onclick="copyLink('${encodedText}', true)" class="mtd-btn">Copy Link</button>
                             </div>
 
-                            ${(props.zoom_id || props.zoom_password) ? `
-                                <div class="grid grid-cols-2 gap-3">
-                                    ${props.zoom_id ? `
-                                        <div class="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900">
-                                            <div class="text-[0.625rem] font-medium uppercase tracking-wide text-gray-400">Meeting ID</div>
-                                            <div class="mt-0.5 font-mono text-sm font-semibold text-gray-800 dark:text-gray-100">${escapeHtml(String(props.zoom_id))}</div>
-                                        </div>
-                                    ` : ''}
-                                    ${props.zoom_password ? `
-                                        <div class="rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900">
-                                            <div class="text-[0.625rem] font-medium uppercase tracking-wide text-gray-400">Passcode</div>
-                                            <div class="mt-0.5 font-mono text-sm font-semibold text-gray-800 dark:text-gray-100">${escapeHtml(String(props.zoom_password))}</div>
-                                        </div>
-                                    ` : ''}
-                                </div>
-                            ` : ''}
-
-                            ${isLongText ? `
-                                <pre class="whitespace-pre-wrap text-xs bg-white border rounded-lg p-3 overflow-auto max-h-64 dark:bg-gray-800">${safeMeetingText}</pre>
-                            ` : ''}
-
+                            ${isLongText ? `<pre class="mtd-pre">${safeMeetingText}</pre>` : ''}
                         </div>
                     `;
 
@@ -921,9 +775,8 @@
 
                     if (isAdmin) {
                         action.innerHTML = `
-                            <button onclick="enableEdit()"
-                                class="mt-2 px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded dark:bg-gray-900 dark:hover:bg-gray-700">
-                                Edit
+                            <button type="button" onclick="enableEdit()" class="mtd-btn">
+                                <i class="fa-solid fa-pen mr-2"></i>Edit Meeting
                             </button>
                         `;
                     }
@@ -945,8 +798,7 @@
                     // Fallback only: use if auto-generation failed (e.g. Zoom API error)
                     if (isAdmin) {
                         action.innerHTML = `
-                            <button onclick="enableZoomProcess()"
-                                class="mt-2 px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded dark:bg-gray-900 dark:hover:bg-gray-700">
+                            <button type="button" onclick="enableZoomProcess()" class="mtd-btn">
                                 Paste Zoom link manually
                             </button>
                         `;
@@ -960,32 +812,15 @@
             const action = document.getElementById('link_action_area');
 
             action.innerHTML = `
-                <div class="space-y-3">
-
+                <div class="mtd-form">
                     <div>
-                        <label class="block text-xs text-gray-500 mb-1 dark:text-gray-400">
-                            Zoom Meeting Link
-                        </label>
-
-                        <textarea
-                            id="edit_meeting_link"
-                            rows="8"
-                            placeholder="Paste Zoom invitation here..."
-                            class="w-full rounded-lg border px-3 py-2 text-sm"></textarea>
+                        <label>Zoom Meeting Link</label>
+                        <textarea id="edit_meeting_link" rows="8" placeholder="Paste Zoom invitation here..." class="w-full px-3 py-2"></textarea>
                     </div>
-
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeEditMode()"
-                            class="px-3 py-1 bg-gray-200 rounded text-sm">
-                            Cancel
-                        </button>
-
-                        <button onclick="saveMeetingLink()"
-                            class="px-3 py-1 bg-blue-600 text-white rounded text-sm">
-                            Save Link
-                        </button>
+                    <div class="mtd-form-actions">
+                        <button type="button" onclick="closeEditMode()" class="mtd-btn">Cancel</button>
+                        <button type="button" onclick="saveMeetingLink()" class="mtd-btn solid">Save Link</button>
                     </div>
-
                 </div>
             `;
         }
@@ -1009,82 +844,29 @@
                 document.getElementById('view_desc').innerText || '';
 
             action.innerHTML = `
-
-                <div class="space-y-4">
-
+                <div class="mtd-form">
                     <div>
-                        <label class="block mb-1 text-xs text-gray-500 dark:text-gray-400">
-                            Meeting Title
-                        </label>
-
-                        <input
-                            type="text"
-                            id="edit_meeting_title"
-                            value="${currentTitle}"
-                            class="w-full rounded-lg border border-gray-200
-                            dark:border-gray-700 px-3 py-2 text-sm
-                            bg-white dark:bg-gray-900">
+                        <label>Meeting Title</label>
+                        <input type="text" id="edit_meeting_title" value="${escapeHtml(currentTitle)}" class="w-full">
                     </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-
+                    <div class="mtf-cols">
                         <div>
-                            <label class="block mb-1 text-xs text-gray-500 dark:text-gray-400">
-                                Start Time
-                            </label>
-
-                            <input
-                                type="text"
-                                id="edit_start_datetime"
-                                class="w-full rounded-lg border border-gray-200
-                                dark:border-gray-700 px-3 py-2 text-sm
-                                bg-white dark:bg-gray-900">
+                            <label>Start Time</label>
+                            <input type="text" id="edit_start_datetime" class="w-full">
                         </div>
-
                         <div>
-                            <label class="block mb-1 text-xs text-gray-500 dark:text-gray-400">
-                                End Time
-                            </label>
-
-                            <input
-                                type="text"
-                                id="edit_end_datetime"
-                                class="w-full rounded-lg border border-gray-200
-                                dark:border-gray-700 px-3 py-2 text-sm
-                                bg-white dark:bg-gray-900">
+                            <label>End Time</label>
+                            <input type="text" id="edit_end_datetime" class="w-full">
                         </div>
-
                     </div>
-
                     <div>
-                        <label class="block mb-1 text-xs text-gray-500 dark:text-gray-400">
-                            Description
-                        </label>
-
-                        <textarea
-                            id="edit_meeting_desc"
-                            rows="4"
-                            class="w-full rounded-lg border border-gray-200
-                            dark:border-gray-700 px-3 py-2 text-sm
-                            bg-white dark:bg-gray-900">${currentDesc}</textarea>
+                        <label>Description</label>
+                        <textarea id="edit_meeting_desc" rows="4" class="w-full px-3 py-2">${escapeHtml(currentDesc)}</textarea>
                     </div>
-
-                    <div class="flex justify-end gap-2">
-
-                        <button
-                            onclick="closeEditMode()"
-                            class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-sm">
-                            Cancel
-                        </button>
-
-                        <button
-                            onclick="saveTeamsMeeting()"
-                            class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm">
-                            Save Changes
-                        </button>
-
+                    <div class="mtd-form-actions">
+                        <button type="button" onclick="closeEditMode()" class="mtd-btn">Cancel</button>
+                        <button type="button" onclick="saveTeamsMeeting()" class="mtd-btn solid">Save Changes</button>
                     </div>
-
                 </div>
             `;
 
@@ -1248,6 +1030,8 @@
                     document.getElementById('view_desc').innerText =
                         descr;
 
+                    showWhen(moment(startDatetime, 'YYYY-MM-DD HH:mm'), moment(endDatetime, 'YYYY-MM-DD HH:mm'));
+
                     // =========================
                     // UPDATE FULLCALENDAR
                     // =========================
@@ -1320,6 +1104,15 @@ function copyLink(link, encoded = false) {
         text: 'Link copied to clipboard'
     });
 }
+        function showWhen(startValue, endValue) {
+            const start = moment(startValue);
+            const end = endValue ? moment(endValue) : null;
+
+            document.getElementById('view_time').innerText =
+                start.format('HH:mm') + ' \u2013 ' + (end ? end.format('HH:mm') : '-');
+            document.getElementById('view_date').innerText = start.format('dddd, D MMMM YYYY');
+        }
+
         function openViewMeetingModal(event) {
 
             currentEventId = event.id;
@@ -1332,10 +1125,8 @@ function copyLink(link, encoded = false) {
 
             document.getElementById('view_title').innerText = event.title;
 
-            document.getElementById('view_time').innerText =
-                moment(event.start).format('ddd, DD MMM YYYY HH:mm') +
-                ' → ' +
-                (event.end ? moment(event.end).format('HH:mm') : '-');
+            showWhen(event.start, event.end);
+            document.getElementById('viewMeetingModal').style.setProperty('--mc', event.backgroundColor || 'var(--color-sky-600)');
 
             document.getElementById('view_room').innerText = props.room || '-';
             document.getElementById('view_desc').innerText = props.description || '-';
@@ -1350,16 +1141,18 @@ function copyLink(link, encoded = false) {
                 ? props.accessories.map(a => a.name).join(', ')
                 : '-';
 
-            let participantsHtml = '-';
+            const text = value => escapeHtml(String(value ?? ''));
 
-            if (props.participants && props.participants.length) {
-                participantsHtml = props.participants.map(p => {
-                    let company = p.company ? ` (${p.company})` : '';
-                    return `${p.name} - ${p.email}${company}`;
-                }).join('<br>');
-            }
-
-            document.getElementById('view_participants').innerHTML = participantsHtml;
+            document.getElementById('view_participants').innerHTML = (props.participants || []).map(p => `
+                <div class="mtf-person">
+                    <span class="mtf-person-av">${text(String(p.name || p.email || '?').charAt(0).toUpperCase())}</span>
+                    <div class="mtf-person-text">
+                        <b>${text(p.name || p.email || 'Unknown')}</b>
+                        ${p.email ? `<span>${text(p.email)}</span>` : ''}
+                        ${p.company ? `<span>${text(p.company)}</span>` : ''}
+                    </div>
+                    ${p.type === 'external' ? '<span class="mtf-tag ext">External</span>' : ''}
+                </div>`).join('');
 
             const isCreator = props.username === window.currentUserId;
             const cancelBtn = document.getElementById('cancelMeetingBtn');
