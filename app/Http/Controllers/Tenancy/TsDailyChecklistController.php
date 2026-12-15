@@ -47,7 +47,7 @@ class TsDailyChecklistController extends Controller
             'years'    => $years,
             'statuses' => TsDailyChecklist::STATUSES,
             // retired floors stay in the list so older entries still show theirs
-            'sites'    => \App\Models\Tenancy\TsSite::query()->whereIn('siteid', $this->ownSiteIds())->orderBy('sitename')->get(['siteid', 'sitename']),
+            'sites'    => \App\Models\Tenancy\TsSite::query()->when(\App\Support\TenantRelationScope::filterSiteIds() !== null, fn ($q) => $q->whereIn('siteid', $this->ownSiteIds()))->orderBy('sitename')->get(['siteid', 'sitename']),
             'floors'   => TsFloor::query()->orderBy('order')->orderBy('id')->get(['id', 'floor', 'status']),
         ]);
     }
@@ -56,7 +56,7 @@ class TsDailyChecklistController extends Controller
     public function tenantSearch(Request $request)
     {
         $this->authorizeChecklist();
-        [$results, $more] = $this->searchTenants(trim((string) $request->query('q')), max(1, (int) $request->query('page', 1)));
+        [$results, $more] = $this->searchTenants($this->searchTerm($request), max(1, (int) $request->query('page', 1)));
 
         return response()->json(['results' => $results, 'pagination' => ['more' => $more]]);
     }
@@ -119,9 +119,12 @@ class TsDailyChecklistController extends Controller
     public function data(Request $request)
     {
         $this->authorizeChecklist();
-        $request->validate(['year' => 'nullable|digits:4', 'floorid' => 'nullable|integer', 'siteid' => 'nullable|string|max:5']);
+        $request->validate(['year' => 'nullable|digits:4', 'floorid' => 'nullable|integer', 'siteid' => 'nullable|string|max:5', 'search' => 'nullable|string|max:200', 'status' => 'nullable|string', 'tenantid' => 'nullable|string']);
 
-        $q = $this->base();
+        $q = $this->base()->when(\App\Support\TenantRelationScope::adminMyList(), fn ($q) => $q->visibleTo(null, true));
+        if ($request->filled('tenantid')) {
+            $q->where('tr_dailychecklist.tenantid', $request->tenantid);
+        }
         if ($request->filled('year')) {
             $q->whereBetween('tr_dailychecklist.checklist_date', [$request->year . '-01-01', $request->year . '-12-31']);
         }

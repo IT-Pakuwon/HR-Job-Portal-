@@ -108,7 +108,7 @@ class TsLocationController extends Controller
     public function toggleStatus($id)
     {
         $location = TsLocation::findOrFail($id);
-        $newStatus = request('status'); // A / X
+        $newStatus = request()->validate(['status' => 'required|in:A,X'])['status'];
 
         $location->update([
             'status'              => $newStatus,

@@ -174,7 +174,7 @@ class TsUserTenantController extends Controller
     {
         $userTenant = TsUserTenant::findOrFail($id);
         TenantRelationScope::abortUnless($userTenant->siteid);
-        $newStatus = request('status'); // A / X
+        $newStatus = request()->validate(['status' => 'required|in:A,X'])['status'];
         $loginUser = Auth::user();
         $now = now();
 

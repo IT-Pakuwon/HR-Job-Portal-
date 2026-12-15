@@ -27,7 +27,7 @@ class TsUserController extends Controller
 
     public function json()
     {
-        $users = TsUser::select(['id', 'name', 'companyname', 'email', 'username', 'usertype', 'siteid', 'departmentid', 'status'])
+        $users = TsUser::select(['id', 'name', 'companyname', 'email', 'username', 'usertype', 'siteid', 'departmentid', 'status', 'is_admin'])
             ->orderByDesc('id')
             ->get();
 
@@ -75,7 +75,7 @@ class TsUserController extends Controller
                 'email'               => $request->email,
                 'username'            => $request->username,
                 'password'            => Hash::make($request->password),
-                'is_admin'            => false,
+                'is_admin'            => $this->isAdminValue($request),
                 'usertype'            => $request->usertype,
                 'siteid'              => $siteIds[0] ?? null,
                 'departmentid'        => $request->departmentid,
@@ -116,6 +116,7 @@ class TsUserController extends Controller
                 ? collect([$user->siteid])->filter()->merge(DB::connection('mysql5')->table('msusersite')->where('username', $user->username)->where('status', 'A')->orderBy('id')->pluck('siteid'))->unique()->values()
                 : [],
             'departmentid' => $user->departmentid,
+            'is_admin'     => (int) $user->is_admin,
             'status'       => $user->status,
         ]);
     }
@@ -151,6 +152,7 @@ class TsUserController extends Controller
                 'email'               => $request->email,
                 'username'            => $request->username,
                 'usertype'            => $request->usertype,
+                'is_admin'            => $this->isAdminValue($request, (int) $user->is_admin),
                 'siteid'              => $siteIds[0] ?? null,
                 'departmentid'        => $request->departmentid,
                 'lastupdate_user'     => $loginUser->username ?? 'system',
@@ -182,7 +184,7 @@ class TsUserController extends Controller
     public function toggleStatus($id)
     {
         $user = TsUser::findOrFail($id);
-        $newStatus = request('status'); // A / X
+        $newStatus = request()->validate(['status' => 'required|in:A,X'])['status'];
 
         $user->update([
             'status'              => $newStatus,
@@ -191,6 +193,20 @@ class TsUserController extends Controller
         ]);
 
         return response()->json(['message' => 'Status updated']);
+    }
+
+    /**
+     * user.is_admin: SUPERADMIN 3, TENANT 0; Tenant Relation / Fit Out 2 when "Is Admin" is ticked (sees every
+     * document of the site in WPS), else 1; USER keeps 4 (checker) if it has it.
+     */
+    private function isAdminValue(Request $request, int $current = 0): int
+    {
+        return match ($request->usertype) {
+            'SUPERADMIN' => 3,
+            'TENANTRELATION', 'FITOUT' => $request->boolean('admin_flag') ? 2 : 1,
+            'TENANT' => 0,
+            default => $current === 4 ? 4 : 1,
+        };
     }
 
     /**
@@ -255,20 +271,20 @@ class TsUserController extends Controller
             ->select('username');
     }
 
-    /** Department group (ms_department.department_fin_id) a copied type must belong to. */
-    private const TYPE_DEPT_GROUP = ['TENANTRELATION' => 'TENANTRELATION', 'FITOUT' => 'FITOUT'];
-
     /**
      * Narrow a ms_user query to who may be copied as this type:
-     *  - TENANTRELATION (Tenant Relation) / FITOUT: users in a department of that group (ms_user_dept or ms_user.department_id)
+     *  - TENANTRELATION: users of the department TENANTRELATION itself (not the per-building "... TR" ones)
+     *  - FITOUT: users of any department in the FITOUT group (FIT OUT, FIT OUT CIVIL / HVAC / MEP)
      *  - SUPERADMIN: holders of ACCESSTS
      *  - USER: any active ms_user
+     * A department counts from ms_user.department_id or ms_user_dept.
      */
     private function limitCopyScope($query, ?string $usertype)
     {
-        $group = self::TYPE_DEPT_GROUP[$usertype] ?? null;
-        if ($group) {
-            $depts = DB::connection('pgsql2')->table('ms_department')->where('department_fin_id', $group)->where('status', 'A')->select('department_id');
+        if (in_array($usertype, ['TENANTRELATION', 'FITOUT'], true)) {
+            $depts = $usertype === 'TENANTRELATION'
+                ? ['TENANTRELATION']
+                : DB::connection('pgsql2')->table('ms_department')->where('department_fin_id', 'FITOUT')->where('status', 'A')->select('department_id');
 
             return $query->where(fn ($w) => $w
                 ->whereIn('department_id', $depts)
@@ -378,7 +394,8 @@ class TsUserController extends Controller
                 $siteIds = array_values(array_unique(array_merge([$primary], $siteIds))); // primary site first
             }
             $companyName = $mapSite ? ($companyNames[$origin] ?? null) : null;
-            $dept = $this->proposeDept(array_merge([$src->department_id], $msDepts[mb_strtolower(trim($username))] ?? []), $validDepts);
+            $dept = TsUser::TYPE_DEPARTMENTS[$request->usertype]
+                ?? $this->proposeDept(array_merge([$src->department_id], $msDepts[mb_strtolower(trim($username))] ?? []), $validDepts);
 
             try {
                 DB::connection('mysql5')->transaction(function () use ($src, $email, $username, $request, $by, $siteIds, $companyName, $isSuper, $dept) {
@@ -389,7 +406,7 @@ class TsUserController extends Controller
                         'email'               => $email,
                         'username'            => $username,
                         'password'            => Hash::make(Str::random(32)), // unusable; admin uses Reset Password if needed
-                        'is_admin'            => false,
+                        'is_admin'            => $isSuper ? 3 : 1, // Tenant Relation / Fit Out admin is ticked afterwards
                         'usertype'            => $request->usertype,
                         'siteid'              => $siteIds[0] ?? null,
                         'departmentid'        => $dept, // from ms_user department when it exists in tenancy, else an admin fills it

@@ -33,6 +33,7 @@
     <div class="max-w-9xl mx-auto w-full p-2" x-data="tsCalendar()">
         <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <x-ts-list-header title="Calendar Event" hint="Jadwal kegiatan Tenant Relation: klik tanggal untuk menambah" icon="fa-calendar-days">
+                <x-ts-all-list model="flt" site="siteId" change="refilter()" />
                 <x-ts-filter icon="fa-building" class="w-52">
                     <select x-ref="siteFilter" title="Site">
                         <option value="">All Sites</option>
@@ -273,6 +274,8 @@
 
                 // phone week strip
                 siteId: '',
+                flt: { allsites: '', tenantid: '' },
+                refilter() { calendar && calendar.refetchEvents(); this.loadDots(); },
                 isMobile: window.innerWidth < 640,
                 selected: new Date(),
                 monthMode: false,
@@ -319,7 +322,7 @@
                 async loadDots() {
                     const from = this.key(this.startOfWeek(this.selected)), to = addDays(from, 7);
                     try {
-                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to, siteid: this.siteId }), { headers: { 'Accept': 'application/json' } });
+                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to, siteid: this.siteId, ...this.flt }), { headers: { 'Accept': 'application/json' } });
                         if (!res.ok) return;
                         const map = {};
                         (await res.json()).data.forEach((r) => {
@@ -402,7 +405,7 @@
                 async load(info, success, failure) {
                     try {
                         const from = info.startStr.slice(0, 10), to = info.endStr.slice(0, 10);
-                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to, siteid: this.siteId }), { headers: { 'Accept': 'application/json' } });
+                        const res = await fetch(dataUrl + '?' + new URLSearchParams({ start: from, end: to, siteid: this.siteId, ...this.flt }), { headers: { 'Accept': 'application/json' } });
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         const rows = (await res.json()).data;
 

@@ -715,8 +715,12 @@
                 });
             });
 
+            let isSubmitting = false;
+
             $('#kontrakBudgetSubmitForm').on('submit', function (e) {
                 e.preventDefault();
+
+                if (isSubmitting) return;
 
                 const rows = $('#kontrakBudgetTableBody tr.kontrak-budget-row, #kontrakBudgetTableBody tr:not(#emptyKontrakBudgetRow)').filter(function () {
                     return $(this).find('input[name="budget_account_id[]"]').length > 0;
@@ -755,6 +759,7 @@
                     }
                 }
 
+                isSubmitting = true;
                 $('#submitBtn').prop('disabled', true);
                 $('#btnText').text('Processing...');
                 $('#loadingSpinner').removeClass('hidden');
@@ -790,7 +795,9 @@
                         toastr.error('Terjadi kesalahan.');
                     }
                 })
-                .always(function () {
+                // unlock only on failure: on success the page is still redirecting
+                .fail(function () {
+                    isSubmitting = false;
                     $('#submitBtn').prop('disabled', false);
                     $('#btnText').text('Submit Approval');
                     $('#loadingSpinner').addClass('hidden');

@@ -70,7 +70,9 @@ class TenantSupportComplaintController extends Controller
     {
         $q = $this->base();
         if ($request->filled('year'))     $q->whereBetween('c.complaintdate', [$request->year . '-01-01 00:00:00', $request->year . '-12-31 23:59:59']);
+        if (TenantRelationScope::adminMyList()) $q->whereIn('c.siteid', TenantRelationScope::companySiteIds() ?: ['']);
         if ($request->filled('siteid'))   $q->where('c.siteid', $request->siteid);
+        if ($request->filled('tenantid')) $q->where('c.tenantid', $request->tenantid);
         if ($request->filled('category')) $q->where('c.categoryid', (int) $request->category);
         if ($request->filled('search')) {
             $t = '%' . trim($request->search) . '%';
@@ -99,7 +101,7 @@ class TenantSupportComplaintController extends Controller
     public function data(Request $request)
     {
         $this->authorizeLog();
-        $request->validate(['year' => 'nullable|digits:4']);
+        $request->validate(['year' => 'nullable|digits:4', 'search' => 'nullable|string|max:200', 'status' => 'nullable|string', 'siteid' => 'nullable|string', 'tenantid' => 'nullable|string']);
 
         $q = $this->filtered($request);
         $counts = (clone $q)->selectRaw('c.status, count(*) n')->groupBy('c.status')->pluck('n', 'status');

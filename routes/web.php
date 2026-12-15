@@ -2000,6 +2000,7 @@ Route::middleware(['auth'])->group(function () {
             Route::put('/{eid}', 'update')->name('tenantsupport.calendar.update');
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.calendar.destroy');
         });
+        Route::get('/tenant-support/list-tenants', [App\Http\Controllers\Tenancy\TsListFilterController::class, 'tenantOptions'])->name('tenantsupport.list-tenants');
         Route::get('/tenant-support/checker', [App\Http\Controllers\TenantSupportCheckerController::class, 'index'])->name('tenantsupport.checker');
         Route::get('/tenant-support/checker/list', [App\Http\Controllers\TenantSupportCheckerController::class, 'listing'])->name('tenantsupport.checker.list');
         Route::post('/tenant-support/checker/lookup', [App\Http\Controllers\TenantSupportCheckerController::class, 'lookup'])->name('tenantsupport.checker.lookup');
@@ -2077,60 +2078,62 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::prefix('tenancy/master')->name('tenancy.master.')->group(function () {
+            // Same rights as the Master Data tabs: reading needs any tab, writing needs that tab (see TenancyMasterAccess)
+            $msTab = App\Http\Middleware\TenancyMasterAccess::class;
             Route::controller(TsSiteController::class)->prefix('sites')->name('sites.')->group(function () {
                 Route::get('/options', 'options')->name('options');
                 Route::get('/site-types', 'siteTypes')->name('site-types');
             });
 
-            Route::controller(TsLocationController::class)->prefix('locations')->name('locations.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(TsLocationController::class)->prefix('locations')->name('locations.')->group(function () use ($msTab) {
                 Route::get('/json', 'json')->name('json');
                 Route::get('/options', 'options')->name('options');
-                Route::post('/', 'store')->name('store');
+                Route::post('/', 'store')->name('store')->middleware($msTab);
                 Route::get('/{id}/edit', 'edit')->name('edit');
-                Route::put('/{id}', 'update')->name('update');
-                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status');
+                Route::put('/{id}', 'update')->name('update')->middleware($msTab);
+                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status')->middleware($msTab);
             });
 
-            Route::controller(TsFloorController::class)->prefix('floors')->name('floors.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(TsFloorController::class)->prefix('floors')->name('floors.')->group(function () use ($msTab) {
                 Route::get('/json', 'json')->name('json');
                 Route::get('/options', 'options')->name('options');
-                Route::post('/', 'store')->name('store');
+                Route::post('/', 'store')->name('store')->middleware($msTab);
                 Route::get('/{id}/edit', 'edit')->name('edit');
-                Route::put('/{id}', 'update')->name('update');
-                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status');
+                Route::put('/{id}', 'update')->name('update')->middleware($msTab);
+                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status')->middleware($msTab);
             });
 
-            Route::controller(TsTenantCompanyController::class)->prefix('tenant-companies')->name('tenant-companies.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(TsTenantCompanyController::class)->prefix('tenant-companies')->name('tenant-companies.')->group(function () use ($msTab) {
                 Route::get('/options', 'options')->name('options');
             });
 
-            Route::controller(TsTenantController::class)->prefix('tenants')->name('tenants.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(TsTenantController::class)->prefix('tenants')->name('tenants.')->group(function () use ($msTab) {
                 Route::get('/json', 'json')->name('json');
                 Route::get('/options', 'options')->name('options');
                 Route::get('/form-options', 'formOptions')->name('form-options');
                 Route::get('/units', 'unitChoices')->name('units');
-                Route::post('/', 'store')->name('store');
+                Route::post('/', 'store')->name('store')->middleware("$msTab:TSMASTERTENANT");
                 Route::get('/{id}/edit', 'edit')->name('edit');
                 Route::get('/{id}/history', 'history')->name('history');
-                Route::put('/{id}', 'update')->name('update');
-                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status');
+                Route::put('/{id}', 'update')->name('update')->middleware("$msTab:TSMASTERTENANT");
+                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status')->middleware("$msTab:TSMASTERTENANT");
             });
 
-            Route::controller(App\Http\Controllers\Tenancy\TsTenantLeaseController::class)->prefix('tenants/{id}')->name('tenants.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(App\Http\Controllers\Tenancy\TsTenantLeaseController::class)->prefix('tenants/{id}')->name('tenants.')->group(function () use ($msTab) {
                 Route::get('/lease', 'show')->name('lease');
-                Route::post('/documents', 'upload')->name('documents.upload');
+                Route::post('/documents', 'upload')->name('documents.upload')->middleware("$msTab:TSMASTERTENANT");
                 Route::get('/documents/{eid}', 'file')->name('documents.file');
-                Route::delete('/documents/{eid}', 'destroyDoc')->name('documents.destroy');
+                Route::delete('/documents/{eid}', 'destroyDoc')->name('documents.destroy')->middleware("$msTab:TSMASTERTENANT");
             });
 
-            Route::controller(App\Http\Controllers\Tenancy\TsTenantCorrespondentController::class)->prefix('tenants/{id}/correspondents')->name('tenants.correspondents.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(App\Http\Controllers\Tenancy\TsTenantCorrespondentController::class)->prefix('tenants/{id}/correspondents')->name('tenants.correspondents.')->group(function () use ($msTab) {
                 Route::get('/', 'index')->name('index');
-                Route::post('/', 'store')->name('store');
-                Route::put('/{correspondentId}', 'update')->name('update');
-                Route::delete('/{correspondentId}', 'destroy')->name('destroy');
+                Route::post('/', 'store')->name('store')->middleware("$msTab:TSMASTERTENANT");
+                Route::put('/{correspondentId}', 'update')->name('update')->middleware("$msTab:TSMASTERTENANT");
+                Route::delete('/{correspondentId}', 'destroy')->name('destroy')->middleware("$msTab:TSMASTERTENANT");
             });
 
-            Route::controller(App\Http\Controllers\Tenancy\TsTenantBlastController::class)->prefix('email-blasts')->name('email-blasts.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(App\Http\Controllers\Tenancy\TsTenantBlastController::class)->prefix('email-blasts')->name('email-blasts.')->group(function () use ($msTab) {
                 Route::get('/', 'index')->name('index');
                 Route::get('/recipients', 'recipients')->name('recipients');
                 Route::post('/', 'store')->name('store');
@@ -2139,7 +2142,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('/{id}/retry', 'retry')->whereNumber('id')->name('retry');
             });
 
-            Route::controller(App\Http\Controllers\Tenancy\TsTenantWarningController::class)->prefix('tenant-warnings')->name('tenant-warnings.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(App\Http\Controllers\Tenancy\TsTenantWarningController::class)->prefix('tenant-warnings')->name('tenant-warnings.')->group(function () use ($msTab) {
                 Route::get('/json', 'json')->name('json');
                 Route::get('/{id}', 'show')->name('show');
                 Route::post('/{id}/warn', 'warn')->name('warn');
@@ -2147,12 +2150,12 @@ Route::middleware(['auth'])->group(function () {
                 Route::put('/{id}/documents', 'documents')->name('documents');
             });
 
-            Route::controller(TsUserTenantController::class)->prefix('user-tenants')->name('user-tenants.')->group(function () {
+            Route::middleware("$msTab:tab")->controller(TsUserTenantController::class)->prefix('user-tenants')->name('user-tenants.')->group(function () use ($msTab) {
                 Route::get('/json', 'json')->name('json');
-                Route::post('/', 'store')->name('store');
+                Route::post('/', 'store')->name('store')->middleware("$msTab:TSUSERTENANT,TSUSERTENANTFO");
                 Route::get('/{id}/edit', 'edit')->name('edit');
-                Route::put('/{id}', 'update')->name('update');
-                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status');
+                Route::put('/{id}', 'update')->name('update')->middleware("$msTab:TSUSERTENANT,TSUSERTENANTFO");
+                Route::put('/{id}/toggle-status', 'toggleStatus')->name('toggle-status')->middleware("$msTab:TSUSERTENANT,TSUSERTENANTFO");
             });
         });
 

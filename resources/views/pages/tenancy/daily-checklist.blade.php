@@ -32,6 +32,7 @@
 
         <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
             <x-ts-list-header title="Daily Checklist" hint="Checklist harian Tenant Relation: buat, update status, ubah atau batalkan" icon="fa-list-check">
+                <x-ts-all-list />
                 <x-ts-filter icon="fa-calendar" class="w-40">
                     <select x-model="f.year" @change="reload()" class="ts-s2" title="Year">
                         <option value="">All Years</option>
@@ -518,7 +519,7 @@
                     { key: 'P', icon: 'fa-hourglass-half', on: 'border-yellow-400 bg-yellow-50 text-yellow-700 ring-4 ring-yellow-100 dark:bg-yellow-500/10 dark:text-yellow-300 dark:ring-yellow-500/10', dot: 'bg-yellow-500 text-white', idle: 'bg-yellow-50 text-yellow-600 dark:bg-yellow-500/10' },
                     { key: 'D', icon: 'fa-check', on: 'border-green-500 bg-green-50 text-green-700 ring-4 ring-green-100 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/10', dot: 'bg-green-600 text-white', idle: 'bg-green-50 text-green-600 dark:bg-green-500/10' },
                 ],
-                f: { status: 'P', year: '', siteid: '', floorid: '' },
+                f: { allsites: '', tenantid: '', status: 'P', year: '', siteid: '', floorid: '' },
                 counts: {}, detail: null, ask: null, askTo: '', note: '', err: '', busy: false,
                 formOpen: false, form: blank(), formErr: '',
                 tab: 'activity', files: [], fileErr: '', dragging: false, uploading: false,

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Vinkla\Hashids\Facades\Hashids;
 
-/** Checker TS: scan the QR on a SIK / SIMKB / SIA permit PDF and log Check In / Out at Posko FCC / Security. */
+/** Checker TS: scan the QR on a SIK / SIMKB / SIA / Fit Out permit and log Check In / Out at Posko FCC / Security. */
 class TenantSupportCheckerController extends Controller
 {
     use Traits\UploadsToGcs;
@@ -34,11 +34,18 @@ class TenantSupportCheckerController extends Controller
         return "att-wps/{$att->siteid}/" . self::MEDIA_DOCTYPE . "/{$att->period}/{$att->refnbr}/{$att->filename}";
     }
 
+    /** SIKFO / SIMBFO / SIKBFO are the Fit Out permits: own tables, same columns as SIK / SIMKB. */
     private const TYPES = [
-        'SIK'   => ['table' => 'viewtrsik',   'nbr' => 'siknbr',   'route' => 'tenantsupport.sik.verify'],
-        'SIMKB' => ['table' => 'viewtrsimkb', 'nbr' => 'simkbnbr', 'route' => 'tenantsupport.simkb.verify'],
-        'SIA'   => ['table' => 'viewtrsia',   'nbr' => 'sianbr',   'route' => 'tenantsupport.sia.verify'],
+        'SIK'    => ['table' => 'viewtrsik',    'nbr' => 'siknbr',   'date' => 'sikdate'],
+        'SIMKB'  => ['table' => 'viewtrsimkb',  'nbr' => 'simkbnbr', 'date' => 'simkbdate'],
+        'SIA'    => ['table' => 'viewtrsia',    'nbr' => 'sianbr',   'date' => 'siadate'],
+        'SIKFO'  => ['table' => 'viewtrsikfo',  'nbr' => 'siknbr',   'date' => 'sikdate'],
+        'SIMBFO' => ['table' => 'viewtrsimbfo', 'nbr' => 'simkbnbr', 'date' => 'simkbdate'],
+        'SIKBFO' => ['table' => 'viewtrsikbfo', 'nbr' => 'simkbnbr', 'date' => 'simkbdate'],
     ];
+
+    /** The WPS tenant app's own links: /show{sik|simkb|sia}/{key}, a Fit Out key carries a prefix. */
+    private const WPS_LINKS = ['sik/' => 'SIK', 'sik/fo-' => 'SIKFO', 'simkb/' => 'SIMKB', 'simkb/in-' => 'SIMBFO', 'simkb/out-' => 'SIKBFO', 'sia/' => 'SIA'];
 
     /** Posts a Check In / Out is made at; each scan is stored with its post. */
     public const POSTS = ['POSKO' => 'Posko FCC', 'SECURITY' => 'Security'];
@@ -83,30 +90,38 @@ class TenantSupportCheckerController extends Controller
 
         return view('pages.tenancy.checker', [
             'posts' => collect($this->allowedPosts())->mapWithKeys(fn ($p) => [$p => self::POSTS[$p]])->all(),
-            'sites' => DB::connection('mysql5')->table('mssite')->orderBy('siteid')->get(['siteid', 'sitename']),
+            'sites' => DB::connection('mysql5')->table('mssite')->orderBy('siteid')
+                ->when(\App\Support\TenantRelationScope::filterSiteIds() !== null, fn ($q) => $q->whereIn('siteid', \App\Support\TenantRelationScope::filterSiteIds()))
+                ->get(['siteid', 'sitename']),
         ]);
     }
 
-    /** Completed SIK + SIMKB + SIA (all tenants), with each permit's current check state. */
+    /** Completed permits of every type (all tenants), with each permit's current check state. */
     public function listing(Request $request)
     {
         $this->authorizeChecker();
 
         $db = DB::connection('mysql5');
-        $sel = fn ($tbl, $type, $nbr, $date) => $db->table($tbl)->where('status', 'C')->selectRaw(
-            "'{$type}' as type, id, tenantid, {$nbr} as number, {$date} as permit_date, siteid, sitename, companyname, storename, requestname, startdate, enddate, coalesce(extendenddate, enddate) as end_date");
-        $q = $sel('viewtrsik', 'SIK', 'siknbr', 'sikdate')->unionAll($sel('viewtrsimkb', 'SIMKB', 'simkbnbr', 'simkbdate'))->unionAll($sel('viewtrsia', 'SIA', 'sianbr', 'siadate'));
+        $q = null;
+        foreach (self::TYPES as $type => $t) {
+            $sel = $db->table($t['table'])->where('status', 'C')->selectRaw(
+                "'{$type}' as type, id, tenantid, {$t['nbr']} as number, {$t['date']} as permit_date, siteid, sitename, companyname, storename, requestname, startdate, enddate, coalesce(extendenddate, enddate) as end_date");
+            $q = $q ? $q->unionAll($sel) : $sel;
+        }
         $u = $db->query()->fromSub($q, 'u');
+        // own company sites only; the admin's "All List" lifts it
+        if (($own = \App\Support\TenantRelationScope::listSiteIds()) !== null) $u->whereIn('siteid', $own ?: ['']);
+        if ($request->filled('tenantid')) $u->where('tenantid', $request->tenantid);
 
         $years = (clone $u)->selectRaw('distinct year(permit_date) y')->orderByDesc('y')->pluck('y')->map(fn ($y) => (int) $y)->all();
         $cur = (int) now('Asia/Jakarta')->year;
         if (! in_array($cur, $years)) array_unshift($years, $cur);
 
         if ($request->filled('year')) $u->whereBetween('permit_date', [$request->year . '-01-01 00:00:00', $request->year . '-12-31 23:59:59']);
-        if (in_array($request->type, ['SIK', 'SIMKB', 'SIA'])) $u->where('type', $request->type);
+        if (in_array($request->type, array_keys(self::TYPES), true)) $u->where('type', $request->type);
         if ($request->filled('siteid')) $u->where('siteid', $request->siteid);
         if ($request->boolean('today')) { $d = now('Asia/Jakarta')->toDateString(); $u->where('startdate', '<=', $d)->where('end_date', '>=', $d); }
-        if ($request->filled('search')) {
+        if (is_string($request->search) && $request->filled('search')) {
             $t = '%' . trim($request->search) . '%';
             $u->where(fn ($w) => $w->where('number', 'like', $t)->orWhere('storename', 'like', $t)->orWhere('companyname', 'like', $t)->orWhere('requestname', 'like', $t));
         }
@@ -304,9 +319,9 @@ class TenantSupportCheckerController extends Controller
         if (! $tenantId) return null;
         try {
             $db = DB::connection('mysql5');
-            $t  = $db->table('mstenant')->where('tenantid', $tenantId)->where('is_warned', 1)->first(['id', 'storename', 'warning_reason']);
+            $t  = $db->table('mstenant')->where('tenantid', $tenantId)->where('is_warned', 1)->first(['tenantid', 'warning_reason']);
             if (! $t) return null;
-            $w = $db->table('trtenantwarning')->where('tenantid', $t->id)->where('status', 'A')->orderByDesc('id')->first();
+            $w = $db->table('trtenantwarning')->where('tenantid', $t->tenantid)->where('status', 'A')->orderByDesc('id')->first();
 
             return [
                 'reason' => $t->warning_reason ?: ($w->reason ?? null) ?: 'This tenant is under warning.',
@@ -508,17 +523,18 @@ class TenantSupportCheckerController extends Controller
         $code = trim((string) $request->input('code'));
 
         // QR from the WPS tenant app: its own detail link, hashed with the WPS salt (no signature; checker is already authorised)
-        if (preg_match('#/show(sik|simkb|sia)/([A-Za-z0-9]+)#i', $code, $m)) {
+        if (preg_match('#/show((?:sik|simkb|sia)/(?:fo-|in-|out-)?)([A-Za-z0-9]+)(?![A-Za-z0-9-])#i', $code, $m)) {
             $salt = config('services.wps.hashids_salt');
             if (! $salt) return 'WPS QR links are not configured (WPS_HASHIDS_SALT).';
-            $type = strtoupper($m[1]);
+            $type = self::WPS_LINKS[strtolower($m[1])] ?? null;
+            if (! $type) return 'Not a permit QR code.';
             $id   = (new \Hashids\Hashids($salt, (int) config('services.wps.hashids_length')))->decode($m[2])[0] ?? null;
             $row  = $id ? DB::connection('mysql5')->table(self::TYPES[$type]['table'])->where('id', $id)->first() : null;
 
             return $row ? ['type' => $type, 'row' => $row] : 'Permit not found.';
         }
 
-        if ($code === '' || ! preg_match('#/verify/tenant-(sik|simkb|sia)/([A-Za-z0-9]+)#i', $code, $m)) {
+        if ($code === '' || ! preg_match('#/verify/tenant-(sikfo|simbfo|sikbfo|sik|simkb|sia)/([A-Za-z0-9]+)#i', $code, $m)) {
             return 'Not a permit QR code.';
         }
         if (! URL::hasValidSignature(Request::create($code))) return 'Invalid or tampered QR code.';

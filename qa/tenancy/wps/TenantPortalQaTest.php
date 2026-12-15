@@ -46,6 +46,53 @@ class TenantPortalQaTest extends TestCase
 
     // ------------------------------------------------------------------ helpers
 
+    /**
+     * WPS's phpunit.xml forces an in-memory SQLite database so RefreshDatabase tests can't wipe a real one.
+     * This test never migrates or truncates and needs the real TEST database, so it takes the name from .env itself.
+     */
+    public function createApplication()
+    {
+        $app = parent::createApplication();
+        $env = \Dotenv\Dotenv::parse((string) file_get_contents($app->basePath('.env')));
+        $database = $env['DB_DATABASE'] ?? '';
+        if (! str_ends_with($database, 'test')) {
+            throw new \RuntimeException("QA refuses to run: WPS .env points at '{$database}', not a test database.");
+        }
+        $app['config']->set('database.default', $env['DB_CONNECTION'] ?? 'mysql');
+        $app['config']->set('database.connections.mysql.database', $database);
+        $app['db']->purge('mysql');
+
+        return $app;
+    }
+
+    private ?string $oldHash = null;
+
+    /** The QA account's password may have been changed by hand: set the QA one for the test, restore it in tearDown. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $row = DB::table('user')->where('username', self::USERNAME)->first();
+        if ($row && ! \Illuminate\Support\Facades\Hash::check(self::PASSWORD, $row->password)) {
+            $this->oldHash = $row->password;
+            DB::table('user')->where('id', $row->id)->update(['password' => bcrypt(self::PASSWORD)]);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->oldHash !== null) {
+            DB::table('user')->where('username', self::USERNAME)->update(['password' => $this->oldHash]);
+            $this->oldHash = null;
+        }
+        parent::tearDown();
+    }
+
+    /** First active work hour of the doctype for the QA site (the ids change when the master data is edited). */
+    private function workHourId(string $doctype): int
+    {
+        return (int) DB::table('msworkhour')->where('siteid', self::SITE)->where('doctype', $doctype)->where('status', 'A')->orderBy('id')->value('id');
+    }
+
     private function tenantUser(): User
     {
         $u = User::where('username', self::USERNAME)->first();
@@ -79,7 +126,7 @@ class TenantPortalQaTest extends TestCase
         return array_merge([
             'siteid' => self::SITE, 'departmentid' => 'TENANTRELATION', 'locationid' => 1, 'tenantid' => self::TENANT_CODE,
             'requestname' => 'QA Tenant', 'requestpenanggungjawab' => 'x', 'requestphone' => '0', 'requestalamat' => 'QA',
-            'requestemail' => self::EMAIL, 'startdate' => $this->future(1), 'enddate' => $this->future(3), 'workhourid' => 2,
+            'requestemail' => self::EMAIL, 'startdate' => $this->future(1), 'enddate' => $this->future(3), 'workhourid' => $this->workHourId('SIK'),
             'workdescription' => 'Pekerjaan ' . self::$tag, 'workerdescription' => '2 orang',
         ], $over);
     }
@@ -101,7 +148,7 @@ class TenantPortalQaTest extends TestCase
         return array_merge([
             'siteid' => self::SITE, 'departmentid' => 'TENANTRELATION', 'locationid' => 1, 'tenantid' => self::TENANT_CODE,
             'requestname' => 'QA Tenant', 'requestpenanggungjawab' => 'x', 'requestphone' => '0', 'requestemail' => self::EMAIL, 'requestalamat' => 'QA',
-            'simkbtypeid' => 'Masuk', 'startdate' => $this->future(1), 'enddate' => $this->future(2), 'workhourid' => 6, 'gateid' => 'B3CL',
+            'simkbtypeid' => 'Masuk', 'startdate' => $this->future(1), 'enddate' => $this->future(2), 'workhourid' => $this->workHourId('SIMKB'), 'gateid' => 'B3CL',
             'workdescription' => 'Barang masuk ' . self::$tag, 'workerdescription' => '2 orang',
         ], $over);
     }

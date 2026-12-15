@@ -35,10 +35,10 @@ class TsTenantViolation extends Model
     }
 
     /** Active entries the user may see: the user's own, plus those of tenants on the user's sites. */
-    public function scopeVisibleTo(Builder $query, ?User $user = null): Builder
+    public function scopeVisibleTo(Builder $query, ?User $user = null, bool $mineOnly = false): Builder
     {
         $user ??= Auth::user();
-        $sites = TenantRelationScope::siteIds($user);
+        $sites = $mineOnly ? TenantRelationScope::companySiteIds($user) : TenantRelationScope::siteIds($user);
 
         return $query->where($this->qualifyColumn('status'), 'A')->when($sites !== null, fn ($q) => $q->where(fn ($w) => $w
             ->where($this->qualifyColumn('created_user'), $user->username)

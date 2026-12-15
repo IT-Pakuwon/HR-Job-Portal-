@@ -1605,8 +1605,12 @@
                 });
             });
 
+            let isSubmitting = false;
+
             $('#rfpnonpurchForm').on('submit', function (e) {
                 e.preventDefault();
+
+                if (isSubmitting) return;
 
                 const type = $('#rfpnonpurchase_type').val();
 
@@ -1623,6 +1627,7 @@
                 if (!validateDetails()) return;
                 // if (!validateAttachments()) return;
 
+                isSubmitting = true;
                 $('#submitBtn').prop('disabled', true);
                 $('#btnText').text('Processing...');
                 showOverlay('Submitting');
@@ -1658,7 +1663,9 @@
                         toastr.error('Terjadi kesalahan.');
                     }
                 })
-                .always(function () {
+                // unlock only on failure: on success the page is still redirecting
+                .fail(function () {
+                    isSubmitting = false;
                     $('#submitBtn').prop('disabled', false);
                     $('#btnText').text('Update Document');
                     hideOverlay();

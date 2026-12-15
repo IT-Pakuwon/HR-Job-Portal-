@@ -22,6 +22,7 @@
         <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
 
             <x-ts-list-header title="SIA Request" hint="Event permit requests from tenants and their approval" icon="fa-champagne-glasses">
+                <x-ts-all-list />
                 <x-ts-filter icon="fa-calendar" class="w-40">
                     <select x-model="f.year" @change="reload()" class="ts-s2" title="SIA year">
                         <option value="">All Years</option>
@@ -342,7 +343,7 @@
             return {
                 counts: {}, detail: null, eid: null,
                 showChat: false, chatText: '', actionMode: null, actionNotes: '', actionError: '', busy: false,
-                f: { siteid: '', status: 'P', year: '{{ now()->year }}' },
+                f: { allsites: '', tenantid: '', siteid: '', status: 'P', year: '{{ now()->year }}' },
 
                 init() {
                     const self = this;

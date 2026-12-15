@@ -92,6 +92,38 @@ class TenantRelationScope
         return $sites;
     }
 
+    /** "All List" of the Tenancy Support lists: admin only, every site / company. */
+    public static function allListRequested(): bool
+    {
+        return (bool) Auth::user()?->isPrimaryAdmin() && request()->boolean('allsites');
+    }
+
+    /** The admin on "My List": narrow the (otherwise unrestricted) list to their own companies. */
+    public static function adminMyList(): bool
+    {
+        return (bool) Auth::user()?->isPrimaryAdmin() && ! request()->boolean('allsites');
+    }
+
+    /**
+     * Sites of a permit / checker list: the user's own companies; null = every site (admin on "All List").
+     *
+     * @return string[]|null
+     */
+    public static function listSiteIds(): ?array
+    {
+        return self::allListRequested() ? null : self::companySiteIds();
+    }
+
+    /**
+     * Options of the Site filter: every site for the admin (All List needs them), own company sites otherwise.
+     *
+     * @return string[]|null
+     */
+    public static function filterSiteIds(): ?array
+    {
+        return Auth::user()?->isPrimaryAdmin() ? null : self::companySiteIds();
+    }
+
     public static function allows(?string $siteid): bool
     {
         $ids = self::siteIds();

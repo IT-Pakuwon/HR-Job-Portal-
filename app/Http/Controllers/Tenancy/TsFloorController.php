@@ -116,7 +116,7 @@ class TsFloorController extends Controller
     public function toggleStatus($id)
     {
         $floor = TsFloor::findOrFail($id);
-        $newStatus = request('status'); // A / X
+        $newStatus = request()->validate(['status' => 'required|in:A,X'])['status'];
 
         $floor->update([
             'status'              => $newStatus,

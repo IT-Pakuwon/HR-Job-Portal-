@@ -187,7 +187,8 @@ class BackofficeQaTest extends TestCase
     {
         foreach ([['SIK', 'tenantsupport.sik.data'], ['SIA', 'tenantsupport.sia.data'], ['SIMKB', 'tenantsupport.simkb.data']] as [$type, $route]) {
             $d = $this->pendingDoc($type);
-            $r = $this->asAdmin()->getJson(route($route, ['search' => $d['nbr'], 'status' => 'ALL']));
+            // allsites = the admin's "All List"; "My List" only holds the admin's own companies
+            $r = $this->asAdmin()->getJson(route($route, ['search' => $d['nbr'], 'status' => 'ALL', 'allsites' => 1]));
             $r->assertOk();
             $this->assertStringContainsString($d['nbr'], json_encode($r->json()), "{$type} {$d['nbr']} created by the tenant is not in the back-office list.");
         }

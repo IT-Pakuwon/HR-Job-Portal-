@@ -26,10 +26,10 @@ class TsDailyChecklist extends Model
     public const WORKING = ['O', 'P', 'D'];
 
     /** The user's own entries, plus those of the user's sites. Admins see everything. */
-    public function scopeVisibleTo(Builder $query, ?User $user = null): Builder
+    public function scopeVisibleTo(Builder $query, ?User $user = null, bool $mineOnly = false): Builder
     {
         $user ??= Auth::user();
-        $sites = TenantRelationScope::siteIds($user);
+        $sites = $mineOnly ? TenantRelationScope::companySiteIds($user) : TenantRelationScope::siteIds($user);
 
         return $query->when($sites !== null, fn ($q) => $q->where(function ($w) use ($sites, $user) {
             $w->where($this->qualifyColumn('created_user'), $user->username);

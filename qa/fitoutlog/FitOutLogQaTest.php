@@ -995,7 +995,7 @@ class FitOutLogQaTest extends TestCase
         $this->actingAs($this->admin())->get(route('tenantsupport.fitoutreport'))->assertOk()->assertSee('Report Detail FO');
         $this->actingAs($this->user(self::PLAIN_USER))->get(route('tenantsupport.fitoutreport'))->assertForbidden();
         $this->withRole(self::PIC_USER, 'ACCESSFITOUT');
-        $this->actingAs($this->user(self::PIC_USER))->getJson(route('tenantsupport.fitoutreport.options'))->assertForbidden(); // PIC role has no access to this report
+        $this->actingAs($this->user(self::PIC_USER))->getJson(route('tenantsupport.fitoutreport.options'))->assertOk(); // PIC role: only the sites of the user's companies
         $o = $this->actingAs($this->admin())->getJson(route('tenantsupport.fitoutreport.options'))->assertOk()->json();
         $kk = collect($o['malls'])->firstWhere('id', 'KK');
         $this->assertNotNull($kk);
@@ -1091,27 +1091,12 @@ class FitOutLogQaTest extends TestCase
         $this->weekly(['type' => 'G', 'site' => 'KK', 'date' => '11-12-2026'])->assertStatus(422);
     }
 
-    public function test_saving_makes_versions_and_an_old_version_stays_as_it_was(): void
+    // Save was removed (20261214): saved versions are only read, the preview always follows the data
+    public function test_an_unknown_saved_version_is_not_found(): void
     {
-        $this->seedWeek();
         $q = ['type' => 'G', 'site' => 'KK', 'date' => '2026-12-11'];
-        $p = $this->weekly($q)->json();
-        $this->assertNull($p['saved_version']);
-        $this->assertSame(1, $p['next_version']);
-        $this->actingAs($this->admin())->postJson(route('tenantsupport.fitoutreport.save'), $q)->assertOk()->assertJson(['version' => 1]);
-        // the data changes after v1 was saved
-        $rid = collect($this->show()->json('reports'))->firstWhere('date', '2026-12-10')['id'];
-        $this->actingAs($this->admin())->post(route('tenantsupport.dailyreport.update', [$this->eid(), $rid]), ['progress' => 80, 'photos' => [$this->photo()]], ['Accept' => 'application/json'])->assertOk();
-        $this->actingAs($this->admin())->postJson(route('tenantsupport.fitoutreport.save'), $q)->assertOk()->assertJson(['version' => 2]);
-        $v1 = $this->weekly($q + ['v' => 1])->json();
-        $v2 = $this->weekly($q + ['v' => 2])->json();
-        $this->assertSame(1, $v1['saved_version']);
-        $this->assertSame(60, collect($v1['data']['rows'])->firstWhere('unit', self::UNIT)['akhir'], 'v1 is the report as it was saved');
-        $this->assertSame(80, collect($v2['data']['rows'])->firstWhere('unit', self::UNIT)['akhir']);
-        $this->assertSame([2, 1], array_column($this->weekly($q)->json('versions'), 'v'));
-        $this->weekly($q + ['v' => 9])->assertNotFound();
-        // another scope has its own numbering
-        $this->assertSame(1, $this->actingAs($this->admin())->postJson(route('tenantsupport.fitoutreport.save'), ['type' => 'T', 'site' => 'KK', 'date' => '2026-12-11', 'scope' => $this->eid()])->json('version'));
+        $this->assertNull($this->weekly($q)->assertOk()->json('saved_version'));
+        $this->weekly($q + ['v' => 999])->assertNotFound();
     }
 
     public function test_weekly_export_pdf_and_excel_for_each_view(): void

@@ -52,7 +52,7 @@ class TsTenantActivityController extends Controller
         return view('pages.tenancy.activity-log', [
             // retired types and floors stay in the list so older entries still show theirs
             'types'       => TsCategory::query()->where('type', TsTenantActivity::TYPE_CATEGORY)->orderBy('name')->get(['id', 'name', 'status']),
-            'sites'       => \App\Models\Tenancy\TsSite::query()->whereIn('siteid', $this->ownSiteIds())->orderBy('sitename')->get(['siteid', 'sitename']),
+            'sites'       => \App\Models\Tenancy\TsSite::query()->when(\App\Support\TenantRelationScope::filterSiteIds() !== null, fn ($q) => $q->whereIn('siteid', $this->ownSiteIds()))->orderBy('sitename')->get(['siteid', 'sitename']),
             'floors'      => TsFloor::query()->orderBy('order')->orderBy('id')->get(['id', 'floor', 'status']),
             'chargeable'  => TsTenantActivity::CHARGEABLE,
             'chargeTypes' => TsTenantActivity::CHARGE_TYPES,
@@ -63,7 +63,7 @@ class TsTenantActivityController extends Controller
     public function tenantSearch(Request $request)
     {
         $this->authorizeLog();
-        [$results, $more] = $this->searchTenants(trim((string) $request->query('q')), max(1, (int) $request->query('page', 1)));
+        [$results, $more] = $this->searchTenants($this->searchTerm($request), max(1, (int) $request->query('page', 1)));
 
         return response()->json(['results' => $results, 'pagination' => ['more' => $more]]);
     }
@@ -151,9 +151,12 @@ class TsTenantActivityController extends Controller
     public function data(Request $request)
     {
         $this->authorizeLog();
-        $request->validate(['typeid' => 'nullable|integer', 'floorid' => 'nullable|integer', 'siteid' => 'nullable|string|max:5']);
+        $request->validate(['typeid' => 'nullable|integer', 'floorid' => 'nullable|integer', 'siteid' => 'nullable|string|max:5', 'search' => 'nullable|string|max:200', 'status' => 'nullable|string', 'tenantid' => 'nullable|string']);
 
-        $q = $this->base();
+        $q = $this->base()->when(\App\Support\TenantRelationScope::adminMyList(), fn ($q) => $q->visibleTo(null, true));
+        if ($request->filled('tenantid')) {
+            $q->where('tr_tenantactivity.tenantid', $request->tenantid);
+        }
         if ($request->filled('typeid')) {
             $q->where('tr_tenantactivity.activitytypeid', (int) $request->typeid);
         }
