@@ -37,7 +37,7 @@
                     @endforeach
                 </tr>
             @empty
-                <tr><td colspan="11" style="text-align:center">No data</td></tr>
+                <tr><td colspan="12" style="text-align:center">No data</td></tr>
             @endforelse
         </tbody>
     </table>

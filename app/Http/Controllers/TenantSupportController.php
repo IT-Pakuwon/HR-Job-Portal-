@@ -240,7 +240,7 @@ class TenantSupportController extends Controller
         $depts = $this->sikDb()->table('msdepartment')->where('status', 'A')->selectRaw('departmentid, min(departmentname) as departmentname')->groupBy('departmentid');
 
         return $this->sikDb()->table('user as u')->leftJoinSub($depts, 'd', 'd.departmentid', '=', 'u.departmentid')
-            ->where('u.status', 'A')->whereIn('u.usertype', ['SUPERADMIN', 'ADMIN', 'USER'])->where('u.is_admin', '!=', 0)
+            ->where('u.status', 'A')->whereIn('u.usertype', ['SUPERADMIN', 'TENANTRELATION', 'USER'])->where('u.is_admin', '!=', 0)
             // Active users whose own site is this SIK's site (not just people who have access to it).
             ->where('u.siteid', $sik->siteid)
             ->orderByRaw('(u.departmentid = ?) desc', [$sik->departmentid])->orderByRaw("coalesce(d.departmentname, u.departmentid, 'zzz')")->orderBy('u.name')

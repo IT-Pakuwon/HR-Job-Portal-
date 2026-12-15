@@ -255,6 +255,30 @@ class TsUserController extends Controller
             ->select('username');
     }
 
+    /** Department group (ms_department.department_fin_id) a copied type must belong to. */
+    private const TYPE_DEPT_GROUP = ['TENANTRELATION' => 'TENANTRELATION', 'FITOUT' => 'FITOUT'];
+
+    /**
+     * Narrow a ms_user query to who may be copied as this type:
+     *  - TENANTRELATION (Tenant Relation) / FITOUT: users in a department of that group (ms_user_dept or ms_user.department_id)
+     *  - SUPERADMIN: holders of ACCESSTS
+     *  - USER: any active ms_user
+     */
+    private function limitCopyScope($query, ?string $usertype)
+    {
+        $group = self::TYPE_DEPT_GROUP[$usertype] ?? null;
+        if ($group) {
+            $depts = DB::connection('pgsql2')->table('ms_department')->where('department_fin_id', $group)->where('status', 'A')->select('department_id');
+
+            return $query->where(fn ($w) => $w
+                ->whereIn('department_id', $depts)
+                ->orWhereIn('username', DB::connection('pgsql2')->table('ms_user_dept')
+                    ->where('status', 'A')->whereNull('deleted_at')->whereIn('department_id', $depts)->select('username')));
+        }
+
+        return $usertype === 'USER' ? $query : $query->whereIn('username', $this->accessTsUsernames());
+    }
+
     /**
      * Active ms_user (pgsql2, the people who log in to this app) that have no tenancy user yet.
      * Matched by username, case-insensitive. Optional ?q= searches name/username/email.
@@ -268,7 +292,7 @@ class TsUserController extends Controller
         $rows = DB::connection('pgsql2')->table('ms_user')
             ->where('status', 'A')
             ->whereNotNull('username')->where('username', '<>', '')
-            ->when(! in_array($request->query('usertype'), ['USER', 'FITOUT'], true), fn ($query) => $query->whereIn('username', $this->accessTsUsernames()))
+            ->tap(fn ($query) => $this->limitCopyScope($query, $request->query('usertype')))
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%' . mb_strtolower($q) . '%';
                 $query->where(fn ($w) => $w->whereRaw('lower(name) like ?', [$like])
@@ -310,7 +334,7 @@ class TsUserController extends Controller
         $request->validate([
             'usernames'   => 'required|array|min:1|max:500',
             'usernames.*' => 'string|max:50',
-            'usertype'    => 'required|in:SUPERADMIN,ADMIN,USER,FITOUT', // TENANT is managed in tenancy, not copied. Non-USER types need ACCESSTS.
+            'usertype'    => 'required|in:SUPERADMIN,TENANTRELATION,USER,FITOUT', // TENANT is managed in tenancy, not copied. Non-USER types need ACCESSTS.
         ]);
 
         $by = Auth::user()->username ?? 'system';
@@ -325,14 +349,14 @@ class TsUserController extends Controller
 
         $source = DB::connection('pgsql2')->table('ms_user')
             ->whereIn('username', $request->usernames)
-            ->when(! in_array($request->usertype, ['USER', 'FITOUT'], true), fn ($query) => $query->whereIn('username', $this->accessTsUsernames()))
+            ->tap(fn ($query) => $this->limitCopyScope($query, $request->usertype))
             ->where('status', 'A')
             ->get(['username', 'name', 'email', 'phonenumber', 'origin_cpny_id', 'department_id'])
             ->keyBy('username');
 
         foreach (array_unique($request->usernames) as $username) {
             $src = $source[$username] ?? null;
-            if (! $src) { $skipped[] = ['username' => $username, 'reason' => (in_array($request->usertype, ['USER', 'FITOUT'], true) ? 'Not an active ms_user' : 'Not an active ms_user with role ACCESSTS')]; continue; }
+            if (! $src) { $skipped[] = ['username' => $username, 'reason' => (match ($request->usertype) { 'USER' => 'Not an active ms_user', 'TENANTRELATION' => 'Not an active ms_user in a Tenant Relation department', 'FITOUT' => 'Not an active ms_user in a Fit Out department', default => 'Not an active ms_user with role ACCESSTS' })]; continue; }
 
             $email = trim((string) $src->email);
             if ($email === '' || mb_strlen($email) > 50) { $skipped[] = ['username' => $username, 'reason' => 'Missing or too-long email']; continue; }

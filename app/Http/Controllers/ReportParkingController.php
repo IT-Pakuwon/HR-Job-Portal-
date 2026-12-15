@@ -6,6 +6,7 @@ use App\Exports\ParkingDetailExport;
 use App\Models\MsCategory;
 use App\Models\MsCompany;
 use App\Models\MsDepartment;
+use App\Models\MsSite;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -52,7 +53,8 @@ class ReportParkingController extends Controller
             ->editColumn('startdate', fn ($r) => $this->date($r->startdate))
             ->editColumn('enddate', fn ($r) => $this->date($r->enddate))
             ->addColumn('company', fn ($r) => $maps['companies'][$r->cpny_id] ?? '-')
-            ->addColumn('department', fn ($r) => $maps['departments'][$r->department_id] ?? '-')
+            ->addColumn('site', fn ($r) => $maps['sites'][$r->site_id] ?? ($r->site_id ?: '-'))
+            ->addColumn('department',fn ($r) => $maps['departments'][$r->department_id] ?? '-')
             ->addColumn('parking_type_label', fn ($r) => $maps['types'][$r->parking_type] ?? $r->parking_type ?? '-')
             ->addColumn('status_label', fn ($r) => self::STATUS[$r->status] ?? $r->status ?? '-')
             ->orderColumn('parking_regist_date', 'pr.parking_regist_date $1')
@@ -91,6 +93,7 @@ class ReportParkingController extends Controller
                 $this->date($r->parking_regist_date),
                 $r->nama ?: '-',
                 $maps['companies'][$r->cpny_id] ?? '-',
+                $maps['sites'][$r->site_id] ?? ($r->site_id ?: '-'),
                 $maps['departments'][$r->department_id] ?? '-',
                 $r->nopol ?: '-',
                 $r->jenis_kendaraan ?: '-',
@@ -116,6 +119,7 @@ class ReportParkingController extends Controller
                 'pr.docid', 'pr.parking_regist_date',
                 'pd.nama', 'pd.cpny_id', 'pd.department_id', 'pd.nopol', 'pd.jenis_kendaraan',
                 'pd.startdate', 'pd.enddate', 'pd.parking_type', 'pd.status',
+                DB::raw("COALESCE(NULLIF(pd.site_id_parking, ''), pr.site_id_parking) as site_id"),
             ]);
 
         if ($request->year) {
@@ -139,6 +143,7 @@ class ReportParkingController extends Controller
         return [
             'companies' => MsCompany::pluck('cpny_name', 'cpny_id'),
             'departments' => MsDepartment::pluck('department_name', 'department_id'),
+            'sites' => MsSite::pluck('site_name', 'siteid'),
             'types' => MsCategory::where('doctype', 'PKR')->where('type', 'TYPE')->pluck('category_name', 'categoryid'),
         ];
     }

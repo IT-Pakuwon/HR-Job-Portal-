@@ -58,6 +58,7 @@
                             <th>Date</th>
                             <th>Name</th>
                             <th>Company</th>
+                            <th>Site</th>
                             <th>Department</th>
                             <th>Nopol</th>
                             <th>Jenis Kendaraan</th>
@@ -96,6 +97,7 @@
                     { data: 'parking_regist_date' },
                     { data: 'nama', defaultContent: '-' },
                     { data: 'company', orderable: false },
+                    { data: 'site', orderable: false },
                     { data: 'department', orderable: false },
                     { data: 'nopol', defaultContent: '-' },
                     { data: 'jenis_kendaraan', defaultContent: '-' },
