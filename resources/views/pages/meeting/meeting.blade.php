@@ -3,6 +3,8 @@
     <x-event-form-styles />
     <x-it-modal-skin />
     <x-ga-styles />
+    <x-meeting-skin />
+    <x-meeting-popup-styles />
     <style>
         /* =====================================
    🔥 GLOBAL (NO PAGE SCROLL)
@@ -69,125 +71,10 @@
             white-space: normal;
             word-break: break-word;
         }
-
-        /* ---------- custom toolbar (desktop) ---------- */
-        .mt-bar { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-bottom: 14px; }
-        .mt-date { display: flex; align-items: center; gap: 14px; }
-        .mt-date-num { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 16px; background: var(--color-sky-600); color: #fff; line-height: 1; }
-        .mt-date-num b { font-size: 1.5rem; font-weight: 800; }
-        .mt-date-num span { margin-top: 3px; font-size: 0.625rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-        .mt-date-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: #111827; }
-        .mt-date-sub { font-size: 0.75rem; color: #6b7280; }
-
-        .mt-nav, .mt-seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #f3f4f6; }
-        .mt-nav button, .mt-seg button { height: 30px; min-width: 30px; padding: 0 14px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #6b7280; transition: background-color .15s, color .15s; }
-        .mt-nav button { padding: 0 10px; }
-        .mt-nav button:hover, .mt-seg button:hover { color: #111827; }
-        .mt-seg button.is-on { background: #111827; color: #fff; }
-
-        .mt-week { display: flex; gap: 6px; }
-        .mt-day { display: flex; flex-direction: column; align-items: center; width: 52px; padding: 6px 0 5px; border: 1px solid #eef0f3; border-radius: 14px; transition: border-color .15s, transform .15s; }
-        .mt-day:hover { border-color: var(--color-sky-400); transform: translateY(-2px); }
-        .mt-day small { font-size: 0.625rem; font-weight: 600; text-transform: uppercase; color: #9ca3af; }
-        .mt-day b { font-size: 0.9375rem; font-weight: 700; color: #1f2937; }
-        .mt-day i { height: 5px; margin-top: 3px; display: flex; gap: 3px; }
-        .mt-day i u { width: 5px; height: 5px; border-radius: 999px; background: var(--color-sky-500); }
-        .mt-day.is-today b { color: var(--color-sky-600); }
-        .mt-day.is-on { background: var(--color-sky-600); border-color: var(--color-sky-600); }
-        .mt-day.is-on small, .mt-day.is-on b { color: #fff; }
-        .mt-day.is-on i u { background: #fff; }
-
-        .mt-filters { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-        .mt-locs { display: flex; flex-wrap: wrap; gap: 6px; }
-        .mt-loc { padding: 5px 14px; border: 1px solid #e5e7eb; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #4b5563; transition: all .15s; }
-        .mt-loc:hover { border-color: var(--color-sky-400); color: var(--color-sky-700); }
-        .mt-loc.is-on { background: color-mix(in srgb, var(--color-sky-600) 10%, #fff); border-color: var(--color-sky-600); color: var(--color-sky-700); }
-        .mt-stats { display: flex; gap: 14px; font-size: 0.75rem; color: #6b7280; }
-        .mt-stats b { color: #111827; font-weight: 700; }
-        .mt-stats .ok b { color: #059669; }
-
-        @media (max-width: 767px) { .mt-bar { display: none; } }
-
-        /* ---------- event cards ---------- */
-        #calendar .fc-event.mt-ev {
-            background: color-mix(in srgb, var(--mc) 12%, #fff) !important;
-            border: 1px solid color-mix(in srgb, var(--mc) 30%, #fff) !important;
-            border-radius: 12px !important;
-            padding: 5px 8px !important;
-            cursor: pointer;
-            transition: transform .15s ease, box-shadow .15s ease;
-        }
-        #calendar .fc-event.mt-ev:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--mc) 70%, transparent) !important; filter: none; }
-        #calendar .fc-event.mt-ev .fc-event-main { overflow: hidden; padding: 0 !important; color: color-mix(in srgb, var(--mc) 40%, #0f172a) !important; }
-        #calendar .fc-event.mt-ev.mt-past { opacity: .5 !important; }
-        #calendar .fc-event.mt-ev.mt-past:hover { opacity: 1 !important; }
-        /* happening now: filled with the room colour */
-        #calendar .fc-event.mt-ev.mt-live { background: var(--mc) !important; border-color: var(--mc) !important; box-shadow: 0 8px 18px -8px var(--mc) !important; }
-        #calendar .fc-event.mt-ev.mt-live .fc-event-main { color: #fff !important; }
-        #calendar .fc-event.mt-ev.fc-event-mirror { border-style: dashed !important; border-color: var(--mc) !important; }
-
-        .mt-card { display: flex; flex: 1; width: 100%; align-items: center; gap: 8px; min-width: 0; line-height: 1.35; container-type: inline-size; }
-        .mt-av { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: var(--mc); color: #fff; font-size: 0.625rem; font-weight: 700; }
-        .mt-live .mt-av { background: rgba(255, 255, 255, .25); }
-        .mt-body { flex: 1; min-width: 0; }
-        .mt-head { display: flex; align-items: center; gap: 6px; }
-        .mt-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 700; }
-        .mt-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6875rem; font-weight: 500; opacity: .75; }
-        .mt-chip { flex-shrink: 0; padding: 0 7px; border-radius: 999px; background: #fff; color: #334155; font-size: 0.625rem; font-weight: 700; }
-        .mt-now { display: none; flex-shrink: 0; width: 7px; height: 7px; border-radius: 999px; background: #fff; animation: mtPulse 1.6s infinite; }
-        .mt-live .mt-now { display: block; }
-        @keyframes mtPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); } 100% { box-shadow: 0 0 0 7px rgba(255, 255, 255, 0); } }
-        @container (max-width: 110px) { .mt-av, .mt-chip { display: none; } }
-
-        /* ---------- room column: one quiet line per room ---------- */
-        #calendar { --row-height: 48px; }
-        #calendar .fc-datagrid-body .fc-datagrid-cell-frame { display: flex; align-items: center; }
-        #calendar .fc-datagrid-body .fc-datagrid-cell-cushion { flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 !important; }
-        #calendar .fc-datagrid-body .fc-datagrid-cell-main { flex: 1; min-width: 0; }
-        #calendar .fc-datagrid-body td.fc-resource .fc-datagrid-expander { display: none; }
-        .mt-room { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 4px; }
-        .mt-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 999px; }
-        .mt-room-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; font-weight: 500; color: #374151; }
-        .mt-state { flex-shrink: 0; padding: 1px 8px; border-radius: 999px; background: #f3f4f6; font-size: 0.625rem; font-weight: 600; color: #6b7280; }
-        .mt-state:empty { display: none; }
-        .mt-state.busy { background: #fff1f2; color: #e11d48; }
-        .dark .mt-state { background: rgba(255, 255, 255, .08); color: #94a3b8; }
-        .dark .mt-state.busy { background: rgba(225, 29, 72, .2); color: #fda4af; }
-
-        /* location headings */
-        .mt-group { display: inline-flex; align-items: center; gap: 8px; }
-        .mt-group em { font-style: normal; font-weight: 600; letter-spacing: 0; color: #cbd5e1; }
-        #calendar .fc-datagrid-expander { cursor: pointer; }
-        #calendar .fc-resource-group .fc-icon { width: 1em; font-family: inherit !important; font-size: 0.75rem; }
-        #calendar .fc-resource-group .fc-icon-minus-square::before { content: '\25BE'; }
-        #calendar .fc-resource-group .fc-icon-plus-square::before { content: '\25B8'; }
-
-        /* ---------- grid ---------- */
-        #calendar .fc-timeline-lane { border-bottom-width: 1px !important; }
-        #calendar .fc-timeline-slot.fc-timeline-slot-minor { border-color: transparent !important; }
-        #calendar .fc-resource-group.fc-resource-group { height: 30px !important; background: #fafbfc; }
-        #calendar .fc-datagrid-cell.fc-resource-group .fc-datagrid-cell-cushion { padding: 0 8px !important; font-size: 0.6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
-        #calendar .fc-datagrid-header .fc-datagrid-cell-cushion { padding: 0 12px !important; font-size: 0.6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9ca3af; }
-        #calendar .fc-timeline-slot-cushion { font-weight: 700; }
-        #calendar .fc-timeline-now-indicator-line { border-width: 0 0 0 2px; opacity: 1; }
-        #calendar .fc-highlight { background: color-mix(in srgb, var(--color-sky-500) 14%, transparent); }
-
-        .dark .mt-date-title, .dark .mt-stats b, .dark .mt-day b, .dark .mt-room-name { color: #f3f4f6; }
-        .dark .mt-nav, .dark .mt-seg { background: rgba(255, 255, 255, .08); }
-        .dark .mt-nav button:hover, .dark .mt-seg button:hover { color: #fff; }
-        .dark .mt-seg button.is-on { background: var(--color-sky-600); color: #fff; }
-        .dark .mt-day, .dark .mt-loc { border-color: rgba(255, 255, 255, .1); }
-        .dark .mt-loc { color: #cbd5e1; }
-        .dark .mt-loc.is-on { background: color-mix(in srgb, var(--color-sky-600) 25%, #111827); color: #fff; }
-        .dark .mt-day.is-on { border-color: var(--color-sky-600); }
-        .dark #calendar .fc-event.mt-ev { background: color-mix(in srgb, var(--mc) 28%, #111827) !important; border-color: color-mix(in srgb, var(--mc) 45%, #111827) !important; }
-        .dark #calendar .fc-event.mt-ev .fc-event-main { color: color-mix(in srgb, var(--mc) 25%, #fff) !important; }
-        .dark #calendar .fc-event.mt-ev.mt-live { background: var(--mc) !important; }
-        .dark .mt-chip { background: rgba(0, 0, 0, .3); color: #fff; }
-        .dark #calendar .fc-resource-group.fc-resource-group { background: rgba(255, 255, 255, .04); }
-
     </style>
-    <div class="max-w-9xl mx-auto flex h-screen min-h-0 w-full flex-col overflow-hidden p-2">
+    {{-- viewport minus the top bar and <main> padding; body doesn't scroll, so anything taller is unreachable --}}
+    <div class="max-w-9xl mx-auto flex min-h-0 w-full flex-col overflow-hidden p-2"
+        style="height: calc(100dvh - {{ request()->boolean('embed') ? '1rem' : '4.5rem' }})">
         {{-- HEADER --}}
         <div
             class="{{ request()->boolean('embed') ? 'hidden' : '' }} mb-4 shrink-0 rounded-xl border border-gray-200 bg-white px-5 py-3.5 shadow-sm      dark:border-white/10 dark:bg-white/5">
@@ -290,35 +177,7 @@
 
             <div class="fc-skin relative flex flex-1 min-h-0 flex-col overflow-hidden">
 
-                {{-- desktop toolbar; phones keep the week strip --}}
-                <div class="mt-bar">
-                    <div class="mt-date">
-                        <div class="mt-date-num"><b id="mtDayNum"></b><span id="mtDayMonth"></span></div>
-                        <div>
-                            <div class="mt-date-title" id="mtTitle"></div>
-                            <div class="mt-date-sub" id="mtSubtitle"></div>
-                        </div>
-                        <div class="mt-nav">
-                            <button type="button" data-nav="prev" aria-label="Previous">&#8249;</button>
-                            <button type="button" data-nav="today">Today</button>
-                            <button type="button" data-nav="next" aria-label="Next">&#8250;</button>
-                        </div>
-                    </div>
-
-                    <div class="mt-week" id="mtWeek"></div>
-
-                    <div class="mt-seg" id="mtViews">
-                        <button type="button" data-view="resourceTimelineDay">Day</button>
-                        <button type="button" data-view="timeGridWeek">Week</button>
-                        <button type="button" data-view="dayGridMonth">Month</button>
-                        <button type="button" data-view="listWeek">List</button>
-                    </div>
-
-                    <div class="mt-filters">
-                        <div class="mt-locs" id="mtLocs"></div>
-                        <div class="mt-stats" id="mtStats"></div>
-                    </div>
-                </div>
+                <x-meeting-bar />
 
                 <div class="min-h-0 flex-1 overflow-auto rounded-xl">
                     <div id="calendar" class="h-full w-full"></div>
@@ -330,7 +189,7 @@
 
 
         <!-- 🔥 CREATE MODAL -->
-        <div id="schedule-show" class="itm sf-field ev-ts fixed inset-0 z-50 hidden items-center justify-center bg-black/30 p-4">
+        <div id="schedule-show" class="itm mtf sf-field ev-ts fixed inset-0 z-50 hidden items-center justify-center bg-black/30 p-4">
 
             <div class="itm-dialog flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl bg-white shadow-xl dark:bg-gray-900">
                 <div class="overflow-y-auto">
@@ -361,162 +220,108 @@
                             <input type="hidden" name="pm_task_id" value="{{ request('pm_task_id') }}">
                         @endif
 
-                        <div class="space-y-6 px-6 py-5">
+                        <div class="mtf-body">
 
-                            {{-- SECTION: BASIC --}}
-                            <div class="space-y-4">
-
-                                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-
-                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {{-- WHEN & WHERE --}}
+                            <div class="mtf-row">
+                                <span class="mtf-ico"><i class="fa-solid fa-clock"></i></span>
+                                <div class="mtf-fields">
+                                    <div class="mtf-cols">
                                         <div>
-                                            <label class="req text-xs text-gray-500 dark:text-gray-400">Start</label>
-                                            <input type="text" id="start_datetime" name="start_datetime"
-                                                class="mt-1 w-full rounded-md border px-3 py-2 text-sm" required>
+                                            <label class="req">Start</label>
+                                            <input type="text" id="start_datetime" name="start_datetime" class="w-full" required>
                                         </div>
-
                                         <div>
-                                            <label class="req text-xs text-gray-500 dark:text-gray-400">End</label>
-                                            <input type="text" id="end_datetime" name="end_datetime"
-                                                class="mt-1 w-full rounded-md border px-3 py-2 text-sm" required>
+                                            <label class="req">End</label>
+                                            <input type="text" id="end_datetime" name="end_datetime" class="w-full" required>
                                         </div>
-
                                     </div>
-
-                                    {{-- ROOM --}}
-                                    {{-- ROOM --}}
+                                    <span class="mtf-when" id="mtfWhen"></span>
                                     <div>
-                                        <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Room
-                                        </label>
-
-                                        <select id="room_id" name="room_id"
-                                            class="mt-1 w-full rounded-md border px-3 py-2 text-sm" required>
-
+                                        <label class="req">Room</label>
+                                        <select id="room_id" name="room_id" class="w-full" required>
                                             @foreach ($rooms->whereIn('room_id', $allowedRoomIds) as $room)
                                                 <option value="{{ $room->room_id }}">
                                                     {{ $room->room_name }}
                                                 </option>
                                             @endforeach
-
                                         </select>
                                     </div>
                                 </div>
-
-                                {{-- TITLE --}}
-                                <div>
-                                    <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                        Title
-                                    </label>
-                                    <input type="text" id="title" name="title" required
-                                        placeholder="Meeting title..."
-                                        class="mt-1 w-full rounded-md border border-gray-200 bg-transparent px-3 py-2 text-sm focus:ring-1 focus:ring-gray-300 dark:border-gray-700">
-                                </div>
-
-                                {{-- DESCRIPTION --}}
-                                <div>
-                                    <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                        Description
-                                    </label>
-                                    <textarea id="descr" name="descr" rows="3" required placeholder="Write a short description..."
-                                        class="mt-1 w-full rounded-md border border-gray-200 bg-transparent px-3 py-2 text-sm focus:ring-1 focus:ring-gray-300 dark:border-gray-700"></textarea>
-                                </div>
-
                             </div>
 
-                            {{-- SECTION: DETAILS --}}
-                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-
-                                {{-- ACCESSORIES --}}
-                                <div>
-                                    <label class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                                        Accessories
-                                    </label>
-                                    <select id="acc_id" name="acc_id[]" multiple
-                                        class="meeting-multi mt-1 w-full rounded-md border border-gray-200 bg-transparent px-3 py-2 text-sm dark:border-gray-700">
-                                    </select>
-                                </div>
-
-                                {{-- PARTICIPANT --}}
-                                <div>
-                                    <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                        Participants
-                                    </label>
-                                    <input type="number" id="participant" name="participant" min="1"
-                                        required placeholder="Number of participants"
-                                        class="mt-1 w-full rounded-md border border-gray-200 bg-transparent px-3 py-2 text-sm dark:border-gray-700">
-                                </div>
-
-                            </div>
-
-                            {{-- INTERNAL PARTICIPANT --}}
-                            <div id="internalSection">
-                                <div>
-                                </div>
-                                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                    <div class='flex-1'>
-                                        <label class="req text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Internal PIC Name
-                                        </label>
-                                        <input type="text" id="internal_pic" name="internal_pic"
-                                            value="{{ auth()->user()->name }}" readonly
-                                            class="mt-1 w-full rounded-md border bg-gray-100 px-3 py-2 text-sm dark:bg-gray-900"
-                                            required>
+                            {{-- WHAT --}}
+                            <div class="mtf-row">
+                                <span class="mtf-ico"><i class="fa-solid fa-pen"></i></span>
+                                <div class="mtf-fields">
+                                    <div>
+                                        <label class="req">Title</label>
+                                        <input type="text" id="title" name="title" required placeholder="What is this meeting about?" class="w-full">
                                     </div>
-                                    <div class="flex-1">
-                                        <label class="req mt-3 block text-xs font-medium text-gray-500 dark:text-gray-400">
-                                            Email To
-                                        </label>
-                                        {{-- options are fetched when the popup opens --}}
-                                        <select id="username" name="username[]" multiple></select>
+                                    <div>
+                                        <label class="req">Description</label>
+                                        <textarea id="descr" name="descr" rows="3" required placeholder="Write a short description..." class="w-full"></textarea>
                                     </div>
                                 </div>
-
-                            </div>
-                            {{-- EXTERNAL TOGGLE --}}
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="is_external_participant" name="external_participant"
-                                    value="1" class="h-4 w-4 rounded border-gray-300 dark:border-gray-700">
-                                <label class="text-sm text-gray-600 dark:text-gray-300">
-                                    External Participant
-                                </label>
                             </div>
 
-                            {{-- EXTERNAL SECTION --}}
-                            <div id="externalParticipantSection" class="hidden space-y-4">
+                            {{-- WHO --}}
+                            <div class="mtf-row">
+                                <span class="mtf-ico"><i class="fa-solid fa-user-group"></i></span>
+                                <div class="mtf-fields">
+                                    <div id="internalSection" class="mtf-fields">
+                                        <div class="mtf-cols">
+                                            <div>
+                                                <label class="req">Internal PIC Name</label>
+                                                <input type="text" id="internal_pic" name="internal_pic"
+                                                    value="{{ auth()->user()->name }}" readonly class="w-full" required>
+                                            </div>
+                                            <div>
+                                                <label class="req">Participants</label>
+                                                <input type="number" id="participant" name="participant" min="1" required
+                                                    placeholder="Number of participants" class="w-full">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="req">Email To</label>
+                                            {{-- options are fetched when the popup opens --}}
+                                            <select id="username" name="username[]" multiple></select>
+                                        </div>
+                                    </div>
 
-                                <table class="w-full overflow-hidden rounded-lg border text-sm">
-                                    <thead class="bg-gray-100 dark:bg-gray-900">
-                                        <tr>
-                                            <th class="p-2 text-left">Name</th>
-                                            <th class="p-2 text-left">Email</th>
-                                            <th class="p-2 text-left">Company</th>
-                                            <th class="w-10 p-2"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="externalTableBody"></tbody>
-                                </table>
+                                    <label class="mtf-switch" for="is_external_participant">
+                                        <span><b>External participant</b><small>Invite guests from outside the company</small></span>
+                                        <input type="checkbox" id="is_external_participant" name="external_participant" value="1">
+                                    </label>
 
-                                <button type="button" onclick="addExternalRow()"
-                                    class="rounded bg-gray-900 px-3 py-1 text-xs text-white">
-                                    + Add Participant
-                                </button>
+                                    <div id="externalParticipantSection" class="hidden space-y-3">
+                                        <div id="externalTableBody" class="mtf-guests"></div>
+                                        <button type="button" onclick="addExternalRow()" class="mtf-add"><i class="fa-solid fa-user-plus"></i> Add guest</button>
+                                    </div>
+                                </div>
+                            </div>
 
+                            {{-- EXTRAS --}}
+                            <div class="mtf-row">
+                                <span class="mtf-ico"><i class="fa-solid fa-headphones"></i></span>
+                                <div class="mtf-fields">
+                                    <div>
+                                        <label>Accessories</label>
+                                        <select id="acc_id" name="acc_id[]" multiple class="meeting-multi w-full"></select>
+                                    </div>
+                                </div>
                             </div>
 
                         </div>
 
                         {{-- FOOTER --}}
-                        <div
-                            class="itm-foot flex items-center justify-between border-t border-gray-200 px-6 py-4 dark:border-gray-700">
+                        <div class="itm-foot mtf-foot">
 
-                            <button type="button" id="cancelScheduleModal"
-                                class="itm-btn text-sm text-gray-500 hover:text-gray-700 dark:hover:text-white">
+                            <button type="button" id="cancelScheduleModal" class="itm-btn">
                                 Cancel
                             </button>
 
-                            <button type="button" id="submitBtn"
-                                class="itm-primary inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm text-white transition hover:bg-black disabled:opacity-60">
+                            <button type="button" id="submitBtn" class="itm-primary">
 
                                 <svg id="loadingSpinner" class="hidden h-4 w-4 animate-spin"
                                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -538,181 +343,84 @@
 
 
         <!-- 🔥 VIEW / EDIT MODAL -->
-        <div id="event-show"
-            class="itm sf-field fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4  ">
+        <div id="event-show" class="itm mtf sf-field fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
 
-            <div class="itm-dialog w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-900">
+            <div class="itm-dialog mtd flex max-h-[90vh] w-full max-w-xl flex-col bg-white shadow-2xl dark:bg-gray-900">
 
-                <!-- HEADER -->
-                <div class="itm-head flex items-center justify-between border-b bg-gray-50 px-6 py-4 dark:bg-gray-800">
-                    <div class="flex items-center gap-3">
-                        <div>
-                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                                Meeting Detail
-                            </h2>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Full meeting information</p>
-                        </div>
-
-                        <!-- STATUS BADGE -->
-                        <span id="view_status" class="rounded bg-green-100 px-2 py-1 text-xs text-green-600">
-                            Active
-                        </span>
+                <!-- HERO: room colour -->
+                <div class="mtd-hero">
+                    <div class="mtd-top">
+                        <span id="view_status" class="mtd-chip ok">Active</span>
+                        <span id="view_type" class="mtd-chip"></span>
+                        <button type="button" id="closeEventModal" class="mtd-close" aria-label="Close">✕</button>
                     </div>
-
-                    <button id="closeEventModal"
-                        class="itm-close text-lg text-gray-400 hover:text-gray-700 dark:hover:text-white">
-                        ✕
-                    </button>
+                    <h3 id="view_title"></h3>
+                    <p id="view_time" class="mtd-time"></p>
+                    <p id="view_date" class="mtd-date"></p>
                 </div>
 
                 <!-- CONTENT -->
-                <div class="px-6 py-6">
-                    <div class="grid grid-cols-1 gap-6 md:grid-cols-5">
+                <div class="mtf-scroll mtd-body">
 
-                        <!-- LEFT -->
-                        <div class="space-y-5 md:col-span-3">
-
-                            <div>
-                                <p class="text-[0.6875rem] uppercase text-gray-400">Title</p>
-                                <p id="view_title" class="text-lg font-semibold"></p>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4 text-sm">
-
-                                <div>
-                                    <p class="text-[0.6875rem] uppercase text-gray-400">Time</p>
-                                    <p id="view_time"></p>
-                                </div>
-
-                                <div>
-                                    <p class="text-[0.6875rem] uppercase text-gray-400">Room</p>
-                                    <p id="view_room"></p>
-                                </div>
-
-                                <div>
-                                    <p class="text-[0.6875rem] uppercase text-gray-400">PIC</p>
-                                    <p id="view_pic"></p>
-                                </div>
-
-                                <div>
-                                    <p class="text-[0.6875rem] uppercase text-gray-400">Type</p>
-                                    <p id="view_type"></p>
-                                </div>
-
-                                <div>
-                                    <p class="text-[0.6875rem] uppercase text-gray-400">Participants</p>
-                                    <p id="view_count"></p>
-                                </div>
-
-                                <div>
-                                    <p class="text-[0.6875rem] uppercase text-gray-400">Meeting Type</p>
-                                    <p id="view_teams"></p>
-                                </div>
-
-                            </div>
-
-                            <div>
-                                <p class="text-[0.6875rem] uppercase text-gray-400">Description</p>
-                                <p id="view_descr"
-                                    class="whitespace-pre-line text-[0.6875rem] text-gray-700 dark:text-gray-300">
-                                </p>
-                            </div>
-
-                            <!-- ZOOM MEETING DETAILS (Meeting ID + Passcode) — Zoom only -->
-                            <div id="zoomDetailsBlock"
-                                class="hidden rounded-xl border border-purple-200 bg-purple-50 p-4 dark:border-purple-900/40 dark:bg-purple-900/10">
-
-                                <div class="mb-2 flex items-center justify-between">
-                                    <p class="text-xs font-semibold uppercase text-purple-700">Zoom Meeting Details</p>
-                                    <button id="copyZoomInlineBtn"
-                                        class="rounded border border-purple-300 px-2 py-1 text-xs text-purple-700 hover:bg-purple-100">
-                                        Copy Details
-                                    </button>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-3 text-sm">
-                                    <div>
-                                        <p class="text-[0.6875rem] uppercase text-gray-400">Meeting ID</p>
-                                        <p id="view_zoom_id" class="font-mono"></p>
-                                    </div>
-                                    <div>
-                                        <p class="text-[0.6875rem] uppercase text-gray-400">Passcode</p>
-                                        <p id="view_zoom_password" class="font-mono"></p>
-                                    </div>
-                                </div>
-
-                            </div>
-
+                    <!-- ONLINE MEETING (Teams or Zoom) -->
+                    <div id="teamsBar" class="mtd-join hidden">
+                        <div class="mtd-join-head">
+                            <span class="mtd-join-ico"><i class="fa-solid fa-video"></i></span>
+                            <span id="teamsBarLabel" class="mtd-join-title">Microsoft Teams Meeting</span>
+                            <a id="teamsLink" href="#" target="_blank" class="mtd-btn solid">Join</a>
                         </div>
 
-                        <!-- RIGHT -->
-                        <div class="md:col-span-2">
-                            <div class="itm-card flex h-full flex-col rounded-xl border bg-gray-50 p-4 dark:bg-gray-800">
-
-                                <div class="mb-3 flex justify-between">
-                                    <p class="text-sm font-semibold">Participants</p>
-                                    <span id="view_count_badge" class="rounded bg-gray-200 px-2 py-1 text-xs"></span>
-                                </div>
-
-                                <div id="view_participants" class="flex-1 space-y-2 overflow-y-auto pr-1"></div>
-
-                            </div>
+                        <!-- Meeting ID + Passcode — Zoom only -->
+                        <div id="zoomDetailsBlock" class="mtd-codes hidden">
+                            <div><small>Meeting ID</small><p id="view_zoom_id"></p></div>
+                            <div><small>Passcode</small><p id="view_zoom_password"></p></div>
                         </div>
 
+                        <div class="mtd-join-actions">
+                            <button type="button" id="copyTeamsBtn" class="mtd-btn">Copy Link</button>
+                            <button type="button" id="copyZoomDetailsBtn" class="mtd-btn hidden">Copy Zoom Details</button>
+                        </div>
                     </div>
-                </div>
 
-
-                <!-- ONLINE MEETING LINK BAR (Teams or Zoom) -->
-                <div id="teamsBar" class="itm-foot flex hidden items-center justify-between border-t bg-blue-50 px-6 py-3">
-
-                    <span id="teamsBarLabel" class="text-sm font-medium text-blue-700">
-                        💬 Microsoft Teams Meeting
-                    </span>
-
-                    <div class="flex items-center gap-2">
-
-                        <!-- COPY LINK BUTTON -->
-                        <button id="copyTeamsBtn"
-                            class="rounded border border-blue-300 px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-100">
-                            Copy Link
-                        </button>
-
-                        <!-- COPY FULL ZOOM DETAILS (meeting ID + link + password) — Zoom only -->
-                        <button id="copyZoomDetailsBtn" class="hidden
-                            rounded border border-purple-300 px-3 py-1.5 text-sm text-purple-700 hover:bg-purple-100">
-                            Copy Zoom Details
-                        </button>
-
-                        <!-- JOIN BUTTON -->
-                        <a id="teamsLink" href="#" target="_blank"
-                            class="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">
-                            Join
-                        </a>
-
+                    <div class="mtd-rows">
+                        <div class="mtd-row">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <div><small>Room</small><div id="view_room" class="mtd-value"></div></div>
+                        </div>
+                        <div class="mtd-row">
+                            <i class="fa-solid fa-user"></i>
+                            <div><small>PIC</small><div id="view_pic" class="mtd-value"></div></div>
+                        </div>
+                        <div class="mtd-row hidden" id="view_teams_row">
+                            <i class="fa-solid fa-headphones"></i>
+                            <div><small>Accessories</small><div id="view_teams" class="mtd-value"></div></div>
+                        </div>
                     </div>
+
+                    <div class="mtd-section">
+                        <div class="mtd-section-head">
+                            <small>Participants</small>
+                            <span id="view_count_badge" class="mtf-tag"></span>
+                            <span id="view_count" class="hidden"></span>
+                        </div>
+                        <div id="view_participants" class="mtd-people"></div>
+                    </div>
+
+                    <div class="mtd-section">
+                        <div class="mtd-section-head"><small>Description</small></div>
+                        <p id="view_descr"></p>
+                    </div>
+
                 </div>
 
                 <!-- FOOTER -->
-                <div class="itm-foot flex items-center justify-between border-t bg-gray-50 px-6 py-4 dark:bg-gray-900">
-
-                    <button id="closeEventModal2"
-                        class="itm-btn rounded-md border px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-400">
-                        Close
-                    </button>
+                <div class="mtd-foot">
+                    <button type="button" id="closeEventModal2" class="mtd-btn">Close</button>
 
                     <div class="flex gap-2">
-                        <button id="editMeetingBtn"
-                            class="itm-primary hidden rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
-                            Edit
-                        </button>
-
-                        <button id="cancelMeetingBtn"
-                            class="hidden rounded-md bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600">
-                            Cancel Meeting
-                        </button>
+                        <button type="button" id="cancelMeetingBtn" class="mtd-btn danger hidden">Cancel Meeting</button>
+                        <button type="button" id="editMeetingBtn" class="mtd-btn solid hidden">Edit</button>
                     </div>
-
                 </div>
 
             </div>
@@ -766,6 +474,7 @@
         window.allowedRooms = (window.allowedRoomIds || []).map(String);
 
         window.endPicker = flatpickr("#end_datetime", {
+            onChange: () => updateWhen(),
             enableTime: true,
             dateFormat: "Y-m-d H:i",
             minDate: "today",
@@ -783,6 +492,7 @@
                     const end = new Date(selectedDates[0]);
                     end.setHours(end.getHours() + 1);
                     window.endPicker.setDate(end);
+                    updateWhen();
                 }
             }
         });
@@ -803,7 +513,6 @@
             calendarEl.parentElement.style.height = 'calc(100% - ' + (strip.el.offsetHeight + 12) + 'px)';
         }
 
-        // Rooms are grouped by the "- Location" suffix of their name; none = head office.
         @php
             $calendarRooms = $rooms->map(fn ($r) => [
                 'id' => (string) $r->room_id,
@@ -811,151 +520,12 @@
                 'color' => $r->eventcolor ?: '#3b82f6',
             ])->values();
         @endphp
-        const allRooms = @json($calendarRooms)
-            .map(r => ({ ...r, location: String(r.title).split(' - ').slice(1).join(' ').replace(/[-\s]+/g, ' ').trim() || 'Head Office' }));
-        const roomLocation = Object.fromEntries(allRooms.map(r => [r.id, r.location]));
-        let locFilter = '';
-        let weekKey = null;
-        let weekEvents = [];
-
-        function inLocation(e) {
-            return !locFilter || roomLocation[String(e.resourceId)] === locFilter;
-        }
-
-        const el = id => document.getElementById(id);
-
-        function renderToolbar() {
-            const date = moment(window.calendar.getDate());
-            const view = window.calendar.view;
-            const isDay = view.type === 'resourceTimelineDay';
-
-            el('mtDayNum').textContent = date.format('D');
-            el('mtDayMonth').textContent = date.format('MMM');
-            el('mtTitle').textContent = isDay ? date.format('dddd') : view.title;
-            el('mtSubtitle').textContent = isDay ? date.format('D MMMM YYYY') : '';
-
-            document.querySelectorAll('#mtViews button').forEach(b => b.classList.toggle('is-on', b.dataset.view === view.type));
-            renderWeek();
-        }
-
-        function renderWeek() {
-            const date = moment(window.calendar.getDate());
-            const monday = date.clone().startOf('isoWeek');
-
-            el('mtWeek').innerHTML = Array.from({ length: 7 }, (_, i) => {
-                const day = monday.clone().add(i, 'day');
-                const key = day.format('YYYY-MM-DD');
-                const count = weekEvents.filter(e => String(e.start).slice(0, 10) === key && inLocation(e)).length;
-                const cls = [day.isSame(date, 'day') ? 'is-on' : '', day.isSame(moment(), 'day') ? 'is-today' : ''].join(' ');
-                const dots = '<u></u>'.repeat(count ? Math.min(3, Math.ceil(count / 5)) : 0);
-
-                return `<button type="button" class="mt-day ${cls}" data-day="${key}" title="${count} booking(s)">
-                    <small>${day.format('ddd')}</small><b>${day.format('D')}</b><i>${dots}</i></button>`;
-            }).join('');
-        }
-
-        function loadWeek() {
-            if (!window.calendar) return;
-
-            const monday = moment(window.calendar.getDate()).startOf('isoWeek');
-            const key = monday.format('YYYY-MM-DD');
-            if (key === weekKey) return;
-            weekKey = key;
-
-            fetch('/calendar-json?start=' + key + '&end=' + monday.clone().add(7, 'day').format('YYYY-MM-DD'), {
-                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
-            })
-            .then(res => res.json())
-            .then(list => {
-                if (weekKey !== key) return;
-                weekEvents = Array.isArray(list) ? list : [];
-                renderWeek();
-            })
-            .catch(() => { weekKey = null; });
-        }
-
-        // room status lines + the summary on the right of the filter row
-        function paintState() {
-            if (isMobile || !window.calendar) return;
-
-            const view = window.calendar.view;
-            const isDay = view.type === 'resourceTimelineDay';
-            const now = new Date();
-            const isToday = isDay && moment(window.calendar.getDate()).isSame(now, 'day');
-            const events = window.calendar.getEvents()
-                .filter(e => e.start >= view.activeStart && e.start < view.activeEnd)
-                .sort((a, b) => a.start - b.start);
-            let free = 0;
-
-            allRooms.filter(r => !locFilter || r.location === locFilter).forEach(room => {
-                const mine = events.filter(e => e.getResources()[0]?.id === room.id);
-                const busy = mine.find(e => e.start <= now && e.end > now);
-                const next = mine.find(e => e.start > now);
-                if (!busy) free++;
-
-                const node = document.querySelector(`.mt-state[data-room="${room.id}"]`);
-                if (!node) return;
-
-                if (isToday) {
-                    node.className = 'mt-state' + (busy ? ' busy' : '');
-                    node.textContent = busy ? 'Busy till ' + moment(busy.end).format('HH:mm')
-                        : next ? 'Next ' + moment(next.start).format('HH:mm') : '';
-                } else {
-                    node.className = 'mt-state';
-                    node.textContent = mine.length || '';
-                }
-            });
-
-            el('mtStats').innerHTML = `<span><b>${events.length}</b> ${events.length === 1 ? 'booking' : 'bookings'}</span>`
-                + (isToday ? `<span class="ok"><b>${free}</b> rooms free now</span>` : '');
-        }
-
-        function markTime(node) {
-            const now = Date.now();
-            node.classList.toggle('mt-past', +node.dataset.end <= now);
-            node.classList.toggle('mt-live', +node.dataset.start <= now && +node.dataset.end > now);
-        }
-
-        if (!isMobile) {
-            const locations = [...new Set(allRooms.map(r => r.location))];
-            el('mtLocs').innerHTML = ['', ...locations]
-                .map(l => `<button type="button" class="mt-loc ${l ? '' : 'is-on'}" data-loc="${escapeHtml(l)}">${escapeHtml(l || 'All rooms')}</button>`)
-                .join('');
-
-            el('mtLocs').addEventListener('click', e => {
-                const btn = e.target.closest('[data-loc]');
-                if (!btn) return;
-
-                locFilter = btn.dataset.loc;
-                document.querySelectorAll('.mt-loc').forEach(b => b.classList.toggle('is-on', b === btn));
-                window.calendar.refetchResources();
-                window.calendar.refetchEvents();
-            });
-
-            document.querySelector('.mt-bar').addEventListener('click', e => {
-                const nav = e.target.closest('[data-nav]');
-                const view = e.target.closest('[data-view]');
-                const day = e.target.closest('[data-day]');
-
-                if (nav) window.calendar[nav.dataset.nav]();
-                if (view) window.calendar.changeView(view.dataset.view);
-                if (day) window.calendar.changeView('resourceTimelineDay', day.dataset.day);
-            });
-
-            setInterval(() => {
-                document.querySelectorAll('.mt-ev[data-end]').forEach(markTime);
-                paintState();
-            }, 60000);
-        }
+        const skin = MeetingSkin.create({ rooms: @json($calendarRooms), isMobile });
 
         window.calendar = new FullCalendar.Calendar(calendarEl, {
             schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source',
 
             initialView: isMobile ? 'timeGridDay' : 'resourceTimelineDay',
-
-            resourceOrder: function(a, b) {
-                return parseInt(a.id) - parseInt(b.id);
-            },
 
             height: '100%',
             expandRows: true,
@@ -971,31 +541,6 @@
             longPressDelay: 0,
             eventLongPressDelay: 0,
             selectLongPressDelay: 0,
-
-            slotMinWidth: 30,
-            nowIndicator: true,
-            slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-            resourceAreaWidth: 230,
-            resourceAreaHeaderContent: 'Room',
-
-            resourceLabelContent: function(arg) {
-                const name = String(arg.resource.title || '').split(' - ')[0];
-
-                return {
-                    html: `
-                    <div class="mt-room" title="${escapeHtml(arg.resource.title)}">
-                        <span class="mt-dot" style="background:${escapeHtml(arg.resource.extendedProps.color)}"></span>
-                        <span class="mt-room-name">${escapeHtml(name)}</span>
-                        <span class="mt-state" data-room="${escapeHtml(arg.resource.id)}"></span>
-                    </div>`
-                };
-            },
-
-            resourceGroupLabelContent: function(arg) {
-                const count = allRooms.filter(r => r.location === arg.groupValue).length;
-
-                return { html: `<span class="mt-group">${escapeHtml(arg.groupValue)}<em>${count}</em></span>` };
-            },
 
             views: {
                 resourceTimelineDay: {
@@ -1013,151 +558,11 @@
                 right: 'timeGridDay,timeGridWeek,listWeek'
             } : false,
 
-            datesSet: function() {
-                if (isMobile) return;
-                renderToolbar();
-                loadWeek();
-                paintState();
-            },
-            eventsSet: () => setTimeout(paintState),
-            resourcesSet: () => setTimeout(paintState),
-            resourceGroupField: 'location',
-
+            ...skin.options,
             ...(strip ? strip.options : {}),
+            ...(isMobile ? { resources: [] } : {}),
 
-            resources: isMobile ? [] : function(info, success) {
-                success(allRooms.filter(r => !locFilter || r.location === locFilter));
-            },
-
-            events: function(info, success, failure) {
-
-                fetch('/calendar-json?start=' + info.startStr + '&end=' + info.endStr, {
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json'
-                    }
-                })
-                .then(res => res.json())
-                .then(list => success(list.filter(inLocation)))
-                .catch(failure);
-
-                if (!isMobile) {
-                    weekKey = null; // bookings may have changed
-                    setTimeout(loadWeek); // window.calendar isn't assigned yet on the first fetch
-                }
-            },
-            eventContent: function(arg) {
-                const p = arg.event.extendedProps;
-                const viewType = arg.view.type;
-                const time = moment(arg.event.start).format('HH:mm') +
-                    (arg.event.end ? '\u2013' + moment(arg.event.end).format('HH:mm') : '');
-
-                // the dashed preview while dragging over free time
-                if (arg.isMirror) {
-                    return { html: `<div class="mt-card"><div class="mt-body"><div class="mt-title">+ New booking</div><div class="mt-sub">${time}</div></div></div>` };
-                }
-
-                const isZoomMeeting = !p.accTeamsEnabled && p.accZoomEnabled;
-                const wantsOnline = !!(p.accTeamsEnabled || p.accZoomEnabled);
-                // isTeams = has ANY online link (Teams and Zoom share the flag)
-                const provider = p.isTeams
-                    ? (isZoomMeeting ? 'Zoom' : 'Teams')
-                    : (wantsOnline ? 'Pending' : '');
-
-                // The timeline already names the room in its left column.
-                const sub = [
-                    viewType.startsWith('list') ? null : time,
-                    p.user,
-                    viewType === 'resourceTimelineDay' ? null : p.room,
-                ].filter(Boolean).join(' \u00b7 ');
-
-                const chips = [p.type === 'external' ? 'External' : '', provider]
-                    .filter(Boolean)
-                    .map(c => `<span class="mt-chip">${c}</span>`)
-                    .join('');
-
-                const initials = String(p.user || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
-                const avatar = viewType === 'resourceTimelineDay' ? `<span class="mt-av">${escapeHtml(initials)}</span>` : '';
-
-                return {
-                    html: `
-                    <div class="mt-card">
-                        ${avatar}
-                        <div class="mt-body">
-                            <div class="mt-head">
-                                <span class="mt-now"></span>
-                                <span class="mt-title">${escapeHtml(arg.event.title)}</span>
-                                ${chips}
-                            </div>
-                            <div class="mt-sub">${escapeHtml(sub)}</div>
-                        </div>
-                    </div>`
-                };
-            },
-
-            eventDidMount: function(info) {
-
-                const p = info.event.extendedProps;
-
-                if (!info.view.type.startsWith('list')) {
-                    info.el.classList.add('mt-ev');
-                    info.el.style.setProperty('--mc', info.event.backgroundColor || 'var(--color-sky-600)');
-
-                    if (info.isMirror) return;
-
-                    info.el.dataset.start = +info.event.start;
-                    info.el.dataset.end = +(info.event.end || info.event.start);
-                    markTime(info.el);
-                }
-
-                const start = moment(info.event.start).format('DD MMM YYYY HH:mm');
-                const end = info.event.end ?
-                    moment(info.event.end).format('HH:mm') :
-                    '-';
-
-                let status = '';
-
-                if (p.status === 'X') {
-                    status = '❌ Cancelled';
-                } else if (!p.teams_url) {
-                    // Only meetings booked with a Teams/Zoom accessory are waiting for a link.
-                    status = (p.accTeamsEnabled || p.accZoomEnabled) ?
-                        '⏳ Generating link...' :
-                        'No online link';
-                } else {
-                    const isZoomMeeting = !p.accTeamsEnabled && p.accZoomEnabled;
-                    status = isZoomMeeting ? '🎥 Zoom Ready' : '💬 Teams Ready';
-                }
-
-                const html = `
-                <div class="text-xs space-y-2">
-
-                    <div class="font-semibold text-gray-900 dark:text-gray-100">
-                        ${escapeHtml(info.event.title)}
-                    </div>
-
-                    <div class="text-gray-500 dark:text-gray-400">
-                        ${start} → ${end}
-                    </div>
-
-                    <div>📍 ${escapeHtml(p.room || '-')}</div>
-                    <div>👤 ${escapeHtml(p.user || '-')}</div>
-
-                    <div class="text-[0.6875rem] px-2 py-1 rounded bg-gray-100 inline-block dark:bg-gray-900">
-                        ${status}
-                    </div>
-
-                </div>
-            `;
-
-                tippy(info.el, {
-                    content: html,
-                    allowHTML: true,
-                    theme: 'light-border',
-                    placement: 'top',
-                    animation: 'scale',
-                });
-            },
+            eventDidMount: skin.mount,
 
             eventClick: function(info) {
 
@@ -1198,9 +603,14 @@
                 // 🔥 BASIC INFO FILL
                 document.getElementById('view_title').innerText = e.title || '-';
 
+                const minutes = e.end ? Math.round((e.end - e.start) / 60000) : 0;
+                const duration = [minutes >= 60 ? Math.floor(minutes / 60) + 'h' : '', minutes % 60 ? (minutes % 60) + 'm' : ''].filter(Boolean).join(' ');
+
+                document.getElementById('event-show').style.setProperty('--mc', e.backgroundColor || 'var(--color-sky-600)');
                 document.getElementById('view_time').innerText =
-                    moment(e.start).format('DD MMM YYYY HH:mm') + ' - ' +
-                    (e.end ? moment(e.end).format('HH:mm') : '-');
+                    moment(e.start).format('HH:mm') + ' \u2013 ' + (e.end ? moment(e.end).format('HH:mm') : '-');
+                document.getElementById('view_date').innerText =
+                    moment(e.start).format('dddd, D MMMM YYYY') + (duration ? ' \u00b7 ' + duration : '');
 
                 document.getElementById('view_room').innerText = props.room || '-';
 
@@ -1296,20 +706,8 @@
                 window.currentZoomDetails = null;
 
                 const BAR_STYLES = {
-                    teams: {
-                        bar: 'flex items-center justify-between border-t bg-blue-50 px-6 py-3',
-                        label: 'text-sm font-medium text-blue-700',
-                        copyBtn: 'rounded border border-blue-300 px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-100',
-                        joinBtn: 'rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700',
-                        text: '💬 Microsoft Teams Meeting',
-                    },
-                    zoom: {
-                        bar: 'flex items-center justify-between border-t bg-purple-50 px-6 py-3',
-                        label: 'text-sm font-medium text-purple-700',
-                        copyBtn: 'rounded border border-purple-300 px-3 py-1.5 text-sm text-purple-700 hover:bg-purple-100',
-                        joinBtn: 'rounded bg-purple-600 px-3 py-1.5 text-sm text-white hover:bg-purple-700',
-                        text: '🎥 Zoom Meeting',
-                    },
+                    teams: { bar: 'mtd-join', label: 'mtd-join-title', copyBtn: 'mtd-btn', joinBtn: 'mtd-btn solid', text: 'Microsoft Teams Meeting' },
+                    zoom: { bar: 'mtd-join zoom', label: 'mtd-join-title', copyBtn: 'mtd-btn', joinBtn: 'mtd-btn solid', text: 'Zoom Meeting' },
                 };
 
                 // ✅ PRIORITY 1: ONLINE MEETING LINK (Teams or Zoom — the same
@@ -1355,16 +753,15 @@
                     // ✅ PRIORITY 2: ACCESSORIES NAME
                 } else if (props.accessories && props.accessories.length) {
 
-                    teamsText.innerHTML = `
-                        <span class="flex items-center gap-2 text-sm text-gray-700 font-medium dark:text-gray-300">
-                            🎧 ${props.accessories.map(a => a.name).join(', ')}
-                        </span>
-                    `;
+                    teamsText.textContent = props.accessories.map(a => a.name).join(', ');
 
                     // ❌ NONE
                 } else {
                     teamsText.innerText = 'Not Available';
                 }
+
+                document.getElementById('view_teams_row').classList.toggle('hidden',
+                    !!(props.isTeams && props.teams_url) || !props.accessories?.length);
 
                 document.getElementById('view_descr').innerText =
                     props.description || '-';
@@ -1374,8 +771,8 @@
 
                 document.getElementById('view_status').className =
                     props.status === 'X' ?
-                    'text-xs px-2 py-1 rounded bg-red-100 text-red-600' :
-                    'text-xs px-2 py-1 rounded bg-green-100 text-green-600';
+                    'mtd-chip bad' :
+                    'mtd-chip ok';
 
                 // =========================
                 // RIGHT SIDE (PARTICIPANTS)
@@ -1410,40 +807,28 @@
                         const displayName = p.name || p.email || 'Unknown';
                         const initials = displayName.charAt(0).toUpperCase();
 
-                        const badge = p.type === 'external' ?
-                            `<span class="text-[0.625rem] px-2 py-0.5 rounded bg-blue-100 text-blue-600">External</span>` :
-                            `<span class="text-[0.625rem] px-2 py-0.5 rounded bg-gray-200 text-gray-700 dark:text-gray-300">Internal</span>`;
+                        const badge = p.type === 'external'
+                            ? '<span class="mtf-tag ext">External</span>'
+                            : '<span class="mtf-tag">Internal</span>';
 
                         container.innerHTML += `
-                <div class="flex items-center gap-3 bg-white dark:bg-gray-900 p-2 rounded-lg border">
-
-                    <div class="w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-semibold">
-                        ${initials}
-                    </div>
-
-                    <div class="flex-1">
-
-                        <div class="flex items-center justify-between">
-                            <p class="text-sm font-medium text-gray-800 dark:text-white">
-                                ${displayName}
-                            </p>
-                            ${badge}
-                        </div>
-
-                        ${p.email ? `<p class="text-xs text-gray-500 dark:text-gray-400">${p.email}</p>` : ''}
-                        ${p.company ? `<p class="text-xs text-gray-400">${p.company}</p>` : ''}
-
-                    </div>
-
-                </div>
-            `;
+                            <div class="mtf-person">
+                                <span class="mtf-person-av">${escapeHtml(initials)}</span>
+                                <div class="mtf-person-text">
+                                    <b>${escapeHtml(displayName)}</b>
+                                    ${p.email ? `<span>${escapeHtml(p.email)}</span>` : ''}
+                                    ${p.company ? `<span>${escapeHtml(p.company)}</span>` : ''}
+                                </div>
+                                ${badge}
+                            </div>`;
                     });
 
                     // 🔥 SHOW MORE / LESS
                     if (merged.length > 5) {
                         const btn = document.createElement('button');
 
-                        btn.className = 'text-xs text-blue-500 mt-2 w-full text-center';
+                        btn.type = 'button';
+                        btn.className = 'mtf-add mt-2';
                         btn.innerText = expanded ?
                             'Show less' :
                             `+${merged.length - 5} more`;
@@ -1715,6 +1100,7 @@
 
 
         strip?.attach(calendar);
+        skin.bind(window.calendar);
         calendar.render();
         if (window.meetingEmbed) openEmbedBooking();
         const toggle = document.getElementById('is_external_participant');
@@ -1844,7 +1230,7 @@
 
                 if (isExternal) {
                     // 🔥 CHECK EXTERNAL TABLE
-                    const rows = document.querySelectorAll('#externalTableBody tr');
+                    const rows = document.querySelectorAll('#externalTableBody .mtf-guest');
 
                     if (rows.length === 0) {
                         Swal.fire({
@@ -2097,6 +1483,41 @@
     // is fetched on the first open and kept for the rest of the page visit.
     let participantsRequest = null;
 
+    function updateWhen() {
+        const start = moment(document.getElementById('start_datetime').value, 'YYYY-MM-DD HH:mm');
+        const end = moment(document.getElementById('end_datetime').value, 'YYYY-MM-DD HH:mm');
+        const minutes = end.diff(start, 'minutes');
+
+        document.getElementById('mtfWhen').textContent = minutes > 0
+            ? start.format('dddd, D MMMM') + ' \u00b7 ' + [minutes >= 60 ? Math.floor(minutes / 60) + 'h' : '', minutes % 60 ? (minutes % 60) + 'm' : ''].filter(Boolean).join(' ')
+            : '';
+    }
+
+    // Room uses the same searchable dropdown as the other fields.
+    function setRoom(id, name) {
+        window.roomTom ||= new TomSelect('#room_id', {
+            create: false,
+            maxOptions: null,
+            dropdownParent: 'body',
+            onInitialize() { this.dropdown.classList.add('ev-dd'); }
+        });
+        const tom = window.roomTom;
+
+        // clear first: form.reset() changes the <select> behind TomSelect's back
+        tom.clear(true);
+        if (window.extraRoom) tom.removeOption(window.extraRoom);
+        window.extraRoom = null;
+
+        // editing a booking in a room you can't normally book: keep it selectable
+        if (id && !tom.options[id]) {
+            window.extraRoom = String(id);
+            tom.addOption({ value: window.extraRoom, text: name || window.extraRoom });
+        }
+
+        if (id) tom.setValue(String(id), true);
+        document.getElementById('room_id').dispatchEvent(new Event('change'));
+    }
+
     function initParticipantSelect() {
         if (!window.userTom) {
             const el = document.querySelector('#username');
@@ -2109,6 +1530,9 @@
                 maxOptions: 1000,
                 placeholder: 'Search participants...',
                 searchField: ['text', 'value'],
+                render: {
+                    item: (data, escape) => `<div title="${escape(data.text)}">${escape(data.text.split(' (')[0])}</div>`,
+                },
                 openOnFocus: true,
                 dropdownParent: 'body',
                 onInitialize() { this.dropdown.classList.add('ev-dd'); }
@@ -2160,6 +1584,7 @@
         window.editMeetingId = null;
         document.getElementById('submitText').innerText = 'Create Meeting';
         document.querySelector('#schedule-show h2').innerText = 'Create Meeting';
+        document.querySelector('#schedule-show .itm-head p').innerText = 'Schedule a new meeting session';
 
         const modal = document.getElementById('schedule-show');
 
@@ -2229,9 +1654,7 @@
         if (externalSection) externalSection.classList.add('hidden');
         document.getElementById('externalTableBody').innerHTML = '';
 
-        const roomSelect = document.getElementById('room_id');
-        roomSelect.value = resourceId;
-        roomSelect.dispatchEvent(new Event('change'));
+        setRoom(resourceId);
 
         // const roomMap = @json($rooms->pluck('room_name', 'room_id'));
         // document.getElementById('room_id_display').innerHTML =
@@ -2283,6 +1706,7 @@
         //     }
         // });
 
+        updateWhen();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
@@ -2329,6 +1753,7 @@
         const tbody = document.getElementById('externalTableBody');
 
         document.querySelector('#schedule-show h2').innerText = 'Edit Meeting';
+        document.querySelector('#schedule-show .itm-head p').innerText = 'Change the details of this booking';
 
         initParticipantSelect();
 
@@ -2372,11 +1797,7 @@
         }
 
 
-        document.getElementById('room_id').value = roomId;
-
-        const roomSelect = document.getElementById('room_id');
-        roomSelect.value = roomId;
-        roomSelect.dispatchEvent(new Event('change'));
+        setRoom(roomId, event.extendedProps.room);
 
 
         let participants = props.participants;
@@ -2476,6 +1897,7 @@
         closeEventModal();
 
         const modal = document.getElementById('schedule-show');
+        updateWhen();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
@@ -2519,41 +1941,17 @@
         company = company || '';
 
         const row = `
-        <tr class="border-b last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
-
-            <td class="p-3">
-                <input name="external_name[]" value="${name}"
-                    placeholder="Full name"
-                    class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:bg-gray-900 dark:border-gray-700">
-            </td>
-
-            <td class="p-3">
-                <input
-                    type="email"
-                    name="external_email[]"
-                    value="${email}"
-                    placeholder="example@gmail.com"
-                    required
-                    pattern="^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
-                    class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:bg-gray-900 dark:border-gray-700"
-                >
-            </td>
-
-            <td class="p-3">
-                <input name="external_company[]" value="${company}"
-                    placeholder="Company"
-                    class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:bg-gray-900 dark:border-gray-700">
-            </td>
-
-            <td class="p-3 text-center">
-                <button type="button"
-                    class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition"
-                    onclick="this.closest('tr').remove()">
-                    ✕
-                </button>
-            </td>
-
-        </tr>
+        <div class="mtf-guest">
+            <span class="mtf-guest-no"></span>
+            <div class="mtf-guest-fields">
+                <input type="text" name="external_name[]" value="${escapeHtml(name)}" placeholder="Full name" aria-label="Guest name">
+                <input type="email" name="external_email[]" value="${escapeHtml(email)}" placeholder="Email address" aria-label="Guest email"
+                    required pattern="^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$">
+                <input type="text" name="external_company[]" value="${escapeHtml(company)}" placeholder="Company" aria-label="Guest company">
+            </div>
+            <button type="button" class="mtf-guest-remove" title="Remove guest" aria-label="Remove guest"
+                onclick="this.closest('.mtf-guest').remove()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
         `;
 
         document.getElementById('externalTableBody')
