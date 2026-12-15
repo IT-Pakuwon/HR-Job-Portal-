@@ -336,6 +336,8 @@ Route::get('/modules', function () {
 
 // Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 Route::middleware(['auth'])->group(function () {
+    Route::get('/contract-register', [\App\Http\Controllers\ContractRegisterController::class, 'index'])
+        ->middleware('access:CONTRACTREGISTER,VIEW')->name('contract-register.index');
     Route::get('/performance-management/appraisals', function () {
         $roles = \App\Models\SysUserRole::where('username', auth()->user()->username)
             ->where('status', 'A')->pluck('role_id');
