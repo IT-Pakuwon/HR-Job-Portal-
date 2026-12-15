@@ -88,6 +88,18 @@
                             </div>
 
                             {{-- Tanggal Diperlukan --}}
+                            <div id="perpostBox" class="hidden flex-col gap-1.5">
+                                <label for="perpost" class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Perpost</label>
+                                @php
+                                    $selectedPerpost = (string) ($rfpnonpurchasedetail->pluck('budget_perpost')->filter()->first() ?? now()->year);
+                                    $perpostOptions = collect([$selectedPerpost, (string) now()->year, (string) (now()->year + 1)])->unique()->sort()->values();
+                                @endphp
+                                <select id="perpost" name="perpost" class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+                                    @foreach ($perpostOptions as $perpostOption)
+                                        <option value="{{ $perpostOption }}" {{ $selectedPerpost === $perpostOption ? 'selected' : '' }}>{{ $perpostOption }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                             <div class="flex flex-col gap-1.5">
                                 <label class="req block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     Tanggal Diperlukan
@@ -882,7 +894,7 @@
 
             // Row 2 sudah terpakai oleh Tanggal Diperlukan.
             // Tambahan yang dihitung hanya Tanggal Realisasi saat RCA.
-            let usedSlots = 1;
+            let usedSlots = 1 + (window.isBudgetSelected() ? 1 : 0);
             if (isRCA) usedSlots++;
 
             const remaining = 5 - usedSlots;
@@ -1195,7 +1207,7 @@
                 const dept = $('#departementid').val();
                 const bu = $('#business_unit_id').val();
                 const groupbiayaId = $('#groupbiaya_id').val();
-                const perpost = new Date().getFullYear();
+                const perpost = $('#perpost').val();
 
                 if (!cpny) return toastr.warning('Pilih Company terlebih dahulu.');
                 if (!dept) return toastr.warning('Pilih Department terlebih dahulu.');
@@ -1438,6 +1450,8 @@
 
             function toggleBudgetMode() {
                 const isBudget = window.isBudgetSelected();
+                $('#perpostBox').toggleClass('hidden', !isBudget).toggleClass('flex', isBudget);
+                $('#perpost').prop('disabled', !isBudget).prop('required', isBudget);
 
                 // Detail selalu tampil untuk RFP dan RCA
                 $('#detailSection').removeClass('hidden');
@@ -1489,6 +1503,10 @@
                 toggleDepositFields();
                 toggleBudgetMode();
                 applyTaxColumnVisibility();
+            });
+
+            $('#perpost').on('change', function () {
+                $('.coaIdField, .coaNameField, .activityIdField, .businessUnitIdField, .departmentFinIdField, .actDescrField').val('');
             });
 
             $('#addImBudgetNonPurch').on('click', function () {
