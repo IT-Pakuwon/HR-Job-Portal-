@@ -1,0 +1,126 @@
+<x-app-layout>
+    @include('pages.performance-management.partials.appraisal-styles')
+    <div class="appraisal-workspace w-full max-w-none p-1 cr-page">
+        <div class="cr-stats" id="cr-stats"></div>
+        <div class="cr-list-card mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-900">
+        <header class="cr-header">
+            <div class="cr-title"><span class="cr-title-icon" aria-hidden="true"><i class="fa-regular fa-folder-open"></i></span><div><h1>Contract Register</h1><p>Project Contractor Management System</p></div></div>
+        </header>
+        <section class="cr-filters">
+            <div class="cr-section-title"><h2>Filter Contract</h2><button type="button" id="cr-reset">Reset Filter</button></div>
+            <div class="cr-filter-grid">
+                <label>Company<select id="cr-company"><option value="">All Companies</option></select></label>
+                <label>Contract Status<select id="cr-status"><option value="">All</option></select></label>
+                <label>Progress Status<select id="cr-progress"><option value="">All</option></select></label>
+                <label>Search<input id="cr-search" type="search" placeholder="Contract, contractor, project..." aria-label="Search contracts"></label>
+            </div>
+        </section>
+        <section class="cr-results">
+            <div class="cr-section-title"><h2 id="cr-count">Contract List</h2></div>
+            <p id="cr-notice" class="cr-notice" hidden></p>
+            <div id="cr-list"></div>
+        </section>
+        </div>
+    </div>
+    <dialog id="cr-dialog" class="cr-dialog" aria-labelledby="cr-detail-title">
+        <div class="cr-dialog-header"><div><h2 id="cr-detail-title">Contract Detail</h2><p id="cr-detail-subtitle"></p></div><button type="button" id="cr-close" aria-label="Close">&times;</button></div>
+        <div class="cr-dialog-body"><p id="cr-detail-message" role="status"></p><div id="cr-detail-content" hidden><div id="cr-detail-summary" class="cr-detail-summary"></div><div class="cr-tabs" role="tablist" aria-label="Contract details"></div><div id="cr-tab-content" role="tabpanel"></div></div></div>
+    </dialog>
+    <style>
+        .cr-page{--cr-bg:#fff;--cr-panel:#f8fafc;--cr-text:#1e293b;--cr-muted:#64748b;--cr-border:#e2e8f0;--cr-hover:#f1f5f9}
+        .dark .cr-page{--cr-bg:#0f172a;--cr-panel:#17243a;--cr-text:#e2e8f0;--cr-muted:#94a3b8;--cr-border:#334155;--cr-hover:#1e293b}
+        .cr-page *{box-sizing:border-box}.cr-header,.cr-section-title{display:flex;justify-content:space-between;align-items:center;gap:12px}.cr-header{border-bottom:1px solid var(--cr-border);padding:12px 20px}.cr-title{display:flex;align-items:center;gap:12px}.cr-title-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:var(--color-sky-700);color:#fff}.cr-page h1{font-size:14px;font-weight:700;margin:0}.cr-page h2{font-size:14px;font-weight:700;margin:0}.cr-page p{margin:4px 0 0;color:var(--cr-muted);font-size:12px}
+        .cr-page button{border:1px solid var(--cr-border);border-radius:8px;padding:7px 12px;background:var(--cr-bg);color:var(--cr-text);font-size:12px;font-weight:600;cursor:pointer}.cr-page button:hover,.cr-page button[aria-pressed=true]{background:var(--cr-hover)}
+        .cr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cr-stat{display:flex;align-items:center;gap:13px;min-width:0;padding:15px;border:1px solid var(--app-line);border-radius:12px;background:var(--cr-bg)}.cr-stat-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--color-sky-50);color:var(--color-sky-700)}.cr-stat-copy{min-width:0}.cr-stat span,.cr-stat small{display:block;color:var(--cr-muted)}.cr-stat span{font-size:12px}.cr-stat small{font-size:11px;margin-top:3px}.cr-stat strong{display:block;font-size:15px;margin-top:3px;color:var(--cr-text);overflow-wrap:anywhere}.dark .cr-stat{background:#1b303b}.dark .cr-stat-icon{background:#304a55;color:#c1d4d8}
+        .cr-filters{border-bottom:1px solid var(--cr-border);padding:16px 20px;background:var(--cr-panel)}.cr-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 0}.cr-page label{display:block;color:var(--cr-muted);font-size:12px;font-weight:600}.cr-page select,.cr-page input{display:block;width:100%;height:40px;border:1px solid var(--cr-border);border-radius:8px;background-color:var(--cr-bg);color:var(--cr-text);padding:8px 12px;margin-top:5px;font-size:13px}.cr-page select{padding-right:36px}.cr-page input::placeholder{color:var(--cr-muted)}.cr-results>.cr-section-title,.cr-results>.cr-notice{margin:16px 20px 0}
+        .cr-table-wrap{margin-top:12px;overflow-x:auto}.cr-page table{width:100%;border-collapse:collapse}.cr-page th,.cr-page td{text-align:left;padding:12px;border-bottom:1px solid var(--cr-border);vertical-align:top}.cr-page th{background:var(--cr-panel);font-size:12px;font-weight:600;text-transform:uppercase;color:var(--cr-muted);white-space:nowrap}.cr-page td{font-size:13px;color:var(--cr-text)}.cr-page tbody tr:hover{background:var(--cr-hover)}.cr-page td small{display:block;color:var(--cr-muted);margin-top:4px}.cr-page td strong{color:var(--cr-text)}.cr-badge{color:#059669!important}.cr-bar{height:5px;background:var(--cr-border);border-radius:5px;margin-top:6px;min-width:65px}.cr-bar i{display:block;height:100%;background:#10b981;border-radius:5px}
+        .cr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding:16px 20px}.cr-card{background:var(--cr-bg);border:1px solid var(--app-line);border-radius:12px;padding:15px}.cr-card p{margin:8px 0}.cr-notice{padding:10px;background:#fef3c7;border-radius:8px;color:#92400e!important}.dark .cr-notice{background:#422006;color:#fcd34d!important}.cr-empty{padding:24px;text-align:center;color:var(--cr-muted)}
+        .cr-page .dataTables_wrapper .dataTables_length,.cr-page .dataTables_wrapper .dataTables_info,.cr-page .dataTables_wrapper .dataTables_paginate{color:var(--cr-muted)}.cr-page .dataTables_wrapper .dataTables_length{padding:5px 20px}.cr-page .dataTables_wrapper .dataTables_length label{display:flex;align-items:center;gap:5px}.cr-page .dataTables_wrapper .dataTables_length select{display:inline-block;width:70px!important;height:32px!important;min-height:32px;margin:0;padding:3px 26px 3px 8px;color:var(--cr-text);background-color:var(--cr-bg)}.cr-page .dataTables_wrapper .dataTables_paginate .paginate_button{color:var(--cr-text)!important}
+        .cr-page .cr-contract-button{color:var(--color-sky-800);background:var(--color-sky-50);border-color:var(--color-sky-200);white-space:nowrap}.dark .cr-page .cr-contract-button{background:var(--color-sky-950);color:var(--color-sky-200);border-color:var(--color-sky-800)}
+        .cr-dialog{width:min(850px,calc(100% - 32px));max-height:90vh;padding:0;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#1e293b;box-shadow:0 25px 70px #0005}.cr-dialog::backdrop{background:#02061799}.dark .cr-dialog{background:#111827;color:#e2e8f0;border-color:#334155}.cr-dialog-header{display:flex;justify-content:space-between;align-items:start;padding:20px;border-bottom:1px solid #e2e8f0}.dark .cr-dialog-header{border-color:#334155}.cr-dialog-header h2{font-size:18px;font-weight:700}.cr-dialog-header p{margin-top:4px;color:#64748b;font-size:12px}.cr-dialog-header button{border:0;background:transparent;color:inherit;font-size:26px;line-height:1}.cr-dialog-body{padding:20px;overflow:auto}.cr-detail-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;border-radius:10px;background:#f1f5f9}.dark .cr-detail-summary{background:#1f2937}.cr-detail-summary small,.cr-detail-summary strong{display:block}.cr-detail-summary small{color:#64748b;font-size:11px}.dark .cr-detail-summary small{color:#94a3b8}.cr-detail-summary strong{margin-top:3px;font-size:13px}.cr-tabs{display:flex;gap:4px;overflow-x:auto;padding:16px 0;border-bottom:1px solid #e2e8f0}.dark .cr-tabs{border-color:#334155}.cr-tabs button{flex:none;border:0;border-radius:8px;padding:8px 10px;background:transparent;color:inherit;font-size:12px}.cr-tabs button[aria-selected=true]{background:var(--color-sky-700);color:#fff}.cr-detail-heading{font-size:14px;font-weight:700;margin:18px 0 10px}.cr-detail-rows{width:100%;font-size:13px}.cr-detail-rows th,.cr-detail-rows td{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;vertical-align:top}.dark .cr-detail-rows th,.dark .cr-detail-rows td{border-color:#334155}.cr-detail-rows th{width:42%;color:#64748b;font-weight:500}.cr-detail-scroll{overflow-x:auto}.cr-detail-empty{padding:20px 0;color:#64748b;font-size:13px}
+        @media(max-width:767px){.cr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cr-stat{padding:10px;gap:8px}.cr-stat-icon{width:28px;height:28px}.cr-stat strong{font-size:12px}.cr-stat small{display:none}.cr-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-filter-grid label:last-child{grid-column:1/-1}.cr-page table{min-width:800px}}
+    </style>
+    <script>
+    (() => {
+        const rows = @json($contracts);
+        const aliases = {number:['contract_no'], project:['project_name'], company:['entity_cd'], contractor:['name'], work:['remarks','contract_descs'], original:['contract_amt'], vo:['auth_vo'], revised:['pkw_revised_contract_amt'], progress:['percen_progress'], status:['pkw_contract_status_name'], progressStatus:['pkw_progress_status_name']};
+        const keys = rows.length ? Object.keys(rows[0]) : [];
+        const fields = Object.fromEntries(Object.entries(aliases).map(([name, names]) => [name, names.map(alias => keys.find(k => k.toLowerCase() === alias)).find(Boolean)]));
+        const value = (row, field) => fields[field] ? row[fields[field]] : null;
+        const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const num = v => v === null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
+        const money = v => num(v) === null ? '—' : 'Rp' + new Intl.NumberFormat('id-ID', {maximumFractionDigits: 2}).format(num(v));
+        const $ = id => document.getElementById(id);
+        const company = $('cr-company'), status = $('cr-status'), progress = $('cr-progress'), search = $('cr-search');
+        let filtered = [], detail = null;
+        function options(element, field) { [...new Set(rows.map(r => value(r, field)).filter(v => v !== null && v !== ''))].sort().forEach(v => element.add(new Option(v, v))); }
+        options(company, 'company'); options(status, 'status'); options(progress, 'progressStatus');
+        const missing = Object.keys(fields).filter(k => !fields[k]);
+        if (rows.length && missing.length) { $('cr-notice').hidden = false; $('cr-notice').textContent = 'Some fields could not be matched to the source view: ' + missing.join(', ') + '.'; }
+        function render() {
+            if (window.jQuery && jQuery.fn.DataTable && jQuery.fn.DataTable.isDataTable('#cr-table')) {
+                jQuery('#cr-table').DataTable().destroy();
+            }
+            const term = search.value.toLowerCase();
+            filtered = rows.filter(r => (!company.value || String(value(r,'company')) === company.value) && (!status.value || String(value(r,'status')) === status.value) && (!progress.value || String(value(r,'progressStatus')) === progress.value) && (!term || Object.values(r).some(v => String(v ?? '').toLowerCase().includes(term))));
+            const sum = field => fields[field] ? filtered.reduce((n,r) => n + (num(value(r,field)) ?? 0),0) : null;
+            const active = fields.status ? filtered.filter(r => /^(active|aktif)$/i.test(String(value(r,'status') ?? ''))).length : '—';
+            const completed = fields.progress ? filtered.filter(r => num(value(r,'progress')) !== null && num(value(r,'progress')) >= 100).length : '—';
+            const stats = [['Total Contracts',filtered.length,'Filtered contracts'],['Active Contracts',active,'Contract status'],['Original Contract Value',money(sum('original')),'Before Variation Order'],['Revised Contract Value',money(sum('revised')),'Including Authorized VO'],['Net Authorized VO',money(sum('vo')),'Additional & Omission'],['Completed Progress',completed,'Progress reached 100%']];
+            const icons = ['fa-file-contract','fa-circle-check','fa-wallet','fa-coins','fa-file-invoice-dollar','fa-chart-line'];
+            $('cr-stats').innerHTML = stats.map((s, i) => `<div class="cr-stat"><div class="cr-stat-icon" aria-hidden="true"><i class="fa-solid ${icons[i]}"></i></div><div class="cr-stat-copy"><span>${s[0]}</span><strong>${s[1]}</strong><small>${s[2]}</small></div></div>`).join('');
+            $('cr-count').textContent = `Contract List (${filtered.length})`;
+            const pct = r => { const n = num(value(r,'progress')); return n === null ? '—' : `${esc(n)}%<div class="cr-bar"><i style="width:${Math.max(0,Math.min(100,n))}%"></i></div>`; };
+            if (!filtered.length) { $('cr-list').innerHTML = '<div class="cr-empty">No contracts found.</div>'; return; }
+            $('cr-list').innerHTML = '<div class="cr-table-wrap dt-pretty"><table id="cr-table" class="w-full min-w-full text-sm"><thead><tr><th>Contract / Project</th><th>Contractor &amp; Work</th><th>Original Value</th><th>VO</th><th>Revised Value</th><th>Progress</th><th>Status</th></tr></thead><tbody>' + filtered.map(r => `<tr><td><button type="button" class="cr-contract-button" data-contract-index="${rows.indexOf(r)}">${esc(value(r,'number'))}</button><small>${esc(value(r,'project'))} · ${esc(value(r,'company'))}</small></td><td>${esc(value(r,'contractor'))}<small>${esc(value(r,'work'))}</small></td><td>${money(value(r,'original'))}</td><td>${money(value(r,'vo'))}</td><td>${money(value(r,'revised'))}</td><td>${pct(r)}</td><td class="cr-badge">${esc(value(r,'status'))}</td></tr>`).join('') + '</tbody></table></div>';
+            if (window.jQuery && jQuery.fn.DataTable) { jQuery('#cr-table').DataTable({ searching: false, pageLength: 10, order: [], autoWidth: false }); }
+        }
+        [company,status,progress,search].forEach(el => el.addEventListener('input',render));
+        $('cr-reset').addEventListener('click',() => { company.value = status.value = progress.value = search.value = ''; render(); });
+        const dialog = $('cr-dialog');
+        const tabs = ['Overview', 'Cost & Budget', 'Advance Payment', 'Progress Claim', 'Variation Order', 'Retention', 'AP & Payment'];
+        const date = v => v ? String(v).slice(0, 10) : null;
+        const pairs = list => '<table class="cr-detail-rows"><tbody>' + list.map(([label, v]) => `<tr><th>${esc(label)}</th><td>${esc(v)}</td></tr>`).join('') + '</tbody></table>';
+        function showTab(tab) {
+            const c = detail.contract;
+            dialog.querySelector('.cr-tabs').innerHTML = tabs.map(t => `<button type="button" role="tab" aria-selected="${t === tab}" data-tab="${esc(t)}">${esc(t)}</button>`).join('');
+            let content = '';
+            if (tab === 'Overview') content = pairs([['Project', `${c.project_no ?? ''} — ${c.project_name ?? ''}`], ['Contract No', c.contract_no], ['Contractor', c.name], ['Creditor Account', c.pkw_creditor_acct], ['Commencement Date', date(c.start_dt)], ['Expected Completion', date(c.end_dt)], ['Original Contract', money(c.contract_amt)], ['Authorized VO', money(c.auth_vo)], ['Revised Contract', money(c.pkw_revised_contract_amt)], ['Contract Progress', num(c.percen_progress) === null ? null : c.percen_progress + '%'], ['Contract Status', c.pkw_contract_status_name]]);
+            else if (tab === 'Cost & Budget') {
+                const costs = detail.costs.filter(r => r.cost_cd || r.activity_cd || num(r.base_budget) !== null);
+                content = costs.length ? '<div class="cr-detail-scroll"><table class="cr-detail-rows"><thead><tr><th>Activity</th><th>Cost Code</th><th>Budget</th><th>Committed</th><th>Progress</th></tr></thead><tbody>' + costs.map(r => `<tr><td>${esc(r.description || r.activity_cd)}</td><td>${esc(r.cost_code_name || r.cost_cd)}</td><td>${money(r.base_budget)}</td><td>${money(r.commited_amt)}</td><td>${esc(r.percent_complete)}%</td></tr>`).join('') + '</tbody></table></div>' : '<p class="cr-detail-empty">No cost or budget data available.</p>';
+            } else if (tab === 'Retention') content = pairs([['Retention Code', c.ret_cd], ['Retention Limit', money(c.ret_limit)], ['Maximum Retention', num(c.max_ret_percent) === null ? null : c.max_ret_percent + '%'], ['Retention Period', c.retention_period], ['Retention Release Date', date(c.retention_release_date1 || c.ret_releasedate)]]);
+            else if (tab === 'Variation Order') content = pairs([['Authorized VO', money(c.auth_vo)], ['Original Contract', money(c.contract_amt)], ['Revised Contract', money(c.pkw_revised_contract_amt)]]);
+            else content = '<p class="cr-detail-empty">Data for this tab is not available in the contract view.</p>';
+            $('cr-tab-content').innerHTML = `<h3 class="cr-detail-heading">${esc(tab === 'Overview' ? 'Contract Information' : tab)}</h3>${content}`;
+        }
+        $('cr-list').addEventListener('click', async event => {
+            const button = event.target.closest('[data-contract-index]');
+            if (!button) return;
+            const row = rows[Number(button.dataset.contractIndex)];
+            if (!row) return;
+            $('cr-detail-title').textContent = row.contract_no || 'Contract Detail';
+            $('cr-detail-subtitle').textContent = row.name || '';
+            $('cr-detail-message').textContent = 'Loading contract details...';
+            $('cr-detail-content').hidden = true;
+            dialog.showModal();
+            try {
+                const params = new URLSearchParams({entity_cd: row.entity_cd, project_no: row.project_no, contract_no: row.contract_no});
+                const response = await fetch(@json(route('contract-register.detail')) + '?' + params, {headers:{Accept:'application/json'}});
+                if (!response.ok) throw new Error('Contract details could not be loaded.');
+                detail = await response.json();
+                const c = detail.contract;
+                $('cr-detail-subtitle').textContent = [c.name, c.remarks || c.contract_descs, c.pkw_contract_status_name].filter(Boolean).join(' · ');
+                $('cr-detail-summary').innerHTML = [['Company',c.entity_cd],['Project',`${c.project_no ?? ''} — ${c.project_name ?? ''}`],['Original Contract',money(c.contract_amt)],['Revised Contract',money(c.pkw_revised_contract_amt)]].map(([label,v]) => `<div><small>${esc(label)}</small><strong>${esc(v)}</strong></div>`).join('');
+                $('cr-detail-message').textContent = '';
+                $('cr-detail-content').hidden = false;
+                showTab('Overview');
+            } catch (error) { $('cr-detail-message').textContent = error.message; }
+        });
+        dialog.querySelector('.cr-tabs').addEventListener('click', event => { const button = event.target.closest('[data-tab]'); if (button && detail) showTab(button.dataset.tab); });
+        $('cr-close').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+        render();
+    })();
+    </script>
+</x-app-layout>
