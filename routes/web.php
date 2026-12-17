@@ -712,13 +712,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/showagendas/{id}', [AgendaController::class, 'showAgenda']);
     Route::get('/agenda/{id}/comments', [AgendaController::class, 'fetchComments']);
     Route::post('/agenda/{id}/comments', [AgendaController::class, 'storeComment']);
-    Route::post('/agenda/{id}/approve', [AgendaController::class, 'approveAgenda']);
-    Route::post('/agenda/{id}/reject', [AgendaController::class, 'rejectAgenda']);
-    Route::post('/agenda/{id}/revise', [AgendaController::class, 'reviseAgenda']);
     Route::get('/editagendas/{id}', [AgendaController::class, 'editAgenda']);
     Route::put('/agendas/{id}', [AgendaController::class, 'updateAgenda'])->name('agendas.update');
     Route::put('/agendas/remove-attachment/{id}', [AgendaController::class, 'removeAttachment']);
-    Route::get('/agenda/{id}/check-approval/{action}', [AgendaController::class, 'checkApproval']);
     Route::post('/agendas/cancel', [AgendaController::class, 'cancelAgenda'])->name('agendas.cancel');
     Route::post('/agendas/checkRoomAvailability', [AgendaController::class, 'checkRoomAvailability'])->name('agendas.checkRoomAvailability');
     Route::get('/company-address/{site}', [AgendaController::class, 'getBySite']);
