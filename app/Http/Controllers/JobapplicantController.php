@@ -485,8 +485,52 @@ class JobapplicantController extends Controller
             if ($global !== '') {
                 $like = "%{$global}%";
 
-                $query->where(function ($q) use ($like) {
-                    $q->where('vc.docid', 'like', $like)
+                // PRF Information (SBY only) lives in other databases, so resolve the matching
+                // PRF numbers first: by number, "Created by" name or "Superior" name.
+                $prfDocids = collect();
+                if ($groupCompanyId === 'SBY') {
+                    $usernames = User::where('group_cpny_id', $groupCompanyId)
+                        ->where('name', 'ilike', $like)
+                        ->pluck('username');
+
+                    $prfDocids = Personnel::where('group_cpny_id', $groupCompanyId)
+                        ->where(function ($p) use ($like, $usernames) {
+                            $p->where('docid', 'ilike', $like)
+                                ->orWhere('created_user', 'ilike', $like)
+                                ->orWhere('immediate_superior', 'ilike', $like)
+                                ->orWhereIn('created_user', $usernames)
+                                ->orWhereIn('immediate_superior', $usernames);
+                        })
+                        ->pluck('docid');
+                }
+
+                // Status badge text is derived from status + is_read, same as the front end.
+                $statusLabels = collect(['Transfer', 'Reject', 'Approved', 'Unchecked', 'Checked'])
+                    ->filter(fn ($label) => stripos($label, $global) !== false);
+
+                $query->where(function ($q) use ($like, $prfDocids, $statusLabels) {
+                    foreach ($statusLabels as $label) {
+                        $q->orWhere(function ($x) use ($label) {
+                            $code = ['Transfer' => 'T', 'Reject' => 'R', 'Approved' => 'C'][$label] ?? null;
+
+                            if ($code) {
+                                $x->where('vc.status', $code);
+                            } else {
+                                $x->whereNotIn('vc.status', ['T', 'R', 'C']);
+                                $label === 'Unchecked'
+                                    ? $x->where('vc.is_read', 'N')
+                                    : $x->whereRaw("IFNULL(vc.is_read, '') <> 'N'");
+                            }
+                        });
+                    }
+
+                    if ($prfDocids->isNotEmpty()) {
+                        $q->orWhereIn('jp.refid', $prfDocids);
+                    }
+
+                    $q->orWhere('vc.docid', 'like', $like)
+                        // Job Applied is shown as "Title — Level"
+                        ->orWhereRaw("CONCAT_WS(' — ', NULLIF(vc.job_title, ''), NULLIF(vc.job_level, '')) LIKE ?", [$like])
                         ->orWhere('vc.applicant_id', 'like', $like)
                         ->orWhere('vc.fullname', 'like', $like)
                         ->orWhere('vc.job_title', 'like', $like)
