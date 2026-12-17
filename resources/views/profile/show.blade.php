@@ -23,6 +23,22 @@
         }
         $cardPhone = $cardPhone ?: ($talenta->phonenumber ?? null);
 
+        // Age for the ID card, from the birth date in view_users_talenta (by NPK).
+        $cardAge = null;
+        // Birthday celebration; ?birthday=preview shows it on any day.
+        $isBirthday = request('birthday') === 'preview';
+        if (!empty($talenta->npk)) {
+            try {
+                $birthDate = \App\Models\ViewUsersTalenta::where('employee_id', $talenta->npk)->value('birth_date');
+                if ($birthDate) {
+                    $born = \Carbon\Carbon::parse($birthDate);
+                    $cardAge = $born->age;
+                    $isBirthday = $isBirthday || \App\Services\Birthday::isToday($born);
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
         $stats = [
             'Companies' => $companyAccess->where('granted', true)->count(),
             'Business units' => $splitList($talenta->business_unit_id)->count(),
@@ -120,7 +136,21 @@
             .pf-units { flex: 0 1 auto; min-height: 0; } /* only as tall as its rows, scrolls when they don't fit */
         }
 
+        /* Birthday: confetti over the page, balloons rising in the banner, a party hat on the photo */
+        .pf-confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+        .pf-balloon { position: absolute; bottom: -5rem; left: var(--x); width: 2.25rem; height: 2.75rem; border-radius: 50%; background: var(--c); opacity: .9; pointer-events: none; animation: pf-float var(--t) linear var(--d) infinite backwards; }
+        .pf-balloon::after { content: ''; position: absolute; top: 100%; left: 50%; width: 1px; height: 2.25rem; background: rgba(255, 255, 255, .6); }
+        @keyframes pf-float { 50% { margin-left: 1.25rem; } to { transform: translateY(-30rem); } }
+        .pf-hat { position: absolute; top: -2.1rem; left: -.7rem; z-index: 1; width: 2.6rem; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .22)); transform: rotate(-28deg); transform-origin: 50% 90%; animation: pf-wobble 2.4s ease-in-out infinite; }
+        @keyframes pf-wobble { 50% { transform: rotate(-21deg); } }
+        .pf-spark { position: absolute; z-index: 1; width: var(--s); height: var(--s); background: var(--c, #fde68a); pointer-events: none; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: pf-twinkle 1.8s ease-in-out var(--d) infinite backwards; }
+        @keyframes pf-twinkle { 0%, 100% { transform: scale(.3) rotate(0deg); opacity: .2; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+        .pf-party { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #fbbf24; }
+        .dark .pf-party { box-shadow: 0 0 0 4px #1f2937, 0 0 0 7px #fbbf24; }
+
         @media (prefers-reduced-motion: reduce) {
+            .pf-balloon, .pf-confetti { display: none; }
+            .pf-hat, .pf-spark { animation: none; }
             .pf-hang, .pf-rise, .pf-unit, .pf-corner, .pf-zoom { animation: none; }
             .pf-tilt, .pf-flip, .pf-tile, .pf-tile::before, .pf-cpny, .pf-code { transition: none; }
         }
@@ -141,7 +171,7 @@
 
                                 <!-- Front -->
                                 <div id="pfFront" class="pf-face is-front flex flex-col rounded-3xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-                                    <div class="relative h-32 bg-blue-600 px-5 pt-3 text-center">
+                                    <div class="relative {{ $isBirthday ? 'h-36' : 'h-32' }} bg-blue-600 px-5 pt-3 text-center">
                                         <span class="mx-auto block h-2 w-14 rounded-full bg-gray-100 dark:bg-gray-900"></span>
                                         <p class="mt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/90">
                                             {{ $originCpnyName ?? 'Employee' }}</p>
@@ -149,8 +179,31 @@
 
                                     <div class="flex flex-1 flex-col items-center px-6 pb-5 text-center">
                                         <div class="relative -mt-14 h-28 w-28">
+                                            @if ($isBirthday)
+                                                <svg class="pf-hat" viewBox="0 0 48 56" aria-hidden="true">
+                                                    <defs>
+                                                        <clipPath id="pfCone"><path d="M24 9 42 49Q24 56 6 49Z" /></clipPath>
+                                                        <linearGradient id="pfShade" x1="0" x2="1">
+                                                            <stop offset=".45" stop-color="#000" stop-opacity="0" />
+                                                            <stop offset="1" stop-color="#000" stop-opacity=".18" />
+                                                        </linearGradient>
+                                                    </defs>
+                                                    <g clip-path="url(#pfCone)">
+                                                        <rect width="48" height="56" fill="#fff" />
+                                                        <path d="M0 27 48 11v9L0 36zM0 46l48-16v9L0 55z" fill="var(--color-sky-600)" />
+                                                        <g fill="#fbbf24"><circle cx="22" cy="20" r="2" /><circle cx="17" cy="39" r="2.2" /><circle cx="31" cy="33" r="2.2" /><circle cx="29" cy="48" r="2" /></g>
+                                                        <rect width="48" height="56" fill="url(#pfShade)" />
+                                                    </g>
+                                                    <path d="M7 49q17 7 34 0" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+                                                    <g fill="#fbbf24"><circle cx="24" cy="8" r="5.5" /><circle cx="19" cy="9.5" r="3" /><circle cx="29" cy="9.5" r="3" /><circle cx="21.5" cy="3.8" r="3" /><circle cx="26.5" cy="3.8" r="3" /></g>
+                                                    <circle cx="22" cy="6" r="2" fill="#fef3c7" />
+                                                </svg>
+                                                <span class="pf-spark" aria-hidden="true" style="--s: 1rem; --d: 0s; top: -.25rem; right: -1.4rem"></span>
+                                                <span class="pf-spark" aria-hidden="true" style="--s: .7rem; --d: .6s; top: 2.5rem; left: -1.5rem; --c: var(--color-sky-600)"></span>
+                                                <span class="pf-spark" aria-hidden="true" style="--s: .6rem; --d: 1.1s; top: 3.75rem; right: -1.6rem; --c: #fbbf24"></span>
+                                            @endif
                                             <img id="profilePhotoPreview"
-                                                class="h-28 w-28 rounded-3xl bg-white object-cover ring-4 ring-white dark:bg-gray-800 dark:ring-gray-800"
+                                                class="h-28 w-28 rounded-3xl bg-white object-cover ring-4 ring-white dark:bg-gray-800 dark:ring-gray-800 {{ $isBirthday ? 'pf-party' : '' }}"
                                                 src="{{ Auth::user()->profile_photo_url }}" alt="User avatar">
                                             <button type="button" id="btnChangePhoto"
                                                 class="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-white ring-4 ring-white transition hover:scale-110 hover:rotate-12 dark:ring-gray-800"
@@ -163,16 +216,31 @@
 
                                         <h3 class="mt-5 text-lg font-bold leading-snug tracking-tight text-gray-900 dark:text-white">
                                             {{ Auth::user()->name }}</h3>
-                                        <p class="mt-1 text-sm font-medium text-blue-600 dark:text-blue-300">
-                                            {{ $originDepartmentName ?? '-' }}</p>
-                                        <p class="wrap-anywhere mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                                            {{ Auth::user()->email }}</p>
-                                        @if ($cardPhone)
-                                            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                                                <i class="fa-solid fa-phone mr-1 text-[0.625rem]"></i>{{ $cardPhone }}</p>
-                                        @endif
+                                        <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold">
+                                            <span class="rounded-full bg-blue-50 px-3 py-1 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                                                {{ $originDepartmentName ?? '-' }}</span>
+                                            @if ($cardAge)
+                                                <span class="rounded-full bg-gray-100 px-3 py-1 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                                    {{ $cardAge }} years old</span>
+                                            @endif
+                                        </div>
 
-                                        <div class="mt-4 w-full border-t border-dashed border-gray-200 pt-4 dark:border-gray-700">
+                                        <dl class="mt-4 w-full divide-y divide-gray-100 border-y border-gray-100 text-left text-xs text-gray-700 dark:divide-gray-700 dark:border-gray-700 dark:text-gray-200">
+                                            <div class="flex items-center gap-3 py-2.5">
+                                                <dt class="w-4 shrink-0 text-center text-blue-600 dark:text-blue-300">
+                                                    <i class="fa-solid fa-envelope" aria-hidden="true"></i><span class="sr-only">Email</span></dt>
+                                                <dd class="wrap-anywhere min-w-0">{{ Auth::user()->email }}</dd>
+                                            </div>
+                                            @if ($cardPhone)
+                                                <div class="flex items-center gap-3 py-2.5">
+                                                    <dt class="w-4 shrink-0 text-center text-blue-600 dark:text-blue-300">
+                                                        <i class="fa-solid fa-phone" aria-hidden="true"></i><span class="sr-only">Phone</span></dt>
+                                                    <dd class="min-w-0 tabular-nums">{{ $cardPhone }}</dd>
+                                                </div>
+                                            @endif
+                                        </dl>
+
+                                        <div class="mt-4 w-full">
                                             <button type="button" id="btnZoomBarcode" aria-haspopup="dialog"
                                                 title="Click to enlarge" aria-label="Enlarge check-in barcode"
                                                 class="group block w-full cursor-zoom-in">
@@ -245,9 +313,15 @@
             <div class="pf-main min-w-0 space-y-5">
 
                 <!-- Greeting + stats -->
-                <section id="pfHero" class="pf-hero pf-rise relative overflow-hidden rounded-3xl text-white">
+                <section id="pfHero" @if ($isBirthday) data-birthday @endif
+                    class="pf-hero pf-rise relative overflow-hidden rounded-3xl text-white">
                     <div class="pf-dots is-faint"></div>
                     <div class="pf-dots is-lit"></div>
+                    @if ($isBirthday)
+                        @foreach ([['58%', '#fbbf24', '9s', '0s'], ['68%', '#fff', '11s', '2s'], ['77%', '#7dd3fc', '8s', '4s'], ['86%', '#86efac', '10s', '1s'], ['93%', '#fde68a', '12s', '3s']] as [$x, $c, $t, $d])
+                            <span class="pf-balloon" aria-hidden="true" style="--x: {{ $x }}; --c: {{ $c }}; --t: {{ $t }}; --d: {{ $d }}"></span>
+                        @endforeach
+                    @endif
 
                     <div class="relative px-6 pb-8 pt-7 sm:px-8">
                         <p id="pfToday" class="min-h-4 text-xs font-medium uppercase tracking-[0.2em] text-white/70"></p>
@@ -255,6 +329,13 @@
                             <span id="pfGreeting" class="font-light">Welcome back</span><span class="font-light">,</span>
                             <br>{{ $firstName }}
                         </h1>
+                        @if ($isBirthday)
+                            <p class="mt-2 text-sm text-white/90">Wishing you a wonderful day and a great year ahead.</p>
+                            <button type="button" id="btnCelebrate"
+                                class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/30">
+                                <i class="fa-solid fa-cake-candles" aria-hidden="true"></i> Celebrate again
+                            </button>
+                        @endif
                     </div>
 
                     <div class="relative grid grid-cols-3 divide-x divide-white/20 border-t border-white/20">
@@ -423,6 +504,7 @@
 
             const now = new Date();
             document.getElementById('pfGreeting').textContent =
+                document.getElementById('pfHero').hasAttribute('data-birthday') ? 'Happy birthday' :
                 now.getHours() < 12 ? 'Good morning' : (now.getHours() < 18 ? 'Good afternoon' : 'Good evening');
             document.getElementById('pfToday').textContent =
                 now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -482,6 +564,14 @@
             });
         })();
     </script>
+
+    @if ($isBirthday)
+        @include('layouts.partials.confetti')
+        <script>
+            birthdayConfetti();
+            document.getElementById('btnCelebrate').addEventListener('click', birthdayConfetti);
+        </script>
+    @endif
 
     <!-- Enlarged barcode popup (closes with X or Esc). Always white, so scanners can read it in dark mode too. -->
     <div id="barcodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/70 p-4">
