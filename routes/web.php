@@ -322,7 +322,7 @@ Route::post('/login', function (Request $request) {
     ]), 60 * 24 * 365);
 
     return redirect()->intended('/dashboard');
-})->name('login.submit'); // ✅ FIXED (was duplicate)
+})->middleware('throttle:5,1')->name('login.submit'); // ✅ FIXED (was duplicate)
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
