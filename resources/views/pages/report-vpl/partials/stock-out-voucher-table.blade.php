@@ -25,7 +25,7 @@
             <i class="fa-solid fa-building"></i>
             {{ $cpnyid }}
             <span class="text-amber-300 dark:text-amber-600">&bull;</span>
-            Bulan {{ strtoupper(\Carbon\Carbon::create()->month($month)->format('M')) }} {{ $year }}
+            Periode {{ $from->format('d F Y') }} to {{ $to->format('d F Y') }}
         </span>
     </div>
     @endunless

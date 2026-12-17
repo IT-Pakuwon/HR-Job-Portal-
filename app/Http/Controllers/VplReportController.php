@@ -157,18 +157,15 @@ class VplReportController extends Controller
     private const LEDGER_TYPE_OPTIONS = ['Receive', 'Transfer In', 'Transfer Out', 'Usage', 'Return'];
 
     /** Shared select list/joins for the ledger browser, scoped to one company+period — used by both the DataTable and the Excel export. */
-    private function ledgerBaseQuery(string $cpnyid, int $year, int $month)
+    private function ledgerBaseQuery(string $cpnyid, Carbon $from, Carbon $to)
     {
-        $perpost = $year.str_pad((string) $month, 2, '0', STR_PAD_LEFT);
-
-        return DB::connection('pgsql5')->table('tr_vpl_ledger as l')
+        $query = DB::connection('pgsql5')->table('tr_vpl_ledger as l')
             ->leftJoin('ms_vpl_product as p', 'p.product_id', '=', 'l.product_id')
             ->leftJoin('tr_vpl_usage as u', function ($join) {
                 $join->on('u.usage_id', '=', 'l.refnbr')
                     ->where('l.transaction_source', '=', 'Usage');
             })
             ->where('l.cpnyid', $cpnyid)
-            ->where('l.perpost', $perpost)
             ->where('l.status', 'A')
             ->select([
                 'l.refnbr',
@@ -180,11 +177,14 @@ class VplReportController extends Controller
                 'l.product_id',
                 DB::raw("COALESCE(to_char(l.expired_date, 'FMDD Mon YYYY'), 'No Expired') as expired_date_fmt"),
                 'p.product_name',
+                'p.product_source_tenant',
                 'l.qty',
                 DB::raw("COALESCE(l.reference_refnbr, '-') as reference_refnbr"),
                 DB::raw("COALESCE(l.purpose_id, '-') as purpose_id"),
                 'l.whs_id',
             ]);
+
+        return $this->whereLedgerRange($query, 'l', $from, $to);
     }
 
     private function ledgerTypeLabel(object $r): string
@@ -232,9 +232,7 @@ class VplReportController extends Controller
     /** Select2 remote-search options for the ledger browser's Ref No / Product Name / Reference Refnbr filters. */
     public function inOutOptions(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
-        $perpost = $year.str_pad((string) $month, 2, '0', STR_PAD_LEFT);
-
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
         $columnMap = [
             'refnbr'           => 'l.refnbr',
             'product_name'     => 'p.product_name',
@@ -250,9 +248,10 @@ class VplReportController extends Controller
         $query = DB::connection('pgsql5')->table('tr_vpl_ledger as l')
             ->leftJoin('ms_vpl_product as p', 'p.product_id', '=', 'l.product_id')
             ->where('l.cpnyid', $cpnyid)
-            ->where('l.perpost', $perpost)
             ->where('l.status', 'A')
             ->whereNotNull($column);
+
+        $this->whereLedgerRange($query, 'l', $from, $to);
 
         if ($term !== '') {
             $query->where($column, 'like', '%'.$term.'%');
@@ -265,9 +264,9 @@ class VplReportController extends Controller
 
     public function inOutData(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $query = $this->applyLedgerFilters($this->ledgerBaseQuery($cpnyid, $year, $month), $request);
+        $query = $this->applyLedgerFilters($this->ledgerBaseQuery($cpnyid, $from, $to), $request);
 
         return \DataTables::of($query)
             ->addColumn('type_label', fn ($r) => $this->ledgerTypeLabel($r))
@@ -313,9 +312,9 @@ class VplReportController extends Controller
 
     public function inOutExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $rows = $this->applyLedgerFilters($this->ledgerBaseQuery($cpnyid, $year, $month), $request)
+        $rows = $this->applyLedgerFilters($this->ledgerBaseQuery($cpnyid, $from, $to), $request)
             ->orderByDesc('l.created_at')
             ->get()
             ->map(fn ($r) => [
@@ -327,13 +326,14 @@ class VplReportController extends Controller
                 $r->product_id,
                 $r->expired_date_fmt,
                 $r->product_name,
+                $r->product_source_tenant,
                 (float) $r->qty,
                 $r->reference_refnbr,
                 $r->purpose_id,
                 $r->whs_id,
             ]);
 
-        $filename = "in-out-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "in-out-{$cpnyid}-".$this->fileRange($from, $to).'.xlsx';
 
         return Excel::download(new VplLedgerExport($rows), $filename);
     }
@@ -345,28 +345,43 @@ class VplReportController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    /** Shared select list/joins for the stock browser — stock rolled forward through the selected month only (periods after it are excluded), scoped to one company+year. */
-    private function productStockBaseQuery(string $cpnyid, int $year, int $month)
+    /** Shared select list/joins for the stock browser — stock as of the given date, scoped to one company. */
+    private function productStockBaseQuery(string $cpnyid, Carbon $asOf)
     {
-        $periods = collect(range(1, $month))->map(fn ($m) => str_pad((string) $m, 2, '0', STR_PAD_LEFT));
-        $inSum   = $periods->map(fn ($mm) => "COALESCE(b.period{$mm}in, 0)")->implode(' + ');
-        $outSum  = $periods->map(fn ($mm) => "COALESCE(b.period{$mm}out, 0)")->implode(' + ');
-        $stockExpr = "COALESCE(b.begqty, 0) + ({$inSum}) - ({$outSum}) as stock";
+        $monthEnd = $asOf->isSameDay($asOf->copy()->endOfMonth());
+        $expr     = 'COALESCE(b.begqty, 0)';
 
-        return DB::connection('pgsql5')->table('ms_vpl_product_bal as b')
+        for ($m = 1; $m <= ($monthEnd ? $asOf->month : $asOf->month - 1); $m++) {
+            $mm = str_pad((string) $m, 2, '0', STR_PAD_LEFT);
+            $expr .= " + COALESCE(b.period{$mm}in, 0) - COALESCE(b.period{$mm}out, 0)";
+        }
+
+        $query = DB::connection('pgsql5')->table('ms_vpl_product_bal as b')
             ->join('ms_vpl_product as p', 'p.product_id', '=', 'b.product_id')
             ->where('b.cpnyid', $cpnyid)
-            ->where('b.year', $year)
-            ->select([
-                'b.cpnyid',
-                'b.product_id',
-                DB::raw("COALESCE(to_char(b.expired_date, 'FMDD Mon YYYY'), 'No Expired') as expired_date_fmt"),
-                'p.product_name',
-                'p.product_value',
-                'p.product_uom',
-                'b.whs_id',
-                DB::raw($stockExpr),
-            ]);
+            ->where('b.year', $asOf->year);
+
+        // Mid-month: add that month's movements up to the date from the ledger.
+        if (!$monthEnd) {
+            $query->leftJoinSub($this->ledgerNetQuery($cpnyid, $asOf->copy()->startOfMonth(), $asOf), 'x', function ($join) {
+                $join->on('x.product_id', '=', 'b.product_id')
+                    ->on('x.whs_id', '=', 'b.whs_id')
+                    ->whereRaw('x.expired_date IS NOT DISTINCT FROM b.expired_date');
+            });
+
+            $expr .= ' + COALESCE(x.qin, 0) - COALESCE(x.qout, 0)';
+        }
+
+        return $query->select([
+            'b.cpnyid',
+            'b.product_id',
+            DB::raw("COALESCE(to_char(b.expired_date, 'FMDD Mon YYYY'), 'No Expired') as expired_date_fmt"),
+            'p.product_name',
+            'p.product_value',
+            'p.product_uom',
+            'b.whs_id',
+            DB::raw($expr.' as stock'),
+        ]);
     }
 
     /** Optional Select2 filters (Product ID / Name / Warehouse) shared by the DataTable and the Excel export. */
@@ -390,7 +405,7 @@ class VplReportController extends Controller
     /** Select2 remote-search options for the stock browser's Product ID / Name / Warehouse filters. */
     public function productStockOptions(Request $request)
     {
-        [$cpnyid, $year] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, , $to] = $this->resolveStockVoucherParams($request);
 
         $columnMap = [
             'product_id'   => 'b.product_id',
@@ -407,7 +422,7 @@ class VplReportController extends Controller
         $query = DB::connection('pgsql5')->table('ms_vpl_product_bal as b')
             ->join('ms_vpl_product as p', 'p.product_id', '=', 'b.product_id')
             ->where('b.cpnyid', $cpnyid)
-            ->where('b.year', $year)
+            ->where('b.year', $to->year)
             ->whereNotNull($column);
 
         if ($term !== '') {
@@ -421,9 +436,9 @@ class VplReportController extends Controller
 
     public function productStockData(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $query = $this->applyProductStockFilters($this->productStockBaseQuery($cpnyid, $year, $month), $request);
+        $query = $this->applyProductStockFilters($this->productStockBaseQuery($cpnyid, $to), $request);
 
         return \DataTables::of($query)
             // Same Postgres alias-in-WHERE restriction as inOutData() — filterColumn()
@@ -439,9 +454,9 @@ class VplReportController extends Controller
 
     public function productStockExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $rows = $this->applyProductStockFilters($this->productStockBaseQuery($cpnyid, $year, $month), $request)
+        $rows = $this->applyProductStockFilters($this->productStockBaseQuery($cpnyid, $to), $request)
             ->orderBy('b.product_id')
             ->get()
             ->map(fn ($r) => [
@@ -455,7 +470,7 @@ class VplReportController extends Controller
                 (float) $r->stock,
             ]);
 
-        $filename = "product-stock-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "product-stock-{$cpnyid}-".$to->format('d-M-Y').'.xlsx';
 
         return Excel::download(new VplProductStockExport($rows), $filename);
     }
@@ -467,30 +482,30 @@ class VplReportController extends Controller
     */
     private function stockVoucherJson(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $groups = $this->buildStockVoucherReport($cpnyid, $year, $month);
+        $groups = $this->buildStockVoucherReport($cpnyid, $from, $to);
 
         return view('pages.report-vpl.partials.stock-voucher-table', [
             'groups' => $groups,
             'cpnyid' => $cpnyid,
-            'year'   => $year,
-            'month'  => $month,
+            'from'   => $from,
+            'to'  => $to,
         ]);
     }
 
     private function stockVoucherExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $groups = $this->buildStockVoucherReport($cpnyid, $year, $month);
+        $groups = $this->buildStockVoucherReport($cpnyid, $from, $to);
 
-        $filename = "stock-voucher-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "stock-voucher-{$cpnyid}-".$this->fileRange($from, $to).'.xlsx';
 
-        return Excel::download(new VplStockVoucherExport($groups, $cpnyid, $year, $month), $filename);
+        return Excel::download(new VplStockVoucherExport($groups, $cpnyid, $from, $to), $filename);
     }
 
-    /** @return array{0: string, 1: int, 2: int} */
+    /** @return array{0: string, 1: Carbon, 2: Carbon} company, From (start of day), To (end of day); defaults to the current month. */
     private function resolveStockVoucherParams(Request $request): array
     {
         $allowedCpny = $this->cpnyIds();
@@ -499,18 +514,170 @@ class VplReportController extends Controller
 
         abort_unless($cpnyid && in_array($cpnyid, $allowedCpny, true), 403);
 
-        $year  = (int) $request->input('year', now()->year);
-        $month = (int) $request->input('month', now()->month);
+        $from = $this->parseDate($request->input('from'), now()->startOfMonth())->startOfDay();
+        $to   = $this->parseDate($request->input('to'), $from->copy()->endOfMonth())->endOfDay();
 
-        return [$cpnyid, $year, $month];
+        if ($to->lt($from)) {
+            $to = $from->copy()->endOfDay();
+        }
+
+        return [$cpnyid, $from, $to];
     }
 
-    private function buildStockVoucherReport(string $cpnyid, int $year, int $month): array
+    /** dd-mm-yyyy from the date filters. */
+    private function parseDate(?string $value, Carbon $default): Carbon
     {
-        $monthStart = Carbon::create($year, $month, 1)->startOfMonth();
-        $monthEnd   = Carbon::create($year, $month, 1)->endOfMonth();
+        return $value && preg_match('/^\d{1,2}-\d{1,2}-\d{4}$/', $value)
+            ? Carbon::createFromFormat('d-m-Y', $value)
+            : $default;
+    }
 
-        $batchRows = $this->batchStockRows($cpnyid, $year, $month);
+    private function fileRange(Carbon $from, Carbon $to): string
+    {
+        return $from->format('d-M-Y').'_to_'.$to->format('d-M-Y');
+    }
+
+    /**
+     * The range cut into calendar months. 'full' months are read from the stored monthly
+     * figures; partial ones have to be filtered by date.
+     *
+     * @return array<int, array{year: int, month: int, from: Carbon, to: Carbon, full: bool}>
+     */
+    private function monthSlices(Carbon $from, Carbon $to): array
+    {
+        $slices = [];
+
+        for ($start = $from->copy()->startOfMonth(); $start->lte($to); $start->addMonthNoOverflow()) {
+            $end = $start->copy()->endOfMonth();
+            $a   = $start->lt($from) ? $from->copy() : $start->copy();
+            $b   = $end->gt($to) ? $to->copy() : $end->copy();
+
+            $slices[] = [
+                'year'  => $start->year,
+                'month' => $start->month,
+                'from'  => $a,
+                'to'    => $b,
+                'full'  => $a->isSameDay($start) && $b->isSameDay($end),
+            ];
+        }
+
+        return $slices;
+    }
+
+    /** Restrict a tr_vpl_ledger query to the range: by perpost, plus postdate for partial months. */
+    private function whereLedgerRange($query, string $alias, Carbon $from, Carbon $to)
+    {
+        return $query->where(function ($outer) use ($alias, $from, $to) {
+            foreach ($this->monthSlices($from, $to) as $slice) {
+                $outer->orWhere(function ($q) use ($alias, $slice) {
+                    $q->where($alias.'.perpost', $slice['from']->format('Ym'));
+
+                    if (!$slice['full']) {
+                        $q->whereRaw($alias.'.postdate::date BETWEEN ? AND ?', [$slice['from']->toDateString(), $slice['to']->toDateString()]);
+                    }
+                });
+            }
+        });
+    }
+
+    /** In (positive) and Out (negative) ledger qty per product+expiry+warehouse within the range. */
+    private function ledgerNetQuery(string $cpnyid, Carbon $from, Carbon $to)
+    {
+        $query = DB::connection('pgsql5')->table('tr_vpl_ledger as n')
+            ->where('n.cpnyid', $cpnyid)
+            ->where('n.status', 'A')
+            ->select([
+                'n.product_id',
+                'n.expired_date',
+                'n.whs_id',
+                DB::raw('SUM(CASE WHEN n.qty > 0 THEN n.qty ELSE 0 END) as qin'),
+                DB::raw('SUM(CASE WHEN n.qty < 0 THEN -n.qty ELSE 0 END) as qout'),
+            ])
+            ->groupBy('n.product_id', 'n.expired_date', 'n.whs_id');
+
+        return $this->whereLedgerRange($query, 'n', $from, $to);
+    }
+
+    /**
+     * Beginning (stock at the start of From) and In/Out within the range per
+     * product+expiry+warehouse, off ms_vpl_product_bal's monthly columns. Days inside a
+     * partial month come from the ledger.
+     */
+    private function periodBalances(string $cpnyid, Carbon $from, Carbon $to): Collection
+    {
+        $balances = MsVplProductBal::where('cpnyid', $cpnyid)
+            ->whereBetween('year', [$from->year, $to->year])
+            ->get();
+
+        $slices = $this->monthSlices($from, $to);
+        $rows   = [];
+
+        foreach ($balances as $bal) {
+            $key = $bal->product_id.'|'.$this->expiredKey($bal->expired_date).'|'.$bal->whs_id;
+
+            $rows[$key] ??= (object) [
+                'product_id'   => $bal->product_id,
+                'expired_date' => $bal->expired_date,
+                'whs_id'       => $bal->whs_id,
+                'beginning'    => 0.0,
+                'in'           => 0.0,
+                'out'          => 0.0,
+            ];
+
+            if ((int) $bal->year === $from->year) {
+                $rows[$key]->beginning += (float) $bal->begqty;
+
+                for ($m = 1; $m < $from->month; $m++) {
+                    $pm = str_pad((string) $m, 2, '0', STR_PAD_LEFT);
+                    $rows[$key]->beginning += (float) ($bal->{"period{$pm}in"} ?? 0) - (float) ($bal->{"period{$pm}out"} ?? 0);
+                }
+            }
+
+            foreach ($slices as $slice) {
+                if (!$slice['full'] || $slice['year'] !== (int) $bal->year) {
+                    continue;
+                }
+
+                $mm = str_pad((string) $slice['month'], 2, '0', STR_PAD_LEFT);
+                $rows[$key]->in  += (float) ($bal->{"period{$mm}in"} ?? 0);
+                $rows[$key]->out += (float) ($bal->{"period{$mm}out"} ?? 0);
+            }
+        }
+
+        $ledger = function (Carbon $a, Carbon $b, callable $apply) use ($cpnyid, &$rows) {
+            foreach ($this->ledgerNetQuery($cpnyid, $a, $b)->get() as $n) {
+                $key = $n->product_id.'|'.$this->expiredKey($n->expired_date).'|'.$n->whs_id;
+
+                if (isset($rows[$key])) {
+                    $apply($rows[$key], (float) $n->qin, (float) $n->qout);
+                }
+            }
+        };
+
+        if ($from->day > 1) {
+            $ledger($from->copy()->startOfMonth(), $from->copy()->subDay()->endOfDay(), function ($row, $in, $out) {
+                $row->beginning += $in - $out;
+            });
+        }
+
+        foreach ($slices as $slice) {
+            if (!$slice['full']) {
+                $ledger($slice['from'], $slice['to'], function ($row, $in, $out) {
+                    $row->in  += $in;
+                    $row->out += $out;
+                });
+            }
+        }
+
+        return collect(array_values($rows));
+    }
+
+    private function buildStockVoucherReport(string $cpnyid, Carbon $from, Carbon $to): array
+    {
+        $monthStart = $from;
+        $monthEnd   = $to;
+
+        $batchRows = $this->batchStockRows($cpnyid, $from, $to);
 
         if (empty($batchRows)) {
             return [];
@@ -564,7 +731,7 @@ class VplReportController extends Controller
      *
      * @return array<string, array{product: MsVplProduct, bal: MsVplProductBal, category_label: string, beginning: float, month_in: float, month_out: float, ending: float}>
      */
-    private function batchStockRows(string $cpnyid, int $year, int $month, bool $loyaltyOutIsUsage = false): array
+    private function batchStockRows(string $cpnyid, Carbon $from, Carbon $to, bool $loyaltyOutIsUsage = false): array
     {
         // Universe of tenant+expiry batches: normally everything is received at
         // WHCOLLECTION first and moves out from there, but a migration/opening-balance
@@ -572,7 +739,7 @@ class VplReportController extends Controller
         // balances from all 3 tracked warehouses so a batch that only ever existed
         // outside WHCOLLECTION still shows up, instead of being silently dropped.
         $balances = MsVplProductBal::where('cpnyid', $cpnyid)
-            ->where('year', $year)
+            ->whereBetween('year', [$from->year, $to->year])
             ->whereIn('whs_id', [self::WHS_COLLECTION, self::WHS_LOYALTY, self::WHS_PROMOTION])
             ->get();
 
@@ -586,11 +753,6 @@ class VplReportController extends Controller
             ->where('product_type', 'V')
             ->get()
             ->keyBy('product_id');
-
-        // Monthly In/Out per product+expiry, derived from the ledger so Promotion's
-        // "out at usage" rule can override what sp_process_vpl actually posted to
-        // WHCOLLECTION's own balance at transfer time.
-        [$monthlyIn, $monthlyOutAmt] = $this->ledgerMonthlyInOut($cpnyid, $year, $loyaltyOutIsUsage);
 
         $rows = [];
 
@@ -607,32 +769,57 @@ class VplReportController extends Controller
             // WHCOLLECTION *and* a direct-to-WHLOYALTY receive for the same expiry) —
             // sum begqty across every warehouse row seen for this key rather than
             // overwriting, so opening balance isn't lost to whichever row is read last.
-            if (!isset($rows[$key])) {
-                $rows[$key] = [
-                    'product'        => $product,
-                    'bal'            => $bal,
-                    'category_label' => $product->product_category === 'F&B' ? 'F&B' : 'NON F&B',
-                    'beginning'      => 0.0,
-                ];
-            }
+            $rows[$key] ??= [
+                'product'        => $product,
+                'bal'            => $bal,
+                'category_label' => $product->product_category === 'F&B' ? 'F&B' : 'NON F&B',
+                'beginning'      => 0.0,
+                'month_in'       => 0.0,
+                'month_out'      => 0.0,
+            ];
 
-            $rows[$key]['beginning'] += (float) $bal->begqty;
+            if ((int) $bal->year === $from->year) {
+                $rows[$key]['beginning'] += (float) $bal->begqty;
+            }
         }
 
-        foreach ($rows as $key => &$row) {
-            $in  = $monthlyIn[$key] ?? [];
-            $out = $monthlyOutAmt[$key] ?? [];
+        // Monthly In/Out per product+expiry, derived from the ledger so Promotion's
+        // "out at usage" rule can override what sp_process_vpl actually posted to
+        // WHCOLLECTION's own balance at transfer time. Partial months are re-read
+        // with a date filter.
+        $yearly = [];
+        $whole  = function (int $year) use (&$yearly, $cpnyid, $loyaltyOutIsUsage) {
+            return $yearly[$year] ??= $this->ledgerMonthlyInOut($cpnyid, $year, $loyaltyOutIsUsage);
+        };
 
-            for ($m = 1; $m < $month; $m++) {
-                $row['beginning'] += ($in[$m] ?? 0) - ($out[$m] ?? 0);
+        $opening = $from->day > 1
+            ? $this->ledgerMonthlyInOut($cpnyid, $from->year, $loyaltyOutIsUsage, $from->copy()->startOfMonth(), $from->copy()->subDay())
+            : null;
+
+        $flows = [];
+        foreach ($this->monthSlices($from, $to) as $slice) {
+            $flows[] = [$slice['month'], $slice['full']
+                ? $whole($slice['year'])
+                : $this->ledgerMonthlyInOut($cpnyid, $slice['year'], $loyaltyOutIsUsage, $slice['from'], $slice['to'])];
+        }
+
+        [$startIn, $startOut] = $whole($from->year);
+
+        foreach ($rows as $key => &$row) {
+            for ($m = 1; $m < $from->month; $m++) {
+                $row['beginning'] += ($startIn[$key][$m] ?? 0) - ($startOut[$key][$m] ?? 0);
             }
 
-            $monthIn  = $in[$month] ?? 0;
-            $monthOut = $out[$month] ?? 0;
+            if ($opening) {
+                $row['beginning'] += ($opening[0][$key][$from->month] ?? 0) - ($opening[1][$key][$from->month] ?? 0);
+            }
 
-            $row['month_in']  = $monthIn;
-            $row['month_out'] = $monthOut;
-            $row['ending']    = $row['beginning'] + $monthIn - $monthOut;
+            foreach ($flows as [$m, [$in, $out]]) {
+                $row['month_in']  += $in[$key][$m] ?? 0;
+                $row['month_out'] += $out[$key][$m] ?? 0;
+            }
+
+            $row['ending'] = $row['beginning'] + $row['month_in'] - $row['month_out'];
         }
         unset($row);
 
@@ -647,37 +834,37 @@ class VplReportController extends Controller
     */
     private function productReportJson(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $groups = $this->buildProductReport($cpnyid, $year, $month);
+        $groups = $this->buildProductReport($cpnyid, $from, $to);
 
         return view('pages.report-vpl.partials.product-report-table', [
             'groups' => $groups,
             'cpnyid' => $cpnyid,
-            'year'   => $year,
-            'month'  => $month,
+            'from'   => $from,
+            'to'  => $to,
         ]);
     }
 
     private function productReportExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $groups = $this->buildProductReport($cpnyid, $year, $month, forExport: true);
+        $groups = $this->buildProductReport($cpnyid, $from, $to, forExport: true);
 
-        $filename = "product-report-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "product-report-{$cpnyid}-".$this->fileRange($from, $to).'.xlsx';
 
-        return Excel::download(new VplProductReportExport($groups, $cpnyid, $year, $month), $filename);
+        return Excel::download(new VplProductReportExport($groups, $cpnyid, $from, $to), $filename);
     }
 
-    private function buildProductReport(string $cpnyid, int $year, int $month, bool $forExport = false): array
+    private function buildProductReport(string $cpnyid, Carbon $from, Carbon $to, bool $forExport = false): array
     {
-        $monthStart = Carbon::create($year, $month, 1)->startOfMonth();
-        $monthEnd   = Carbon::create($year, $month, 1)->endOfMonth();
+        $monthStart = $from;
+        $monthEnd   = $to;
 
         // Beginning/In/Out/Ending per product+expiry batch, summed across whichever
         // warehouse(s) it's held in.
-        $batchRows = $this->productBatchRows($cpnyid, $year, $month);
+        $batchRows = $this->productBatchRows($cpnyid, $from, $to);
 
         if (empty($batchRows)) {
             return [];
@@ -740,7 +927,7 @@ class VplReportController extends Controller
      *
      * @return array<string, array{product: MsVplProduct, bal: MsVplProductBal, category_label: string, beginning: float, month_in: float, month_out: float, ending: float}>
      */
-    private function productBatchRows(string $cpnyid, int $year, int $month): array
+    private function productBatchRows(string $cpnyid, Carbon $from, Carbon $to): array
     {
         $products = MsVplProduct::where('cpnyid', $cpnyid)
             ->where('product_type', 'P')
@@ -751,16 +938,9 @@ class VplReportController extends Controller
             return [];
         }
 
-        $balances = MsVplProductBal::where('cpnyid', $cpnyid)
-            ->where('year', $year)
-            ->whereIn('product_id', $products->keys())
-            ->get();
-
-        $mm = str_pad((string) $month, 2, '0', STR_PAD_LEFT);
-
         $rows = [];
 
-        foreach ($balances as $bal) {
+        foreach ($this->periodBalances($cpnyid, $from, $to) as $bal) {
             $product = $products->get($bal->product_id);
 
             if (!$product) {
@@ -769,33 +949,20 @@ class VplReportController extends Controller
 
             $key = $bal->product_id.'|'.$this->expiredKey($bal->expired_date);
 
-            $beginning = (float) $bal->begqty;
+            $rows[$key] ??= [
+                'product'        => $product,
+                'bal'            => $bal,
+                'category_label' => $product->product_category === 'F&B' ? 'F&B' : 'NON F&B',
+                'beginning'      => 0.0,
+                'month_in'       => 0.0,
+                'month_out'      => 0.0,
+                'ending'         => 0.0,
+            ];
 
-            for ($m = 1; $m < $month; $m++) {
-                $pm = str_pad((string) $m, 2, '0', STR_PAD_LEFT);
-                $beginning += (float) ($bal->{"period{$pm}in"} ?? 0) - (float) ($bal->{"period{$pm}out"} ?? 0);
-            }
-
-            $monthIn  = (float) ($bal->{"period{$mm}in"} ?? 0);
-            $monthOut = (float) ($bal->{"period{$mm}out"} ?? 0);
-            $ending   = $beginning + $monthIn - $monthOut;
-
-            if (!isset($rows[$key])) {
-                $rows[$key] = [
-                    'product'        => $product,
-                    'bal'            => $bal,
-                    'category_label' => $product->product_category === 'F&B' ? 'F&B' : 'NON F&B',
-                    'beginning'      => 0.0,
-                    'month_in'       => 0.0,
-                    'month_out'      => 0.0,
-                    'ending'         => 0.0,
-                ];
-            }
-
-            $rows[$key]['beginning'] += $beginning;
-            $rows[$key]['month_in']  += $monthIn;
-            $rows[$key]['month_out'] += $monthOut;
-            $rows[$key]['ending']    += $ending;
+            $rows[$key]['beginning'] += $bal->beginning;
+            $rows[$key]['month_in']  += $bal->in;
+            $rows[$key]['month_out'] += $bal->out;
+            $rows[$key]['ending']    += $bal->beginning + $bal->in - $bal->out;
         }
 
         return $rows;
@@ -869,8 +1036,6 @@ class VplReportController extends Controller
         // (sp_process_vpl), so they must show as an In row or Ending won't reconcile.
         // Dated by the ledger's postdate — the SP posts non-CUSTOMERSERVICE docs at run
         // time, not at settlement_date — and bucketed by its perpost.
-        $perpost = $monthStart->format('Ym');
-
         $settlements = TrxVplSettlementDetail::query()
             ->join('tr_vpl_settlement', 'tr_vpl_settlement.settlement_id', '=', 'tr_vpl_settlement_detail.settlement_id')
             ->join('tr_vpl_ledger', function ($join) {
@@ -887,7 +1052,7 @@ class VplReportController extends Controller
             ->where('tr_vpl_settlement.status', 'C')
             ->where('ms_vpl_product.product_type', 'P')
             ->where('tr_vpl_settlement_detail.qty_remain', '>', 0)
-            ->where('tr_vpl_ledger.perpost', $perpost)
+            ->where(fn ($q) => $this->whereLedgerRange($q, 'tr_vpl_ledger', $monthStart, $monthEnd))
             ->select([
                 'tr_vpl_settlement_detail.product_id',
                 'tr_vpl_settlement_detail.expired_date',
@@ -1046,31 +1211,31 @@ class VplReportController extends Controller
     */
     private function summaryGroupJson(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
         $whsId = $this->resolveSummaryGroupWhsId($request);
 
-        $groups = $this->buildSummaryGroupReport($cpnyid, $year, $month, $whsId);
+        $groups = $this->buildSummaryGroupReport($cpnyid, $from, $to, $whsId);
 
         return view('pages.report-vpl.partials.summary-group-table', [
             'groups'      => $groups,
             'purposeCols' => $this->summaryGroupPurposeColumns(),
             'cpnyid'      => $cpnyid,
-            'year'        => $year,
-            'month'       => $month,
+            'from'        => $from,
+            'to'       => $to,
         ]);
     }
 
     private function summaryGroupExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
         $whsId = $this->resolveSummaryGroupWhsId($request);
 
-        $groups = $this->buildSummaryGroupReport($cpnyid, $year, $month, $whsId);
+        $groups = $this->buildSummaryGroupReport($cpnyid, $from, $to, $whsId);
 
-        $filename = "summary-group-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "summary-group-{$cpnyid}-".$this->fileRange($from, $to).'.xlsx';
 
         return Excel::download(
-            new VplTrialBalanceSummaryGroupExport($groups, $this->summaryGroupPurposeColumns(), $cpnyid, $year, $month),
+            new VplTrialBalanceSummaryGroupExport($groups, $this->summaryGroupPurposeColumns(), $cpnyid, $from, $to),
             $filename
         );
     }
@@ -1089,9 +1254,9 @@ class VplReportController extends Controller
         return array_merge(array_keys(self::PURPOSE_MAP), ['Other']);
     }
 
-    private function buildSummaryGroupReport(string $cpnyid, int $year, int $month, ?string $whsId = null): array
+    private function buildSummaryGroupReport(string $cpnyid, Carbon $from, Carbon $to, ?string $whsId = null): array
     {
-        [$batchMeta, $inByMonth, $transferByMonth, $outByMonth] = $this->summaryGroupMovementRows($cpnyid, $year);
+        [$batchMeta, $inBy, $transferBy, $outBy] = $this->summaryGroupMovementRows($cpnyid, $from, $to);
 
         if ($whsId !== null) {
             $batchMeta = array_filter($batchMeta, fn ($meta) => $meta['whs_id'] === $whsId);
@@ -1114,17 +1279,14 @@ class VplReportController extends Controller
                 continue;
             }
 
-            // $transferByMonth is already signed (negative = this warehouse sent stock
+            // $transferBy is already signed (negative = this warehouse sent stock
             // out, positive = this warehouse received stock in), so it's added, not
             // subtracted, when rolling the balance forward.
-            $beginning = 0.0;
-            for ($m = 1; $m < $month; $m++) {
-                $beginning += ($inByMonth[$key][$m] ?? 0) + ($transferByMonth[$key][$m] ?? 0) - array_sum($outByMonth[$key][$m] ?? []);
-            }
+            $beginning = ($inBy[$key]['open'] ?? 0) + ($transferBy[$key]['open'] ?? 0) - array_sum($outBy[$key]['open'] ?? []);
 
-            $monthIn       = $inByMonth[$key][$month] ?? 0.0;
-            $monthTransfer = $transferByMonth[$key][$month] ?? 0.0;
-            $monthOut      = array_merge($zeroOut, $outByMonth[$key][$month] ?? []);
+            $monthIn       = $inBy[$key]['range'] ?? 0.0;
+            $monthTransfer = $transferBy[$key]['range'] ?? 0.0;
+            $monthOut      = array_merge($zeroOut, $outBy[$key]['range'] ?? []);
             $monthOutTotal = array_sum($monthOut);
             $ending        = $beginning + $monthIn + $monthTransfer - $monthOutTotal;
             $nominal       = (float) $product->product_value;
@@ -1188,13 +1350,21 @@ class VplReportController extends Controller
      *
      * @return array{0: array<string, array{product_id: string, expired_date: mixed, whs_id: string}>, 1: array<string, array<int, float>>, 2: array<string, array<int, float>>, 3: array<string, array<int, array<string, float>>>}
      */
-    private function summaryGroupMovementRows(string $cpnyid, int $year): array
+    private function summaryGroupMovementRows(string $cpnyid, Carbon $from, Carbon $to): array
     {
         $usageDate = "CASE WHEN tr_vpl_usage.department = 'CUSTOMERSERVICE' THEN tr_vpl_usage.usage_date ELSE tr_vpl_usage.completed_at END";
+        // Read Jan 1 of the From year onwards: 'open' = before From, 'range' = From..To,
+        // null = after To (the batch is still listed, the movement isn't counted).
+        $window   = [$from->copy()->startOfYear(), $to->copy()->endOfYear()];
+        $bucketOf = function ($date) use ($from, $to): ?string {
+            $date = Carbon::parse($date);
+
+            return $date->gt($to) ? null : ($date->lt($from) ? 'open' : 'range');
+        };
         $batchMeta       = [];
-        $inByMonth       = [];
-        $transferByMonth = [];
-        $outByMonth      = [];
+        $inBy       = [];
+        $transferBy = [];
+        $outBy      = [];
 
         $touch = function (string $key, string $productId, $expiredDate, string $whsId) use (&$batchMeta) {
             if (!isset($batchMeta[$key])) {
@@ -1206,7 +1376,7 @@ class VplReportController extends Controller
             ->join('tr_vpl_receive', 'tr_vpl_receive.receive_id', '=', 'tr_vpl_receive_detail.receive_id')
             ->where('tr_vpl_receive.cpnyid', $cpnyid)
             ->where('tr_vpl_receive.status', 'C')
-            ->whereYear('tr_vpl_receive.receive_date', $year)
+            ->whereBetween('tr_vpl_receive.receive_date', $window)
             ->select([
                 'tr_vpl_receive_detail.product_id',
                 'tr_vpl_receive_detail.expired_date',
@@ -1220,8 +1390,9 @@ class VplReportController extends Controller
             $whsId = $this->normalizeSummaryGroupWhsId($r->whs_id);
             $key   = $r->product_id.'|'.$this->expiredKey($r->expired_date).'|'.$whsId;
             $touch($key, $r->product_id, $r->expired_date, $whsId);
-            $m = Carbon::parse($r->receive_date)->month;
-            $inByMonth[$key][$m] = ($inByMonth[$key][$m] ?? 0) + (float) $r->qty_receive;
+            if ($p = $bucketOf($r->receive_date)) {
+                $inBy[$key][$p] = ($inBy[$key][$p] ?? 0) + (float) $r->qty_receive;
+            }
         }
 
         // A transfer has two legs (from_whs_id/to_whs_id), each attributed to its own
@@ -1235,7 +1406,7 @@ class VplReportController extends Controller
             ->where('tr_vpl_transfer.cpnyid', $cpnyid)
             ->where('tr_vpl_transfer.status', 'C')
             ->whereIn('tr_vpl_transfer.transfertype', ['Transfer', 'ReturnTf'])
-            ->whereYear('tr_vpl_transfer.transfer_date', $year)
+            ->whereBetween('tr_vpl_transfer.transfer_date', $window)
             ->select([
                 'tr_vpl_transfer_detail.product_id',
                 'tr_vpl_transfer_detail.expired_date',
@@ -1248,7 +1419,7 @@ class VplReportController extends Controller
 
         foreach ($transfers as $t) {
             $expiredKey = $this->expiredKey($t->expired_date);
-            $m          = Carbon::parse($t->transfer_date)->month;
+            $p          = $bucketOf($t->transfer_date);
             $qty        = abs((float) $t->qty_transfer);
 
             $fromWhs = $this->normalizeSummaryGroupWhsId($t->from_whs_id);
@@ -1263,8 +1434,10 @@ class VplReportController extends Controller
             $touch($fromKey, $t->product_id, $t->expired_date, $fromWhs);
             $touch($toKey, $t->product_id, $t->expired_date, $toWhs);
 
-            $transferByMonth[$fromKey][$m] = ($transferByMonth[$fromKey][$m] ?? 0) - $qty;
-            $transferByMonth[$toKey][$m]   = ($transferByMonth[$toKey][$m] ?? 0) + $qty;
+            if ($p) {
+                $transferBy[$fromKey][$p] = ($transferBy[$fromKey][$p] ?? 0) - $qty;
+                $transferBy[$toKey][$p]   = ($transferBy[$toKey][$p] ?? 0) + $qty;
+            }
         }
 
         $usages = TrxVplUsageDetail::query()
@@ -1272,7 +1445,7 @@ class VplReportController extends Controller
             ->where('tr_vpl_usage.cpnyid', $cpnyid)
             ->where('tr_vpl_usage.status', 'C')
             ->whereIn('tr_vpl_usage_detail.whs_id', [self::WHS_PROMOTION, self::WHS_LOYALTY])
-            ->whereYear(DB::raw($usageDate), $year)
+            ->whereBetween(DB::raw($usageDate), $window)
             ->select([
                 'tr_vpl_usage_detail.product_id',
                 'tr_vpl_usage_detail.expired_date',
@@ -1289,15 +1462,17 @@ class VplReportController extends Controller
             $whsId = $this->normalizeSummaryGroupWhsId($u->whs_id);
             $key   = $u->product_id.'|'.$this->expiredKey($u->expired_date).'|'.$whsId;
             $touch($key, $u->product_id, $u->expired_date, $whsId);
-            $m = Carbon::parse($u->report_date)->month;
+            if (!($p = $bucketOf($u->report_date))) {
+                continue;
+            }
 
             if ($u->usagetype === 'Return') {
-                $inByMonth[$key][$m] = ($inByMonth[$key][$m] ?? 0) + abs((float) $u->qty_return_usage);
+                $inBy[$key][$p] = ($inBy[$key][$p] ?? 0) + abs((float) $u->qty_return_usage);
                 continue;
             }
 
             $bucket = array_key_exists($u->purpose_id, self::PURPOSE_MAP) ? $u->purpose_id : 'Other';
-            $outByMonth[$key][$m][$bucket] = ($outByMonth[$key][$m][$bucket] ?? 0) + (float) $u->qty_usage;
+            $outBy[$key][$p][$bucket] = ($outBy[$key][$p][$bucket] ?? 0) + (float) $u->qty_usage;
         }
 
         $settlements = TrxVplSettlementDetail::query()
@@ -1306,7 +1481,7 @@ class VplReportController extends Controller
             ->where('tr_vpl_settlement.status', 'C')
             ->whereIn('tr_vpl_settlement_detail.whs_id', [self::WHS_PROMOTION, self::WHS_LOYALTY])
             ->where('tr_vpl_settlement_detail.qty_remain', '>', 0)
-            ->whereYear('tr_vpl_settlement.settlement_date', $year)
+            ->whereBetween('tr_vpl_settlement.settlement_date', $window)
             ->select([
                 'tr_vpl_settlement_detail.product_id',
                 'tr_vpl_settlement_detail.expired_date',
@@ -1320,12 +1495,12 @@ class VplReportController extends Controller
             $whsId = $this->normalizeSummaryGroupWhsId($s->whs_id);
             $key   = $s->product_id.'|'.$this->expiredKey($s->expired_date).'|'.$whsId;
             $touch($key, $s->product_id, $s->expired_date, $whsId);
-            $m = Carbon::parse($s->settlement_date)->month;
-
-            $inByMonth[$key][$m] = ($inByMonth[$key][$m] ?? 0) + abs((float) $s->qty_remain);
+            if ($p = $bucketOf($s->settlement_date)) {
+                $inBy[$key][$p] = ($inBy[$key][$p] ?? 0) + abs((float) $s->qty_remain);
+            }
         }
 
-        return [$batchMeta, $inByMonth, $transferByMonth, $outByMonth];
+        return [$batchMeta, $inBy, $transferBy, $outBy];
     }
 
     /** Turn the flat, sorted rows into category-header / detail render rows — flat, no tenant subtotal, matching the legacy report's plain-DataTable shape. */
@@ -1356,29 +1531,29 @@ class VplReportController extends Controller
     */
     private function stockSummaryJson(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $rows = $this->buildStockSummaryReport($cpnyid, $year, $month);
+        $rows = $this->buildStockSummaryReport($cpnyid, $from, $to);
 
         return view('pages.report-vpl.partials.stock-summary-table', [
             'rows'   => $rows,
             'meta'   => $this->summaryColumnMeta(),
             'cpnyid' => $cpnyid,
-            'year'   => $year,
-            'month'  => $month,
+            'from'   => $from,
+            'to'  => $to,
         ]);
     }
 
     private function stockSummaryExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $rows = $this->buildStockSummaryReport($cpnyid, $year, $month);
+        $rows = $this->buildStockSummaryReport($cpnyid, $from, $to);
 
-        $filename = "stock-summary-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "stock-summary-{$cpnyid}-".$this->fileRange($from, $to).'.xlsx';
 
         return Excel::download(
-            new VplStockSummaryExport($rows, $this->summaryColumnMeta(), $cpnyid, $year, $month),
+            new VplStockSummaryExport($rows, $this->summaryColumnMeta(), $cpnyid, $from, $to),
             $filename
         );
     }
@@ -1400,10 +1575,10 @@ class VplReportController extends Controller
         ];
     }
 
-    private function buildStockSummaryReport(string $cpnyid, int $year, int $month): array
+    private function buildStockSummaryReport(string $cpnyid, Carbon $from, Carbon $to): array
     {
-        $monthStart = Carbon::create($year, $month, 1)->startOfMonth();
-        $monthEnd   = Carbon::create($year, $month, 1)->endOfMonth();
+        $monthStart = $from;
+        $monthEnd   = $to;
 
         // For a period still in progress (or in the future), age against today rather than
         // a month-end that hasn't happened yet; only a fully-elapsed past period ages as of
@@ -1413,7 +1588,7 @@ class VplReportController extends Controller
         // true = Out-at-Loyalty is actual usage, not the transfer itself — see
         // ledgerMonthlyInOut(). Scoped to this report only; Stock Voucher (report 1)
         // keeps the transfer-based convention via batchStockRows()'s default.
-        $batchRows = $this->batchStockRows($cpnyid, $year, $month, true);
+        $batchRows = $this->batchStockRows($cpnyid, $from, $to, true);
 
         if (empty($batchRows)) {
             return [];
@@ -1730,28 +1905,28 @@ class VplReportController extends Controller
     */
     private function loyaltyUsageJson(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $rows = $this->buildLoyaltyUsageReport($cpnyid, $year, $month);
+        $rows = $this->buildLoyaltyUsageReport($cpnyid, $from, $to);
 
         return view('pages.report-vpl.partials.loyalty-usage-table', [
             'rows'      => $rows,
             'cpnyid'    => $cpnyid,
-            'year'      => $year,
-            'month'     => $month,
+            'from'      => $from,
+            'to'     => $to,
             'forExport' => false,
         ]);
     }
 
     private function loyaltyUsageExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
 
-        $rows = $this->buildLoyaltyUsageReport($cpnyid, $year, $month);
+        $rows = $this->buildLoyaltyUsageReport($cpnyid, $from, $to);
 
-        $filename = "loyalty-usage-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "loyalty-usage-{$cpnyid}-".$this->fileRange($from, $to).'.xlsx';
 
-        return Excel::download(new VplLoyaltyUsageExport($rows, $cpnyid, $year, $month), $filename);
+        return Excel::download(new VplLoyaltyUsageExport($rows, $cpnyid, $from, $to), $filename);
     }
 
     /**
@@ -1763,12 +1938,9 @@ class VplReportController extends Controller
      * qty_return_usage recorded at WHLOYALTY), the same number already shown as
      * "Loyalty" under Stock & Aging Summary's Voucher Used columns.
      */
-    private function buildLoyaltyUsageReport(string $cpnyid, int $year, int $month): array
+    private function buildLoyaltyUsageReport(string $cpnyid, Carbon $from, Carbon $to): array
     {
-        $balances = MsVplProductBal::where('cpnyid', $cpnyid)
-            ->where('year', $year)
-            ->where('whs_id', self::WHS_LOYALTY)
-            ->get();
+        $balances = $this->periodBalances($cpnyid, $from, $to)->where('whs_id', self::WHS_LOYALTY);
 
         if ($balances->isEmpty()) {
             return [];
@@ -1781,13 +1953,11 @@ class VplReportController extends Controller
             ->get()
             ->keyBy('product_id');
 
-        $monthStart = Carbon::create($year, $month, 1)->startOfMonth();
-        $monthEnd   = Carbon::create($year, $month, 1)->endOfMonth();
+        $monthStart = $from;
+        $monthEnd   = $to;
 
         $usageOut  = $this->batchPurposeOut($cpnyid, $monthStart, $monthEnd);
         $usageDocs = $this->batchLoyaltyUsageDocs($cpnyid, $monthStart, $monthEnd);
-
-        $mm = str_pad((string) $month, 2, '0', STR_PAD_LEFT);
 
         $batchRows = [];
 
@@ -1798,16 +1968,7 @@ class VplReportController extends Controller
                 continue;
             }
 
-            $beginning = (float) $bal->begqty;
-
-            for ($m = 1; $m < $month; $m++) {
-                $pm = str_pad((string) $m, 2, '0', STR_PAD_LEFT);
-                $beginning += (float) ($bal->{"period{$pm}in"} ?? 0) - (float) ($bal->{"period{$pm}out"} ?? 0);
-            }
-
-            $monthIn  = (float) ($bal->{"period{$mm}in"} ?? 0);
-            $monthOut = (float) ($bal->{"period{$mm}out"} ?? 0);
-            $ending   = $beginning + $monthIn - $monthOut;
+            $ending = $bal->beginning + $bal->in - $bal->out;
 
             $key      = $bal->product_id.'|'.$this->expiredKey($bal->expired_date);
             $usageQty = $usageOut[$key]['Loyalty'] ?? 0.0;
@@ -1922,16 +2083,16 @@ class VplReportController extends Controller
     */
     private function stockOutVoucherJson(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
         $whsId = $this->resolveStockOutWhsId($request);
 
-        $rows = $this->buildStockOutVoucherReport($cpnyid, $year, $month, $whsId);
+        $rows = $this->buildStockOutVoucherReport($cpnyid, $from, $to, $whsId);
 
         return view('pages.report-vpl.partials.stock-out-voucher-table', [
             'rows'      => $rows,
             'cpnyid'    => $cpnyid,
-            'year'      => $year,
-            'month'     => $month,
+            'from'      => $from,
+            'to'     => $to,
             'whsLabel'  => $this->stockOutWhsLabel($whsId),
             'forExport' => false,
         ]);
@@ -1939,16 +2100,16 @@ class VplReportController extends Controller
 
     private function stockOutVoucherExport(Request $request)
     {
-        [$cpnyid, $year, $month] = $this->resolveStockVoucherParams($request);
+        [$cpnyid, $from, $to] = $this->resolveStockVoucherParams($request);
         $whsId    = $this->resolveStockOutWhsId($request);
         $whsLabel = $this->stockOutWhsLabel($whsId);
 
-        $rows = $this->buildStockOutVoucherReport($cpnyid, $year, $month, $whsId);
+        $rows = $this->buildStockOutVoucherReport($cpnyid, $from, $to, $whsId);
 
         $slug     = strtolower($whsLabel);
-        $filename = "stock-out-{$slug}-{$cpnyid}-{$year}-".str_pad((string) $month, 2, '0', STR_PAD_LEFT).'.xlsx';
+        $filename = "stock-out-{$slug}-{$cpnyid}-".$this->fileRange($from, $to).'.xlsx';
 
-        return Excel::download(new VplStockOutVoucherExport($rows, $cpnyid, $year, $month, $whsLabel), $filename);
+        return Excel::download(new VplStockOutVoucherExport($rows, $cpnyid, $from, $to, $whsLabel), $filename);
     }
 
     /** Warehouse selector — only WHPROMOTION/WHLOYALTY are valid; defaults to whichever the user actually has access to (Promotion preferred if both). */
@@ -1983,12 +2144,9 @@ class VplReportController extends Controller
      * period_out is untouched by Return (Return never posts to period_out), so gross
      * Out is read straight off it with no adjustment needed.
      */
-    private function buildStockOutVoucherReport(string $cpnyid, int $year, int $month, string $whsId): array
+    private function buildStockOutVoucherReport(string $cpnyid, Carbon $from, Carbon $to, string $whsId): array
     {
-        $balances = MsVplProductBal::where('cpnyid', $cpnyid)
-            ->where('year', $year)
-            ->where('whs_id', $whsId)
-            ->get();
+        $balances = $this->periodBalances($cpnyid, $from, $to)->where('whs_id', $whsId);
 
         if ($balances->isEmpty()) {
             return [];
@@ -2004,13 +2162,11 @@ class VplReportController extends Controller
             ->get()
             ->keyBy('product_id');
 
-        $monthStart = Carbon::create($year, $month, 1)->startOfMonth();
-        $monthEnd   = Carbon::create($year, $month, 1)->endOfMonth();
+        $monthStart = $from;
+        $monthEnd   = $to;
 
         [$returnByBatch, $purposeByBatch, $remarksByBatch] = $this->stockOutVoucherUsageDetail($cpnyid, $monthStart, $monthEnd, $whsId);
         [$inDocsByBatch, $outDocsByBatch] = $this->stockOutVoucherDocs($cpnyid, $monthStart, $monthEnd, $whsId);
-
-        $mm = str_pad((string) $month, 2, '0', STR_PAD_LEFT);
 
         $rows = [];
 
@@ -2021,18 +2177,13 @@ class VplReportController extends Controller
                 continue;
             }
 
-            $beginning = (float) $bal->begqty;
-
-            for ($m = 1; $m < $month; $m++) {
-                $pm = str_pad((string) $m, 2, '0', STR_PAD_LEFT);
-                $beginning += (float) ($bal->{"period{$pm}in"} ?? 0) - (float) ($bal->{"period{$pm}out"} ?? 0);
-            }
+            $beginning = $bal->beginning;
 
             $key = $bal->product_id.'|'.$this->expiredKey($bal->expired_date);
 
             $retur      = $returnByBatch[$key] ?? 0.0;
-            $monthInRaw = (float) ($bal->{"period{$mm}in"} ?? 0);
-            $monthOut   = (float) ($bal->{"period{$mm}out"} ?? 0);
+            $monthInRaw = $bal->in;
+            $monthOut   = $bal->out;
             $monthIn    = $monthInRaw - $retur;
             $ending     = $beginning + $monthInRaw - $monthOut;
             $nominal    = (float) $product->product_value;
@@ -2354,7 +2505,7 @@ class VplReportController extends Controller
      * cancelled by Settlement VPS26090004 on 14-Sep, then the same stock was used again
      * by VPU26090074 on 21-Sep — 91 In vs. 182 Out without this fix).
      */
-    private function ledgerMonthlyInOut(string $cpnyid, int $year, bool $loyaltyOutIsUsage = false): array
+    private function ledgerMonthlyInOut(string $cpnyid, int $year, bool $loyaltyOutIsUsage = false, ?Carbon $from = null, ?Carbon $to = null): array
     {
         $transactionSources = $loyaltyOutIsUsage
             ? ['Receive', 'Usage', 'Return', 'Settlement']
@@ -2379,6 +2530,15 @@ class VplReportController extends Controller
         $reportPeriod = $loyaltyOutIsUsage
             ? "CASE WHEN l.transaction_source IN ('Usage', 'Return') THEN TO_CHAR(CASE WHEN u.department = 'CUSTOMERSERVICE' THEN u.usage_date ELSE u.completed_at END, 'YYYYMM') ELSE l.perpost END"
             : 'l.perpost';
+
+        // Partial month: also filter on the date each movement counts on.
+        if ($from && $to) {
+            $movedOn = $loyaltyOutIsUsage
+                ? "CASE WHEN l.transaction_source IN ('Usage', 'Return') THEN CASE WHEN u.department = 'CUSTOMERSERVICE' THEN u.usage_date ELSE u.completed_at END ELSE l.postdate END"
+                : 'l.postdate';
+
+            $query->whereRaw('('.$movedOn.')::date BETWEEN ? AND ?', [$from->toDateString(), $to->toDateString()]);
+        }
 
         $rows = $query
             ->where('l.cpnyid', $cpnyid)

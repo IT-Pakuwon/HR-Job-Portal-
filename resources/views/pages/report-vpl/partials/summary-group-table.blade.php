@@ -1,6 +1,6 @@
 @php
     $forExport  = $forExport ?? false;
-    $perpost    = $year.str_pad((string) $month, 2, '0', STR_PAD_LEFT);
+    $perpost    = $from->format('Ym') === $to->format('Ym') ? $from->format('Ym') : $from->format('Ym').' - '.$to->format('Ym');
     $detailRows = collect($groups)->where('type', 'detail');
     $colCount   = 12 + count($purposeCols); // Perpost/Company/WhsOwner/ProductID/Expiry/Name/Nominal/Begin/In/Transfer/[Out...]/End/Value
     // Export mode emits raw numbers (so Excel sees real, summable numbers) instead of
@@ -24,7 +24,7 @@
             <i class="fa-solid fa-building"></i>
             {{ $cpnyid }}
             <span class="text-violet-300 dark:text-violet-600">&bull;</span>
-            {{ \Carbon\Carbon::create()->month($month)->format('F') }} {{ $year }}
+            {{ $from->format('d F Y') }} to {{ $to->format('d F Y') }}
             <span class="text-violet-300 dark:text-violet-600">&bull;</span>
             Perpost {{ $perpost }}
         </span>
