@@ -27,6 +27,13 @@
         #tenantsTable tr.tnt-group div > span:last-child { font-size: .75rem; color: #6b7280; }
         .dark #tenantsTable tbody tr.tnt-group td { background: #111c31 !important; border-color: rgba(255,255,255,.06); }
 
+        /* phone (card view): the Type row is a plain heading between the cards, not a card of its own */
+        @media (max-width: 640px) {
+            #tenantsTable > tbody > tr.tnt-group { display: block; margin: 4px 0 8px; padding: 0; background: transparent !important; border: 0 !important; box-shadow: none; }
+            #tenantsTable > tbody > tr.tnt-group > td { display: block; padding: 0 4px !important; background: transparent !important; border: 0 !important; }
+            #tenantsTable tr.tnt-group div { position: static; }
+        }
+
         #tnt_lease_months[readonly] { background: #f3f4f6; color: #6b7280; cursor: default; }
         /* date picker popup: above the modal, softer than the default */
         .flatpickr-calendar { z-index: 10050; border: 1px solid #e5e7eb; border-radius: 0.75rem; box-shadow: 0 12px 32px -8px rgb(15 23 42 / 0.18); padding: 0.25rem; font-family: inherit; }
@@ -438,15 +445,15 @@
                         </div>
 
                         <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="3">
-                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>PIC</p>
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>PIC Tenant Fit Out</p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
-                                    <label class="mb-1.5 block">PIC Name <span class="text-red-500">*</span></label>
-                                    <input type="text" id="tnt_picname" name="picname" maxlength="100" required placeholder="e.g. Budi Santoso" class="w-full">
+                                    <label class="mb-1.5 block">PIC Name</label>
+                                    <input type="text" id="tnt_picname" name="picname" maxlength="100" placeholder="e.g. Budi Santoso" class="w-full">
                                 </div>
                                 <div>
-                                    <label class="mb-1.5 block">PIC WhatsApp <span class="text-red-500">*</span></label>
-                                    <input type="tel" id="tnt_picphone" name="picphone" maxlength="30" required placeholder="e.g. 0812 3456 7890" class="w-full">
+                                    <label class="mb-1.5 block">PIC WhatsApp</label>
+                                    <input type="tel" id="tnt_picphone" name="picphone" maxlength="30" placeholder="e.g. 0812 3456 7890" class="w-full">
                                 </div>
                                 <div class="md:col-span-2">
                                     <label class="mb-1.5 block">PIC Email</label>
@@ -456,7 +463,25 @@
                         </div>
 
                         <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="3">
-                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Lessee (Penyewa) <span class="font-normal normal-case tracking-normal text-gray-400">not the same as the PIC</span></p>
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>PIC Tenant TR</p>
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div>
+                                    <label class="mb-1.5 block">PIC Name</label>
+                                    <input type="text" id="tnt_trpicname" name="trpicname" maxlength="100" placeholder="e.g. Budi Santoso" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block">PIC WhatsApp</label>
+                                    <input type="tel" id="tnt_trpicphone" name="trpicphone" maxlength="30" placeholder="e.g. 0812 3456 7890" class="w-full">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="mb-1.5 block">PIC Email</label>
+                                    <input type="email" id="tnt_trpicemail" name="trpicemail" maxlength="150" placeholder="e.g. budi@store.com" autocomplete="off" class="w-full">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="itm-card border bg-white p-4 dark:bg-white/[0.02]" data-pane="3">
+                            <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"><span class="h-4 w-1 rounded-full bg-blue-500"></span>Lessee (Penyewa) <span class="font-normal normal-case tracking-normal text-gray-400">not the same as the PICs</span></p>
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
                                     <label class="mb-1.5 block">Lessee Name</label>

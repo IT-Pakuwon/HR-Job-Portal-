@@ -34,18 +34,21 @@ class TenantSupportCheckerController extends Controller
         return "att-wps/{$att->siteid}/" . self::MEDIA_DOCTYPE . "/{$att->period}/{$att->refnbr}/{$att->filename}";
     }
 
-    /** SIKFO / SIMBFO / SIKBFO are the Fit Out permits: own tables, same columns as SIK / SIMKB. */
+    /** SIKFO / SIMKBFO are the Fit Out permits: own tables, same columns as SIK / SIMKB. */
     private const TYPES = [
         'SIK'    => ['table' => 'viewtrsik',    'nbr' => 'siknbr',   'date' => 'sikdate'],
         'SIMKB'  => ['table' => 'viewtrsimkb',  'nbr' => 'simkbnbr', 'date' => 'simkbdate'],
         'SIA'    => ['table' => 'viewtrsia',    'nbr' => 'sianbr',   'date' => 'siadate'],
         'SIKFO'  => ['table' => 'viewtrsikfo',  'nbr' => 'siknbr',   'date' => 'sikdate'],
-        'SIMBFO' => ['table' => 'viewtrsimbfo', 'nbr' => 'simkbnbr', 'date' => 'simkbdate'],
-        'SIKBFO' => ['table' => 'viewtrsikbfo', 'nbr' => 'simkbnbr', 'date' => 'simkbdate'],
+        'SIMKBFO' => ['table' => 'viewtrsimkbfo', 'nbr' => 'simkbnbr', 'date' => 'simkbdate'],
     ];
 
     /** The WPS tenant app's own links: /show{sik|simkb|sia}/{key}, a Fit Out key carries a prefix. */
-    private const WPS_LINKS = ['sik/' => 'SIK', 'sik/fo-' => 'SIKFO', 'simkb/' => 'SIMKB', 'simkb/in-' => 'SIMBFO', 'simkb/out-' => 'SIKBFO', 'sia/' => 'SIA'];
+    private const WPS_LINKS = ['sik/' => 'SIK', 'sik/fo-' => 'SIKFO', 'simkb/' => 'SIMKB', 'simkb/fo-' => 'SIMKBFO', 'simkb/in-' => 'SIMKBFO', 'simkb/out-' => 'SIMKBFO', 'sia/' => 'SIA'];
+
+    /** Tenant Relation permits (two posts, people / photos) and Fit Out permits (Posko FCC only, plain Check In / Out). */
+    private const TR_TYPES = ['SIK', 'SIMKB', 'SIA'];
+    private const FO_TYPES = ['SIKFO', 'SIMKBFO'];
 
     /** Posts a Check In / Out is made at; each scan is stored with its post. */
     public const POSTS = ['POSKO' => 'Posko FCC', 'SECURITY' => 'Security'];
@@ -84,6 +87,19 @@ class TenantSupportCheckerController extends Controller
         return in_array($want, $allowed, true) ? $want : $allowed[0];
     }
 
+    /**
+     * The post a permit is checked at: a Fit Out permit only at Posko FCC (null when the user has no Posko FCC access),
+     * any other permit at the user's chosen post.
+     */
+    private function postForPermit(string $type, Request $request): ?string
+    {
+        if (! in_array($type, self::FO_TYPES, true)) return $this->postFor($request);
+
+        return in_array('POSKO', $this->allowedPosts(), true) ? 'POSKO' : null;
+    }
+
+    private const FO_ONLY_POSKO = 'Fit Out permits are checked at Posko FCC only.';
+
     public function index()
     {
         $this->authorizeChecker();
@@ -118,7 +134,10 @@ class TenantSupportCheckerController extends Controller
         if (! in_array($cur, $years)) array_unshift($years, $cur);
 
         if ($request->filled('year')) $u->whereBetween('permit_date', [$request->year . '-01-01 00:00:00', $request->year . '-12-31 23:59:59']);
-        if (in_array($request->type, array_keys(self::TYPES), true)) $u->where('type', $request->type);
+        // TR / FO: the two lists of the screen; a permit type inside the group narrows it further
+        $group = $request->input('group') === 'FO' ? self::FO_TYPES : self::TR_TYPES;
+        $u->whereIn('type', $group);
+        if (in_array($request->type, $group, true)) $u->where('type', $request->type);
         if ($request->filled('siteid')) $u->where('siteid', $request->siteid);
         if ($request->boolean('today')) { $d = now('Asia/Jakarta')->toDateString(); $u->where('startdate', '<=', $d)->where('end_date', '>=', $d); }
         if (is_string($request->search) && $request->filled('search')) {
@@ -133,7 +152,7 @@ class TenantSupportCheckerController extends Controller
         $last = [];
         $post = $this->postFor($request);
         foreach ($rows->groupBy('type') as $type => $g) {
-            foreach (DB::connection('mysql5')->table('tr_ts_checkinout')->where('doctype', $type)->where('post', $post)->whereIn('ref_id', $g->pluck('id'))
+            foreach (DB::connection('mysql5')->table('tr_ts_checkinout')->where('doctype', $type)->where('post', in_array($type, self::FO_TYPES, true) ? 'POSKO' : $post)->whereIn('ref_id', $g->pluck('id'))
                 ->orderBy('checked_at')->orderBy('id')->get() as $l) $last[$type . $l->ref_id] = $l;
         }
         $today = now('Asia/Jakarta')->toDateString();
@@ -160,7 +179,10 @@ class TenantSupportCheckerController extends Controller
         $permit = $this->resolve($request);
         if (is_string($permit)) return response()->json(['message' => $permit], 422);
 
-        return response()->json($this->payload($permit['type'], $permit['row'], $this->postFor($request)));
+        $post = $this->postForPermit($permit['type'], $request);
+        if (! $post) return response()->json(['message' => self::FO_ONLY_POSKO], 403);
+
+        return response()->json($this->payload($permit['type'], $permit['row'], $post));
     }
 
     public function record(Request $request)
@@ -177,7 +199,9 @@ class TenantSupportCheckerController extends Controller
         if ($row->status !== 'C') return response()->json(['message' => "Permit {$nbr} is not approved (status {$row->status})."], 422);
 
         // In / Out rules are per post: Security checking a visitor in does not check them in at Posko, and vice versa.
-        $post  = $this->postFor($request);
+        $post  = $this->postForPermit($type, $request);
+        if (! $post) return response()->json(['message' => self::FO_ONLY_POSKO], 403);
+        $fo    = in_array($type, self::FO_TYPES, true);   // Fit Out: just Check In / Out, nothing to fill in
         $last  = $this->log($type, $row->id)->where('post', $post)->last();
         $today = now('Asia/Jakarta')->toDateString();
         if ($request->action === 'IN') {
@@ -200,7 +224,7 @@ class TenantSupportCheckerController extends Controller
         ];
 
         // Security Check In also records the PIC on site and at least one photo / video.
-        if ($post === 'SECURITY' && $request->action === 'IN') {
+        if (! $fo && $post === 'SECURITY' && $request->action === 'IN') {
             $request->validate([
                 'pic_name'    => 'required|string|max:100',
                 'pic_company' => 'required|string|max:150',
@@ -240,7 +264,7 @@ class TenantSupportCheckerController extends Controller
 
                 return response()->json(['message' => 'Check In was not saved. Please try again or contact IT.'], 500);
             }
-        } elseif ($post === 'POSKO' && $request->action === 'IN') {
+        } elseif (! $fo && $post === 'POSKO' && $request->action === 'IN') {
             // Posko FCC Check In records each person who comes in (name + phone; names start from the permit's worker list)
             // plus a shared set of photos for the whole group, uploaded in bulk (not one per person).
             $people = json_decode((string) $request->input('people', '[]'), true);
@@ -410,6 +434,7 @@ class TenantSupportCheckerController extends Controller
 
         $permit = $this->resolve($request);
         if (is_string($permit)) return response()->json(['message' => $permit], 422);
+        if (in_array($permit['type'], self::FO_TYPES, true)) return response()->json(['message' => 'Fit Out permits have no photos or videos.'], 403);
         $row = $permit['row'];
         if ($row->status !== 'C') return response()->json(['message' => 'Permit is not approved.'], 422);
 
@@ -505,7 +530,7 @@ class TenantSupportCheckerController extends Controller
         $permit = $this->resolve($request);
         if (is_string($permit)) return response()->json(['message' => $permit], 422);
 
-        return response()->json($this->payload($permit['type'], $permit['row'], $this->postFor($request)));
+        return response()->json($this->payload($permit['type'], $permit['row'], $this->postForPermit($permit['type'], $request) ?? $this->postFor($request)));
     }
 
     /** Returns ['type','row'] or an error message. */
@@ -529,21 +554,35 @@ class TenantSupportCheckerController extends Controller
             $type = self::WPS_LINKS[strtolower($m[1])] ?? null;
             if (! $type) return 'Not a permit QR code.';
             $id   = (new \Hashids\Hashids($salt, (int) config('services.wps.hashids_length')))->decode($m[2])[0] ?? null;
+            // QR codes printed before SIMBFO / SIKBFO became SIMKBFO carry the old table's id
+            $id   = $id ? $this->legacyFitOutId(['simkb/in-' => 'trsimbfo', 'simkb/out-' => 'trsikbfo'][strtolower($m[1])] ?? null, $id) : null;
             $row  = $id ? DB::connection('mysql5')->table(self::TYPES[$type]['table'])->where('id', $id)->first() : null;
 
             return $row ? ['type' => $type, 'row' => $row] : 'Permit not found.';
         }
 
-        if ($code === '' || ! preg_match('#/verify/tenant-(sikfo|simbfo|sikbfo|sik|simkb|sia)/([A-Za-z0-9]+)#i', $code, $m)) {
+        if ($code === '' || ! preg_match('#/verify/tenant-(sikfo|simkbfo|simbfo|sikbfo|sik|simkb|sia)/([A-Za-z0-9]+)#i', $code, $m)) {
             return 'Not a permit QR code.';
         }
         if (! URL::hasValidSignature(Request::create($code))) return 'Invalid or tampered QR code.';
 
         $type = strtoupper($m[1]);
         $id   = Hashids::decode($m[2])[0] ?? null;
+        if (in_array($type, ['SIMBFO', 'SIKBFO'], true)) {   // printed before the merge into SIMKBFO
+            $id   = $id ? $this->legacyFitOutId('tr' . strtolower($type), $id) : null;
+            $type = 'SIMKBFO';
+        }
         $row  = $id ? DB::connection('mysql5')->table(self::TYPES[$type]['table'])->where('id', $id)->first() : null;
 
         return $row ? ['type' => $type, 'row' => $row] : 'Permit not found.';
+    }
+
+    /** The SIMKBFO id of a document that was SIMBFO (trsimbfo) or SIKBFO (trsikbfo); the id itself when not legacy. */
+    private function legacyFitOutId(?string $legacyTable, $id)
+    {
+        if (! $legacyTable) return $id;
+
+        return DB::connection('mysql5')->table('trsimkbfo')->where('legacy_ref', $legacyTable . ':' . $id)->value('id');
     }
 
     private function log(string $type, $refId)
@@ -564,7 +603,7 @@ class TenantSupportCheckerController extends Controller
         $people = $this->people($log->pluck('id')->all(), $nbr);
 
         return [
-            'type' => $type, 'number' => $nbr, 'status' => $r->status, 'approved' => $r->status === 'C',
+            'type' => $type, 'simple' => in_array($type, self::FO_TYPES, true), 'number' => $nbr, 'status' => $r->status, 'approved' => $r->status === 'C',
             'in_period' => $today >= $start && $today <= $end,
             'site' => $r->sitename, 'company' => $r->companyname, 'store' => $r->storename,
             'requester' => $r->requestname, 'start' => $start, 'end' => $end, 'workhour' => $r->workhour ?? (isset($r->starttime) ? substr($r->starttime, 0, 5) . ' - ' . substr($r->endtime, 0, 5) : null),

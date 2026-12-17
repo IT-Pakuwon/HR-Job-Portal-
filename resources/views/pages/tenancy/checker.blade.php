@@ -10,11 +10,26 @@
 
     <div class="max-w-9xl mx-auto w-full space-y-3 p-2" x-data="tsChecker()" x-init="init()">
 
+        {{-- TR permits (SIK / SIA / SIMKB) and FO permits (SIKFO / SIMKBFO) are checked differently: one big tab each --}}
+        <div class="grid flex-1 gap-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]" :class="posts.POSKO ? 'grid-cols-2' : 'grid-cols-1'">
+            <button type="button" @click="setGroup('TR')" :class="group === 'TR' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5'"
+                class="flex flex-col items-center justify-center rounded-lg px-4 py-3 transition sm:flex-row sm:gap-3">
+                <span class="text-base font-bold">TR Permits</span><span class="text-xs opacity-75">SIK · SIA · SIMKB</span>
+            </button>
+            <button type="button" x-show="posts.POSKO" @click="setGroup('FO')" :class="group === 'FO' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5'"
+                class="flex flex-col items-center justify-center rounded-lg px-4 py-3 transition sm:flex-row sm:gap-3">
+                <span class="text-base font-bold">FO Permits</span><span class="text-xs opacity-75">SIKFO · SIMKBFO</span>
+            </button>
+        </div>
+
         {{-- Scanner --}}
         <section class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
-            <x-ts-list-header title="Checker TS" hint="Scan the QR on a SIK / SIMKB / SIA / Fit Out permit to check in or out" icon="fa-qrcode">
+            <x-ts-list-header title="Checker TS" hint="Scan the QR on a permit to check in or out. TR permits: SIK / SIA / SIMKB. FO permits: SIKFO / SIMKBFO" icon="fa-qrcode">
                 {{-- Post: a switch when the user works at more than one post, a fixed badge otherwise --}}
-                <div class="flex w-full items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 sm:w-auto dark:border-white/10 dark:bg-white/5">
+                <div x-show="group === 'FO'" x-cloak class="flex w-full items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm font-semibold text-gray-600 sm:w-auto sm:py-1.5 dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
+                    <span class="hidden text-[0.6875rem] uppercase tracking-wider text-gray-400 sm:block">Post</span><i class="fas fa-headset text-xs"></i> Posko FCC <span class="text-xs font-normal text-gray-400">(FO permits)</span>
+                </div>
+                <div x-show="group === 'TR'" class="flex w-full items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 sm:w-auto dark:border-white/10 dark:bg-white/5">
                     <span class="hidden pl-2 pr-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 sm:block">Post</span>
                     <template x-for="(label, key) in posts" :key="key">
                         <button type="button" @click="setPost(key)" :disabled="Object.keys(posts).length < 2"
@@ -25,6 +40,8 @@
                         </button>
                     </template>
                 </div>
+                {{-- Admin only: My List | All List, beside the Post switch --}}
+                <x-ts-all-list part="switch" change="load(1)" />
                 <span class="inline-flex items-center gap-2 rounded-full bg-green-50 px-3.5 py-2 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200 dark:bg-green-500/10 dark:text-green-300 dark:ring-green-500/30">
                     <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span></span>
                     Ready to scan
@@ -128,7 +145,7 @@
                     <div x-show="permit.state === 'STALE'" x-cloak class="mt-4 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700 ring-1 ring-amber-200"><i class="fas fa-triangle-exclamation"></i> Checked in on an earlier day with no Check Out. Check In again for today, or Check Out to close it.</div>
 
                     <div class="mt-5 grid grid-cols-2 gap-3" x-show="permit.approved">
-                        <button type="button" :disabled="busy || permit.state === 'IN' || !permit.in_period" @click="permit.post === 'SECURITY' ? openCheckin() : openPosko()"
+                        <button type="button" :disabled="busy || permit.state === 'IN' || !permit.in_period" @click="permit.simple ? record('IN') : (permit.post === 'SECURITY' ? openCheckin() : openPosko())"
                             class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-4 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
                             <i class="fas fa-right-to-bracket"></i> Check In
                         </button>
@@ -228,7 +245,7 @@
                 <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/30">
                     <span x-text="total.toLocaleString()"></span>&nbsp;permits
                 </span>
-                <x-ts-all-list change="load(1)" />
+                <x-ts-all-list part="tenant" change="load(1)" />
                 <x-ts-filter icon="fa-calendar" class="w-[calc(50%-0.25rem)] sm:w-36">
                     <select x-model="f.year" @change="load(1)" class="ts-s2" title="Year">
                         <option value="">All years</option>
@@ -243,8 +260,9 @@
                 </x-ts-filter>
                 <x-ts-filter icon="fa-file-contract" class="w-[calc(50%-0.25rem)] sm:w-52">
                     <select x-model="f.type" @change="load(1)" class="ts-s2" title="Permit type">
-                        <option value="">All permit types</option><option value="SIK">SIK</option><option value="SIMKB">SIMKB</option><option value="SIA">SIA</option>
-                        <option value="SIKFO">SIKFO (Fit Out)</option><option value="SIMBFO">SIMBFO (Fit Out)</option><option value="SIKBFO">SIKBFO (Fit Out)</option>
+                        <option value="">All permit types</option>
+                        <template x-if="group === 'TR'"><optgroup label="TR Permits"><option value="SIK">SIK</option><option value="SIMKB">SIMKB</option><option value="SIA">SIA</option></optgroup></template>
+                        <template x-if="group === 'FO'"><optgroup label="FO Permits"><option value="SIKFO">SIKFO</option><option value="SIMKBFO">SIMKBFO</option></optgroup></template>
                     </select>
                 </x-ts-filter>
                 <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 text-[0.8125rem] font-medium text-gray-600 transition hover:border-blue-300 hover:bg-white has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:has-[:checked]:bg-blue-500/10">
@@ -476,7 +494,13 @@
     <script>
         function tsChecker() {
             return {
-                posts: @json($posts), postKey: '', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', siteid: '', allsites: '', tenantid: '', today: true, search: '' }, error: '', busy: false, scanning: false, qr: null,
+                posts: @json($posts), postKey: '', group: 'TR', uploading: false, uploadMsg: '', manual: '', ref: null, permit: null, rows: [], total: 0, page: 1, loading: false, years: [], f: { year: '{{ now('Asia/Jakarta')->year }}', type: '', siteid: '', allsites: '', tenantid: '', today: true, search: '' }, error: '', busy: false, scanning: false, qr: null,
+                setGroup(g) {
+                    if (g === this.group) return;
+                    this.group = g; this.f.type = '';
+                    try { localStorage.setItem('tsCheckerGroup', g); } catch (e) {}
+                    this.load(1);
+                },
                 setPost(p) {
                     if (p === this.postKey) return;
                     this.postKey = p; try { localStorage.setItem('tsCheckerPost', p); } catch (e) {}
@@ -486,11 +510,13 @@
                 init() {
                     let saved = ''; try { saved = localStorage.getItem('tsCheckerPost') || ''; } catch (e) {}
                     this.postKey = saved in this.posts ? saved : Object.keys(this.posts)[0];
+                    let g = ''; try { g = localStorage.getItem('tsCheckerGroup') || ''; } catch (e) {}
+                    this.group = g === 'FO' && this.posts.POSKO ? 'FO' : 'TR';
                     this.load(1); this.$nextTick(() => this.$refs.manual && this.$refs.manual.focus()); },
                 async load(p) {
                     this.loading = true; this.page = p;
                     try {
-                        const q = new URLSearchParams({ page: p, year: this.f.year, type: this.f.type, siteid: this.f.siteid, allsites: this.f.allsites, tenantid: this.f.tenantid, search: this.f.search, today: this.f.today ? 1 : 0, post: this.postKey });
+                        const q = new URLSearchParams({ page: p, year: this.f.year, type: this.f.type, group: this.group, siteid: this.f.siteid, allsites: this.f.allsites, tenantid: this.f.tenantid, search: this.f.search, today: this.f.today ? 1 : 0, post: this.postKey });
                         const r = await fetch('{{ route('tenantsupport.checker.list', [], false) }}?' + q, { headers: { Accept: 'application/json' } });
                         const j = await r.json(); this.rows = j.data; this.total = j.total; this.years = j.years;
                         if (!this.rows.length && p > 1) return this.load(p - 1);
@@ -509,7 +535,10 @@
                 lookup(text) { text = (text || '').trim(); if (text) this.open({ code: text }); },
                 async open(ref) {
                     this.error = ''; this.busy = true;
-                    try { this.permit = await this.post('{{ route('tenantsupport.checker.lookup', [], false) }}', ref); this.ref = ref; this.manual = ''; }
+                    try { this.permit = await this.post('{{ route('tenantsupport.checker.lookup', [], false) }}', ref); this.ref = ref; this.manual = '';
+                        // a scanned permit of the other group: show that group's list
+                        const g = this.permit.simple ? 'FO' : 'TR';
+                        if (g !== this.group) { this.group = g; this.f.type = ''; this.load(1); } }
                     catch (e) { this.permit = null; this.error = e.message; }
                     this.busy = false;
                 },

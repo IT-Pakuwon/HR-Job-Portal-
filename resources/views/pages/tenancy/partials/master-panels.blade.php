@@ -53,20 +53,22 @@
 
             <!-- TENANT PANEL -->
             <div class="dt-pretty" x-show="activeTab === 'tenant'" x-cloak>
-            <x-ts-list-header title="Tenants" hint="Stores, where they are located and their contact person" icon="fa-store">
+            {{-- phone: filters and Add Tenant take a full row, the other buttons sit two by two --}}
+            <x-ts-list-header title="Tenants" hint="Stores, where they are located and their contact person" icon="fa-store"
+                class="max-sm:[&>div:last-child]:grid! max-sm:[&>div:last-child]:grid-cols-2">
                 @if ($isAdminUser)
-                <x-ts-filter icon="fa-building" class="w-52">
+                <x-ts-filter icon="fa-building" class="w-52 max-sm:col-span-2">
                     <select id="filterTenantSite" class="js-site-filter ts-s2" title="Filter by site">
                         <option value="">All Sites</option>
                     </select>
                 </x-ts-filter>
                 @endif
-                <x-ts-filter icon="fa-layer-group" class="w-40">
+                <x-ts-filter icon="fa-layer-group" class="w-40 max-sm:col-span-2">
                     <select id="filterTenantFloor" class="ts-s2" title="Filter by floor">
                         <option value="">All Floors</option>
                     </select>
                 </x-ts-filter>
-                <x-ts-filter icon="fa-circle-check" class="w-40">
+                <x-ts-filter icon="fa-circle-check" class="w-40 max-sm:col-span-2">
                     <select id="filterTenantStatus" class="ts-s2" title="Filter by status">
                         <option value="">All Status</option>
                         <option value="A">Active</option>
@@ -79,7 +81,7 @@
                         class="inline-flex h-10 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                         <i class="fa-solid fa-table-columns mr-2 text-xs"></i>Columns
                     </button>
-                    <div id="tntColumnMenu" class="absolute right-0 z-30 mt-1 hidden w-60 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-white/10 dark:bg-gray-800">
+                    <div id="tntColumnMenu" class="absolute right-0 z-30 mt-1 hidden w-60 max-sm:left-0 max-sm:right-auto rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-white/10 dark:bg-gray-800">
                         <div id="tntColumnList" class="max-h-72 overflow-y-auto"></div>
                         <button id="tntColumnReset" type="button" class="mt-1 w-full border-t border-gray-100 px-2.5 pt-2 pb-1 text-left text-xs font-semibold text-blue-600 hover:underline dark:border-white/10 dark:text-blue-400">Reset to default</button>
                     </div>
@@ -90,8 +92,20 @@
                     <i class="fa-solid fa-paper-plane mr-2 text-xs"></i>Email Blast
                 </button>
                 @endif
+                <form id="tntExportForm" method="POST" action="{{ route('tenancy.master.tenants.export') }}">
+                    @csrf
+                    <input type="hidden" name="ids">
+                    <button id="tntExportBtn" type="button"
+                        class="inline-flex h-10 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
+                        <i class="fa-solid fa-file-excel mr-2 text-xs"></i>Template
+                    </button>
+                </form>
+                <a href="{{ route('tenancy.master.tenants.import') }}"
+                    class="inline-flex h-10 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10 {{ \App\Http\Controllers\Tenancy\TsTenantBlastController::canBlast() ? '' : 'max-sm:col-span-2' }}">
+                    <i class="fa-solid fa-file-import mr-2 text-xs"></i>Import
+                </a>
                 <button id="addTenantBtn" type="button"
-                    class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
+                    class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500 max-sm:col-span-2">
                     <i class="fa-solid fa-plus mr-2 text-xs"></i>Add Tenant
                 </button>
             </x-ts-list-header>

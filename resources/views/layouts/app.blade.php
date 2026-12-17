@@ -435,6 +435,7 @@
 
     @stack('scripts')
 
+    @include('layouts.partials.mobile-tables')
     @include('layouts.partials.pdf-viewer-links')
 
     @unless ($isEmbed)

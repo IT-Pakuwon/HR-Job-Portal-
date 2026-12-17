@@ -849,6 +849,8 @@ class ParkingRegistrationController extends Controller
                     'parking_type',
                     'worker_type',
                     'perpost',
+                    'startdate',
+                    'enddate',
                 ])
                 ->map(function ($row) {
                     $selectId = ($row->username ?: 'PARKING') . '|' . $row->id;
@@ -866,6 +868,8 @@ class ParkingRegistrationController extends Controller
                         'parking_type'    => $row->parking_type,
                         'worker_type'     => $row->worker_type,
                         'perpost'         => $row->perpost,
+                        'startdate'       => $row->startdate,
+                        'enddate'         => $row->enddate,
                     ];
                 });
 

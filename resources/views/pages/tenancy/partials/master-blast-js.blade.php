@@ -140,11 +140,11 @@
                     blast.activeTenants = res.active_tenants;
                     if (first) blast.chosen = new Set(blast.types.map(t => t.id));
                     blast.ready = true;
-                    // the sender last used in this browser, else the standard one
-                    let from = blastSavedFrom(), standard = res.from || {};
-                    if (!$('#blastFromName').val()) $('#blastFromName').val(from.name || standard.name || '');
-                    if (!$('#blastFromEmail').val()) $('#blastFromEmail').val(from.email || standard.address || '');
-                    $('#blastReply').text(`Recipients see this sender and replies go to it. The address must end with @${(res.from_domains || []).join(' or @')}.`);
+                    // the sender defaults to the signed-in user and can be changed; a sender being edited is kept
+                    let sender = res.sender || {};
+                    if (!$('#blastFromName').val()) $('#blastFromName').val(sender.name || '');
+                    if (!$('#blastFromEmail').val()) $('#blastFromEmail').val(sender.address || '');
+                    $('#blastReply').text(`Defaults to you. Recipients see this sender and replies go to it. The address must end with @${(res.from_domains || []).join(' or @')}.`);
                     blastRenderTypes();
                     blastRefresh();
                 }).fail(xhr => blastFail(xhr, 'Failed to load the correspondents'));
@@ -347,6 +347,7 @@
                                 <p class="break-words text-sm font-bold text-gray-800 dark:text-gray-100">${tntText(b.subject)}</p>
                                 ${b.from_email ? `<p class="mt-0.5 break-all text-xs text-gray-500 dark:text-gray-300">From ${tntText(b.from_name)} &lt;${tntText(b.from_email)}&gt;</p>` : ''}
                                 <p class="mt-0.5 text-xs text-gray-400">${tntText(b.created_user)} · ${tntText(b.created_datetime)} · ${b.types ? `${b.scope === 'ALL' ? 'All tenants' : 'Picked tenants'} · ${tntText(b.types)}` : 'Typed addresses only'}</p>
+                                ${b.body ? `<details class="mt-2 text-xs"><summary class="cursor-pointer font-semibold text-gray-600 dark:text-gray-300">View message</summary><div class="mt-2 max-h-64 overflow-y-auto break-words rounded-lg border bg-gray-50 p-3 text-sm text-gray-700 dark:bg-white/5 dark:text-gray-200">${b.body}</div></details>` : ''}
                                 <div class="mt-2 flex flex-wrap gap-2">
                                     ${window.listBadge('green', `${Number(b.sent)} of ${Number(b.total)} sent`)}
                                     ${Number(b.failed) ? window.listBadge('red', `${Number(b.failed)} failed`) : ''}

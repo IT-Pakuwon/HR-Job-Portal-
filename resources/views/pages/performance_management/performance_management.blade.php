@@ -389,7 +389,6 @@
                     lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                     order: [],
                     columnDefs: [
-                        { targets: 0, orderable: false },
                         { targets: 7, orderable: false, searchable: false, className: 'text-center' },
                     ],
                     createdRow: function(row, data) {
@@ -474,6 +473,9 @@
                     autoWidth: false,
                     lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
                     order: [],
+                    columnDefs: [
+                        { targets: 7, orderable: false, searchable: false },
+                    ],
                     columns: [
                         { data: 'diff_status', render: (data, type, row) => pmStatusBadge(data, row.changed_fields) },
                         { data: 'name' },

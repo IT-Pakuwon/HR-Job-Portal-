@@ -13,24 +13,24 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Controllers\Traits\UploadsToGcs;
 use Vinkla\Hashids\Facades\Hashids;
 
-class TenantSupportSimbfoController extends Controller
+class TenantSupportSimkbfoController extends Controller
 {
     use UploadsToGcs;
     use \App\Http\Controllers\Traits\TenantAttachmentRules;
 
-    /** SIMKB status letters in trsimbfo.status */
-    private const SIMBFO_STATUS = ['P' => 'On Progress', 'C' => 'Completed', 'H' => 'Hold / Revise', 'E' => 'Extend Pending', 'R' => 'Rejected', 'X' => 'Cancelled'];
+    /** SIMKB status letters in trsimkbfo.status */
+    private const SIMKBFO_STATUS = ['P' => 'On Progress', 'C' => 'Completed', 'H' => 'Hold / Revise', 'E' => 'Extend Pending', 'R' => 'Rejected', 'X' => 'Cancelled'];
 
-    private function authorizeSimbfo(): void
+    private function authorizeSimkbfo(): void
     {
         $user = Auth::user();
         abort_unless($user && ($user->hasRole('ACCESSTS') || $user->hasRole('ACCESSFITOUT') || $user->hasRole('ACCESSFITOUTADMIN') || $user->isPrimaryAdmin()), 403);
     }
 
     /** SIMKB created by tenant users (msusertenant). */
-    private function simbfoQuery()
+    private function simkbfoQuery()
     {
-        return DB::connection('mysql5')->table('viewtrsimbfo as s')
+        return DB::connection('mysql5')->table('viewtrsimkbfo as s')
             ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('msusertenant as u')
                 ->whereColumn('u.username', 's.created_user'));
     }
@@ -39,29 +39,29 @@ class TenantSupportSimbfoController extends Controller
      * /tenant-support/simkb/{eid}: every SIMKB has its own link (same hashed-id pattern as the other modules).
      * A browser visit opens the list with that SIMKB's popup already open; the popup's own fetch asks for JSON.
      */
-    public function simbfoPage(Request $request, string $eid)
+    public function simkbfoPage(Request $request, string $eid)
     {
         if ($request->expectsJson()) {
-            return $this->simbfoShow($eid);
+            return $this->simkbfoShow($eid);
         }
 
-        $this->authorizeSimbfo();
-        $this->simbfoFindOrFail($eid);   // 404 for an unknown / non-tenant SIMKB
+        $this->authorizeSimkbfo();
+        $this->simkbfoFindOrFail($eid);   // 404 for an unknown / non-tenant SIMKB
 
-        return $this->simbfo($eid);
+        return $this->simkbfo($eid);
     }
 
-    public function simbfo(?string $openEid = null)
+    public function simkbfo(?string $openEid = null)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
 
-        $years = $this->simbfoQuery()->selectRaw('distinct year(s.simkbdate) y')->orderByDesc('y')->pluck('y')->all();
+        $years = $this->simkbfoQuery()->selectRaw('distinct year(s.simkbdate) y')->orderByDesc('y')->pluck('y')->all();
         if (! in_array((int) now()->year, $years)) array_unshift($years, (int) now()->year);
 
-        return view('pages.tenancy.simbfo', [
+        return view('pages.tenancy.simkbfo', [
             'openEid'  => $openEid,
             'years'    => $years,
-            'statuses' => self::SIMBFO_STATUS,
+            'statuses' => self::SIMKBFO_STATUS,
             'sites'    => DB::connection('mysql5')->table('mssite')->orderBy('siteid')
                 ->when(\App\Support\TenantRelationScope::filterSiteIds() !== null, fn ($q) => $q->whereIn('siteid', \App\Support\TenantRelationScope::filterSiteIds()))
                 ->get(['siteid', 'sitename']),
@@ -69,18 +69,18 @@ class TenantSupportSimbfoController extends Controller
     }
 
     /** Export the current filtered list (all pages) as xlsx or csv. */
-    public function simbfoExport(Request $request)
+    public function simkbfoExport(Request $request)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
 
-        $q = $this->simbfoFiltered($request);
+        $q = $this->simkbfoFiltered($request);
         if ($request->filled('status') && $request->status !== 'ALL') $q->where('s.status', $request->status);
 
-        $rows = $this->simbfoSorted($q, $request)->limit(50000)->get()->map(fn ($r) => [
+        $rows = $this->simkbfoSorted($q, $request)->limit(50000)->get()->map(fn ($r) => [
             $r->simkbnbr, substr($r->simkbdate, 0, 10), $r->sitename, $r->companyname, $r->locationname, $r->storename,
             trim($r->floor . ' ' . $r->unit), $r->requestname, $r->simkbtypeid, $r->entranceexitgate, $r->requestpenanggungjawab, $r->requestphone, $r->requestemail,
             $r->startdate, $r->enddate, (int) $r->totalextend, $r->workhour, $r->workdescription, $r->workerdescription,
-            $r->created_user, self::SIMBFO_STATUS[$r->status] ?? $r->status,
+            $r->created_user, self::SIMKBFO_STATUS[$r->status] ?? $r->status,
         ]);
 
         $export = new class($rows) implements \Maatwebsite\Excel\Concerns\FromCollection, \Maatwebsite\Excel\Concerns\WithHeadings {
@@ -97,13 +97,13 @@ class TenantSupportSimbfoController extends Controller
 
         return \Maatwebsite\Excel\Facades\Excel::download(
             $export,
-            'SIMBFO_' . now()->format('Ymd_His') . ($csv ? '.csv' : '.xlsx'),
+            'SIMKBFO_' . now()->format('Ymd_His') . ($csv ? '.csv' : '.xlsx'),
             $csv ? \Maatwebsite\Excel\Excel::CSV : \Maatwebsite\Excel\Excel::XLSX
         );
     }
 
     /** Whitelisted column sort; ties broken by newest first. */
-    private function simbfoSorted($q, Request $request)
+    private function simkbfoSorted($q, Request $request)
     {
         $map = ['simkbnbr' => 's.simkbnbr', 'simkbdate' => 's.simkbdate', 'sitename' => 's.sitename', 'storename' => 's.storename',
             'requestname' => 's.requestname', 'startdate' => 's.startdate', 'created_user' => 's.created_user', 'status' => 's.status'];
@@ -113,9 +113,9 @@ class TenantSupportSimbfoController extends Controller
         return $q->orderByDesc('s.id');
     }
 
-    private function simbfoFiltered(Request $request)
+    private function simkbfoFiltered(Request $request)
     {
-        $q = $this->simbfoQuery();
+        $q = $this->simkbfoQuery();
         // own company sites only; the admin's "All List" lifts it
         if (($own = \App\Support\TenantRelationScope::listSiteIds()) !== null) $q->whereIn('s.siteid', $own ?: ['']);
         if ($request->filled('tenantid')) $q->where('s.tenantid', $request->tenantid);
@@ -132,16 +132,16 @@ class TenantSupportSimbfoController extends Controller
         return $q;
     }
 
-    public function simbfoJson(Request $request)
+    public function simkbfoJson(Request $request)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
 
         $request->validate(['year' => 'nullable|digits:4']);
-        $q = $this->simbfoFiltered($request);
+        $q = $this->simkbfoFiltered($request);
 
         // Card counts ignore the status filter itself but respect scope, site, dates and search.
         $counts = (clone $q)->selectRaw('s.status, count(*) c')->groupBy('s.status')->pluck('c', 'status');
-        $counts = ['ALL' => (int) $counts->sum()] + array_map(fn ($k) => (int) ($counts[$k] ?? 0), array_combine(array_keys(self::SIMBFO_STATUS), array_keys(self::SIMBFO_STATUS)));
+        $counts = ['ALL' => (int) $counts->sum()] + array_map(fn ($k) => (int) ($counts[$k] ?? 0), array_combine(array_keys(self::SIMKBFO_STATUS), array_keys(self::SIMKBFO_STATUS)));
 
         if ($request->filled('status') && $request->status !== 'ALL') $q->where('s.status', $request->status);
 
@@ -150,13 +150,13 @@ class TenantSupportSimbfoController extends Controller
         $perPage = $all ? 1000000 : min(max((int) $request->input('per_page', 10), 10), 100);
         $page    = $all ? 1 : max((int) $request->input('page', 1), 1);
 
-        $rows = $this->simbfoSorted($q, $request)->forPage($page, $perPage)->get([
+        $rows = $this->simkbfoSorted($q, $request)->forPage($page, $perPage)->get([
             's.id', 's.simkbnbr', 's.simkbdate', 's.sitename', 's.companyname', 's.locationname', 's.storename', 's.floor', 's.unit',
             's.requestname', 's.simkbtypeid', 's.startdate', 's.enddate', 's.totalextend', 's.status', 's.created_user',
         ])->map(function ($r) {
             $r->eid = Hashids::encode($r->id);
             unset($r->id);
-            $r->status_label = self::SIMBFO_STATUS[$r->status] ?? $r->status;
+            $r->status_label = self::SIMKBFO_STATUS[$r->status] ?? $r->status;
             return $r;
         });
 
@@ -168,65 +168,65 @@ class TenantSupportSimbfoController extends Controller
     // SIMKB detail + actions (ported from the legacy tenant app's SIMKBController)
     // =====================================================================
 
-    private function simbfoDb()
+    private function simkbfoDb()
     {
         return DB::connection('mysql5');
     }
 
     /** Legacy stores local (Jakarta) time. */
-    private function simbfoNow(): string
+    private function simkbfoNow(): string
     {
         return now('Asia/Jakarta')->format('Y-m-d H:i:s');
     }
 
     /** Tenant-created SIMKB (from the view) by hashed id, or 404. */
-    private function simbfoFindOrFail(string $eid)
+    private function simkbfoFindOrFail(string $eid)
     {
         $id = Hashids::decode($eid)[0] ?? null;
         abort_unless($id, 404);
-        $simkb = $this->simbfoQuery()->where('s.id', $id)->first();
+        $simkb = $this->simkbfoQuery()->where('s.id', $id)->first();
         abort_unless($simkb, 404);
 
         return $simkb;
     }
 
     /** The pending "Approve" step where $username is (one of) the current approver(s). */
-    private function simbfoPendingRow($simkb, string $username)
+    private function simkbfoPendingRow($simkb, string $username)
     {
-        return $this->simbfoDb()->table('trapproval')
-            ->where('doctype', 'SIMBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
+        return $this->simkbfoDb()->table('trapproval')
+            ->where('doctype', 'SIMKBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
             ->where('accesstype', 'Approve')->where('progressapproval', 1)->where('aprvresult', 'P')->where('status', 'A')
             ->whereRaw("FIND_IN_SET(?, REPLACE(username, ' ', '')) > 0", [$username])
             ->orderBy('nomor')->first();
     }
 
     /** Active users who can be added as an extra approver: internal users not already approvers on this SIMKB. */
-    private function simbfoApproverCandidates($simkb)
+    private function simkbfoApproverCandidates($simkb)
     {
-        $taken = $this->simbfoDb()->table('trapproval')->where('doctype', 'SIMBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
+        $taken = $this->simkbfoDb()->table('trapproval')->where('doctype', 'SIMKBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
             ->where('status', 'A')->where('progressapproval', '!=', 3)->pluck('username')
             ->flatMap(fn ($u) => array_map(fn ($x) => strtolower(trim($x)), explode(',', (string) $u)))->all();
 
         // Department name (msdepartment has one row per site, so collapse to one name per departmentid); the SIMKB's own department comes first.
-        $depts = $this->simbfoDb()->table('msdepartment')->where('status', 'A')->selectRaw('departmentid, min(departmentname) as departmentname')->groupBy('departmentid');
+        $depts = $this->simkbfoDb()->table('msdepartment')->where('status', 'A')->selectRaw('departmentid, min(departmentname) as departmentname')->groupBy('departmentid');
 
-        return $this->simbfoDb()->table('user as u')->leftJoinSub($depts, 'd', 'd.departmentid', '=', 'u.departmentid')
+        return $this->simkbfoDb()->table('user as u')->leftJoinSub($depts, 'd', 'd.departmentid', '=', 'u.departmentid')
             ->where('u.status', 'A')->whereIn('u.usertype', ['SUPERADMIN', 'TENANTRELATION', 'USER'])->where('u.is_admin', '!=', 0)
             // Active users whose own site is this SIMKB's site (not just people who have access to it).
             ->where('u.siteid', $simkb->siteid)
             ->orderByRaw('(u.departmentid = ?) desc', [$simkb->departmentid])->orderByRaw("coalesce(d.departmentname, u.departmentid, 'zzz')")->orderBy('u.name')
-            ->get(['u.username', 'u.name', DB::raw("coalesce(d.departmentname, nullif(u.departmentid, '')) as department"), DB::raw('(u.departmentid = ' . $this->simbfoDb()->getPdo()->quote($simkb->departmentid) . ') as same_dept')])
+            ->get(['u.username', 'u.name', DB::raw("coalesce(d.departmentname, nullif(u.departmentid, '')) as department"), DB::raw('(u.departmentid = ' . $this->simkbfoDb()->getPdo()->quote($simkb->departmentid) . ') as same_dept')])
             ->reject(fn ($u) => in_array(strtolower($u->username), $taken, true))->values();
     }
 
     /** Only the user who created the SIMKB may add attachments (legacy status rules kept; approvers no longer can). */
-    private function simbfoCanUpload($simkb, string $username): bool
+    private function simkbfoCanUpload($simkb, string $username): bool
     {
         if ($simkb->created_user !== $username) {
             return false;
         }
 
-        $steps = fn () => $this->simbfoDb()->table('trapproval')->where('doctype', 'SIMBFO')
+        $steps = fn () => $this->simkbfoDb()->table('trapproval')->where('doctype', 'SIMKBFO')
             ->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid);
 
         $pending = $steps()->where('aprvresult', 'P')->where('progressapproval', 1)->count() > 0;
@@ -237,12 +237,12 @@ class TenantSupportSimbfoController extends Controller
     }
 
     /** People who can be @mentioned on a SIMKB: the creator (tenant user) and every approver in the flow, minus the current user. */
-    private function simbfoMentionable($simkb, $approvals): array
+    private function simkbfoMentionable($simkb, $approvals): array
     {
         $me = strtolower((string) Auth::user()?->username);
 
         $names = [];
-        $tenantName = $this->simbfoDb()->table('msusertenant')->where('username', $simkb->created_user)->value('name');
+        $tenantName = $this->simkbfoDb()->table('msusertenant')->where('username', $simkb->created_user)->value('name');
         $names[strtolower($simkb->created_user)] = ['username' => $simkb->created_user, 'name' => $tenantName ?: $simkb->created_user, 'role' => 'Creator'];
 
         $approverNames = collect($approvals)->where('accesstype', '!=', 'Submit')
@@ -260,10 +260,10 @@ class TenantSupportSimbfoController extends Controller
     }
 
     /** approvals / attachments / messages / reason for one SIMKB. */
-    private function simbfoPayload($simkb): array
+    private function simkbfoPayload($simkb): array
     {
-        $db = $this->simbfoDb();
-        $steps = fn () => $db->table('trapproval')->where('doctype', 'SIMBFO')
+        $db = $this->simkbfoDb();
+        $steps = fn () => $db->table('trapproval')->where('doctype', 'SIMKBFO')
             ->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)->where('status', 'A')->where('progressapproval', '!=', 3);
         $cols = ['username', 'accesstype', 'conditiontype', 'created_user', 'urutan', 'aprvresult', 'progressapproval', 'aprvdateafter'];
 
@@ -273,16 +273,16 @@ class TenantSupportSimbfoController extends Controller
             $steps()->whereNotIn('aprvresult', ['L', 'S'])->orderBy('nomor')->orderBy('urutan')->get($cols)
         )->values();
 
-        $attachments = $db->table('msattachment')->where('doctype', 'SIMBFO')->where('refnbr', $simkb->simkbnbr)->where('status', 'A')
+        $attachments = $db->table('msattachment')->where('doctype', 'SIMKBFO')->where('refnbr', $simkb->simkbnbr)->where('status', 'A')
             ->orderBy('id')->get(['id', 'name', 'filename', 'fileextension', 'created_user', 'created_datetime'])
             ->map(function ($a) {
-                $a->url = route('tenantsupport.simbfo.attachment', Hashids::encode($a->id));
+                $a->url = route('tenantsupport.simkbfo.attachment', Hashids::encode($a->id));
                 unset($a->id);
 
                 return $a;
             });
 
-        $messages = $db->table('trmessage')->where('doctype', 'SIMBFO')->where('refnbr', $simkb->simkbnbr)->where('status', 'A')
+        $messages = $db->table('trmessage')->where('doctype', 'SIMKBFO')->where('refnbr', $simkb->simkbnbr)->where('status', 'A')
             ->orderBy('id')->get(['name', 'messagetype', 'message', 'created_user', 'created_datetime']);
 
         // Reject / Revise reason only matters while the SIMKB is in that state.
@@ -290,58 +290,58 @@ class TenantSupportSimbfoController extends Controller
             ? $messages->whereIn('messagetype', ['Reject', 'Revise'])->last()?->message
             : null;
 
-        return ['approvals' => $approvals, 'attachments' => $attachments, 'messages' => $messages, 'reason' => $reason, 'mentionable' => $this->simbfoMentionable($simkb, $approvals)];
+        return ['approvals' => $approvals, 'attachments' => $attachments, 'messages' => $messages, 'reason' => $reason, 'mentionable' => $this->simkbfoMentionable($simkb, $approvals)];
     }
 
-    public function simbfoShow(string $eid)
+    public function simkbfoShow(string $eid)
     {
-        $this->authorizeSimbfo();
-        $simkb = $this->simbfoFindOrFail($eid);
+        $this->authorizeSimkbfo();
+        $simkb = $this->simkbfoFindOrFail($eid);
         $me  = Auth::user()->username;
 
-        $payload = $this->simbfoPayload($simkb);
+        $payload = $this->simkbfoPayload($simkb);
         $can = [
-            'approve' => in_array($simkb->status, ['P', 'E']) && $this->simbfoPendingRow($simkb, $me) !== null,
-            'upload'  => $this->simbfoCanUpload($simkb, $me),
+            'approve' => in_array($simkb->status, ['P', 'E']) && $this->simkbfoPendingRow($simkb, $me) !== null,
+            'upload'  => $this->simkbfoCanUpload($simkb, $me),
             // Only the approver whose turn it is may add another approver (as a sub-level), and only while the SIMKB is On Progress.
-            'extend'  => $simkb->status === 'P' && $this->simbfoPendingRow($simkb, $me) !== null,
+            'extend'  => $simkb->status === 'P' && $this->simkbfoPendingRow($simkb, $me) !== null,
         ];
 
         unset($simkb->id);
-        $simkb->status_label = self::SIMBFO_STATUS[$simkb->status] ?? $simkb->status;
+        $simkb->status_label = self::SIMKBFO_STATUS[$simkb->status] ?? $simkb->status;
         $simkb->created_name = DB::connection('mysql5')->table('msusertenant')->where('username', $simkb->created_user)->value('name') ?: $simkb->created_user;
 
         return response()->json(['data' => $simkb, 'can' => $can] + $payload);
     }
 
     /** SIMKB Permit (Surat Ijin Masuk Barang) with signatures and a QR to the public verify page; ported from WPS SimkbController::print. */
-    public function simbfoPermit(string $eid)
+    public function simkbfoPermit(string $eid)
     {
-        $this->authorizeSimbfo();
-        $simkb = $this->simbfoFindOrFail($eid);
+        $this->authorizeSimkbfo();
+        $simkb = $this->simkbfoFindOrFail($eid);
         abort_unless(in_array($simkb->status, ['C', 'E'], true), 403, 'A permit can only be printed for a completed document.');
-        $db    = $this->simbfoDb();
+        $db    = $this->simkbfoDb();
 
         // the view has no workdescription_keluar column
-        $simkb->workdescription_keluar = $db->table('trsimbfo')->where('id', $simkb->id)->value('workdescription_keluar');
+        $simkb->workdescription_keluar = $db->table('trsimkbfo')->where('id', $simkb->id)->value('workdescription_keluar');
 
         // Live approval steps only (cancelled "L" rows and rounds voided by a revise are left out).
-        $trail = $db->table('trapproval')->where('doctype', 'SIMBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
+        $trail = $db->table('trapproval')->where('doctype', 'SIMKBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
             ->where('status', 'A')->where('progressapproval', '!=', 3)->orderBy('nomor')->get();
 
-        $verifyUrl = URL::signedRoute('tenantsupport.simbfo.verify', ['eid' => $eid]);
+        $verifyUrl = URL::signedRoute('tenantsupport.simkbfo.verify', ['eid' => $eid]);
         $qrSvg = (new \BaconQrCode\Writer(new \BaconQrCode\Renderer\ImageRenderer(
             new \BaconQrCode\Renderer\RendererStyle\RendererStyle(120, 0), new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
         )))->writeString($verifyUrl);
 
-        $notes = $db->table('msprintnote')->where('doctype', 'SIMBFO')->where('siteid', $simkb->siteid)
+        $notes = $db->table('msprintnote')->where('doctype', 'SIMKBFO')->where('siteid', $simkb->siteid)
             ->whereIn('departmentid', ['ALL', $simkb->departmentid])->where('status', 'A')->orderBy('nomor')->get();
 
         $usernames = $trail->pluck('username')->flatMap(fn ($u) => explode(',', (string) $u))
             ->merge($trail->pluck('lastupdate_user'))->push($simkb->created_user)
             ->map(fn ($u) => trim((string) $u))->filter()->unique()->values()->all();
 
-        $gateName = $db->table('msentranceexitgate')->where('doctype', 'SIMBFO')->where('siteid', $simkb->siteid)
+        $gateName = $db->table('msentranceexitgate')->where('doctype', 'SIMKBFO')->where('siteid', $simkb->siteid)
             ->where('entranceexitgateid', $simkb->gateid)->value('entranceexitgate');
 
         return Pdf::loadView('pages.tenancy.pdf.simkb-permit', [
@@ -350,31 +350,41 @@ class TenantSupportSimbfoController extends Controller
             'trail'           => $trail,
             'site'            => $db->table('mssite')->where('siteid', $simkb->siteid)->first(),
             'notes'           => $notes,
-            'workHourNote'    => $db->table('msworkhour')->where('doctype', 'SIMBFO')->where('siteid', $simkb->siteid)->where('workhour', $simkb->workhour)->value('workhournote'),
+            'workHourNote'    => $db->table('msworkhour')->where('doctype', 'SIMKBFO')->where('siteid', $simkb->siteid)->where('workhour', $simkb->workhour)->value('workhournote'),
             'gateName'        => $gateName ?: ($simkb->entranceexitgate ?: $simkb->gateid),
             'users'           => $db->table('user')->whereIn('username', $usernames)->get(['username', 'name', 'departmentid'])->keyBy('username'),
             'departmentNames' => $db->table('msdepartment')->where('siteid', $simkb->siteid)->pluck('departmentname', 'departmentid'),
             'floorUnit'       => collect([$simkb->storename, $simkb->floor, $simkb->unit])->filter()->implode(' / '),
             'verifyUrl'       => $verifyUrl,
             'qrSvg'           => $qrSvg,
-            'checkLog'        => TenantSupportCheckerController::permitLog('SIMBFO', $simkb->id),
+            'checkLog'        => TenantSupportCheckerController::permitLog('SIMKBFO', $simkb->id),
         ])->setPaper('a4')->stream("SIMKB-{$simkb->simkbnbr}.pdf");
     }
 
     /** Public page behind the permit's QR code (signed link, no login). */
-    public function simbfoVerify(string $eid)
+    public function simkbfoVerify(string $eid)
     {
         $id    = Hashids::decode($eid)[0] ?? null;
-        $simkb = $id ? $this->simbfoQuery()->where('s.id', $id)->first() : null;
+        $simkb = $id ? $this->simkbfoQuery()->where('s.id', $id)->first() : null;
         abort_unless($simkb, 404);
 
-        return view('pages.tenancy.verify-simkb', ['simkb' => $simkb, 'statusLabel' => self::SIMBFO_STATUS[$simkb->status] ?? $simkb->status]);
+        return view('pages.tenancy.verify-simkb', ['simkb' => $simkb, 'statusLabel' => self::SIMKBFO_STATUS[$simkb->status] ?? $simkb->status]);
+    }
+
+    /** QR codes printed while SIMBFO / SIKBFO were separate (trsimbfo / trsikbfo ids): find the document in SIMKBFO. */
+    public function simkbfoLegacyVerify(string $legacy, string $eid)
+    {
+        $old = Hashids::decode($eid)[0] ?? null;
+        $id  = $old ? DB::connection('mysql5')->table('trsimkbfo')->where('legacy_ref', $legacy . ':' . $old)->value('id') : null;
+        abort_unless($id, 404);
+
+        return $this->simkbfoVerify(Hashids::encode($id));
     }
 
     /** PDF of one SIMKB (same data as the detail popup). */
-    public function simbfoPrint(string $eid)
+    public function simkbfoPrint(string $eid)
     {
-        $d = $this->simbfoShow($eid)->getData(true);
+        $d = $this->simkbfoShow($eid)->getData(true);
 
         return \Barryvdh\DomPDF\Facade\Pdf::loadView('pages.tenancy.pdf.simkb', ['d' => $d])
             ->setPaper('a4')
@@ -382,28 +392,28 @@ class TenantSupportSimbfoController extends Controller
     }
 
     /** Approve (A) / Reject (R) / Revise (D). Reject and Revise need a reason. */
-    public function simbfoAction(Request $request, string $eid)
+    public function simkbfoAction(Request $request, string $eid)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
         $in = $request->validate(['action' => 'required|in:A,R,D', 'notes' => 'nullable|string|max:1000']);
         $notes = trim($in['notes'] ?? '');
         if (in_array($in['action'], ['R', 'D']) && $notes === '') {
             return response()->json(['message' => 'Please fill the reason.'], 422);
         }
 
-        $simkb  = $this->simbfoFindOrFail($eid);
+        $simkb  = $this->simkbfoFindOrFail($eid);
         $user = Auth::user();
-        $now  = $this->simbfoNow();
-        $db   = $this->simbfoDb();
+        $now  = $this->simkbfoNow();
+        $db   = $this->simkbfoDb();
         $mails = [];
 
         $error = $db->transaction(function () use ($in, $notes, $simkb, $user, $now, $db, &$mails) {
-            $cur = $db->table('trsimbfo')->where('simkbnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
+            $cur = $db->table('trsimkbfo')->where('simkbnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
                 ->whereIn('status', ['P', 'E'])->lockForUpdate()->first();
-            $mine = $cur ? $this->simbfoPendingRow($simkb, $user->username) : null;
+            $mine = $cur ? $this->simkbfoPendingRow($simkb, $user->username) : null;
             if (! $cur || ! $mine) return 'This SIMKB is not waiting for your approval.';
 
-            $steps = fn () => $db->table('trapproval')->where('doctype', 'SIMBFO')
+            $steps = fn () => $db->table('trapproval')->where('doctype', 'SIMKBFO')
                 ->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)->where('status', 'A');
             $audit = ['lastupdate_user' => $user->username, 'lastupdate_datetime' => $now];
 
@@ -412,12 +422,12 @@ class TenantSupportSimbfoController extends Controller
             ] + $audit);
 
             $log = fn (string $type, string $text, string $n) => $db->table('tractivity')->insert([
-                'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMBFO', 'siteid' => $simkb->siteid, 'name' => $user->name,
+                'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMKBFO', 'siteid' => $simkb->siteid, 'name' => $user->name,
                 'activitytype' => $type, 'activity' => "$type Surat Izin Masuk Keluar Barang {$simkb->simkbnbr}", 'notes' => $n, 'status' => 'A',
                 'created_user' => $user->username, 'created_datetime' => $now,
             ] + $audit);
             $chat = fn (string $type, string $text) => $db->table('trmessage')->insert([
-                'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMBFO', 'siteid' => $simkb->siteid, 'name' => $user->name,
+                'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMKBFO', 'siteid' => $simkb->siteid, 'name' => $user->name,
                 'messagetype' => $type, 'message' => $text, 'status' => 'A',
                 'created_user' => $user->username, 'created_datetime' => $now,
             ] + $audit);
@@ -425,7 +435,7 @@ class TenantSupportSimbfoController extends Controller
             if ($in['action'] === 'A') {
                 $next = $steps()->where('aprvresult', 'P')->orderBy('nomor')->first();
                 if (! $next) {
-                    $db->table('trsimbfo')->where('id', $cur->id)->update(['status' => 'C'] + $audit);
+                    $db->table('trsimkbfo')->where('id', $cur->id)->update(['status' => 'C'] + $audit);
                     $mails[] = ['complete', $cur->created_user];
                 } else {
                     $db->table('trapproval')->where('id', $next->id)->update(['progressapproval' => 1, 'aprvdatebefore' => $now]);
@@ -433,14 +443,14 @@ class TenantSupportSimbfoController extends Controller
                 }
                 $log('Approve', '', '');
             } elseif ($in['action'] === 'R') {
-                $db->table('trsimbfo')->where('id', $cur->id)->update(['status' => 'R'] + $audit);
+                $db->table('trsimkbfo')->where('id', $cur->id)->update(['status' => 'R'] + $audit);
                 $steps()->where('aprvresult', 'P')->where('progressapproval', 0)
                     ->update(['nomor' => 0, 'progressapproval' => 3, 'aprvresult' => 'L'] + $audit);
                 $log('Reject', '', $notes);
                 $chat('Reject', "{$simkb->simkbnbr} Rejected - $notes");
                 $mails[] = ['reject', $cur->created_user];
             } else {
-                $db->table('trsimbfo')->where('id', $cur->id)->update(['status' => $cur->status === 'E' ? 'C' : 'H'] + $audit);
+                $db->table('trsimkbfo')->where('id', $cur->id)->update(['status' => $cur->status === 'E' ? 'C' : 'H'] + $audit);
                 $steps()->where('aprvresult', 'P')->update(['nomor' => 0, 'aprvresult' => 'L'] + $audit);
                 $steps()->update(['progressapproval' => 3] + $audit);
                 $log('Revise', '', $notes);
@@ -453,54 +463,54 @@ class TenantSupportSimbfoController extends Controller
 
         if ($error) return response()->json(['message' => $error], 409);
 
-        foreach ($mails as [$kind, $to]) $this->simbfoSendMail($kind, $to, $simkb, $notes);
+        foreach ($mails as [$kind, $to]) $this->simkbfoSendMail($kind, $to, $simkb, $notes);
 
-        return $this->simbfoShow($eid);
+        return $this->simkbfoShow($eid);
     }
 
     /** Users who can still be added as an extra approver (only for the approver whose turn it is, SIMKB On Progress). */
-    public function simbfoApproverOptions(string $eid)
+    public function simkbfoApproverOptions(string $eid)
     {
-        $this->authorizeSimbfo();
-        $simkb = $this->simbfoFindOrFail($eid);
-        abort_unless($simkb->status === 'P' && $this->simbfoPendingRow($simkb, Auth::user()->username), 403);
+        $this->authorizeSimkbfo();
+        $simkb = $this->simkbfoFindOrFail($eid);
+        abort_unless($simkb->status === 'P' && $this->simkbfoPendingRow($simkb, Auth::user()->username), 403);
 
-        return response()->json(['data' => $this->simbfoApproverCandidates($simkb)]);
+        return response()->json(['data' => $this->simkbfoApproverCandidates($simkb)]);
     }
 
     /**
      * Extend the approval of an On Progress SIMKB: the approver who currently holds the step (level N) adds a user as
      * sub-level N.1, N.2, ... placed right after level N and before level N+1.
      */
-    public function simbfoAddApprover(Request $request, string $eid)
+    public function simkbfoAddApprover(Request $request, string $eid)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
         $in   = $request->validate(['username' => 'required|string|max:50', 'notes' => 'required|string|max:1000']);
-        $simkb  = $this->simbfoFindOrFail($eid);
+        $simkb  = $this->simkbfoFindOrFail($eid);
         $user = Auth::user();
 
-        if (! $this->simbfoPendingRow($simkb, $user->username)) {
+        if (! $this->simkbfoPendingRow($simkb, $user->username)) {
             return response()->json(['message' => 'Only the approver whose turn it is can add an approver.'], 403);
         }
-        $new = $this->simbfoApproverCandidates($simkb)->firstWhere('username', $in['username']);
+        $new = $this->simkbfoApproverCandidates($simkb)->firstWhere('username', $in['username']);
         if (! $new) {
             return response()->json(['message' => 'That user cannot be added (not an active internal user, or already an approver on this SIMKB).'], 422);
         }
 
         $notes = trim($in['notes']);
-        $now   = $this->simbfoNow();
-        $db    = $this->simbfoDb();
+        $now   = $this->simkbfoNow();
+        $db    = $this->simkbfoDb();
 
         $error = $db->transaction(function () use ($new, $notes, $simkb, $user, $now, $db) {
             // Same lock the approve action takes, so a concurrent last approval can't slip past this check.
-            $cur = $db->table('trsimbfo')->where('simkbnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)->where('status', 'P')->lockForUpdate()->first();
+            $cur = $db->table('trsimkbfo')->where('simkbnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)->where('status', 'P')->lockForUpdate()->first();
             if (! $cur) return 'This SIMKB is no longer On Progress, so an approver can not be added.';
 
             // Re-check under the lock that it is still this user's turn (they may have just approved).
-            $mine = $this->simbfoPendingRow($simkb, $user->username);
+            $mine = $this->simkbfoPendingRow($simkb, $user->username);
             if (! $mine) return 'It is no longer your turn to approve, so an approver can not be added.';
 
-            $steps = fn () => $db->table('trapproval')->where('doctype', 'SIMBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
+            $steps = fn () => $db->table('trapproval')->where('doctype', 'SIMKBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
                 ->where('status', 'A')->where('progressapproval', '!=', 3);
 
             // Level N = the level of the step being held; its sub-levels are N.1 .. N.9 (urutan is decimal(3,1)).
@@ -511,11 +521,11 @@ class TenantSupportSimbfoController extends Controller
 
             // Place it after the last step of this level, shifting later steps down one slot (approval order follows nomor).
             $after = (int) $inLvl()->max('nomor');
-            $db->table('trapproval')->where('doctype', 'SIMBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
+            $db->table('trapproval')->where('doctype', 'SIMKBFO')->where('refnbr', $simkb->simkbnbr)->where('siteid', $simkb->siteid)
                 ->where('nomor', '>', $after)->increment('nomor');
 
             $audit = ['lastupdate_user' => $user->username, 'lastupdate_datetime' => $now];
-            $base  = ['refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMBFO', 'siteid' => $simkb->siteid, 'created_user' => $user->username, 'created_datetime' => $now] + $audit;
+            $base  = ['refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMKBFO', 'siteid' => $simkb->siteid, 'created_user' => $user->username, 'created_datetime' => $now] + $audit;
             $label = rtrim(rtrim(number_format($urutan, 1, '.', ''), '0'), '.');
 
             $db->table('trapproval')->insert($base + [
@@ -535,78 +545,78 @@ class TenantSupportSimbfoController extends Controller
 
         if ($error) return response()->json(['message' => $error], 422);
 
-        return $this->simbfoShow($eid);
+        return $this->simkbfoShow($eid);
     }
 
-    public function simbfoMessage(Request $request, string $eid)
+    public function simkbfoMessage(Request $request, string $eid)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
         $in  = $request->validate(['message' => 'required|string|max:1000']);
-        $simkb = $this->simbfoFindOrFail($eid);
+        $simkb = $this->simkbfoFindOrFail($eid);
         $u   = Auth::user();
-        $now = $this->simbfoNow();
+        $now = $this->simkbfoNow();
 
-        $this->simbfoDb()->table('trmessage')->insert([
-            'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMBFO', 'siteid' => $simkb->siteid, 'name' => $u->name,
+        $this->simkbfoDb()->table('trmessage')->insert([
+            'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMKBFO', 'siteid' => $simkb->siteid, 'name' => $u->name,
             'messagetype' => 'Message', 'message' => trim($in['message']), 'status' => 'A',
             'created_user' => $u->username, 'created_datetime' => $now, 'lastupdate_user' => $u->username, 'lastupdate_datetime' => $now,
         ]);
 
-        return response()->json(['messages' => $this->simbfoPayload($simkb)['messages']]);
+        return response()->json(['messages' => $this->simkbfoPayload($simkb)['messages']]);
     }
 
     /** Upload to the same bucket path the legacy app uses: att-wps/<site>/SIMKB/<year>/<SIMKB no>/<random>.<ext> (max 5 MB, image/video) */
-    public function simbfoUpload(Request $request, string $eid)
+    public function simkbfoUpload(Request $request, string $eid)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
         $request->validate(['file' => 'required|file']);
-        $simkb  = $this->simbfoFindOrFail($eid);
+        $simkb  = $this->simkbfoFindOrFail($eid);
         $user = Auth::user();
 
-        if (! $this->simbfoCanUpload($simkb, $user->username)) {
+        if (! $this->simkbfoCanUpload($simkb, $user->username)) {
             return response()->json(['message' => 'Only the user who created this SIMKB can add an attachment, and only before approval has started.'], 422);
         }
 
         $file = $request->file('file');
         $ext  = strtolower($file->getClientOriginalExtension());
-        $db   = $this->simbfoDb();
+        $db   = $this->simkbfoDb();
         if ($err = $this->tenantUploadError($file)) {
             return response()->json(['message' => $err], 422);
         }
 
         $period = \Carbon\Carbon::parse($simkb->simkbdate)->year;
         $stored = Str::random(32) . '.' . $ext;
-        $object = $this->tenantObjectPath($simkb->siteid, 'SIMBFO', $period, $simkb->simkbnbr, $stored);
+        $object = $this->tenantObjectPath($simkb->siteid, 'SIMKBFO', $period, $simkb->simkbnbr, $stored);
 
         $this->gcsClient()->bucket(config('filesystems.disks.gcs.bucket'))->upload(fopen($file->getRealPath(), 'r'), ['name' => $object]);
 
-        $now = $this->simbfoNow();
+        $now = $this->simkbfoNow();
         $audit = ['created_user' => $user->username, 'created_datetime' => $now, 'lastupdate_user' => $user->username, 'lastupdate_datetime' => $now];
         $name = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
         $db->table('msattachment')->insert([
-            'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMBFO', 'siteid' => $simkb->siteid, 'period' => $period,
+            'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMKBFO', 'siteid' => $simkb->siteid, 'period' => $period,
             'name' => $name, 'filename' => $stored, 'fileextension' => $ext, 'status' => 'A',
         ] + $audit);
         $db->table('tractivity')->insert([
-            'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMBFO', 'siteid' => $simkb->siteid, 'name' => $user->name,
+            'refnbr' => $simkb->simkbnbr, 'doctype' => 'SIMKBFO', 'siteid' => $simkb->siteid, 'name' => $user->name,
             'activitytype' => 'Upload Attachment', 'activity' => "Upload Attachment Surat Izin Masuk Keluar Barang {$simkb->simkbnbr}",
             'notes' => "$name.$ext", 'status' => 'A',
         ] + $audit);
 
-        return response()->json(['attachments' => $this->simbfoPayload($simkb)['attachments']]);
+        return response()->json(['attachments' => $this->simkbfoPayload($simkb)['attachments']]);
     }
 
     /** Signed, short-lived link to one SIMKB attachment. */
-    public function simbfoAttachment(string $aeid)
+    public function simkbfoAttachment(string $aeid)
     {
-        $this->authorizeSimbfo();
+        $this->authorizeSimkbfo();
         $id = Hashids::decode($aeid)[0] ?? null;
         abort_unless($id, 404);
-        $att = $this->simbfoDb()->table('msattachment')->where('id', $id)->where('doctype', 'SIMBFO')->where('status', 'A')->first();
+        $att = $this->simkbfoDb()->table('msattachment')->where('id', $id)->where('doctype', 'SIMKBFO')->where('status', 'A')->first();
         abort_unless($att, 404);
-        abort_unless($this->simbfoQuery()->where('s.simkbnbr', $att->refnbr)->exists(), 404);
+        abort_unless($this->simkbfoQuery()->where('s.simkbnbr', $att->refnbr)->exists(), 404);
 
-        $object = $this->tenantAttachmentObject($att, 'SIMBFO');
+        $object = $this->tenantAttachmentObject($att, 'SIMKBFO');
         $url = $this->gcsSignedUrl($object, 15);
         abort_unless($url, 404);
 
@@ -614,25 +624,25 @@ class TenantSupportSimbfoController extends Controller
     }
 
     /** Same notifications as the legacy app. Never blocks the approval if mail fails. */
-    private function simbfoSendMail(string $kind, string $usernames, $simkb, string $notes = ''): void
+    private function simkbfoSendMail(string $kind, string $usernames, $simkb, string $notes = ''): void
     {
         try {
             $subjects = ['waiting' => 'Waiting Your Approval', 'revise' => 'is Revised, Please Review', 'reject' => 'is Rejected', 'complete' => 'is Completed'];
-            $users = $this->simbfoDb()->table('user')->whereIn('username', array_map('trim', explode(',', $usernames)))
+            $users = $this->simkbfoDb()->table('user')->whereIn('username', array_map('trim', explode(',', $usernames)))
                 ->where('status', 'A')->get(['name', 'email']);
             if ($users->isEmpty()) return;
 
             $pdf = null;
             if ($kind === 'complete') {
-                $d = $this->simbfoShow(Hashids::encode($simkb->id))->getData(true);
+                $d = $this->simkbfoShow(Hashids::encode($simkb->id))->getData(true);
                 $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pages.tenancy.pdf.simkb', ['d' => $d])->setPaper('a4')->output();
             }
 
             foreach ($users as $u) {
                 if (! $u->email) continue;
                 Mail::send('pages.tenancy.mail.simkb', [
-                    'kind' => $kind, 'name' => $u->name, 'simkbnbr' => $simkb->simkbnbr, 'date' => $this->simbfoNow(),
-                    'site' => $simkb->siteid, 'notes' => $notes, 'link' => route('tenantsupport.simbfo.show', Hashids::encode($simkb->id)),
+                    'kind' => $kind, 'name' => $u->name, 'simkbnbr' => $simkb->simkbnbr, 'date' => $this->simkbfoNow(),
+                    'site' => $simkb->siteid, 'notes' => $notes, 'link' => route('tenantsupport.simkbfo.show', Hashids::encode($simkb->id)),
                 ], function ($m) use ($u, $simkb, $kind, $subjects, $pdf) {
                     $m->to($u->email, $u->name)->subject("{$simkb->siteid} - {$simkb->simkbnbr} - {$subjects[$kind]}");
                     if ($pdf) $m->attachData($pdf, $simkb->simkbnbr . '.pdf');

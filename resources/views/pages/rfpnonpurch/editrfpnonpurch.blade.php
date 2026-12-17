@@ -16,7 +16,7 @@
                         @endphp
 
                         {{-- Main Grid: grid-cols-5, 2 rows natural wrap --}}
-                        <div class="grid grid-cols-5 gap-4">
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-5 max-lg:[&>*]:col-span-1!">
 
                             {{-- Row 1: always visible --}}
 

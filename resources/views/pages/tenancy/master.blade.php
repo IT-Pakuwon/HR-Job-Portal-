@@ -16,7 +16,8 @@
     </style>
     @endif
     <div class="max-w-9xl mx-auto w-full p-2 {{ $embedView ? 'ts-embed-view' : '' }}" x-data="{ activeTab: '{{ (request('view_unit') && ($unitAccess ?? false)) ? 'unit' : (request('view_tenant') && ($tenantRelation ?? false) && $showTab('tenant') ? 'tenant' : (isset($firstTab) ? $firstTab : (($warningOnly ?? false) ? 'warning' : (($tenantRelation ?? false) ? (($unitAccess ?? false) ? 'unit' : 'tenant') : 'location'))) ) }}' }">
-        <nav class="mb-3 flex w-full gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+        {{-- the tab strip scrolls on phones: keep the open tab in view --}}
+        <nav x-effect="activeTab; $nextTick(() => { const b = $el.querySelector('.bg-blue-600'); if (b) $el.scrollLeft = b.offsetLeft - ($el.clientWidth - b.offsetWidth) / 2; })" class="relative mb-3 flex w-full gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 @unless ($tenantRelation ?? false)
                 <button type="button" @click="activeTab = 'location'; $nextTick(() => tsAdjustTable('location'))"
                     :class="activeTab === 'location' ?
@@ -353,7 +354,7 @@
                 }).done(function(res) {
                     $select.find('option:not(:first)').remove();
                     (res.data || []).forEach(function(t) {
-                        $select.append(`<option value="${t.tenantid}">${t.storename}</option>`);
+                        $select.append(`<option value="${t.tenantid}" data-site="${t.siteid || ''}">${t.storename}</option>`);
                     });
                     tsAutoSelect($select, selectedId, (res.data || []).map(t => t.tenantid));
                     $select.trigger('change');
@@ -366,11 +367,23 @@
                 $(this).find('i').toggleClass('fa-eye', !show).toggleClass('fa-eye-slash', show);
             });
 
+            // a new login starts with the mall prefix (e.g. gc-), the rest is typed
+            $('#ut_tenantid').on('change', function() {
+                let $u = $('#ut_username');
+                if ($('#ut_id').val() || $u.prop('disabled')) return;
+                let site = String($(this).find('option:selected').data('site') || '').trim().toLowerCase();
+                let old = $u.data('prefix') || '', cur = $u.val();
+                if (cur !== '' && cur !== old) return; // the user already typed their own
+                let prefix = site ? site + '-' : '';
+                $u.val(prefix).data('prefix', prefix);
+            });
+
             function openUserTenantModal(mode, data, type) {
                 let fo = (data ? data.usertype : type) === 'TENANTFO', noun = fo ? 'User Tenant Fit Out' : 'User Tenant';
                 $('#ut_password').attr('type', 'password'); $('#ut_password_toggle i').removeClass('fa-eye-slash').addClass('fa-eye');
                 let readOnly = mode === 'view';
                 $('#userTenantForm')[0].reset();
+                $('#ut_username').data('prefix', '');
                 $('#ut_id').val('');
                 $('#userTenantModalTitle').text((mode === 'add' ? 'Add ' : (mode === 'view' ? 'View ' : 'Edit ')) + noun);
                 $('#ut_usertype').val(fo ? 'TENANTFO' : 'TENANT');

@@ -32,7 +32,7 @@
             class="overflow-auto rounded-lg border border-gray-300 bg-gray-50 p-4 shadow-sm xl:col-span-3 dark:border-gray-700 dark:bg-gray-900">
 
             <!-- Yearly View -->
-            <div x-show="view === 'yearly'" x-transition class="grid grid-cols-3 gap-6">
+            <div x-show="view === 'yearly'" x-transition class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <template x-for="m in 12" :key="m">
                     <section
                         class="hover: cursor-pointer rounded-lg border bg-white p-4 shadow transition duration-300 dark:bg-gray-800"
@@ -73,7 +73,7 @@
                     </template>
                 </div>
 
-                <div class="grid grid-cols-7 gap-3 text-center">
+                <div class="grid grid-cols-7 gap-1 text-center sm:gap-3">
                     <template x-for="blank in blanks" :key="'blank-' + blank">
                         <div class="py-5">&nbsp;</div>
                     </template>
@@ -109,7 +109,7 @@
 
                 <!-- Week Header -->
                 <div
-                    class="grid grid-cols-8 border-b bg-gray-100 text-center text-sm font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                    class="grid min-w-[40rem] grid-cols-8 border-b bg-gray-100 text-center text-sm font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                     <div class="p-2">Hour</div>
                     <template x-for="(day, index) in weekRange" :key="index">
                         <div class="p-2" x-text="formatDayWithDate(day)"></div>
@@ -117,7 +117,7 @@
                 </div>
 
                 <!-- Week Hours -->
-                <div class="h-[500px] select-none overflow-y-auto">
+                <div class="h-[500px] min-w-[40rem] select-none overflow-y-auto">
                     <template x-for="hour in 24" :key="hour">
                         <div class="grid grid-cols-8 border-t text-sm">
                             <div class="select-none p-2 text-right text-gray-500 dark:text-gray-400">

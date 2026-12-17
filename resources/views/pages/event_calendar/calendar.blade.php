@@ -541,7 +541,7 @@
                 // "Others" is still forced last as a catch-all safety net.
                 'sort_key' => strtolower(trim($l->event_location_name)) === 'others'
                     ? 999999999
-                    : $l->id,
+                    : ($l->sort_order ?? $l->id),
             ];
         })->values()) !!};
 

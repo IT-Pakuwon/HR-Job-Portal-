@@ -235,8 +235,8 @@
                     </li>
                 </ol>
                 <div class="manual-note manual-info">
-                    <span x-show="lang==='en'">ACCESSTR can warn and choose documents; ACCESSFINTS can only warn.</span>
-                    <span x-show="lang==='id'">ACCESSTR dapat memberi warning dan memilih dokumen; ACCESSFINTS hanya dapat memberi warning.</span>
+                    <span x-show="lang==='en'">Anyone with Warning access can set or clear a warning. The allowed documents are chosen by who handles them: ACCESSFINTS for SIK / SIA / SIMKB, ACCESSFITOUTADMIN and ACCESSFITOUT for SIK FO / SIMB FO / SIKB FO. ACCESSTR and administrators can choose SIK / SIA / SIMKB only.</span>
+                    <span x-show="lang==='id'">Siapa pun yang punya akses Warning dapat memberi atau mencabut warning. Dokumen yang diizinkan dipilih sesuai yang ditangani: ACCESSFINTS untuk SIK / SIA / SIMKB, ACCESSFITOUTADMIN dan ACCESSFITOUT untuk SIK FO / SIMB FO / SIKB FO. ACCESSTR dan administrator hanya dapat memilih SIK / SIA / SIMKB.</span>
                 </div>
             </div>
         </div>
