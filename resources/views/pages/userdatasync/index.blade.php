@@ -65,6 +65,7 @@
                             <th class="px-2 py-2">NPK</th>
                             <th class="px-2 py-2">Company / Dept</th>
                             <th class="px-2 py-2">Talenta</th>
+                            <th class="px-2 py-2">Date of Birth</th>
                             <th class="px-2 py-2">Issue</th>
                             <th class="px-2 py-2 text-right">Action</th>
                         </tr>
@@ -95,6 +96,7 @@
                                     </template>
                                     <span x-show="!r.talenta" class="text-gray-400">No match</span>
                                 </td>
+                                <td class="px-2 py-1.5 whitespace-nowrap" x-text="fmtDate(r.talenta?.bod)"></td>
                                 <td class="px-2 py-1.5">
                                     <span class="rounded px-1.5 py-0.5 text-[0.625rem] font-semibold" :class="badge[r.issue].cls" x-text="badge[r.issue].label"></span>
                                     <span x-show="r.dup" class="ml-1 rounded bg-orange-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-orange-700" x-text="'Dup: ' + r.dup"></span>
@@ -156,7 +158,8 @@
                 <div class="mb-1 rounded-lg border border-gray-200 p-2 text-xs dark:border-gray-700" x-show="pick">
                     <b x-text="pick?.name"></b> · <span class="font-mono" x-text="pick?.npk"></span> ·
                     <span x-text="pick?.status"></span><br>
-                    <span class="text-gray-500" x-text="pick ? pick.company + ' / ' + pick.department : ''"></span>
+                    <span class="text-gray-500" x-text="pick ? pick.company + ' / ' + pick.department : ''"></span><br>
+                    <span class="text-gray-500">Date of Birth: <span x-text="fmtDate(pick?.bod)"></span></span>
                 </div>
                 <p x-show="!pick" class="mb-1 text-xs text-amber-600">No Talenta row linked — search below.</p>
                 <input type="text" x-model.debounce.200ms="tq" @focus="ensureTalenta()" placeholder="Search Talenta by NPK / name..."
@@ -293,6 +296,13 @@
                 selBy(issue) { return this.rows.filter(r => this.sel[r.id] && r.issue === issue); },
                 get allSelected() { return this.visible.length > 0 && this.visible.every(r => this.sel[r.id]); },
                 selectAll(on) { const s = { ...this.sel }; for (const r of this.visible) s[r.id] = on; this.sel = s; },
+
+                // 'YYYY-MM-DD' -> '05 Mar 1990' (parsed by hand so the timezone can't shift the day)
+                fmtDate(s) {
+                    if (!s) return '-';
+                    const [y, m, d] = s.split('-');
+                    return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + y;
+                },
 
                 flash(m, err) { this.msg = m; this.msgError = !!err; },
 

@@ -442,6 +442,12 @@
         @include('layouts.partials.myapp-qr-modal')
     @endunless
 
+    {{-- only on the landing pages after login, not on profile or other pages --}}
+    @if (auth()->check() && request()->routeIs('dashboard', 'my-page') && !session('impersonate_original_username')
+            && !request()->boolean('embed') && request()->header('Sec-Fetch-Dest') !== 'iframe')
+        @include('layouts.partials.birthday-popup')
+    @endif
+
     {{-- Global session-expired handler: redirect to login on 401/419 (CSRF) for any jQuery or fetch call --}}
     <script>
         (function () {

@@ -3798,6 +3798,8 @@
                 $p = parse_url((string) $url);
                 return ($p['path'] ?? '/') . (isset($p['query']) ? '?' . $p['query'] : '');
             };
+            // admin only: the desktop sidebar's Settings pages
+            $mpSettings = in_array('admin', auth()->user()->roles()) ? \App\Services\SettingsMenu::ADMIN : [];
         ?>
         <div class="mp-apps" id="mpApps" hidden>
             <input type="search" id="mpAppsSearch" class="mp-apps-search" placeholder="Search apps..." autocomplete="off">
@@ -3808,6 +3810,9 @@
                 @foreach ($mpApps as $root)
                     <button type="button" data-parent="{{ $root->menu_id }}">{{ $root->menu_name }}</button>
                 @endforeach
+                @if ($mpSettings)
+                    <button type="button" data-parent="__settings">Settings</button>
+                @endif
             </div>
             {{-- Favourites live in their own container above the rest; the script moves tiles between the two --}}
             <section class="mp-apps-box mp-apps-favbox" id="mpAppsFavBox" hidden>
@@ -3848,6 +3853,18 @@
             @empty
                 <p class="mp-apps-empty">No apps available.</p>
             @endforelse
+                @foreach ($mpSettings as $group => $pages)
+                    @foreach ($pages as $routeName => $label)
+                        @if (Route::has($routeName))
+                            <button type="button" class="mp-app" data-app-path="{{ $mpAppPath(route($routeName)) }}"
+                                data-parent="__settings" data-fav="0" data-name="{{ strtolower($label . ' ' . $group . ' settings') }}">
+                                <i class="fa-solid fa-gear"></i>
+                                <b>{{ $label }}</b>
+                                <small class="mp-app-g">{{ $group }}</small>
+                            </button>
+                        @endif
+                    @endforeach
+                @endforeach
             </div>
         </div>
 
@@ -7268,6 +7285,14 @@
 
         .dark .mp-app b {
             color: #e2e8f0;
+        }
+
+        /* Settings tiles: the group under the name tells same-named pages apart (Users, Approval) */
+        .mp-app-g {
+            margin-top: -.375rem;
+            font-size: .5625rem;
+            line-height: 1.2;
+            color: #94a3b8;
         }
 
         .mp-apps-empty {

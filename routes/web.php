@@ -712,13 +712,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/showagendas/{id}', [AgendaController::class, 'showAgenda']);
     Route::get('/agenda/{id}/comments', [AgendaController::class, 'fetchComments']);
     Route::post('/agenda/{id}/comments', [AgendaController::class, 'storeComment']);
-    Route::post('/agenda/{id}/approve', [AgendaController::class, 'approveAgenda']);
-    Route::post('/agenda/{id}/reject', [AgendaController::class, 'rejectAgenda']);
-    Route::post('/agenda/{id}/revise', [AgendaController::class, 'reviseAgenda']);
     Route::get('/editagendas/{id}', [AgendaController::class, 'editAgenda']);
     Route::put('/agendas/{id}', [AgendaController::class, 'updateAgenda'])->name('agendas.update');
     Route::put('/agendas/remove-attachment/{id}', [AgendaController::class, 'removeAttachment']);
-    Route::get('/agenda/{id}/check-approval/{action}', [AgendaController::class, 'checkApproval']);
     Route::post('/agendas/cancel', [AgendaController::class, 'cancelAgenda'])->name('agendas.cancel');
     Route::post('/agendas/checkRoomAvailability', [AgendaController::class, 'checkRoomAvailability'])->name('agendas.checkRoomAvailability');
     Route::get('/company-address/{site}', [AgendaController::class, 'getBySite']);
@@ -2487,11 +2483,15 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware('access:DELIVERYMSGR,VIEW')->prefix('delivery-messenger')->name('delivery-messenger.')->controller(\App\Http\Controllers\DeliveryMessengerController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/events', 'events')->name('events');
+            Route::get('/list', 'listing')->name('list');
+            Route::get('/import-template', 'importTemplate')->name('import.template');
             Route::get('/setup', 'setup')->name('setup');
             Route::get('/{id}', 'show')->whereNumber('id')->name('show');
         });
         Route::middleware('access:DELIVERYMSGR,CREATE')->prefix('delivery-messenger')->name('delivery-messenger.')->controller(\App\Http\Controllers\DeliveryMessengerController::class)->group(function () {
             Route::post('/', 'store')->name('store');
+            Route::post('/import', 'import')->name('import');
+            Route::post('/import/confirm', 'confirmImport')->name('import.confirm');
             Route::post('/setup', 'storeCategory')->name('category.store');
         });
         Route::put('/delivery-messenger/setup/{id}', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategory'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.update');
@@ -3281,6 +3281,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/settings/darkmode', [UsersController::class, 'updateDarkmode'])->name('darkmode.update.custom');
         Route::post('/settings/profile-photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
         Route::post('/settings/preference', [ProfileController::class, 'updatePreference'])->name('profile.preference.update');
+        Route::post('/settings/birthday-seen', [ProfileController::class, 'birthdaySeen'])->name('profile.birthday.seen');
         Route::get('/settings/account/barcode-image', [ProfileController::class, 'barcodeImage'])->name('profile.barcode.image');
         Route::get('/settings/account/qr-image', [ProfileController::class, 'qrImage'])->name('profile.qr.image');
         Route::get('/settings/account/qr-checkin-image', [ProfileController::class, 'qrCheckinImage'])->name('profile.qr.checkin.image');

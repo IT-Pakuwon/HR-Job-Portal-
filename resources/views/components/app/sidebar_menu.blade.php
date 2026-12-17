@@ -65,57 +65,12 @@
                     $userRolesForSearch = auth()->user()->roles();
 
                     if (in_array('admin', $userRolesForSearch)) {
-                        $addSearchItem('access_control_studio', 'Access Control Studio', 'Global Settings');
-                        $addSearchItem('dashboard-setup', 'Dashboard Layout', 'Dashboard Setup');
-                        $addSearchItem('dashboard-menu', 'Dashboard Menu', 'Dashboard Setup');
-                        $addSearchItem('summary-setup.home', 'Summary Setup', 'Dashboard Setup');
-
-                        $addSearchItem('users', 'Users', 'Organization Setup');
-                        $addSearchItem('user-data-sync', 'Update Data User', 'Organization Setup');
-                        $addSearchItem('autonbrs', 'Autonbrs', 'Organization Setup');
-                        $addSearchItem('companies', 'Companies', 'Organization Setup');
-                        $addSearchItem('locations', 'Locations', 'Organization Setup');
-                        $addSearchItem('categories', 'Categories', 'Organization Setup');
-                        $addSearchItem('department', 'Department', 'Organization Setup');
-                        $addSearchItem('sys-calendar', 'Calendar Exception', 'Organization Setup');
-
-                        $addSearchItem('approvals', 'Approvals', 'Workflow');
-                        $addSearchItem('manage-approvals', 'Manage Approval', 'Workflow');
-                        $addSearchItem('attachments-master', 'Attachments Master', 'Workflow');
-                        $addSearchItem('send-email', 'Send Email', 'Workflow');
-
-                        $addSearchItem('grading', 'Grading', 'HRGA Setup');
-                        $addSearchItem('kendaraan', 'Kendaraan', 'HRGA Setup');
-                        $addSearchItem('group_acc_specific', 'Group Access Specific', 'HRGA Setup');
-                        $addSearchItem('reschedule_email_queue', 'Reschedule Email Queue', 'HRGA Setup');
-
-                        $addSearchItem('tops', 'TOPS', 'Purchasing Setup');
-                        $addSearchItem('tenants', 'Tenants', 'Purchasing Setup');
-                        $addSearchItem('vendors', 'Vendors', 'Purchasing Setup');
-                        $addSearchItem('groupbiayanonpurch', 'Group Biaya Non Purch', 'Purchasing Setup');
-
-                        $addSearchItem('integration.ifcaintegration', 'IFCA Integration', 'Integration Setup');
-                        $addSearchItem('integration.acumvms.index', 'ACUM VMS Integration', 'Integration Setup');
-
-                        $addSearchItem('project-archive', 'Project Archive', 'Project Setup');
-                        $addSearchItem('task-archive', 'Task Archive', 'Project Setup');
-                        $addSearchItem('project-status.index', 'Status Master', 'Project Setup');
+                        foreach (\App\Services\SettingsMenu::ADMIN as $group => $pages) {
+                            foreach ($pages as $routeName => $label) {
+                                $addSearchItem($routeName, $label, $group);
+                            }
+                        }
                         $addSearchItem('evaluasivendor', 'Penilaian Vendor', 'Vendor');
-
-                        $addSearchItem('dashboard-setup', 'Dashboard Setup', 'Dashboard Setup');
-                        $addSearchItem('dashboard-menu', 'Dashboard Menu', 'Dashboard Setup');
-                        $addSearchItem('summary-setup.home', 'Summary Setup', 'Dashboard Setup');
-
-                        $addSearchItem('vms-setup.document', 'Document', 'VMS Setup');
-                        $addSearchItem('vms-setup.vendor-category', 'Vendor Category', 'VMS Setup');
-                        $addSearchItem('vms-setup.company-department', 'Company & Department', 'VMS Setup');
-                        $addSearchItem('vms-setup.bank', 'Bank', 'VMS Setup');
-                        $addSearchItem('vms-setup.users', 'Users', 'VMS Setup');
-
-                        $addSearchItem('tenancy.user.index', 'User', 'Tenancy Setup');
-                        $addSearchItem('tenancy.organization.index', 'Master Data TR', 'Tenancy Setup');
-                        $addSearchItem('tenancy.settings.index', 'Settings', 'Tenancy Setup');
-                        $addSearchItem('tenancy.approval.index', 'Approval', 'Tenancy Setup');
                     } elseif (\App\Models\SysUserRole::where('username', auth()->user()->username ?? '')
                             ->whereIn('role_id', ['COSTCTRLACCESS', 'APFINACCESS'])
                             ->where(function ($q) { $q->whereNull('status')->orWhere('status', 'A'); })

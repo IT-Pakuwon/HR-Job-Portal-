@@ -35,7 +35,6 @@ use App\Services\ZoomApi;
 use App\Models\Viewtrxmeeting;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
-use App\Models\TrApproval;
 use App\Models\MJobApplyStep;
 use Vinkla\Hashids\Facades\Hashids;
 use App\Http\Controllers\Traits\HasAutonbr;
@@ -409,31 +408,6 @@ class AgendaController extends Controller
 
 
                 
-                if (!empty($participants)) {
-                    $rows = [];
-                    foreach ($participants as $i => $uname) {
-                        $rows[] = [
-                            'refnbr'              => $docid,                       // nomor dokumen agenda
-                            'aprv_leveling'       => $i + 1,                       // urutan approval
-                            'aprv_doctype'        => 'AGD',                        // jenis dokumen
-                            'aprv_cpnyid'         => $request->cpnyid,
-                            'aprv_departementid'  => $request->departementid,
-                            'aprv_username'       => $uname,                       // username approver / peserta
-                            'aprv_name'           => $userMap->get($uname, $uname),
-                            'aprv_datebefore'     => $datestamp,                   // optional, boleh null juga
-                            'aprv_dateafter'      => null,
-                            'aprv_type'           => null,                         // isi kalau nanti perlu
-                            'aprv_condition'      => null,
-                            'aprv_start_nominal'  => null,
-                            'aprv_end_nominal'    => null,
-                            'status'              => 'P',
-                            'created_by'          => $user->username,
-                            'updated_by'          => $user->username,
-                        ];
-                    }
-
-                    TrApproval::insert($rows);
-                }
 
 
                 // $this->insert_JobApplySch($agenda, $user);
@@ -446,22 +420,20 @@ class AgendaController extends Controller
                     ->first();
 
 
-                $t_approval_all = TrApproval::where('refnbr', $docid)
-                    ->where('status', 'P')
-                    ->orderBy('aprv_leveling', 'ASC')
-                    ->get();
-
-
-                if (!$t_approval_all->isEmpty()) {
-                    $id = $agenda->id;
+                if (!empty($participants)) {
                     $eid = Hashids::encode($jobapply->id);
 
-                    foreach ($t_approval_all as $approval) {
+                    // Email to the applicant, once per agenda
+                    $this->sendemail_interview($agenda, $user);
 
+                    $email_it = User::whereIn('username', $participants)
+                        ->where('status', 'A')
+                        ->get();
 
+                    foreach ($email_it as $emailsit) {
                         $data = [
-                            'docid' => $approval->refnbr,
-                            'hod' => $approval->aprv_name,
+                            'docid' => $agenda->docid,
+                            'hod' => $emailsit->name,
                             'full_name' => $applicant->full_name ?? 'Pelamar',
                             'title' => $agenda->title,
                             'description' => $agenda->description,
@@ -475,25 +447,13 @@ class AgendaController extends Controller
                             'url' => url('/showcareers') .'/'. $eid
                         ];
 
-                        $multiapp = explode(',', $approval->aprv_username);
-
-                        $email_it = User::whereIn('username', $multiapp)
-                            ->where('status', 'A')
-                            // ->whereNotNull('notification_email')
-                            ->get();
-
-                            $this->sendemail_interview($agenda, $user);
-
-                        foreach ($email_it as $emailsit) {
-                            // Mail::send('emails.mailapprove', $data, function ($message) use ($data, $emailsit) {
-                            Mail::send($isOnline ? 'emails.mailinterviewonline' : 'emails.mailinterviewinternal', $data, function ($message) use ($data, $emailsit) {
+                        Mail::send($isOnline ? 'emails.mailinterviewonline' : 'emails.mailinterviewinternal', $data, function ($message) use ($data, $emailsit) {
                             $message->to($emailsit->notification_email)
                                 ->subject(
                                     'Interview Schedule - ' . $data['full_name'] . ' (' . $data['job_title'] . ')'
                                 );
                             $message->from('digitalserver@pakuwon.com', 'Pakuwon System');
-                            });
-                        }
+                        });
                     }
                 }
 
@@ -585,31 +545,6 @@ class AgendaController extends Controller
                 'participant' => $userlist->appreance
             ]);
 
-            //read ms_approval
-            $m_approval = M_approval::where('aprvdoctype', $doctype)
-                ->where('aprvcpnyid', $request->cpnyid)
-                ->where('aprvdeptid', $request->departementid)
-                ->where('status', 'A')
-                ->get();
-
-            //insert trx_approval
-            foreach ($m_approval as $mp) {
-                $aprvdatebefore = ($mp->aprvid == 1) ? $datestamp : null;
-                T_approval::create([
-                    'docid' => $agenda->docid,
-                    'aprvid' => $mp->aprvid,
-                    'aprvdoctype' => $mp->aprvdoctype,
-                    'aprvcpnyid' => $mp->aprvcpnyid,
-                    'aprvdeptid' => $mp->aprvdeptid,
-                    'aprvusername' => $mp->aprvusername,
-                    'name' => $mp->name,
-                    'aprvdatebefore' => $aprvdatebefore,
-                    'aprvtotalday' => 1,
-                    'status' => 'P',
-                    'created_user' => $user->username
-                ]);
-            }
-
 
             // Simpan Attachments ke attachments
             if ($request->hasfile('attachments')) {
@@ -644,34 +579,6 @@ class AgendaController extends Controller
                 }
             }
 
-            $t_approval_next = T_approval::where('docid', $agenda->docid)
-                ->where('status', 'P')
-                ->orderby('aprvid','ASC')
-                ->first();
-
-            $data = array(
-                'docid' => $t_approval_next->docid,
-                'cpnyid' => $t_approval_next->aprvcpnyid,
-                'deptname' => $t_approval_next->aprvdeptid,
-                'date' => $t_approval_next->aprvdatebefore,
-                'name' => $t_approval_next->created_user,
-                'info' => $request->summary,
-                'url' => url('/showagendas/') . $agenda->id
-
-            );
-
-            $multiapp = explode(',', $t_approval_next->aprvusername);
-
-            $email_it = User::whereIN('username', $multiapp)
-                ->where('status', 'A')
-                ->get();
-
-            foreach ($email_it as $emailsit) {
-                Mail::send('emails.mailapprove', $data, function ($message) use ($data, $emailsit) {
-                    $message->to($emailsit->notification_email)->subject($data['docid'] . ' - Waiting Approval Agendas');
-                    $message->from('digitalserver@pakuwon.com', 'Pakuwon Smart System');
-                });
-            }
 
             DB::commit();
             return response()->json(['success' => true, 'agenda' => $agenda]);
@@ -697,17 +604,12 @@ class AgendaController extends Controller
     public function showAgenda($id)
     {
         $agenda = Agenda::findOrFail($id);
-        $approval = T_approval::where('docid', $agenda->docid)
-            ->where('status','<>','X')
-            ->orderBy('created_at')
-            ->orderBy('aprvid')
-            ->get();
 
         $attachment = Attachment::where('docid', $agenda->docid)
             ->where('status','A')
             ->get();
 
-        return view('pages.agendas.showagendas', compact('agenda','approval','attachment'));
+        return view('pages.agendas.showagendas', compact('agenda','attachment'));
     }
 
 
@@ -745,89 +647,6 @@ class AgendaController extends Controller
             'message' => 'Comment added successfully!',
             'comment' => $comment
         ]);
-    }
-
-    public function approveAgenda(Request $request, $docid)
-    {
-        $datestamp = Carbon::now()->toDateTimeString();
-        $user = request()->user(); // Ambil user yang login
-
-        $agenda = Agenda::where('docid', $docid)->first();
-
-        if (!$agenda) {
-            return response()->json(['success' => false, 'message' => 'Prf not found'], 404);
-        }
-
-        $count_approval = T_approval::where('docid', '=', $agenda->docid)
-            ->where('status', '=', 'P')
-            ->count();
-
-        // Cek apakah user memiliki akses untuk approve
-        $t_approval = T_approval::where('docid', $agenda->docid)
-            ->where('status', 'P')
-            ->where('aprvusername', 'like', "%" . $user->username . "%")
-            ->first();
-        // dd($t_approval);
-        if ($t_approval == null) {
-            return response()->json(['success' => false, 'message' => "You Can't Approve!"], 403);
-        } else {
-            $t_approval->status = 'A';
-            $t_approval->aprvdateafter = $datestamp;
-            $t_approval->aprvusername = $user->username;
-            $t_approval->name = $user->name;
-            $t_approval->save();
-        }
-
-        if ($count_approval == 1) {
-            $agenda->status = 'C';
-            $agenda->completed_user = $user->username;
-            $agenda->completed_at = $datestamp;
-            $agenda->save();
-
-            $this->insert_JobApplySch($agenda, $user);
-            $this->sendemail_interview($agenda, $user);
-
-        }
-
-        $t_approval_next = T_approval::where('docid', $agenda->docid)
-            ->where('status', 'P')
-            ->orderby('aprvid','ASC')
-            ->first();
-
-        if ($count_approval <> 1) {
-            //update datebefore
-            $t_approval_next->aprvdatebefore = $datestamp;
-            $t_approval_next->save();
-
-            //send email
-            // $data = array(
-            //     'docid' => $t_approval_next->docid,
-            //     'cpnyid' => $t_approval_next->aprvcpnyid,
-            //     'deptname' => $t_approval_next->aprvdeptid,
-            //     'locationname' => $ms_site->site,
-            //     'date' => $t_approval_next->aprvdatebefore,
-            //     'name' => $t_approval_next->created_user,
-            //     'info' => $vplrequest->request_remark,
-            //     'url' => url('/showvplrequest_') . $id
-
-            // );
-
-            // $multiapp = explode(',', $t_approval_next->aprvusername);
-
-            // $email_it = User::whereIN('username', $multiapp)
-            //     ->where('status', 'A')
-            //     ->get();
-
-            // foreach ($email_it as $emailsit) {
-            //     Mail::send('emails.mailapprove', $data, function ($message) use ($data, $emailsit) {
-
-            //         $message->to($emailsit->notification_email)->subject($data['docid'] . ' - Waiting Approval Usage');
-            //         $message->from('digitalserver@pakuwon.com', 'Digital Approval System');
-            //     });
-            // }
-        }
-
-        return response()->json(['success' => true, 'message' => 'Agenda approved successfully']);
     }
 
     public function insert_JobApplySch($agenda, $user)
@@ -889,163 +708,6 @@ class AgendaController extends Controller
             DB::rollBack();
             return response()->json(['error' => 'Gagal menyimpan Transaksi Checklist', 'message' => $e->getMessage()], 500);
         }
-    }
-
-    public function rejectAgenda(Request $request, $docid)
-    {
-
-        // dd($request->all());
-        $datestamp = Carbon::now()->toDateTimeString();
-        $user = request()->user(); // Ambil user yang login
-
-        $agenda = Agenda::where('docid', $docid)->first();
-
-
-        if (!$agenda) {
-            return response()->json(['success' => false, 'message' => 'Agenda not found'], 404);
-        }
-
-        // Cek apakah user memiliki akses untuk approve
-        $t_approval = T_approval::where('docid', $agenda->docid)
-            ->where('status', 'P')
-            ->where('aprvusername', 'like', "%" . $user->username . "%")
-            ->first();
-        // dd($t_approval);
-        if ($t_approval == null) {
-            return response()->json(['success' => false, 'message' => "You Can't Rejected!"], 403);
-        } else {
-            $t_approval->status = 'R';
-            $t_approval->aprvdateafter = $datestamp;
-            $t_approval->save();
-
-            $agenda->status = 'R';
-            $agenda->save();
-        }
-
-        $t_aprv_sisa = T_approval::where('docid', '=', $agenda->docid)
-            ->where('status', '=', 'P')
-            ->get();
-
-        foreach ($t_aprv_sisa as $t_aprv) {
-            $t_aprv->status = 'X';
-            $t_aprv->save();
-        }
-
-        // $data = array(
-        //     'docid' => $t_approval->docid,
-        //     'cpnyid' => $t_approval->aprvcpnyid,
-        //     'deptname' => $t_approval->aprvdeptid,
-        //     'date' => $t_approval->aprvdatebefore,
-        //     'name' => $t_approval->created_user,
-        //     'info' => $agenda->summary,
-        //     // 'url' => url('/showvplrequest_') . $id
-
-        // );
-
-        // $email_it = User::where('username', $vplrequest->user)
-        //         ->where('status', 'A')
-        //         ->get();
-
-        // foreach ($email_it as $emailsit) {
-        //     Mail::send('emails.mailapprove', $data, function ($message) use ($data, $emailsit) {
-        //         $message->to($emailsit->notification_email)->subject($data['docid'] . ' - Rejected Usage');
-        //         $message->from('digitalserver@pakuwon.com', 'Digital Approval System');
-        //     });
-        // }
-        $id = $agenda->id;
-        $doctype ='AGD';
-        app('App\Http\Controllers\SendCommentController')->sendmsg($id, $doctype, $request);
-
-        return response()->json(['success' => true, 'message' => 'Agenda rejected successfully']);
-    }
-
-    public function reviseAgenda(Request $request, $docid)
-    {
-
-        // dd($request->all());
-        $datestamp = Carbon::now()->toDateTimeString();
-        $user = request()->user(); // Ambil user yang login
-
-        $agenda = Agenda::where('docid', $docid)->first();
-
-
-        if (!$agenda) {
-            return response()->json(['success' => false, 'message' => 'Agenda not found'], 404);
-        }
-
-        // Cek apakah user memiliki akses untuk approve
-        $t_approval = T_approval::where('docid', $agenda->docid)
-            ->where('status', 'P')
-            ->where('aprvusername', 'like', "%" . $user->username . "%")
-            ->first();
-        // dd($t_approval);
-        if ($t_approval == null) {
-            return response()->json(['success' => false, 'message' => "You Can't Revise!"], 403);
-        } else {
-            $t_approval->status = 'D';
-            $t_approval->aprvdateafter = $datestamp;
-            $t_approval->save();
-
-            $agenda->status = 'D';
-            $agenda->save();
-        }
-
-        $t_aprv_sisa = T_approval::where('docid', '=', $agenda->docid)
-            ->where('status', '=', 'P')
-            ->get();
-
-        foreach ($t_aprv_sisa as $t_aprv) {
-            $t_aprv->status = 'X';
-            $t_aprv->save();
-        }
-
-        // $data = array(
-        //     'docid' => $t_approval->docid,
-        //     'cpnyid' => $t_approval->aprvcpnyid,
-        //     'deptname' => $t_approval->aprvdeptid,
-        //     'date' => $t_approval->aprvdatebefore,
-        //     'name' => $t_approval->created_user,
-        //     'info' => $agenda->summary,
-        //     // 'url' => url('/showvplrequest_') . $id
-
-        // );
-
-        // $email_it = User::where('username', $vplrequest->user)
-        //         ->where('status', 'A')
-        //         ->get();
-
-        // foreach ($email_it as $emailsit) {
-        //     Mail::send('emails.mailapprove', $data, function ($message) use ($data, $emailsit) {
-        //         $message->to($emailsit->notification_email)->subject($data['docid'] . ' - Rejected Usage');
-        //         $message->from('digitalserver@pakuwon.com', 'Digital Approval System');
-        //     });
-        // }
-        $id = $agenda->id;
-        $doctype ='AGD';
-        app('App\Http\Controllers\SendCommentController')->sendmsg($id, $doctype, $request);
-
-        return response()->json(['success' => true, 'message' => 'Agenda revise successfully']);
-    }
-
-
-    public function checkApproval($id, $action)
-    {
-        $user = Auth::user(); // Ambil user yang login
-        // dd($action);
-        // Query dasar untuk pengecekan
-        $query = T_approval::where('docid', $id)
-                    ->where('aprvusername', 'like', '%' . $user->username . '%')
-                    ->where('status', 'P');
-
-        // Jika aksi adalah reject atau revise, pastikan aprvdatebefore tidak null
-        if (in_array($action, ['reject', 'revise','approve'])) {
-            $query->whereNotNull('aprvdatebefore');
-        }
-
-        // Cek apakah user bisa melakukan aksi
-        $canPerformAction = $query->exists();
-
-        return response()->json(['canPerformAction' => $canPerformAction]);
     }
 
     public function getAgendas(Request $request)

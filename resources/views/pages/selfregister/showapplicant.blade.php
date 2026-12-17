@@ -90,9 +90,19 @@
                     {{-- Photo + Name --}}
                     <div class="px-6 pb-6">
                         <div class="relative z-10 -mt-14 mb-4">
-                            <img src="{{ $photo }}" alt="{{ $applicant->full_name }}"
-                                onerror="this.onerror=null;this.src='{{ asset('images/sample.png') }}';"
-                                class="h-28 w-28 rounded-lg border-4 border-white object-cover dark:border-gray-800">
+                            @if ($photo)
+                                <a href="{{ $photo }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="Buka foto {{ $applicant->full_name }} di tab baru"
+                                    title="Buka foto di tab baru"
+                                    class="inline-block rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                    <img src="{{ $photo }}" alt="Foto {{ $applicant->full_name }}"
+                                        onerror="this.onerror=null;this.closest('a').removeAttribute('href');this.src='{{ asset('images/sample.png') }}';"
+                                        class="h-28 w-28 rounded-lg border-4 border-white object-cover dark:border-gray-800">
+                                </a>
+                            @else
+                                <img src="{{ asset('images/sample.png') }}" alt="Foto tidak tersedia"
+                                    class="h-28 w-28 rounded-lg border-4 border-white object-cover dark:border-gray-800">
+                            @endif
                         </div>
 
                         <h1 class="text-xl font-bold leading-tight text-gray-900 dark:text-white">{{ $applicant->full_name }}</h1>

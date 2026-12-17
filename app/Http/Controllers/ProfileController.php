@@ -18,6 +18,14 @@ use Picqer\Barcode\BarcodeGeneratorPNG;
 
 class ProfileController extends Controller
 {
+    /** The birthday popup's "Thank you" button. */
+    public function birthdaySeen()
+    {
+        \App\Services\Birthday::markSeen(Auth::user());
+
+        return response()->noContent();
+    }
+
     public function show()
     {
         $user = Auth::user();
