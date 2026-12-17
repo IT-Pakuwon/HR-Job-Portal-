@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Exports\Concerns\PrettifiesSheet;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\FromView;
@@ -16,8 +17,8 @@ class VplTrialBalanceSummaryGroupExport implements FromView, WithEvents
         private array $groups,
         private array $purposeCols,
         private string $cpnyid,
-        private int $year,
-        private int $month
+        private Carbon $from,
+        private Carbon $to
     ) {
     }
 
@@ -27,8 +28,8 @@ class VplTrialBalanceSummaryGroupExport implements FromView, WithEvents
             'groups'      => $this->groups,
             'purposeCols' => $this->purposeCols,
             'cpnyid'      => $this->cpnyid,
-            'year'        => $this->year,
-            'month'       => $this->month,
+            'from'        => $this->from,
+            'to'       => $this->to,
             'forExport'   => true,
         ]);
     }

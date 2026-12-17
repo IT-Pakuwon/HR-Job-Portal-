@@ -294,7 +294,7 @@
                             class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                             Assignment</h3>
                     </div>
-                    <div class="grid grid-cols-3 gap-3 p-4">
+                    <div class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
                         <div>
                             <p class="text-xs text-slate-400">Company</p>
                             <p id="detail_cpny" class="mt-0.5 text-sm text-slate-700 dark:text-slate-200">—</p>
@@ -318,7 +318,7 @@
                             class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                             Warranty</h3>
                     </div>
-                    <div class="grid grid-cols-3 gap-3 p-4">
+                    <div class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
                         <div>
                             <p class="text-xs text-slate-400">Start Date</p>
                             <p id="detail_start_date" class="mt-0.5 text-sm text-slate-700 dark:text-slate-200">—</p>

@@ -453,6 +453,13 @@
                 $('#filterTenantFloor').html('<option value="">All Floors</option>' + floors.map(f => `<option value="${$('<div>').text(f).html()}">${$('<div>').text(f).html()}</option>`).join('')).val(floors.includes(cur) ? cur : '');
             });
             $('#filterTenantFloor, #filterTenantStatus').on('change', function() { tenantTable.draw(); });
+            // Template: the rows the filters and search leave in the list, in the import layout (no rows = blank template)
+            $('#tntExportBtn').on('click', function() {
+                const ids = tenantTable.rows({ search: 'applied' }).data().toArray().map(r => r.id);
+                const form = document.getElementById('tntExportForm');
+                form.elements.ids.value = ids.join(',');
+                form.submit();
+            });
 
             const tenantSelects = '#tnt_unitid, #tnt_tenantcompanyid, #tnt_categoryids, #tnt_unittype, #tnt_typestatus, #tnt_brandtype, #tnt_brandorigin, #tnt_project_weeks, #tnt_pic_fo';
 
@@ -813,6 +820,9 @@
                     $('#tnt_picname').val(data.picname);
                     $('#tnt_picphone').val(data.picphone);
                     $('#tnt_picemail').val(data.picemail);
+                    $('#tnt_trpicname').val(data.trpicname);
+                    $('#tnt_trpicphone').val(data.trpicphone);
+                    $('#tnt_trpicemail').val(data.trpicemail);
                 }
                 tntLeaseLoad(data ? data.id : null);
                 tntGo(0);
@@ -880,7 +890,8 @@
                         </div>
                     </div>`;
             }
-            const tvContact = row => tvPerson({ label: 'Person in Charge (PIC)', name: row.picname, phone: row.picphone, email: row.picemail, tone: 'emerald' });
+            const tvContact = row => tvPerson({ label: 'PIC Tenant Fit Out', name: row.picname, phone: row.picphone, email: row.picemail, tone: 'emerald' })
+                + tvPerson({ label: 'PIC Tenant TR', name: row.trpicname, phone: row.trpicphone, email: row.trpicemail, tone: 'emerald' });
 
             function tvRender(row) {
                 let location = row.unit_info && row.unit_info.mall, floor = row.unit_info && row.unit_info.floor;

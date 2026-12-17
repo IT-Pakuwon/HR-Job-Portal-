@@ -4,7 +4,8 @@
 const esc = s => $('<div>').text(s ?? '').html();
 const docsText = r => {
     let simkb = [r.allow_simkb_in == 1 && 'Masuk', r.allow_simkb_out == 1 && 'Keluar', r.allow_simkb_inout == 1 && 'Masuk & Keluar'].filter(Boolean);
-    return `SIK: ${r.allow_sik == 1 ? '✓' : '✗'} &nbsp;·&nbsp; SIA: ${r.allow_sia == 1 ? '✓' : '✗'} &nbsp;·&nbsp; SIMKB: ${simkb.length ? esc(simkb.join(', ')) : '✗'}`;
+    let fo = [r.allow_sikfo == 1 && 'SIK', r.allow_simbfo == 1 && 'Masuk', r.allow_sikbfo == 1 && 'Keluar'].filter(Boolean);
+    return `SIK: ${r.allow_sik == 1 ? '✓' : '✗'} &nbsp;·&nbsp; SIA: ${r.allow_sia == 1 ? '✓' : '✗'} &nbsp;·&nbsp; SIMKB: ${simkb.length ? esc(simkb.join(', ')) : '✗'} &nbsp;·&nbsp; Fit Out: ${fo.length ? esc(fo.join(', ')) : '✗'}`;
 };
 
 let warningTable = $('#tenantWarningsTable').DataTable({
@@ -67,7 +68,11 @@ function renderWarning(d) {
     $('#doc_simkb_in').prop('checked', d.allow_simkb_in == 1);
     $('#doc_simkb_out').prop('checked', d.allow_simkb_out == 1);
     $('#doc_simkb_inout').prop('checked', d.allow_simkb_inout == 1);
-    $('#doc_sik, #doc_sia, #doc_simkb_in, #doc_simkb_out, #doc_simkb_inout').prop('disabled', !d.can_documents);
+    $('#doc_sikfo').prop('checked', d.allow_sikfo == 1);
+    $('#doc_simbfo').prop('checked', d.allow_simbfo == 1);
+    $('#doc_sikbfo').prop('checked', d.allow_sikbfo == 1);
+    $('#warningModal .doc-check[data-group=tr]').prop('disabled', !d.can_docs_tr);
+    $('#warningModal .doc-check[data-group=fo]').prop('disabled', !d.can_docs_fo);
     $('#docSaveBtn').toggle(!!d.can_documents);
     $('#docReadOnly').toggleClass('hidden', !!d.can_documents);
     countDocs();
@@ -158,6 +163,6 @@ $('#warnClearBtn').on('click', function() {
 $('#docSaveBtn').on('click', function() {
     let v = id => $(id).is(':checked') ? 1 : 0;
     warningPost(`/tenancy/master/tenant-warnings/${$('#warn_tenant_id').val()}/documents`, 'PUT',
-        { allow_sik: v('#doc_sik'), allow_sia: v('#doc_sia'), allow_simkb_in: v('#doc_simkb_in'), allow_simkb_out: v('#doc_simkb_out'), allow_simkb_inout: v('#doc_simkb_inout') },
+        Object.fromEntries($('#warningModal .doc-check:not(:disabled)').toArray().map(el => ['allow_' + el.id.slice(4), v('#' + el.id)])),
         'Allowed documents saved');
 });

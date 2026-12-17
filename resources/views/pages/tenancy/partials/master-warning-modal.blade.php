@@ -5,14 +5,19 @@
     $tick = 'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-gray-300 text-[0.625rem] text-transparent transition group-has-[:checked]:border-blue-600 group-has-[:checked]:bg-blue-600 group-has-[:checked]:text-white dark:border-white/20';
 
     $docGroups = [
-        ['title' => 'Permits', 'grid' => 'grid-cols-2', 'items' => [
+        ['title' => 'Permits', 'grid' => 'grid-cols-2', 'group' => 'tr', 'items' => [
             ['id' => 'doc_sik', 'icon' => 'fa-hard-hat', 'name' => 'SIK', 'desc' => 'Surat Izin Kerja'],
             ['id' => 'doc_sia', 'icon' => 'fa-calendar-check', 'name' => 'SIA', 'desc' => 'Surat Izin Acara'],
         ]],
-        ['title' => 'SIMKB — goods movement', 'grid' => 'grid-cols-2 sm:grid-cols-3', 'items' => [
+        ['title' => 'SIMKB — goods movement', 'grid' => 'grid-cols-2 sm:grid-cols-3', 'group' => 'tr', 'items' => [
             ['id' => 'doc_simkb_in', 'icon' => 'fa-sign-in-alt', 'name' => 'Masuk', 'desc' => 'Goods coming in'],
             ['id' => 'doc_simkb_out', 'icon' => 'fa-sign-out-alt', 'name' => 'Keluar', 'desc' => 'Goods going out'],
             ['id' => 'doc_simkb_inout', 'icon' => 'fa-exchange-alt', 'name' => 'Masuk & Keluar', 'desc' => 'In and out'],
+        ]],
+        ['title' => 'Fit Out permits', 'grid' => 'grid-cols-2 sm:grid-cols-3', 'group' => 'fo', 'items' => [
+            ['id' => 'doc_sikfo', 'icon' => 'fa-hard-hat', 'name' => 'SIK FO', 'desc' => 'Surat Izin Kerja Fit Out'],
+            ['id' => 'doc_simbfo', 'icon' => 'fa-sign-in-alt', 'name' => 'SIMKB FO Masuk', 'desc' => 'Masuk Barang Fit Out (also Masuk & Keluar)'],
+            ['id' => 'doc_sikbfo', 'icon' => 'fa-sign-out-alt', 'name' => 'SIMKB FO Keluar', 'desc' => 'Keluar Barang Fit Out (also Masuk & Keluar)'],
         ]],
     ];
 
@@ -99,7 +104,7 @@
                             <div class="grid {{ $group['grid'] }} gap-3">
                                 @foreach ($group['items'] as $doc)
                                     <label class="{{ $tile }}">
-                                        <input type="checkbox" id="{{ $doc['id'] }}" class="doc-check sr-only">
+                                        <input type="checkbox" id="{{ $doc['id'] }}" data-group="{{ $group['group'] }}" class="doc-check sr-only">
                                         <span class="flex items-start justify-between gap-2">
                                             <span class="{{ $icon }}"><i class="fas {{ $doc['icon'] }} text-sm"></i></span>
                                             <span class="{{ $tick }}"><i class="fas fa-check"></i></span>
@@ -115,7 +120,7 @@
                     @endforeach
                 </div>
                 <div class="{{ $foot }}">
-                    <p id="docReadOnly" class="hidden text-xs text-gray-400"><i class="fas fa-lock mr-1"></i>Only Tenant Relation can change the allowed documents.</p>
+                    <p id="docReadOnly" class="hidden text-xs text-gray-400"><i class="fas fa-lock mr-1"></i>You can only change the documents you handle (Finance: SIK / SIA / SIMKB, Fit Out: SIK FO / SIMB FO / SIKB FO).</p>
                     <button type="button" id="docSaveBtn" class="{{ $btn }} bg-blue-600 hover:bg-blue-500"><i class="fas fa-save"></i> Save Documents</button>
                 </div>
             </section>

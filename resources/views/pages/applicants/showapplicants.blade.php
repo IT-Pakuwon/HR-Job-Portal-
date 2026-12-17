@@ -130,7 +130,7 @@
                                                     </div>
                                                     <div class="grid grid-cols-1 gap-6">
                                                         <div
-                                                            class="grid grid-cols-3 gap-4 rounded-lg border border-gray-200 bg-gray-200/10 p-3 dark:border-gray-700 dark:bg-gray-800">
+                                                            class="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-lg border border-gray-200 bg-gray-200/10 p-3 dark:border-gray-700 dark:bg-gray-800">
                                                             <div class="flex items-center gap-2">
                                                                 <i
                                                                     class="lucide lucide-map-pin h-6 w-6 text-gray-600 dark:text-gray-300"></i>
@@ -238,7 +238,7 @@
                                                     </div>
                                                     <div class="grid grid-cols-1 gap-6">
                                                         <div
-                                                            class="grid grid-cols-4 gap-4 rounded-lg border border-gray-200 bg-gray-200/10 p-3 dark:border-gray-700 dark:bg-gray-800">
+                                                            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 rounded-lg border border-gray-200 bg-gray-200/10 p-3 dark:border-gray-700 dark:bg-gray-800">
                                                             <div class="flex items-center gap-2">
                                                                 <i
                                                                     class="lucide lucide-bar-chart-2 h-6 w-6 text-gray-600 dark:text-gray-300"></i>

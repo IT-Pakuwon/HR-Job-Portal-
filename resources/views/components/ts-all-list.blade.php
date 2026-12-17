@@ -1,10 +1,11 @@
 {{--
     "My List | All List" switch (admin only) and the Tenant filter of a Tenancy Support list, for the header slot.
     model = the Alpine object holding allsites / tenantid, change = what reloads the list, site = the chosen site.
+    part = 'all' (both), 'switch' (only My List | All List) or 'tenant' (only the Tenant filter), for pages that put the switch elsewhere.
 --}}
-@props(['model' => 'f', 'change' => 'reload()', 'site' => null])
+@props(['model' => 'f', 'change' => 'reload()', 'site' => null, 'part' => 'all'])
 
-@if (auth()->user()?->isPrimaryAdmin())
+@if ($part !== 'tenant' && auth()->user()?->isPrimaryAdmin())
     <div class="inline-flex h-10 shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1 dark:border-white/10 dark:bg-white/5">
         @foreach (['' => 'My List', '1' => 'All List'] as $value => $label)
             <button type="button"
@@ -15,12 +16,14 @@
     </div>
 @endif
 
+@if ($part !== 'switch')
 <x-ts-filter icon="fa-shop" class="w-64">
     <select title="Tenant" x-init="window.tsTenantFilter($el)" :data-allsites="{{ $model }}.allsites" :data-siteid="{{ $site ?? $model . '.siteid' }}"
         @change="{{ $model }}.tenantid = $el.value; {{ $change }}" @ts-tenant-reset.window="$($el).val(null).trigger('change.select2')">
         <option value=""></option>
     </select>
 </x-ts-filter>
+@endif
 
 @once
     <script>

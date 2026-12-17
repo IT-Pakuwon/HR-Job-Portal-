@@ -247,6 +247,45 @@ return [
             'sslmode' => 'prefer',
         ],
 
+        'pgsql9' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_PGSQL_HOST_9', '127.0.0.1'),
+            'port' => env('DB_PGSQL_PORT_9', '5432'),
+            'database' => env('DB_PGSQL_DATABASE_9', 'forge'),
+            'username' => env('DB_PGSQL_USERNAME_9', 'forge'),
+            'password' => env('DB_PGSQL_PASSWORD_9', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'schema' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
+        'pgsql10' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_PGSQL_HOST_10', '127.0.0.1'),
+            'port' => env('DB_PGSQL_PORT_10', '5432'),
+            'database' => env('DB_PGSQL_DATABASE_10', 'forge'),
+            'username' => env('DB_PGSQL_USERNAME_10', 'forge'),
+            'password' => env('DB_PGSQL_PASSWORD_10', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'schema' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
+        'pgsql11' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_PGSQL_HOST_11', '127.0.0.1'),
+            'port' => env('DB_PGSQL_PORT_11', '5432'),
+            'database' => env('DB_PGSQL_DATABASE_11', 'forge'),
+            'username' => env('DB_PGSQL_USERNAME_11', 'forge'),
+            'password' => env('DB_PGSQL_PASSWORD_11', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'schema' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
       
         // config/database.php
 

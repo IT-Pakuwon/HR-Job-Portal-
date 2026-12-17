@@ -282,6 +282,12 @@
                         <td class="info-colon">:</td>
                         <td class="info-value">{{ $keperluan ?: '-' }}</td>
                     </tr>
+
+                    <tr>
+                        <td class="info-label">No. PO/SPK</td>
+                        <td class="info-colon">:</td>
+                        <td class="info-value">{{ $calr->ponbr ?: ($rfca->ponbr ?? null) ?: '-' }}</td>
+                    </tr>
                 </table>
             </td>
 

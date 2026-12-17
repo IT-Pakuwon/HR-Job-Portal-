@@ -15,29 +15,7 @@
                 </select>
             </div>
 
-            <div class="space-y-1">
-                <label class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <i class="fa-solid fa-calendar-days mr-1 text-gray-400"></i> Month
-                </label>
-                <select id="inout_month" class="form-input w-full">
-                    @foreach(range(1, 12) as $m)
-                        <option value="{{ $m }}" @selected($m == now()->month)>
-                            {{ \Carbon\Carbon::create()->month($m)->format('F') }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="space-y-1">
-                <label class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <i class="fa-solid fa-calendar mr-1 text-gray-400"></i> Year
-                </label>
-                <select id="inout_year" class="form-input w-full">
-                    @foreach(range(now()->year, now()->year - 3) as $y)
-                        <option value="{{ $y }}" @selected($y == now()->year)>{{ $y }}</option>
-                    @endforeach
-                </select>
-            </div>
+            @include('pages.report-vpl.partials.date-range', ['prefix' => 'inout'])
 
             <div class="flex gap-2">
                 <button type="button" id="inout_load" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-black hover:shadow active:scale-[0.98] dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white">
@@ -108,7 +86,7 @@
 
         <div id="inOutPlaceholder" class="flex flex-col items-center justify-center gap-2 p-16 text-center">
             <i class="fa-solid fa-chart-column text-2xl text-gray-300 dark:text-gray-600"></i>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Choose a company/month/year and click "Show Report".</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Choose a company and date range and click "Show Report".</p>
         </div>
 
         <div id="inOutTableWrap" class="hidden overflow-x-auto p-4">
@@ -122,6 +100,7 @@
                         <th>PostDate</th>
                         <th>Product ID</th>
                         <th>Expired Date</th>
+                        <th>Tenant Name</th>
                         <th>Product Name</th>
                         <th>Qty</th>
                         <th>Reference Refnbr</th>
@@ -144,8 +123,8 @@
         function baseParams() {
             return {
                 cpnyid: $('#inout_cpnyid').val(),
-                month: $('#inout_month').val(),
-                year: $('#inout_year').val(),
+                from: $('#inout_from').val(),
+                to: $('#inout_to').val(),
             };
         }
 
@@ -205,6 +184,7 @@
                     { data: 'post_date', name: 'post_date' },
                     { data: 'product_id', name: 'l.product_id' },
                     { data: 'expired_date_fmt', name: 'expired_date_fmt' },
+                    { data: 'tenant_name', name: 'tenant_name', defaultContent: '-' },
                     { data: 'product_name', name: 'p.product_name', defaultContent: '-' },
                     { data: 'qty', name: 'l.qty', searchable: false, className: 'text-right' },
                     { data: 'reference_refnbr', name: 'reference_refnbr' },

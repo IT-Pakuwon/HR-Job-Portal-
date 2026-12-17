@@ -26,29 +26,7 @@
                 </select>
             </div>
 
-            <div class="space-y-1">
-                <label class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <i class="fa-solid fa-calendar-days mr-1 text-gray-400"></i> Month
-                </label>
-                <select id="sumgrp_month" class="form-input w-full">
-                    @foreach(range(1, 12) as $m)
-                        <option value="{{ $m }}" @selected($m == now()->month)>
-                            {{ \Carbon\Carbon::create()->month($m)->format('F') }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="space-y-1">
-                <label class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <i class="fa-solid fa-calendar mr-1 text-gray-400"></i> Year
-                </label>
-                <select id="sumgrp_year" class="form-input w-full">
-                    @foreach(range(now()->year, now()->year - 3) as $y)
-                        <option value="{{ $y }}" @selected($y == now()->year)>{{ $y }}</option>
-                    @endforeach
-                </select>
-            </div>
+            @include('pages.report-vpl.partials.date-range', ['prefix' => 'sumgrp'])
 
             <div class="flex gap-2">
                 <button type="button" id="sumgrp_load" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-black hover:shadow active:scale-[0.98] dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white">
@@ -66,7 +44,7 @@
     <div id="sumgrp_table">
         <div class="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gray-300 p-16 text-center dark:border-gray-700">
             <i class="fa-solid fa-scale-balanced text-2xl text-gray-300 dark:text-gray-600"></i>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Choose a company/month/year and click "Show Report".</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Choose a company and date range and click "Show Report".</p>
         </div>
     </div>
 
@@ -81,8 +59,8 @@
             return new URLSearchParams({
                 cpnyid: $('#sumgrp_cpnyid').val(),
                 whs_id: $('#sumgrp_whsid').val(),
-                month: $('#sumgrp_month').val(),
-                year: $('#sumgrp_year').val(),
+                from: $('#sumgrp_from').val(),
+                to: $('#sumgrp_to').val(),
             });
         }
 

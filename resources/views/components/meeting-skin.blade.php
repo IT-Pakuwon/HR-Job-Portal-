@@ -124,7 +124,7 @@
         #calendar .fc-datagrid-cell.fc-resource-group .fc-datagrid-cell-cushion { padding: 0 8px !important; font-size: 0.6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--color-sky-700); }
         /* centre room names and location labels in their rows */
         #calendar .fc-datagrid-body td.fc-resource, #calendar .fc-datagrid-cell.fc-resource-group { vertical-align: middle !important; }
-        #calendar .fc-datagrid-body td.fc-resource .fc-datagrid-cell-frame, #calendar .fc-datagrid-cell.fc-resource-group .fc-datagrid-cell-frame { display: flex; align-items: center; height: auto !important; }
+        #calendar .fc-datagrid-body td.fc-resource .fc-datagrid-cell-frame, #calendar .fc-datagrid-cell.fc-resource-group .fc-datagrid-cell-frame { display: flex; align-items: center; }
         #calendar .fc-datagrid-header .fc-datagrid-cell-cushion { padding: 0 12px !important; font-size: 0.6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9ca3af; }
         #calendar .fc-timeline-slot-cushion { padding-top: 4px; padding-bottom: 24px; font-size: 0.6875rem; font-weight: 600; color: #9ca3af; }
         #calendar .fc-timeline-slot-lane.fc-slot-today.fc-slot-past { background: rgba(100, 116, 139, .05); }

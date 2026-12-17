@@ -225,7 +225,7 @@
                             class="inline-flex items-center gap-2 border border-red-200 bg-red-50 px-4 text-sm text-red-700 transition hover:bg-red-100 disabled:opacity-60 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                             <i class="fa-solid fa-trash"></i> Hapus
                         </button>
-                        <p x-show="mode === 'view' && !current.can_edit" class="text-xs text-gray-400"><i class="fa-solid fa-lock mr-1.5"></i>Hanya pembuat yang dapat mengubah atau menghapus</p>
+                        <p x-show="mode === 'view' && !current.can_edit" class="text-xs text-gray-400"><i class="fa-solid fa-lock mr-1.5"></i><template x-if="current.eid && String(current.eid).startsWith('fo-')"><span>Mengikuti Target End Fit Out di Master Tenant, ubah di sana</span></template><template x-if="!(current.eid && String(current.eid).startsWith('fo-'))"><span>Hanya pembuat yang dapat mengubah atau menghapus</span></template></p>
                         <p x-show="mode === 'form'" class="text-xs text-gray-400"><span class="text-red-500">*</span> Wajib diisi</p>
                     </div>
                     <div class="flex items-center gap-2">
@@ -334,6 +334,7 @@
                 },
 
                 categoryName(id) {
+                    if (Number(id) === 0) return 'Master Tenant';
                     return this.categories.find((c) => c.id === Number(id))?.name || '';
                 },
                 when(e) {

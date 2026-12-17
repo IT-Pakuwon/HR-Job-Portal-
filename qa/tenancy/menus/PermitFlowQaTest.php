@@ -9,7 +9,7 @@ use Tests\TestCase;
 use Vinkla\Hashids\Facades\Hashids;
 
 /**
- * QA: the life of a permit on all six screens (SIK, SIKMB, SIA, SIKFO, SIMBFO, SIKBFO) plus the Checker.
+ * QA: the life of a permit on all five screens (SIK, SIKMB, SIA, SIKFO, SIMKBFO) plus the Checker.
  * Every test seeds its own document and runs inside a rolled-back transaction. Test database only; mail driver is "array".
  */
 class PermitFlowQaTest extends TestCase
@@ -22,8 +22,7 @@ class PermitFlowQaTest extends TestCase
         'simkb'  => ['trsimkb', 'simkbnbr', 'simkbdate', 'SIMKB', 'trsimkb'],
         'sia'    => ['trsia', 'sianbr', 'siadate', 'SIA', 'trsia'],
         'sikfo'  => ['trsikfo', 'siknbr', 'sikdate', 'SIKFO', 'trsik'],
-        'simbfo' => ['trsimbfo', 'simkbnbr', 'simkbdate', 'SIMBFO', 'trsimkb'],
-        'sikbfo' => ['trsikbfo', 'simkbnbr', 'simkbdate', 'SIKBFO', 'trsimkb'],
+        'simkbfo' => ['trsimkbfo', 'simkbnbr', 'simkbdate', 'SIMKBFO', 'trsimkb'],
     ];
 
     private ?User $admin = null;
@@ -202,7 +201,7 @@ class PermitFlowQaTest extends TestCase
     {
         $as = fn () => $this->actingAs($this->admin());
         // key of the WPS tenant app's own link for each type
-        $wps = ['sik' => 'showsik/', 'simkb' => 'showsimkb/', 'sia' => 'showsia/', 'sikfo' => 'showsik/fo-', 'simbfo' => 'showsimkb/in-', 'sikbfo' => 'showsimkb/out-'];
+        $wps = ['sik' => 'showsik/', 'simkb' => 'showsimkb/', 'sia' => 'showsia/', 'sikfo' => 'showsik/fo-', 'simkbfo' => 'showsimkb/fo-'];
         $hash = new \Hashids\Hashids((string) config('services.wps.hashids_salt'), (int) config('services.wps.hashids_length'));
         $this->assertNotEmpty(config('services.wps.hashids_salt'), 'WPS_HASHIDS_SALT is not set.');
         foreach (self::TYPES as $key => [, , , $type]) {

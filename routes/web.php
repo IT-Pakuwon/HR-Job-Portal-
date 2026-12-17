@@ -259,8 +259,10 @@ Route::get('/verify/tenant-sik/{eid}', [App\Http\Controllers\TenantSupportContro
 Route::get('/verify/tenant-simkb/{eid}', [App\Http\Controllers\TenantSupportSimkbController::class, 'simkbVerify'])->middleware('signed')->name('tenantsupport.simkb.verify');
 Route::get('/verify/tenant-sia/{eid}', [App\Http\Controllers\TenantSupportSiaController::class, 'siaVerify'])->middleware('signed')->name('tenantsupport.sia.verify');
 Route::get('/verify/tenant-sikfo/{eid}', [\App\Http\Controllers\TenantSupportSikfoController::class, 'sikfoVerify'])->middleware('signed')->name('tenantsupport.sikfo.verify');
-Route::get('/verify/tenant-simbfo/{eid}', [\App\Http\Controllers\TenantSupportSimbfoController::class, 'simbfoVerify'])->middleware('signed')->name('tenantsupport.simbfo.verify');
-Route::get('/verify/tenant-sikbfo/{eid}', [\App\Http\Controllers\TenantSupportSikbfoController::class, 'sikbfoVerify'])->middleware('signed')->name('tenantsupport.sikbfo.verify');
+Route::get('/verify/tenant-simkbfo/{eid}', [\App\Http\Controllers\TenantSupportSimkbfoController::class, 'simkbfoVerify'])->middleware('signed')->name('tenantsupport.simkbfo.verify');
+// Printed before SIMBFO / SIKBFO were merged: the signed link still opens the document
+Route::get('/verify/tenant-simbfo/{eid}', [\App\Http\Controllers\TenantSupportSimkbfoController::class, 'simkbfoLegacyVerify'])->defaults('legacy', 'trsimbfo')->middleware('signed')->name('tenantsupport.simbfo.verify');
+Route::get('/verify/tenant-sikbfo/{eid}', [\App\Http\Controllers\TenantSupportSimkbfoController::class, 'simkbfoLegacyVerify'])->defaults('legacy', 'trsikbfo')->middleware('signed')->name('tenantsupport.sikbfo.verify');
 Route::get('/my-page/reset-password', [App\Http\Controllers\MyPageController::class, 'resetForm'])->middleware('signed')->name('my-page.reset');
 Route::post('/my-page/reset-password', [App\Http\Controllers\MyPageController::class, 'resetPassword'])->middleware('throttle:10,1')->name('my-page.reset.submit');
 Route::post('/my-page/logout', [App\Http\Controllers\MyPageController::class, 'logout'])->name('my-page.logout');
@@ -320,7 +322,7 @@ Route::post('/login', function (Request $request) {
     ]), 60 * 24 * 365);
 
     return redirect()->intended('/dashboard');
-})->name('login.submit'); // ✅ FIXED (was duplicate)
+})->middleware('throttle:5,1')->name('login.submit'); // ✅ FIXED (was duplicate)
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -1932,6 +1934,20 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.violationlog.destroy');
         });
         Route::get('showviolation/{eid}', [App\Http\Controllers\Tenancy\TsViolationLogController::class, 'show'])->name('tenantsupport.violationlog.show');
+        // Master Unit > Import from Excel + match with IFCA
+        Route::controller(App\Http\Controllers\Tenancy\TsUnitImportController::class)->prefix('tenant-support/unit-import')->group(function () {
+            Route::get('/', 'page')->name('tenantsupport.unitimport');
+            Route::get('/template', 'template')->name('tenantsupport.unitimport.template');
+            Route::get('/export', 'export')->name('tenantsupport.unitimport.export');
+            Route::get('/rows', 'rows')->name('tenantsupport.unitimport.rows');
+            Route::post('/upload', 'uploadSheet')->name('tenantsupport.unitimport.upload');
+            Route::put('/row/{id}', 'matchRow')->whereNumber('id')->name('tenantsupport.unitimport.match');
+            Route::put('/row/{id}/value', 'setValue')->whereNumber('id')->name('tenantsupport.unitimport.value');
+            Route::delete('/row/{id}', 'deleteRow')->whereNumber('id')->name('tenantsupport.unitimport.row.delete');
+            Route::post('/accept', 'accept')->name('tenantsupport.unitimport.accept');
+            Route::post('/create', 'createUnits')->name('tenantsupport.unitimport.create');
+            Route::delete('/clear', 'clear')->name('tenantsupport.unitimport.clear');
+        });
         // Master Unit (tab of Tenancy Support > Master Data), ACCESSFITOUTADMIN
         Route::controller(App\Http\Controllers\Tenancy\TsUnitController::class)->prefix('tenant-support/unit')->group(function () {
             Route::get('/options', 'options')->name('tenantsupport.unit.options');
@@ -2055,11 +2071,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/tenant-support/sia/{eid}/upload', [TenantSupportSiaController::class, 'siaUpload'])->name('tenantsupport.sia.upload');
         Route::get('/tenant-support/sia/{eid}', [TenantSupportSiaController::class, 'siaPage'])->name('tenantsupport.sia.show');
 
-        // Fit Out permits (WPS tables trsikfo / trsimbfo / trsikbfo): same screens as SIK / SIMKB, own data.
+        // Fit Out permits (WPS tables trsikfo / trsimkbfo): same screens as SIK / SIMKB, own data.
         foreach ([
             'sikfo'  => \App\Http\Controllers\TenantSupportSikfoController::class,
-            'simbfo' => \App\Http\Controllers\TenantSupportSimbfoController::class,
-            'sikbfo' => \App\Http\Controllers\TenantSupportSikbfoController::class,
+            'simkbfo' => \App\Http\Controllers\TenantSupportSimkbfoController::class,
         ] as $fo => $foController) {
             Route::get("/tenant-support/$fo", [$foController, $fo])->name("tenantsupport.$fo");
             Route::get("/tenant-support/$fo/data", [$foController, $fo . 'Json'])->name("tenantsupport.$fo.data");
@@ -2111,6 +2126,11 @@ Route::middleware(['auth'])->group(function () {
 
             Route::middleware("$msTab:tab")->controller(TsTenantController::class)->prefix('tenants')->name('tenants.')->group(function () use ($msTab) {
                 Route::get('/json', 'json')->name('json');
+                Route::post('/export', 'export')->name('export');
+                Route::get('/import', 'importPage')->name('import')->middleware("$msTab:TSMASTERTENANT");
+                Route::get('/import/template', 'importTemplate')->name('import.template')->middleware("$msTab:TSMASTERTENANT");
+                Route::post('/import/preview', 'importPreview')->name('import.preview')->middleware("$msTab:TSMASTERTENANT");
+                Route::post('/import/apply', 'importApply')->name('import.apply')->middleware("$msTab:TSMASTERTENANT");
                 Route::get('/options', 'options')->name('options');
                 Route::get('/form-options', 'formOptions')->name('form-options');
                 Route::get('/units', 'unitChoices')->name('units');

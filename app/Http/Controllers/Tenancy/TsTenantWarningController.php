@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * Tenant warning + allowed documents (SIK / SIMKB) set by Tenant Relation (ACCESSTR) and Finance (ACCESSFINTS).
- * Warnings: ACCESSTR, ACCESSFINTS, ACCESSFITOUTADMIN, ACCESSFITOUT, admin. Allowed documents: ACCESSTR, admin only.
+ * Tenant warning + allowed documents.
+ * Warnings: ACCESSTR, ACCESSFINTS, ACCESSFITOUTADMIN, ACCESSFITOUT, admin.
+ * Allowed documents are split by who handles them: SIK / SIA / SIMKB by Finance (ACCESSFINTS),
+ * SIKFO / SIMKBFO by ACCESSFITOUTADMIN and ACCESSFITOUT. ACCESSTR and admin handle SIK / SIA / SIMKB only.
  * Enforcement (blocking SIK / SIMKB creation) happens in the tenant-facing app, which reads mstenant.
  */
 class TsTenantWarningController extends Controller
@@ -25,11 +27,25 @@ class TsTenantWarningController extends Controller
         return (bool) ($u && ($u->isPrimaryAdmin() || $u->hasRole('ACCESSTR') || $u->hasRole('ACCESSFINTS') || $u->hasRole('ACCESSFITOUTADMIN') || $u->hasRole('ACCESSFITOUT')));
     }
 
-    public static function canDocuments(): bool
+    /** SIK / SIA / SIMKB: Finance, Tenant Relation, admin. */
+    public static function canDocumentsTr(): bool
     {
         $u = Auth::user();
 
-        return (bool) ($u && ($u->isPrimaryAdmin() || $u->hasRole('ACCESSTR')));
+        return (bool) ($u && ($u->isPrimaryAdmin() || $u->hasRole('ACCESSTR') || $u->hasRole('ACCESSFINTS')));
+    }
+
+    /** SIKFO / SIMKBFO (Masuk = allow_simbfo, Keluar = allow_sikbfo; Masuk & Keluar needs both): only the Fit Out roles (Tenant Relation and admin see them read-only). */
+    public static function canDocumentsFo(): bool
+    {
+        $u = Auth::user();
+
+        return (bool) ($u && ($u->hasRole('ACCESSFITOUTADMIN') || $u->hasRole('ACCESSFITOUT')));
+    }
+
+    public static function canDocuments(): bool
+    {
+        return self::canDocumentsTr() || self::canDocumentsFo();
     }
 
     private function tenantOrFail($id): TsTenant
@@ -41,10 +57,16 @@ class TsTenantWarningController extends Controller
         return $tenant;
     }
 
-    private const DOC_FIELDS = [
+    private const TR_FIELDS = [
         'allow_sik' => 'SIK', 'allow_sia' => 'SIA',
         'allow_simkb_in' => 'SIMKB Masuk', 'allow_simkb_out' => 'SIMKB Keluar', 'allow_simkb_inout' => 'SIMKB Masuk & Keluar',
     ];
+
+    private const FO_FIELDS = [
+        'allow_sikfo' => 'SIK FO', 'allow_simbfo' => 'SIMKB FO (Masuk)', 'allow_sikbfo' => 'SIMKB FO (Keluar)',
+    ];
+
+    private const DOC_FIELDS = self::TR_FIELDS + self::FO_FIELDS;
 
     /** Writes what changed in the allowed documents to the history. A missing log table never stops the real change. */
     private function logDocs(?string $tenantId, object|array $before, array $after, string $source, string $user): void
@@ -52,7 +74,7 @@ class TsTenantWarningController extends Controller
         $before = (array) $before;
         $parts = [];
         foreach (self::DOC_FIELDS as $f => $label) {
-            if ((int) ($before[$f] ?? 1) !== (int) $after[$f]) {
+            if (isset($after[$f]) && (int) ($before[$f] ?? 1) !== (int) $after[$f]) {
                 $parts[] = $label.': '.((int) $after[$f] ? 'blocked → allowed' : 'allowed → blocked');
             }
         }
@@ -76,7 +98,7 @@ class TsTenantWarningController extends Controller
                 'tenantCompany:id,tenantcompanyname',
             ])
             ->where('status', 'A')
-            ->select(['id', 'storename', 'tenantcompanyid', 'siteid', 'unitid', 'is_warned', 'warning_reason', 'allow_sik', 'allow_sia', 'allow_simkb_in', 'allow_simkb_out', 'allow_simkb_inout'])
+            ->select(['id', 'storename', 'tenantcompanyid', 'siteid', 'unitid', 'is_warned', 'warning_reason', 'allow_sik', 'allow_sia', 'allow_simkb_in', 'allow_simkb_out', 'allow_simkb_inout', 'allow_sikfo', 'allow_simbfo', 'allow_sikbfo'])
             ->when(TenantRelationScope::siteIds() !== null, fn ($q) => $q->whereIn('siteid', TenantRelationScope::siteIds()))
             ->orderByDesc('is_warned')
             ->orderBy('storename')
@@ -119,7 +141,12 @@ class TsTenantWarningController extends Controller
             'allow_simkb_in'    => (int) $t->allow_simkb_in,
             'allow_simkb_out'   => (int) $t->allow_simkb_out,
             'allow_simkb_inout' => (int) $t->allow_simkb_inout,
+            'allow_sikfo'    => (int) $t->allow_sikfo,
+            'allow_simbfo'   => (int) $t->allow_simbfo,
+            'allow_sikbfo'   => (int) $t->allow_sikbfo,
             'can_documents'  => self::canDocuments(),
+            'can_docs_tr'    => self::canDocumentsTr(),
+            'can_docs_fo'    => self::canDocumentsFo(),
             'history'        => $history,
             'doc_log'        => $docLog,
         ]);
@@ -171,7 +198,7 @@ class TsTenantWarningController extends Controller
                 'status' => 'C', 'cleared_user' => $user, 'cleared_datetime' => $now, 'clear_reason' => trim($data['clear_reason']),
             ]);
             // a cleared tenant is back to normal: every document can be created again
-            $all = ['allow_sik' => 1, 'allow_sia' => 1, 'allow_simkb_in' => 1, 'allow_simkb_out' => 1, 'allow_simkb_inout' => 1];
+            $all = array_fill_keys(array_keys(self::DOC_FIELDS), 1);
             $db->table('mstenant')->where('id', $id)->update([
                 'is_warned' => 0, 'warning_reason' => null,
                 'lastupdate_user' => $user, 'lastupdate_datetime' => $now,
@@ -190,23 +217,17 @@ class TsTenantWarningController extends Controller
         abort_unless(self::canDocuments(), 403);
         $tenant = $this->tenantOrFail($id);
 
-        $data = $request->validate([
-            'allow_sik'  => 'required|boolean',
-            'allow_sia'  => 'required|boolean',
-            'allow_simkb_in'    => 'required|boolean',
-            'allow_simkb_out'   => 'required|boolean',
-            'allow_simkb_inout' => 'required|boolean',
-        ]);
+        // each person only changes the documents they handle; the rest of the request is ignored
+        $fields = array_merge(
+            self::canDocumentsTr() ? array_keys(self::TR_FIELDS) : [],
+            self::canDocumentsFo() ? array_keys(self::FO_FIELDS) : [],
+        );
+        $data = $request->validate(array_fill_keys($fields, 'required|boolean'));
 
         $user = Auth::user()->username ?? 'system';
         TenantHistory::beforeChange((int) $tenant->id);
-        $before = $tenant->only(array_keys(self::DOC_FIELDS));
-        $tenant->update([
-            'allow_sik'           => (int) $data['allow_sik'],
-            'allow_sia'           => (int) $data['allow_sia'],
-            'allow_simkb_in'      => (int) $data['allow_simkb_in'],
-            'allow_simkb_out'     => (int) $data['allow_simkb_out'],
-            'allow_simkb_inout'   => (int) $data['allow_simkb_inout'],
+        $before = $tenant->only($fields);
+        $tenant->update(array_map('intval', $data) + [
             'lastupdate_user'     => $user,
             'lastupdate_datetime' => now(),
         ]);

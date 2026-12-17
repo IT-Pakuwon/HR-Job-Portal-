@@ -13,6 +13,7 @@
         "biscolab/laravel-recaptcha": "^6.1",
         "blade-ui-kit/blade-heroicons": "^2.6",
         "cmixin/business-day": "^1.20",
+        "geoip2/geoip2": "^3.5",
         "google/apiclient": "^2.19",
         "google/cloud-bigquery": "^1.38",
         "google/cloud-storage": "^1.48",

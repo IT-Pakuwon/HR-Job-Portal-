@@ -23,7 +23,7 @@ class MenuSweepQaTest extends TestCase
     /** Roles that open something under these menus. A "plain" user holds none of them. */
     private const TENANCY_ROLES = ['ACCESSTR', 'ACCESSTS', 'ACCESSTSADMIN', 'ACCESSFITOUT', 'ACCESSFITOUTADMIN', 'ACCESSCHECKER', 'ACCESSFINTS', 'TRACCESS'];
 
-    private const PERMIT_TABLES = ['sik' => 'trsik', 'sia' => 'trsia', 'simkb' => 'trsimkb', 'sikfo' => 'trsikfo', 'simbfo' => 'trsimbfo', 'sikbfo' => 'trsikbfo'];
+    private const PERMIT_TABLES = ['sik' => 'trsik', 'sia' => 'trsia', 'simkb' => 'trsimkb', 'sikfo' => 'trsikfo', 'simkbfo' => 'trsimkbfo'];
 
     protected function setUp(): void
     {
@@ -88,7 +88,7 @@ class MenuSweepQaTest extends TestCase
     private function source(string $uri): array
     {
         $map = [
-            '#^tenant-support/(sik|sia|simkb|sikfo|simbfo|sikbfo)/#' => null,
+            '#^tenant-support/(sik|sia|simkb|sikfo|simkbfo)/#' => null,
             '#^tenant-support/complaint/#' => ['mysql5', 'tr_complaint'],
             '#^tenant-support/daily-checklist/#' => ['mysql5', 'tr_dailychecklist'],
             '#activity#' => ['mysql5', 'tr_tenantactivity'],
@@ -140,7 +140,7 @@ class MenuSweepQaTest extends TestCase
     private function seedFitOutPermits(): void
     {
         $db = DB::connection('mysql5');
-        $from = ['trsikfo' => 'trsik', 'trsimbfo' => 'trsimkb', 'trsikbfo' => 'trsimkb'];
+        $from = ['trsikfo' => 'trsik', 'trsimkbfo' => 'trsimkb'];
         foreach ($from as $to => $src) {
             if ($db->table($to)->exists()) {
                 continue;
@@ -150,7 +150,7 @@ class MenuSweepQaTest extends TestCase
             $data = array_intersect_key($row, $cols);
             unset($data['id']);
             foreach (array_keys($cols) as $c) {
-                if (preg_match('/^(sikfo|simbfo|sikbfo)nbr$/', $c)) {
+                if (preg_match('/^(sikfo|simkbfo)nbr$/', $c)) {
                     $data[$c] = strtoupper(substr($to, 2)) . 'KKEPQA00001';
                 }
             }

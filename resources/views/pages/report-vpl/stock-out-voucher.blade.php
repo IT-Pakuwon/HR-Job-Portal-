@@ -25,29 +25,7 @@
                 </select>
             </div>
 
-            <div class="space-y-1">
-                <label class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <i class="fa-solid fa-calendar-days mr-1 text-gray-400"></i> Month
-                </label>
-                <select id="stkout_month" class="form-input w-full">
-                    @foreach(range(1, 12) as $m)
-                        <option value="{{ $m }}" @selected($m == now()->month)>
-                            {{ \Carbon\Carbon::create()->month($m)->format('F') }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="space-y-1">
-                <label class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <i class="fa-solid fa-calendar mr-1 text-gray-400"></i> Year
-                </label>
-                <select id="stkout_year" class="form-input w-full">
-                    @foreach(range(now()->year, now()->year - 3) as $y)
-                        <option value="{{ $y }}" @selected($y == now()->year)>{{ $y }}</option>
-                    @endforeach
-                </select>
-            </div>
+            @include('pages.report-vpl.partials.date-range', ['prefix' => 'stkout'])
 
             <div class="flex gap-2">
                 <button type="button" id="stkout_load" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-black hover:shadow active:scale-[0.98] dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white">
@@ -80,8 +58,8 @@
             return new URLSearchParams({
                 cpnyid: $('#stkout_cpnyid').val(),
                 whs_id: $('#stkout_whsid').val(),
-                month: $('#stkout_month').val(),
-                year: $('#stkout_year').val(),
+                from: $('#stkout_from').val(),
+                to: $('#stkout_to').val(),
             });
         }
 

@@ -65,7 +65,7 @@
             </x-ts-list-header>
 
             {{-- legend --}}
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-gray-100 px-5 py-2.5 text-xs text-gray-600 dark:border-white/[0.06] dark:text-gray-300">
+            <div x-show="!viewOnly" class="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-gray-100 px-5 py-2.5 text-xs text-gray-600 dark:border-white/[0.06] dark:text-gray-300">
                 <template x-for="c in colors" :key="c.key">
                     <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full" :style="'background:' + c.hex"></span><span x-text="c.label"></span></span>
                 </template>
@@ -76,7 +76,7 @@
                 </span>
             </div>
 
-            <div class="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="grid gap-4 p-4" :class="viewOnly ? '' : 'lg:grid-cols-[minmax(0,1fr)_20rem]'">
                 {{-- canvas --}}
                 <div class="min-w-0">
                     <div x-show="!ready" class="flex h-72 items-center justify-center rounded-xl border border-dashed border-gray-300 text-sm text-gray-500 dark:border-white/10">
@@ -90,7 +90,7 @@
 
                     <div x-show="map || staged" x-cloak>
                         <div class="mb-2 flex flex-wrap items-center gap-2">
-                            <template x-if="!staged">
+                            <template x-if="!staged && !viewOnly">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button type="button" @click="toggleAdd()" :disabled="busy || editing" :class="addMode ? 'bg-blue-600! text-white! border-blue-600!' : ''" class="{{ $btn }}">
                                         <i class="fa-solid fa-location-dot"></i> <span x-text="addMode ? 'Click on the plan…' : 'Add Pin'"></span>
@@ -109,6 +109,7 @@
                                 </div>
                             </template>
                             <div class="ml-auto flex items-center gap-1">
+                                <button type="button" x-show="!staged" @click="toggleView()" :class="viewOnly ? 'bg-blue-600! text-white! border-blue-600!' : ''" class="{{ $btn }}" :title="viewOnly ? 'Back to the pins and editing' : 'Show the floor plan without pins'"><i class="fa-solid" :class="viewOnly ? 'fa-pen' : 'fa-eye'"></i> <span x-text="viewOnly ? 'Show Pins' : 'View Map'"></span></button>
                                 <button type="button" class="{{ $btn }} w-10 px-0!" @click="zoomBy(-0.25)" title="Zoom out"><i class="fa-solid fa-minus"></i></button>
                                 <span class="w-14 text-center text-sm font-semibold text-gray-700 dark:text-gray-200" x-text="Math.round(zoom * 100) + '%'"></span>
                                 <button type="button" class="{{ $btn }} w-10 px-0!" @click="zoomBy(0.25)" title="Zoom in"><i class="fa-solid fa-plus"></i></button>
@@ -120,7 +121,7 @@
                             @wheel.prevent="wheelZoom($event)" @pointerdown="panStart($event)" @pointermove="panMove($event)" @pointerup="panEnd($event)" @pointercancel="panEnd($event)">
                             <div x-ref="stage" class="relative mx-auto select-none" :style="'width:' + (zoom * 100) + '%'" :class="addMode ? 'cursor-crosshair' : (editing ? '' : (pan && pan.moved ? 'cursor-grabbing' : 'cursor-grab'))" @click="stageClick($event)">
                                 <img x-ref="img" @load="fit()" :src="staged ? staged.url : (map && map.url)" alt="Mall map" class="block w-full" draggable="false">
-                                <template x-for="p in (staged ? [] : pins)" :key="p.eid">
+                                <template x-for="p in (staged || viewOnly ? [] : pins)" :key="p.eid">
                                     <div class="mm-pin" :class="{ 'opacity-20': !vis(p), 'mm-sel': sel && sel.eid === p.eid, 'mm-drag': drag && drag.eid === p.eid, 'mm-fixed': !(editing && sel && sel.eid === p.eid) }"
                                         :style="'left:' + p.x + '%;top:' + p.y + '%;background:' + hex(p.color)" :title="p.tenant + (p.unit ? ' - ' + p.unit : '') + (p.fo ? ' · ' + (p.fo.progress == null ? 'no report yet' : p.fo.progress + '%') + (p.fo.late ? ' · LATE' : '') : '')"
                                         @pointerdown.stop.prevent="dragStart($event, p)" @pointermove="dragMove($event)" @pointerup="dragEnd($event)" @click.stop></div>
@@ -135,7 +136,7 @@
                 </div>
 
                 {{-- side panel --}}
-                <div class="space-y-3" x-show="map && !staged" x-cloak>
+                <div class="space-y-3" x-show="map && !staged && !viewOnly" x-cloak>
                     {{-- new pin --}}
                     <div x-show="pend" class="rounded-xl border border-blue-200 bg-blue-50/50 p-3 dark:border-blue-500/30 dark:bg-blue-500/5">
                         <p class="{{ $caption }} mb-2">New pin</p>
@@ -382,7 +383,7 @@
                 mallIds: @json($malls->pluck('id')->map(fn ($c) => (string) $c)->values()),
                 floorsByMall: @json($floors),
                 statusF: '', lateOnly: false, cpny: '', floor: '', map: null, pins: [], sel: null, pend: null, addMode: false,
-                zoom: 1, loading: false, busy: false, q: '', results: [], searching: false, dlg: null, editing: false, editOrig: null, staged: null, fs: false, drag: null, pan: null, panned: false, detailCache: {}, sheet: { open: false, tab: 'unit', loading: false, err: '', data: null, editing: false, saving: false, form: null, errors: {}, opts: {}, fold: {}, showEmpty: false },
+                zoom: 1, loading: false, busy: false, q: '', results: [], searching: false, dlg: null, editing: false, editOrig: null, staged: null, fs: false, viewOnly: false, drag: null, pan: null, panned: false, detailCache: {}, sheet: { open: false, tab: 'unit', loading: false, err: '', data: null, editing: false, saving: false, form: null, errors: {}, opts: {}, fold: {}, showEmpty: false },
 
                 get ready() { return !!(this.cpny && this.floor); },
                 init() {
@@ -663,6 +664,13 @@
                 },
 
                 // add
+                // View Map: only the floor plan, without pins, legend, editing buttons and the pin list
+                toggleView() {
+                    this.viewOnly = !this.viewOnly;
+                    if (this.viewOnly) { this.addMode = false; if (this.editing) this.revertEdit(); this.cancelPend(); }
+                    this.sel = null;
+                    this.$nextTick(() => this.fit());
+                },
                 toggleAdd() { this.addMode = !this.addMode; if (!this.addMode) this.cancelPend(); this.sel = null; },
                 pct(ev) {
                     const r = this.$refs.stage.getBoundingClientRect();

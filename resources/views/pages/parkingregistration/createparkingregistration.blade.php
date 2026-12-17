@@ -753,6 +753,16 @@
                     width: '100%',
                     placeholder: 'Search name...',
                     allowClear: true,
+                    templateResult: function (item) {
+                        if (!item.id || !item.parking_type) { return item.text; }
+                        var period = item.startdate
+                            ? (item.startdate === item.enddate ? item.startdate : item.startdate + ' - ' + item.enddate)
+                            : (item.perpost || '');
+                        return $('<span>').append(
+                            $('<span>').text(item.text),
+                            $('<span class="text-xs text-gray-500">').text('  ·  ' + item.parking_type + '  ·  ' + period + '  ·  ' + (item.nopol || ''))
+                        );
+                    },
                     ajax: {
                         url: "{{ route('parkingregistration.employees') }}",
                         dataType: 'json',

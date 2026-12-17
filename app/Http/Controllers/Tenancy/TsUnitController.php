@@ -25,7 +25,7 @@ class TsUnitController extends Controller
     private const FILE_MAX_KB = 51200;
 
     /** Technical facilities: column => validation rule. */
-    private const DETAIL = [
+    protected const DETAIL = [
         'electric_watt'         => 'nullable|numeric|min:0',
         'cable_tufur'           => 'nullable|string|max:50',
         'dirty_water_points'    => 'nullable|integer|min:0',
@@ -41,22 +41,28 @@ class TsUnitController extends Controller
         'phone_cable_lines'     => 'nullable|integer|min:0',
         'ac_type'               => 'nullable|string|max:50',
         'ac_count'              => 'nullable|string|max:30',
+        'civil_floor'           => 'nullable|string|max:50',
+        'civil_column'          => 'nullable|string|max:50',
+        'civil_wall'            => 'nullable|string|max:50',
+        'civil_ceiling'         => 'nullable|string|max:50',
+        'civil_facade'          => 'nullable|string|max:50',
+        'civil_door'            => 'nullable|string|max:50',
     ];
 
 
-    private function authorizeUnit(): void
+    protected function authorizeUnit(): void
     {
         $user = Auth::user();
         abort_unless($user && ($user->hasRole('ACCESSFITOUTADMIN') || $user->hasRole('ACCESSFITOUT') || $user->isPrimaryAdmin()), 403);
     }
 
-    private function db()
+    protected function db()
     {
         return DB::connection('mysql5');
     }
 
     /** Fit Out sites (Purchasing ms_site ticked Fit Out). ACCESSFITOUTADMIN sees all, everyone else only the sites of their companies. */
-    private function malls()
+    protected function malls()
     {
         $query = DB::connection('pgsql')->table('ms_site')->where('status', 'A')->where('site_fitout', true)->orderBy('site_name');
 
@@ -76,7 +82,7 @@ class TsUnitController extends Controller
         return $sid === '' ? null : $this->malls()->first(fn ($m) => trim((string) $m->tenancy_site_id) === $sid);
     }
 
-    private function mallOrFail($id)
+    protected function mallOrFail($id)
     {
         $mall = $this->malls()->firstWhere('id', (int) $id);
         abort_unless($mall, 422, 'This mall is not a Fit Out site.');
@@ -104,7 +110,7 @@ class TsUnitController extends Controller
     }
 
     /** The latest IFCA contract row of every lot of a mall floor (by commence date), keyed by lot_no. */
-    private function ifcaLots($mall, string $level, string $term = ''): array
+    protected function ifcaLots($mall, string $level, string $term = ''): array
     {
         $rows = $this->ifca()->where('cpny_id', trim($mall->cpny_id))
             ->when($level !== '', fn ($q) => $q->where('level_no', $level))
@@ -184,6 +190,7 @@ class TsUnitController extends Controller
             'floors'   => $this->ifcaFloors($malls),
             'types'    => $this->unitTypes(),
             'acTypes'  => $this->categories('master_AC'),
+            'civil'    => collect(['floor', 'column', 'wall', 'ceiling', 'facade', 'door'])->mapWithKeys(fn ($k) => ['civil_' . $k => $this->categories('master_civil_' . $k)])->all(),
             'statuses' => ['VACANT' => 'Vacant', 'FITOUT' => 'Under Fit Out', 'OPERATIONAL' => 'Operational', 'PULLOUT' => 'Pull Out', 'RENOVASI' => 'Renovasi', 'FUTURE' => 'Future Tenant'],
         ]);
     }
@@ -203,12 +210,12 @@ class TsUnitController extends Controller
     }
 
     /** Options kept in mscategory by type: master_unit (Type Unit), master_AC (AC). */
-    private function categories(string $type): array
+    protected function categories(string $type): array
     {
         return $this->db()->table('mscategory')->where('type', $type)->where('status', 'A')->orderBy('id')->pluck('name')->all();
     }
 
-    private function unitTypes(): array
+    protected function unitTypes(): array
     {
         return $this->categories('master_unit');
     }
@@ -221,10 +228,9 @@ class TsUnitController extends Controller
         return array_values(array_unique(array_merge($seed, $used)));
     }
 
-    public function index(Request $request)
+    /** The units of the user's malls, narrowed by the filters and search of the list (also used by the Template export). */
+    protected function listQuery(Request $request)
     {
-        $this->authorizeUnit();
-        $per = min(100, max(10, (int) $request->query('per_page', 25)));
         $term = trim((string) $request->query('q'));
 
         $query = $this->db()->table('msunit as u')
@@ -235,6 +241,15 @@ class TsUnitController extends Controller
             ->when($request->filled('floor'), fn ($q) => $q->where('u.floorcode', $request->query('floor')))
             ->when($request->filled('unitstatus'), fn ($q) => $q->where('u.unitstatus', $request->query('unitstatus')))
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('u.unitcode', 'like', "%$term%")->orWhere('u.unitname', 'like', "%$term%")->orWhere('u.unittype', 'like', "%$term%")->orWhere('t.storename', 'like', "%$term%")));
+
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $this->authorizeUnit();
+        $per = min(100, max(10, (int) $request->query('per_page', 25)));
+        $query = $this->listQuery($request);
 
         $total = (clone $query)->count();
         $page = max(1, (int) $request->query('page', 1));
@@ -263,7 +278,7 @@ class TsUnitController extends Controller
 
     // ----------------------------------------------------------------- detail
 
-    private function detailRow(string $unitId)
+    protected function detailRow(string $unitId)
     {
         return $this->db()->table('msunitdetail')->where('unitid', $unitId)->first();
     }
@@ -373,20 +388,20 @@ class TsUnitController extends Controller
     }
 
     /** mscategory.categoryid (the code) of a category found by Type and name (the name stays saved too); null when blank or unknown. */
-    private function categoryIdByName(string $type, ?string $name): ?string
+    protected function categoryIdByName(string $type, ?string $name): ?string
     {
         $name = trim((string) $name);
 
         return $name === '' ? null : ($this->db()->table('mscategory')->where('type', $type)->where('name', $name)->value('categoryid') ?: null);
     }
 
-    private function blank($v)
+    protected function blank($v)
     {
         return ($v === '' || $v === null) ? null : $v;
     }
 
     /** What the user edits (also on create). */
-    private function editColumns(array $data): array
+    protected function editColumns(array $data): array
     {
         return [
             'floorname' => $this->blank(trim((string) ($data['floorname'] ?? ''))),
@@ -399,7 +414,7 @@ class TsUnitController extends Controller
     }
 
     /** What comes from IFCA / the mall (create only). */
-    private function ifcaColumns(array $data): array
+    protected function ifcaColumns(array $data): array
     {
         $m = $data['_mall'];
         $lot = $data['_lot'];
@@ -433,7 +448,7 @@ class TsUnitController extends Controller
         ];
     }
 
-    private function detailColumns(array $data): array
+    protected function detailColumns(array $data): array
     {
         $out = [];
         foreach (array_keys(self::DETAIL) as $c) {
@@ -446,7 +461,7 @@ class TsUnitController extends Controller
     }
 
     /** Flat map of the tracked fields of a unit and its details (for the diff and the snapshot). */
-    private function tracked($unit, $detail): array
+    protected function tracked($unit, $detail): array
     {
         $out = [];
         foreach (['siteid', 'floorcode', 'floorname', 'propertycd', 'unitcode', 'unitname', 'unittype', 'unitsize', 'pos_x', 'pos_y', 'tenantid', 'unitstatus'] as $c) {
@@ -459,7 +474,7 @@ class TsUnitController extends Controller
         return array_map(fn ($v) => $v === null ? null : (string) (is_numeric($v) ? (float) $v + 0 : $v), $out);
     }
 
-    private function history(string $unitId, string $action, ?array $changes, array $snapshot): void
+    protected function history(string $unitId, string $action, ?array $changes, array $snapshot): void
     {
         $this->db()->table('trunithistory')->insert([
             'unitid' => $unitId, 'action' => $action,

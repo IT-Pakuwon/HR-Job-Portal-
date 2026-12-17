@@ -65,6 +65,7 @@ class TsTenantBlastController extends Controller
             'types'          => $types,
             'active_tenants' => $activeTenants,
             'from'           => config('mail.blast_from'),
+            'sender'         => $this->sender(),
             'from_domains'   => $this->fromDomains(),
         ]);
     }
@@ -78,10 +79,10 @@ class TsTenantBlastController extends Controller
         $blasts = DB::connection('mysql5')->table('trtenantblast as b')
             ->join('trtenantblastrecipient as r', 'r.blastid', '=', 'b.id')
             ->when(! Auth::user()->isPrimaryAdmin(), fn ($q) => $q->where('b.created_user', Auth::user()->username))
-            ->groupBy('b.id', 'b.subject', 'b.from_name', 'b.from_email', 'b.scope', 'b.types', 'b.created_user', 'b.created_datetime')
+            ->groupBy('b.id', 'b.subject', 'b.body', 'b.from_name', 'b.from_email', 'b.scope', 'b.types', 'b.created_user', 'b.created_datetime')
             ->orderByDesc('b.id')
             ->limit(30)
-            ->selectRaw("b.id, b.subject, b.from_name, b.from_email, b.scope, b.types, b.created_user, b.created_datetime, count(*) as total,
+            ->selectRaw("b.id, b.subject, b.body, b.from_name, b.from_email, b.scope, b.types, b.created_user, b.created_datetime, count(*) as total,
                 sum(r.status = 'S') as sent, sum(r.status = 'F') as failed, sum(r.status = 'P') as pending")
             ->get();
 
@@ -313,6 +314,20 @@ class TsTenantBlastController extends Controller
     private function abortUnlessMailReady(): void
     {
         abort_unless(config('mail.mailers.blast.host'), 422, 'The Email Blast mail server is not set up (BLAST_MAIL_HOST).');
+    }
+
+    /** The default sender: the signed-in user. The mail server only sends for its own domains, so another address falls back to the standard one. */
+    private function sender(): array
+    {
+        $user = Auth::user();
+        $standard = config('mail.blast_from');
+        $email = trim((string) ($user->email ?? ''));
+        $ok = filter_var($email, FILTER_VALIDATE_EMAIL) && in_array(mb_strtolower(Str::afterLast($email, '@')), $this->fromDomains(), true);
+
+        return [
+            'name'    => trim((string) ($user->name ?? '')) ?: ($standard['name'] ?? ''),
+            'address' => $ok ? $email : ($standard['address'] ?? ''),
+        ];
     }
 
     /** Sender, subject and body, the body reduced to plain formatting. */

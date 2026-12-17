@@ -38,8 +38,7 @@ class ApprovalDashboardController extends Controller
         'SIMKB' => ['trsimkb', 'simkbnbr', '/tenant-support/simkb', 'requestname', 'workdescription'],
         'SIA' => ['trsia', 'sianbr', '/tenant-support/sia', 'requestpenanggungjawab', 'eventtype'],
         'SIKFO' => ['trsikfo', 'siknbr', '/tenant-support/sikfo', 'requestname', 'workdescription'],
-        'SIMBFO' => ['trsimbfo', 'simkbnbr', '/tenant-support/simbfo', 'requestname', 'workdescription'],
-        'SIKBFO' => ['trsikbfo', 'simkbnbr', '/tenant-support/sikbfo', 'requestname', 'workdescription'],
+        'SIMKBFO' => ['trsimkbfo', 'simkbnbr', '/tenant-support/simkbfo', 'requestname', 'workdescription'],
     ];
 
     // screen url of a list row => [connection, table] that holds its creation time (the list views carry none)

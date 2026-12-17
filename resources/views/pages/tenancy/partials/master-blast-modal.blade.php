@@ -40,11 +40,11 @@
                         <div class="grid gap-4 md:grid-cols-2">
                             <div>
                                 <label class="mb-1.5 block">From name <span class="text-red-500">*</span></label>
-                                <input type="text" id="blastFromName" maxlength="100" placeholder="e.g. Tenant Relation Gandaria City" class="w-full">
+                                <input type="text" id="blastFromName" maxlength="100" class="w-full">
                             </div>
                             <div>
                                 <label class="mb-1.5 block">From email <span class="text-red-500">*</span></label>
-                                <input type="email" id="blastFromEmail" maxlength="150" placeholder="e.g. tenant.relation@pakuwon.com" class="w-full">
+                                <input type="email" id="blastFromEmail" maxlength="150" class="w-full">
                             </div>
                             <p id="blastReply" class="-mt-2 text-xs text-gray-400 md:col-span-2"></p>
                         </div>

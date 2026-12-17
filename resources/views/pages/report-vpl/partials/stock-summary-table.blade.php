@@ -1,5 +1,5 @@
 @php
-    $monthEnd  = \Carbon\Carbon::create($year, $month, 1)->endOfMonth();
+    $monthEnd  = $to->copy();
     // Mirrors VplReportController::buildStockSummaryReport() — a period still in progress
     // (or in the future) ages against today, not a month-end that hasn't happened yet.
     $agingAsOf = \Carbon\Carbon::now()->lt($monthEnd) ? \Carbon\Carbon::now() : $monthEnd;
@@ -43,7 +43,7 @@
             <i class="fa-solid fa-building"></i>
             {{ $cpnyid }}
             <span class="text-indigo-300 dark:text-indigo-600">&bull;</span>
-            {{ \Carbon\Carbon::create()->month($month)->format('F') }} {{ $year }}
+            {{ $from->format('d F Y') }} to {{ $to->format('d F Y') }}
             <span class="text-indigo-300 dark:text-indigo-600">&bull;</span>
             Aging as of {{ $agingAsOf->format('j M Y') }}
         </span>

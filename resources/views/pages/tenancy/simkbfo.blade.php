@@ -10,7 +10,7 @@
         ];
     @endphp
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="simbfoPage()">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="simkbfoPage()">
         <div class="mb-3 grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             @foreach ($cards as [$key, $label, $icon, $tone])
                 <x-status-card :key="$key" :label="$label" :icon="$icon" :tone="$tone" />
@@ -21,10 +21,10 @@
 
         <div class="dt-pretty rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
 
-            <x-ts-list-header title="SIMBFO Request" hint="Goods in / out permit requests from tenants and their approval" icon="fa-dolly">
+            <x-ts-list-header title="SIMKBFO Request" hint="Goods in / out permit requests from tenants and their approval" icon="fa-dolly">
                 <x-ts-all-list />
                 <x-ts-filter icon="fa-calendar" class="w-40">
-                    <select x-model="f.year" @change="reload()" class="ts-s2" title="SIMBFO year">
+                    <select x-model="f.year" @change="reload()" class="ts-s2" title="SIMKBFO year">
                         <option value="">All Years</option>
                         @foreach ($years as $y)<option value="{{ $y }}" @selected($y == now()->year)>{{ $y }}</option>@endforeach
                     </select>
@@ -38,10 +38,10 @@
             </x-ts-list-header>
 
             <div class="relative overflow-x-auto" x-ignore>
-                <table id="simbfoTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
+                <table id="simkbfoTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm" style="width:100%">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
-                            <th class="px-4 py-3 text-left font-medium">SIMBFO No</th>
+                            <th class="px-4 py-3 text-left font-medium">SIMKBFO No</th>
                             <th class="px-4 py-3 text-left font-medium">Date</th>
                             <th class="px-4 py-3 text-left font-medium">Site</th>
                             <th class="px-4 py-3 text-left font-medium">Tenant</th>
@@ -73,12 +73,12 @@
                             <div class="flex min-w-0 items-center gap-3">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"><i class="fa-solid fa-dolly"></i></span>
                                 <div class="min-w-0">
-                                <h2 class="text-base! font-bold tracking-tight text-gray-800 dark:text-white" x-text="'SIMBFO — ' + detail.data.simkbnbr"></h2>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">SIMBFO information &amp; approval workflow.</p>
+                                <h2 class="text-base! font-bold tracking-tight text-gray-800 dark:text-white" x-text="'SIMKBFO — ' + detail.data.simkbnbr"></h2>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">SIMKBFO information &amp; approval workflow.</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                {{-- Two PDFs per SIMBFO: the permit (Surat Ijin Masuk Barang) and the document detail --}}
+                                {{-- Two PDFs per SIMKBFO: the permit (Surat Ijin Masuk Barang) and the document detail --}}
                                 <div class="relative" x-data="{ pdfMenu: false }" @click.outside="pdfMenu = false" @keydown.escape.stop="pdfMenu = false">
                                     <button type="button" @click="pdfMenu = !pdfMenu" title="Print PDF"
                                         class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white">
@@ -87,7 +87,7 @@
                                     <div x-show="pdfMenu" x-cloak x-transition class="absolute right-0 top-12 z-40 w-64 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-[#0f172a]">
                                         <a :href="permitUrl()" target="_blank" @click="pdfMenu = false" class="flex items-start gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5">
                                             <i class="fa-solid fa-file-signature mt-0.5 text-blue-600"></i>
-                                            <span><span class="block text-sm font-semibold text-slate-700 dark:text-slate-200">SIMBFO Permit</span><span class="block text-xs text-slate-400">Surat Ijin Masuk Barang with signatures &amp; QR</span></span>
+                                            <span><span class="block text-sm font-semibold text-slate-700 dark:text-slate-200">SIMKBFO Permit</span><span class="block text-xs text-slate-400">Surat Ijin Masuk Barang with signatures &amp; QR</span></span>
                                         </a>
                                         <a :href="printUrl()" target="_blank" @click="pdfMenu = false" class="flex items-start gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5">
                                             <i class="fa-solid fa-file-lines mt-0.5 text-slate-500"></i>
@@ -95,7 +95,7 @@
                                         </a>
                                     </div>
                                 </div>
-                                <button type="button" @click="copyLink()" title="Copy link to this SIMBFO"
+                                <button type="button" @click="copyLink()" title="Copy link to this SIMKBFO"
                                     class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white">
                                     <i class="fa-solid fa-link text-base"></i>
                                 </button>
@@ -221,7 +221,7 @@
                                     </div>
                                 </template>
 
-                                {{-- Extend approval: the approver whose turn it is adds a sub-level approver (SIMBFO On Progress) --}}
+                                {{-- Extend approval: the approver whose turn it is adds a sub-level approver (SIMKBFO On Progress) --}}
                                 <div x-show="detail.can.extend">
                                     <button type="button" @click="startAddApprover()" class="h-10 w-full rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"><i class="fa-solid fa-user-plus mr-1"></i> Extend Approval</button>
                                 </div>
@@ -295,7 +295,7 @@
                                 </template>
                             </div>
                             <div class="relative flex items-end gap-2 border-t border-slate-200 p-3 dark:border-white/10">
-                                {{-- @mention picker: creator + approvers of this SIMBFO --}}
+                                {{-- @mention picker: creator + approvers of this SIMKBFO --}}
                                 <div x-show="mention.open && mentionList().length" x-cloak
                                     class="absolute bottom-full left-3 right-3 mb-1 max-h-48 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-[#0f172a]">
                                     <template x-for="(p, i) in mentionList()" :key="p.username">
@@ -329,7 +329,7 @@
     </div>
 
     <script>
-        function simbfoPage() {
+        function simkbfoPage() {
             const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const fmt = d => d ? String(d).substring(0, 10) : '-';
             const badgeCls = { C: 'bg-emerald-50 text-emerald-700', P: 'bg-amber-50 text-amber-700', R: 'bg-rose-50 text-rose-700', H: 'bg-blue-50 text-blue-700', X: 'bg-gray-100 text-gray-600' };
@@ -345,7 +345,7 @@
 
                 init() {
                     const self = this;
-                    dt = $('#simbfoTable').DataTable({
+                    dt = $('#simkbfoTable').DataTable({
                         serverSide: true,
                         processing: true,
                         searchDelay: 400,
@@ -367,7 +367,7 @@
                                 page: d.length > 0 ? Math.floor(d.start / d.length) + 1 : 1,
                                 per_page: d.length,
                             });
-                            fetch(`{{ route('tenantsupport.simbfo.data') }}?${p}`, { headers: { Accept: 'application/json' } })
+                            fetch(`{{ route('tenantsupport.simkbfo.data') }}?${p}`, { headers: { Accept: 'application/json' } })
                                 .then(r => r.json())
                                 .then(j => {
                                     self.counts = j.counts;
@@ -387,15 +387,15 @@
                             { data: 'status', render: (v, t, r) => window.listBadge(tones[v] || 'slate', esc(r.status_label), true) },
                         ],
                     });
-                    $('#simbfoTable tbody').on('click', 'tr', function () {
+                    $('#simkbfoTable tbody').on('click', 'tr', function () {
                         if (this.dataset.eid) self.open(this.dataset.eid);
                     });
 
-                    // Deep link (/tenant-support/simbfo/{eid}) opens that SIMBFO; the browser back / forward buttons follow the address.
+                    // Deep link (/tenant-support/simkbfo/{eid}) opens that SIMKBFO; the browser back / forward buttons follow the address.
                     const startEid = @json($openEid ?? null);
                     if (startEid) this.open(startEid, false);
                     window.addEventListener('popstate', () => {
-                        const m = location.pathname.match(/\/tenant-support\/simbfo\/([^\/]+)$/);
+                        const m = location.pathname.match(/\/tenant-support\/simkbfo\/([^\/]+)$/);
                         if (m && !['data', 'export'].includes(m[1])) this.open(m[1], false); else this.closeDetail(false);
                     });
                 },
@@ -404,14 +404,14 @@
                 exportFile(format) {
                     const o = dt.order()[0];
                     const p = new URLSearchParams({ ...this.f, search: dt.search(), sort: o ? cols[o[0]] : '', dir: o ? o[1] : 'desc', format });
-                    window.location = `{{ route('tenantsupport.simbfo.export') }}?${p}`;
+                    window.location = `{{ route('tenantsupport.simkbfo.export') }}?${p}`;
                 },
-                // Every SIMBFO has its own link: /tenant-support/simbfo/{eid}. Opening a popup moves the address bar there; closing goes back to the list.
-                listUrl: `{{ url('/tenant-support/simbfo') }}`,
+                // Every SIMKBFO has its own link: /tenant-support/simkbfo/{eid}. Opening a popup moves the address bar there; closing goes back to the list.
+                listUrl: `{{ url('/tenant-support/simkbfo') }}`,
                 async open(eid, push = true) {
                     const r = await fetch(`${this.listUrl}/${eid}`, { headers: { Accept: 'application/json' } });
                     if (!r.ok) {
-                        window.toastr?.error('This SIMBFO could not be opened.');
+                        window.toastr?.error('This SIMKBFO could not be opened.');
                         if (location.pathname !== new URL(this.listUrl).pathname) history.replaceState({}, '', this.listUrl);
                         return;
                     }
@@ -427,11 +427,11 @@
                     try { await navigator.clipboard.writeText(`${this.listUrl}/${this.eid}`); window.toastr?.success('Link copied.'); }
                     catch (e) { window.prompt('Copy this link:', `${this.listUrl}/${this.eid}`); }
                 },
-                printUrl() { return `{{ url('/tenant-support/simbfo') }}/${this.eid}/print`; },
-                permitUrl() { return `{{ url('/tenant-support/simbfo') }}/${this.eid}/permit`; },
+                printUrl() { return `{{ url('/tenant-support/simkbfo') }}/${this.eid}/print`; },
+                permitUrl() { return `{{ url('/tenant-support/simkbfo') }}/${this.eid}/permit`; },
                 async post(path, body) {
                     const isForm = body instanceof FormData;
-                    const r = await fetch(`{{ url('/tenant-support/simbfo') }}/${this.eid}/${path}`, {
+                    const r = await fetch(`{{ url('/tenant-support/simkbfo') }}/${this.eid}/${path}`, {
                         method: 'POST',
                         headers: { Accept: 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', ...(isForm ? {} : { 'Content-Type': 'application/json' }) },
                         body: isForm ? body : JSON.stringify(body),
@@ -443,7 +443,7 @@
                 // Approve / Revise / Reject use the same SweetAlert popups as the voucher modules.
                 async startAction(mode) {
                     const cfg = {
-                        A: { title: 'Approve Document?', text: 'Are you sure you want to approve this SIMBFO?', confirm: 'Yes, Approve', color: '#10b981', done: 'Document approved!' },
+                        A: { title: 'Approve Document?', text: 'Are you sure you want to approve this SIMKBFO?', confirm: 'Yes, Approve', color: '#10b981', done: 'Document approved!' },
                         R: { title: 'Reject Document', label: 'Rejection Reason', ph: 'Please explain why you are rejecting this document...', confirm: 'Reject', color: '#ef4444', msg: 'Please provide a reason for rejection.', done: 'Document rejected.' },
                         D: { title: 'Request Revision', label: 'Revision Notes', ph: 'Please provide feedback for the requester to revise...', confirm: 'Request Revision', color: '#f59e0b', msg: 'Please provide revision notes.', done: 'Revision requested.' },
                     }[mode];
@@ -470,7 +470,7 @@
                 async startAddApprover() {
                     let users = [];
                     try {
-                        const r = await fetch(`{{ url('/tenant-support/simbfo') }}/${this.eid}/approver-options`, { headers: { Accept: 'application/json' } });
+                        const r = await fetch(`{{ url('/tenant-support/simkbfo') }}/${this.eid}/approver-options`, { headers: { Accept: 'application/json' } });
                         if (!r.ok) throw new Error();
                         users = (await r.json()).data;
                     } catch (e) { window.toastr?.error('Could not load the approver list.'); return; }
@@ -489,7 +489,7 @@
                     let picked = null, lastDept = null;
                     const rows = users.map(u => {
                         const head = (u.department || 'No department') !== lastDept
-                            ? `<div class="apv-grp" data-grp>${esc(u.department || 'No department')}${u.same_dept ? '<span>Same department as this SIMBFO</span>' : ''}</div>` : '';
+                            ? `<div class="apv-grp" data-grp>${esc(u.department || 'No department')}${u.same_dept ? '<span>Same department as this SIMKBFO</span>' : ''}</div>` : '';
                         lastDept = u.department || 'No department';
                         return head + `<button type="button" class="apv-item" data-user="${esc(u.username)}" data-name="${esc(u.name)}" data-dept="${esc(u.department || '')}"
                                 data-s="${esc((u.name + ' ' + u.username + ' ' + (u.department || '')).toLowerCase())}">
@@ -597,7 +597,7 @@
                     this.mention.open = false;
                     this.$nextTick(() => { const pos = this.mention.start + p.username.length + 2; el.focus(); el.setSelectionRange(pos, pos); });
                 },
-                // escape first, then highlight only real @mentions of this SIMBFO's people
+                // escape first, then highlight only real @mentions of this SIMKBFO's people
                 msgHtml(text) {
                     const known = new Set((this.detail?.mentionable || []).map(p => p.username.toLowerCase()));
                     return esc(text).replace(/@([\w.]+)/g, (all, u) => known.has(u.toLowerCase())
@@ -685,11 +685,11 @@
                 },
                 banner(s) {
                     return {
-                        P: { cls: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30', icon: 'fa-circle-info', text: 'Waiting for approval. This SIMBFO is under review.' },
-                        C: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30', icon: 'fa-circle-check', text: 'Completed. This SIMBFO has been approved.' },
-                        R: { cls: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30', icon: 'fa-circle-xmark', text: 'Rejected. This SIMBFO has been rejected.' },
-                        H: { cls: 'bg-yellow-50 text-yellow-800 border-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:border-yellow-500/30', icon: 'fa-triangle-exclamation', text: 'On Hold. This SIMBFO requires revision.' },
-                        X: { cls: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-white/5 dark:text-slate-400 dark:border-white/10', icon: 'fa-ban', text: 'Cancelled. This SIMBFO has been cancelled.' },
+                        P: { cls: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30', icon: 'fa-circle-info', text: 'Waiting for approval. This SIMKBFO is under review.' },
+                        C: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30', icon: 'fa-circle-check', text: 'Completed. This SIMKBFO has been approved.' },
+                        R: { cls: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30', icon: 'fa-circle-xmark', text: 'Rejected. This SIMKBFO has been rejected.' },
+                        H: { cls: 'bg-yellow-50 text-yellow-800 border-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:border-yellow-500/30', icon: 'fa-triangle-exclamation', text: 'On Hold. This SIMKBFO requires revision.' },
+                        X: { cls: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-white/5 dark:text-slate-400 dark:border-white/10', icon: 'fa-ban', text: 'Cancelled. This SIMKBFO has been cancelled.' },
                     }[s] || null;
                 },
             };

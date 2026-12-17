@@ -36,9 +36,9 @@ class TsTenant extends Model
     ];
 
     protected $fillable = [
-        'tenantid', 'storename', 'tenantcompanyid', 'siteid', 'cpny_id', 'unitid', 'locationid', 'floorid', 'unit', 'picname', 'picphone', 'picemail', 'status',
+        'tenantid', 'storename', 'tenantcompanyid', 'siteid', 'cpny_id', 'unitid', 'locationid', 'floorid', 'unit', 'picname', 'picphone', 'picemail', 'trpicname', 'trpicphone', 'trpicemail', 'status',
         'unittype', 'unittype_categoryid', 'tenanttype', 'tenanttype_categoryid', 'perusahaan_alamat', 'lessee_name', 'lessee_phone', 'lessee_email', 'lessee_contact', 'typestatus', 'brandorigin', 'brandtype', 'perusahaan',
-        'is_warned', 'warning_reason', 'allow_sik', 'allow_sia', 'allow_simkb_in', 'allow_simkb_out', 'allow_simkb_inout',
+        'is_warned', 'warning_reason', 'allow_sik', 'allow_sia', 'allow_simkb_in', 'allow_simkb_out', 'allow_simkb_inout', 'allow_sikfo', 'allow_simbfo', 'allow_sikbfo',
         'created_user', 'created_datetime', 'lastupdate_user', 'lastupdate_datetime',
     ];
 

@@ -10,7 +10,7 @@
                 @csrf
                 <input type="hidden" name="_method" value="PUT">
 
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div>
                         <label class="block text-gray-700 dark:text-gray-300">Company</label>
                         <select name="cpnyid" class="select2 w-full rounded-lg border p-3">

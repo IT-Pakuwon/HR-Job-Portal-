@@ -968,3 +968,11 @@ html:root {
     color: var(--color-gray-100) !important;
     box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
 }
+/* iPhone / iPad zooms the whole page when a focused field has text under 16px */
+@media (max-width: 640px) {
+    @supports (-webkit-touch-callout: none) {
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+        select,
+        textarea { font-size: max(16px, 1em) !important; }
+    }
+}

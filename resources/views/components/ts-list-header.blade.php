@@ -15,6 +15,6 @@
     </div>
 
     @if (trim($slot) !== '')
-        <div class="flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch max-sm:*:w-full!">{{ $slot }}</div>
+        <div class="flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch max-sm:*:w-full! max-sm:*:justify-center max-sm:[&>*>button]:w-full max-sm:[&>*>button]:justify-center">{{ $slot }}</div>
     @endif
 </div>

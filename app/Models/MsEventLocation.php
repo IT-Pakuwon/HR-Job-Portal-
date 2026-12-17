@@ -17,6 +17,7 @@ class MsEventLocation extends Model
         'event_total_area',
         'event_department_id',
         'status',
+        'sort_order',
         'created_by',
         'updated_by',
         'deleted_by',

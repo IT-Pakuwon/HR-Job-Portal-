@@ -136,8 +136,61 @@ class TsTenantEventController extends Controller
                 'created_at'  => substr((string) $e->created_datetime, 0, 16),
                 'updated_by'  => $e->lastupdate_user ? ($names[$e->lastupdate_user] ?? $e->lastupdate_user) : null,
                 'updated_at'  => $e->lastupdate_datetime ? substr((string) $e->lastupdate_datetime, 0, 16) : null,
-            ])->values(),
+            ])->concat($this->finishedFitOut($request, $range, $site, $sites))->values(),
         ]);
+    }
+
+    /**
+     * "Finished Fit Out": the Target End of the Fit Out schedule on Master Tenant, shown on the calendar the day it falls.
+     * Read-only: it follows the tenant's current lease, so it is changed in Master Tenant only.
+     */
+    private function finishedFitOut(Request $request, array $range, string $site, $siteNames)
+    {
+        $siteIds = \App\Support\TenantRelationScope::adminMyList()
+            ? \App\Support\TenantRelationScope::companySiteIds()
+            : \App\Support\TenantRelationScope::siteIds();
+
+        $rows = DB::connection('mysql5')->table('mstenantlease as l')
+            ->join('mstenant as t', 't.tenantid', '=', 'l.tenantid')
+            ->where('l.is_current', 1)->where('l.status', 'A')->where('t.status', 'A')
+            ->whereNotNull('l.project_end')
+            ->where('l.project_end', '>=', $range['start'])->where('l.project_end', '<', $range['end'])
+            ->when($siteIds !== null, fn ($q) => $q->whereIn('t.siteid', $siteIds))
+            ->when($site !== '', fn ($q) => $q->where('t.siteid', $site))
+            ->when($request->filled('tenantid'), fn ($q) => $q->where('t.tenantid', $request->tenantid))
+            ->orderBy('l.project_end')
+            ->get(['t.id', 't.tenantid', 't.storename', 't.unitid', 't.siteid', 'l.project_end']);
+
+        $tenants = TsTenant::query()->whereIn('tenantid', $rows->pluck('tenantid'))->get(['id', 'tenantid', 'storename', 'unitid', 'siteid'])->keyBy('tenantid');
+        TsTenant::primeUnits($tenants);
+
+        return $rows->map(function ($r) use ($tenants, $siteNames) {
+            $date = substr((string) $r->project_end, 0, 10);
+            $unit = $tenants[$r->tenantid]->unit ?? null;
+
+            return [
+                'eid'         => 'fo-' . $r->tenantid,
+                'title'       => 'Finished Fit Out',
+                'categoryid'  => 0,
+                'date_mode'   => 'R',
+                'start_date'  => $date,
+                'end_date'    => $date,
+                'dates'       => [],
+                'location'    => '',
+                'color'       => '#0f766e',
+                'tenantid'    => (string) $r->tenantid,
+                'all_tenants' => false,
+                'tenant_name' => (string) $r->storename,
+                'tenant_info' => implode(' · ', array_filter([$unit ? 'Unit ' . $unit : null, $siteNames[$r->siteid] ?? $r->siteid])),
+                'tenant'      => (string) $r->storename,
+                'description' => 'Target End of the Fit Out schedule on Master Tenant. Change it there; it cannot be changed here.',
+                'can_edit'    => false,
+                'created_by'  => 'Master Tenant',
+                'created_at'  => $date,
+                'updated_by'  => null,
+                'updated_at'  => null,
+            ];
+        });
     }
 
     /** @return array{0: array, 1: string[]}  [event columns, chosen days of a "specific dates" event] */

@@ -20,6 +20,10 @@
         <x-ts-filter icon="fa-toggle-on" class="w-40">
             <x-ts-pick model="f.active" options="activeOpts()" placeholder="'Status'" change="load()" :padded="true" />
         </x-ts-filter>
+        @if (auth()->user()?->hasRole('ACCESSFITOUTADMIN') || auth()->user()?->isPrimaryAdmin())
+        <button type="button" @click="downloadTemplate()" class="{{ $uBtn }}"><i class="fa-solid fa-file-excel text-xs"></i>Template</button>
+        <a href="{{ route('tenantsupport.unitimport') }}" class="{{ $uBtn }}"><i class="fa-solid fa-file-import text-xs"></i>Import</a>
+        @endif
         <button type="button" @click="openAdd()" class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500">
             <i class="fa-solid fa-plus mr-2 text-xs"></i>Add Unit
         </button>
@@ -208,6 +212,15 @@
                             </div>
                         </template>
                     </div>
+                    <h4 class="mb-3 mt-6 border-t border-dashed border-gray-200 pt-5 text-xs font-bold uppercase tracking-wide text-gray-600 dark:border-white/10">Civil facilities inside the unit (Fasilitas Civil di dalam unit)</h4>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <template x-for="d in civilFields" :key="d.k">
+                            <div>
+                                <label class="{{ $uLabel }}" x-text="d.l"></label>
+                                <x-ts-pick model="f2.detail[d.k]" options="strOpts(civilChoices(d.k))" placeholder="'Select'" :clear="true" disabled="m.mode === 'view'" />
+                            </div>
+                        </template>
+                    </div>
                 </section>
 
                 {{-- 4. documents --}}
@@ -309,11 +322,11 @@
         };
         const STATUS_LABEL = { VACANT: 'Vacant', FITOUT: 'Under Fit Out', OPERATIONAL: 'Operational', PULLOUT: 'Pull Out', RENOVASI: 'Renovasi', FUTURE: 'Future Tenant' };
         const DOT = { VACANT: '#64748b', FITOUT: '#eab308', OPERATIONAL: '#16a34a', PULLOUT: '#ec4899', RENOVASI: '#f97316', FUTURE: '#3b82f6' };
-        const emptyDetail = () => ({ electric_watt: '', cable_tufur: '', dirty_water_points: '', dirty_water_inch: '', clean_water_inch: '', gas_inch: '', exhaust_cfm: '', fresh_air_cfm: '', sprinkler_points: '', smoke_detector_points: '', heat_detector_points: '', hydrant_box_units: '', phone_cable_lines: '', ac_type: '', ac_count: '' });
+        const emptyDetail = () => ({ electric_watt: '', cable_tufur: '', dirty_water_points: '', dirty_water_inch: '', clean_water_inch: '', gas_inch: '', exhaust_cfm: '', fresh_air_cfm: '', sprinkler_points: '', smoke_detector_points: '', heat_detector_points: '', hydrant_box_units: '', phone_cable_lines: '', ac_type: '', ac_count: '', civil_floor: '', civil_column: '', civil_wall: '', civil_ceiling: '', civil_facade: '', civil_door: '' });
         const emptyForm = () => ({ ms_site_id: '', floorcode: '', floorname: '', unitcode: '', unitname: '', unittype: '', unitsize: '', pos_x: '', pos_y: '', detail: emptyDetail() });
 
         return {
-            opts: { malls: [], floors: {}, types: [], acTypes: [], statuses: {} },
+            opts: { malls: [], floors: {}, types: [], acTypes: [], civil: {}, statuses: {} },
             dt: null, loaded: false,
             f: { site: '', floor: '', status: '', active: 'A', q: '' },
             f2: emptyForm(),
@@ -340,6 +353,8 @@
 
             /** The options, plus the unit's current type when it is no longer in the list. */
             typeChoices() { const t = this.opts.types || []; return this.f2.unittype && !t.includes(this.f2.unittype) ? [...t, this.f2.unittype] : t; },
+            civilFields: [{ k: 'civil_floor', l: 'Lantai' }, { k: 'civil_column', l: 'Kolom' }, { k: 'civil_wall', l: 'Dinding' }, { k: 'civil_ceiling', l: 'Ceiling' }, { k: 'civil_facade', l: 'Fasad' }, { k: 'civil_door', l: 'Pintu' }],
+            civilChoices(k) { const t = (this.opts.civil || {})[k] || [], c = this.f2.detail[k]; return c && !t.includes(c) ? [...t, c] : t; },
             acChoices() { const t = this.opts.acTypes || [], c = this.f2.detail.ac_type; return c && !t.includes(c) ? [...t, c] : t; },
             mallName() { const x = (this.opts.malls || []).find(m => String(m.id) === String(this.f2.ms_site_id)); return x ? x.name : ''; },
             mallOpts() { return (this.opts.malls || []).map(m => ({ v: m.id, l: m.name })); },
@@ -371,6 +386,11 @@
                 if (vu && this.activeTab === 'unit') this.openView(vu);
             },
 
+            // the listed units (same filters and search) as the import template
+            downloadTemplate() {
+                const q = new URLSearchParams({ site_id: this.f.site, floor: this.f.floor, unitstatus: this.f.status, active: this.f.active, q: this.dt ? this.dt.search() : '' });
+                window.location = @json(route('tenantsupport.unitimport.export')) + '?' + q.toString();
+            },
             load() { if (this.dt) this.dt.ajax.reload(null, true); },
             reloadKeep() { if (this.dt) this.dt.ajax.reload(null, false); },
 
