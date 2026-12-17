@@ -100,8 +100,8 @@
                         <th>PostDate</th>
                         <th>Product ID</th>
                         <th>Expired Date</th>
-                        <th>Product Name</th>
                         <th>Tenant Name</th>
+                        <th>Product Name</th>
                         <th>Qty</th>
                         <th>Reference Refnbr</th>
                         <th>Purpose</th>
@@ -184,8 +184,8 @@
                     { data: 'post_date', name: 'post_date' },
                     { data: 'product_id', name: 'l.product_id' },
                     { data: 'expired_date_fmt', name: 'expired_date_fmt' },
+                    { data: 'tenant_name', name: 'tenant_name', defaultContent: '-' },
                     { data: 'product_name', name: 'p.product_name', defaultContent: '-' },
-                    { data: 'product_source_tenant', name: 'p.product_source_tenant', defaultContent: '-' },
                     { data: 'qty', name: 'l.qty', searchable: false, className: 'text-right' },
                     { data: 'reference_refnbr', name: 'reference_refnbr' },
                     { data: 'purpose_id', name: 'purpose_id' },

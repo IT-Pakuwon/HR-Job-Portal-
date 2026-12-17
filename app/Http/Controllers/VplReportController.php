@@ -156,6 +156,9 @@ class VplReportController extends Controller
     /** DataTables per-column Type filter (exact match, see inOutData()). */
     private const LEDGER_TYPE_OPTIONS = ['Receive', 'Transfer In', 'Transfer Out', 'Usage', 'Return'];
 
+    /** "Nama PT - Tenant" from Master Product; an empty (or "-") part is left out. */
+    private const TENANT_NAME_SQL = "concat_ws(' - ', NULLIF(NULLIF(TRIM(p.product_source_company), ''), '-'), NULLIF(NULLIF(TRIM(p.product_source_tenant), ''), '-'))";
+
     /** Shared select list/joins for the ledger browser, scoped to one company+period — used by both the DataTable and the Excel export. */
     private function ledgerBaseQuery(string $cpnyid, Carbon $from, Carbon $to)
     {
@@ -177,7 +180,7 @@ class VplReportController extends Controller
                 'l.product_id',
                 DB::raw("COALESCE(to_char(l.expired_date, 'FMDD Mon YYYY'), 'No Expired') as expired_date_fmt"),
                 'p.product_name',
-                'p.product_source_tenant',
+                DB::raw(self::TENANT_NAME_SQL.' as tenant_name'),
                 'l.qty',
                 DB::raw("COALESCE(l.reference_refnbr, '-') as reference_refnbr"),
                 DB::raw("COALESCE(l.purpose_id, '-') as purpose_id"),
@@ -286,6 +289,10 @@ class VplReportController extends Controller
             // above that's a DB::raw()/COALESCE() alias needs an explicit filterColumn()
             // pointing back at the real expression — Yajra's default per-column search
             // would otherwise emit "WHERE create_date LIKE ?" and 500.
+            ->filterColumn('tenant_name', function ($q, $keyword) {
+                $q->whereRaw(self::TENANT_NAME_SQL.' ILIKE ?', ['%'.$keyword.'%']);
+            })
+            ->orderColumn('tenant_name', self::TENANT_NAME_SQL.' $1')
             ->filterColumn('create_date', function ($q, $keyword) {
                 $q->whereRaw("to_char(l.created_at, 'FMDD Mon YYYY HH24:MI') LIKE ?", ['%'.$keyword.'%']);
             })
@@ -325,8 +332,8 @@ class VplReportController extends Controller
                 $r->post_date,
                 $r->product_id,
                 $r->expired_date_fmt,
+                $r->tenant_name,
                 $r->product_name,
-                $r->product_source_tenant,
                 (float) $r->qty,
                 $r->reference_refnbr,
                 $r->purpose_id,

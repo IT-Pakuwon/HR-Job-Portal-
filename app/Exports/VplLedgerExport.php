@@ -21,7 +21,7 @@ class VplLedgerExport implements FromCollection, WithHeadings, WithEvents
     {
         return [
             'Ref No', 'CreateDate', 'CpnyID', 'Type', 'PostDate',
-            'Product ID', 'Expired Date', 'Product Name', 'Tenant Name', 'Qty',
+            'Product ID', 'Expired Date', 'Tenant Name', 'Product Name', 'Qty',
             'Reference Refnbr', 'Purpose', 'Warehouse',
         ];
     }
