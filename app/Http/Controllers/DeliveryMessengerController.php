@@ -9,10 +9,95 @@ use Illuminate\Http\Request;
 
 class DeliveryMessengerController extends Controller
 {
+    public function listing(Request $request)
+    {
+        $input = $request->validate(['search' => 'nullable|string|max:100']);
+        $rows = TrDeliveryRequest::whereNull('deleted_at')->when($input['search'] ?? null, fn ($q, $search) => $q->where(fn ($w) => $w->where('deliveryreqid', 'ilike', '%'.$search.'%')->orWhere('user_peminta', 'ilike', '%'.$search.'%')->orWhere('deliveryreq_descr', 'ilike', '%'.$search.'%')))->orderByDesc('deliveryreqdate')->orderByDesc('id')->paginate(15);
+        $categories = MsDeliveryCategory::whereIn('deliveryreq_categoryid', $rows->pluck('deliveryreq_categoryid')->filter()->unique())->pluck('deliveryreq_category_name', 'deliveryreq_categoryid');
+        $rows->getCollection()->transform(fn ($row) => ['id' => $row->id, 'docid' => $row->deliveryreqid, 'date' => $row->deliveryreqdate?->format('Y-m-d'), 'category' => $categories[$row->deliveryreq_categoryid] ?? $row->deliveryreq_categoryid, 'requester' => $row->user_peminta, 'description' => $row->deliveryreq_descr, 'status' => $row->status]);
+        return response()->json($rows);
+    }
+
+    public function importTemplate()
+    {
+        return response()->streamDownload(function () {
+            $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $sheet = $book->getActiveSheet();
+            $sheet->setTitle('Delivery');
+            $sheet->fromArray([
+                ['tanggal', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'],
+                ['2026-12-17', 'Pengiriman barang kantor', 'Budi Santoso', 'Jl. Contoh No. 10, Jakarta', 'REF-001', 'Mohon diterima oleh bagian umum'],
+                ['2026-12-17', 'Pengiriman dokumen', 'Siti Rahma', 'Jl. Contoh No. 25, Jakarta', 'REF-002', 'Dokumen kontrak'],
+            ]);
+            $sheet->getStyle('A1:G1')->getFont()->setBold(true);
+            foreach (range('A', 'G') as $column) $sheet->getColumnDimension($column)->setAutoSize(true);
+            $sheet->getStyle('A:A')->getNumberFormat()->setFormatCode('@');
+            (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save('php://output');
+            $book->disconnectWorksheets();
+        }, 'template_delivery.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate(['file' => 'required|file|mimes:xlsx,xls|max:5120']);
+        $user = $request->user();
+        try { $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($request->file('file')->getRealPath())->getActiveSheet()->toArray(null, true, true, false); }
+        catch (\Throwable $e) { throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'File tidak dapat dibaca. Gunakan template Excel.']); }
+        $expected = ['tanggal', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'];
+        $legacy = ['tanggal', 'kode_kategori', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'];
+        $header = array_map(fn ($v) => mb_strtolower(trim((string) $v)), array_shift($sheet) ?? []);
+        while (count($header) && end($header) === '') array_pop($header);
+        if ($header !== $expected && $header !== $legacy) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Kolom file tidak sesuai template.']);
+        $rows = [];
+        foreach ($sheet as $i => $row) {
+            if (!array_filter($row, fn ($v) => trim((string) $v) !== '')) continue;
+            if ($header === $expected) array_splice($row, 1, 0, [null]);
+            $row = array_pad($row, 7, null); $date = trim((string) $row[0]);
+            $validDate = \DateTime::createFromFormat('!Y-m-d', $date);
+            if (!$validDate || $validDate->format('Y-m-d') !== $date || !trim((string) $row[3]) || !trim((string) $row[4]) || mb_strlen((string) $row[5]) > 100) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Baris '.($i + 2).' tidak valid. Pastikan tanggal YYYY-MM-DD, penerima dan alamat terisi, serta referensi maksimal 100 karakter.']);
+            $rows[] = $row;
+        }
+        if (!$rows) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'File tidak berisi data.']);
+        if (count($rows) > 1000) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Maksimal 1.000 baris per import.']);
+        if (collect($rows)->map(fn ($row) => trim((string) $row[0]))->unique()->count() !== 1) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Tanggal harus sama untuk seluruh baris dalam satu dokumen.']);
+        $token = bin2hex(random_bytes(24));
+        $request->session()->put('delivery_import', ['token' => $token, 'user' => $user->username, 'rows' => $rows]);
+        return response()->json(['token' => $token, 'rows' => $rows]);
+    }
+
+    public function confirmImport(Request $request)
+    {
+        $request->validate(['token' => 'required|string', 'company' => 'required|string|max:10', 'department' => 'required|string|max:25', 'category' => 'required|string|max:50']);
+        $preview = $request->session()->get('delivery_import');
+        if (!$preview || !hash_equals($preview['token'], $request->token) || $preview['user'] !== $request->user()->username) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Preview tidak tersedia atau sudah digunakan. Silakan unggah ulang file.']);
+        $user = $request->user();
+        if (!\App\Models\Usercpny::where('username', $user->username)->where('cpny_id', $request->company)->exists() || !\App\Models\Userdept::where('username', $user->username)->where('department_id', $request->department)->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['company' => 'Company atau department tidak tersedia untuk akun Anda.']);
+        if (!MsDeliveryCategory::where('status', 'A')->whereNull('deleted_at')->where('deliveryreq_categoryid', $request->category)->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['category' => 'Kategori tidak tersedia atau sudah tidak aktif.']);
+        $lock = \Illuminate\Support\Facades\Cache::lock('delivery-import-'.$preview['token'], 120);
+        if (!$lock->get()) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Import sedang diproses.']);
+        try {
+        if (!\Illuminate\Support\Facades\Cache::add('delivery-import-used-'.$preview['token'], true, now()->addHours(2))) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Preview ini sudah digunakan.']);
+        $request->session()->forget('delivery_import');
+        \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($preview, $user, $request) {
+            $number = 'DLV'.now('Asia/Jakarta')->format('ymdHis').strtoupper(bin2hex(random_bytes(2)));
+            if (TrDeliveryRequest::where('deliveryreqid', $number)->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Nomor dokumen bertabrakan, silakan coba ulang import.']);
+            $identity = ['deliveryreqid' => $number, 'cpny_id' => $request->company, 'department_id' => $request->department, 'user_peminta' => $user->username, 'created_by' => $user->username, 'updated_by' => $user->username, 'status' => 'H'];
+            $first = $preview['rows'][0];
+            TrDeliveryRequest::create($identity + ['deliveryreqdate' => trim((string) $first[0]), 'deliveryreq_categoryid' => $request->category, 'deliveryreq_descr' => $first[2]]);
+            foreach ($preview['rows'] as $index => $row) {
+                $description = collect([$row[2] ?? null, $row[6] ?? null])->filter(fn ($value) => trim((string) $value) !== '')->unique()->implode(' — ');
+                TrDeliveryRequestDetail::create($identity + ['deliveryreqno' => $index + 1, 'deliveryreq_penerima' => trim((string) $row[3]), 'deliveryreq_address' => trim((string) $row[4]), 'deliveryreq_refnbr' => $row[5], 'deliveryreq_descr' => $description ?: null]);
+            }
+        });
+        } catch (\Throwable $e) { if (!($e instanceof \Illuminate\Validation\ValidationException && isset($e->errors()['file']) && $e->errors()['file'][0] === 'Preview ini sudah digunakan.')) { \Illuminate\Support\Facades\Cache::forget('delivery-import-used-'.$preview['token']); $request->session()->put('delivery_import', $preview); } throw $e; } finally { $lock->release(); }
+        return response()->json(['message' => '1 dokumen dengan '.count($preview['rows']).' detail berhasil diimport.']);
+    }
     public function index()
     {
         $categories = MsDeliveryCategory::where('status', 'A')->whereNull('deleted_at')->orderBy('deliveryreq_category_name')->get();
-        return view('pages.delivery-messenger.index', compact('categories'));
+        $companies = \App\Models\Usercpny::where('ms_user_cpny.username', auth()->user()->username)->leftJoin('ms_company', 'ms_user_cpny.cpny_id', '=', 'ms_company.cpny_id')->get(['ms_user_cpny.cpny_id', 'ms_company.cpny_name'])->unique('cpny_id');
+        $departments = \App\Models\Userdept::where('ms_user_dept.username', auth()->user()->username)->leftJoin('ms_department', 'ms_user_dept.department_id', '=', 'ms_department.department_id')->get(['ms_user_dept.department_id', 'ms_department.department_name'])->unique('department_id');
+        return view('pages.delivery-messenger.index', compact('categories', 'companies', 'departments'));
     }
 
     public function setup()
