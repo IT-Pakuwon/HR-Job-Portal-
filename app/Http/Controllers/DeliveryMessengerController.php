@@ -35,11 +35,13 @@ class DeliveryMessengerController extends Controller
     }
     public function listing(Request $request)
     {
-        $input = $request->validate(['search' => 'nullable|string|max:100']);
-        $rows = TrDeliveryRequest::whereNull('deleted_at')->where(fn ($q) => $q->whereNull('status')->orWhere('status', '<>', 'X'))->when($input['search'] ?? null, fn ($q, $search) => $q->where(fn ($w) => $w->where('deliveryreqid', 'ilike', '%'.$search.'%')->orWhere('user_peminta', 'ilike', '%'.$search.'%')->orWhere('deliveryreq_descr', 'ilike', '%'.$search.'%')))->orderByDesc('deliveryreqdate')->orderByDesc('id')->paginate(15);
+        $input = $request->validate(['search' => 'nullable|string|max:100', 'status' => 'nullable|in:H,P,D,R,C']);
+        $base = TrDeliveryRequest::whereNull('deleted_at')->where(fn ($q) => $q->whereNull('status')->orWhere('status', '<>', 'X'))->when($input['search'] ?? null, fn ($q, $search) => $q->where(fn ($w) => $w->where('deliveryreqid', 'ilike', '%'.$search.'%')->orWhere('user_peminta', 'ilike', '%'.$search.'%')->orWhere('deliveryreq_descr', 'ilike', '%'.$search.'%')));
+        $counts = (clone $base)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $rows = (clone $base)->when($input['status'] ?? null, fn ($q, $status) => $q->where('status', $status))->orderByDesc('deliveryreqdate')->orderByDesc('id')->paginate(15);
         $categories = MsDeliveryCategory::whereIn('deliveryreq_categoryid', $rows->pluck('deliveryreq_categoryid')->filter()->unique())->pluck('deliveryreq_category_name', 'deliveryreq_categoryid');
         $rows->getCollection()->transform(fn ($row) => ['id' => \Vinkla\Hashids\Facades\Hashids::encode($row->id), 'docid' => $row->deliveryreqid, 'date' => $row->deliveryreqdate?->format('Y-m-d'), 'category' => $categories[$row->deliveryreq_categoryid] ?? $row->deliveryreq_categoryid, 'requester' => $row->user_peminta, 'description' => $row->deliveryreq_descr, 'status' => $row->status]);
-        return response()->json($rows);
+        return response()->json($rows->toArray() + ['counts' => ['all' => $counts->sum(), 'H' => (int) ($counts['H'] ?? 0), 'P' => (int) ($counts['P'] ?? 0), 'D' => (int) ($counts['D'] ?? 0), 'R' => (int) ($counts['R'] ?? 0), 'C' => (int) ($counts['C'] ?? 0)]]);
     }
 
     public function importTemplate()
@@ -207,7 +209,13 @@ class DeliveryMessengerController extends Controller
         $timeline = \App\Models\TrApproval::where('refnbr', $header->deliveryreqid)->where('aprv_doctype', 'DLV')->orderBy('aprv_leveling')->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter']);
         $headerData = $header->toArray();
         $headerData['id'] = $hash;
-        return response()->json(['header' => $headerData, 'category' => $category, 'details' => $details, 'timeline' => $timeline, 'can_submit' => $header->status === 'H' && $header->created_by === auth()->user()->username, 'can_cancel' => $header->status !== 'X' && $header->created_by === auth()->user()->username]);
+        $canApprove = false;
+        if ($header->status === 'P') {
+            $pending = $timeline->where('status', 'P');
+            $active = $pending->first(fn ($line) => $line->aprv_datebefore !== null) ?: $pending->sortBy(fn ($line) => (float) $line->aprv_leveling)->first();
+            $canApprove = $active && in_array(strtolower(auth()->user()->username), app(ApprovalController::class)->normalizeApproverList($active->aprv_username), true);
+        }
+        return response()->json(['header' => $headerData, 'category' => $category, 'details' => $details, 'timeline' => $timeline, 'can_submit' => in_array($header->status, ['H', 'D'], true) && $header->created_by === auth()->user()->username, 'can_cancel' => $header->status !== 'X' && $header->created_by === auth()->user()->username, 'can_approve' => $canApprove]);
     }
 
     public function cancel(Request $request, string $hash)
@@ -242,7 +250,7 @@ class DeliveryMessengerController extends Controller
             $document = \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($id, $user) {
                 $header = TrDeliveryRequest::whereNull('deleted_at')->whereKey($id)->lockForUpdate()->firstOrFail();
                 abort_unless($header->created_by === $user->username, 403);
-                abort_unless($header->status === 'H', 422, 'Hanya dokumen Draft yang dapat dikirim untuk approval.');
+                abort_unless(in_array($header->status, ['H', 'D'], true), 422, 'Hanya dokumen Draft atau Revise yang dapat dikirim untuk approval.');
                 abort_unless(TrDeliveryRequestDetail::where('deliveryreqid', $header->deliveryreqid)->whereNull('deleted_at')->exists(), 422, 'Detail pengiriman belum tersedia.');
                 app(ApprovalController::class)->generateForDocument($header->deliveryreqid, 'DLV', $header->cpny_id, $header->department_id, $user->username);
                 $header->update(['status' => 'P', 'updated_by' => $user->username]);
@@ -254,5 +262,39 @@ class DeliveryMessengerController extends Controller
             throw $e;
         }
         return response()->json(['message' => 'Delivery '.$document->deliveryreqid.' berhasil dikirim untuk approval.']);
+    }
+
+    public function approvalAction(Request $request, string $hash, string $action)
+    {
+        $data = $request->validate(['comment' => $action === 'approve' ? 'nullable|string|max:2000' : 'required|string|max:2000']);
+        $id = $this->decodeDocumentId($hash);
+        $user = $request->user();
+        $iam = \Illuminate\Support\Facades\DB::connection('pgsql2');
+        $iam->beginTransaction();
+        try {
+            \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($id, $user, $action, $data) {
+                $header = TrDeliveryRequest::whereNull('deleted_at')->whereKey($id)->lockForUpdate()->firstOrFail();
+                abort_unless($header->status === 'P', 422, 'Dokumen tidak sedang menunggu approval.');
+                $approval = app(ApprovalController::class);
+                [$allowed, $current, $message] = $approval->assertUserCanAct($header->deliveryreqid, 'DLV', $action, $user->username);
+                abort_unless($allowed, 403, $message ?: 'Anda bukan approver aktif.');
+                $update = function ($ref, $now) use ($header, $user, $action) {
+                    $header->update(['status' => ['approve' => 'C', 'revise' => 'D', 'reject' => 'R'][$action], 'updated_by' => $user->username, 'updated_at' => $now]);
+                };
+                $result = match ($action) {
+                    'approve' => $approval->approveStep($header->deliveryreqid, 'DLV', $user->username, $user->name ?: $user->username, $update),
+                    'revise' => $approval->reviseStep($header->deliveryreqid, 'DLV', $user->username, $user->name ?: $user->username, $update, true),
+                    'reject' => $approval->rejectStep($header->deliveryreqid, 'DLV', $user->username, $user->name ?: $user->username, $update),
+                    default => abort(404),
+                };
+                abort_unless($result['ok'], 422, $result['message'] ?? 'Approval gagal diproses.');
+                if ($action !== 'approve') \App\Models\TrApproval::whereKey($current->id)->update(['aprv_purpose' => trim($data['comment'])]);
+            });
+            $iam->commit();
+        } catch (\Throwable $e) {
+            if ($iam->transactionLevel()) $iam->rollBack();
+            throw $e;
+        }
+        return response()->json(['message' => 'Approval berhasil diproses.']);
     }
 }

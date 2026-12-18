@@ -342,6 +342,8 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('access:CONTRACTREGISTER,VIEW')->name('contract-register.index');
     Route::get('/contract-register/detail', [\App\Http\Controllers\ContractRegisterController::class, 'detail'])
         ->middleware('access:CONTRACTREGISTER,VIEW')->name('contract-register.detail');
+    Route::get('/contract-register/detail/{tab}', [\App\Http\Controllers\ContractRegisterController::class, 'tabData'])
+        ->middleware('access:CONTRACTREGISTER,VIEW')->name('contract-register.tab-data');
     Route::get('/performance-management/appraisals', function () {
         $roles = \App\Models\SysUserRole::where('username', auth()->user()->username)
             ->where('status', 'A')->pluck('role_id');
@@ -2515,6 +2517,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{hash}/cancel', 'cancel')->name('cancel');
             Route::post('/setup', 'storeCategory')->name('category.store');
         });
+        Route::post('/delivery-messenger/{hash}/approval/{action}', [\App\Http\Controllers\DeliveryMessengerController::class, 'approvalAction'])->whereIn('action', ['approve', 'revise', 'reject'])->middleware('access:DELIVERYMSGR,VIEW')->name('delivery-messenger.approval');
         Route::put('/delivery-messenger/setup/{id}', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategory'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.update');
         Route::patch('/delivery-messenger/setup/{id}/status', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategoryStatus'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.status');
 
