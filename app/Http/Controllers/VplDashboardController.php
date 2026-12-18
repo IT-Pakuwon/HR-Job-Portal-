@@ -22,9 +22,9 @@ abstract class VplDashboardController extends Controller
     private const ACTIVE_SETTLEMENT_STATUSES = ['P', 'D', 'C'];
 
     // Outer alert band for the Expired list (days remaining before expiry).
-    private const EXPIRY_WINDOW_DAYS = 60;
+    private const EXPIRY_WINDOW_DAYS = 90;
 
-    // Inner alert band — batches inside this many days are labelled "H-30" instead of "H-60".
+    // Inner alert band — batches inside this many days are labelled "H-30" instead of "H-90".
     private const EXPIRY_URGENT_DAYS = 30;
 
     protected ApprovalDashboardController $approvalController;
@@ -94,8 +94,9 @@ abstract class VplDashboardController extends Controller
         return MsVplProductDetail::query()
             ->join('ms_vpl_product', 'ms_vpl_product.product_id', '=', 'ms_vpl_product_detail.product_id')
             ->whereIn('ms_vpl_product.product_type', $this->expiryProductTypes())
-            ->where('ms_vpl_product_detail.whs_id', $this->expiryWarehouseId())
+            // ->where('ms_vpl_product_detail.whs_id', $this->expiryWarehouseId())
             ->whereNotNull('ms_vpl_product_detail.expired_date')
+            ->whereDate('ms_vpl_product_detail.expired_date', '<>', '1900-01-01')
             // Physical stock on hand; reserved qty is still stock that will expire.
             ->where('ms_vpl_product_detail.qty_available', '>', 0)
             ->when(!empty($allowedCpny), fn ($q) => $q->whereIn('ms_vpl_product_detail.cpnyid', $allowedCpny))
@@ -116,7 +117,7 @@ abstract class VplDashboardController extends Controller
         return $this->waitingSettlementQuery()->count();
     }
 
-    // Expired/expiring batches (H-60 / H-30) for this dashboard's product_type(s)/warehouse.
+    // Expired/expiring batches (H-90 / H-30) for this dashboard's product types.
     public function expiredJson(Request $request)
     {
         abort_unless($request->ajax(), 404);
@@ -150,7 +151,7 @@ abstract class VplDashboardController extends Controller
                     'whs_id' => $row->whs_id,
                     'qty_pickable' => $row->qty_pickable,
                     'days_left' => $daysLeft,
-                    'bucket' => $daysLeft < 0 ? 'Expired' : ($daysLeft <= self::EXPIRY_URGENT_DAYS ? 'H-30' : 'H-60'),
+                    'bucket' => $daysLeft < 0 ? 'Expired' : ($daysLeft <= self::EXPIRY_URGENT_DAYS ? 'H-30' : 'H-90'),
                     // Links the row to the Master Product view page (VplMsProductController::viewproduct).
                     'hid' => Hashids::encode($row->product_pk),
                     'url' => '/msproduct',
