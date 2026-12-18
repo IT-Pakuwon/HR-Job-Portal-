@@ -9,6 +9,23 @@ use Illuminate\Http\Request;
 
 class DeliveryMessengerController extends Controller
 {
+    use \App\Http\Controllers\Traits\HasAutonbr;
+
+    private function nextDeliveryNumber(string $username): string
+    {
+        $now = now('Asia/Jakarta');
+        $year = (int) $now->year;
+        $month = $now->format('m');
+        return \Illuminate\Support\Facades\DB::connection('pgsql2')->transaction(function () use ($year, $month, $username) {
+            \Illuminate\Support\Facades\DB::connection('pgsql2')->select('select pg_advisory_xact_lock(hashtext(?))', ['delivery_autonbr_'.$year.'_'.$month]);
+            do {
+                $auto = $this->nextAutonbr('DLV', $year, $month, $username, 'Delivery Messenger');
+                if ($auto['next'] > 999) throw \Illuminate\Validation\ValidationException::withMessages(['number' => 'Nomor Delivery untuk bulan ini sudah penuh.']);
+                $number = 'DLV'.substr((string) $year, -2).$month.sprintf('%03d', $auto['next']);
+            } while (TrDeliveryRequest::where('deliveryreqid', $number)->exists());
+            return $number;
+        });
+    }
     public function listing(Request $request)
     {
         $input = $request->validate(['search' => 'nullable|string|max:100']);
@@ -79,8 +96,7 @@ class DeliveryMessengerController extends Controller
         if (!\Illuminate\Support\Facades\Cache::add('delivery-import-used-'.$preview['token'], true, now()->addHours(2))) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Preview ini sudah digunakan.']);
         $request->session()->forget('delivery_import');
         \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($preview, $user, $request) {
-            $number = 'DLV'.now('Asia/Jakarta')->format('ymdHis').strtoupper(bin2hex(random_bytes(2)));
-            if (TrDeliveryRequest::where('deliveryreqid', $number)->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Nomor dokumen bertabrakan, silakan coba ulang import.']);
+            $number = $this->nextDeliveryNumber($user->username);
             $identity = ['deliveryreqid' => $number, 'cpny_id' => $request->company, 'department_id' => $request->department, 'user_peminta' => $user->username, 'created_by' => $user->username, 'updated_by' => $user->username, 'status' => 'H'];
             $first = $preview['rows'][0];
             TrDeliveryRequest::create($identity + ['deliveryreqdate' => trim((string) $first[0]), 'deliveryreq_categoryid' => $request->category, 'deliveryreq_descr' => $first[2]]);
@@ -133,7 +149,7 @@ class DeliveryMessengerController extends Controller
         $data = $request->validate(['deliveryreqdate' => 'required|date', 'deliveryreq_categoryid' => 'required|string|max:50', 'deliveryreq_descr' => 'nullable|string', 'details' => 'required|array|min:1', 'details.*.deliveryreq_penerima' => 'required|string', 'details.*.deliveryreq_address' => 'required|string', 'details.*.deliveryreq_refnbr' => 'nullable|string|max:100', 'details.*.deliveryreq_descr' => 'nullable|string']);
         if (!MsDeliveryCategory::where('deliveryreq_categoryid', $data['deliveryreq_categoryid'])->where('status', 'A')->whereNull('deleted_at')->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['deliveryreq_categoryid' => 'Kategori tidak tersedia.']);
         $user = $request->user();
-        $number = 'DLV'.now('Asia/Jakarta')->format('ymdHis').strtoupper(bin2hex(random_bytes(2)));
+        $number = $this->nextDeliveryNumber($user->username);
         \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($data, $user, $number) {
             $audit = ['created_by' => $user->username, 'updated_by' => $user->username];
             $identity = ['deliveryreqid' => $number, 'cpny_id' => $user->origin_cpny_id, 'department_id' => $user->origin_department_id, 'user_peminta' => $user->username];
@@ -163,6 +179,30 @@ class DeliveryMessengerController extends Controller
         $category = MsDeliveryCategory::where('deliveryreq_categoryid', $header->deliveryreq_categoryid)->value('deliveryreq_category_name');
         $details = $header->deliveryreqid ? TrDeliveryRequestDetail::where('deliveryreqid', $header->deliveryreqid)->whereNull('deleted_at')->orderBy('deliveryreqno')->orderBy('id')
             ->get(['deliveryreqno', 'deliveryreq_refnbr', 'deliveryreq_penerima', 'deliveryreq_address', 'deliveryreq_descr', 'status', 'status_pekerjaan', 'pic_delivery']) : collect();
-        return response()->json(['header' => $header, 'category' => $category, 'details' => $details]);
+        $timeline = \App\Models\TrApproval::where('refnbr', $header->deliveryreqid)->where('aprv_doctype', 'DLV')->orderBy('aprv_leveling')->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter']);
+        return response()->json(['header' => $header, 'category' => $category, 'details' => $details, 'timeline' => $timeline, 'can_submit' => $header->status === 'H' && $header->created_by === auth()->user()->username]);
+    }
+
+    public function submitApproval(Request $request, int $id)
+    {
+        $user = $request->user();
+        $iam = \Illuminate\Support\Facades\DB::connection('pgsql2');
+        $iam->beginTransaction();
+        try {
+            $document = \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($id, $user) {
+                $header = TrDeliveryRequest::whereNull('deleted_at')->whereKey($id)->lockForUpdate()->firstOrFail();
+                abort_unless($header->created_by === $user->username, 403);
+                abort_unless($header->status === 'H', 422, 'Hanya dokumen Draft yang dapat dikirim untuk approval.');
+                abort_unless(TrDeliveryRequestDetail::where('deliveryreqid', $header->deliveryreqid)->whereNull('deleted_at')->exists(), 422, 'Detail pengiriman belum tersedia.');
+                app(ApprovalController::class)->generateForDocument($header->deliveryreqid, 'DLV', $header->cpny_id, $header->department_id, $user->username);
+                $header->update(['status' => 'P', 'updated_by' => $user->username]);
+                return $header;
+            });
+            $iam->commit();
+        } catch (\Throwable $e) {
+            if ($iam->transactionLevel()) $iam->rollBack();
+            throw $e;
+        }
+        return response()->json(['message' => 'Delivery '.$document->deliveryreqid.' berhasil dikirim untuk approval.']);
     }
 }

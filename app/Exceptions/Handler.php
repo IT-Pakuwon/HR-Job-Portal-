@@ -65,6 +65,23 @@ class Handler extends ExceptionHandler
 
         $this->renderable($expired);
 
+        $this->renderable(function (HttpExceptionInterface $e, Request $request) {
+            if ($e->getStatusCode() !== 429 || ! $request->isMethod('POST') || ! $request->is('login')) {
+                return null;
+            }
+
+            $headers = $e->getHeaders();
+            $seconds = max(1, (int) ($headers['Retry-After'] ?? 180));
+            $minutes = (int) ceil($seconds / 60);
+            $message = "Terlalu banyak percobaan login. Silakan login kembali setelah {$minutes} menit.";
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 429, $headers);
+            }
+
+            return response()->view('errors.login-rate-limited', compact('message'), 429, $headers);
+        });
+
         $this->renderable(function (AuthenticationException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json([

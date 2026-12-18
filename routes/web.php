@@ -322,7 +322,7 @@ Route::post('/login', function (Request $request) {
     ]), 60 * 24 * 365);
 
     return redirect()->intended('/dashboard');
-})->middleware('throttle:5,1')->name('login.submit'); // ✅ FIXED (was duplicate)
+})->middleware('throttle:5,3')->name('login.submit'); // ✅ FIXED (was duplicate)
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -2492,6 +2492,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/', 'store')->name('store');
             Route::post('/import', 'import')->name('import');
             Route::post('/import/confirm', 'confirmImport')->name('import.confirm');
+            Route::post('/{id}/submit-approval', 'submitApproval')->whereNumber('id')->name('submit-approval');
             Route::post('/setup', 'storeCategory')->name('category.store');
         });
         Route::put('/delivery-messenger/setup/{id}', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategory'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.update');
