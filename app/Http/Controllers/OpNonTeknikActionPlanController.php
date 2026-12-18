@@ -1,0 +1,659 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Traits\UploadsToGcs;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Operation Non Teknik > Action Plan.
+ * A tree of any depth (Target > Sub target > Activity ...) kept in tr_action_plan (parent_id). Only a leaf is scheduled:
+ * it has one plan_date, can be rescheduled (reason required, history in tr_action_plan_log), and is marked Done with a date.
+ * The state of a leaf is derived: Done, Outstanding (still open after its date) or Upcoming (open, date today or later).
+ * A parent only rolls up its leaves (progress, date range) on the screen.
+ */
+class OpNonTeknikActionPlanController extends Controller
+{
+    use UploadsToGcs;
+
+    private const CONN = 'pgsql7';
+
+    /** Folder inside the GCS attachment bucket. */
+    private const FILE_FOLDER = 'att-action-plan';
+
+    private const FILE_MAX_KB = 5120;
+
+    private const FILES_PER_UPDATE = 10;
+
+    /** Top level counts as level 1. */
+    private const MAX_DEPTH = 5;
+
+    private function db()
+    {
+        return DB::connection(self::CONN);
+    }
+
+    private function companies()
+    {
+        $ids = array_values(Auth::user()->scopedCompanyIds());
+
+        return DB::connection('pgsql2')->table('ms_company')->where('status', 'A')->whereIn('cpny_id', $ids)
+            ->get(['cpny_id', 'cpny_name'])
+            ->sortBy(fn ($c) => array_search($c->cpny_id, $ids))->values();
+    }
+
+    /** Operation departments (IAM ms_department_opr): id => name. The plan is made per one of these. */
+    private function opsDepartments(): array
+    {
+        return DB::connection('pgsql2')->table('ms_department_opr')->where('status', 'A')->whereNull('deleted_at')
+            ->orderBy('department_name')->pluck('department_name', 'department_opr_id')->all();
+    }
+
+    /** OMACCESS and admin look at every operation department; everyone else only at their own. */
+    private function seesAllDepartments(): bool
+    {
+        $u = Auth::user();
+
+        return (bool) ($u && ($u->isAdmin() || $u->hasFullDataScope() || $u->hasRole('OMACCESS')));
+    }
+
+    /** The operation departments the user belongs to: his IAM department(s) (users.department_id, comma separated) mapped through ms_department.department_opr_id, upper case. */
+    private function ownDepartmentIds(): array
+    {
+        $iam = collect(explode(',', (string) Auth::user()->department_id))->map(fn ($x) => trim($x))->filter()->values();
+
+        return DB::connection('pgsql2')->table('ms_department')->whereIn('department_id', $iam)->whereNotNull('department_opr_id')
+            ->pluck('department_opr_id')->map(fn ($x) => strtoupper(trim($x)))->unique()->values()->all();
+    }
+
+    /** Operation departments this user may open (id => name). */
+    private function departments(): array
+    {
+        $ops = $this->opsDepartments();
+        if ($this->seesAllDepartments()) {
+            return $ops;
+        }
+        $own = $this->ownDepartmentIds();
+
+        return array_filter($ops, fn ($name, $id) => in_array(strtoupper($id), $own, true), ARRAY_FILTER_USE_BOTH);
+    }
+
+    /** Departments the user may change: admin all of them; the operation roles only their own department; OMACCESS only looks. */
+    private function editableDepartments(): array
+    {
+        $u = Auth::user();
+        if (! $u) {
+            return [];
+        }
+        if ($u->isAdmin()) {
+            return array_keys($this->departments());
+        }
+        if (! ($u->hasRole('USERACCESS') || $u->hasRole('OPRNONTEKACCESS'))) {
+            return [];
+        }
+        $own = $this->ownDepartmentIds();
+
+        return array_values(array_filter(array_keys($this->departments()), fn ($id) => in_array(strtoupper($id), $own, true)));
+    }
+
+    private function canEdit(string $dept): bool
+    {
+        return in_array($dept, $this->editableDepartments(), true);
+    }
+
+    private function abortUnlessScope(string $cpny, string $dept): void
+    {
+        abort_unless($this->companies()->contains('cpny_id', $cpny), 403, 'You cannot open this company.');
+        abort_unless(array_key_exists($dept, $this->departments()), 403, 'You cannot open this department.');
+    }
+
+    /** Item for a change: must be in the user's scope and the user must be allowed to edit its department. */
+    private function itemForEdit(int $id): object
+    {
+        abort_unless(Auth::check(), 403);
+        $item = $this->db()->table('tr_action_plan')->where('id', $id)->first();
+        abort_unless($item, 404);
+        $this->abortUnlessScope($item->cpny_id, $item->department_id);
+        abort_unless($this->canEdit($item->department_id), 403, 'You have no access to change this department\'s action plan.');
+        abort_if($item->status === 'X', 422, 'This item is cancelled.');
+
+        return $item;
+    }
+
+    private function hasChildren(int $id): bool
+    {
+        return $this->db()->table('tr_action_plan')->where('parent_id', $id)->where('status', '!=', 'X')->exists();
+    }
+
+    private function depthOf(?int $id): int
+    {
+        $d = 0;
+        while ($id && $d < 20) {
+            $d++;
+            $id = $this->db()->table('tr_action_plan')->where('id', $id)->value('parent_id');
+        }
+
+        return $d;
+    }
+
+    private function log(int $planId, string $action, ?string $old = null, ?string $new = null, ?string $remark = null, array $files = [], ?int $dateId = null): void
+    {
+        $this->db()->table('tr_action_plan_log')->insert([
+            'plan_id' => $planId, 'date_id' => $dateId, 'action' => $action, 'old_date' => $old, 'new_date' => $new,
+            'remark' => $remark, 'attachments' => $files ? json_encode($files) : null,
+            'created_by' => Auth::user()->username, 'created_at' => now(),
+        ]);
+    }
+
+    /** Validation rules for an update / done: a description and at least one file, 5 MB each. */
+    private function evidenceRules(): array
+    {
+        return [
+            'remark' => 'required|string|max:1000',
+            'files' => 'required|array|min:1|max:'.self::FILES_PER_UPDATE,
+            'files.*' => 'file|max:'.self::FILE_MAX_KB,
+        ];
+    }
+
+    private function evidenceMessages(): array
+    {
+        return [
+            'remark.required' => 'Please write a description.',
+            'files.required' => 'Please attach at least one file.',
+            'files.min' => 'Please attach at least one file.',
+            'files.max' => 'You can attach at most '.self::FILES_PER_UPDATE.' files.',
+            'files.*.max' => 'Each file must be 5 MB or smaller.',
+            'files.*.uploaded' => 'A file could not be uploaded. Each file must be 5 MB or smaller.',
+            'files.*.file' => 'A file could not be uploaded.',
+        ];
+    }
+
+    /** Send the files to GCS; returns [{path, name, size}] for the log row. */
+    private function uploadFiles(Request $request): array
+    {
+        $saved = [];
+        try {
+            foreach ((array) $request->file('files') as $f) {
+                $saved[] = ['path' => $this->gcsUpload($f, self::FILE_FOLDER), 'name' => $f->getClientOriginalName(), 'size' => $f->getSize()];
+            }
+        } catch (\Throwable $e) {
+            foreach ($saved as $s) {
+                $this->gcsDelete($s['path']);
+            }
+            report($e);
+            abort(422, 'The files could not be uploaded. Please try again.');
+        }
+
+        return $saved;
+    }
+
+    private function deleteUploaded(array $files): void
+    {
+        foreach ($files as $s) {
+            $this->gcsDelete($s['path']);
+        }
+    }
+
+    private function validDate(?string $d): bool
+    {
+        return (bool) $d && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
+    }
+
+    private function inYear(string $date, int $year): void
+    {
+        abort_unless((int) substr($date, 0, 4) === $year, 422, "The date must be in the plan year $year.");
+    }
+
+    public function index()
+    {
+        abort_unless(Auth::check(), 403);
+        $departments = $this->departments();
+
+        return view('pages.opnonteknik.action-plan', [
+            'companies' => $this->companies(),
+            'departments' => collect($departments)->map(fn ($n, $id) => ['id' => $id, 'name' => $n])->values(),
+            'editDepartments' => $this->editableDepartments(),
+            'today' => now()->toDateString(),
+            'year' => (int) now()->format('Y'),
+            'maxDepth' => self::MAX_DEPTH,
+        ]);
+    }
+
+    /** Whole tree of a company + department + year, plus the counts and the plan years that exist. */
+    /**
+     * People who can be the PIC of a plan: active ms_user whose company list includes the company and whose IAM department(s)
+     * are linked to this operation department (ms_department.department_opr_id). Returns [{username, name}], sorted by name.
+     */
+    private function picUsers(string $cpny, string $dept): array
+    {
+        $iam = DB::connection('pgsql2')->table('ms_department')->where('department_opr_id', $dept)->pluck('department_id')
+            ->map(fn ($x) => strtoupper(trim($x)))->all();
+        if (! $iam) {
+            return [];
+        }
+        $users = \App\Models\User::where('status', 'A')
+            ->where(function ($q) use ($iam) {
+                foreach ($iam as $d) {
+                    $q->orWhere('department_id', 'ilike', '%'.$d.'%');
+                }
+            })
+            ->where('cpny_id', 'ilike', '%'.$cpny.'%')
+            ->get(['username', 'name', 'cpny_id', 'department_id']);
+
+        $tokens = fn ($s) => collect(explode(',', (string) $s))->map(fn ($x) => strtoupper(trim($x)))->filter()->all();
+
+        return $users
+            ->filter(fn ($u) => in_array(strtoupper($cpny), $tokens($u->cpny_id), true) && count(array_intersect($iam, $tokens($u->department_id))) > 0)
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->map(fn ($u) => ['username' => $u->username, 'name' => $u->name])->values()->all();
+    }
+
+    /** A PIC must be somebody from that company + department list (empty = no PIC). */
+    private function assertPic(?string $pic, string $cpny, string $dept): void
+    {
+        if ($pic === null || trim($pic) === '') {
+            return;
+        }
+        $ok = collect($this->picUsers($cpny, $dept))->contains(fn ($u) => strcasecmp($u['username'], trim($pic)) === 0);
+        abort_unless($ok, 422, 'Please pick the PIC from the list (people of this company and department).');
+    }
+
+    public function pics(Request $request): JsonResponse
+    {
+        abort_unless(Auth::check(), 403);
+        $cpny = (string) $request->query('cpny_id');
+        $dept = (string) $request->query('department_id');
+        $this->abortUnlessScope($cpny, $dept);
+
+        return response()->json($this->picUsers($cpny, $dept));
+    }
+
+    /** Public / company holidays of a year (date => name), for shading the calendar. */
+    private function holidays(int $year): array
+    {
+        return \App\Models\SysCalendar::where('status', 'A')->whereNull('deleted_at')->where('internal_date_exception', true)
+            ->whereBetween('date_calendar', ["$year-01-01", "$year-12-31"])->pluck('date_calendar_descr', 'date_calendar')
+            ->mapWithKeys(fn ($d, $k) => [substr((string) $k, 0, 10) => $d])->all();
+    }
+
+    /**
+     * The whole tree of a company + department + year as flat rows. A leaf carries its planned dates (each one its own occurrence:
+     * state done / outstanding / upcoming) and an overall state: done when every date is done, outstanding when an open date is past,
+     * upcoming otherwise, unscheduled when it has no date. plan_date of a leaf = the date that matters now (earliest overdue, else next).
+     */
+    private function planItems(string $cpny, string $dept, int $year)
+    {
+        $today = now()->toDateString();
+        $rows = $this->db()->table('tr_action_plan')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'plan_year' => $year])
+            ->where('status', '!=', 'X')->orderBy('seq_no')->orderBy('id')->get();
+        $byId = $rows->keyBy('id');
+        $parents = $rows->pluck('parent_id')->filter()->unique()->flip();
+        $dates = $rows->isEmpty() ? collect() : $this->db()->table('tr_action_plan_date')->whereIn('plan_id', $rows->pluck('id'))->where('status', '!=', 'X')
+            ->orderBy('plan_date')->orderBy('id')->get()->groupBy('plan_id');
+        // PIC is a username: show the person's name
+        $picNames = DB::connection('pgsql2')->table('ms_user')->whereIn(DB::raw('lower(username)'), $rows->pluck('pic')->filter()->map(fn ($p) => strtolower($p))->unique()->values()->all())
+            ->pluck('name', 'username')->mapWithKeys(fn ($n, $u) => [strtolower($u) => $n])->all();
+
+        return $rows->map(function ($r) use ($byId, $parents, $today, $picNames, $dates) {
+            $path = [];
+            for ($p = $r->parent_id, $i = 0; $p && isset($byId[$p]) && $i < 20; $p = $byId[$p]->parent_id, $i++) {
+                array_unshift($path, $byId[$p]->name);
+            }
+            $leaf = ! isset($parents[$r->id]);
+            $occ = [];
+            $state = null;
+            $planDate = null;
+            $doneDate = null;
+            if ($leaf) {
+                $occ = $dates->get($r->id, collect())->map(fn ($d) => [
+                    'id' => (int) $d->id, 'plan_date' => $d->plan_date, 'orig_date' => $d->orig_date, 'reschedule_count' => (int) $d->reschedule_count,
+                    'done_date' => $d->done_date, 'done_remark' => $d->done_remark,
+                    'state' => $d->status === 'D' ? 'done' : ($d->plan_date < $today ? 'outstanding' : 'upcoming'),
+                ])->values();
+                $open = $occ->where('state', '!=', 'done');
+                if ($occ->isEmpty()) {
+                    $state = 'unscheduled';
+                } elseif ($open->isEmpty()) {
+                    $state = 'done';
+                    $planDate = $occ->max('plan_date');
+                    $doneDate = $occ->max('done_date');
+                } else {
+                    $late = $open->where('state', 'outstanding');
+                    $state = $late->isNotEmpty() ? 'outstanding' : 'upcoming';
+                    $planDate = ($late->isNotEmpty() ? $late : $open)->min('plan_date');
+                }
+                $occ = $occ->all();
+            }
+
+            return [
+                'id' => (int) $r->id, 'parent_id' => $r->parent_id ? (int) $r->parent_id : null, 'name' => $r->name, 'pic' => $r->pic, 'pic_name' => $r->pic ? ($picNames[strtolower($r->pic)] ?? $r->pic) : null,
+                'leaf' => $leaf, 'state' => $state, 'plan_date' => $planDate, 'done_date' => $doneDate, 'dates' => $occ,
+                'reschedule_count' => collect($occ)->sum('reschedule_count'), 'path' => implode(' › ', $path),
+            ];
+        })->values();
+    }
+
+    /** Every planned date of every leaf as one flat list (an item row + the date), for counts and the schedule. */
+    private function occurrences($items)
+    {
+        return $items->where('leaf', true)->flatMap(fn ($i) => collect($i['dates'])->map(fn ($d) => [
+            'item_id' => $i['id'], 'name' => $i['name'], 'path' => $i['path'], 'pic' => $i['pic'], 'pic_name' => $i['pic_name'],
+        ] + $d))->values();
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        abort_unless(Auth::check(), 403);
+        $cpny = (string) $request->input('cpny_id');
+        $dept = (string) $request->input('department_id');
+        $year = (int) $request->input('year') ?: (int) now()->format('Y');
+        $this->abortUnlessScope($cpny, $dept);
+        $today = now()->toDateString();
+        $items = $this->planItems($cpny, $dept, $year);
+        $occ = $this->occurrences($items);
+
+        return response()->json([
+            'today' => $today, 'year' => $year, 'items' => $items, 'holidays' => $this->holidays($year),
+            // counted per planned date; "unscheduled" = activities that have no date yet
+            'counts' => [
+                'outstanding' => $occ->where('state', 'outstanding')->count(),
+                'upcoming' => $occ->where('state', 'upcoming')->count(),
+                'done' => $occ->where('state', 'done')->count(),
+                'unscheduled' => $items->where('leaf', true)->where('state', 'unscheduled')->count(),
+                'total' => $occ->count(),
+            ],
+            'years' => $this->db()->table('tr_action_plan')->where(['cpny_id' => $cpny, 'department_id' => $dept])->distinct()->pluck('plan_year'),
+        ]);
+    }
+
+    /** Printable yearly plan (A4 landscape): the tree with dates and status, then the schedule month by month. */
+    public function pdf(Request $request)
+    {
+        abort_unless(Auth::check(), 403);
+        $cpny = (string) $request->query('cpny_id');
+        $dept = (string) $request->query('department_id');
+        $year = (int) $request->query('year') ?: (int) now()->format('Y');
+        $this->abortUnlessScope($cpny, $dept);
+
+        $items = $this->planItems($cpny, $dept, $year);
+        $kids = $items->groupBy(fn ($i) => $i['parent_id'] ?? 0);
+        $rows = [];
+        $walk = function ($parent, $prefix, $depth) use (&$walk, &$rows, $kids) {
+            foreach ($kids->get($parent, collect())->values() as $idx => $i) {
+                $num = $prefix ? $prefix.'.'.($idx + 1) : (string) ($idx + 1);
+                $rows[] = ['num' => $num, 'depth' => $depth, 'i' => $i];
+                $walk($i['id'], $num, $depth + 1);
+            }
+        };
+        $walk(0, '', 0);
+
+        $occ = $this->occurrences($items);
+        $byMonth = $occ->sortBy('plan_date')->groupBy(fn ($o) => (int) substr($o['plan_date'], 5, 2));
+        $deptName = $this->departments()[$dept] ?? $dept;
+
+        return \PDF::loadView('pages.opnonteknik.pdf_action_plan', [
+            'company' => $this->companies()->firstWhere('cpny_id', $cpny),
+            'deptName' => $deptName, 'year' => $year, 'today' => now()->toDateString(), 'rows' => $rows, 'byMonth' => $byMonth,
+            'counts' => [
+                'total' => $occ->count(), 'done' => $occ->where('state', 'done')->count(),
+                'outstanding' => $occ->where('state', 'outstanding')->count(), 'upcoming' => $occ->where('state', 'upcoming')->count(),
+            ],
+        ])->setPaper('a4', 'landscape')->stream("action_plan_{$dept}_{$year}.pdf");
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        abort_unless(Auth::check(), 403);
+        $v = $request->validate([
+            'cpny_id' => 'required|string|max:20', 'department_id' => 'required|string|max:50', 'plan_year' => 'required|integer|between:2000,2100',
+            'parent_id' => 'nullable|integer', 'name' => 'required|string|max:250', 'pic' => 'nullable|string|max:100',
+            'plan_dates' => 'nullable|array|max:60', 'plan_dates.*' => 'date_format:Y-m-d',
+        ]);
+        $this->abortUnlessScope($v['cpny_id'], $v['department_id']);
+        abort_unless($this->canEdit($v['department_id']), 403, 'You have no access to change this department\'s action plan.');
+        $this->assertPic($v['pic'] ?? null, $v['cpny_id'], $v['department_id']);
+        $parentId = $v['parent_id'] ?? null;
+        $year = (int) $v['plan_year'];
+        $planDates = collect($v['plan_dates'] ?? [])->filter()->unique()->sort()->values();
+        foreach ($planDates as $d) {
+            $this->inYear($d, $year);
+        }
+
+        $id = $this->db()->transaction(function () use ($v, $parentId, $year, $planDates) {
+            if ($parentId) {
+                $parent = $this->db()->table('tr_action_plan')->where('id', $parentId)->lockForUpdate()->first();
+                abort_unless($parent && $parent->cpny_id === $v['cpny_id'] && $parent->department_id === $v['department_id'] && (int) $parent->plan_year === $year && $parent->status !== 'X', 422, 'The parent item was not found.');
+                abort_if($this->depthOf($parentId) >= self::MAX_DEPTH, 422, 'The plan can be at most '.self::MAX_DEPTH.' levels deep.');
+                if (! $this->hasChildren($parentId)) {
+                    $own = $this->db()->table('tr_action_plan_date')->where('plan_id', $parentId)->where('status', '!=', 'X');
+                    abort_if((clone $own)->where('status', 'D')->exists(), 422, 'This activity already has completed dates, so it cannot get sub items.');
+                    if ((clone $own)->exists()) {
+                        // the first child turns a scheduled leaf into a parent: its open dates are dropped, the schedule now lives on its children
+                        $this->db()->table('tr_action_plan_date')->where('plan_id', $parentId)->where('status', 'O')->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+                        $this->log($parentId, 'PARENT', null, null, 'Became a parent item; its dates were removed, the schedule moves to its children.');
+                    }
+                }
+            }
+            $seq = 1 + (int) $this->db()->table('tr_action_plan')->where(['cpny_id' => $v['cpny_id'], 'department_id' => $v['department_id'], 'plan_year' => $year])
+                ->when($parentId, fn ($q) => $q->where('parent_id', $parentId), fn ($q) => $q->whereNull('parent_id'))->max('seq_no');
+            $id = $this->db()->table('tr_action_plan')->insertGetId([
+                'cpny_id' => $v['cpny_id'], 'department_id' => $v['department_id'], 'plan_year' => $year, 'parent_id' => $parentId, 'seq_no' => $seq,
+                'name' => trim($v['name']), 'pic' => $v['pic'] ?? null, 'status' => 'O', 'created_by' => Auth::user()->username, 'created_at' => now(),
+            ]);
+            $this->log($id, 'CREATE');
+            foreach ($planDates as $d) {
+                $this->insertDate($id, $d);
+            }
+
+            return $id;
+        });
+
+        return response()->json(['success' => true, 'id' => $id]);
+    }
+
+    /** One planned date of an activity (+ its history line). */
+    private function insertDate(int $planId, string $date): int
+    {
+        $did = $this->db()->table('tr_action_plan_date')->insertGetId([
+            'plan_id' => $planId, 'plan_date' => $date, 'orig_date' => $date, 'status' => 'O', 'created_by' => Auth::user()->username, 'created_at' => now(),
+        ]);
+        $this->log($planId, 'SCHEDULE', null, $date, null, [], $did);
+
+        return $did;
+    }
+
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $item = $this->itemForEdit($id);
+        $v = $request->validate(['name' => 'required|string|max:250', 'pic' => 'nullable|string|max:100']);
+        // keeping the PIC the item already has is always fine (the person may have moved since); a new one must come from the list
+        if (strcasecmp((string) ($v['pic'] ?? ''), (string) $item->pic) !== 0) {
+            $this->assertPic($v['pic'] ?? null, $item->cpny_id, $item->department_id);
+        }
+        $this->db()->table('tr_action_plan')->where('id', $id)->update([
+            'name' => trim($v['name']), 'pic' => $v['pic'] ?? null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    /** A planned date (occurrence) that may be changed: the user may edit its department and it is not removed. Returns [occurrence, item]. */
+    private function dateForEdit(int $did): array
+    {
+        abort_unless(Auth::check(), 403);
+        $occ = $this->db()->table('tr_action_plan_date')->where('id', $did)->first();
+        abort_unless($occ, 404);
+        abort_if($occ->status === 'X', 422, 'This date was removed.');
+        $item = $this->itemForEdit((int) $occ->plan_id);
+        abort_if($this->hasChildren((int) $item->id), 422, 'Only an item without sub items has dates.');
+
+        return [$occ, $item];
+    }
+
+    /** Add one more planned date to an activity. */
+    public function addDate(Request $request, int $id): JsonResponse
+    {
+        $item = $this->itemForEdit($id);
+        $v = $request->validate(['plan_date' => 'required|date_format:Y-m-d']);
+        abort_if($this->hasChildren($id), 422, 'Only an item without sub items has dates.');
+        $this->inYear($v['plan_date'], (int) $item->plan_year);
+        abort_if($this->db()->table('tr_action_plan_date')->where('plan_id', $id)->where('status', '!=', 'X')->where('plan_date', $v['plan_date'])->exists(), 422, 'This activity already has that date.');
+        $this->db()->transaction(fn () => $this->insertDate($id, $v['plan_date']));
+
+        return response()->json(['success' => true]);
+    }
+
+    /** Move one planned date. The reason is required. */
+    public function reschedule(Request $request, int $did): JsonResponse
+    {
+        [$occ, $item] = $this->dateForEdit($did);
+        $v = $request->validate(['plan_date' => 'required|date_format:Y-m-d', 'remark' => 'required|string|max:1000'], ['remark.required' => 'Please give the reason for rescheduling.']);
+        abort_if($occ->status === 'D', 422, 'This date is already done. Reopen it to reschedule.');
+        abort_if($v['plan_date'] < now()->toDateString(), 422, 'Pick today or a later date.');
+        $this->inYear($v['plan_date'], (int) $item->plan_year);
+        abort_if($occ->plan_date === $v['plan_date'], 422, 'That is already the planned date.');
+        abort_if($this->db()->table('tr_action_plan_date')->where('plan_id', $item->id)->where('status', '!=', 'X')->where('plan_date', $v['plan_date'])->exists(), 422, 'This activity already has that date.');
+
+        $this->db()->transaction(function () use ($did, $occ, $item, $v) {
+            $this->db()->table('tr_action_plan_date')->where('id', $did)->update([
+                'plan_date' => $v['plan_date'], 'reschedule_count' => $occ->reschedule_count + 1, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+            ]);
+            $this->log((int) $item->id, 'RESCHEDULE', $occ->plan_date, $v['plan_date'], trim($v['remark']), [], $did);
+        });
+
+        return response()->json(['success' => true]);
+    }
+
+    public function done(Request $request, int $did): JsonResponse
+    {
+        [$occ, $item] = $this->dateForEdit($did);
+        $v = $request->validate(['done_date' => 'required|date_format:Y-m-d'] + $this->evidenceRules(), $this->evidenceMessages());
+        abort_if($occ->status === 'D', 422, 'This date is already done.');
+        abort_if($v['done_date'] > now()->toDateString(), 422, 'The done date cannot be in the future.');
+
+        $files = $this->uploadFiles($request);
+        try {
+            $this->db()->transaction(function () use ($did, $occ, $item, $v, $files) {
+                $this->db()->table('tr_action_plan_date')->where('id', $did)->update([
+                    'status' => 'D', 'done_date' => $v['done_date'], 'done_remark' => $v['remark'], 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+                ]);
+                $this->log((int) $item->id, 'DONE', $occ->plan_date, $v['done_date'], $v['remark'], $files, $did);
+            });
+        } catch (\Throwable $e) {
+            $this->deleteUploaded($files);
+            throw $e;
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    /** Progress update on an open date: a description and the evidence files, kept in the history. */
+    public function update_progress(Request $request, int $did): JsonResponse
+    {
+        [$occ, $item] = $this->dateForEdit($did);
+        $request->validate($this->evidenceRules(), $this->evidenceMessages());
+        abort_if($occ->status === 'D', 422, 'This date is already done.');
+
+        $files = $this->uploadFiles($request);
+        try {
+            $this->db()->transaction(function () use ($did, $occ, $item, $request, $files) {
+                $this->db()->table('tr_action_plan_date')->where('id', $did)->update(['updated_by' => Auth::user()->username, 'updated_at' => now()]);
+                $this->log((int) $item->id, 'UPDATE', $occ->plan_date, null, trim((string) $request->input('remark')), $files, $did);
+            });
+        } catch (\Throwable $e) {
+            $this->deleteUploaded($files);
+            throw $e;
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function reopen(Request $request, int $did): JsonResponse
+    {
+        [$occ, $item] = $this->dateForEdit($did);
+        abort_unless($occ->status === 'D', 422, 'Only a done date can be reopened.');
+        $this->db()->transaction(function () use ($did, $occ, $item, $request) {
+            $this->db()->table('tr_action_plan_date')->where('id', $did)->update([
+                'status' => 'O', 'done_date' => null, 'done_remark' => null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+            ]);
+            $this->log((int) $item->id, 'REOPEN', $occ->done_date, null, trim((string) $request->input('remark')) ?: null, [], $did);
+        });
+
+        return response()->json(['success' => true]);
+    }
+
+    /** Remove a planned date that is not done. */
+    public function removeDate(int $did): JsonResponse
+    {
+        [$occ, $item] = $this->dateForEdit($did);
+        abort_if($occ->status === 'D', 422, 'A done date cannot be removed. Reopen it first.');
+        $this->db()->transaction(function () use ($did, $occ, $item) {
+            $this->db()->table('tr_action_plan_date')->where('id', $did)->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+            $this->log((int) $item->id, 'REMOVE', $occ->plan_date, null, null, [], $did);
+        });
+
+        return response()->json(['success' => true]);
+    }
+
+    /** Open one attachment of a history entry through a short-lived signed GCS link. */
+    public function file(int $id, int $log, int $n)
+    {
+        abort_unless(Auth::check(), 403);
+        $item = $this->db()->table('tr_action_plan')->where('id', $id)->first();
+        abort_unless($item, 404);
+        $this->abortUnlessScope($item->cpny_id, $item->department_id);
+        $row = $this->db()->table('tr_action_plan_log')->where(['id' => $log, 'plan_id' => $id])->first();
+        $files = $row && $row->attachments ? json_decode($row->attachments, true) : [];
+        abort_unless(isset($files[$n]) && str_starts_with($files[$n]['path'], self::FILE_FOLDER.'/') && ! str_contains($files[$n]['path'], '..'), 404);
+        $url = $this->gcsSignedUrl($files[$n]['path'], 10);
+        abort_unless($url, 404, 'The file is not available.');
+
+        return redirect()->away($url);
+    }
+
+    /** Cancel an item with everything under it. Blocked when something below is already done. */
+    public function cancel(int $id): JsonResponse
+    {
+        $item = $this->itemForEdit($id);
+        $all = $this->db()->table('tr_action_plan')->where(['cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year])->where('status', '!=', 'X')->get();
+        $ids = [$id];
+        for ($i = 0; $i < count($ids); $i++) {
+            foreach ($all->where('parent_id', $ids[$i]) as $c) {
+                $ids[] = (int) $c->id;
+            }
+        }
+        abort_if($this->db()->table('tr_action_plan_date')->whereIn('plan_id', $ids)->where('status', 'D')->exists(), 422, 'Something under this item is already done, so it cannot be cancelled.');
+
+        $this->db()->transaction(function () use ($ids, $id) {
+            $this->db()->table('tr_action_plan')->whereIn('id', $ids)->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+            $this->log($id, 'CANCEL', null, null, count($ids) > 1 ? 'Cancelled with '.(count($ids) - 1).' sub item(s).' : null);
+        });
+
+        return response()->json(['success' => true, 'cancelled' => count($ids)]);
+    }
+
+    public function history(int $id): JsonResponse
+    {
+        abort_unless(Auth::check(), 403);
+        $item = $this->db()->table('tr_action_plan')->where('id', $id)->first();
+        abort_unless($item, 404);
+        $this->abortUnlessScope($item->cpny_id, $item->department_id);
+
+        // the planned date each entry belongs to (its date as of now), so several dates of one activity can be told apart
+        $dateOf = $this->db()->table('tr_action_plan_date')->where('plan_id', $id)->pluck('plan_date', 'id');
+
+        return response()->json($this->db()->table('tr_action_plan_log')->where('plan_id', $id)->orderByDesc('id')
+            ->get(['id', 'date_id', 'action', 'old_date', 'new_date', 'remark', 'attachments', 'created_by', 'created_at'])
+            ->map(function ($r) use ($dateOf) {
+                $r->for_date = $r->date_id ? ($dateOf[$r->date_id] ?? null) : null;
+                $files = $r->attachments ? json_decode($r->attachments, true) : [];
+                $r->files = collect($files)->map(fn ($f, $i) => ['i' => $i, 'name' => $f['name'], 'size' => $f['size']])->values();
+                unset($r->attachments);
+
+                return $r;
+            }));
+    }
+}
