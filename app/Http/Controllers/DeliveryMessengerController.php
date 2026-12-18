@@ -11,6 +11,13 @@ class DeliveryMessengerController extends Controller
 {
     use \App\Http\Controllers\Traits\HasAutonbr;
 
+    private function decodeDocumentId(string $hash): int
+    {
+        $ids = \Vinkla\Hashids\Facades\Hashids::decode($hash);
+        abort_unless(count($ids) === 1 && \Vinkla\Hashids\Facades\Hashids::encode($ids[0]) === $hash, 404);
+        return (int) $ids[0];
+    }
+
     private function nextDeliveryNumber(string $username): string
     {
         $now = now('Asia/Jakarta');
@@ -20,8 +27,8 @@ class DeliveryMessengerController extends Controller
             \Illuminate\Support\Facades\DB::connection('pgsql2')->select('select pg_advisory_xact_lock(hashtext(?))', ['delivery_autonbr_'.$year.'_'.$month]);
             do {
                 $auto = $this->nextAutonbr('DLV', $year, $month, $username, 'Delivery Messenger');
-                if ($auto['next'] > 999) throw \Illuminate\Validation\ValidationException::withMessages(['number' => 'Nomor Delivery untuk bulan ini sudah penuh.']);
-                $number = 'DLV'.substr((string) $year, -2).$month.sprintf('%03d', $auto['next']);
+                if ($auto['next'] > 9999) throw \Illuminate\Validation\ValidationException::withMessages(['number' => 'Nomor Delivery untuk bulan ini sudah penuh.']);
+                $number = 'DLV'.substr((string) $year, -2).$month.sprintf('%04d', $auto['next']);
             } while (TrDeliveryRequest::where('deliveryreqid', $number)->exists());
             return $number;
         });
@@ -29,9 +36,9 @@ class DeliveryMessengerController extends Controller
     public function listing(Request $request)
     {
         $input = $request->validate(['search' => 'nullable|string|max:100']);
-        $rows = TrDeliveryRequest::whereNull('deleted_at')->when($input['search'] ?? null, fn ($q, $search) => $q->where(fn ($w) => $w->where('deliveryreqid', 'ilike', '%'.$search.'%')->orWhere('user_peminta', 'ilike', '%'.$search.'%')->orWhere('deliveryreq_descr', 'ilike', '%'.$search.'%')))->orderByDesc('deliveryreqdate')->orderByDesc('id')->paginate(15);
+        $rows = TrDeliveryRequest::whereNull('deleted_at')->where(fn ($q) => $q->whereNull('status')->orWhere('status', '<>', 'X'))->when($input['search'] ?? null, fn ($q, $search) => $q->where(fn ($w) => $w->where('deliveryreqid', 'ilike', '%'.$search.'%')->orWhere('user_peminta', 'ilike', '%'.$search.'%')->orWhere('deliveryreq_descr', 'ilike', '%'.$search.'%')))->orderByDesc('deliveryreqdate')->orderByDesc('id')->paginate(15);
         $categories = MsDeliveryCategory::whereIn('deliveryreq_categoryid', $rows->pluck('deliveryreq_categoryid')->filter()->unique())->pluck('deliveryreq_category_name', 'deliveryreq_categoryid');
-        $rows->getCollection()->transform(fn ($row) => ['id' => $row->id, 'docid' => $row->deliveryreqid, 'date' => $row->deliveryreqdate?->format('Y-m-d'), 'category' => $categories[$row->deliveryreq_categoryid] ?? $row->deliveryreq_categoryid, 'requester' => $row->user_peminta, 'description' => $row->deliveryreq_descr, 'status' => $row->status]);
+        $rows->getCollection()->transform(fn ($row) => ['id' => \Vinkla\Hashids\Facades\Hashids::encode($row->id), 'docid' => $row->deliveryreqid, 'date' => $row->deliveryreqdate?->format('Y-m-d'), 'category' => $categories[$row->deliveryreq_categoryid] ?? $row->deliveryreq_categoryid, 'requester' => $row->user_peminta, 'description' => $row->deliveryreq_descr, 'status' => $row->status]);
         return response()->json($rows);
     }
 
@@ -42,7 +49,7 @@ class DeliveryMessengerController extends Controller
             $sheet = $book->getActiveSheet();
             $sheet->setTitle('Delivery');
             $sheet->fromArray([
-                ['tanggal', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'],
+                ['schedule_date', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'],
                 ['2026-12-17', 'Pengiriman barang kantor', 'Budi Santoso', 'Jl. Contoh No. 10, Jakarta', 'REF-001', 'Mohon diterima oleh bagian umum'],
                 ['2026-12-17', 'Pengiriman dokumen', 'Siti Rahma', 'Jl. Contoh No. 25, Jakarta', 'REF-002', 'Dokumen kontrak'],
             ]);
@@ -58,17 +65,29 @@ class DeliveryMessengerController extends Controller
     {
         $request->validate(['file' => 'required|file|mimes:xlsx,xls|max:5120']);
         $user = $request->user();
-        try { $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($request->file('file')->getRealPath())->getActiveSheet()->toArray(null, true, true, false); }
+        try {
+            $worksheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($request->file('file')->getRealPath())->getActiveSheet();
+            $sheet = $worksheet->toArray(null, true, true, false);
+            foreach ($sheet as $index => &$values) {
+                if ($index === 0) continue;
+                $cell = $worksheet->getCell('A'.($index + 1));
+                if (is_numeric($cell->getValue()) && \PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cell)) {
+                    $values[0] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($cell->getValue())->format('Y-m-d');
+                }
+            }
+            unset($values);
+        }
         catch (\Throwable $e) { throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'File tidak dapat dibaca. Gunakan template Excel.']); }
-        $expected = ['tanggal', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'];
+        $expected = ['schedule_date', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'];
+        $previous = ['tanggal', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'];
         $legacy = ['tanggal', 'kode_kategori', 'keterangan', 'penerima', 'alamat', 'referensi', 'keterangan_detail'];
         $header = array_map(fn ($v) => mb_strtolower(trim((string) $v)), array_shift($sheet) ?? []);
         while (count($header) && end($header) === '') array_pop($header);
-        if ($header !== $expected && $header !== $legacy) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Kolom file tidak sesuai template.']);
+        if ($header !== $expected && $header !== $previous && $header !== $legacy) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Kolom file tidak sesuai template.']);
         $rows = [];
         foreach ($sheet as $i => $row) {
             if (!array_filter($row, fn ($v) => trim((string) $v) !== '')) continue;
-            if ($header === $expected) array_splice($row, 1, 0, [null]);
+            if ($header === $expected || $header === $previous) array_splice($row, 1, 0, [null]);
             $row = array_pad($row, 7, null); $date = trim((string) $row[0]);
             $validDate = \DateTime::createFromFormat('!Y-m-d', $date);
             if (!$validDate || $validDate->format('Y-m-d') !== $date || !trim((string) $row[3]) || !trim((string) $row[4]) || mb_strlen((string) $row[5]) > 100) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Baris '.($i + 2).' tidak valid. Pastikan tanggal YYYY-MM-DD, penerima dan alamat terisi, serta referensi maksimal 100 karakter.']);
@@ -76,7 +95,6 @@ class DeliveryMessengerController extends Controller
         }
         if (!$rows) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'File tidak berisi data.']);
         if (count($rows) > 1000) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Maksimal 1.000 baris per import.']);
-        if (collect($rows)->map(fn ($row) => trim((string) $row[0]))->unique()->count() !== 1) throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'Tanggal harus sama untuk seluruh baris dalam satu dokumen.']);
         $token = bin2hex(random_bytes(24));
         $request->session()->put('delivery_import', ['token' => $token, 'user' => $user->username, 'rows' => $rows]);
         return response()->json(['token' => $token, 'rows' => $rows]);
@@ -99,10 +117,10 @@ class DeliveryMessengerController extends Controller
             $number = $this->nextDeliveryNumber($user->username);
             $identity = ['deliveryreqid' => $number, 'cpny_id' => $request->company, 'department_id' => $request->department, 'user_peminta' => $user->username, 'created_by' => $user->username, 'updated_by' => $user->username, 'status' => 'H'];
             $first = $preview['rows'][0];
-            TrDeliveryRequest::create($identity + ['deliveryreqdate' => trim((string) $first[0]), 'deliveryreq_categoryid' => $request->category, 'deliveryreq_descr' => $first[2]]);
+            TrDeliveryRequest::create($identity + ['deliveryreqdate' => now('Asia/Jakarta')->toDateString(), 'deliveryreq_categoryid' => $request->category, 'deliveryreq_descr' => $first[2]]);
             foreach ($preview['rows'] as $index => $row) {
                 $description = collect([$row[2] ?? null, $row[6] ?? null])->filter(fn ($value) => trim((string) $value) !== '')->unique()->implode(' — ');
-                TrDeliveryRequestDetail::create($identity + ['deliveryreqno' => $index + 1, 'deliveryreq_penerima' => trim((string) $row[3]), 'deliveryreq_address' => trim((string) $row[4]), 'deliveryreq_refnbr' => $row[5], 'deliveryreq_descr' => $description ?: null]);
+                TrDeliveryRequestDetail::create($identity + ['deliveryreqno' => $index + 1, 'schedule_date' => trim((string) $row[0]), 'deliveryreq_penerima' => trim((string) $row[3]), 'deliveryreq_address' => trim((string) $row[4]), 'deliveryreq_refnbr' => $row[5], 'deliveryreq_descr' => $description ?: null]);
             }
         });
         } catch (\Throwable $e) { if (!($e instanceof \Illuminate\Validation\ValidationException && isset($e->errors()['file']) && $e->errors()['file'][0] === 'Preview ini sudah digunakan.')) { \Illuminate\Support\Facades\Cache::forget('delivery-import-used-'.$preview['token']); $request->session()->put('delivery_import', $preview); } throw $e; } finally { $lock->release(); }
@@ -146,14 +164,14 @@ class DeliveryMessengerController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(['deliveryreqdate' => 'required|date', 'deliveryreq_categoryid' => 'required|string|max:50', 'deliveryreq_descr' => 'nullable|string', 'details' => 'required|array|min:1', 'details.*.deliveryreq_penerima' => 'required|string', 'details.*.deliveryreq_address' => 'required|string', 'details.*.deliveryreq_refnbr' => 'nullable|string|max:100', 'details.*.deliveryreq_descr' => 'nullable|string']);
+        $data = $request->validate(['deliveryreqdate' => 'required|date', 'deliveryreq_categoryid' => 'required|string|max:50', 'deliveryreq_descr' => 'nullable|string', 'details' => 'required|array|min:1', 'details.*.deliveryreq_penerima' => 'required|string', 'details.*.deliveryreq_address' => 'required|string', 'details.*.deliveryreq_refnbr' => 'nullable|string|max:100', 'details.*.deliveryreq_descr' => 'nullable|string', 'details.*.schedule_date' => 'nullable|date']);
         if (!MsDeliveryCategory::where('deliveryreq_categoryid', $data['deliveryreq_categoryid'])->where('status', 'A')->whereNull('deleted_at')->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['deliveryreq_categoryid' => 'Kategori tidak tersedia.']);
         $user = $request->user();
         $number = $this->nextDeliveryNumber($user->username);
         \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($data, $user, $number) {
             $audit = ['created_by' => $user->username, 'updated_by' => $user->username];
             $identity = ['deliveryreqid' => $number, 'cpny_id' => $user->origin_cpny_id, 'department_id' => $user->origin_department_id, 'user_peminta' => $user->username];
-            TrDeliveryRequest::create($audit + $identity + ['deliveryreqdate' => $data['deliveryreqdate'], 'deliveryreq_categoryid' => $data['deliveryreq_categoryid'], 'deliveryreq_descr' => $data['deliveryreq_descr'] ?? null, 'status' => 'H']);
+            TrDeliveryRequest::create($audit + $identity + ['deliveryreqdate' => now('Asia/Jakarta')->toDateString(), 'deliveryreq_categoryid' => $data['deliveryreq_categoryid'], 'deliveryreq_descr' => $data['deliveryreq_descr'] ?? null, 'status' => 'H']);
             foreach ($data['details'] as $index => $detail) TrDeliveryRequestDetail::create($audit + $identity + $detail + ['deliveryreqno' => $index + 1, 'status' => 'H']);
         });
         return response()->json(['message' => 'Delivery berhasil dibuat.', 'docid' => $number]);
@@ -162,29 +180,61 @@ class DeliveryMessengerController extends Controller
     public function events(Request $request)
     {
         $input = $request->validate(['start' => 'required|date', 'end' => 'required|date|after:start']);
-        $rows = TrDeliveryRequest::query()->whereNull('deleted_at')->whereDate('deliveryreqdate', '>=', $input['start'])
-            ->whereDate('deliveryreqdate', '<', $input['end'])->orderBy('deliveryreqdate')->get();
-        $categories = MsDeliveryCategory::whereIn('deliveryreq_categoryid', $rows->pluck('deliveryreq_categoryid')->filter()->unique())
-            ->pluck('deliveryreq_category_name', 'deliveryreq_categoryid');
+        $rows = \Illuminate\Support\Facades\DB::connection('pgsql5')->table('tr_delivery_request_detail as d')
+            ->join('tr_delivery_request as h', 'h.deliveryreqid', '=', 'd.deliveryreqid')
+            ->whereNull('d.deleted_at')->whereNull('h.deleted_at')->where(fn ($q) => $q->whereNull('h.status')->orWhere('h.status', '<>', 'X'))->whereDate('d.schedule_date', '>=', $input['start'])->whereDate('d.schedule_date', '<', $input['end'])
+            ->select('h.id', 'h.deliveryreqid', 'h.user_peminta', 'h.status', 'd.schedule_date')
+            ->selectRaw('COUNT(*) as detail_count')->groupBy('h.id', 'h.deliveryreqid', 'h.user_peminta', 'h.status', 'd.schedule_date')->orderBy('d.schedule_date')->get();
         return response()->json($rows->map(fn ($row) => [
-            'id' => $row->id, 'title' => ($row->deliveryreqid ?: 'Delivery').' - '.($categories[$row->deliveryreq_categoryid] ?? 'Pengiriman'),
-            'start' => $row->deliveryreqdate->format('Y-m-d'), 'allDay' => true,
-            'extendedProps' => ['requester' => $row->user_peminta, 'status' => $row->status, 'description' => $row->deliveryreq_descr],
+            'id' => \Vinkla\Hashids\Facades\Hashids::encode($row->id), 'title' => ($row->deliveryreqid ?: 'Delivery').' ('.$row->detail_count.' penerima)',
+            'start' => $row->schedule_date, 'allDay' => true,
+            'extendedProps' => ['requester' => $row->user_peminta, 'status' => $row->status],
         ])->values());
     }
 
-    public function show(int $id)
+    public function showPage(string $hash)
     {
-        $header = TrDeliveryRequest::whereNull('deleted_at')->findOrFail($id);
-        $category = MsDeliveryCategory::where('deliveryreq_categoryid', $header->deliveryreq_categoryid)->value('deliveryreq_category_name');
-        $details = $header->deliveryreqid ? TrDeliveryRequestDetail::where('deliveryreqid', $header->deliveryreqid)->whereNull('deleted_at')->orderBy('deliveryreqno')->orderBy('id')
-            ->get(['deliveryreqno', 'deliveryreq_refnbr', 'deliveryreq_penerima', 'deliveryreq_address', 'deliveryreq_descr', 'status', 'status_pekerjaan', 'pic_delivery']) : collect();
-        $timeline = \App\Models\TrApproval::where('refnbr', $header->deliveryreqid)->where('aprv_doctype', 'DLV')->orderBy('aprv_leveling')->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter']);
-        return response()->json(['header' => $header, 'category' => $category, 'details' => $details, 'timeline' => $timeline, 'can_submit' => $header->status === 'H' && $header->created_by === auth()->user()->username]);
+        $this->decodeDocumentId($hash);
+        return $this->index()->with('initialDeliveryHash', $hash);
     }
 
-    public function submitApproval(Request $request, int $id)
+    public function show(string $hash)
     {
+        $header = TrDeliveryRequest::whereNull('deleted_at')->findOrFail($this->decodeDocumentId($hash));
+        $category = MsDeliveryCategory::where('deliveryreq_categoryid', $header->deliveryreq_categoryid)->value('deliveryreq_category_name');
+        $details = $header->deliveryreqid ? TrDeliveryRequestDetail::where('deliveryreqid', $header->deliveryreqid)->whereNull('deleted_at')->orderBy('deliveryreqno')->orderBy('id')
+            ->get(['deliveryreqno', 'deliveryreq_refnbr', 'deliveryreq_penerima', 'deliveryreq_address', 'schedule_date', 'deliveryreq_descr', 'status', 'status_pekerjaan', 'pic_delivery', 'pic_delivery_datetime', 'deliveryreq_latitude', 'deliveryreq_longitude']) : collect();
+        $timeline = \App\Models\TrApproval::where('refnbr', $header->deliveryreqid)->where('aprv_doctype', 'DLV')->orderBy('aprv_leveling')->get(['aprv_leveling', 'aprv_name', 'aprv_username', 'status', 'aprv_datebefore', 'aprv_dateafter']);
+        $headerData = $header->toArray();
+        $headerData['id'] = $hash;
+        return response()->json(['header' => $headerData, 'category' => $category, 'details' => $details, 'timeline' => $timeline, 'can_submit' => $header->status === 'H' && $header->created_by === auth()->user()->username, 'can_cancel' => $header->status !== 'X' && $header->created_by === auth()->user()->username]);
+    }
+
+    public function cancel(Request $request, string $hash)
+    {
+        $id = $this->decodeDocumentId($hash);
+        $user = $request->user();
+        $iam = \Illuminate\Support\Facades\DB::connection('pgsql2');
+        $iam->beginTransaction();
+        try {
+            \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($id, $user) {
+                $header = TrDeliveryRequest::whereNull('deleted_at')->whereKey($id)->lockForUpdate()->firstOrFail();
+                abort_unless($header->created_by === $user->username, 403);
+                abort_if($header->status === 'X', 422, 'Dokumen sudah dibatalkan.');
+                \App\Models\TrApproval::where('refnbr', $header->deliveryreqid)->where('aprv_doctype', 'DLV')->where('status', 'P')->update(['status' => 'X', 'updated_by' => $user->username]);
+                $header->update(['status' => 'X', 'updated_by' => $user->username]);
+            });
+            $iam->commit();
+        } catch (\Throwable $e) {
+            if ($iam->transactionLevel()) $iam->rollBack();
+            throw $e;
+        }
+        return response()->json(['message' => 'Dokumen berhasil dibatalkan.']);
+    }
+
+    public function submitApproval(Request $request, string $hash)
+    {
+        $id = $this->decodeDocumentId($hash);
         $user = $request->user();
         $iam = \Illuminate\Support\Facades\DB::connection('pgsql2');
         $iam->beginTransaction();

@@ -2504,13 +2504,15 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/list', 'listing')->name('list');
             Route::get('/import-template', 'importTemplate')->name('import.template');
             Route::get('/setup', 'setup')->name('setup');
-            Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+            Route::get('/show/{hash}', 'showPage')->name('show-page');
+            Route::get('/{hash}', 'show')->name('show');
         });
         Route::middleware('access:DELIVERYMSGR,CREATE')->prefix('delivery-messenger')->name('delivery-messenger.')->controller(\App\Http\Controllers\DeliveryMessengerController::class)->group(function () {
             Route::post('/', 'store')->name('store');
             Route::post('/import', 'import')->name('import');
             Route::post('/import/confirm', 'confirmImport')->name('import.confirm');
-            Route::post('/{id}/submit-approval', 'submitApproval')->whereNumber('id')->name('submit-approval');
+            Route::post('/{hash}/submit-approval', 'submitApproval')->name('submit-approval');
+            Route::post('/{hash}/cancel', 'cancel')->name('cancel');
             Route::post('/setup', 'storeCategory')->name('category.store');
         });
         Route::put('/delivery-messenger/setup/{id}', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategory'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.update');
