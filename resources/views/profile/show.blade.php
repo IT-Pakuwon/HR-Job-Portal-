@@ -214,6 +214,22 @@
                                                 accept="image/png,image/jpeg,image/webp" class="hidden">
                                         </div>
 
+                                        <div id="photoCropModal" class="fixed inset-0 z-[10000] hidden items-center justify-center bg-black/60 p-4">
+                                            <div class="w-full max-w-sm rounded-2xl bg-white p-5 dark:bg-gray-800">
+                                                <h4 class="mb-3 text-base font-bold text-gray-900 dark:text-white">Crop photo</h4>
+                                                <div class="flex justify-center">
+                                                    <canvas id="photoCropCanvas" width="280" height="280"
+                                                        class="touch-none cursor-move rounded-2xl bg-gray-100 dark:bg-gray-900"></canvas>
+                                                </div>
+                                                <input type="range" id="photoCropZoom" min="1" max="4" step="0.01" value="1" class="mt-4 w-full" aria-label="Zoom">
+                                                <p class="mt-1 text-center text-xs text-gray-500 dark:text-gray-400">Drag to move, slider to zoom</p>
+                                                <div class="mt-4 flex justify-end gap-2">
+                                                    <button type="button" id="photoCropCancel" class="rounded-lg px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Cancel</button>
+                                                    <button type="button" id="photoCropSave" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Save photo</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <h3 class="mt-5 text-lg font-bold leading-snug tracking-tight text-gray-900 dark:text-white">
                                             {{ Auth::user()->name }}</h3>
                                         <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold">
@@ -1066,13 +1082,112 @@
 
         $('#profilePhotoInput').on('change', function() {
             const file = this.files[0];
+            this.value = '';
             if (!file) return;
+            openPhotoCropper(file);
+        });
 
-            const previewUrl = URL.createObjectURL(file);
-            $('#profilePhotoPreview').attr('src', previewUrl);
+        // Crop dialog: square crop (drag + zoom), then the result is resized/compressed before upload.
+        const cropEl = {
+            modal: document.getElementById('photoCropModal'),
+            canvas: document.getElementById('photoCropCanvas'),
+            zoom: document.getElementById('photoCropZoom'),
+        };
+        const crop = { img: null, scale: 1, base: 1, x: 0, y: 0 };
+
+        function cropClamp() {
+            const size = cropEl.canvas.width;
+            const w = crop.img.width * crop.scale, h = crop.img.height * crop.scale;
+            crop.x = Math.min(0, Math.max(size - w, crop.x));
+            crop.y = Math.min(0, Math.max(size - h, crop.y));
+        }
+
+        function cropDraw() {
+            const ctx = cropEl.canvas.getContext('2d');
+            const size = cropEl.canvas.width;
+            ctx.clearRect(0, 0, size, size);
+            ctx.drawImage(crop.img, crop.x, crop.y, crop.img.width * crop.scale, crop.img.height * crop.scale);
+        }
+
+        function openPhotoCropper(file) {
+            const img = new Image();
+            img.onload = function() {
+                const size = cropEl.canvas.width;
+                crop.img = img;
+                crop.base = Math.max(size / img.width, size / img.height);
+                crop.scale = crop.base;
+                crop.x = (size - img.width * crop.scale) / 2;
+                crop.y = (size - img.height * crop.scale) / 2;
+                cropEl.zoom.value = 1;
+                cropEl.modal.classList.remove('hidden');
+                cropEl.modal.classList.add('flex');
+                cropDraw();
+            };
+            img.onerror = function() { toastr.error('Could not read this image'); };
+            img.src = URL.createObjectURL(file);
+        }
+
+        function closePhotoCropper() {
+            cropEl.modal.classList.add('hidden');
+            cropEl.modal.classList.remove('flex');
+        }
+
+        $('#photoCropZoom').on('input', function() {
+            const size = cropEl.canvas.width;
+            const cx = (size / 2 - crop.x) / crop.scale, cy = (size / 2 - crop.y) / crop.scale;
+            crop.scale = crop.base * parseFloat(this.value);
+            crop.x = size / 2 - cx * crop.scale;
+            crop.y = size / 2 - cy * crop.scale;
+            cropClamp();
+            cropDraw();
+        });
+
+        (function() {
+            let drag = null;
+            cropEl.canvas.addEventListener('pointerdown', function(e) {
+                drag = { px: e.clientX, py: e.clientY, x: crop.x, y: crop.y };
+                this.setPointerCapture(e.pointerId);
+            });
+            cropEl.canvas.addEventListener('pointermove', function(e) {
+                if (!drag) return;
+                crop.x = drag.x + e.clientX - drag.px;
+                crop.y = drag.y + e.clientY - drag.py;
+                cropClamp();
+                cropDraw();
+            });
+            const end = function() { drag = null; };
+            cropEl.canvas.addEventListener('pointerup', end);
+            cropEl.canvas.addEventListener('pointercancel', end);
+        })();
+
+        $('#photoCropCancel').on('click', closePhotoCropper);
+
+        $('#photoCropSave').on('click', function() {
+            const view = cropEl.canvas.width;
+            // source rectangle (in original image pixels) that is visible in the crop box
+            const sx = -crop.x / crop.scale, sy = -crop.y / crop.scale, sw = view / crop.scale;
+            const out = Math.min(800, Math.round(sw));
+            const c = document.createElement('canvas');
+            c.width = c.height = out;
+            c.getContext('2d').drawImage(crop.img, sx, sy, sw, sw, 0, 0, out, out);
+
+            // compress: lower the JPEG quality until the file is comfortably under the 2 MB server limit
+            const limit = 1.5 * 1024 * 1024;
+            const attempt = function(q) {
+                c.toBlob(function(blob) {
+                    if (blob && blob.size > limit && q > 0.4) return attempt(q - 0.1);
+                    closePhotoCropper();
+                    uploadPhoto(blob);
+                }, 'image/jpeg', q);
+            };
+            attempt(0.9);
+        });
+
+        function uploadPhoto(blob) {
+            $('#profilePhotoPreview').attr('src', URL.createObjectURL(blob));
 
             const formData = new FormData();
-            formData.append('photo', file);
+            formData.append('photo', blob, 'profile.jpg');
 
             $.ajax({
                 url: '{{ route('profile.photo.update') }}',
@@ -1093,7 +1208,7 @@
                     toastr.error(res && res.message ? res.message : 'Failed to update profile photo');
                 }
             });
-        });
+        }
 
         // My Preferences popup: choices preview at once, are saved only after confirmation, and are undone on Cancel.
         (function () {

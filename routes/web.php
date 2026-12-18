@@ -1873,6 +1873,24 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.daily.revise');
             Route::post('/{id}/note', 'addNote')->whereNumber('id')->name('opnonteknik.daily.note');
         });
+        // Action Plan: tree of targets/activities, leaf = scheduled date (reschedule, outstanding, upcoming)
+        Route::get('/action-plan', [App\Http\Controllers\OpNonTeknikActionPlanController::class, 'index'])->name('opnonteknik.ap');
+        Route::controller(App\Http\Controllers\OpNonTeknikActionPlanController::class)->prefix('operation-non-teknik/action-plan')->group(function () {
+            Route::get('/data', 'data')->name('opnonteknik.ap.data');
+            Route::get('/pdf', 'pdf')->name('opnonteknik.ap.pdf');
+            Route::get('/pics', 'pics')->name('opnonteknik.ap.pics');
+            Route::post('/item', 'store')->name('opnonteknik.ap.store');
+            Route::put('/item/{id}', 'update')->whereNumber('id')->name('opnonteknik.ap.update');
+            Route::post('/item/{id}/date', 'addDate')->whereNumber('id')->name('opnonteknik.ap.date.add');
+            Route::post('/date/{did}/reschedule', 'reschedule')->whereNumber('did')->name('opnonteknik.ap.reschedule');
+            Route::post('/date/{did}/done', 'done')->whereNumber('did')->name('opnonteknik.ap.done');
+            Route::post('/date/{did}/reopen', 'reopen')->whereNumber('did')->name('opnonteknik.ap.reopen');
+            Route::post('/date/{did}/remove', 'removeDate')->whereNumber('did')->name('opnonteknik.ap.date.remove');
+            Route::post('/date/{did}/progress', 'update_progress')->whereNumber('did')->name('opnonteknik.ap.progress');
+            Route::get('/item/{id}/file/{log}/{n}', 'file')->whereNumber(['id', 'log', 'n'])->name('opnonteknik.ap.file');
+            Route::post('/item/{id}/cancel', 'cancel')->whereNumber('id')->name('opnonteknik.ap.cancel');
+            Route::get('/item/{id}/history', 'history')->whereNumber('id')->name('opnonteknik.ap.history');
+        });
         // Daily Housekeeping (doctype DHK): same flow as Daily Parking
         Route::get('/daily-housekeeping', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'index'])->name('opnonteknik.hk');
         Route::get('/createdaily-housekeeping', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'create'])->name('opnonteknik.hk.create');
@@ -2486,13 +2504,15 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/list', 'listing')->name('list');
             Route::get('/import-template', 'importTemplate')->name('import.template');
             Route::get('/setup', 'setup')->name('setup');
-            Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+            Route::get('/show/{hash}', 'showPage')->name('show-page');
+            Route::get('/{hash}', 'show')->name('show');
         });
         Route::middleware('access:DELIVERYMSGR,CREATE')->prefix('delivery-messenger')->name('delivery-messenger.')->controller(\App\Http\Controllers\DeliveryMessengerController::class)->group(function () {
             Route::post('/', 'store')->name('store');
             Route::post('/import', 'import')->name('import');
             Route::post('/import/confirm', 'confirmImport')->name('import.confirm');
-            Route::post('/{id}/submit-approval', 'submitApproval')->whereNumber('id')->name('submit-approval');
+            Route::post('/{hash}/submit-approval', 'submitApproval')->name('submit-approval');
+            Route::post('/{hash}/cancel', 'cancel')->name('cancel');
             Route::post('/setup', 'storeCategory')->name('category.store');
         });
         Route::put('/delivery-messenger/setup/{id}', [\App\Http\Controllers\DeliveryMessengerController::class, 'updateCategory'])->whereNumber('id')->middleware('access:DELIVERYMSGR,EDIT')->name('delivery-messenger.category.update');

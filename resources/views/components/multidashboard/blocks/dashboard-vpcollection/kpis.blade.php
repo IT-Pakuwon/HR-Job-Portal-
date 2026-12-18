@@ -14,7 +14,7 @@
         </div>
 
         <div class="dsh-kpi dsh-kpi-static">
-            <span class="dsh-kpi-l">Expired Voucher (H-60/H-30)</span>
+            <span class="dsh-kpi-l">Expired Voucher (H-90/H-30)</span>
             <span id="expiredCount" class="dsh-kpi-n">0</span>
             <span id="expiredBar" class="hidden" style="width:0%"></span>
         </div>

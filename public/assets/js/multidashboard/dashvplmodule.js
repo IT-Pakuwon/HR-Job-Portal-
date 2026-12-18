@@ -151,11 +151,11 @@
 
     function expiryBucketBadge(row) {
         const isDark = document.documentElement.classList.contains("dark");
-        const urgent = row.bucket === "H-30";
+        const urgent = row.bucket === "H-30" || row.bucket === "Expired";
         const style = urgent
             ? (isDark ? { bg: "rgba(239,68,68,0.15)", color: "#fca5a5" } : { bg: "rgba(239,68,68,0.1)", color: "#dc2626" })
             : (isDark ? { bg: "rgba(245,158,11,0.15)", color: "#fbbf24" } : { bg: "rgba(245,158,11,0.1)", color: "#b45309" });
-        return `<span style="background:${style.bg};color:${style.color};border:1px solid ${style.color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap">${row.bucket} · ${row.days_left}d</span>`;
+        return `<span style="background:${style.bg};color:${style.color};border:1px solid ${style.color}60" class="inline-block shrink-0 rounded-full px-2.5 py-0.5 text-center text-[0.6875rem] font-semibold whitespace-nowrap">${row.bucket === "Expired" ? `Expired · ${Math.abs(row.days_left)}d ago` : `${row.bucket} · ${row.days_left}d`}</span>`;
     }
 
     // ── Per-tab card field mapping ──

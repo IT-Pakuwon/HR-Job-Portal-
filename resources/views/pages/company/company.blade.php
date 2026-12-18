@@ -1490,13 +1490,6 @@
                             data: 'group_cpny_id'
                         },
                         {
-                            data: 'site_fitout',
-                            className: 'text-center',
-                            render: function(data) {
-                                return data ? '✅' : '';
-                            }
-                        },
-                        {
                             data: 'status',
                             className: 'text-center',
                             render: function(data) {
