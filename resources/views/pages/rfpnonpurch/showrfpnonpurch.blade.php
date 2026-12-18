@@ -543,9 +543,9 @@
                                 </span>
                             </div>
 
-                            @if ($hasApFinAccess || $hasApTreAccess)
+                            @if ($rfpnonpurch->status !== 'R' && ($hasApFinAccess || $hasApTreAccess))
                                 @php
-                                    $isFinanceCancelled = $rfpnonpurch->statusreceive === 'X';
+                                    $isFinanceCancelled = in_array($rfpnonpurch->statusreceive, ['X', 'R'], true);
                                     $isReceiveCompleted = $rfpnonpurch->statusreceive === 'C'
                                         || (!empty($rfpnonpurch->userreceive) && !empty($rfpnonpurch->receivedate));
                                     $isPaymentCompleted = $rfpnonpurch->statuspayment === 'C'
@@ -1411,6 +1411,8 @@
 
                 $('#progressModalMessageWrapper').addClass('hidden');
                 $('#progressModalMessage').val('');
+                $('#progressModalMessage').prop('required', false);
+                $('#progressModalMessageLabel').text('Message');
 
                 if (progActionMode === 'received') {
                     $('#progressActionTitle').text(progActionType === 'rollback' ? 'Rollback Received Finance' : 'Received Finance');
@@ -1438,6 +1440,9 @@
                     $('#progressModalDateLabel').text('Date:');
                     $('#progressModalUserValue').text('Cancel');
                     $('#progressModalDateValue').text(formatNow());
+                    $('#progressModalMessageWrapper').removeClass('hidden');
+                    $('#progressModalMessageLabel').text('Reason (wajib diisi)');
+                    $('#progressModalMessage').prop('required', true).attr('placeholder', 'Input cancel reason...');
                 } else if (progActionMode === 'reminder') {
                     $('#progressActionTitle').text('Send Reminder');
                     $('#progressModalUserLabel').text('Action:');
@@ -1468,7 +1473,7 @@
                 if (!progActionMode) return;
 
                 let message = '';
-                if (progActionMode === 'revise' || progActionMode === 'reminder') {
+                if (['revise', 'reminder', 'cancel'].includes(progActionMode)) {
                     message = ($('#progressModalMessage').val() || '').trim();
                     if (!message) {
                         toastr.error('Message wajib diisi.');
