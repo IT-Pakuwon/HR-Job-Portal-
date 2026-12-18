@@ -389,7 +389,7 @@ const finPill = (text) => {
                             let receiveItem = '';
                             let reviseItem = '';
                             let reminderItem = '';
-                            const cancelItem = (hasApFinAccess || hasApTreAccess) && row.statusreceive !== 'X'
+                            const cancelItem = (hasApFinAccess || hasApTreAccess) && row.status === 'C' && !['X', 'R'].includes(row.statusreceive)
                                 ? `<button type="button" class="rfp-dropdown-item block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100 dark:hover:bg-gray-700" data-mode="cancel" data-action="cancel" ${commonData} data-button-text="Cancel Finance">Cancel</button>`
                                 : '';
 
@@ -727,6 +727,10 @@ const finPill = (text) => {
                     $('#modalDateLabel').text('Date:');
                     $('#modalUserValue').text('Cancel');
                     $('#modalDateValue').text(formatNow());
+                    $('#modalMessageWrapper').removeClass('hidden');
+                    $('#modalMessageLabel').text('Cancel Reason');
+                    $('#modalMessage').attr('placeholder', 'Input cancel reason...');
+                    $('#modalMessageHint').text('Reason wajib diisi untuk Cancel.');
                 } else if (selectedActionMode === 'reminder') {
                     $('#rfpActionTitle').text('Send Reminder');
                     $('#modalUserLabel').text('Action:');
@@ -782,7 +786,7 @@ const finPill = (text) => {
 
                 let message = '';
 
-                if (selectedActionMode === 'revise' || selectedActionMode === 'reminder') {
+                if (['revise', 'reminder', 'cancel'].includes(selectedActionMode)) {
                     message = ($('#modalMessage').val() || '').trim();
 
                     if (!message) {

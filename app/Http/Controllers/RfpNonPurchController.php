@@ -301,7 +301,9 @@ class RfpNonPurchController extends Controller
             $sr = strtoupper(trim($row->statusreceive ?? 'P'));
             $sp = strtoupper(trim($row->statuspayment ?? 'P'));
 
-            if ($sr === 'X') {
+            if ($sr === 'R') {
+                $row->finance_flow_status_text = 'Rejected';
+            } elseif ($sr === 'X') {
                 $row->finance_flow_status_text = 'Cancelled';
             } elseif ($sr === 'P' && $sp === 'P') {
                 $row->finance_flow_status_text = 'Waiting User';
@@ -1273,7 +1275,12 @@ class RfpNonPurchController extends Controller
             'description' => 'Finance Received',
             'user' => $rfpnonpurch->userreceive ?: '-',
             'date' => $rfpnonpurch->receivedate,
-            'status' => $rfpnonpurch->statusreceive === 'X' ? 'Cancelled' : ($rfpnonpurch->statusreceive === 'C' ? 'Done' : 'Pending'),
+            'status' => match ($rfpnonpurch->statusreceive) {
+                'R' => 'Rejected',
+                'X' => 'Cancelled',
+                'C' => 'Done',
+                default => 'Pending',
+            },
         ]);
 
         $rfpnonpurchSteps->push([
@@ -1281,7 +1288,11 @@ class RfpNonPurchController extends Controller
             'description' => 'Treasury Payment',
             'user' => $rfpnonpurch->userpayment ?: '-',
             'date' => $rfpnonpurch->paymentdate,
-            'status' => $rfpnonpurch->statuspayment === 'C' ? 'Done' : 'Pending',
+            'status' => match ($rfpnonpurch->statuspayment) {
+                'X' => 'Cancelled',
+                'C' => 'Done',
+                default => 'Pending',
+            },
         ]);
 
         // =========================
@@ -1316,7 +1327,7 @@ class RfpNonPurchController extends Controller
         ));
     }
 
-    public function cancelFinanceRfpNonPurch($hash)
+    public function cancelFinanceRfpNonPurch(Request $request, $hash)
     {
         $id = Hashids::decode($hash)[0] ?? null;
         abort_if(!$id, 404);
@@ -1325,17 +1336,62 @@ class RfpNonPurchController extends Controller
         abort_if(!$user, 401);
         abort_unless($user->hasRole('APFINACCESS') || $user->hasRole('APTREACCESS'), 403);
 
-        $rfp = TrRfpNonPurch::whereIn('cpny_id', $user->scopedCompanyIds())->findOrFail($id);
-        if ($rfp->status !== 'C') {
-            return response()->json(['success' => false, 'message' => 'Only completed documents can be cancelled in finance.'], 422);
+        $request->merge(['reason' => trim((string) $request->input('reason', ''))]);
+        $request->validate(['reason' => ['required', 'string']]);
+
+        $connection = DB::connection('pgsql');
+        $commentConnection = DB::connection('pgsql2');
+        $connection->beginTransaction();
+        $commentConnection->beginTransaction();
+
+        try {
+            $rfpnonpurch = TrRfpNonPurch::whereIn('cpny_id', $user->scopedCompanyIds())
+                ->lockForUpdate()
+                ->findOrFail($id);
+            if ($rfpnonpurch->status !== 'C') {
+                abort(422, 'Only completed documents can be cancelled in finance.');
+            }
+
+            $doctype = strtoupper(trim((string) $rfpnonpurch->rfpnonpurchase_type));
+            abort_unless(in_array($doctype, ['RFP', 'RCA'], true), 422, 'Invalid document type.');
+
+            $now = now();
+            $rfpnonpurch->statusreceive = 'R';
+            $rfpnonpurch->userreceive = $user->username;
+            $rfpnonpurch->receivedate = $now;
+            $rfpnonpurch->statuspayment = 'X';
+            $rfpnonpurch->status = 'R';
+            $rfpnonpurch->updated_by = $user->username;
+            $rfpnonpurch->completed_by = $user->username;
+            $rfpnonpurch->completed_at = $now;
+            $rfpnonpurch->save();
+
+            if ($this->needsIMBudgetFromRfpNonPurchDetail($rfpnonpurch->rfpnonpurchaseid)) {
+                $this->reserveBudget(
+                    $doctype,
+                    $rfpnonpurch->rfpnonpurchaseid,
+                    $rfpnonpurch->cpny_id,
+                    'Reject',
+                    $user->username
+                );
+            }
+
+            $request->merge([
+                'docid' => $rfpnonpurch->rfpnonpurchaseid,
+                'doc_no' => $rfpnonpurch->rfpnonpurchaseid,
+            ]);
+            app(\App\Http\Controllers\SendCommentController::class)
+                ->sendmsg((int) $rfpnonpurch->id, $doctype, $request);
+
+            $connection->commit();
+            $commentConnection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            $commentConnection->rollBack();
+            throw $e;
         }
 
-        $rfp->statusreceive = 'X';
-        $rfp->updated_by = $user->username ?? $user->name;
-        $rfp->updated_at = now();
-        $rfp->save();
-
-        return response()->json(['success' => true, 'message' => 'Finance status cancelled successfully.']);
+        return response()->json(['success' => true, 'message' => 'Dokumen ditolak, alasan disimpan di Comments, dan budget dikembalikan jika digunakan.']);
     }
 
     public function updateReceived($hash)
@@ -1355,7 +1411,7 @@ class RfpNonPurchController extends Controller
 
         $rfpnonpurch = TrRfpNonPurch::findOrFail($id);
 
-        if ($rfpnonpurch->statusreceive === 'X') {
+        if (in_array($rfpnonpurch->statusreceive, ['X', 'R'], true)) {
             return response()->json(['success' => false, 'message' => 'Finance status has been cancelled.'], 422);
         }
 
@@ -1418,7 +1474,7 @@ class RfpNonPurchController extends Controller
 
         $rfpnonpurch = TrRfpNonPurch::findOrFail($id);
 
-        if ($rfpnonpurch->statusreceive === 'X') {
+        if (in_array($rfpnonpurch->statusreceive, ['X', 'R'], true)) {
             return response()->json(['success' => false, 'message' => 'Finance status has been cancelled.'], 422);
         }
 
