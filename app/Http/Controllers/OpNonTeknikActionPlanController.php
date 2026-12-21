@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class OpNonTeknikActionPlanController extends Controller
 {
-    use UploadsToGcs;
+    use UploadsToGcs, \App\Http\Controllers\Traits\ActionPlanImport;
 
     private const CONN = 'pgsql7';
 

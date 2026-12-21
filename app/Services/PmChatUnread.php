@@ -94,7 +94,7 @@ class PmChatUnread
 
             // Whole boards: locks and chat audiences follow parent Tasks.
             foreach ($model::whereIn($boardColumn, $unreadBoards->all())->whereIn('status', $statuses)->get()->groupBy($boardColumn) as $boardId => $tasks) {
-                $canOpen = $model::accessMap($tasks, $user);
+                $canOpen = $doctype === 'TTK' ? $model::readMap($tasks, $user, $boardId) : $model::accessMap($tasks, $user);
                 $audiences = PmChatAccess::audiences($doctype, $tasks);
                 $byId = $tasks->keyBy('task_id');
 
@@ -131,7 +131,7 @@ class PmChatUnread
     /**
      * "Seen by" of every message of a thread: message id => [{username, name}],
      * from each user's read position. The sender is left out. People holding
-     * CAPTACCESS or PROADMINACCESS are listed only when they are part of the
+     * PROADMINACCESS are listed only when they are part of the
      * thread themselves (Team member, Project PIC / Team member, Task assignee):
      * those roles can open any chat, so their reading says nothing.
      */
@@ -157,7 +157,7 @@ class PmChatUnread
             ->keyBy(fn ($u) => strtolower(trim($u->username)));
 
         $privileged = \App\Models\SysUserRole::whereIn(DB::raw('lower(username)'), $names)->where('status', 'A')
-            ->whereIn('role_id', ['CAPTACCESS', 'PROADMINACCESS'])->pluck('username')
+            ->whereIn('role_id', ['PROADMINACCESS'])->pluck('username')
             ->map(fn ($u) => strtolower(trim($u)))->unique();
 
         $assigned = $privileged->isEmpty() ? collect() : self::threadPeople($doctype, $refnbr);

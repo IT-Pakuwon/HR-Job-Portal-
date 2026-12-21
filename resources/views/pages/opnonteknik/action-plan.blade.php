@@ -42,6 +42,8 @@
                     <select x-model.number="year" @change="load()" class="h-10 rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" title="Plan year">
                         <template x-for="y in yearOptions" :key="y"><option :value="y" :selected="y === year" x-text="y"></option></template>
                     </select>
+                    <a :href="exportUrl" x-show="cpny && dept" class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700" title="Download the plan as Excel"><i class="fa-solid fa-file-export mr-1.5 text-xs"></i>Export</a>
+                    <a :href="importUrl" x-show="canEdit" class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700" title="Import a plan from Excel"><i class="fa-solid fa-file-import mr-1.5 text-xs"></i>Import</a>
                     <a :href="pdfUrl" target="_blank" rel="noopener" x-show="cpny && dept" class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" title="Print the yearly plan as PDF"><i class="fa-solid fa-file-pdf mr-1.5 text-xs"></i>PDF</a>
                     <button type="button" x-show="canEdit" @click="openAdd(null)" :disabled="!cpny || !dept"
                         class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-60">
@@ -720,6 +722,8 @@
                     this.openItem(occ, 'reschedule');
                     this.f.plan_date = date;
                 },
+                get exportUrl() { return '{{ route('opnonteknik.ap.export') }}?' + new URLSearchParams({ cpny_id: this.cpny, department_id: this.dept, year: this.year }); },
+                get importUrl() { return '{{ route('opnonteknik.ap.import') }}?' + new URLSearchParams({ cpny_id: this.cpny, department_id: this.dept, year: this.year }); },
                 get pdfUrl() { return cfg.urlPdf + '?' + new URLSearchParams({ cpny_id: this.cpny, department_id: this.dept, year: this.year }); },
                 setFocus(id) { this.focus = this.focus === id ? null : id; this.selDay = null; this.rebuildEvents(); },
                 pct(r) { return r.sum.total ? Math.round(r.sum.done * 100 / r.sum.total) : 0; },

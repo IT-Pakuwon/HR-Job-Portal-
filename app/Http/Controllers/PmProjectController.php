@@ -46,11 +46,11 @@ class PmProjectController extends Controller
         return (bool) Auth::user()?->hasRole('PROADMINACCESS');
     }
 
-    // CAPTACCESS holders see every Team/Project and all their tasks too,
-    // but cannot manage them (that stays PROADMINACCESS work).
+    // Only PROADMINACCESS sees every Team/Project. A Team's Captain sees all
+    // of that Team (TrTeamTask::readMap()), not every Team.
     private function canSeeAll(): bool
     {
-        return $this->hasAdminAccess() || (bool) Auth::user()?->hasRole('CAPTACCESS');
+        return $this->hasAdminAccess();
     }
 
     private function canBrowse(): bool

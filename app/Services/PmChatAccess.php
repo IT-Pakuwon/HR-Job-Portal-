@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\TrProjectTask;
 use App\Models\TrTeamTask;
+use App\Models\TrTeamMember;
 use App\Models\TrTeamTaskAssignee;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -179,8 +180,10 @@ class PmChatAccess
     {
         $byId = $rows->keyBy('task_id');
         $assigned ??= self::assignees($doctype, $byId->keys());
+        $captains = $doctype === 'TTK' ? self::captainsByTask($byId) : collect();
 
-        return $byId->map(function ($task) use ($byId, $assigned) {
+        return $byId->map(function ($task) use ($byId, $assigned, $captains) {
+            $extra = $captains->get($task->task_id, []);
             $seen = [];
             $private = false;
             $names = null;
@@ -199,10 +202,10 @@ class PmChatAccess
             }
 
             if ($private) {
-                return new PrivateChatAudience(($names ?? collect())->values()->all());
+                return new PrivateChatAudience(array_values(array_unique(array_merge(($names ?? collect())->values()->all(), $extra))));
             }
 
-            return $names?->concat([$owner->created_by, $task->created_by])
+            return $names?->concat(array_merge([$owner->created_by, $task->created_by], $extra))
                 ->map(fn ($u) => strtolower(trim((string) $u)))
                 ->filter()->unique()->values();
         });
@@ -219,6 +222,22 @@ class PmChatAccess
         }
 
         return self::audiences($doctype, $chain->values())->get($task->task_id);
+    }
+
+    // task_id => lowercase usernames of its Team's Captain: a Captain reads
+    // and writes in every chat of the Team, private tasks included.
+    private static function captainsByTask(Collection $byId): Collection
+    {
+        $teamOf = $byId->every(fn ($t) => isset($t->team_id))
+            ? $byId->map(fn ($t) => $t->team_id)
+            : TrTeamTask::whereIn('task_id', $byId->keys()->all())->pluck('team_id', 'task_id');
+
+        $captains = TrTeamMember::where('status', 'A')->where('member_role', 'CAPTAIN')
+            ->whereIn('team_id', $teamOf->unique()->values()->all())
+            ->get(['team_id', 'username'])->groupBy('team_id')
+            ->map(fn ($rows) => $rows->pluck('username')->map(fn ($u) => strtolower(trim($u)))->all());
+
+        return $teamOf->map(fn ($team) => $captains->get($team, []));
     }
 
     private static function assignees(string $doctype, Collection $taskIds): Collection

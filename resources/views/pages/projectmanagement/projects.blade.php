@@ -1005,6 +1005,14 @@
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
     <style>
+        /* Team Captain opening someone else's private task: look, don't touch. */
+        .pm-view-only #projectDetailEditBtn,
+        .pm-view-only #detailMoveBtn,
+        .pm-view-only #detailLockBtn,
+        .pm-view-only #detailCoverWrap,
+        .pm-view-only #detailAddPeopleWrap,
+        .pm-view-only #addSubtaskBtn { display: none !important; }
+
         /* The Kanban scrolls with the left / right buttons above it. Swipe,
            Shift+wheel and dragging a card to the edge still scroll it too. */
         #kanbanPanel { scrollbar-width: none; }
@@ -5279,6 +5287,9 @@
             $('#detailProjectCancelledBadge').toggleClass('hidden', task.status !== 'C');
             renderTaskLockState(task);
             renderTaskCover(task);
+            // Team Captain looking inside a private task: read-only (the
+            // server refuses every change too).
+            $('#pmProjectShowRoot').toggleClass('pm-view-only', !!task.view_only);
             $('#detailMoveBtn').toggleClass('hidden', !entityCanChat).toggleClass('inline-flex', entityCanChat);
 
             // Cancelled children are excluded from the completion math
