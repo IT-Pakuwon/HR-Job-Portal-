@@ -15,7 +15,7 @@
          only) — renderTaskTab() relabels this heading and swaps the "Add
          subtask" button for an inline add box. Task → Subtask → Checklist is
          the deepest the tree goes. --}}
-    <div x-show="fullscreen || kind === 'subtask'" class="mb-4flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">
+    <div x-show="fullscreen || kind === 'subtask'" class="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">
         <i class="fas fa-list-check text-[0.625rem]"></i> <span id="subtaskTabHeading">Sub Tasks</span>
     </div>
 
