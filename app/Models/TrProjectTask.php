@@ -166,7 +166,8 @@ class TrProjectTask extends Model
                 if (!MsTeam::where('team_id', $task->team_id)->where('status', 'A')->first()?->isAccessibleBy($user)) {
                     return false;
                 }
-                if (!$task->isAccessibleBy($user)) {
+                // The Team's Captain reads (and chats in) private tasks too.
+                if (!$task->isViewableBy($user)) {
                     return false;
                 }
 

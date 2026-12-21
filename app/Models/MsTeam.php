@@ -71,7 +71,7 @@ class MsTeam extends Model
             return false;
         }
 
-        return $user->hasRole('PROADMINACCESS') || $user->hasRole('CAPTACCESS')
+        return $user->hasRole('PROADMINACCESS')
             || $this->members()->whereRaw('lower(trim(username)) = ?', [strtolower(trim($user->username))])->exists();
     }
 }

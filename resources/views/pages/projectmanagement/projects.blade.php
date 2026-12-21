@@ -1005,6 +1005,14 @@
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
     <style>
+        /* Team Captain opening someone else's private task: look, don't touch. */
+        .pm-view-only #projectDetailEditBtn,
+        .pm-view-only #detailMoveBtn,
+        .pm-view-only #detailLockBtn,
+        .pm-view-only #detailCoverWrap,
+        .pm-view-only #detailAddPeopleWrap,
+        .pm-view-only #addSubtaskBtn { display: none !important; }
+
         /* The Kanban scrolls with the left / right buttons above it. Swipe,
            Shift+wheel and dragging a card to the edge still scroll it too. */
         #kanbanPanel { scrollbar-width: none; }
@@ -2465,6 +2473,7 @@
                                     ${t.is_locked ? `<i class="fas fa-lock text-[0.625rem] text-amber-500" title="${t.can_access === false ? 'Private — assignees only' : 'Private'}"></i>` : ''}
                                 </div>
                                 <div class="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
+                                    ${editTaskBtnHtml(t, 'team-card-edit-btn p-1 text-gray-400')}
                                     ${this.teamId && t.can_manage !== false ? `
                                     <button type="button" class="team-card-cancel-btn rounded-md p-1 text-gray-400 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-900/20" data-task-id="${t.task_id}" title="${cancelled ? 'Restore' : 'Cancel'}">
                                         <i class="fas ${cancelled ? 'fa-rotate-left' : 'fa-ban'} text-xs"></i>
@@ -2520,6 +2529,11 @@
                         currentTaskDoctype = this.taskDoctype;
                         currentTaskRefreshFn = (cb) => this.refreshTaskBoard(cb);
                         taskDetailStack = [];
+                        // The pencil skips the detail view and goes straight to the edit form.
+                        if ($(e.target).closest('.team-card-edit-btn').length) {
+                            quickEditTask(t);
+                            return;
+                        }
                         openTaskEntityDetail(t);
                     });
 
@@ -3242,6 +3256,11 @@
                         currentTaskApiBase = this.taskApiBase;
                         currentTaskDoctype = this.taskDoctype;
                         currentTaskRefreshFn = (cb) => this.refreshTaskBoard(cb);
+                        if ($(e.target).closest('.spreadsheet-edit-btn').length) {
+                            taskDetailStack = [];
+                            quickEditTask(t);
+                            return;
+                        }
                         openTaskEntityDetail(t);
                     });
 
@@ -3840,8 +3859,7 @@
                             $('#detailProjectProgressBar').css('width', pct + '%');
 
                             const $items = $('#taskListPanel').removeClass('hidden').empty();
-                            children.forEach(c => $items.append(checklistRowHtml(c)));
-                            $items.append(checklistAddBoxHtml());
+                            renderChecklist($items, children, pct);
                             if (typeof cb === 'function') cb();
                             return;
                         }
@@ -3962,7 +3980,10 @@
                         <div class="task-card cursor-pointer rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]" data-task-id="${t.task_id}">
                             ${t.cover_url ? `<div class="-mx-3.5 -mt-3.5 mb-2.5 h-28 overflow-hidden rounded-t-xl bg-gray-100 dark:bg-white/5"><img src="${t.cover_url}" alt="" loading="lazy" class="h-full w-full object-cover"></div>` : ''}
                             ${badges ? `<div class="mb-1.5 flex flex-wrap gap-1">${badges}</div>` : ''}
-                            <p class="text-sm font-medium text-gray-800 dark:text-gray-100">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[0.6875rem] text-amber-500"></i>' : ''}${t.task_name}</p>
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="min-w-0 text-sm font-medium text-gray-800 dark:text-gray-100">${t.is_locked ? '<i class="fas fa-lock mr-1 text-[0.6875rem] text-amber-500"></i>' : ''}${t.task_name}</p>
+                                ${editTaskBtnHtml(t, 'task-card-edit-btn shrink-0 p-1 text-gray-300')}
+                            </div>
                             <div class="mt-2 h-1.5 w-full rounded-full bg-gray-100 dark:bg-white/10">
                                 <div class="h-1.5 rounded-full bg-indigo-500" style="width:${t.progress_percent}%"></div>
                             </div>
@@ -3974,7 +3995,10 @@
                                 ${avatars ? `<div class="flex">${avatars}</div>` : ''}
                             </div>
                         </div>
-                    `).on('click', () => window.pmOpenTask(t.task_id));
+                    `).on('click', (e) => {
+                        if ($(e.target).closest('.task-card-edit-btn').length) quickEditTask(t);
+                        else window.pmOpenTask(t.task_id);
+                    });
                 },
 
                 renderGantt() {
@@ -4493,12 +4517,15 @@
         function checklistRowHtml(c) {
             const done = c.progress_percent >= 100;
             return `
-                <div class="checklist-row group flex items-start gap-3 rounded-lg px-2 py-1.5 transition hover:bg-gray-50 dark:hover:bg-white/[0.04]" data-item-id="${c.task_id}">
-                    <button type="button" class="checklist-check mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400 dark:border-white/20'}" title="Mark ${done ? 'not done' : 'done'}">
-                        <i class="fas fa-check text-[0.5625rem]"></i>
+                <div class="checklist-row group flex items-start gap-3 px-3.5 py-2.5 transition hover:bg-gray-50/80 dark:hover:bg-white/[0.03]" data-item-id="${c.task_id}">
+                    <button type="button" class="checklist-check mt-px flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-full border transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 text-transparent hover:border-emerald-500 hover:text-emerald-500 dark:border-white/25'}" title="Mark ${done ? 'not done' : 'done'}">
+                        <i class="fas fa-check text-[0.5rem]"></i>
                     </button>
-                    <span class="checklist-name min-w-0 flex-1 cursor-text break-words text-sm ${done ? 'text-gray-400 line-through dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}" title="Click to rename">${activityEsc(c.task_name)}</span>
-                    <button type="button" class="checklist-delete shrink-0 rounded-lg p-1 text-gray-300 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover:opacity-100 focus:opacity-100 dark:hover:bg-red-900/20" title="Remove item">
+                    <span class="checklist-name min-w-0 flex-1 cursor-text break-words text-sm leading-5 ${done ? 'text-gray-400 line-through dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}" title="Click to rename">${activityEsc(c.task_name)}</span>
+                    <button type="button" class="checklist-edit -my-0.5 -mr-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-300 opacity-0 transition hover:bg-indigo-50 hover:text-indigo-500 group-hover:opacity-100 focus:opacity-100 dark:hover:bg-indigo-900/20" title="Edit item">
+                        <i class="fas fa-pen text-xs"></i>
+                    </button>
+                    <button type="button" class="checklist-delete -my-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-300 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover:opacity-100 focus:opacity-100 dark:hover:bg-red-900/20" title="Remove item">
                         <i class="fas fa-xmark text-xs"></i>
                     </button>
                 </div>
@@ -4507,14 +4534,21 @@
 
         function checklistAddBoxHtml() {
             return `
-                <div class="flex items-center gap-2 pt-2">
+                <div class="flex items-center gap-3 px-3.5 py-1.5">
+                    <span class="flex w-[1.125rem] shrink-0 justify-center text-gray-400"><i class="fas fa-plus text-[0.625rem]"></i></span>
                     <input type="text" id="checklistNewInput" maxlength="255" autocomplete="off" placeholder="Add an item and press Enter"
-                        class="h-9 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 placeholder-gray-400 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200 dark:focus:ring-indigo-500/20">
-                    <button type="button" id="checklistAddBtn" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-sm font-medium text-white transition hover:bg-indigo-500">
-                        <i class="fas fa-plus text-xs"></i> Add
-                    </button>
+                        class="h-8 min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-gray-700 placeholder-gray-400 outline-none focus:ring-0 dark:text-gray-200">
+                    <button type="button" id="checklistAddBtn" class="shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-500/10">Add</button>
                 </div>
             `;
+        }
+
+        // One bordered list: the items, then the add row, under a thin progress line.
+        function renderChecklist($panel, items, pct) {
+            $panel.append(`<div class="h-1 overflow-hidden rounded-full bg-gray-100 dark:bg-white/10"><div class="h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${pct}%"></div></div>`);
+            const $box = $('<div class="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 dark:divide-white/[0.06] dark:border-white/10"></div>');
+            items.forEach(c => $box.append(checklistRowHtml(c)));
+            $panel.append($box.append(checklistAddBoxHtml()));
         }
 
         // Re-render the open Subtask's checklist after any change.
@@ -4599,6 +4633,22 @@
             });
         }
 
+        // Pencil on a task card / row: opens the edit form without going through
+        // the detail view. Hidden where the server would refuse the change.
+        function editTaskBtnHtml(t, cls) {
+            if (t.can_access === false || t.view_only) return '';
+            return `<button type="button" class="${cls} rounded-md transition hover:bg-indigo-50 hover:text-indigo-500 dark:hover:bg-indigo-900/20" data-task-id="${t.task_id}" title="Edit">
+                <i class="fas fa-pen text-xs"></i>
+            </button>`;
+        }
+
+        function quickEditTask(task) {
+            openTaskModal(task);
+            // Attachments from this form upload to whichever entity is open,
+            // which isn't this task unless its own detail view is showing.
+            if (task.task_id !== currentDetailTaskId) $('#taskAttachmentField').addClass('hidden');
+        }
+
         function subtaskRowHtml(s, deleteClass) {
             const done = s.progress_percent >= 100;
             const cancelled = s.status === 'C';
@@ -4635,6 +4685,7 @@
                         </div>
                     </div>
                     <div class="flex shrink-0 items-center gap-1 self-center opacity-0 transition group-hover:opacity-100">
+                        ${editTaskBtnHtml(s, 'pm-edit-task-btn p-1.5 text-gray-300')}
                         ${showCancelToggle && s.can_manage !== false ? `
                             <button type="button" class="subtask-cancel-toggle-btn rounded-lg p-1.5 text-gray-300 transition hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-900/20" data-subtask-id="${s.task_id}" title="${cancelled ? 'Restore' : 'Cancel'}">
                                 <i class="fas ${cancelled ? 'fa-rotate-left' : 'fa-ban'} text-xs"></i>
@@ -4680,6 +4731,9 @@
                             ${subtaskPicHtml(t.assignee_people)}
                             ${meetingBookBtnsHtml(t.task_id)}
                         </div>
+                    </div>
+                    <div class="flex shrink-0 items-center self-center opacity-0 transition group-hover:opacity-100">
+                        ${editTaskBtnHtml(t, 'pm-edit-task-btn p-1.5 text-gray-300')}
                     </div>
                 </div>
             `;
@@ -4727,6 +4781,7 @@
                                 ${late ? `<span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400"><i class="fas fa-triangle-exclamation text-[0.5625rem]"></i> Late</span>` : ''}
                                 ${activeChildren.length ? `<span class="shrink-0 rounded-full bg-gray-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-gray-500 dark:bg-white/10 dark:text-gray-400">${childDone}/${activeChildren.length}</span>` : ''}
                                 ${(cancelled || depth >= 1) ? '' : `<button type="button" class="spreadsheet-add-sub-btn hidden h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[0.6875rem] font-medium text-gray-400 transition hover:bg-indigo-100 hover:text-indigo-600 group-hover:inline-flex dark:hover:bg-indigo-900/40 dark:hover:text-indigo-300" title="Add subtask"><i class="fas fa-plus text-[0.5625rem]"></i> Subtask</button>`}
+                                ${editTaskBtnHtml(t, 'spreadsheet-edit-btn shrink-0 p-1 text-gray-400 opacity-0 group-hover:opacity-100')}
                             </div>
                         </td>
                         <td class="max-w-[220px] truncate px-3 py-2.5 text-xs text-gray-400">${desc || '—'}</td>
@@ -5279,6 +5334,9 @@
             $('#detailProjectCancelledBadge').toggleClass('hidden', task.status !== 'C');
             renderTaskLockState(task);
             renderTaskCover(task);
+            // Team Captain looking inside a private task: read-only (the
+            // server refuses every change too).
+            $('#pmProjectShowRoot').toggleClass('pm-view-only', !!task.view_only);
             $('#detailMoveBtn').toggleClass('hidden', !entityCanChat).toggleClass('inline-flex', entityCanChat);
 
             // Cancelled children are excluded from the completion math
@@ -7538,7 +7596,8 @@
                         data: { _token: '{{ csrf_token() }}' },
                         success: function (res) {
                             $('#taskModal').addClass('hidden');
-                            closeProjectDetail('replace');
+                            // Archiving from a row's pencil leaves the parent's detail open.
+                            if (currentDetailTaskId === taskId) closeProjectDetail('replace');
                             toastr.success(res?.message || 'Task archived');
                             refreshTaskDetailContext();
                         },
@@ -7638,7 +7697,11 @@
                 });
             });
 
-            // Click an item's text to rename it in place (Enter/blur saves, Esc cancels).
+            $(document).on('click', '.checklist-edit', function () {
+                $(this).closest('.checklist-row').find('.checklist-name').trigger('click');
+            });
+
+            // Click an item's text (or its pencil) to rename it in place (Enter/blur saves, Esc cancels).
             $(document).on('click', '.checklist-name', function () {
                 const $name = $(this);
                 if ($name.find('input').length) return;
@@ -7667,6 +7730,13 @@
                     if (e.key === 'Enter') { e.preventDefault(); finish(true); }
                     else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
                 }).on('blur', () => finish(true));
+            });
+
+            // Deeper than the row, so this runs first and keeps the row from opening.
+            $(document).on('click', '#taskListPanel .pm-edit-task-btn', function (e) {
+                e.stopPropagation();
+                const task = findTaskInTree($(this).data('task-id'), currentTasksCache);
+                if (task) quickEditTask(task);
             });
 
             // Checkmark toggle for a Task-detail view's own children list.

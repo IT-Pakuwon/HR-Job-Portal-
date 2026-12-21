@@ -184,6 +184,7 @@
                                 <th class="px-4 py-3 text-left font-semibold">Date</th>
                                 <th class="px-4 py-3 text-left font-semibold">Account</th>
                                 <th class="px-4 py-3 text-left font-semibold">Activity</th>
+                                <th class="px-4 py-3 text-left font-semibold">Activity Name</th>
                                 <th class="px-4 py-3 text-left font-semibold">Description</th>
                                 <th class="px-4 py-3 text-left font-semibold">Flow</th>
                                 <th class="px-4 py-3 text-left font-semibold">Source</th>
@@ -453,6 +454,24 @@
             return 'Rp. ' + Number(n || 0).toLocaleString('id-ID');
         }
 
+        // Excel: show the numeric amount cells with thousands separators, still as numbers
+        function formatAmountCells(xlsx, button, dt) {
+            const styles = xlsx.xl['styles.xml'];
+            const xfs = $('cellXfs', styles);
+            const style = $('xf', xfs).length;
+            const xf = styles.createElementNS(styles.documentElement.namespaceURI, 'xf');
+            [['numFmtId', 4], ['fontId', 0], ['fillId', 0], ['borderId', 0], ['xfId', 0], ['applyNumberFormat', 1]]
+                .forEach(([name, value]) => xf.setAttribute(name, value));
+            xfs.append(xf).attr('count', style + 1);
+
+            const sheet = xlsx.xl.worksheets['sheet1.xml'];
+            dt.columns(':visible').indexes().toArray().forEach((col, pos) => {
+                if (!$(dt.column(col).header()).hasClass('text-right')) return;
+                const letter = String.fromCharCode(65 + pos);
+                $('row c[r^="' + letter + '"]', sheet).has('v').attr('s', style);
+            });
+        }
+
         function buildParams() {
             return {
                 year: $('#fYear').val(),
@@ -542,10 +561,12 @@
                 dom: '<"dt-toolbar"l B f>rtip',
                 buttons: [{
                         extend: 'excelHtml5',
+                        customize: formatAmountCells,
                         text: '↓ Excel',
                         title: 'Master Budget',
                         className: 'bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700',
                         exportOptions: {
+                            orthogonal: 'export', // raw numbers, not the "Rp." display text
                             columns: ':visible',
                             modifier: {
                                 page: 'current'
@@ -558,6 +579,7 @@
                         title: 'Master Budget',
                         className: 'bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700',
                         exportOptions: {
+                            orthogonal: 'export', // raw numbers, not the "Rp." display text
                             columns: ':visible',
                             modifier: {
                                 page: 'current'
@@ -674,10 +696,12 @@
                 dom: '<"dt-toolbar"l B f>rtip',
                 buttons: [{
                         extend: 'excelHtml5',
+                        customize: formatAmountCells,
                         text: '↓ Excel',
                         title: 'Tr_Budget List',
                         className: 'bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700',
                         exportOptions: {
+                            orthogonal: 'export', // raw numbers, not the "Rp." display text
                             columns: ':visible',
                             modifier: {
                                 page: 'current'
@@ -690,6 +714,7 @@
                         title: 'Tr_Budget List',
                         className: 'bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700',
                         exportOptions: {
+                            orthogonal: 'export', // raw numbers, not the "Rp." display text
                             columns: ':visible',
                             modifier: {
                                 page: 'current'
@@ -725,6 +750,9 @@
                     },
                     {
                         data: 'activity_id'
+                    },
+                    {
+                        data: 'activity_name'
                     },
                     {
                         data: 'activity_descr'

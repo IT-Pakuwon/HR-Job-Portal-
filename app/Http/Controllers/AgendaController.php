@@ -838,10 +838,13 @@ class AgendaController extends Controller
             'group_cpny_id' => $agenda->group_cpny_id,
         ];
 
-        Mail::send($agenda->scheduletype === 'Online' ? 'emails.mailinterviewonline' : 'emails.mailinterview', $data, function ($message) use ($applicant,$data,$agenda) {
+        // Replies go to the sender, so SBY candidates must get it from the SBY HR mailbox.
+        $fromEmail = $agenda->group_cpny_id === 'SBY' ? 'hrd@pakuwon.com' : 'recruitment@pakuwon.com';
+
+        Mail::send($agenda->scheduletype === 'Online' ? 'emails.mailinterviewonline' : 'emails.mailinterview', $data, function ($message) use ($applicant,$data,$agenda,$fromEmail) {
             $message->to($applicant->email_address)
                     ->subject($agenda->scheduletype === 'Online' ? $agenda->title : '📩 User interview & Psychotest');
-            $message->from('recruitment@pakuwon.com', 'Pakuwon Career');
+            $message->from($fromEmail, 'Pakuwon Career');
         });
 
         return response()->json(['success' => 'Email has been sent to applicant.']);

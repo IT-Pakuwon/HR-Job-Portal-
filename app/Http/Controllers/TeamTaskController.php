@@ -210,7 +210,7 @@ class TeamTaskController extends Controller
         $this->team($teamId);
 
         $all = TrTeamTask::where('team_id', $teamId)->get(['task_id', 'parent_task_id', 'task_name', 'is_locked']);
-        $canOpen = TrTeamTask::accessMap($all, Auth::user());
+        $canOpen = TrTeamTask::readMap($all, Auth::user(), $teamId);
 
         // Tasks behind a private task the viewer can't open stay out of the feed.
         $tasks = $all->filter(fn ($t) => $canOpen[$t->task_id])
@@ -225,10 +225,10 @@ class TeamTaskController extends Controller
     public function activity(string $teamId, string $taskId)
     {
         $this->team($teamId);
-        $this->accessibleTask($teamId, $taskId);
+        $this->viewableTask($teamId, $taskId);
 
         $all = TrTeamTask::where('team_id', $teamId)->get(['task_id', 'parent_task_id', 'task_name', 'is_locked']);
-        $canOpen = TrTeamTask::accessMap($all, Auth::user());
+        $canOpen = TrTeamTask::readMap($all, Auth::user(), $teamId);
         $subtree = PmActivityLogger::subtree($all, $taskId);
 
         $tasks = $all->whereIn('task_id', $subtree)->filter(fn ($t) => $canOpen[$t->task_id])
@@ -312,7 +312,9 @@ class TeamTaskController extends Controller
         // Lock visibility: a private task (and everything beneath it) is hidden
         // from anyone who isn't assigned; PROADMINACCESS always sees everything.
         $me = strtolower(trim(Auth::user()->username));
-        $canOpen = TrTeamTask::accessMap($tasks, Auth::user());
+        $canEdit = TrTeamTask::accessMap($tasks, Auth::user());
+        // The Captain can read private tasks too, just not change them.
+        $canOpen = TrTeamTask::readMap($tasks, Auth::user(), $teamId, $canEdit);
         // A private task (or anything under one) the viewer can't open is left
         // out of the board entirely, unless they can open something under it:
         // then it stays as a masked card leading to their own task.
@@ -333,15 +335,18 @@ class TeamTaskController extends Controller
         $manage = PmChatAccess::manageMap('TTK', $tasks, Auth::user(),
             $assignees->map(fn ($rows) => $rows->map(fn ($a) => strtolower(trim($a->username)))));
 
-        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $fileCounts, $commentCounts, $audiences, $canOpen, $me, $manage) {
+        $flat = $tasks->map(function ($t) use ($assignees, $taskTags, $tagMaster, $withPeople, $fileCounts, $commentCounts, $audiences, $canOpen, $canEdit, $me, $manage) {
             $canAccess = $canOpen[$t->task_id];
+            $editable = $canEdit[$t->task_id];
             $canChat = $canAccess && PmChatAccess::includes($audiences->get($t->task_id), Auth::user());
 
             return [
                 'can_chat' => $canChat,
+                // Captain looking at a private task: everything read-only.
+                'view_only' => $canAccess && !$editable,
                 // A private Task's admins / creator manage it without its chat.
-                'can_assign' => $canAccess && PmChatAccess::canAssign($audiences->get($t->task_id), $t, Auth::user()),
-                'can_manage' => $canAccess && (bool) $manage->get($t->task_id),
+                'can_assign' => $editable && PmChatAccess::canAssign($audiences->get($t->task_id), $t, Auth::user()),
+                'can_manage' => $editable && (bool) $manage->get($t->task_id),
                 'chat_private' => $audiences->get($t->task_id) instanceof PrivateChatAudience,
                 'is_locked' => (bool) $t->is_locked,
                 'locked_by' => $t->locked_by,
@@ -398,7 +403,7 @@ class TeamTaskController extends Controller
         $task = TrTeamTask::whereIn('status', ['A', 'C'])->findOrFail($parts[0]);
         $this->team($task->team_id);
 
-        abort_unless($task->isAccessibleBy(Auth::user()), 403, 'This task is private. Only its assignees can open it.');
+        abort_unless($task->isViewableBy(Auth::user()), 403, 'This task is private. Only its assignees can open it.');
 
         return view('pages.projectmanagement.projects', [
             'initialTab' => 'kanban',
@@ -830,6 +835,16 @@ class TeamTaskController extends Controller
         return $task;
     }
 
+    // Read-only twin of accessibleTask(): also lets the Team's Captain in.
+    private function viewableTask(string $teamId, string $taskId): TrTeamTask
+    {
+        $task = TrTeamTask::where('team_id', $teamId)->where('task_id', $taskId)->firstOrFail();
+
+        abort_unless($task->isViewableBy(Auth::user()), 403, 'This task is private. Only its assignees can open it.');
+
+        return $task;
+    }
+
     // A Task of this Team the current user is allowed into — a private task
     // (or anything under one) is assignees-only. Any status, like the direct
     // lookups it replaces.
@@ -1045,7 +1060,7 @@ class TeamTaskController extends Controller
             ->get(['task_id', 'parent_task_id', 'task_name', 'is_locked', 'created_by']);
 
         return response()->json($this->buildChatThreads('TEAM', $teamId, 'TTK', $all,
-            TrTeamTask::accessMap($all, Auth::user())));
+            TrTeamTask::readMap($all, Auth::user(), $teamId)));
     }
 
     // @mention autocomplete for a Team Task's chat — eligible members of the Team.

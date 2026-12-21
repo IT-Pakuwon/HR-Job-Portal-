@@ -1881,6 +1881,11 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/data', 'data')->name('opnonteknik.ap.data');
             Route::get('/pdf', 'pdf')->name('opnonteknik.ap.pdf');
             Route::get('/pics', 'pics')->name('opnonteknik.ap.pics');
+            Route::get('/import', 'importPage')->name('opnonteknik.ap.import');
+            Route::get('/import/template', 'importTemplate')->name('opnonteknik.ap.template');
+            Route::get('/export', 'export')->name('opnonteknik.ap.export');
+            Route::post('/import/preview', 'importPreview')->name('opnonteknik.ap.import.preview');
+            Route::post('/import/commit', 'importCommit')->name('opnonteknik.ap.import.commit');
             Route::post('/item', 'store')->name('opnonteknik.ap.store');
             Route::put('/item/{id}', 'update')->whereNumber('id')->name('opnonteknik.ap.update');
             Route::post('/item/{id}/date', 'addDate')->whereNumber('id')->name('opnonteknik.ap.date.add');

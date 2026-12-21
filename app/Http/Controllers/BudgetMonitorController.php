@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+use App\Models\MsActivity;
 use App\Models\BudgetDetail; // ms_budget
 use App\Models\TrBudget;     // tr_budget
 use App\Models\SysUserRole;  // pgsql2.sys_user_role
@@ -399,6 +400,7 @@ class BudgetMonitorController extends Controller
                 'account_id',
                 'activity_id',
                 'activity_descr',
+                'cpny_id',
                 'budget_flow',
                 'transaction_source',
                 'budget_amount',
@@ -427,8 +429,15 @@ class BudgetMonitorController extends Controller
 
         $rows = $q->orderByDesc('submitdate')->orderByDesc('refnbr')->get();
 
+        // Activity name dari master activity (per company)
+        $activityNames = MsActivity::query()
+            ->whereIn('activity_id', $rows->pluck('activity_id')->filter()->unique()->values())
+            ->get(['cpny_id', 'activity_id', 'activity_descr'])
+            ->mapWithKeys(fn ($a) => [trim($a->cpny_id) . '|' . trim($a->activity_id) => $a->activity_descr]);
+
         // Selalu tampilkan link; dokumen sumber dicari saat REF NO diklik.
         foreach ($rows as $row) {
+            $row->activity_name = $activityNames[trim((string) $row->cpny_id) . '|' . trim((string) $row->activity_id)] ?? '';
             $row->document_url = route('budgetmonitor.document', ['refnbr' => $row->refnbr]);
         }
 

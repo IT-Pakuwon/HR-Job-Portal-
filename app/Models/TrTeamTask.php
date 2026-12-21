@@ -74,6 +74,28 @@ class TrTeamTask extends Model
             ->where('status', 'A');
     }
 
+    // A Team's Captain can look inside every private task of the Team (the
+    // whole subtree) but only read it: editing still needs isAccessibleBy().
+    public static function isTeamCaptain($user, string $teamId): bool
+    {
+        return $user && MsTeam::where('team_id', $teamId)->first()?->isCaptain((string) $user->username);
+    }
+
+    public function isViewableBy($user): bool
+    {
+        return $this->isAccessibleBy($user) || self::isTeamCaptain($user, $this->team_id);
+    }
+
+    // task_id => bool: who may read each task of one Team. accessMap(), plus
+    // the Team's Captain, who reads everything. $editMap = accessMap() when
+    // the caller already has it.
+    public static function readMap($tasks, $user, string $teamId, ?array $editMap = null): array
+    {
+        $map = $editMap ?? self::accessMap($tasks, $user);
+
+        return self::isTeamCaptain($user, $teamId) ? array_map(fn () => true, $map) : $map;
+    }
+
     // task_id => lowercase usernames who count as assigned. A Team Task is
     // assigned to people only (no PIC Teams). A caller that already loaded the
     // assignee rows (grouped by task_id) can pass them in.
