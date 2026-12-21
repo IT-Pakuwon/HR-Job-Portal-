@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="max-w-9xl mx-auto w-full p-2" x-data="opntAp({{ Illuminate\Support\Js::from([
         'companies' => $companies, 'departments' => $departments, 'editDepartments' => $editDepartments, 'today' => $today, 'year' => $year, 'maxDepth' => $maxDepth,
-        'urlData' => route('opnonteknik.ap.data'), 'urlStore' => route('opnonteknik.ap.store'), 'urlPdf' => route('opnonteknik.ap.pdf'), 'urlPics' => route('opnonteknik.ap.pics'), 'urlDate' => url('operation-non-teknik/action-plan/date'), 'urlItem' => url('operation-non-teknik/action-plan/item'),
+        'urlData' => route('opnonteknik.ap.data'), 'urlStore' => route('opnonteknik.ap.store'), 'urlPics' => route('opnonteknik.ap.pics'), 'urlDate' => url('operation-non-teknik/action-plan/date'), 'urlItem' => url('operation-non-teknik/action-plan/item'),
     ]) }})" x-init="init()">
 
         {{-- Status cards (same card as the other lists): they also pick what is shown below --}}
@@ -29,22 +29,16 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch max-sm:*:w-full!">
-                    <div x-show="tab === 'plan'" class="inline-flex h-10 overflow-hidden rounded-lg border border-gray-200 bg-slate-50 text-[0.8125rem] font-medium dark:border-white/10 dark:bg-white/[0.04]">
-                        <button type="button" @click="view = 'calendar'" class="px-3 transition" :class="view === 'calendar' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-white'"><i class="fa-regular fa-calendar mr-1.5 text-xs"></i>Calendar</button>
-                        <button type="button" @click="view = 'grid'" class="px-3 transition" :class="view === 'grid' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-white'"><i class="fa-solid fa-table-cells mr-1.5 text-xs"></i>Grid</button>
-                    </div>
                     <select x-model="cpny" @change="load()" x-show="companies.length > 1" class="h-10 rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" title="Company">
-                        <template x-for="c in companies" :key="c.cpny_id"><option :value="c.cpny_id" x-text="c.cpny_id + ' - ' + c.cpny_name"></option></template>
+                        <template x-for="c in companies" :key="c.cpny_id"><option :value="c.cpny_id" :selected="c.cpny_id === cpny" x-text="c.cpny_id + ' - ' + c.cpny_name"></option></template>
                     </select>
                     <select x-model="dept" @change="load()" x-show="departments.length > 1" class="h-10 rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" title="Department">
-                        <template x-for="d in departments" :key="d.id"><option :value="d.id" x-text="d.name"></option></template>
+                        <template x-for="d in departments" :key="d.id"><option :value="d.id" :selected="d.id === dept" x-text="d.name"></option></template>
                     </select>
                     <select x-model.number="year" @change="load()" class="h-10 rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" title="Plan year">
                         <template x-for="y in yearOptions" :key="y"><option :value="y" :selected="y === year" x-text="y"></option></template>
                     </select>
-                    <a :href="exportUrl" x-show="cpny && dept" class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700" title="Download the plan as Excel"><i class="fa-solid fa-file-export mr-1.5 text-xs"></i>Export</a>
                     <a :href="importUrl" x-show="canEdit" class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700" title="Import a plan from Excel"><i class="fa-solid fa-file-import mr-1.5 text-xs"></i>Import</a>
-                    <a :href="pdfUrl" target="_blank" rel="noopener" x-show="cpny && dept" class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-slate-50 px-3 text-[0.8125rem] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" title="Print the yearly plan as PDF"><i class="fa-solid fa-file-pdf mr-1.5 text-xs"></i>PDF</a>
                     <button type="button" x-show="canEdit" @click="openAdd(null)" :disabled="!cpny || !dept"
                         class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-60">
                         <i class="fa-solid fa-plus mr-2 text-xs"></i>Add Target
@@ -52,10 +46,10 @@
                 </div>
             </div>
 
-        {{-- Plan: tree on the left, weeks of the year on the right --}}
+        {{-- Plan: tree on the left, calendar on the right --}}
         <div x-show="tab === 'plan'" class="overflow-x-auto rounded-b-xl">
             {{-- Calendar: the whole year as 12 months; a month opens big with the activity names --}}
-            <div x-show="view === 'calendar'" class="p-4">
+            <div class="p-4">
                 {{-- nothing planned yet --}}
                 <div x-show="!items.length && !loading" class="flex flex-col items-center py-16 text-center">
                     <span class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-400"><i class="fa-regular fa-calendar-plus"></i></span>
@@ -72,12 +66,12 @@
                             <span>Target / Activity</span>
                             <button type="button" x-show="focus" @click="setFocus(null)" class="font-medium text-blue-600 hover:underline">Show all</button>
                         </div>
-                        <ul class="max-h-[75vh] divide-y divide-gray-100 overflow-y-auto dark:divide-white/5">
+                        <ul class="max-h-[75vh] divide-y divide-gray-100 overflow-y-auto overflow-x-hidden dark:divide-white/5">
                             <template x-for="r in rows" :key="r.id">
                                 <li class="flex items-start gap-1 py-2 pr-2 text-sm" :class="focus === r.id ? 'bg-blue-50 dark:bg-blue-500/10' : (r.hasKids ? 'bg-slate-50/60' : '')" :style="'padding-left:' + (6 + (r.depth - 1) * 16) + 'px'">
                                     <button type="button" x-show="r.hasKids" @click="toggle(r.id)" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-100"><i class="fa-solid text-[0.625rem]" :class="collapsed[r.id] ? 'fa-chevron-right' : 'fa-chevron-down'"></i></button>
                                     <span x-show="!r.hasKids" class="inline-block w-5 shrink-0"></span>
-                                    <button type="button" @click="setFocus(r.id)" class="min-w-0 grow text-left" :title="'Show only the dates of ' + r.item.name">
+                                    <button type="button" @click="setFocus(r.id)" class="min-w-0 grow whitespace-normal break-words text-left" :title="'Show only the dates of ' + r.item.name">
                                         <span :class="r.hasKids ? 'font-semibold text-gray-800 dark:text-gray-100' : 'text-gray-700 dark:text-gray-300'"><span class="mr-1 text-gray-400" x-text="r.num"></span><span x-text="r.item.name"></span></span>
                                         <span class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500">
                                             <b class="font-semibold text-gray-700 dark:text-gray-200" x-text="pct(r) + '%'"></b>
@@ -93,23 +87,36 @@
                     </aside>
 
                     <div class="min-w-0">
-                        {{-- month strip (count per month, red dot = something outstanding) + filters --}}
-                        <div class="mb-3 flex flex-wrap items-center gap-1.5">
-                            <button type="button" @click="calMonth = null; selDay = null" class="h-8 rounded-lg border px-3 text-xs font-medium transition" :class="calMonth === null ? 'border-transparent bg-blue-600 text-white' : 'border-gray-200 text-gray-600 hover:border-blue-300'"><i class="fa-solid fa-table-cells-large mr-1 text-[0.625rem]"></i>Year</button>
-                            <template x-for="m in 12" :key="m">
-                                <button type="button" @click="openMonth(m - 1)" class="relative h-8 rounded-lg border px-2.5 text-xs font-medium transition" :class="calMonth === m - 1 ? 'border-transparent bg-blue-600 text-white' : 'border-gray-200 text-gray-600 hover:border-blue-300'">
-                                    <span x-text="monthNames[m - 1].slice(0, 3)"></span><span x-show="monthCount(m - 1)" class="ml-1 opacity-70" x-text="monthCount(m - 1)"></span>
-                                    <i x-show="monthLate(m - 1)" class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-red-500"></i>
-                                </button>
-                            </template>
-                            <div class="ml-auto flex flex-wrap items-center gap-2">
-                                <select x-model="fPic" @change="rebuildEvents()" x-show="pics.length" class="h-8 rounded-lg border border-gray-200 bg-slate-50 px-2 text-xs font-medium text-slate-700" title="Filter by PIC">
+
+
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100"><span x-text="periodTitle"></span> <span class="font-normal text-gray-400" x-text="year"></span></h3>
+                                <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                                    <span class="rounded-full bg-red-50 px-2.5 py-1 text-red-700 dark:bg-red-500/10 dark:text-red-300"><b class="font-semibold" x-text="periodState('outstanding')"></b> outstanding</span>
+                                    <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300"><b class="font-semibold" x-text="periodState('upcoming')"></b> upcoming</span>
+                                    <span class="rounded-full bg-green-50 px-2.5 py-1 text-green-700 dark:bg-green-500/10 dark:text-green-300"><b class="font-semibold" x-text="periodState('done')"></b> done</span>
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"><i class="fa-solid fa-rotate mr-1 text-[0.625rem]"></i><b class="font-semibold" x-text="periodMoved"></b> rescheduled</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select x-model="fPic" @change="rebuildEvents()" x-show="pics.length" class="h-9 rounded-lg border border-gray-200 bg-white px-2 text-xs font-medium text-gray-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300" title="Filter by PIC">
                                     <option value="">All PIC</option>
                                     <template x-for="p in pics" :key="p.u"><option :value="p.u" x-text="p.n"></option></template>
                                 </select>
-                                <label class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 hover:border-red-300" :class="onlyLate ? 'border-red-400 bg-red-50 text-red-700' : ''">
-                                    <input type="checkbox" x-model="onlyLate" @change="rebuildEvents()" class="h-3.5 w-3.5 rounded border-gray-300 text-red-600">Outstanding only
-                                </label>
+                                <button type="button" @click="onlyLate = !onlyLate; rebuildEvents()" class="inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition" :class="onlyLate ? 'border-red-300 bg-red-50 text-red-700' : 'border-gray-200 text-gray-600 hover:border-red-300 dark:border-white/10 dark:text-gray-300'" :aria-pressed="onlyLate">
+                                    <i class="h-2 w-2 rounded-full" :class="onlyLate ? 'bg-red-500' : 'bg-gray-300'"></i>Outstanding only
+                                </button>
+                                <div class="flex gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-white/[0.05]">
+                                    <template x-for="v in [['year', 'Year'], ['month', 'Month'], ['week', 'Week']]" :key="v[0]">
+                                        <button type="button" @click="setCal(v[0])" class="h-7 rounded-md px-3 text-xs font-medium transition" :class="calMode === v[0] ? 'bg-white text-blue-600 shadow-sm dark:bg-white/10' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'" x-text="v[1]"></button>
+                                    </template>
+                                </div>
+                                <div class="flex items-center gap-1" x-show="calMode !== 'year'">
+                                    <button type="button" @click="step(-1)" :disabled="!canStep(-1)" class="h-9 w-9 rounded-lg border border-gray-200 text-gray-500 transition hover:border-blue-300 hover:text-blue-600 disabled:opacity-30 dark:border-white/10" title="Previous"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                                    <button type="button" x-show="+today.slice(0, 4) === year" @click="goToday()" class="h-9 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:border-blue-300 hover:text-blue-600 dark:border-white/10 dark:text-gray-300">Today</button>
+                                    <button type="button" @click="step(1)" :disabled="!canStep(1)" class="h-9 w-9 rounded-lg border border-gray-200 text-gray-500 transition hover:border-blue-300 hover:text-blue-600 disabled:opacity-30 dark:border-white/10" title="Next"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                                </div>
                             </div>
                         </div>
 
@@ -138,28 +145,25 @@
                             </div>
                         </template>
 
-                        {{-- one month, large, with the activity names (drag a chip to another day to reschedule) --}}
+                        {{-- one month or one week, large, with the activity names (drag a chip to another day to reschedule) --}}
                         <template x-if="calMonth !== null">
                             <div>
-                                <div class="mb-3 flex items-center gap-2">
-                                    <button type="button" @click="calMonth = Math.max(0, calMonth - 1)" :disabled="calMonth === 0" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-600 hover:border-blue-300 disabled:opacity-40"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                                    <h3 class="min-w-40 text-center text-base font-bold text-gray-800 dark:text-gray-100" x-text="monthNames[calMonth] + ' ' + year"></h3>
-                                    <button type="button" @click="calMonth = Math.min(11, calMonth + 1)" :disabled="calMonth === 11" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-600 hover:border-blue-300 disabled:opacity-40"><i class="fa-solid fa-chevron-right text-xs"></i></button>
-                                    <span class="ml-2 hidden text-xs text-gray-400 sm:inline" x-show="canEdit">Drag an activity to another day to reschedule it. Hover a day and press + to add one.</span>
-                                </div>
-                                <div class="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 dark:border-white/10 dark:bg-white/10">
-                                    <template x-for="w in weekdays" :key="w"><div class="bg-slate-50 py-1.5 text-center text-xs font-semibold text-slate-500 dark:bg-[#111a2e]" x-text="w"></div></template>
-                                    <template x-for="c in monthCells(calMonth)" :key="c.k">
-                                        <div class="group min-h-28 p-1.5 transition" :class="cellBg(c.date)" @dragover.prevent="onDragOver(c.date)" @drop.prevent="dropOn(c.date)">
-                                            <div class="mb-1 flex items-start justify-between gap-1" x-show="c.date">
-                                                <span class="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1 text-xs" :class="c.date === today ? 'bg-blue-600 font-bold text-white' : (isWeekend(c.date) ? 'text-gray-400' : 'text-gray-600')" x-text="c.day"></span>
-                                                <span x-show="holidays[c.date]" class="min-w-0 grow truncate pt-1 text-[0.625rem] font-medium text-amber-700" :title="holidays[c.date]" x-text="holidays[c.date]"></span>
-                                                <button type="button" x-show="canEdit" @click="addOnDay(c.date)" class="invisible h-6 w-6 shrink-0 rounded text-gray-400 hover:bg-gray-100 hover:text-blue-600 group-hover:visible" title="Add an activity on this day"><i class="fa-solid fa-plus text-[0.625rem]"></i></button>
+                                <div class="grid grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))] gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200/70 dark:border-white/10 dark:bg-white/10">
+                                    <template x-for="w in weekdays" :key="w"><div class="bg-slate-50 px-3 py-2 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:bg-[#111a2e]" x-text="w"></div></template>
+                                    <template x-for="c in (weekStart ? weekCells() : monthCells(calMonth))" :key="c.k">
+                                        <div class="group min-w-0 p-2 transition" :class="[cellBg(c.date), weekStart ? 'min-h-[26rem]' : 'min-h-32']" @dragover.prevent="onDragOver(c.date)" @drop.prevent="dropOn(c.date)">
+                                            <div class="mb-1.5 flex items-start justify-between gap-1" x-show="c.date">
+                                                <span class="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-lg px-1 text-sm font-semibold tabular-nums" :class="c.date === today ? 'bg-blue-600 text-white' : (holidays[c.date] ? 'text-red-600' : isWeekend(c.date) || c.date < today ? 'text-gray-400' : 'text-gray-800 dark:text-gray-200')" x-text="c.day"></span>
+                                                <span x-show="holidays[c.date]" class="min-w-0 grow truncate pt-1 text-[0.625rem] font-medium text-red-600" :title="holidays[c.date]" x-text="holidays[c.date]"></span>
+                                                <span class="ml-auto flex shrink-0 items-center">
+                                                    <span x-show="(events[c.date] || []).length" class="px-1 pt-0.5 text-[0.625rem] font-medium text-gray-400" :class="canEdit ? 'group-hover:hidden' : ''" x-text="(events[c.date] || []).length"></span>
+                                                    <button type="button" x-show="canEdit" @click="addOnDay(c.date)" class="hidden h-6 w-6 rounded-md bg-blue-50 text-blue-600 group-hover:block" title="Add an activity on this day"><i class="fa-solid fa-plus text-[0.625rem]"></i></button>
+                                                </span>
                                             </div>
-                                            <template x-for="e in (c.date ? (events[c.date] || []).slice(0, 3) : [])" :key="e.key">
-                                                <button type="button" @click="openItem(e)" :draggable="canEdit && e.state !== 'done'" @dragstart="dragStart($event, e)" @dragend="dragEnd()" class="mb-0.5 block w-full truncate rounded px-1.5 py-0.5 text-left text-[0.6875rem] font-medium" :class="[chipCls(e.state), canEdit && e.state !== 'done' ? 'cursor-grab active:cursor-grabbing' : '']" :title="e.name" x-text="e.name"></button>
+                                            <template x-for="e in (c.date ? (events[c.date] || []).slice(0, weekStart ? undefined : 3) : [])" :key="e.key">
+                                                <button type="button" @click="openItem(e)" :draggable="canEdit && e.state !== 'done'" @dragstart="dragStart($event, e)" @dragend="dragEnd()" class="mb-1 flex w-full items-start gap-1.5 whitespace-normal rounded-lg px-1.5 py-1 text-left text-[0.71875rem] leading-snug transition" :class="[chipCls(e.state), canEdit && e.state !== 'done' ? 'cursor-grab active:cursor-grabbing' : '']" :title="moveTip(e)"><i class="mt-[0.3125rem] h-1.5 w-1.5 shrink-0 rounded-full" :class="dotCls(e.state)"></i><span class="min-w-0 break-words" :class="weekStart ? '' : 'line-clamp-2'" x-text="e.name"></span><i x-show="e.reschedule_count" class="fa-solid fa-rotate ml-auto mt-0.5 shrink-0 text-[0.625rem] text-amber-600" aria-label="Rescheduled"></i></button>
                                             </template>
-                                            <button type="button" x-show="c.date && (events[c.date] || []).length > 3" @click="pickDay(c.date)" class="text-[0.6875rem] font-medium text-blue-600 hover:underline" x-text="'+' + ((events[c.date] || []).length - 3) + ' more'"></button>
+                                            <button type="button" x-show="!weekStart && c.date && (events[c.date] || []).length > 3" @click="pickDay(c.date)" class="rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium text-gray-500 transition hover:bg-gray-100 hover:text-blue-600 dark:hover:bg-white/10" x-text="'+' + ((events[c.date] || []).length - 3) + ' more'"></button>
                                         </div>
                                     </template>
                                 </div>
@@ -169,7 +173,7 @@
                         {{-- the day picked in the year view (or "+n more") --}}
                         <div x-show="selDay" class="mt-4 rounded-lg border border-gray-200 p-3 dark:border-white/10">
                             <div class="mb-2 flex items-center justify-between gap-2">
-                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-100"><span x-text="fmt(selDay)"></span><span x-show="holidays[selDay]" class="ml-2 text-xs font-medium text-amber-700" x-text="holidays[selDay]"></span></p>
+                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-100"><span x-text="fmt(selDay)"></span><span x-show="holidays[selDay]" class="ml-2 text-xs font-medium text-red-600" x-text="holidays[selDay]"></span></p>
                                 <div class="flex items-center gap-2">
                                     <button type="button" x-show="canEdit" @click="addOnDay(selDay)" class="rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:border-blue-300 hover:text-blue-600"><i class="fa-solid fa-plus mr-1 text-[0.625rem]"></i>Add activity</button>
                                     <button type="button" @click="selDay = null" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
@@ -188,60 +192,10 @@
                             </ul>
                         </div>
 
-                        <div class="mt-4 flex flex-wrap items-center gap-4 text-[0.6875rem] text-gray-500">
-                            <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-cyan-600"></i>Upcoming</span>
-                            <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-red-500"></i>Outstanding</span>
-                            <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-green-500"></i>Done</span>
-                            <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-amber-100 ring-1 ring-amber-300"></i>Holiday</span>
-                            <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-slate-100 ring-1 ring-slate-300"></i>Weekend</span>
-                        </div>
                     </div>
                 </div>
             </div>
 
-            <p x-show="view === 'grid' && !rows.length && !loading" class="p-8 text-center text-sm text-gray-500">No plan for this year yet. <span x-show="canEdit">Press Add Target to start.</span></p>
-            <table x-show="view === 'grid' && rows.length" class="border-separate border-spacing-0 text-xs">
-                <thead>
-                    <tr class="bg-slate-50 text-slate-600 dark:bg-white/[0.04]">
-                        <th rowspan="2" class="sticky left-0 z-20 min-w-[340px] border-b border-r border-gray-200 bg-slate-50 px-3 py-2 text-left font-semibold dark:bg-[#111a2e]">Target / Activity</th>
-                        <th rowspan="2" class="min-w-[90px] border-b border-r border-gray-200 px-2 text-left font-semibold">PIC</th>
-                        <th rowspan="2" class="min-w-[96px] border-b border-r border-gray-200 px-2 text-left font-semibold">Status</th>
-                        <template x-for="m in months" :key="m.name"><th :colspan="m.weeks" class="border-b border-l border-gray-200 px-1 py-1.5 text-center font-semibold" x-text="m.name"></th></template>
-                    </tr>
-                    <tr class="bg-slate-50 text-slate-500 dark:bg-white/[0.04]">
-                        <template x-for="c in cols" :key="c.i"><th class="h-6 min-w-[26px] border-b border-gray-200 text-center font-medium" :class="[c.first ? 'border-l' : '', c.i === todayCol ? 'text-blue-600' : '']" x-text="c.w"></th></template>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template x-for="r in rows" :key="r.id">
-                        <tr class="group">
-                            <td class="sticky left-0 z-10 border-b border-r border-gray-100 bg-white py-1.5 pr-3 dark:border-white/5 dark:bg-[#0f172a]" :class="r.hasKids ? 'font-semibold text-gray-800 dark:text-gray-100' : 'text-gray-700 dark:text-gray-300'" :style="'padding-left:' + (8 + (r.depth - 1) * 18) + 'px'">
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" x-show="r.hasKids" @click="toggle(r.id)" class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-100"><i class="fa-solid text-[0.625rem]" :class="collapsed[r.id] ? 'fa-chevron-right' : 'fa-chevron-down'"></i></button>
-                                    <span x-show="!r.hasKids" class="inline-block w-5 shrink-0"></span>
-                                    <span class="shrink-0 text-gray-400" x-text="r.num"></span>
-                                    <button type="button" @click="openItem(r.item)" class="min-w-0 truncate text-left hover:text-blue-600 hover:underline" :title="r.item.name" x-text="r.item.name"></button>
-                                </div>
-                            </td>
-                            <td class="border-b border-r border-gray-100 px-2 text-gray-500 dark:border-white/5" x-text="r.item.pic_name || r.item.pic || ''"></td>
-                            <td class="whitespace-nowrap border-b border-r border-gray-100 px-2 dark:border-white/5">
-                                <span x-show="!r.hasKids" class="rounded px-1.5 py-0.5 text-[0.6875rem] font-medium" :class="stateCls(r.item.state)" x-text="stateText(r.item)"></span>
-                                <span x-show="r.hasKids" class="text-gray-600"><span x-text="r.sum.done + '/' + r.sum.total"></span><span x-show="r.sum.late" class="ml-1 font-medium text-red-600" x-text="'· ' + r.sum.late + ' late'"></span></span>
-                            </td>
-                            <template x-for="c in cols" :key="c.i">
-                                <td class="h-8 min-w-[26px] border-b border-gray-100 text-center text-[0.6875rem] dark:border-white/5" :class="[c.first ? 'border-l' : '', (r.cells[c.i] && r.cells[c.i].cls) || (c.i === todayCol ? 'bg-sky-50' : '')]" :title="r.cells[c.i] ? r.cells[c.i].tip : ''" x-text="r.cells[c.i] ? r.cells[c.i].txt : ''"></td>
-                            </template>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
-            <div x-show="view === 'grid' && rows.length" class="flex flex-wrap items-center gap-4 border-t border-gray-100 px-4 py-2 text-[0.6875rem] text-gray-500">
-                <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-cyan-600"></i>Upcoming</span>
-                <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-red-500"></i>Outstanding</span>
-                <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-green-500"></i>Done (day it was finished)</span>
-                <span><i class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-slate-200"></i>Rescheduled from</span>
-                <span>The number in a cell is the day of the month. Columns are the weeks of each month.</span>
-            </div>
         </div>
 
         {{-- Outstanding / Upcoming / Done / Unscheduled lists --}}
@@ -285,14 +239,14 @@
         </div>
 
         {{-- Item dialog: details and every action (add, edit, reschedule, done, reopen, cancel, history) --}}
-        <div x-show="modal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" @keydown.escape.window="closeModal()">
-            <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-5 shadow-xl dark:bg-[#0f172a]" @click.outside="closeModal()">
-                <div class="mb-3 flex items-start justify-between gap-3">
+        <div x-show="modal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" @keydown.escape.window="if (!(window.Swal && Swal.isVisible())) { menu ? menu = null : closeModal() }">
+            <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-[#0f172a]" @click="menu = null" @click.outside="if (!$event.target.closest('.swal2-container')) { menu ? menu = null : closeModal() }" @scroll="menu = null">
+                <div class="mb-4 flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-xs text-gray-400" x-text="modalSub"></p>
-                        <h3 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="modalTitle"></h3>
+                        <h3 class="text-lg font-semibold leading-snug tracking-tight text-gray-900 dark:text-gray-100" x-text="modalTitle"></h3>
+                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-400" x-text="modalSub" :title="modalSub"></p>
                     </div>
-                    <button type="button" @click="closeModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" @click="closeModal()" class="-mr-1 h-8 w-8 shrink-0 rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10" title="Close"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
                 <p x-show="modal.error" class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" x-text="modal.error"></p>
@@ -301,49 +255,56 @@
                 <div x-show="modal.mode === 'view' && modal.item" class="space-y-2 text-sm">
                     <template x-if="modal.item">
                         <div class="space-y-2">
-                            <div class="grid grid-cols-3 gap-y-1.5">
-                                <span class="text-gray-500">PIC</span><span class="col-span-2" x-text="modal.item.pic_name || modal.item.pic || '-'"></span>
-                                <template x-if="modal.item.leaf">
-                                    <span class="contents">
-                                        <span class="text-gray-500">Status</span><span class="col-span-2"><span class="rounded px-1.5 py-0.5 text-xs font-medium" :class="stateCls(modal.item.state)" x-text="stateText(modal.item)"></span></span>
-                                        <span class="text-gray-500">Progress</span><span class="col-span-2" x-text="modal.item.dates.length ? modal.item.dates.filter(d => d.state === 'done').length + ' of ' + modal.item.dates.length + ' dates done' : 'No date yet'"></span>
-                                    </span>
-                                </template>
-                                <template x-if="!modal.item.leaf"><span class="contents"><span class="text-gray-500">Progress</span><span class="col-span-2" x-text="modal.sum ? modal.sum.done + ' of ' + modal.sum.total + ' activities done' + (modal.sum.late ? ', ' + modal.sum.late + ' outstanding' : '') : ''"></span></span></template>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="min-w-0 rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-white/[0.04]">
+                                    <p class="text-[0.625rem] font-semibold uppercase tracking-wider text-gray-400">Person in charge</p>
+                                    <p class="mt-1 truncate font-medium text-gray-800 dark:text-gray-100" x-text="modal.item.pic_name || modal.item.pic || 'Not assigned'"></p>
+                                </div>
+                                <div class="rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-white/[0.04]">
+                                    <p class="text-[0.625rem] font-semibold uppercase tracking-wider text-gray-400">Status</p>
+                                    <p class="mt-1">
+                                        <span x-show="modal.item.leaf" class="rounded-full px-2 py-0.5 text-xs font-medium" :class="stateCls(modal.item.state)" x-text="stateText(modal.item)"></span>
+                                        <span x-show="!modal.item.leaf" class="font-medium" :class="modal.sum && modal.sum.late ? 'text-red-600' : 'text-gray-800 dark:text-gray-100'" x-text="modal.sum && modal.sum.late ? modal.sum.late + ' outstanding' : 'On track'"></span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="pb-1 pt-1">
+                                <div class="mb-1 flex items-center justify-between text-xs text-gray-500">
+                                    <span x-text="progress_(modal).text"></span>
+                                    <b class="font-semibold text-gray-700 dark:text-gray-200" x-text="progress_(modal).pct + '%'"></b>
+                                </div>
+                                <div class="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"><div class="h-full rounded-full bg-green-500 transition-all" :style="'width:' + progress_(modal).pct + '%'"></div></div>
                             </div>
                             {{-- every planned date of the activity: each one is updated, rescheduled and marked done on its own --}}
-                            <div x-show="modal.item.leaf" class="rounded-lg border border-gray-200 dark:border-white/10">
-                                <div class="flex items-center justify-between border-b border-gray-100 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.04]">
-                                    <span>Planned dates</span>
-                                    <button type="button" x-show="canEdit" @click="setMode('adddate')" class="font-medium text-blue-600 hover:underline"><i class="fa-solid fa-plus mr-1 text-[0.625rem]"></i>Add date</button>
+                            <div x-show="modal.item.leaf">
+                                <div class="flex items-center justify-between pb-2 pt-1">
+                                    <span x-show="!pickedDate" class="text-sm font-semibold text-gray-800 dark:text-gray-100">Planned dates</span>
+                                    {{-- opened from one date: that date, and the activity's other dates --}}
+                                    <div x-show="pickedDate" class="flex gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-white/[0.05]" role="tablist">
+                                        <button type="button" role="tab" @click="modal.dtab = 'this'; menu = null" :aria-selected="modal.dtab === 'this'" class="h-7 rounded-md px-3 text-xs font-medium transition" :class="modal.dtab === 'this' ? 'bg-white text-blue-600 shadow-sm dark:bg-white/10' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'" x-text="pickedDate ? fmt(pickedDate.plan_date) : ''"></button>
+                                        <button type="button" role="tab" @click="modal.dtab = 'others'; menu = null" :aria-selected="modal.dtab === 'others'" class="h-7 rounded-md px-3 text-xs font-medium transition" :class="modal.dtab === 'others' ? 'bg-white text-blue-600 shadow-sm dark:bg-white/10' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'">Other dates <span class="text-gray-400" x-text="pickedDate ? modal.item.dates.length - 1 : ''"></span></button>
+                                    </div>
+                                    <button type="button" x-show="canEdit" @click="setMode('adddate')" class="rounded-lg px-2 py-1 text-xs font-medium text-blue-600 transition hover:bg-blue-50 dark:hover:bg-white/10"><i class="fa-solid fa-plus mr-1 text-[0.625rem]"></i>Add date</button>
                                 </div>
-                                <p x-show="!modal.item.dates.length" class="px-3 py-3 text-sm text-gray-400">No date yet.</p>
-                                <ul class="divide-y divide-gray-100 dark:divide-white/5">
-                                    <template x-for="d in modal.item.dates" :key="d.id">
-                                        <li class="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-sm" :class="modal.did === d.id ? 'bg-blue-50 dark:bg-blue-500/10' : ''">
-                                            <span class="min-w-24 font-medium text-gray-800 dark:text-gray-100" x-text="fmt(d.plan_date)"></span>
-                                            <span class="rounded px-1.5 py-0.5 text-xs font-medium" :class="stateCls(d.state)" x-text="dateText(d)"></span>
-                                            <span x-show="d.reschedule_count" class="text-xs text-gray-400" x-text="'moved ' + d.reschedule_count + '×'"></span>
-                                            <span x-show="canEdit" class="ml-auto flex flex-wrap gap-1">
-                                                <button type="button" x-show="d.state !== 'done'" @click="setMode('update', d.id)" class="rounded border border-gray-200 px-2 py-0.5 text-xs font-medium hover:border-blue-300 hover:text-blue-600">Update</button>
-                                                <button type="button" x-show="d.state !== 'done'" @click="setMode('reschedule', d.id)" class="rounded border border-gray-200 px-2 py-0.5 text-xs font-medium hover:border-blue-300 hover:text-blue-600">Reschedule</button>
-                                                <button type="button" x-show="d.state !== 'done'" @click="setMode('done', d.id)" class="rounded border border-green-200 px-2 py-0.5 text-xs font-medium text-green-700 hover:bg-green-50">Done</button>
-                                                <button type="button" x-show="d.state === 'done'" @click="setMode('reopen', d.id)" class="rounded border border-gray-200 px-2 py-0.5 text-xs font-medium hover:border-blue-300">Reopen</button>
-                                                <button type="button" x-show="d.state !== 'done'" @click="removeDate(d)" class="rounded px-1.5 py-0.5 text-xs text-gray-400 hover:text-red-600" title="Remove this date"><i class="fa-solid fa-xmark"></i></button>
+                                <p x-show="!modal.item.dates.length" class="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-sm text-gray-400 dark:border-white/10">No date yet.</p>
+                                <p x-show="pickedDate && modal.dtab === 'others' && modal.item.dates.length === 1" class="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-sm text-gray-400 dark:border-white/10">This activity has no other date.</p>
+                                <ul class="space-y-1.5">
+                                    <template x-for="d in shownDates" :key="d.id">
+                                        <li class="flex items-center gap-3 rounded-xl border border-gray-100 px-2.5 py-2 transition hover:border-gray-200 dark:border-white/10">
+                                            <span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg" :class="stateCls(d.state)">
+                                                <b class="text-base font-semibold leading-none" x-text="+d.plan_date.slice(8, 10)"></b>
+                                                <span class="mt-0.5 text-[0.5625rem] font-semibold uppercase leading-none" x-text="monthNames[+d.plan_date.slice(5, 7) - 1].slice(0, 3)"></span>
                                             </span>
-                                            <p x-show="d.state === 'done'" class="basis-full text-xs text-gray-500" x-text="'Done ' + fmt(d.done_date) + (d.done_remark ? ' · ' + d.done_remark : '')"></p>
+                                            <span class="min-w-0 grow">
+                                                <span class="block text-sm font-medium text-gray-800 dark:text-gray-100" x-text="fmt(d.plan_date)"></span>
+                                                <span class="block break-words text-xs text-gray-500" x-text="(d.state === 'done' ? 'Done ' + fmt(d.done_date) + (d.done_remark ? ' · ' + d.done_remark : '') : dateText(d)) + (d.reschedule_count ? ' · moved ' + d.reschedule_count + '×' : '')"></span>
+                                            </span>
+                                            <button type="button" x-show="canEdit" @click.stop="toggleMenu($event, d)" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 transition hover:border-blue-300 hover:text-blue-600 dark:border-white/10 dark:text-gray-300">Actions<i class="fa-solid fa-chevron-down text-[0.5625rem]"></i></button>
                                         </li>
                                     </template>
                                 </ul>
                             </div>
-                            <div x-show="canEdit" class="flex flex-wrap gap-2 pt-2">
-                                <button type="button" x-show="!(modal.item.dates || []).some(d => d.state === 'done') && (modal.item.depth || 1) < maxDepth" @click="openAdd(modal.item)" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium hover:border-blue-300 hover:text-blue-600">+ Sub item</button>
-                                <button type="button" @click="setMode('edit')" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium hover:border-blue-300">Edit</button>
-                                <button type="button" @click="setMode('cancel')" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Cancel item</button>
-                            </div>
-                            <div x-show="modal.item.leaf" class="border-t border-gray-100 pt-2">
-                                <button type="button" @click="loadHistory()" class="text-xs font-medium text-blue-600 hover:underline" x-text="modal.history ? 'Hide history' : 'Show history'"></button>
-                                <ul x-show="modal.history" class="mt-2 space-y-1.5 text-xs text-gray-600">
+                                <ul x-show="modal.history" x-ref="history" class="space-y-1.5 text-xs text-gray-600">
                                     <template x-for="h in (modal.history || [])" :key="h.created_at + h.action">
                                         <li class="rounded bg-slate-50 px-2 py-1.5">
                                             <span class="font-semibold" x-text="h.action"></span>
@@ -361,10 +322,24 @@
                                     </template>
                                     <li x-show="modal.history && !modal.history.length" class="text-gray-400">No history.</li>
                                 </ul>
+                            {{-- footer: stays at the bottom of the dialog while the dates scroll --}}
+                            <div x-show="canEdit || modal.item.leaf" class="sticky -bottom-6 z-10 -mx-6 -mb-6 flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-gray-100 bg-white px-6 py-3 dark:border-white/10 dark:bg-[#0f172a]">
+                                <button type="button" x-show="canEdit && !(modal.item.dates || []).some(d => d.state === 'done') && (modal.item.depth || 1) < maxDepth" @click="openAdd(modal.item)" class="h-9 rounded-lg bg-slate-100 px-3.5 text-xs font-medium text-gray-700 transition hover:bg-slate-200 dark:bg-white/10 dark:text-gray-200"><i class="fa-solid fa-plus mr-1.5 text-[0.625rem]"></i>Sub item</button>
+                                <button type="button" x-show="canEdit" @click="setMode('edit')" class="h-9 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white transition hover:bg-blue-500"><i class="fa-solid fa-pen mr-1.5 text-[0.625rem]"></i>Edit</button>
+                                <button type="button" x-show="canEdit" @click="setMode('cancel')" class="h-9 rounded-lg bg-red-50 px-4 text-xs font-medium text-red-600 transition hover:bg-red-100 dark:bg-red-500/10 dark:text-red-300"><i class="fa-solid fa-trash-can mr-1.5 text-[0.625rem]"></i>Cancel item</button>
+                                <button type="button" x-show="modal.item.leaf" @click="loadHistory()" class="ml-auto inline-flex h-9 items-center rounded-lg px-3 text-xs font-medium text-gray-500 transition hover:bg-slate-100 hover:text-gray-800 dark:hover:bg-white/10 dark:hover:text-gray-200"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-[0.625rem]"></i><span x-text="modal.history ? 'Hide history' : 'Show history'"></span></button>
                             </div>
                         </div>
                     </template>
                 </div>
+
+                <template x-if="menu">
+                    <div class="fixed z-[60] w-44 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-white/10 dark:bg-[#111a2e]" :style="'top:' + menu.top + 'px;left:' + menu.left + 'px'" @click.stop>
+                        <template x-for="a in menuItems(menu.date)" :key="a.key">
+                            <button type="button" @click="runMenu(a.key, menu.date)" class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition hover:bg-slate-50 dark:hover:bg-white/[0.06]" :class="a.cls"><i class="fa-solid w-4 text-center text-xs" :class="a.icon"></i><span x-text="a.label"></span></button>
+                        </template>
+                    </div>
+                </template>
 
                 {{-- add / edit --}}
                 <form x-show="modal.mode === 'add' || modal.mode === 'edit'" @submit.prevent="submit()" class="space-y-3">
@@ -497,18 +472,27 @@
             return {
                 companies: cfg.companies, departments: cfg.departments, today: cfg.today, maxDepth: cfg.maxDepth, urlItem: cfg.urlItem,
                 cpny: cfg.companies.length ? cfg.companies[0].cpny_id : '', dept: cfg.departments.length ? cfg.departments[0].id : '', year: cfg.year, years: [],
-                view: 'calendar', calMonth: null, selDay: null, events: {}, focus: null, byId: {}, holidays: {}, picOptions: [], picKey: '', fPic: '', onlyLate: false, dragId: null, dragDate: null, loadedYear: null,
+                calMonth: null, weekStart: null, selDay: null, events: {}, focus: null, byId: {}, holidays: {}, picOptions: [], picKey: '', fPic: '', onlyLate: false, dragId: null, dragDate: null, loadedYear: null,
                 monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
                 weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
                 tab: 'plan', loading: false, items: [], counts: { plan: 0, outstanding: 0, upcoming: 0, done: 0, unscheduled: 0, total: 0 },
-                rows: [], cols: [], months: [], todayCol: -1, collapsed: {}, sums: {}, fmt,
+                rows: [], collapsed: {}, sums: {}, fmt,
                 occs: [], occByDid: {},
-                modal: { open: false, mode: 'view', item: null, did: null, sum: null, parent: null, error: '', busy: false, history: null },
+                menu: null, modal: { open: false, mode: 'view', item: null, did: null, sum: null, parent: null, error: '', busy: false, history: null },
                 f: { name: '', pic: '', dates: [''], plan_date: '', done_date: '', remark: '', files: [] },
                 tabs: [{ key: 'plan', label: 'Plan' }, { key: 'outstanding', label: 'Outstanding' }, { key: 'upcoming', label: 'Upcoming' }, { key: 'done', label: 'Done' }, { key: 'unscheduled', label: 'Not scheduled' }],
 
                 setTab(key) { this.tab = key; },
-                init() { this.buildCols(); this.load(); },
+                init() { this.restorePick(); this.load(); },
+                /** Company / department / year are remembered in this tab (shared with the Import page), so the URL stays clean. */
+                restorePick() {
+                    let p = {};
+                    try { p = JSON.parse(sessionStorage.getItem('actionPlanPick')) || {}; } catch (e) {}
+                    if (this.companies.some(c => c.cpny_id === p.cpny)) this.cpny = p.cpny;
+                    if (this.departments.some(d => d.id === p.dept)) this.dept = p.dept;
+                    if (p.year) this.year = +p.year;
+                },
+                savePick() { sessionStorage.setItem('actionPlanPick', JSON.stringify({ cpny: this.cpny, dept: this.dept, year: this.year })); },
 
                 /** Changing is per department: your own (admin: any); OMACCESS only looks at the others. */
                 get deptName() { const d = this.departments.find(x => x.id === this.dept); return d ? d.name : ''; },
@@ -566,24 +550,8 @@
                 stateCls(s) { return { done: 'bg-green-100 text-green-700', outstanding: 'bg-red-100 text-red-700', upcoming: 'bg-cyan-100 text-cyan-800', unscheduled: 'bg-gray-100 text-gray-500' }[s] || ''; },
 
                 // week columns of the plan year: week of month = ceil((day + weekday of the 1st) / 7)
-                buildCols() {
-                    this.months = []; this.cols = []; this.firstDow = []; this.monthStart = [];
-                    let i = 0;
-                    for (let m = 0; m < 12; m++) {
-                        const dow = new Date(this.year, m, 1).getDay(), days = new Date(this.year, m + 1, 0).getDate(), weeks = Math.ceil((days + dow) / 7);
-                        this.firstDow.push(dow); this.monthStart.push(i);
-                        this.months.push({ name: MONTHS[m], weeks });
-                        for (let w = 1; w <= weeks; w++) this.cols.push({ i: i++, w, first: w === 1 });
-                    }
-                    this.todayCol = this.colOf(this.today);
-                },
-                colOf(d) {
-                    if (!d || +d.slice(0, 4) !== this.year) return -1;
-                    const m = +d.slice(5, 7) - 1;
-                    return this.monthStart[m] + Math.ceil((+d.slice(8, 10) + this.firstDow[m]) / 7) - 1;
-                },
-
                 async load() {
+                    this.savePick();
                     if (!this.cpny || !this.dept) return;
                     this.loadPics();
                     this.loading = true;
@@ -596,10 +564,10 @@
                         this.holidays = j.holidays || {};
                         // month first: open on the current month of this year (January for another year); the year view is one click away
                         if (this.loadedYear !== this.year) {
-                            this.loadedYear = this.year; this.selDay = null;
+                            this.loadedYear = this.year; this.selDay = null; this.weekStart = null;
                             this.calMonth = this.year === new Date().getFullYear() ? new Date().getMonth() : 0;
                         }
-                        this.buildCols(); this.build();
+                        this.build();
                     } catch (e) { alert(e.message); } finally { this.loading = false; }
                 },
 
@@ -613,18 +581,14 @@
                         const ch = kids[n.id] || [];
                         if (!ch.length) {
                             // a leaf counts its planned dates: 2 of 3 dates done = 67%
-                            const cs = (n.dates || []).map(d => this.colOf(d.plan_date)).filter(c => c >= 0);
                             return sums[n.id] = {
                                 total: (n.dates || []).length, done: (n.dates || []).filter(d => d.state === 'done').length, late: (n.dates || []).filter(d => d.state === 'outstanding').length,
-                                min: cs.length ? Math.min(...cs) : -1, max: cs.length ? Math.max(...cs) : -1,
                             };
                         }
-                        const s = { total: 0, done: 0, late: 0, min: -1, max: -1 };
+                        const s = { total: 0, done: 0, late: 0 };
                         ch.forEach(k => {
                             const c = roll(k, depth + 1);
                             s.total += c.total; s.done += c.done; s.late += c.late;
-                            if (c.min >= 0) s.min = s.min < 0 ? c.min : Math.min(s.min, c.min);
-                            if (c.max >= 0) s.max = Math.max(s.max, c.max);
                         });
                         return sums[n.id] = s;
                     };
@@ -633,7 +597,7 @@
                     const rows = [];
                     const walk = (parent, prefix) => (kids[parent] || []).forEach((n, idx) => {
                         const num = prefix ? prefix + '.' + (idx + 1) : String(idx + 1), hasKids = !!(kids[n.id] || []).length;
-                        rows.push({ id: n.id, item: n, depth: n.depth, num, hasKids, sum: sums[n.id], cells: this.cellsOf(n, sums[n.id], hasKids) });
+                        rows.push({ id: n.id, item: n, depth: n.depth, num, hasKids, sum: sums[n.id] });
                         if (hasKids && !this.collapsed[n.id]) walk(n.id, num);
                     });
                     walk(0, '');
@@ -644,26 +608,6 @@
                     this.occByDid = Object.fromEntries(this.occs.map(o => [o.did, o]));
                     if (this.focus && !byId[this.focus]) this.focus = null;
                     this.rebuildEvents();
-                },
-                cellsOf(n, s, hasKids) {
-                    const cells = {};
-                    if (hasKids) {
-                        if (s.min >= 0) for (let c = s.min; c <= s.max; c++) cells[c] = { cls: 'bg-slate-200', txt: '', tip: '' };
-                        return cells;
-                    }
-                    const day = d => String(+d.slice(8, 10));
-                    // one cell per planned date (a done date also gets a solid green cell on the day it was finished)
-                    (n.dates || []).forEach(d => {
-                        if (d.orig_date && d.orig_date !== d.plan_date && this.colOf(d.orig_date) >= 0) cells[this.colOf(d.orig_date)] = { cls: 'bg-slate-200 text-slate-500 line-through', txt: day(d.orig_date), tip: 'First planned ' + fmt(d.orig_date) };
-                    });
-                    (n.dates || []).forEach(d => {
-                        if (this.colOf(d.plan_date) >= 0) {
-                            const cls = { done: 'bg-green-100 text-green-700', outstanding: 'bg-red-500 text-white font-semibold', upcoming: 'bg-cyan-600 text-white font-semibold' }[d.state];
-                            cells[this.colOf(d.plan_date)] = { cls, txt: day(d.plan_date), tip: 'Planned ' + fmt(d.plan_date) };
-                        }
-                        if (d.state === 'done' && d.done_date && this.colOf(d.done_date) >= 0) cells[this.colOf(d.done_date)] = { cls: 'bg-green-500 text-white font-semibold', txt: day(d.done_date), tip: 'Done ' + fmt(d.done_date) };
-                    });
-                    return cells;
                 },
                 // ---- calendar (weeks start on Monday)
                 /** Every dated activity on its planned day; with a target picked in the left panel, only that target's (and its sub items') dates. */
@@ -690,14 +634,14 @@
                         if (res.ok && this.picKey === key) this.picOptions = await res.json();
                     } catch (e) { /* the form still works without a PIC */ }
                 },
-                monthLate(m) { const p = this.year + '-' + String(m + 1).padStart(2, '0'); return Object.keys(this.events).some(d => d.startsWith(p) && this.events[d].some(i => i.state === 'outstanding')); },
                 isWeekend(date) { if (!date) return false; const w = new Date(date + 'T00:00:00').getDay(); return w === 0 || w === 6; },
                 /** Background of a day in the month view: holiday, weekend, or the day a dragged activity would land on. */
                 cellBg(date) {
                     if (!date) return 'bg-slate-50 dark:bg-white/[0.02]';
                     if (this.dragDate === date) return 'bg-cyan-50 ring-2 ring-inset ring-cyan-500';
-                    if (this.holidays[date]) return 'bg-amber-50';
+                    if (this.holidays[date]) return 'bg-red-50';
                     if (this.isWeekend(date)) return 'bg-slate-50 dark:bg-white/[0.02]';
+                    if (date === this.today) return 'bg-blue-50/50 dark:bg-blue-500/10';
                     return 'bg-white dark:bg-[#0f172a]';
                 },
                 /** + on a day: add an activity dated that day, under the target picked on the left when there is one. */
@@ -722,9 +666,7 @@
                     this.openItem(occ, 'reschedule');
                     this.f.plan_date = date;
                 },
-                get exportUrl() { return '{{ route('opnonteknik.ap.export') }}?' + new URLSearchParams({ cpny_id: this.cpny, department_id: this.dept, year: this.year }); },
-                get importUrl() { return '{{ route('opnonteknik.ap.import') }}?' + new URLSearchParams({ cpny_id: this.cpny, department_id: this.dept, year: this.year }); },
-                get pdfUrl() { return cfg.urlPdf + '?' + new URLSearchParams({ cpny_id: this.cpny, department_id: this.dept, year: this.year }); },
+                get importUrl() { return '{{ route('opnonteknik.ap.import') }}'; },
                 setFocus(id) { this.focus = this.focus === id ? null : id; this.selDay = null; this.rebuildEvents(); },
                 pct(r) { return r.sum.total ? Math.round(r.sum.done * 100 / r.sum.total) : 0; },
                 monthCells(m) {
@@ -743,13 +685,63 @@
                 dayCls(date) {
                     if (!date) return 'invisible';
                     const s = this.dayState(date);
-                    const base = s === 'outstanding' ? 'bg-red-500 font-semibold text-white' : s === 'upcoming' ? 'bg-cyan-600 font-semibold text-white' : s === 'done' ? 'bg-green-500 font-semibold text-white' : (this.holidays[date] ? 'bg-amber-50 font-medium text-amber-700 hover:bg-amber-100' : this.isWeekend(date) ? 'bg-slate-50 text-gray-400 hover:bg-slate-100' : 'text-gray-600 hover:bg-slate-100 dark:text-gray-300');
+                    const base = s === 'outstanding' ? 'bg-red-500 font-semibold text-white' : s === 'upcoming' ? 'bg-cyan-600 font-semibold text-white' : s === 'done' ? 'bg-green-500 font-semibold text-white' : (this.holidays[date] ? 'bg-red-50 font-semibold text-red-600 hover:bg-red-100' : this.isWeekend(date) ? 'bg-slate-50 text-gray-400 hover:bg-slate-100' : 'text-gray-600 hover:bg-slate-100 dark:text-gray-300');
                     return base + (date === this.today ? ' ring-2 ring-sky-500 ring-offset-1' : '') + (date === this.selDay ? ' outline-2 outline-gray-800' : '');
                 },
                 dayTip(date) { const e = (date && this.events[date]) || []; return [this.holidays[date], ...e.map(i => i.name)].filter(Boolean).join('\n'); },
-                chipCls(s) { return { done: 'bg-green-100 text-green-800', outstanding: 'bg-red-100 text-red-800', upcoming: 'bg-cyan-100 text-cyan-800' }[s] || 'bg-gray-100 text-gray-700'; },
+                chipCls(s) { return { done: 'bg-green-50/70 text-gray-500 line-through hover:bg-green-100 dark:bg-green-500/10 dark:text-gray-400', outstanding: 'bg-red-50/60 text-gray-800 hover:bg-red-100 dark:bg-red-500/10 dark:text-gray-200', upcoming: 'bg-cyan-50/70 text-gray-800 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:text-gray-200' }[s] || 'bg-gray-50 text-gray-700'; },
+                dotCls(s) { return { done: 'bg-green-500', outstanding: 'bg-red-500', upcoming: 'bg-cyan-500' }[s] || 'bg-gray-400'; },
                 pickDay(date) { this.selDay = date; },
-                openMonth(m) { this.calMonth = m; this.selDay = null; },
+                openMonth(m) { this.calMonth = m; this.weekStart = null; this.selDay = null; },
+
+                /* Year / Month / Week. A week is weekStart (its Monday); calMonth is then the month it mostly falls in. */
+                get calMode() { return this.weekStart ? 'week' : (this.calMonth === null ? 'year' : 'month'); },
+                ymd(d) { const pad = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); },
+                addDays(date, n) { const [y, m, d] = date.split('-').map(Number); return this.ymd(new Date(y, m - 1, d + n)); },
+                monday(date) { const [y, m, d] = date.split('-').map(Number); return this.addDays(date, -((new Date(y, m - 1, d).getDay() + 6) % 7)); },
+                weekDates() { return [0, 1, 2, 3, 4, 5, 6].map(i => this.addDays(this.weekStart, i)); },
+                weekCells() { return this.weekDates().map(d => ({ k: 'w' + d, date: +d.slice(0, 4) === this.year ? d : null, day: +d.slice(8, 10) })); },
+                openWeek(date) {
+                    this.weekStart = this.monday(date);
+                    const mid = this.addDays(this.weekStart, 3), y = +mid.slice(0, 4);
+                    this.calMonth = y < this.year ? 0 : (y > this.year ? 11 : +mid.slice(5, 7) - 1);
+                    this.selDay = null;
+                },
+                setCal(mode) {
+                    if (mode === this.calMode) return;
+                    const thisYear = +this.today.slice(0, 4) === this.year;
+                    const month = this.calMonth ?? (thisYear ? +this.today.slice(5, 7) - 1 : 0);
+                    if (mode === 'year') { this.calMonth = null; this.weekStart = null; this.selDay = null; return; }
+                    if (mode === 'month') { this.openMonth(month); return; }
+                    // week: the picked day, else today when it is in the month on screen, else the month's first week
+                    const inMonth = thisYear && +this.today.slice(5, 7) - 1 === month;
+                    this.openWeek(this.selDay || (inMonth ? this.today : this.year + '-' + String(month + 1).padStart(2, '0') + '-01'));
+                },
+                canStep(n) {
+                    if (!this.weekStart) return n < 0 ? this.calMonth > 0 : this.calMonth < 11;
+                    return n < 0 ? this.weekStart > this.year + '-01-01' : this.addDays(this.weekStart, 6) < this.year + '-12-31';
+                },
+                step(n) {
+                    if (!this.canStep(n)) return;
+                    this.weekStart ? this.openWeek(this.addDays(this.weekStart, n * 7)) : this.openMonth(this.calMonth + n);
+                },
+                goToday() { this.weekStart ? this.openWeek(this.today) : this.openMonth(+this.today.slice(5, 7) - 1); },
+                get periodTitle() {
+                    if (this.calMode === 'year') return 'Year';
+                    if (this.calMode === 'month') return this.monthNames[this.calMonth];
+                    const d = this.weekDates(), label = x => +x.slice(8, 10) + ' ' + this.monthNames[+x.slice(5, 7) - 1].slice(0, 3);
+                    return label(d[0]) + ' – ' + label(d[6]);
+                },
+                /** How many planned dates on screen are in a state. */
+                periodState(state) { return this.periodEvents.filter(i => i.state === state).length; },
+                get periodMoved() { return this.periodEvents.filter(i => i.reschedule_count).length; },
+                get periodEvents() {
+                    let days = Object.keys(this.events);
+                    if (this.calMode === 'week') { const w = this.weekDates(); days = days.filter(d => w.includes(d)); }
+                    else { const p = this.year + (this.calMode === 'month' ? '-' + String(this.calMonth + 1).padStart(2, '0') : ''); days = days.filter(d => d.startsWith(p)); }
+                    return days.flatMap(d => this.events[d]);
+                },
+                moveTip(e) { return e.name + (e.reschedule_count ? '\nRescheduled ' + e.reschedule_count + '×' + (e.orig_date && e.orig_date !== e.plan_date ? ', first planned ' + fmt(e.orig_date) : '') : ''); },
                 size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; },
                 /** Add files to the form: each one 5 MB at most, 10 per update. */
                 pickFiles(e) {
@@ -768,7 +760,7 @@
                 /** Opens an activity. x is the activity or one of its dates (a calendar chip / list row): then that date is the one acted on. */
                 openItem(x, mode) {
                     const item = this.byId[x.id] || x;
-                    this.modal = { open: true, mode: 'view', item, did: x.did || null, sum: this.sums[item.id] || null, parent: null, error: '', busy: false, history: null };
+                    this.modal = { open: true, mode: 'view', item, did: x.did || null, picked: x.did || null, dtab: 'this', sum: this.sums[item.id] || null, parent: null, error: '', busy: false, history: null };
                     if (mode && this.canEdit) this.setMode(mode, x.did || null);
                 },
                 openAdd(parent) {
@@ -784,11 +776,60 @@
                         const open = (i.dates || []).filter(d => d.state !== 'done');
                         if (open.length === 1) this.modal.did = open[0].id;
                     }
-                    this.modal.mode = mode; this.modal.error = '';
+                    this.menu = null; this.modal.mode = mode; this.modal.error = '';
                     this.f = { name: i ? i.name : '', pic: i ? (i.pic || '') : '', dates: [''], plan_date: '', done_date: this.today, remark: '', files: [] };
                 },
+                /** The date the dialog was opened from (null when opened from the activity itself, or after it was removed). */
+                get pickedDate() { const m = this.modal; return (m.item && m.picked && (m.item.dates || []).find(d => d.id === m.picked)) || null; },
+                get shownDates() {
+                    const all = (this.modal.item && this.modal.item.dates) || [], p = this.pickedDate;
+                    return !p ? all : (this.modal.dtab === 'this' ? [p] : all.filter(d => d.id !== p.id));
+                },
+                progress_(m) {
+                    const i = m.item;
+                    if (!i) return { text: '', pct: 0 };
+                    const done = i.leaf ? i.dates.filter(d => d.state === 'done').length : (m.sum ? m.sum.done : 0);
+                    const total = i.leaf ? i.dates.length : (m.sum ? m.sum.total : 0);
+                    return { text: total ? done + ' of ' + total + (i.leaf ? ' dates done' : ' activities done') : 'No date yet', pct: total ? Math.round(done * 100 / total) : 0 };
+                },
+                toggleMenu(e, d) {
+                    if (this.menu && this.menu.date.id === d.id) { this.menu = null; return; }
+                    const r = e.currentTarget.getBoundingClientRect(), h = d.state === 'done' ? 48 : 160;
+                    this.menu = { date: d, left: r.right - 176, top: r.bottom + h + 8 > window.innerHeight ? r.top - h - 4 : r.bottom + 4 };
+                },
+                menuItems(d) {
+                    if (d.state === 'done') return [{ key: 'reopen', label: 'Reopen', icon: 'fa-rotate-left', cls: 'text-gray-700 dark:text-gray-200' }];
+                    return [
+                        { key: 'done', label: 'Mark done', icon: 'fa-check', cls: 'text-green-700' },
+                        { key: 'update', label: 'Add update', icon: 'fa-pen', cls: 'text-gray-700 dark:text-gray-200' },
+                        { key: 'reschedule', label: 'Reschedule', icon: 'fa-calendar-day', cls: 'text-gray-700 dark:text-gray-200' },
+                        { key: 'remove', label: 'Remove date', icon: 'fa-trash', cls: 'text-red-600' },
+                    ];
+                },
+                runMenu(key, d) { this.menu = null; key === 'remove' ? this.removeDate(d) : this.setMode(key, d.id); },
+                /** "Are you sure?" before anything is saved, styled like the dialog it sits on. */
+                async ask(title, text, button, danger) {
+                    if (!window.Swal) return confirm(title + ' ' + text);
+                    const btn = 'h-10 flex-1 rounded-lg text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ';
+                    const r = await Swal.fire({
+                        title, text, showCancelButton: true, confirmButtonText: button, cancelButtonText: 'Back', reverseButtons: true, buttonsStyling: false, width: '22rem',
+                        iconHtml: '<i class="fa-solid ' + (danger ? 'fa-triangle-exclamation' : 'fa-check') + '"></i>',
+                        customClass: {
+                            popup: 'rounded-2xl! p-6! shadow-xl!',
+                            icon: 'm-0! mx-auto! flex! h-12! w-12! items-center! justify-center! rounded-full! border-0! text-lg! ' + (danger ? 'bg-red-50! text-red-600!' : 'bg-blue-50! text-blue-600!'),
+                            title: 'p-0! pt-4! text-lg! font-semibold! leading-snug! text-gray-900! dark:text-gray-100!',
+                            htmlContainer: 'm-0! mt-1.5! break-words p-0! text-sm! text-gray-500!',
+                            actions: 'mt-5! flex w-full! flex-nowrap! gap-2',
+                            cancelButton: btn + 'border border-gray-200 text-gray-600 hover:bg-gray-50 focus-visible:ring-gray-300 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5',
+                            confirmButton: btn + 'text-white ' + (danger ? 'bg-red-600 hover:bg-red-500 focus-visible:ring-red-500' : 'bg-blue-600 hover:bg-blue-500 focus-visible:ring-blue-500'),
+                        },
+                    });
+                    return r.isConfirmed;
+                },
+                /** Success note in the corner (the app's toast style), so it does not cover the calendar. */
+                saved(text) { if (window.Swal) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: text, timer: 2200, timerProgressBar: true, showConfirmButton: false }); },
                 async removeDate(d) {
-                    if (!confirm('Remove the date ' + fmt(d.plan_date) + '?')) return;
+                    if (!await this.ask('Remove this date?', fmt(d.plan_date), 'Yes, remove', true)) return;
                     this.modal.error = '';
                     const res = await fetch(cfg.urlDate + '/' + d.id + '/remove', { method: 'POST', headers, body: '{}' });
                     const j = await res.json().catch(() => ({}));
@@ -796,12 +837,14 @@
                     const id = this.modal.item.id;
                     await this.load();
                     this.modal.item = this.byId[id] || this.modal.item; this.modal.did = null; this.modal.history = null;
+                    this.saved('Date removed');
                 },
-                closeModal() { this.modal.open = false; },
+                closeModal() { this.modal.open = false; this.menu = null; },
                 async loadHistory() {
                     if (this.modal.history) { this.modal.history = null; return; }
                     const res = await fetch(cfg.urlItem + '/' + this.modal.item.id + '/history', { headers });
                     this.modal.history = res.ok ? await res.json() : [];
+                    this.$nextTick(() => this.$refs.history && this.$refs.history.scrollIntoView({ behavior: 'smooth', block: 'center' }));
                 },
                 evidence(extra) {
                     const fd = new FormData();
@@ -825,7 +868,16 @@
                     if (!call) return;
                     if (!call[1]) { m.error = 'Pick the date first (go Back and use the buttons on a date).'; return; }
                     if ((m.mode === 'done' || m.mode === 'update') && !this.f.files.length) { m.error = 'Please attach at least one file.'; return; }
+                    if (m.busy) return;
                     m.busy = true; m.error = '';
+                    const [title, button, done] = {
+                        add: ['Save this item?', 'Yes, save', 'Saved'], edit: ['Save the changes?', 'Yes, save', 'Saved'],
+                        adddate: ['Add this date?', 'Yes, add', 'Date added'], reschedule: ['Move to the new date?', 'Yes, move', 'Rescheduled'],
+                        done: ['Mark as done?', 'Yes, done', 'Marked done'], update: ['Save this update?', 'Yes, save', 'Update saved'],
+                        reopen: ['Reopen this date?', 'Yes, reopen', 'Reopened'], cancel: ['Cancel this item?', 'Yes, cancel it', 'Item cancelled'],
+                    }[m.mode];
+                    const what = (i && m.mode !== 'add' ? i.name : this.f.name) + (['reschedule', 'adddate'].includes(m.mode) && this.f.plan_date ? ' · ' + fmt(this.f.plan_date) : '');
+                    if (!await this.ask(title, what, button, m.mode === 'cancel')) { m.busy = false; return; }
                     try {
                         // update / done carry files, so they go as multipart form data (no JSON content type)
                         const multipart = call[2] instanceof FormData;
@@ -834,6 +886,7 @@
                         const j = await res.json().catch(() => ({}));
                         if (!res.ok) { m.error = j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Could not save.'); return; }
                         this.closeModal();
+                        this.saved(done);
                         await this.load();
                     } catch (e) { m.error = 'Network error. Please try again.'; } finally { m.busy = false; }
                 },

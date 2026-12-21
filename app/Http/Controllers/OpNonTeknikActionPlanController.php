@@ -36,9 +36,12 @@ class OpNonTeknikActionPlanController extends Controller
         return DB::connection(self::CONN);
     }
 
+    /** Companies in the user's scope, his own first (the screens preselect the first one). */
     private function companies()
     {
+        $own = collect(explode(',', (string) Auth::user()->cpny_id))->map(fn ($x) => trim($x))->filter()->all();
         $ids = array_values(Auth::user()->scopedCompanyIds());
+        $ids = array_values(array_unique(array_merge(array_intersect($own, $ids), $ids)));
 
         return DB::connection('pgsql2')->table('ms_company')->where('status', 'A')->whereIn('cpny_id', $ids)
             ->get(['cpny_id', 'cpny_name'])
@@ -69,16 +72,14 @@ class OpNonTeknikActionPlanController extends Controller
             ->pluck('department_opr_id')->map(fn ($x) => strtoupper(trim($x)))->unique()->values()->all();
     }
 
-    /** Operation departments this user may open (id => name). */
+    /** Operation departments this user may open (id => name), his own first. */
     private function departments(): array
     {
         $ops = $this->opsDepartments();
-        if ($this->seesAllDepartments()) {
-            return $ops;
-        }
         $own = $this->ownDepartmentIds();
+        $mine = array_filter($ops, fn ($name, $id) => in_array(strtoupper($id), $own, true), ARRAY_FILTER_USE_BOTH);
 
-        return array_filter($ops, fn ($name, $id) => in_array(strtoupper($id), $own, true), ARRAY_FILTER_USE_BOTH);
+        return $this->seesAllDepartments() ? $mine + $ops : $mine;
     }
 
     /** Departments the user may change: admin all of them; the operation roles only their own department; OMACCESS only looks. */

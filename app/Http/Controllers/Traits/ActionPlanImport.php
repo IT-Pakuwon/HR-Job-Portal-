@@ -17,11 +17,14 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
  * Only the lowest items carry dates (several allowed, separated by ; or a new line). Import is two steps: preview (nothing saved,
  * every row checked) and commit (same file again, all rows re-checked, then saved in one transaction). Rows that already exist
  * (same name under the same parent) are not duplicated: only their new dates are added.
+ * The departments' own yearly planner sheet is accepted too (see ActionPlanPlannerSheet).
  */
 trait ActionPlanImport
 {
+    use ActionPlanPlannerSheet;
+
     /** The import page: pick company / department / year, download the template, upload, review. */
-    public function importPage(Request $request)
+    public function importPage()
     {
         abort_unless(Auth::check(), 403);
         $edit = $this->editableDepartments();
@@ -30,9 +33,8 @@ trait ActionPlanImport
         $departments = collect($edit)->filter(fn ($id) => isset($all[$id]))->map(fn ($id) => ['id' => $id, 'name' => $all[$id]])->values();
 
         return view('pages.opnonteknik.action-plan-import', [
-            'companies' => $this->companies(), 'departments' => $departments, 'year' => (int) ($request->query('year') ?: now()->format('Y')),
+            'companies' => $this->companies(), 'departments' => $departments, 'year' => (int) now()->format('Y'),
             'today' => now()->toDateString(), 'maxDepth' => self::MAX_DEPTH,
-            'pick' => ['cpny_id' => (string) $request->query('cpny_id'), 'department_id' => (string) $request->query('department_id')],
         ]);
     }
 
@@ -203,12 +205,16 @@ trait ActionPlanImport
     }
 
     /** Raw rows of the first sheet that has the header "No | Target / Activity": [line => [no, name, pic, datesText]]. */
-    private function readSheet($file): array
+    private function readSheet($file, int $year): array
     {
         $reader = IOFactory::createReaderForFile($file->getRealPath());
         $reader->setReadDataOnly(false);
         $book = $reader->load($file->getRealPath());
         $sheet = $book->getSheetByName('Action Plan') ?? $book->getSheet(0);
+        // not the template (no "No" header): maybe the department's planner sheet
+        if (strcasecmp(trim((string) $sheet->getCell('A1')->getValue()), 'No') !== 0 && ($planner = $this->readPlannerSheet($book, $year)) !== null) {
+            return $planner;
+        }
         $out = [];
         $max = min($sheet->getHighestDataRow(), 2001);
         for ($r = 2; $r <= $max; $r++) {
@@ -380,13 +386,27 @@ trait ActionPlanImport
         return $request->file('file');
     }
 
+    /** Dates corrected on the review screen ("dates" = JSON {outline no: [Y-m-d]}) replace the ones in the file. */
+    private function applyDateEdits(array $raw, Request $request): array
+    {
+        $edits = (array) json_decode((string) $request->input('dates'), true);
+        foreach ($raw as &$x) {
+            if (is_array($edits[$x['no']] ?? null)) {
+                $x['dates'] = array_values(array_filter($edits[$x['no']], 'is_string'));
+            }
+        }
+        unset($x);
+
+        return $raw;
+    }
+
     /** Step 1: read and check the file, save nothing. */
     public function importPreview(Request $request): JsonResponse
     {
         [$cpny, $dept, $year] = $this->importScope($request);
         $file = $this->importFile($request);
         try {
-            $raw = $this->readSheet($file);
+            $raw = $this->readSheet($file, $year);
         } catch (\Throwable $e) {
             return response()->json(['message' => 'The file could not be read. Please use the template (.xlsx).'], 422);
         }
@@ -396,11 +416,86 @@ trait ActionPlanImport
         if (count($raw) > 2000) {
             return response()->json(['message' => 'At most 2000 rows can be imported at once.'], 422);
         }
-        $rows = $this->analyse($raw, $cpny, $dept, $year);
+        $rows = $this->analyse($this->applyDateEdits($raw, $request), $cpny, $dept, $year);
 
         return response()->json([
             'rows' => $rows, 'summary' => $this->summary($rows), 'holidays' => $this->holidays($year),
         ]);
+    }
+
+    /**
+     * Save checked rows. Items go in one by one (children need the parent's id); dates and history go in batches, because a
+     * yearly plan has hundreds of dates and one query each runs past PHP's time limit.
+     */
+    private function saveImport(array $rows, string $cpny, string $dept, int $year): void
+    {
+        $db = $this->db();
+        $user = Auth::user()->username;
+        $now = now();
+        $log = fn (int $planId, string $action, ?string $new = null, ?string $remark = null, ?int $dateId = null) => [
+            'plan_id' => $planId, 'date_id' => $dateId, 'action' => $action, 'old_date' => null, 'new_date' => $new,
+            'remark' => $remark, 'attachments' => null, 'created_by' => $user, 'created_at' => $now,
+        ];
+        $ids = [];   // outline no => item id
+        $seq = [];   // parent id (0 = top) => last seq_no used
+        $fresh = []; // ids created now: they have no children or dates yet
+        $dates = [];
+        $logs = [];
+
+        foreach ($rows as $r) {
+            $parent = $r['parent_no'] !== null ? ($ids[$r['parent_no']] ?? null) : null;
+            if ($r['exists_id']) {
+                $id = (int) $r['exists_id'];
+                if ($r['pic'] && ! $db->table('tr_action_plan')->where('id', $id)->value('pic')) {
+                    $db->table('tr_action_plan')->where('id', $id)->update(['pic' => $r['pic'], 'updated_by' => $user, 'updated_at' => $now]);
+                }
+            } else {
+                $key = $parent ?? 0;
+                if (! isset($seq[$key])) {
+                    $seq[$key] = 0;
+                    if (! isset($fresh[$key])) {
+                        // an item already in the plan gets its first child: its own open dates are dropped
+                        if ($parent && ! $this->hasChildren($parent)) {
+                            $db->table('tr_action_plan_date')->where('plan_id', $parent)->where('status', 'O')->update(['status' => 'X', 'updated_by' => $user, 'updated_at' => $now]);
+                        }
+                        $seq[$key] = (int) $db->table('tr_action_plan')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'plan_year' => $year])
+                            ->when($parent, fn ($q) => $q->where('parent_id', $parent), fn ($q) => $q->whereNull('parent_id'))->max('seq_no');
+                    }
+                }
+                $id = $db->table('tr_action_plan')->insertGetId([
+                    'cpny_id' => $cpny, 'department_id' => $dept, 'plan_year' => $year, 'parent_id' => $parent, 'seq_no' => ++$seq[$key],
+                    'name' => $r['name'], 'pic' => $r['pic'], 'status' => 'O', 'created_by' => $user, 'created_at' => $now,
+                ]);
+                $fresh[$id] = true;
+                $logs[] = $log($id, 'CREATE', null, 'Imported from Excel');
+            }
+            $ids[$r['no']] = $id;
+            foreach ($r['dates'] as $d) {
+                if ($d['new']) {
+                    $dates[] = ['plan_id' => $id, 'plan_date' => $d['date'], 'orig_date' => $d['date'], 'status' => 'O', 'created_by' => $user, 'created_at' => $now];
+                }
+            }
+        }
+
+        foreach (array_chunk($dates, 500) as $chunk) {
+            $chunk = array_map(function ($row) {
+                ksort($row); // same column order in the SQL and the bindings, as insert() does
+
+                return $row;
+            }, $chunk);
+            $q = $db->table('tr_action_plan_date');
+            $sql = $q->getGrammar()->compileInsert($q, $chunk).' returning id, plan_id, plan_date';
+            $bindings = [];
+            foreach ($chunk as $row) {
+                array_push($bindings, ...array_values($row));
+            }
+            foreach ($db->select($sql, $db->prepareBindings($bindings), false) as $d) {
+                $logs[] = $log((int) $d->plan_id, 'SCHEDULE', substr((string) $d->plan_date, 0, 10), null, (int) $d->id);
+            }
+        }
+        foreach (array_chunk($logs, 500) as $chunk) {
+            $db->table('tr_action_plan_log')->insert($chunk);
+        }
     }
 
     /** Step 2: the same file again; all rows are checked once more and saved in one transaction. */
@@ -409,43 +504,16 @@ trait ActionPlanImport
         [$cpny, $dept, $year] = $this->importScope($request);
         $file = $this->importFile($request);
         try {
-            $raw = $this->readSheet($file);
+            $raw = $this->readSheet($file, $year);
         } catch (\Throwable $e) {
             return response()->json(['message' => 'The file could not be read.'], 422);
         }
-        $rows = $this->analyse($raw, $cpny, $dept, $year);
+        $rows = $this->analyse($this->applyDateEdits($raw, $request), $cpny, $dept, $year);
         abort_if(! $rows, 422, 'The sheet has no rows.');
         abort_if(count(array_filter($rows, fn ($r) => $r['status'] === 'error')) > 0, 422, 'The file still has errors. Fix them and upload it again.');
 
-        $ids = [];
-        $this->db()->transaction(function () use ($rows, $cpny, $dept, $year, &$ids) {
-            foreach ($rows as $r) {
-                $parent = $r['parent_no'] !== null ? ($ids[$r['parent_no']] ?? null) : null;
-                if ($r['exists_id']) {
-                    $id = (int) $r['exists_id'];
-                    if ($r['pic'] && ! $this->db()->table('tr_action_plan')->where('id', $id)->value('pic')) {
-                        $this->db()->table('tr_action_plan')->where('id', $id)->update(['pic' => $r['pic'], 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
-                    }
-                } else {
-                    if ($parent && ! $this->hasChildren($parent)) {
-                        $this->db()->table('tr_action_plan_date')->where('plan_id', $parent)->where('status', 'O')->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
-                    }
-                    $seq = 1 + (int) $this->db()->table('tr_action_plan')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'plan_year' => $year])
-                        ->when($parent, fn ($q) => $q->where('parent_id', $parent), fn ($q) => $q->whereNull('parent_id'))->max('seq_no');
-                    $id = $this->db()->table('tr_action_plan')->insertGetId([
-                        'cpny_id' => $cpny, 'department_id' => $dept, 'plan_year' => $year, 'parent_id' => $parent, 'seq_no' => $seq,
-                        'name' => $r['name'], 'pic' => $r['pic'], 'status' => 'O', 'created_by' => Auth::user()->username, 'created_at' => now(),
-                    ]);
-                    $this->log($id, 'CREATE', null, null, 'Imported from Excel');
-                }
-                $ids[$r['no']] = $id;
-                foreach ($r['dates'] as $d) {
-                    if ($d['new']) {
-                        $this->insertDate($id, $d['date']);
-                    }
-                }
-            }
-        });
+        set_time_limit(300);
+        $this->db()->transaction(fn () => $this->saveImport($rows, $cpny, $dept, $year));
         $s = $this->summary($rows);
 
         return response()->json(['success' => true, 'summary' => $s]);
