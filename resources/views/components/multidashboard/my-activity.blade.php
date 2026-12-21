@@ -25,6 +25,16 @@
     .ma-seg button { flex: 1 1 0; padding: .5rem .75rem; border-radius: .625rem; font-size: .75rem; font-weight: 600; color: var(--ma-muted); transition: background .15s, color .15s; touch-action: manipulation; }
     .ma-dfield { display: flex; flex-direction: column; gap: .25rem; }
     .ma-dfield > span { font-size: .6875rem; font-weight: 600; color: var(--ma-muted); }
+    /* Desktop filter bar: one line of equal-height soft fields, "From" / "To" sit inside their field (phones keep the stacked look) */
+    @media (min-width: 1024px) and (pointer: fine) {
+        #myActivityRoot .ma-mfilters .ma-dfield { flex-direction: row; align-items: center; gap: .5rem; height: 2.25rem; padding: 0 .75rem;
+            border: 1px solid transparent; border-radius: .625rem; background: var(--dsh-soft, var(--ma-soft)); }
+        #myActivityRoot .ma-mfilters .ma-dfield:focus-within { border-color: var(--dsh-accent, var(--ma-g2)); }
+        #myActivityRoot .ma-mfilters .ma-dfield > span { flex: none; font-weight: 500; }
+        #myActivityRoot .ma-mfilters .ma-dfield input[type="date"] { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; outline: none; }
+        #myActivityRoot .border-b.p-4 :is(input[type="text"], select) { height: 2.25rem; }
+    }
+    #myActivityRoot select.ma-show { width: 5rem; }
     .ma-seg button.on { background: var(--ma-card); color: var(--ma-fg); box-shadow: 0 1px 3px #0f172a22; }
     @media (max-width: 768px), (display-mode: standalone) { .ma-seg { margin: .25rem 0 .5rem; } }
     .ma-by { display: block; margin-bottom: .125rem; font-size: .6875rem; color: var(--ma-g2); }
@@ -253,7 +263,7 @@
                     <div class="lg:col-span-4">
                         <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                             <span class="hidden shrink-0 sm:inline">Show</span>
-                            <select x-model.number="perPage" @change="loadDocs(1); loadMsgs(1); loadFiles(1)" class="w-24 {{ $selectCls }}">
+                            <select x-model.number="perPage" @change="loadDocs(1); loadMsgs(1); loadFiles(1)" class="ma-show {{ $selectCls }}">
                                 <option value="10">10</option><option value="25">25</option>
                                 <option value="50">50</option><option value="100">100</option>
                             </select>
@@ -478,7 +488,7 @@
                     <div class="lg:col-span-2">
                         <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                             <span class="hidden shrink-0 sm:inline">Show</span>
-                            <select x-model.number="perPage" @change="loadDocs(1); loadMsgs(1); loadFiles(1)" class="w-24 {{ $selectCls }}">
+                            <select x-model.number="perPage" @change="loadDocs(1); loadMsgs(1); loadFiles(1)" class="ma-show {{ $selectCls }}">
                                 <option value="10">10</option><option value="25">25</option>
                                 <option value="50">50</option><option value="100">100</option>
                             </select>
@@ -555,7 +565,7 @@
                     <div class="lg:col-span-4">
                         <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                             <span class="hidden shrink-0 sm:inline">Show</span>
-                            <select x-model.number="perPage" @change="loadDocs(1); loadMsgs(1); loadFiles(1)" class="w-24 {{ $selectCls }}">
+                            <select x-model.number="perPage" @change="loadDocs(1); loadMsgs(1); loadFiles(1)" class="ma-show {{ $selectCls }}">
                                 <option value="10">10</option><option value="25">25</option>
                                 <option value="50">50</option><option value="100">100</option>
                             </select>
