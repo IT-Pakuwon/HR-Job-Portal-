@@ -23,7 +23,7 @@
         </div>
     </div>
     <dialog id="cr-dialog" class="cr-dialog" aria-labelledby="cr-detail-title">
-        <div class="cr-dialog-header"><div><div class="cr-detail-title-row"><h2 id="cr-detail-title">Contract Detail</h2><span id="cr-detail-status"></span></div><p id="cr-detail-subtitle"></p></div><button type="button" id="cr-close" aria-label="Close">&times;</button></div>
+        <div class="cr-dialog-header"><div class="cr-dialog-heading"><h2 id="cr-detail-title">Contract Detail</h2><p id="cr-detail-subtitle"></p><div class="cr-detail-title-row"><span id="cr-detail-contract" class="cr-detail-contract"></span><span id="cr-detail-status"></span></div></div><button type="button" id="cr-close" aria-label="Close">&times;</button></div>
         <div class="cr-dialog-body"><p id="cr-detail-message" role="status"></p><div id="cr-detail-content" hidden><div id="cr-detail-summary" class="cr-detail-summary"></div><div class="cr-tabs" role="tablist" aria-label="Contract details"></div><div id="cr-tab-content" role="tabpanel"></div></div></div>
     </dialog>
     <style>
@@ -49,6 +49,7 @@
         .cr-page #cr-table tbody td:nth-child(-n+2),.cr-page #cr-table tbody td:nth-child(-n+2) *{text-align:left!important}.cr-page #cr-table .cr-cell-content{display:flex;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;width:100%;margin:0!important;text-align:left!important;gap:4px}.cr-page #cr-table .cr-cell-content small{display:block;width:auto;margin:0!important;padding:0!important;text-align:left!important}.cr-page #cr-table .cr-cell-content button,.cr-page #cr-table .cr-cell-content span{margin-left:0!important;margin-right:0!important}.cr-page #cr-table .cr-progress{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;white-space:nowrap}.cr-page #cr-table .cr-progress .cr-bar{flex:none;width:80px;min-width:0;margin:0}
         .cr-page .cr-contract-button{color:var(--color-sky-800);background:var(--color-sky-50);border-color:var(--color-sky-200);white-space:nowrap}.dark .cr-page .cr-contract-button{background:var(--color-sky-950);color:var(--color-sky-200);border-color:var(--color-sky-800)}
         .cr-dialog{position:fixed;inset:0;margin:auto;width:min(850px,calc(100% - 32px));max-height:90vh;padding:0;border:1px solid #e2e8f0;border-radius:16px;background:#fff;color:#1e293b;box-shadow:0 25px 70px #0005}.cr-dialog::backdrop{background:#02061799}.dark .cr-dialog{background:#111827;color:#e2e8f0;border-color:#334155}.cr-dialog-header{display:flex;justify-content:space-between;align-items:start;padding:20px;border-bottom:1px solid #e2e8f0}.dark .cr-dialog-header{border-color:#334155}.cr-dialog-header h2{font-size:18px;font-weight:700}.cr-dialog-header p{margin-top:4px;color:#64748b;font-size:12px}.cr-dialog-header button{border:0;background:transparent;color:inherit;font-size:26px;line-height:1}.cr-dialog-body{padding:20px;overflow:auto}.cr-detail-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;border-radius:10px;background:#f1f5f9}.dark .cr-detail-summary{background:#1f2937}.cr-detail-summary small,.cr-detail-summary strong{display:block}.cr-detail-summary small{color:#64748b;font-size:11px}.dark .cr-detail-summary small{color:#94a3b8}.cr-detail-summary strong{margin-top:3px;font-size:13px}.cr-tabs{display:flex;gap:4px;overflow-x:auto;padding:16px 0;border-bottom:1px solid #e2e8f0}.dark .cr-tabs{border-color:#334155}.cr-tabs button{flex:none;border:0;border-radius:8px;padding:8px 10px;background:transparent;color:inherit;font-size:12px}.cr-tabs button[aria-selected=true]{background:var(--color-sky-700);color:#fff}.cr-detail-heading{font-size:14px;font-weight:700;margin:18px 0 10px}.cr-detail-rows{width:100%;font-size:13px}.cr-detail-rows th,.cr-detail-rows td{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;vertical-align:top}.dark .cr-detail-rows th,.dark .cr-detail-rows td{border-color:#334155}.cr-detail-rows th{width:42%;color:#64748b;font-weight:500}.cr-detail-scroll{overflow-x:auto}.cr-detail-empty{padding:20px 0;color:#64748b;font-size:13px}
+        .cr-dialog-heading{min-width:0}.cr-dialog-header .cr-dialog-heading h2{font-size:19px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}.cr-dialog-header .cr-dialog-heading p{margin:5px 0 8px;color:#475569;font-size:14px;line-height:1.45}.dark .cr-dialog-header .cr-dialog-heading p{color:#cbd5e1}.cr-detail-contract{font-size:12px;font-weight:600;color:#64748b}.dark .cr-detail-contract{color:#94a3b8}
         .cr-dialog{width:min(1400px,calc(100% - 32px))}.cr-detail-summary,.dark .cr-detail-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;background:transparent}.cr-summary-card{min-width:0;padding:14px;border:1px solid #dbe4ee;border-radius:9px;background:#f8fafc}.dark .cr-summary-card{background:#1f2937;border-color:#374151}.cr-summary-card strong{font-size:15px;overflow-wrap:anywhere}.cr-summary-card .cr-summary-note{display:block;margin-top:7px;color:#64748b;font-size:11px}.dark .cr-summary-card .cr-summary-note{color:#94a3b8}.cr-tabs{margin-top:14px;padding:0 10px;border:0;border-radius:9px 9px 0 0;background:#f1f5f9}.dark .cr-tabs{background:#1f2937}.cr-tabs button{flex:none;border-radius:0;padding:12px 10px;border-bottom:2px solid transparent}.cr-tabs button[aria-selected=true]{background:transparent;color:var(--color-sky-700);border-bottom-color:var(--color-sky-600);font-weight:700}.dark .cr-tabs button[aria-selected=true]{color:var(--color-sky-200);border-bottom-color:var(--color-sky-400)}@media(max-width:700px){.cr-detail-summary,.dark .cr-detail-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:767px){.cr-stats{gap:7px}.cr-stat{padding:10px}.cr-stat strong{font-size:16px}.cr-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-filter-grid label:last-child{grid-column:1/-1}.cr-page table{min-width:800px}}
     </style>
@@ -99,14 +100,17 @@
         const dateCol = (label, key) => ({label, render: r => esc(date(r[key]))});
         const moneyCol = (label, key, currency = 'currency_cd') => ({label, numeric:true, render:r => amount(r[key], r[currency])});
         const percentCol = (label, key) => ({label, numeric:true, render:r => num(r[key]) === null ? '—' : esc(r[key]) + '%'});
-        const claimTable = sets => {
-            const [claims, nets, approvals, transactions] = sets;
+        const claimTable = result => {
+            const [claims, nets, approvals, transactions] = result.data;
+            const failed = result.errors || [];
+            const errorNames = {claims:'Progress Claim', net:'Claim Net', approval:'Approval', ap_tracking:'AP Tracking'};
+            const warning = failed.length ? `<p class="cr-notice" role="alert">Data berikut gagal dimuat: ${failed.map(name => esc(errorNames[name] || name)).join(', ')}. Periksa log server untuk penyebabnya.</p>` : '';
             const sameDoc = (r, doc) => doc != null && String(doc).trim() !== '' && String(r.doc_no ?? '').trim() === String(doc).trim();
             const datetime = v => v ? String(v).replace('T',' ').slice(0,19) : null;
             const netColumns = [{label:'Claim',render:r => amount(r.pkw_current_claim_amt,r.currency_cd)},{label:'PPN',render:r => amount(r.pkw_vat_amt,r.currency_cd)},{label:'Withholding',render:r => amount(r.pkw_withholding_amt,r.currency_cd)},{label:'Gross',render:r => amount(r.pkw_calculated_gross_amt,r.currency_cd)},{label:'Net',render:r => amount(r.pkw_calculated_net_amt,r.currency_cd)},{label:'Reconciliation',key:'pkw_net_reconciliation_status'}];
             const approvalColumns = [{label:'Level',key:'pkw_approval_level'},{label:'Approver',render:r => esc(r.pkw_approver_name || r.pkw_approver_id)},{label:'Status (code)',key:'pkw_approval_status'},{label:'Date',render:r => esc(datetime(r.pkw_approval_date))},{label:'Record type',key:'pkw_approval_record_type'},{label:'Cancel (code)',key:'pkw_his_cancel'}];
             const apColumns = [{label:'Category',key:'pkw_ap_transaction_category'},{label:'AP document',key:'pkw_ap_doc_no'},dateCol('AP date','pkw_ap_doc_date'),{label:'Type',key:'pkw_ap_trx_type'},moneyCol('AP amount','pkw_ap_doc_amt','pkw_ap_currency_cd'),moneyCol('Allocated','pkw_ap_allocated_amt','pkw_ap_currency_cd'),moneyCol('Balance','pkw_ap_balance_amt','pkw_ap_currency_cd'),{label:'Allocation',key:'pkw_ap_allocation_status'},{label:'Active',key:'pkw_ap_is_active'},{label:'Void flag',key:'pkw_ap_void_flag'}];
-            if (!claims.length) return '<section class="cr-data-card"><h3>Progress Claim · 0 records</h3><p class="cr-detail-empty">No data available.</p></section>';
+            if (!claims.length) return warning + (failed.includes('claims') ? '' : '<section class="cr-data-card"><h3>Progress Claim · 0 records</h3><p class="cr-detail-empty">No data available.</p></section>');
             const head = '<section class="cr-data-card"><h3>Progress Claim · ' + claims.length + ' records</h3><div class="cr-detail-scroll"><table class="cr-detail-rows"><thead><tr><th>Claim</th><th>Date</th><th>Progress</th><th class="cr-number">Claim amount</th><th class="cr-number">Calculated net</th><th>Reconciliation</th><th>Details</th></tr></thead><tbody>';
             const body = claims.map((claim, i) => {
                 const matches = nets.filter(r => sameDoc(r,claim.doc_no));
@@ -116,10 +120,11 @@
                 const progress = num(claim.claim_percen_progress) === null ? '—' : esc(claim.claim_percen_progress) + '%';
                 const calculated = net ? amount(net.pkw_calculated_net_amt,net.currency_cd) : '—';
                 const reconciliation = net ? esc(net.pkw_net_reconciliation_status) : matches.length > 1 ? 'Multiple records' : '—';
-                const detailRows = dataCard('Claim calculation', matches, netColumns) + dataCard(`Approval · ${history.length} records`, history, approvalColumns) + '<div class="cr-claim-ap">' + dataCard(`AP transactions · ${ap.length} records`, ap, apColumns) + '<p class="cr-claim-note">AP categories are shown separately; withholding is a deduction, not an additional payment.</p></div>';
+                const unavailable = title => `<section class="cr-data-card"><h3>${esc(title)}</h3><p class="cr-detail-empty">Data gagal dimuat.</p></section>`;
+                const detailRows = (failed.includes('net') ? unavailable('Claim calculation') : dataCard('Claim calculation', matches, netColumns)) + (failed.includes('approval') ? unavailable('Approval') : dataCard(`Approval · ${history.length} records`, history, approvalColumns)) + '<div class="cr-claim-ap">' + (failed.includes('ap_tracking') ? unavailable('AP transactions') : dataCard(`AP transactions · ${ap.length} records`, ap, apColumns)) + '<p class="cr-claim-note">AP categories are shown separately; withholding is a deduction, not an additional payment.</p></div>';
                 return `<tr><td><strong>${esc(claim.doc_no)}</strong><small>Claim ${esc(claim.claim_seq)}</small></td><td>${esc(date(claim.doc_date))}</td><td>${progress}</td><td class="cr-number">${amount(claim.pkw_current_claim_amt,claim.currency_cd)}</td><td class="cr-number">${calculated}</td><td>${reconciliation}</td><td><button type="button" class="cr-claim-toggle" data-claim-toggle="${i}" aria-expanded="false" aria-controls="cr-claim-detail-${i}">Lihat</button></td></tr><tr id="cr-claim-detail-${i}" class="cr-claim-detail" hidden><td colspan="7"><div class="cr-claim-sections">${detailRows}</div></td></tr>`;
             }).join('');
-            return head + body + '</tbody></table></div></section>';
+            return warning + head + body + '</tbody></table></div></section>';
         };
         const paymentGroups = (title, rows, currency) => {
             const grouped = new Map();
@@ -143,7 +148,7 @@
                 const version = detailVersion;
                 const params = new URLSearchParams({entity_cd:c.entity_cd, project_no:c.project_no, contract_no:c.contract_no});
                 const url = @json(route('contract-register.tab-data', ['tab' => '__tab__'])).replace('__tab__', tabKey);
-                fetch(url + '?' + params, {headers:{Accept:'application/json'}}).then(response => { if (!response.ok) throw new Error('Data could not be loaded.'); return response.json(); }).then(data => { if (version !== detailVersion) return; tabCache[tabKey] = data; if (activeTab === tab) showTab(tab); }).catch(error => { if (version === detailVersion && activeTab === tab) $('cr-tab-content').innerHTML = `<p class="cr-detail-empty" role="alert">${esc(error.message)}</p>`; });
+                fetch(url + '?' + params, {headers:{Accept:'application/json'}}).then(response => { if (!response.ok) throw new Error('Data gagal dimuat (HTTP ' + response.status + '). Periksa log server.'); return response.json(); }).then(data => { if (version !== detailVersion) return; tabCache[tabKey] = data; if (activeTab === tab) showTab(tab); }).catch(error => { if (version === detailVersion && activeTab === tab) $('cr-tab-content').innerHTML = `<p class="cr-detail-empty" role="alert">${esc(error.message)}</p>`; });
                 return;
             }
             let content = '';
@@ -177,8 +182,9 @@
             const row = rows[Number(button.dataset.contractIndex)];
             if (!row) return;
             detailVersion++; tabCache = {}; detail = null; activeTab = 'Overview';
-            $('cr-detail-title').textContent = row.contract_no || 'Contract Detail';
-            $('cr-detail-subtitle').textContent = row.name || '';
+            $('cr-detail-title').textContent = row.name || 'Contract Detail';
+            $('cr-detail-subtitle').textContent = row.remarks || row.contract_descs || '';
+            $('cr-detail-contract').textContent = row.contract_no ? 'Contract No. ' + row.contract_no : '';
             $('cr-detail-status').innerHTML = statusBadge(value(row, 'status'));
             $('cr-detail-message').textContent = 'Loading contract details...';
             $('cr-detail-content').hidden = true;
@@ -189,7 +195,9 @@
                 if (!response.ok) throw new Error('Contract details could not be loaded.');
                 detail = await response.json();
                 const c = detail.contract;
-                $('cr-detail-subtitle').textContent = [c.name, c.remarks || c.contract_descs].filter(Boolean).join(' · ');
+                $('cr-detail-title').textContent = c.name || 'Contract Detail';
+                $('cr-detail-subtitle').textContent = c.remarks || c.contract_descs || '';
+                $('cr-detail-contract').textContent = c.contract_no ? 'Contract No. ' + c.contract_no : '';
                 $('cr-detail-status').innerHTML = statusBadge(c.pkw_contract_status_name);
                 const compactMoney = v => { const n = num(v); if (n === null) return '—'; const unit = Math.abs(n) >= 1e12 ? [1e12, 'Triliun'] : Math.abs(n) >= 1e9 ? [1e9, 'Miliar'] : Math.abs(n) >= 1e6 ? [1e6, 'Juta'] : [1, '']; const prefix = c.currency_cd && c.currency_cd !== 'IDR' ? c.currency_cd + ' ' : 'Rp '; return prefix + new Intl.NumberFormat('id-ID', {maximumFractionDigits: 2}).format(n / unit[0]) + (unit[1] ? ' ' + unit[1] : ''); };
                 const summary = [['Original contract',compactMoney(c.contract_amt),c.currency_cd || '—'],['Revised contract',compactMoney(c.pkw_revised_contract_amt),'VO: ' + compactMoney(c.auth_vo)],['Contract progress',num(c.percen_progress) === null ? '—' : new Intl.NumberFormat('id-ID', {maximumFractionDigits: 2}).format(num(c.percen_progress)) + '%',compactMoney(c.progress_amt)],['Remaining progress',compactMoney(c.pkw_remaining_progress_amt),'Remaining contract value']];
