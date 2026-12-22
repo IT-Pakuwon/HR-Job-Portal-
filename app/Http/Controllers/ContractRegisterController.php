@@ -11,7 +11,10 @@ use App\Models\ViewPkwAppPaymentCertApTracking;
 use App\Models\ViewPkwAppPaymentCertApSummary;
 use App\Models\ViewPkwAppPaymentCertRetention;
 use App\Models\ViewPkwAppPaymentCertRetentionApTracking;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ContractRegisterController extends Controller
 {
@@ -81,6 +84,44 @@ class ContractRegisterController extends Controller
         ];
 
         abort_unless(isset($sources[$tab]), 404);
+
+        if ($tab === 'claims') {
+            $labels = ['claims', 'net', 'approval', 'ap_tracking'];
+            $data = [];
+            $errors = [];
+            $pdo = DB::connection('sqlsrv6')->getPdo();
+            $timeoutAttribute = defined('PDO::SQLSRV_ATTR_QUERY_TIMEOUT')
+                ? constant('PDO::SQLSRV_ATTR_QUERY_TIMEOUT') : null;
+            $connectionOptions = config('database.connections.sqlsrv6.options', []);
+            $previousTimeout = $timeoutAttribute !== null ? ($connectionOptions[$timeoutAttribute] ?? 5) : null;
+
+            try {
+                if ($timeoutAttribute !== null) {
+                    $pdo->setAttribute($timeoutAttribute, 30);
+                }
+
+                foreach ($sources[$tab] as $index => [$model, $columns]) {
+                    try {
+                        $data[] = $model::query()->where($key)->select($columns)->distinct()->get();
+                    } catch (QueryException $exception) {
+                        Log::error('Contract register claim source failed', [
+                            'source' => $labels[$index],
+                            'model' => $model,
+                            'sql_state' => $exception->errorInfo[0] ?? $exception->getCode(),
+                            'database_error' => $exception->errorInfo[2] ?? $exception->getMessage(),
+                        ]);
+                        $data[] = [];
+                        $errors[] = $labels[$index];
+                    }
+                }
+            } finally {
+                if ($timeoutAttribute !== null) {
+                    $pdo->setAttribute($timeoutAttribute, $previousTimeout);
+                }
+            }
+
+            return response()->json(['data' => $data, 'errors' => $errors]);
+        }
 
         return response()->json(collect($sources[$tab])->map(function ($source) use ($key) {
             [$model, $columns] = $source;

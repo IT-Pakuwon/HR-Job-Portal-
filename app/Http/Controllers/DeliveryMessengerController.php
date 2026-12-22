@@ -128,12 +128,61 @@ class DeliveryMessengerController extends Controller
         } catch (\Throwable $e) { if (!($e instanceof \Illuminate\Validation\ValidationException && isset($e->errors()['file']) && $e->errors()['file'][0] === 'Preview ini sudah digunakan.')) { \Illuminate\Support\Facades\Cache::forget('delivery-import-used-'.$preview['token']); $request->session()->put('delivery_import', $preview); } throw $e; } finally { $lock->release(); }
         return response()->json(['message' => '1 dokumen dengan '.count($preview['rows']).' detail berhasil diimport.']);
     }
+    private function canAssignMessenger(): bool
+    {
+        return \App\Models\SysUserRole::where('username', auth()->user()->username)
+            ->where('role_id', 'ACCASIGNMSGR')->where('status', 'A')->exists();
+    }
+
+    public function assignList(Request $request)
+    {
+        abort_unless($this->canAssignMessenger(), 403);
+        $input = $request->validate(['search' => 'nullable|string|max:100', 'assignment' => 'nullable|in:unassigned,assigned']);
+        $search = $input['search'] ?? null;
+        $assignment = $input['assignment'] ?? 'unassigned';
+        $query = \Illuminate\Support\Facades\DB::connection('pgsql5')->table('tr_delivery_request_detail as d')
+            ->join('tr_delivery_request as h', 'h.deliveryreqid', '=', 'd.deliveryreqid')
+            ->where('h.status', 'C')->whereNull('h.deleted_at')->whereNull('d.deleted_at')
+            ->when($assignment === 'assigned', fn ($q) => $q->whereNotNull('d.pic_delivery')->whereRaw("TRIM(d.pic_delivery) <> ''"), fn ($q) => $q->where(fn ($q) => $q->whereNull('d.pic_delivery')->orWhereRaw("TRIM(d.pic_delivery) = ''")))
+            ->when($search, fn ($q) => $q->where(fn ($q) => $q->where('h.deliveryreqid', 'ilike', '%'.$search.'%')->orWhere('d.deliveryreq_penerima', 'ilike', '%'.$search.'%')->orWhere('d.deliveryreq_address', 'ilike', '%'.$search.'%')))
+            ->select('d.id', 'd.deliveryreqid', 'd.deliveryreq_penerima', 'd.deliveryreq_address', 'd.schedule_date', 'd.pic_delivery', 'd.status_pekerjaan')
+            ->orderBy('d.schedule_date')->orderBy('d.id');
+        return response()->json($query->paginate(15));
+    }
+
+    public function assignUsers()
+    {
+        abort_unless($this->canAssignMessenger(), 403);
+        return response()->json(\App\Models\User::where('status', 'A')->orderBy('name')->get(['username', 'name']));
+    }
+
+    public function assignMessenger(Request $request)
+    {
+        abort_unless($this->canAssignMessenger(), 403);
+        $data = $request->validate([
+            'ids' => 'required|array|min:1|max:100',
+            'ids.*' => 'required|integer|distinct',
+            'username' => ['required', 'string', 'max:50', \Illuminate\Validation\Rule::exists('pgsql2.ms_user', 'username')->where('status', 'A')],
+        ]);
+        \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($data, $request) {
+            $details = TrDeliveryRequestDetail::whereIn('id', $data['ids'])->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->get();
+            abort_unless($details->count() === count($data['ids']), 422, 'Sebagian detail tidak tersedia. Muat ulang daftar.');
+            $documents = $details->pluck('deliveryreqid')->unique()->sort()->values();
+            $headers = TrDeliveryRequest::whereIn('deliveryreqid', $documents)->whereNull('deleted_at')->orderBy('deliveryreqid')->lockForUpdate()->get();
+            abort_unless($headers->count() === $documents->count() && $headers->every(fn ($header) => $header->status === 'C'), 422, 'Hanya dokumen yang sudah disetujui yang dapat ditugaskan.');
+            foreach ($details as $detail) {
+                $detail->update(['pic_delivery' => $data['username'], 'status_pekerjaan' => trim((string) $detail->pic_delivery) === '' ? 'P' : ($detail->status_pekerjaan ?: 'P'), 'updated_by' => $request->user()->username]);
+            }
+        });
+        return response()->json(['message' => 'Messenger berhasil ditugaskan.']);
+    }
+
     public function index()
     {
         $categories = MsDeliveryCategory::where('status', 'A')->whereNull('deleted_at')->orderBy('deliveryreq_category_name')->get();
         $companies = \App\Models\Usercpny::where('ms_user_cpny.username', auth()->user()->username)->leftJoin('ms_company', 'ms_user_cpny.cpny_id', '=', 'ms_company.cpny_id')->get(['ms_user_cpny.cpny_id', 'ms_company.cpny_name'])->unique('cpny_id');
         $departments = \App\Models\Userdept::where('ms_user_dept.username', auth()->user()->username)->leftJoin('ms_department', 'ms_user_dept.department_id', '=', 'ms_department.department_id')->get(['ms_user_dept.department_id', 'ms_department.department_name'])->unique('department_id');
-        return view('pages.delivery-messenger.index', compact('categories', 'companies', 'departments'));
+        return view('pages.delivery-messenger.index', compact('categories', 'companies', 'departments'))->with('canAssignMessenger', $this->canAssignMessenger());
     }
 
     public function setup()

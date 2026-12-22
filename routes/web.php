@@ -2509,6 +2509,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/events', 'events')->name('events');
             Route::get('/list', 'listing')->name('list');
+            Route::get('/assign/list', 'assignList')->name('assign.list');
+            Route::get('/assign/users', 'assignUsers')->name('assign.users');
+            Route::post('/assign', 'assignMessenger')->name('assign.store');
             Route::get('/import-template', 'importTemplate')->name('import.template');
             Route::get('/setup', 'setup')->name('setup');
             Route::get('/show/{hash}', 'showPage')->name('show-page');
