@@ -138,7 +138,7 @@ class OpNonTeknikDailyController extends Controller
         $own = $user && $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id) && $this->inMyDepartment([$report->department_id]);
         $mine = $user && strcasecmp((string) $report->created_by, (string) $user->username) === 0;
 
-        return $own || $mine || $this->isApprover($report->doc_no);
+        return $own || $mine || ($user && $user->isPrimaryAdmin()) || $this->isApprover($report->doc_no);
     }
 
     private function db()
@@ -211,11 +211,11 @@ class OpNonTeknikDailyController extends Controller
         }
 
         try {
-            return Cache::remember("opnt_vps_valet2:{$place}:{$date}", now()->addMinutes(5), function () use ($place, $date) {
+            return Cache::remember("opnt_vps_valet3:{$place}:{$date}", now()->addMinutes(5), function () use ($place, $date) {
                 $rows = app(\App\Services\BigQueryService::class)->query(
                     'SELECT COUNTIF(checkin_date = DATE(@d)) AS qty,
                             IFNULL(SUM(IF(payment_date = DATE(@d), CAST(service_amount AS FLOAT64), 0)), 0) AS amount,
-                            IFNULL(SUM(IF(payment_date = DATE(@d), CAST(parking_amount AS FLOAT64), 0)), 0) AS parking,
+                            IFNULL(SUM(IF(payment_date = DATE(@d), CAST(parking_amount AS FLOAT64) - IFNULL(CAST(voucher_amount AS FLOAT64), 0), 0)), 0) AS parking,
                             IFNULL(SUM(IF(payment_date = DATE(@d), CAST(lost_ticket_amount AS FLOAT64), 0)), 0) AS lost
                      FROM `ifca-pkwjakarta.valet_parking.valet_parking_valets_src`
                      WHERE places_id = @p AND deleted_at IS NULL AND TRIM(status) <> \'CANCEL\' AND (checkin_date = DATE(@d) OR payment_date = DATE(@d))',
@@ -413,7 +413,7 @@ class OpNonTeknikDailyController extends Controller
             ->get(['r.id', 'r.doc_no', 'r.status', 'r.cpny_id', 'r.department_id', 'r.report_date', 'r.created_by', 'r.created_at', 'r.updated_by', 'r.updated_at', 'r.created_department',
                 DB::raw('(select coalesce(sum(m.qty), 0) from tr_pkr_daily_manpower m where m.report_id = r.id) as manpower')]);
 
-        if (! $this->canFill()) {
+        if (! $this->canFill() && ! Auth::user()->isPrimaryAdmin()) {
             $rows = $this->onlyMyApprovals($rows);
         }
 
@@ -546,7 +546,7 @@ class OpNonTeknikDailyController extends Controller
         $out = [];
         foreach ($rows->whereNull('parent_id') as $h) {
             $items = $rows->where('parent_id', $h->id)->map(function ($i) use ($saved, $vps, $vpsKey, $prefill) {
-                // Quantity: vehicles in. Income: Regular = service amount, Casual Regular Valet = parking amount, Lost Ticket Valet = lost ticket amount
+                // Quantity: vehicles in. Income: Regular = service amount, Casual Regular Valet = parking amount minus voucher amount, Lost Ticket Valet = lost ticket amount
                 $key = $vpsKey === 'qty' ? ($i->auto_source === 'VPS_VALET' ? 'qty' : null)
                     : ['VPS_VALET' => 'amount', 'VPS_VALET_PARKING' => 'parking', 'VPS_VALET_LOST' => 'lost'][$i->auto_source] ?? null;
                 $fromVps = $key && $vps && ! isset($vps['error']) ? ($vps[$key] ?? null) : null;
