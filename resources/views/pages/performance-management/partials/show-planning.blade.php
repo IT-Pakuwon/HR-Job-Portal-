@@ -111,7 +111,7 @@
     function closePlanningDetail(state) {
         const fromTracking = state.planningDetail?.tracking_readonly || new URLSearchParams(location.search).get('tracking') === '1';
         state.detailRequest++; state.detailOpen = false; state.detailLoading = false; state.planningDetail = null;
-        if (fromTracking) { location.assign(@js(route('performance-management.tracking.index'))); return; }
+        if (fromTracking) { location.assign(@js(route('performance-management.tracking.index')) + '?restore=1'); return; }
         history.replaceState(null, '', @js(route('performance-management.appraisals.index')));
     }
 </script>
