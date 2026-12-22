@@ -201,39 +201,62 @@
         {{-- Outstanding / Upcoming / Done / Unscheduled lists --}}
         <div x-show="tab !== 'plan'" class="overflow-x-auto rounded-b-xl">
             <p x-show="!list.length && !loading" class="p-8 text-center text-sm text-gray-500" x-text="emptyText"></p>
-            <table x-show="list.length" class="w-full text-sm">
-                <thead class="bg-slate-50 text-xs text-slate-600 dark:bg-white/[0.04]">
-                    <tr>
-                        <th class="px-3 py-2 text-left font-semibold">Activity</th>
-                        <th class="px-3 py-2 text-left font-semibold">PIC</th>
-                        <th class="px-3 py-2 text-left font-semibold" x-text="tab === 'done' ? 'Done on' : 'Planned'"></th>
-                        <th class="px-3 py-2 text-left font-semibold">When</th>
-                        <th class="px-3 py-2 text-center font-semibold">Rescheduled</th>
-                        <th class="px-3 py-2 text-right font-semibold" x-show="canEdit">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template x-for="i in list" :key="i.key">
-                        <tr class="border-t border-gray-100 hover:bg-slate-50 dark:border-white/5 dark:hover:bg-white/[0.03]">
-                            <td class="px-3 py-2">
-                                <button type="button" @click="openItem(i)" class="text-left font-medium text-gray-800 hover:text-blue-600 dark:text-gray-100" x-text="i.name"></button>
-                                <p class="text-xs text-gray-400" x-show="i.path" x-text="i.path"></p>
-                            </td>
-                            <td class="px-3 py-2 text-gray-500" x-text="i.pic_name || i.pic || ''"></td>
-                            <td class="whitespace-nowrap px-3 py-2" x-text="fmt(tab === 'done' ? i.done_date : i.plan_date)"></td>
-                            <td class="whitespace-nowrap px-3 py-2"><span class="rounded px-1.5 py-0.5 text-xs font-medium" :class="stateCls(i.state)" x-text="stateText(i)"></span></td>
-                            <td class="px-3 py-2 text-center text-gray-500"><span x-text="i.reschedule_count || ''"></span><span x-show="i.reschedule_count" class="ml-0.5 text-xs">×</span></td>
-                            <td class="whitespace-nowrap px-3 py-2 text-right" x-show="canEdit">
-                                <button type="button" x-show="!i.did" @click="openItem(i, 'adddate')" class="rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:border-blue-300 hover:text-blue-600">Add date</button>
-                                <button type="button" x-show="i.did && i.state !== 'done'" @click="openItem(i, 'reschedule')" class="mr-1 rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:border-blue-300 hover:text-blue-600">Reschedule</button>
-                                <button type="button" x-show="i.did && i.state !== 'done'" @click="openItem(i, 'update')" class="mr-1 rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:border-blue-300 hover:text-blue-600">Update</button>
-                                <button type="button" x-show="i.did && i.state !== 'done'" @click="openItem(i, 'done')" class="rounded border border-green-200 px-2.5 py-1 text-xs font-medium text-green-700 hover:bg-green-50">Done</button>
-                                <button type="button" x-show="i.did && i.state === 'done'" @click="openItem(i, 'reopen')" class="rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:border-blue-300">Reopen</button>
-                            </td>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
+    <style>
+        .ap-dt { font-size: .875rem; }
+        .ap-dt .ap-top, .ap-dt .ap-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; font-size: .8125rem; color: #6b7280; }
+        .ap-dt .ap-top { margin-bottom: 1rem; } .ap-dt .ap-bottom { margin-top: 1rem; }
+        .ap-dt .dataTables_length, .ap-dt .dataTables_filter, .ap-dt .dataTables_info, .ap-dt .dataTables_paginate { margin: 0 !important; padding: 0 !important; float: none !important; }
+        .ap-dt .dataTables_length select { height: 2.25rem; margin: 0 .4rem; padding: 0 1.5rem 0 .6rem; border: 1px solid #e5e7eb; border-radius: .5rem; background-color: #fff; color: #374151; font-size: .875rem; outline: none; }
+        .ap-dt .dataTables_filter label { position: relative; display: block; }
+        .ap-dt .dataTables_filter input { width: 22rem; max-width: 100%; height: 2.25rem; margin: 0 !important; padding: 0 .75rem 0 2.1rem; border: 1px solid #e5e7eb; border-radius: .5rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%239ca3af' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat .7rem center; font-size: .875rem; color: #374151; outline: none; }
+        .ap-dt .dataTables_filter input:focus, .ap-dt .dataTables_length select:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .15); }
+        .ap-dt table.dataTable { width: 100% !important; margin: 0 !important; border-collapse: separate; border-spacing: 0; }
+        .ap-dt table.dataTable thead th { padding: .5rem .875rem; border-bottom: 1px solid #eef0f3; background: #fafafa; font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #9ca3af; text-align: left !important; white-space: nowrap; }
+        .ap-dt table.dataTable thead th:first-child { border-radius: .5rem 0 0 .5rem; } .ap-dt table.dataTable thead th:last-child { border-radius: 0 .5rem .5rem 0; }
+        .ap-dt table.dataTable tbody td { padding: .75rem .875rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; text-align: left !important; background: transparent; }
+        .ap-dt table.dataTable tbody tr:hover td { background: #f8fafc; }
+        .ap-dt table.dataTable.no-footer { border-bottom: 0; }
+        .ap-dt td.ap-act { width: 100%; max-width: 0; }
+        .ap-dt td.ap-act .ap-name { padding: 0; border: 0; background: none; cursor: pointer; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #1f2937; text-align: left; }
+        .ap-dt td.ap-act .ap-name:hover { color: #2563eb; }
+        .ap-dt td.ap-act .ap-meta { display: flex; align-items: center; gap: .5rem; margin-top: .125rem; font-size: .75rem; color: #9ca3af; }
+        .ap-dt td.ap-act .ap-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ap-dt td.ap-act .ap-moved { flex: none; padding: 0 .375rem; border-radius: .25rem; background: #fffbeb; color: #b45309; font-size: .6875rem; font-weight: 500; }
+        .ap-dt td.ap-pic { white-space: nowrap; color: #6b7280; }
+        .ap-dt td.ap-date { white-space: nowrap; }
+        .ap-dt .ap-date-v { display: block; color: #374151; font-variant-numeric: tabular-nums; }
+        .ap-dt .ap-chip { display: inline-flex; align-items: center; gap: .3rem; margin-top: .25rem; padding: .0625rem .5rem; border-radius: 999px; font-size: .6875rem; font-weight: 500; white-space: nowrap; }
+        .ap-dt .ap-chip::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: currentColor; }
+        .ap-dt td.ap-btns { white-space: nowrap; }
+        .ap-dt .ap-btns-in { display: flex; align-items: center; justify-content: flex-end; gap: .25rem; }
+        .ap-dt .ap-btn { padding: .3125rem .625rem; border: 1px solid transparent; border-radius: .5rem; background: transparent; font-size: .75rem; font-weight: 500; color: #6b7280; line-height: 1; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+        .ap-dt .ap-btn:hover { background: #f3f4f6; color: #2563eb; }
+        .ap-dt .ap-btn-line { border-color: #e5e7eb; color: #374151; } .ap-dt .ap-btn-line:hover { border-color: #93c5fd; background: #fff; }
+        .ap-dt .ap-btn-done { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; } .ap-dt .ap-btn-done:hover { background: #16a34a; border-color: #16a34a; color: #fff; }
+        .ap-dt .dataTables_paginate .paginate_button { min-width: 2rem; margin: 0 .0625rem !important; padding: .375rem .625rem !important; border: 0 !important; border-radius: .5rem !important; background: transparent !important; box-shadow: none !important; font-size: .8125rem; color: #4b5563 !important; }
+        .ap-dt .dataTables_paginate .paginate_button:hover { background: #f3f4f6 !important; color: #2563eb !important; }
+        .ap-dt .dataTables_paginate .paginate_button.current, .ap-dt .dataTables_paginate .paginate_button.current:hover { background: #2563eb !important; color: #fff !important; font-weight: 600; }
+        .ap-dt .dataTables_paginate .paginate_button.disabled, .ap-dt .dataTables_paginate .paginate_button.disabled:hover { opacity: .35; background: transparent !important; color: #6b7280 !important; cursor: default; }
+        /* the global DataTables skin (layouts/datatable) centres / caps cells: force left alignment and full width for this list */
+        .ap-dt table.dataTable tbody td, .ap-dt table.dataTable tbody td * { text-align: left !important; }
+        .ap-dt table.dataTable tbody td.ap-act { display: table-cell !important; width: 100% !important; max-width: 0 !important; justify-items: start !important; line-height: 1.4 !important; font-size: .875rem !important; }
+        .ap-dt table.dataTable tbody td.ap-act .ap-name { width: auto !important; margin: 0 !important; justify-content: flex-start !important; }
+        .ap-dt table.dataTable tbody td.ap-act .ap-meta { justify-content: flex-start !important; }
+        .ap-dt table.dataTable tbody td.ap-pic, .ap-dt table.dataTable tbody td.ap-date, .ap-dt table.dataTable tbody td.ap-btns { max-width: none !important; line-height: 1.4 !important; font-size: .875rem !important; white-space: nowrap !important; }
+        .ap-dt table.dataTable tbody td.ap-btns .ap-btns-in { justify-content: flex-end !important; }
+
+        .ap-menu-btn { display: inline-flex; align-items: center; gap: .375rem; } .ap-menu-btn svg { transition: transform .15s; } .ap-menu-btn.open svg { transform: rotate(180deg); }
+        .ap-pop { position: fixed; z-index: 60; min-width: 10rem; padding: .25rem; border: 1px solid #e5e7eb; border-radius: .625rem; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+        .ap-pop button { display: block; width: 100%; padding: .5rem .75rem; border: 0; border-radius: .5rem; background: none; text-align: left; font-size: .8125rem; font-weight: 500; color: #374151; cursor: pointer; }
+        .ap-pop button:hover { background: #f3f4f6; color: #2563eb; } .ap-pop button.ap-pop-done { color: #15803d; } .ap-pop button.ap-pop-done:hover { background: #f0fdf4; color: #15803d; }
+        .ap-dt table.dataTable thead th.ap-btns { text-align: right !important; padding-right: 1.25rem; }
+        .ap-dt .dataTables_empty { padding: 2rem !important; text-align: center !important; color: #9ca3af; }
+        .ap-dt table.dataTable thead .sorting:before, .ap-dt table.dataTable thead .sorting:after { opacity: .25; }
+    </style>
+            {{-- DataTables owns this table (search, show entries, paging); Alpine skips it --}}
+            <div x-show="list.length" class="px-4 pb-3 pt-3"><div x-ignore class="ap-dt">
+                <table id="apTable" class="w-full text-sm"></table></div>
+            </div>
         </div>
 
         </div>
@@ -462,6 +485,7 @@
 
     <script>
         function opntAp(cfg) {
+            let apDt = null, apSig = ""; // DataTable lives outside Alpine reactivity
             const csrf = document.querySelector('meta[name="csrf-token"]').content;
             const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
             const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -483,7 +507,7 @@
                 tabs: [{ key: 'plan', label: 'Plan' }, { key: 'outstanding', label: 'Outstanding' }, { key: 'upcoming', label: 'Upcoming' }, { key: 'done', label: 'Done' }, { key: 'unscheduled', label: 'Not scheduled' }],
 
                 setTab(key) { this.tab = key; },
-                init() { this.restorePick(); this.load(); },
+                init() { this.restorePick(); this.load(); for (const k of ['list', 'tab', 'canEdit']) this.$watch(k, () => this.$nextTick(() => this.renderDt())); },
                 /** Company / department / year are remembered in this tab (shared with the Import page), so the URL stays clean. */
                 restorePick() {
                     let p = {};
@@ -509,6 +533,60 @@
                     const rows = this.occs.filter(o => o.state === this.tab);
                     if (this.tab === 'done') return rows.sort((a, b) => (b.done_date || '').localeCompare(a.done_date || ''));
                     return rows.sort((a, b) => (a.plan_date || '').localeCompare(b.plan_date || ''));
+                },
+                /** The lists are a DataTable (search, show entries, paging); rebuilt only when the tab or edit rights change, otherwise refilled in place so the page stays. */
+                esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
+                renderDt() {
+                    if (this.tab === 'plan' || !window.jQuery || !jQuery.fn.dataTable) return;
+                    const data = this.list;
+                    if (!data.length) return;
+                    const sig = this.tab + '|' + this.canEdit, done = this.tab === 'done', $t = jQuery('#apTable');
+                    if (apDt && apSig !== sig) { apDt.destroy(); $t.empty(); apDt = null; }
+                    if (apDt) { apDt.clear().rows.add(data).draw(false); apDt.columns.adjust(); return; }
+                    apSig = sig;
+                    const btn = (act, label, cls) => '<button type="button" data-act="' + act + '" class="ap-btn ' + cls + '">' + label + '</button>';
+                    const cols = [
+                        { title: 'Activity', data: null, className: 'ap-act', render: (d, t, i) => {
+                            if (t !== 'display') return t === 'sort' ? i.name : [i.name, i.path, i.pic_name, i.pic].join(' ');
+                            return '<button type="button" data-act="view" class="ap-name" title="' + this.esc(i.name) + '">' + this.esc(i.name) + '</button>'
+                                + '<div class="ap-meta">' + (i.path ? '<span class="ap-path" title="' + this.esc(i.path) + '">' + this.esc(this.pathShort(i.path)) + '</span>' : '')
+                                + (i.reschedule_count ? '<span class="ap-moved">moved ' + i.reschedule_count + '×</span>' : '') + '</div>';
+                        } },
+                        { title: 'PIC', data: null, className: 'ap-pic', render: (d, t, i) => this.esc(i.pic_name || i.pic || '—') },
+                        { title: done ? 'Done on' : 'Planned', data: null, className: 'ap-date', render: (d, t, i) => {
+                            const raw = done ? i.done_date : i.plan_date;
+                            if (t === 'sort') return raw || '';
+                            if (t !== 'display') return [fmt(raw), raw, this.stateText(i)].join(' ');
+                            return '<span class="ap-date-v">' + this.esc(fmt(raw)) + '</span><span class="ap-chip ' + this.stateCls(i.state) + '">' + this.esc(this.stateText(i)) + '</span>';
+                        } },
+                    ];
+                    if (this.canEdit) cols.push({ title: 'Action', data: null, orderable: false, searchable: false, className: 'ap-btns', render: (d, t, i) => {
+                        if (t !== 'display') return '';
+                        return '<div class="ap-btns-in"><button type="button" data-act="menu" class="ap-btn ap-btn-line ap-menu-btn" aria-haspopup="true">Actions <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 3.5 3 3 3-3"/></svg></button></div>';
+                    } });
+                    apDt = $t.DataTable({
+                        data, columns: cols, rowId: 'key', autoWidth: false, order: [], pageLength: 10, lengthMenu: [10, 25, 50, 100],
+                        language: { search: '', searchPlaceholder: 'Search activity, path, PIC or date', lengthMenu: 'Show _MENU_ entries', zeroRecords: 'No match for your search.' },
+                        dom: '<"ap-top"lf>rt<"ap-bottom"ip>',
+                    });
+                    const closeMenu = () => { jQuery('.ap-pop').remove(); jQuery(document).off('.apmenu'); jQuery(window).off('.apmenu'); };
+                    $t.off('click.ap').on('click.ap', '[data-act]', e => {
+                        const el = e.currentTarget, row = apDt.row(jQuery(el).closest('tr')).data(), act = el.dataset.act;
+                        if (!row) return;
+                        if (act !== 'menu') return this.openItem(row, act === 'view' ? undefined : act);
+                        e.stopPropagation();
+                        const was = jQuery(el).hasClass('open');
+                        closeMenu(); jQuery('.ap-menu-btn').removeClass('open');
+                        if (was) return;
+                        const items = !row.did ? [['adddate', 'Add date']] : row.state === 'done' ? [['reopen', 'Reopen']] : [['update', 'Update'], ['reschedule', 'Reschedule'], ['done', 'Mark as done']];
+                        const $m = jQuery('<div class="ap-pop" role="menu"></div>').append(items.map(([a, l]) => jQuery('<button type="button" role="menuitem"></button>').addClass(a === 'done' ? 'ap-pop-done' : '').text(l).on('click', () => { closeMenu(); jQuery(el).removeClass('open'); this.openItem(row, a); }))).appendTo('body');
+                        const r = el.getBoundingClientRect(), h = $m.outerHeight(), w = $m.outerWidth();
+                        $m.css({ top: (r.bottom + h + 8 > innerHeight ? r.top - h - 4 : r.bottom + 4), left: Math.max(8, r.right - w) });
+                        jQuery(el).addClass('open');
+                        const off = () => { closeMenu(); jQuery('.ap-menu-btn').removeClass('open'); };
+                        jQuery(document).on('click.apmenu', off).on('keydown.apmenu', ev => { if (ev.key === 'Escape') off(); });
+                        jQuery(window).on('scroll.apmenu resize.apmenu', off);
+                    });
                 },
                 get modalOcc() { const m = this.modal; return m.item && m.did ? (m.item.dates || []).find(d => d.id === m.did) || null : null; },
                 get emptyText() { return { outstanding: 'Nothing outstanding. Everything past its date is done.', upcoming: 'No upcoming schedule.', done: 'Nothing done yet.', unscheduled: 'Every activity has a date.' }[this.tab] || ''; },
@@ -547,6 +625,8 @@
                     if (i.state === 'outstanding') return Math.abs(d) + (Math.abs(d) === 1 ? ' day late' : ' days late');
                     return d === 0 ? 'Today' : (d === 1 ? 'Tomorrow' : 'In ' + d + ' days');
                 },
+                /** Last two levels of the activity path; the full path stays in the tooltip. */
+                pathShort(p) { const x = String(p || '').split(' › '); return x.length > 2 ? '… › ' + x.slice(-2).join(' › ') : p; },
                 stateCls(s) { return { done: 'bg-green-100 text-green-700', outstanding: 'bg-red-100 text-red-700', upcoming: 'bg-cyan-100 text-cyan-800', unscheduled: 'bg-gray-100 text-gray-500' }[s] || ''; },
 
                 // week columns of the plan year: week of month = ceil((day + weekday of the 1st) / 7)
