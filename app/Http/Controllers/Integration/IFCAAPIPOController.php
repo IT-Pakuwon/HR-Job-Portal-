@@ -560,6 +560,7 @@ class IFCAAPIPOController extends Controller
                         $entityCd   = $this->s($bu->ifca_entity_cd ?? 'ERR', 4);
                         $locationCd = $this->s($bu->ifca_entity_cd ?? 'ERR', 4);
 
+                        $acctType = strtoupper(trim((string) ($ln->acct_type ?? '')));
                         $acctCd = $this->s($coa->ifca_acct_cd ?? 'ERR', 20);
                         $deptCd = $this->s($dp->ifca_dept_cd ?? 'ERR', 8);
 
@@ -586,7 +587,9 @@ class IFCAAPIPOController extends Controller
                             if ($override) {
                                 $divCd  = $this->s($override->div_cd ?? $divCd, 20);
                                 $deptCd = $this->s($override->dept_cd ?? $deptCd, 8);
-                                $acctCd = $this->s($override->acct_cd ?? $acctCd, 20);                             
+                                if ($acctType === 'W') {
+                                    $acctCd = $this->s($override->acct_cd ?? $acctCd, 20);
+                                }
                             }
                         }
 
@@ -1212,6 +1215,7 @@ class IFCAAPIPOController extends Controller
                         $entityCd   = $this->s($bu->ifca_entity_cd ?? 'ERR', 4);
                         $locationCd = $this->s($bu->ifca_entity_cd ?? 'ERR', 4);
 
+                        $acctType = strtoupper(trim((string) ($ln->acct_type ?? '')));
                         $acctCd = $this->s($coa->ifca_acct_cd ?? 'ERR', 20);
                         $deptCd = $this->s($dp->ifca_dept_cd ?? 'ERR', 8);
 
@@ -1238,7 +1242,9 @@ class IFCAAPIPOController extends Controller
                             if ($override) {
                                 $divCd  = $this->s($override->div_cd ?? $divCd, 20);
                                 $deptCd = $this->s($override->dept_cd ?? $deptCd, 8);
-                                $acctCd = $this->s($override->acct_cd ?? $acctCd, 20);
+                                if ($acctType === 'W') {
+                                    $acctCd = $this->s($override->acct_cd ?? $acctCd, 20);
+                                }
                             }
                         }
 
