@@ -579,7 +579,7 @@
                     const q = new URLSearchParams(this.reportId ? { report_id: this.reportId } : { cpny_id: this.cpny, department_id: this.dept, report_date: this.date });
                     const res = await fetch(cfg.urlData + '?' + q, { headers });
                     this.loading = false;
-                    if (!res.ok) { this.d = null; this.errors = 'Could not load the form (' + res.status + ').'; return; }
+                    if (!res.ok) { this.d = null; let m = ''; try { m = (await res.json()).message || ''; } catch (e) {} this.errors = m || ('Could not load the form (' + res.status + ').'); return; }
                     const j = await res.json();
                     // every input needs a key up front, so typing into an empty cell is reactive
                     j.manpower.forEach(g => g.positions.forEach(p => { if (p.existing === null || p.existing === undefined) p.existing = ''; g.shifts.forEach(s => { if (p.values[s.id] === undefined) p.values[s.id] = ''; }); }));

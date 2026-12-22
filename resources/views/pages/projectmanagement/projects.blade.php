@@ -2176,7 +2176,7 @@
                     const filesToUpload = stagedQcFiles.slice();
                     const parentId = this.quickAddParentId;
 
-                    $.post(this.taskApiBase, {
+                    $.ajax({ url: this.taskApiBase, method: 'POST', dataType: 'json', data: {
                         task_name: name,
                         task_description: $('#qc_description').val(),
                         start_date: $('#qc_start_date').val(),
@@ -2187,14 +2187,20 @@
                         team_ids: team_ids,
                         tags: tags,
                         _token: '{{ csrf_token() }}',
-                    }, (res) => {
+                    } }).done((res) => {
                         this.closeQuickAddCard();
                         // Make sure the new Subtask is visible under its parent.
                         if (parentId) spreadsheetCollapsedIds.delete(parentId);
                         uploadFilesToProjectAttachments(filesToUpload, this.taskDoctype, res.task_id, () => {});
                         this.refreshTaskBoard();
                     }).fail((xhr) => {
-                        Swal.fire({ icon: 'error', title: 'Error', text: xhr.responseJSON?.message || 'Something went wrong.' });
+                        const errs = xhr.responseJSON?.errors;
+                        const why = errs ? Object.values(errs).flat().join('\n')
+                            : xhr.responseJSON?.message
+                            || (xhr.status === 419 ? 'Your session expired. Reload the page and try again.'
+                            : xhr.status === 0 ? 'Could not reach the server (network or timeout).'
+                            : `Something went wrong (HTTP ${xhr.status}).`);
+                        Swal.fire({ icon: 'error', title: 'Error', text: why });
                     });
                 },
 

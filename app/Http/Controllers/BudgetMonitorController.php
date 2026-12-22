@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 use App\Models\MsActivity;
+use App\Models\MsCoa;
 use App\Models\BudgetDetail; // ms_budget
 use App\Models\TrBudget;     // tr_budget
 use App\Models\SysUserRole;  // pgsql2.sys_user_role
@@ -435,9 +436,16 @@ class BudgetMonitorController extends Controller
             ->get(['cpny_id', 'activity_id', 'activity_descr'])
             ->mapWithKeys(fn ($a) => [trim($a->cpny_id) . '|' . trim($a->activity_id) => $a->activity_descr]);
 
+        // COA name dari ms_coa (per company)
+        $accountNames = MsCoa::query()
+            ->whereIn('account_id', $rows->pluck('account_id')->filter()->unique()->values())
+            ->get(['cpny_id', 'account_id', 'account_descr'])
+            ->mapWithKeys(fn ($c) => [trim($c->cpny_id) . '|' . trim($c->account_id) => $c->account_descr]);
+
         // Selalu tampilkan link; dokumen sumber dicari saat REF NO diklik.
         foreach ($rows as $row) {
             $row->activity_name = $activityNames[trim((string) $row->cpny_id) . '|' . trim((string) $row->activity_id)] ?? '';
+            $row->account_name = $accountNames[trim((string) $row->cpny_id) . '|' . trim((string) $row->account_id)] ?? '';
             $row->document_url = route('budgetmonitor.document', ['refnbr' => $row->refnbr]);
         }
 

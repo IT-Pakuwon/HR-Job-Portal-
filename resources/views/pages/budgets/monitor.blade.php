@@ -183,6 +183,7 @@
                                 <th class="px-4 py-3 text-left font-semibold">Ref No</th>
                                 <th class="px-4 py-3 text-left font-semibold">Date</th>
                                 <th class="px-4 py-3 text-left font-semibold">Account</th>
+                                <th class="px-4 py-3 text-left font-semibold">Account Name</th>
                                 <th class="px-4 py-3 text-left font-semibold">Activity</th>
                                 <th class="px-4 py-3 text-left font-semibold">Activity Name</th>
                                 <th class="px-4 py-3 text-left font-semibold">Description</th>
@@ -747,6 +748,9 @@
                     },
                     {
                         data: 'account_id'
+                    },
+                    {
+                        data: 'account_name'
                     },
                     {
                         data: 'activity_id'

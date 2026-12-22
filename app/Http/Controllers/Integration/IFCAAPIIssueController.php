@@ -517,6 +517,11 @@ class IFCAAPIIssueController extends Controller
                             }
                         }
 
+                        if (substr($acctCd, 0, 1) === '1') {
+                            $divCd = '000';
+                            $deptCd = '00';
+                        }
+
                         $solAcctCd = $solAlloc = $solSubDept = '';
                     } elseif ($integrationType === 'SOLOMON') {
                         $entityCd   = $this->s($bu->solomon_cpny_id ?? 'ERR', 4);
@@ -1104,6 +1109,11 @@ class IFCAAPIIssueController extends Controller
                             if ($mappedDiv) {
                                 $divCd = $this->s($mappedDiv->div_cd ?? $divCd, 20);
                             }
+                        }
+
+                        if (substr($acctCd, 0, 1) === '1') {
+                            $divCd = '000';
+                            $deptCd = '00';
                         }
 
                         $solAcctCd = $solAlloc = $solSubDept = '';
