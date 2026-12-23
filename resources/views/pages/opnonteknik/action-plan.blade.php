@@ -478,8 +478,8 @@
                         </select>
                         <p x-show="!picOptions.length" class="mt-1 text-xs text-gray-400">No active user found for this company and department.</p>
                     </div>
-                    <div x-show="modal.mode === 'add'">
-                        <label class="mb-1 block text-xs font-medium text-gray-600">Planned dates <span class="font-normal text-gray-400">(one or more)</span></label>
+                    <div x-show="modal.mode === 'add' || (modal.mode === 'edit' && modal.item && modal.item.leaf)">
+                        <label class="mb-1 block text-xs font-medium text-gray-600"><span x-text="modal.mode === 'edit' ? 'Add planned dates' : 'Planned dates'"></span> <span class="font-normal text-gray-400">(one or more)</span></label>
                         <div class="space-y-1.5">
                             <template x-for="(d, idx) in f.dates" :key="idx">
                                 <div class="flex items-center gap-2">
@@ -1169,7 +1169,7 @@
                     const m = this.modal, i = m.item;
                     const call = {
                         add: ['POST', cfg.urlStore, { cpny_id: this.cpny, department_id: this.dept, plan_year: this.year, parent_id: m.parent ? m.parent.id : null, name: this.f.name, pic: this.f.pic || null, plan_dates: [...new Set(this.f.dates.filter(Boolean))] }],
-                        edit: ['PUT', i && cfg.urlItem + '/' + i.id, { name: this.f.name, pic: this.f.pic || null }],
+                        edit: ['PUT', i && cfg.urlItem + '/' + i.id, { name: this.f.name, pic: this.f.pic || null, plan_dates: i && i.leaf ? [...new Set(this.f.dates.filter(Boolean))] : [] }],
                         adddate: ['POST', i && cfg.urlItem + '/' + i.id + '/date', { plan_date: this.f.plan_date }],
                         reschedule: ['POST', m.did && cfg.urlDate + '/' + m.did + '/reschedule', { plan_date: this.f.plan_date, remark: this.f.remark }],
                         done: ['POST', m.did && cfg.urlDate + '/' + m.did + '/done', this.evidence({ done_date: this.f.done_date })],

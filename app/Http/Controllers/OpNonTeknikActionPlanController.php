@@ -55,12 +55,12 @@ class OpNonTeknikActionPlanController extends Controller
             ->orderBy('department_name')->pluck('department_name', 'department_opr_id')->all();
     }
 
-    /** OMACCESS and admin look at every operation department; everyone else only at their own. */
+    /** OMACCESS, GMACCESS, DIRECTORACCESS and admin look at every operation department (inside their companies); everyone else only at their own. */
     private function seesAllDepartments(): bool
     {
         $u = Auth::user();
 
-        return (bool) ($u && ($u->isAdmin() || $u->hasFullDataScope() || $u->hasRole('OMACCESS')));
+        return (bool) ($u && ($u->isAdmin() || $u->hasFullDataScope() || $u->hasRole('OMACCESS') || $u->hasRole('GMACCESS') || $u->hasRole('DIRECTORACCESS')));
     }
 
     /** The operation departments the user belongs to: his IAM department(s) (users.department_id, comma separated) mapped through ms_department.department_opr_id, upper case. */
@@ -82,7 +82,7 @@ class OpNonTeknikActionPlanController extends Controller
         return $this->seesAllDepartments() ? $mine + $ops : $mine;
     }
 
-    /** Departments the user may change: admin all of them; the operation roles only their own department; OMACCESS only looks. */
+    /** Departments the user may change: admin all of them; only OPRNONTEKACCESS, and only its own department; the viewer roles only look. */
     private function editableDepartments(): array
     {
         $u = Auth::user();
@@ -92,7 +92,7 @@ class OpNonTeknikActionPlanController extends Controller
         if ($u->isAdmin()) {
             return array_keys($this->departments());
         }
-        if (! ($u->hasRole('USERACCESS') || $u->hasRole('OPRNONTEKACCESS'))) {
+        if (! $u->hasRole('OPRNONTEKACCESS')) {
             return [];
         }
         $own = $this->ownDepartmentIds();
@@ -499,14 +499,29 @@ class OpNonTeknikActionPlanController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $item = $this->itemForEdit($id);
-        $v = $request->validate(['name' => 'required|string|max:250', 'pic' => 'nullable|string|max:100']);
+        $v = $request->validate([
+            'name' => 'required|string|max:250', 'pic' => 'nullable|string|max:100',
+            'plan_dates' => 'nullable|array|max:60', 'plan_dates.*' => 'date_format:Y-m-d',
+        ]);
         // keeping the PIC the item already has is always fine (the person may have moved since); a new one must come from the list
         if (strcasecmp((string) ($v['pic'] ?? ''), (string) $item->pic) !== 0) {
             $this->assertPic($v['pic'] ?? null, $item->cpny_id, $item->department_id);
         }
-        $this->db()->table('tr_action_plan')->where('id', $id)->update([
-            'name' => trim($v['name']), 'pic' => $v['pic'] ?? null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
-        ]);
+        // more planned dates can be added here (an activity imported without a date, or one that needs extra dates); dates it already has are skipped
+        $newDates = collect($v['plan_dates'] ?? [])->filter()->unique()->sort()->values();
+        if ($newDates->isNotEmpty()) {
+            abort_if($this->hasChildren($id), 422, 'Only an item without sub items has dates.');
+            $newDates->each(fn ($d) => $this->inYear($d, (int) $item->plan_year));
+        }
+        $this->db()->transaction(function () use ($id, $v, $newDates) {
+            $this->db()->table('tr_action_plan')->where('id', $id)->update([
+                'name' => trim($v['name']), 'pic' => $v['pic'] ?? null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+            ]);
+            $have = $this->db()->table('tr_action_plan_date')->where('plan_id', $id)->where('status', '!=', 'X')->pluck('plan_date')->map(fn ($d) => substr((string) $d, 0, 10))->all();
+            foreach ($newDates->diff($have) as $d) {
+                $this->insertDate($id, $d);
+            }
+        });
 
         return response()->json(['success' => true]);
     }
