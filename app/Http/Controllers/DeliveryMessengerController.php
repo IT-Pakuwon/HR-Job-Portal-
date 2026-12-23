@@ -317,7 +317,7 @@ class DeliveryMessengerController extends Controller
             $active = $pending->first(fn ($line) => $line->aprv_datebefore !== null) ?: $pending->sortBy(fn ($line) => (float) $line->aprv_leveling)->first();
             $canApprove = $active && in_array(strtolower(auth()->user()->username), app(ApprovalController::class)->normalizeApproverList($active->aprv_username), true);
         }
-        return response()->json(['header' => $headerData, 'category' => $category, 'details' => $details, 'timeline' => $timeline, 'can_submit' => in_array($header->status, ['H', 'D'], true) && $header->created_by === auth()->user()->username, 'can_cancel' => $header->status !== 'X' && $header->created_by === auth()->user()->username, 'can_approve' => $canApprove]);
+        return response()->json(['header' => $headerData, 'category' => $category, 'details' => $details, 'timeline' => $timeline, 'can_submit' => in_array($header->status, ['H', 'D'], true) && $header->created_by === auth()->user()->username, 'can_cancel' => in_array($header->status, ['H', 'D'], true) && $header->created_by === auth()->user()->username, 'can_approve' => $canApprove]);
     }
 
     public function cancel(Request $request, string $hash)
@@ -330,7 +330,7 @@ class DeliveryMessengerController extends Controller
             \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($id, $user) {
                 $header = TrDeliveryRequest::whereNull('deleted_at')->whereKey($id)->lockForUpdate()->firstOrFail();
                 abort_unless($header->created_by === $user->username, 403);
-                abort_if($header->status === 'X', 422, 'Dokumen sudah dibatalkan.');
+                abort_unless(in_array($header->status, ['H', 'D'], true), 422, 'Hanya dokumen Draft atau Revise yang dapat dibatalkan.');
                 \App\Models\TrApproval::where('refnbr', $header->deliveryreqid)->where('aprv_doctype', 'DLV')->where('status', 'P')->update(['status' => 'X', 'updated_by' => $user->username]);
                 $header->update(['status' => 'X', 'updated_by' => $user->username]);
             });

@@ -157,7 +157,7 @@ class AttachmentMasterController extends Controller
                 'filesize' => $row->filesize,
                 'extention' => $row->extention,
                 'status' => $row->status,
-                'can_open' => false,
+                'can_open' => !empty($row->folder) && !empty($row->filename),
             ]);
         }
 
@@ -213,6 +213,94 @@ class AttachmentMasterController extends Controller
         }
 
         return response()->json(['message' => 'Status updated']);
+    }
+
+    public function viewMasterAttachment(int $id)
+    {
+        $row = TrAttachment::findOrFail($id);
+        abort_if(empty($row->folder) || empty($row->filename), 404);
+
+        return redirect()->away($this->vplAttachmentBucket()
+            ->object(rtrim($row->folder, '/').'/'.$row->filename)
+            ->signedUrl(now()->addMinutes(10), ['version' => 'v4']));
+    }
+
+    public function replaceMasterAttachment(Request $request, int $id)
+    {
+        $request->validate([
+            'source' => ['required', 'in:new,legacy'],
+            'attachment' => ['required', 'file', 'max:10240'],
+        ]);
+
+        $isLegacy = $request->input('source') === 'legacy';
+        $row = $isLegacy
+            ? $this->legacyScope(Attachment::query())->findOrFail($id)
+            : TrAttachment::findOrFail($id);
+        $file = $request->file('attachment');
+        $extension = strtolower($file->getClientOriginalExtension());
+        if ($extension !== '' && !preg_match('/\A[a-z0-9]{1,16}\z/', $extension)) {
+            return response()->json(['message' => 'Ekstensi file tidak valid.'], 422);
+        }
+
+        $filename = Str::random(40).($extension !== '' ? '.'.$extension : '');
+        $legacyPath = $isLegacy ? (string) $row->attachfile : '';
+        $isLegacyLocal = $isLegacy && !str_contains($legacyPath, '/');
+
+        if ($isLegacyLocal) {
+            $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv'];
+            if (!in_array($extension, $allowed, true)) {
+                return response()->json(['message' => 'Jenis file ini tidak didukung untuk attachment legacy lokal.'], 422);
+            }
+            if (!$row->created_at) {
+                return response()->json(['message' => 'Tahun attachment legacy tidak tersedia.'], 422);
+            }
+            $folder = public_path('attachments/'.$row->created_at->format('Y'));
+            if (!is_dir($folder)) {
+                return response()->json(['message' => 'Folder attachment legacy tidak ditemukan.'], 422);
+            }
+            $file->move($folder, $filename);
+            $row->attachfile = $filename;
+            $row->extention = $extension;
+            $row->save();
+        } else {
+            $folder = $isLegacy ? dirname($legacyPath) : trim((string) $row->folder, '/');
+            if ($folder === '' || $folder === '.') {
+                return response()->json(['message' => 'Folder attachment tidak tersedia.'], 422);
+            }
+            $path = rtrim($folder, '/').'/'.$filename;
+            $stream = fopen($file->getPathname(), 'r');
+            try {
+                $this->vplAttachmentBucket()->upload($stream, [
+                    'name' => $path,
+                    'predefinedAcl' => 'private',
+                    'metadata' => [
+                        'contentType' => $file->getMimeType(),
+                        'metadata' => [
+                            'original-name' => str_replace(['%', '\\', '/'], '', $file->getClientOriginalName()),
+                        ],
+                    ],
+                ]);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
+
+            if ($isLegacy) {
+                $row->attachfile = $path;
+                $row->extention = $extension;
+                $row->save();
+            } else {
+                $row->update([
+                    'filename' => $filename,
+                    'filesize' => $file->getSize(),
+                    'extention' => $extension,
+                    'updated_by' => $request->user()->username,
+                ]);
+            }
+        }
+
+        return response()->json(['message' => 'Attachment berhasil diperbarui.']);
     }
 
     public function parkingJson(Request $request)
