@@ -141,7 +141,7 @@
                                                 <th>Actual<span class="dd-sub">Total Ploting</span></th>
                                                 <template x-if="g.emp_type === 'Outsource'"><th>Contract<span class="dd-sub">Input</span></th></template>
                                                 <template x-if="g.emp_type === 'Outsource'"><th>Diff<span class="dd-sub">Actual - Contract</span></th></template>
-                                                <th class="dd-l">Comment</th>
+                                                <th class="dd-l">Note</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -154,7 +154,7 @@
                                                     <td><span class="dd-total" :class="sumPos(p) ? '' : 'dd-zero'" x-text="sumPos(p)"></span></td>
                                                     <template x-if="g.emp_type === 'Outsource'"><td><input type="number" min="0" step="1" placeholder="-" class="dd-in" :class="miss(0, p.existing) ? 'dd-bad' : ''" x-model.number="p.existing" @input="dirty = true"></td></template>
                                                     <template x-if="g.emp_type === 'Outsource'"><td><span class="dd-diff" :class="diffClass(p)" x-text="diffText(p)"></span></td></template>
-                                                    <td class="dd-l"><input type="text" maxlength="500" placeholder="Comment" class="dd-in dd-wide" x-model="p.remark" @input="dirty = true"></td>
+                                                    <td class="dd-l"><input type="text" maxlength="500" placeholder="Note" class="dd-in dd-wide" x-model="p.remark" @input="dirty = true"></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -333,7 +333,7 @@
                                     <col style="width: 18rem">
                                 </colgroup>
                                 <thead>
-                                    <tr><th>Item</th><th>Total QTY</th><th>Baik</th><th>Rusak</th><th class="dd-l">Keterangan</th></tr>
+                                    <tr><th>Item</th><th>Total QTY</th><th>Baik</th><th>Rusak</th><th class="dd-l">Note</th></tr>
                                 </thead>
                                 <tbody>
                                     <template x-for="e in d.equipment" :key="e.id">
@@ -342,7 +342,7 @@
                                             <td class="dd-num font-semibold text-gray-700 dark:text-gray-200" x-text="equipTotal(e)"></td>
                                             <td class="dd-num"><input type="number" min="0" step="1" class="dd-in" :class="miss(3, e.baik) ? 'dd-bad' : ''" x-model.number="e.baik" @input="dirty = true"></td>
                                             <td class="dd-num"><input type="number" min="0" step="1" class="dd-in" :class="miss(3, e.rusak) ? 'dd-bad' : ''" x-model.number="e.rusak" @input="dirty = true"></td>
-                                            <td class="dd-l"><input type="text" maxlength="500" placeholder="Keterangan" class="dd-in dd-wide" x-model="e.remark" @input="dirty = true"></td>
+                                            <td class="dd-l"><input type="text" maxlength="500" placeholder="Note" class="dd-in dd-wide" x-model="e.remark" @input="dirty = true"></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -395,7 +395,7 @@
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
                         <template x-for="g in d.manpower" :key="g.emp_type"><div class="overflow-x-auto">
-                            <table class="dd-table dd-grid dd-compact w-full min-w-[34rem]"><thead><tr><th>Position (<span x-text="g.emp_type"></span>)</th><template x-for="s in g.shifts" :key="s.id"><th x-text="s.name"></th></template><th>Actual</th><template x-if="g.emp_type === 'Outsource'"><th>Contract</th></template><template x-if="g.emp_type === 'Outsource'"><th>Diff</th></template><th class="dd-l">Comment</th></tr></thead>
+                            <table class="dd-table dd-grid dd-compact w-full min-w-[34rem]"><thead><tr><th>Position (<span x-text="g.emp_type"></span>)</th><template x-for="s in g.shifts" :key="s.id"><th x-text="s.name"></th></template><th>Actual</th><template x-if="g.emp_type === 'Outsource'"><th>Contract</th></template><template x-if="g.emp_type === 'Outsource'"><th>Diff</th></template><th class="dd-l">Note</th></tr></thead>
                             <tbody><template x-for="p in g.positions" :key="p.id"><tr><td x-text="p.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="show(p.values[s.id])"></td></template><td class="dd-num font-semibold" x-text="sumPos(p)"></td><template x-if="g.emp_type === 'Outsource'"><td class="dd-num tabular-nums" x-text="show(p.existing)"></td></template><template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="diffClass(p)" x-text="diffText(p)"></span></td></template><td class="dd-l text-gray-600" x-text="p.remark || '-'"></td></tr></template></tbody>
                             <tfoot><tr><td x-text="'Total ' + g.emp_type"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShift(g, s)"></td></template><td class="dd-num" x-text="sumGroup(g)"></td><template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="groupHasExisting(g) ? sumExisting(g) : '-'"></td></template><template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="groupDiffText(g)"></td></template><td></td></tr></tfoot></table></div></template>
                         </div>
@@ -440,7 +440,7 @@
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
-                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Total</th><th class="dd-num">Baik</th><th class="dd-num">Rusak</th><th class="dd-l">Keterangan</th></tr></thead>
+                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Total</th><th class="dd-num">Baik</th><th class="dd-num">Rusak</th><th class="dd-l">Note</th></tr></thead>
                         <tbody><template x-for="e in d.equipment" :key="e.id"><tr><td x-text="e.name"></td><td class="dd-num" x-text="equipTotal(e)"></td><td class="dd-num tabular-nums" x-text="show(e.baik)"></td><td class="dd-num tabular-nums" x-text="show(e.rusak)"></td><td class="dd-l text-gray-600" x-text="e.remark || '-'"></td></tr></template></tbody></table>
                         </div>
                     </details>
@@ -683,7 +683,7 @@
                 },
                 reviewWarnings() { return this.reviewItems().filter(c => !c.ok).length; },
                 /* ---------- steps ---------- */
-                /** How many required boxes of a step are still empty. A typed 0 counts as filled; Comment boxes are optional. */
+                /** How many required boxes of a step are still empty. A typed 0 counts as filled; Note boxes are optional. */
                 stepMissing(i) {
                     const d = this.d;
                     if (!d) return 0;
@@ -821,7 +821,7 @@
                     this.dirty = false;
                     if (window.Swal) {
                         const skipped = out.skipped > 0;   // rows removed in Master Setup while the form was open: the user must see it, so no auto-close
-                        Swal.fire({ icon: skipped ? 'warning' : 'success', title: action === 'submit' ? 'Submitted for approval' : 'Saved as draft', text: out.doc_no + (skipped ? ' - ' + out.skipped + ' row(s) were skipped because they were removed in Master Setup.' : ''), timer: skipped ? undefined : 1200, showConfirmButton: skipped });
+                        window.ddSaved(out, action);
                     }
                     // a new report now has its own address, so a refresh stays on it
                     // a submitted report is read-only now, so it opens in the view page; a draft stays in the editor

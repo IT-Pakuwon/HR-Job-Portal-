@@ -46,7 +46,7 @@ class OpNonTeknikHousekeepingController extends Controller
 
     private const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
-    private const PHOTOS_PER_ROW = 10;
+    private const PHOTOS_PER_ROW = 50;
 
     /** Folder inside the GCS attachment bucket. 'hk-daily/' is the older folder; photos already saved there stay valid. */
     private const PHOTO_FOLDER = 'att-daily-department-rpt/hsk';
@@ -502,7 +502,7 @@ class OpNonTeknikHousekeepingController extends Controller
     public function photo(Request $request)
     {
         $this->authorizeAccess();
-        $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.(self::PHOTO_MAX_BYTES / 1024)]], ['photo.max' => 'A photo can be 5 MB at most.', 'photo.mimes' => 'Only jpg, png, webp or gif photos.']);
+        $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,csv,txt,zip', 'max:'.(self::PHOTO_MAX_BYTES / 1024)]], ['photo.max' => 'A file can be 5 MB at most.', 'photo.mimes' => 'Only photos (jpg, png, webp, gif) or files (pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, zip).']);
         $file = $request->file('photo');
         $path = $this->gcsUpload($file, self::PHOTO_FOLDER);
 

@@ -1916,6 +1916,24 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.hk.revise');
             Route::post('/{id}/note', 'addNote')->whereNumber('id')->name('opnonteknik.hk.note');
         });
+        // Daily Security (doctype DSC): same flow as Daily Housekeeping
+        Route::get('/daily-security', [App\Http\Controllers\OpNonTeknikSecurityController::class, 'index'])->name('opnonteknik.sc');
+        Route::get('/createdaily-security', [App\Http\Controllers\OpNonTeknikSecurityController::class, 'create'])->name('opnonteknik.sc.create');
+        Route::get('/editdaily-security/{eid}', [App\Http\Controllers\OpNonTeknikSecurityController::class, 'edit'])->name('opnonteknik.sc.edit');
+        Route::get('/viewdaily-security/{eid}', [App\Http\Controllers\OpNonTeknikSecurityController::class, 'show'])->name('opnonteknik.sc.view');
+        Route::controller(App\Http\Controllers\OpNonTeknikSecurityController::class)->prefix('operation-non-teknik/security')->group(function () {
+            Route::get('/check', 'check')->name('opnonteknik.sc.check');
+            Route::get('/data', 'data')->name('opnonteknik.sc.data');
+            Route::get('/list', 'list')->name('opnonteknik.sc.list');
+            Route::get('/pdf/{eid}', 'pdf')->name('opnonteknik.sc.pdf');
+            Route::post('/save', 'save')->name('opnonteknik.sc.save');
+            Route::post('/photo', 'photo')->name('opnonteknik.sc.photo');
+            Route::post('/{id}/cancel', 'cancel')->whereNumber('id')->name('opnonteknik.sc.cancel');
+            Route::post('/{id}/approve', 'approve')->whereNumber('id')->name('opnonteknik.sc.approve');
+            Route::post('/{id}/reject', 'reject')->whereNumber('id')->name('opnonteknik.sc.reject');
+            Route::post('/{id}/revise', 'revise')->whereNumber('id')->name('opnonteknik.sc.revise');
+            Route::post('/{id}/note', 'addNote')->whereNumber('id')->name('opnonteknik.sc.note');
+        });
         Route::controller(App\Http\Controllers\OpNonTeknikController::class)->prefix('operation-non-teknik/master')->group(function () {
             Route::get('/', 'master')->name('opnonteknik.master');
             Route::get('/{key}', 'masterList')->name('opnonteknik.master.list');
@@ -1977,6 +1995,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/', 'store')->name('tenantsupport.unit.store');
             Route::get('/{eid}', 'show')->name('tenantsupport.unit.show');
             Route::put('/{eid}', 'update')->name('tenantsupport.unit.update');
+            Route::get('/{eid}/match', 'matchList')->name('tenantsupport.unit.match');
+            Route::put('/{eid}/match', 'matchSave')->name('tenantsupport.unit.match.save');
             Route::delete('/{eid}', 'destroy')->name('tenantsupport.unit.destroy');
             Route::put('/{eid}/active', 'setActive')->name('tenantsupport.unit.active');
             Route::get('/{eid}/history', 'historyList')->name('tenantsupport.unit.history');

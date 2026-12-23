@@ -256,7 +256,7 @@
                                                 <th><div x-text="s.name"></div><div x-show="s.time" class="mt-0.5 text-[0.625rem] font-normal normal-case tracking-normal text-gray-400" x-text="s.time"></div></th>
                                             </template>
                                             <th>Total Ploting</th>
-                                            <th class="dd-l">Comment</th>
+                                            <th class="dd-l">Note</th>
                                         </tr>
                                     </thead>
                                     <template x-for="grp in g.groups" :key="grp.name">
@@ -300,7 +300,7 @@
                     <p x-show="!d.items.CONSUMABLE.length" class="px-5 py-4 text-sm text-gray-400">Nothing set up.</p>
                     <div class="overflow-x-auto" x-show="d.items.CONSUMABLE.length">
                         <table class="dd-table dd-grid min-w-[40rem]">
-                            <thead><tr><th class="dd-l">Item</th><th class="whitespace-normal! leading-tight">Balance Stock<br>Warehouse</th><th>Pengiriman</th><th>Daily</th><th>Ending Stock</th><th class="dd-l">Comment</th></tr></thead>
+                            <thead><tr><th class="dd-l">Item</th><th class="whitespace-normal! leading-tight">Balance Stock<br>Warehouse</th><th>Pengiriman</th><th>Daily</th><th>Ending Stock</th><th class="dd-l">Note</th></tr></thead>
                             <template x-for="grp in consumableGroups()" :key="grp.name">
                                 <tbody>
                                     <tr class="dd-head" x-show="grp.name && consumableGroups().length > 1"><td colspan="6" x-text="grp.name"></td></tr>
@@ -328,7 +328,7 @@
                         </header>
                         <p x-show="!d.items.GARBAGE.length" class="px-5 py-4 text-sm text-gray-400">Nothing set up.</p>
                         <table class="dd-table dd-grid w-full" x-show="d.items.GARBAGE.length">
-                            <thead><tr><th class="dd-l">Item</th><th>Qty</th><th class="dd-l">Comment</th></tr></thead>
+                            <thead><tr><th class="dd-l">Item</th><th>Qty</th><th class="dd-l">Note</th></tr></thead>
                             <tbody>
                                 <template x-for="i in d.items.GARBAGE" :key="i.id">
                                     <tr>
@@ -347,7 +347,7 @@
                         </header>
                         <p x-show="!d.items.PEST.length" class="px-5 py-4 text-sm text-gray-400">Nothing set up.</p>
                         <table class="dd-table dd-grid w-full" x-show="d.items.PEST.length">
-                            <thead><tr><th class="dd-l">Item</th><th>Total</th><th class="dd-l">Comment</th></tr></thead>
+                            <thead><tr><th class="dd-l">Item</th><th>Total</th><th class="dd-l">Note</th></tr></thead>
                             <tbody>
                                 <template x-for="i in d.items.PEST" :key="i.id">
                                     <tr>
@@ -377,7 +377,7 @@
                                         <tr>
                                             <th class="w-12">No</th>
                                             <th class="dd-l" x-text="def.fixed ? 'Item' : 'Deskripsi'"></th>
-                                            <th class="dd-l" x-text="def.fixed ? 'Activity' : 'Keterangan'"></th>
+                                            <th class="dd-l" x-text="def.fixed ? 'Activity' : 'Note'"></th>
                                             <th class="dd-l" x-text="def.fixed ? 'Attachment' : 'Foto'"></th>
                                         </tr>
                                     </thead>
@@ -389,7 +389,7 @@
                                                 <td class="whitespace-pre-line text-gray-600 dark:text-gray-300" x-text="(def.fixed ? r.description : r.remark) || '-'"></td>
                                                 <td>
                                                     <div class="flex flex-wrap gap-1.5">
-                                                        <template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img :src="p.url" loading="lazy" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"></a></template>
+                                                        <template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" loading="lazy" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"><span x-show="!isImg(p)" class="inline-flex h-14 max-w-[10rem] items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600 hover:text-blue-600 dark:border-white/10 dark:bg-white/5"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template>
                                                         <span x-show="!r.photos.length" class="text-gray-400">-</span>
                                                     </div>
                                                 </td>
@@ -473,6 +473,7 @@
                     this.loadFiles();
                     this.loadComments();
                 },
+                isImg(p) { return /\.(jpe?g|png|webp|gif)$/i.test(String((p && (p.name || p.path)) || "")); },
                 show(v) { return blank(v) ? '-' : v; },
                 companyName() { const id = this.d.scope.cpny_id, c = cfg.companies.find(x => x.cpny_id === id); return c ? c.cpny_id + ' - ' + c.cpny_name : (this.d.company_name ? id + ' - ' + this.d.company_name : id); },
                 dateLabel() { return new Date(this.d.scope.report_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }); },

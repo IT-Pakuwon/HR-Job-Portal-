@@ -311,6 +311,8 @@ class TsUnitController extends Controller
             'unitname'   => $unit->unitname,
             'unittype'   => $unit->unittype,
             'unitsize'   => $unit->unitsize,
+            'manual'     => str_starts_with((string) $unit->unitid, 'MAN-'),
+            'store_name' => $unit->store_name ?? null,
             'pos_x'      => $unit->pos_x,
             'pos_y'      => $unit->pos_y,
             'unitstatus' => $unit->unitstatus,
@@ -530,6 +532,97 @@ class TsUnitController extends Controller
         });
 
         return response()->json($this->payload($this->db()->table('msunit')->where('unitid', $id)->first()));
+    }
+
+    // -------------------------------------------------------- match to IFCA
+
+    private function matchText($v): string
+    {
+        return preg_replace('/[^a-z0-9]+/', '', strtolower(preg_replace('/\b(gudang|store|toko)\b/i', '', (string) $v)));
+    }
+
+    /** Sheet floor (L1, L2) -> IFCA level_no (01, 02); LG, UG, B1 stay. */
+    private function matchLevel(?string $floor): string
+    {
+        $f = strtoupper(trim((string) $floor));
+
+        return preg_match('/^L(\d+)$/', $f, $m) ? sprintf('%02d', (int) $m[1]) : $f;
+    }
+
+    /** How well an IFCA lot fits a unit: store name, floor and area (0-100). */
+    private function matchScore($unit, $lot): int
+    {
+        $a = $this->matchText($unit->store_name ?? ''); $b = $this->matchText($lot->trade_name);
+        $s = 0;
+        if ($a !== '' && $b !== '') {
+            similar_text($a, $b, $pct);
+            $s += $pct * 0.65;
+            if (min(strlen($a), strlen($b)) >= 4 && (str_contains($a, $b) || str_contains($b, $a))) $s += 20;
+        }
+        if (trim($lot->level_no) === $this->matchLevel($unit->floorname ?: $unit->floorcode)) $s += 20;
+        $x = (float) $unit->unitsize; $y = (float) $lot->area;
+        if ($x > 5 && $y > 5) $s += (1 - min(1, abs($x - $y) / max($x, $y))) * 12; // an IFCA area of 1 m2 is only a placeholder
+        $s -= 6;
+
+        return (int) round(max(0, min(100, $s)));
+    }
+
+    /** A unit made without IFCA (key MAN-...): the IFCA lots still free in its mall, best fit first. */
+    public function matchList(Request $request, string $eid)
+    {
+        $this->authorizeUnit();
+        $unit = $this->unitByEid($eid);
+        abort_unless(str_starts_with((string) $unit->unitid, 'MAN-'), 422, 'This unit is already linked to IFCA.');
+        $mall = $this->mallOfUnit($unit);
+        $term = trim((string) $request->query('q'));
+        $used = $this->db()->table('msunit')->where('status', 'A')->where('siteid', trim((string) $mall->tenancy_site_id))->pluck('unitcode')->map(fn ($c) => trim($c))->flip();
+
+        $out = [];
+        foreach ($this->ifcaLots($mall, '', $term) as $code => $lot) {
+            if ($used->has($code)) continue;
+            $out[] = ['lot' => $code, 'level' => trim($lot->level_no), 'area' => $lot->area, 'trade_name' => $lot->trade_name, 'company' => $lot->name, 'score' => $this->matchScore($unit, $lot)];
+        }
+        usort($out, fn ($p, $q) => $q['score'] <=> $p['score']);
+
+        return response()->json(array_slice($out, 0, 60));
+    }
+
+    /** Link a MAN- unit to an IFCA lot: the unit key becomes the lot and the IFCA data is saved, like a unit made from IFCA. Our own data is kept. */
+    public function matchSave(Request $request, string $eid)
+    {
+        $this->authorizeUnit();
+        $request->validate(['lot' => ['required', 'string', 'max:50']]);
+        $unit = $this->unitByEid($eid);
+        abort_unless(str_starts_with((string) $unit->unitid, 'MAN-'), 422, 'This unit is already linked to IFCA.');
+        $mall = $this->mallOfUnit($unit);
+        $lot = $this->ifcaLots($mall, '')[trim($request->lot)] ?? null;
+        abort_unless($lot, 422, 'This lot does not exist in IFCA for this mall.');
+        $new = trim($lot->lot_no);
+        abort_if($this->db()->table('msunit')->where('unitid', $new)->where('status', 'A')->exists(), 422, 'A Master Unit already exists for this lot.');
+
+        $old = $unit->unitid;
+        $user = Auth::user()->username;
+        $now = now();
+        $this->db()->transaction(function () use ($unit, $old, $new, $mall, $lot, $user, $now) {
+            $before = $this->tracked($unit, $this->detailRow($old));
+            // a deleted unit of the lot is replaced by this one
+            if ($gone = $this->db()->table('msunit')->where('unitid', $new)->first()) {
+                $this->db()->table('msunit')->where('id', $gone->id)->update(['unitid' => 'DEL-' . $gone->id . '-' . substr($new, 0, 30), 'unitcode' => 'DEL-' . $gone->id]);
+            }
+            $header = $this->ifcaColumns(['_mall' => $mall, '_lot' => $lot]) + ['unitid' => $new, 'lastupdate_user' => $user, 'lastupdate_datetime' => $now];
+            $this->db()->table('msunit')->where('id', $unit->id)->update($header);
+            foreach (['msunitdetail', 'msunitfile', 'trunithistory', 'trtenanthistory'] as $t) {
+                $this->db()->table($t)->where('unitid', $old)->update(['unitid' => $new]);
+            }
+            $this->db()->table('mstenant')->where('unitid', $old)->update(['unitid' => $new]);
+
+            $after = $this->tracked($this->db()->table('msunit')->where('id', $unit->id)->first(), $this->detailRow($new));
+            $changes = [];
+            foreach ($after as $k => $v) if (($before[$k] ?? null) !== $v) $changes[$k] = [$before[$k] ?? null, $v];
+            $this->history($new, 'MATCH', $changes, $after);
+        });
+
+        return response()->json($this->payload($this->db()->table('msunit')->where('unitid', $new)->first()));
     }
 
     public function update(Request $request, string $eid)

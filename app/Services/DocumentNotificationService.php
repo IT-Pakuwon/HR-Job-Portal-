@@ -1627,6 +1627,7 @@ class DocumentNotificationService
             'DPKR' => ['model' => \App\Models\TrPkrDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-parking', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DPKR'],
             // Daily Housekeeping: same wiring as Daily Parking
             'DHK' => ['model' => \App\Models\TrHkDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-housekeeping', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DHK'],
+            'DSC' => ['model' => \App\Models\TrScDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-security', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DSC'],
             'PKR' => ['model' => TrParkingRegistration::class, 'idCol' => 'docid',            'url' => '/showparkingregistration', 'creatorFields' => ['user_peminta', 'created_by'], 'approvalDoctype' => 'PKR'],
             'PRF' => ['model' => Personnel::class,              'idCol' => 'docid',            'url' => '/showpersonnels',          'creatorFields' => ['created_user'],               'approvalDoctype' => 'PRF'],
 

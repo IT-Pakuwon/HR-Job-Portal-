@@ -259,7 +259,7 @@
                                             <th>Actual</th>
                                             <template x-if="g.emp_type === 'Outsource'"><th>Contract</th></template>
                                             <template x-if="g.emp_type === 'Outsource'"><th>Diff</th></template>
-                                            <th>Comment</th>
+                                            <th>Note</th>
                                         </tr>
                                     </thead>
                                     <tbody>
