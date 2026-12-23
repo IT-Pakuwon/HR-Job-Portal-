@@ -13,6 +13,12 @@
                 <h2 class="set-title"><span class="set-ico"><i class="fa-solid fa-paperclip"></i></span><span>Attachment List<span class="set-hint">Find uploaded attachments</span></span></h2>
             </div>
 
+            <div class="flex gap-5 border-b border-gray-200 px-5 pt-3 dark:border-gray-700" role="tablist" aria-label="Attachment type">
+                <button type="button" id="attachmentListTab" role="tab" aria-selected="true" aria-controls="attachmentListPanel" class="border-b-2 border-indigo-600 px-1 py-2 text-sm font-semibold text-indigo-600">Attachment List</button>
+                <button type="button" id="parkingAttachmentTab" role="tab" aria-selected="false" aria-controls="parkingAttachmentPanel" class="border-b-2 border-transparent px-1 py-2 text-sm font-semibold text-gray-500">Attachment Parking</button>
+            </div>
+
+            <div id="attachmentListPanel" role="tabpanel" aria-labelledby="attachmentListTab">
             <div class="grid grid-cols-1 gap-3 px-5 pt-4 md:grid-cols-5">
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-white">Company</label>
@@ -80,11 +86,153 @@
                     <tbody></tbody>
                 </table>
             </div>
+            </div>
+
+            <div id="parkingAttachmentPanel" role="tabpanel" aria-labelledby="parkingAttachmentTab" class="hidden px-5 py-4">
+                <div class="overflow-x-auto">
+                    <table id="parkingAttachmentTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-100 bg-gray-50/70 text-left text-xs uppercase text-gray-500 dark:bg-white/[0.02]">
+                                <th class="px-4 py-3">Action</th>
+                                <th class="px-4 py-3">Doc ID</th>
+                                <th class="px-4 py-3">No Polisi</th>
+                                <th class="px-4 py-3">Username</th>
+                                <th class="px-4 py-3">STNK</th>
+                                <th class="px-4 py-3">ID Card</th>
+                                <th class="px-4 py-3">Bukti Bayar</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="parkingAttachmentModal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="parkingAttachmentModalTitle">
+        <div class="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+            <div class="mb-4 flex items-center justify-between gap-3">
+                <h3 id="parkingAttachmentModalTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Edit Attachment Parking</h3>
+                <button type="button" class="closeParkingAttachmentModal text-gray-500 hover:text-gray-800" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="parkingAttachmentInfo" class="mb-4 text-sm text-gray-600 dark:text-gray-300"></p>
+            <form id="parkingAttachmentForm" enctype="multipart/form-data">
+                @csrf
+                <div class="space-y-4">
+                    <div><label for="parkingAttachStnk" class="mb-1 block text-sm font-medium">STNK</label><input id="parkingAttachStnk" name="attach_stnk" type="file" class="block w-full text-sm"></div>
+                    <div><label for="parkingAttachIdcard" class="mb-1 block text-sm font-medium">ID Card</label><input id="parkingAttachIdcard" name="attach_idcard" type="file" class="block w-full text-sm"></div>
+                    <div><label for="parkingAttachBukti" class="mb-1 block text-sm font-medium">Bukti Bayar</label><input id="parkingAttachBukti" name="attach_bukti_bayar" type="file" class="block w-full text-sm"></div>
+                </div>
+                <p class="mt-3 text-xs text-gray-500">Pilih attachment yang ingin diganti. Maksimal 10 MB per file.</p>
+                <p id="parkingAttachmentError" class="mt-3 hidden text-sm text-red-600" role="alert"></p>
+                <div class="mt-6 flex justify-end gap-2">
+                    <button type="button" class="closeParkingAttachmentModal rounded bg-gray-200 px-4 py-2 text-sm text-gray-700">Cancel</button>
+                    <button type="submit" id="saveParkingAttachment" class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Update</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <script>
         $(document).ready(function() {
+            let parkingTable = null;
+            let selectedParkingId = null;
+            const parkingListUrl = @json(route('attachments-master.parking.json'));
+            const parkingViewUrl = @json(route('attachments-master.parking.view', ['id' => '__ID__', 'type' => '__TYPE__']));
+            const parkingUpdateUrl = @json(route('attachments-master.parking.update', ['id' => '__ID__']));
+
+            function setAttachmentTab(showParking) {
+                $('#attachmentListPanel').toggleClass('hidden', showParking);
+                $('#parkingAttachmentPanel').toggleClass('hidden', !showParking);
+                $('#attachmentListTab, #parkingAttachmentTab').each(function () {
+                    const active = (this.id === 'parkingAttachmentTab') === showParking;
+                    $(this).attr('aria-selected', active ? 'true' : 'false')
+                        .toggleClass('border-indigo-600 text-indigo-600', active)
+                        .toggleClass('border-transparent text-gray-500', !active);
+                });
+
+                if (showParking && !parkingTable) {
+                    const textRenderer = $.fn.dataTable.render.text();
+                    const viewLink = function (type) {
+                        return function (available, displayType, row) {
+                            if (displayType !== 'display') return available ? 'Yes' : '-';
+                            if (!available) return '<span class="text-gray-400">-</span>';
+                            const url = parkingViewUrl.replace('__ID__', encodeURIComponent(row.id)).replace('__TYPE__', type);
+                            return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">View</a>`;
+                        };
+                    };
+
+                    parkingTable = $('#parkingAttachmentTable').DataTable({
+                        ajax: {url: parkingListUrl, type: 'GET', dataSrc: 'data'},
+                        processing: true,
+                        serverSide: true,
+                        searchDelay: 500,
+                        order: [],
+                        autoWidth: false,
+                        columns: [
+                            {data: 'id', orderable: false, searchable: false, render: function () {
+                                return '<button type="button" class="editParkingAttachment rounded bg-indigo-600 px-3 py-2 text-white" title="Edit attachment" aria-label="Edit attachment"><i class="fa-solid fa-pen-to-square"></i></button>';
+                            }},
+                            {data: 'docid', defaultContent: '-', render: textRenderer},
+                            {data: 'nopol', defaultContent: '-', render: textRenderer},
+                            {data: 'username', defaultContent: '-', render: textRenderer},
+                            {data: 'attach_stnk', orderable: false, searchable: false, render: viewLink('stnk')},
+                            {data: 'attach_idcard', orderable: false, searchable: false, render: viewLink('idcard')},
+                            {data: 'attach_bukti_bayar', orderable: false, searchable: false, render: viewLink('bukti_bayar')}
+                        ]
+                    });
+                } else if (showParking) {
+                    parkingTable.columns.adjust();
+                }
+            }
+
+            $('#attachmentListTab').on('click', function () { setAttachmentTab(false); });
+            $('#parkingAttachmentTab').on('click', function () { setAttachmentTab(true); });
+
+            $('#parkingAttachmentTable').on('click', '.editParkingAttachment', function () {
+                const row = parkingTable.row($(this).closest('tr')).data();
+                if (!row) return;
+                selectedParkingId = row.id;
+                $('#parkingAttachmentForm')[0].reset();
+                $('#parkingAttachmentError').addClass('hidden').text('');
+                $('#parkingAttachmentInfo').text([row.docid, row.nopol, row.username || row.nama].filter(Boolean).join(' | '));
+                $('#parkingAttachmentModal').removeClass('hidden').addClass('flex');
+            });
+
+            $('.closeParkingAttachmentModal').on('click', function () {
+                $('#parkingAttachmentModal').addClass('hidden').removeClass('flex');
+                selectedParkingId = null;
+            });
+
+            $('#parkingAttachmentForm').on('submit', function (event) {
+                event.preventDefault();
+                const form = this;
+                if (!selectedParkingId) return;
+                if (!Array.from(form.querySelectorAll('input[type="file"]')).some(input => input.files.length)) {
+                    $('#parkingAttachmentError').text('Pilih minimal satu attachment.').removeClass('hidden');
+                    return;
+                }
+                $('#saveParkingAttachment').prop('disabled', true);
+                $('#parkingAttachmentError').addClass('hidden').text('');
+                $.ajax({
+                    url: parkingUpdateUrl.replace('__ID__', encodeURIComponent(selectedParkingId)),
+                    type: 'POST',
+                    data: new FormData(form),
+                    processData: false,
+                    contentType: false
+                }).done(function () {
+                    $('#parkingAttachmentModal').addClass('hidden').removeClass('flex');
+                    selectedParkingId = null;
+                    parkingTable.ajax.reload(null, false);
+                }).fail(function (xhr) {
+                    const response = xhr.responseJSON || {};
+                    const errors = response.errors ? Object.values(response.errors).flat().join(' ') : '';
+                    $('#parkingAttachmentError').text(errors || response.message || 'Gagal memperbarui attachment.').removeClass('hidden');
+                }).always(function () {
+                    $('#saveParkingAttachment').prop('disabled', false);
+                });
+            });
+
             $('#filterDoctype').select2({
                 width: '100%',
                 placeholder: 'All Doc Type',

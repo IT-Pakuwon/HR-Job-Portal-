@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Traits\UploadsVplAttachment;
 use App\Models\Attachment;
 use App\Models\MsCompany;
+use App\Models\MsParkingKendaraan;
 use App\Models\TrAttachment;
+use App\Models\TrParkingRegistrationDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AttachmentMasterController extends Controller
 {
@@ -209,6 +213,153 @@ class AttachmentMasterController extends Controller
         }
 
         return response()->json(['message' => 'Status updated']);
+    }
+
+    public function parkingJson(Request $request)
+    {
+        $query = TrParkingRegistrationDetail::query()->whereNull('deleted_at');
+        $total = (clone $query)->count();
+        $search = trim((string) data_get($request->input('search'), 'value', ''));
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('docid', 'ilike', '%'.$search.'%')
+                    ->orWhere('nopol', 'ilike', '%'.$search.'%')
+                    ->orWhere('username', 'ilike', '%'.$search.'%')
+                    ->orWhere('nama', 'ilike', '%'.$search.'%');
+            });
+        }
+
+        $filtered = (clone $query)->count();
+        $columns = [1 => 'docid', 2 => 'nopol', 3 => 'username'];
+        $order = $columns[(int) data_get($request->input('order'), '0.column', 0)] ?? 'id';
+        $direction = data_get($request->input('order'), '0.dir') === 'asc' ? 'asc' : 'desc';
+        $length = max(1, min((int) $request->input('length', 10), 100));
+
+        $rows = $query->orderBy($order, $direction)->orderByDesc('id')
+            ->offset(max(0, (int) $request->input('start', 0)))
+            ->limit($length)
+            ->get(['id', 'docid', 'nopol', 'username', 'nama', 'attach_stnk', 'attach_idcard', 'attach_bukti_bayar'])
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'docid' => $row->docid,
+                'nopol' => $row->nopol,
+                'username' => $row->username,
+                'nama' => $row->nama,
+                'attach_stnk' => !empty($row->attach_stnk),
+                'attach_idcard' => !empty($row->attach_idcard),
+                'attach_bukti_bayar' => !empty($row->attach_bukti_bayar),
+            ]);
+
+        return response()->json([
+            'draw' => (int) $request->input('draw', 0),
+            'recordsTotal' => $total,
+            'recordsFiltered' => $filtered,
+            'data' => $rows,
+        ]);
+    }
+
+    public function viewParkingAttachment(int $id, string $type)
+    {
+        $columns = ['stnk' => 'attach_stnk', 'idcard' => 'attach_idcard', 'bukti_bayar' => 'attach_bukti_bayar'];
+        abort_unless(isset($columns[$type]), 404);
+        $detail = TrParkingRegistrationDetail::whereNull('deleted_at')->findOrFail($id);
+        $path = $detail->{$columns[$type]};
+        abort_if(empty($path), 404);
+
+        return redirect()->away($this->vplAttachmentBucket()->object($path)->signedUrl(
+            now()->addMinutes(10),
+            ['version' => 'v4']
+        ));
+    }
+
+    public function updateParkingAttachments(Request $request, int $id)
+    {
+        $request->validate([
+            'attach_stnk' => ['nullable', 'file', 'max:10240'],
+            'attach_idcard' => ['nullable', 'file', 'max:10240'],
+            'attach_bukti_bayar' => ['nullable', 'file', 'max:10240'],
+        ]);
+
+        $fields = ['attach_stnk' => 'STNK', 'attach_idcard' => 'IDCARD', 'attach_bukti_bayar' => 'BUKTIBAYAR'];
+        if (!collect(array_keys($fields))->contains(fn ($field) => $request->hasFile($field))) {
+            return response()->json(['message' => 'Pilih minimal satu attachment untuk diperbarui.'], 422);
+        }
+
+        return DB::connection('pgsql5')->transaction(function () use ($request, $id, $fields) {
+            $detail = TrParkingRegistrationDetail::whereNull('deleted_at')->lockForUpdate()->findOrFail($id);
+            $plates = array_values(array_unique(array_filter(array_map(
+                fn ($nopol) => strtoupper(preg_replace('/\s+/', '', trim((string) $nopol))),
+                [$detail->nopol, strtoupper(trim((string) $detail->parking_type)) === 'CHANGENOPOL' ? $detail->nopol_lama : null]
+            ))));
+
+            if (empty($plates) || empty($detail->site_id_parking) || empty($detail->worker_type)) {
+                return response()->json(['message' => 'Data kendaraan pada detail tidak lengkap.'], 422);
+            }
+
+            $query = MsParkingKendaraan::whereNull('deleted_at')
+                ->where('site_id_parking', $detail->site_id_parking)
+                ->where('worker_type', $detail->worker_type)
+                ->whereIn(DB::raw("UPPER(REGEXP_REPLACE(TRIM(nopol), '\\s+', '', 'g'))"), $plates);
+
+            $username = trim((string) $detail->username);
+            $usernameParts = explode('|', $username, 2);
+            $username = trim($usernameParts[0]);
+            if ($username !== '' && !in_array(strtoupper($username), ['PARKING', 'OPRVEHICLES'], true)) {
+                $query->where('username', $username);
+            } elseif (trim((string) $detail->nama) !== '') {
+                $query->where('nama', $detail->nama);
+            } else {
+                return response()->json(['message' => 'Nama atau username kendaraan tidak tersedia.'], 422);
+            }
+
+            $masters = $query->lockForUpdate()->limit(2)->get();
+            if ($masters->count() !== 1) {
+                return response()->json(['message' => $masters->isEmpty()
+                    ? 'Master kendaraan tidak ditemukan. Attachment belum diperbarui.'
+                    : 'Ditemukan lebih dari satu master kendaraan yang cocok. Attachment belum diperbarui.'], 422);
+            }
+
+            $bucket = $this->vplAttachmentBucket();
+            $updates = [];
+            foreach ($fields as $field => $type) {
+                if (!$request->hasFile($field)) {
+                    continue;
+                }
+                $file = $request->file($field);
+                $extension = strtolower((string) $file->getClientOriginalExtension());
+                $extension = preg_replace('/[^a-z0-9]/', '', $extension);
+                $path = 'att-parking-registration/PKR/'.now()->year.'/'.$type.'_'.$detail->id.'_'.Str::random(32).($extension !== '' ? '.'.$extension : '');
+                $stream = fopen($file->getPathname(), 'r');
+                try {
+                    $bucket->upload($stream, [
+                        'name' => $path,
+                        'predefinedAcl' => 'private',
+                        'metadata' => [
+                            'contentType' => $file->getMimeType(),
+                            'metadata' => [
+                                'original-name' => str_replace(['%', '\\', '/'], '', $file->getClientOriginalName()),
+                                'docid' => (string) $detail->docid,
+                                'type' => $type,
+                                'created_by' => (string) $request->user()->username,
+                            ],
+                        ],
+                    ]);
+                } finally {
+                    if (is_resource($stream)) {
+                        fclose($stream);
+                    }
+                }
+                $updates[$field] = $path;
+            }
+
+            $updates['updated_by'] = $request->user()->username;
+            $updates['updated_at'] = now();
+            $detail->update($updates);
+            $masters->first()->update($updates);
+
+            return response()->json(['message' => 'Attachment parking berhasil diperbarui.']);
+        });
     }
 
     public function viewLegacy(int $id)
