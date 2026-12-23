@@ -2529,6 +2529,8 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/events', 'events')->name('events');
             Route::get('/list', 'listing')->name('list');
+            Route::get('/jobs', 'deliveryJobs')->name('jobs');
+            Route::post('/jobs/{id}/complete', 'completeDelivery')->whereNumber('id')->name('jobs.complete');
             Route::get('/assign/list', 'assignList')->name('assign.list');
             Route::get('/assign/users', 'assignUsers')->name('assign.users');
             Route::post('/assign', 'assignMessenger')->name('assign.store');
@@ -4147,6 +4149,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/send-email/pending', [SendApprovalEmailController::class, 'pending'])->name('send-email.pending');
         Route::post('/send-email', [SendApprovalEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.send');
         Route::get('/attachments-master/json', [AttachmentMasterController::class, 'json'])->name('attachments-master.json');
+        Route::get('/attachments-master/parking/json', [AttachmentMasterController::class, 'parkingJson'])->name('attachments-master.parking.json');
+        Route::get('/attachments-master/parking/{id}/{type}/view', [AttachmentMasterController::class, 'viewParkingAttachment'])->where('id', '[0-9]+')->name('attachments-master.parking.view');
+        Route::post('/attachments-master/parking/{id}', [AttachmentMasterController::class, 'updateParkingAttachments'])->where('id', '[0-9]+')->name('attachments-master.parking.update');
         Route::put('/attachments-master/{id}/toggle-status', [AttachmentMasterController::class, 'toggleStatus'])->name('attachments-master.toggle-status');
         Route::get('/attachments-master/legacy/{id}/view', [AttachmentMasterController::class, 'viewLegacy'])->where('id', '[0-9]+')->name('attachments-master.legacy.view');
         Route::delete('/attachments/{id}', [AttachmentMasterController::class, 'delete'])

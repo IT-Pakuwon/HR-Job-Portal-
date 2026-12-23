@@ -15,6 +15,8 @@ use App\Models\StagingIfcaIcStkIssue;
 use App\Models\TrIssuedetail;
 use App\Models\TrSPB;
 use App\Models\TrSPBdetail;
+use App\Models\BusinessUnit;
+use Illuminate\Validation\ValidationException;
 use Vinkla\Hashids\Facades\Hashids;
 use Mail;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -103,6 +105,66 @@ class IssueController extends Controller
                 return back()->withErrors([
                     "Qty Issue untuk item {$src->inventoryid} melebihi sisa open ({$open})."
                 ])->withInput();
+            }
+        }
+
+        // Baca ulang stock dari view inventory, bukan dari input browser.
+        $eligibleDetails = $spbDetails->sortBy('id')->filter(function ($detail) {
+            return (float) ($detail->qty ?? 0)
+                - (float) ($detail->issue_qty ?? 0)
+                - (float) ($detail->spb_completeqty ?? 0)
+                - (float) ($detail->sppb_qty ?? 0) > 0;
+        });
+        $company = strtoupper(trim((string) $spb->cpny_id));
+        $businessUnitId = trim((string) ($eligibleDetails->first(
+            fn ($detail) => trim((string) ($detail->budget_business_unit_id ?? '')) !== ''
+        )->budget_business_unit_id ?? ''));
+        $businessUnit = $businessUnitId !== ''
+            ? BusinessUnit::where('status', 'A')->where('cpny_id', $company)
+                ->where('business_unit_id', $businessUnitId)->first()
+            : null;
+        $integration = strtoupper(trim((string) ($businessUnit->integration_type ?? '')));
+        $siteFilter = $integration === 'SOLOMON'
+            ? trim((string) ($businessUnit->solomon_cpny_id ?? ''))
+            : trim((string) ($businessUnit->ifca_entity_cd ?? ''));
+        if ($integration !== 'SOLOMON' && $integration !== 'IFCA' && $siteFilter === '') {
+            $siteFilter = trim((string) ($businessUnit->solomon_cpny_id ?? ''));
+        }
+        $ifca = $integration === 'IFCA';
+        $stockModels = [
+            'AW' => $ifca ? \App\Models\ViewInventoryAWIfca::class : \App\Models\ViewInventoryAW::class,
+            'EP' => $ifca ? \App\Models\ViewInventoryEPHIfca::class : \App\Models\ViewInventoryEPH::class,
+            'O8' => $ifca ? \App\Models\ViewInventoryO8Ifca::class : \App\Models\ViewInventoryO8::class,
+            'PSA' => $ifca ? \App\Models\ViewInventoryPSAIfca::class : \App\Models\ViewInventoryPSA::class,
+            'GPS' => \App\Models\ViewInventoryGPSIfca::class,
+        ];
+        $stockModel = ($businessUnitId === '' || $businessUnit) ? ($stockModels[$company] ?? null) : null;
+        $selectedInventoryIds = collect($qtyIssueInput)
+            ->filter(fn ($qty) => (float) str_replace(',', '.', (string) $qty) > 0)
+            ->keys()->map(fn ($id) => strtoupper(trim((string) $spbDetails->get((int) $id)->inventoryid)))
+            ->unique()->values()->all();
+        $stockByInventory = collect();
+        if ($stockModel) {
+            foreach (array_chunk($selectedInventoryIds, 1000) as $chunk) {
+                $stockRows = $stockModel::query()
+                    ->selectRaw('UPPER(LTRIM(RTRIM(invtid))) AS invtid_key, stock AS stock_unit')
+                    ->whereIn('invtid', $chunk)
+                    ->where('cpnyid', $company)
+                    ->when($siteFilter !== '', fn ($query) => $query->where('siteid', $siteFilter))
+                    ->get();
+                foreach ($stockRows as $row) {
+                    $stockByInventory->put($row->invtid_key, $row->stock_unit);
+                }
+            }
+        }
+        foreach ($qtyIssueInput as $detailId => $value) {
+            if ((float) str_replace(',', '.', (string) $value) <= 0) continue;
+            $detail = $spbDetails->get((int) $detailId);
+            $inventoryId = strtoupper(trim((string) $detail->inventoryid));
+            if ((float) ($stockByInventory->get($inventoryId) ?? 0) <= 0) {
+                throw ValidationException::withMessages([
+                    "qty_issue.{$detailId}" => "Stock {$inventoryId} tidak tersedia. Item ini tidak bisa di-issue.",
+                ]);
             }
         }
 
