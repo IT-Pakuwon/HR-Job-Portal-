@@ -19,6 +19,7 @@ class AutonbrController extends Controller
         $rows = Autonbr::select([
                 'id',
                 'doctype',
+                'doctype_descr',
                 'year',
                 'month',
                 'number',

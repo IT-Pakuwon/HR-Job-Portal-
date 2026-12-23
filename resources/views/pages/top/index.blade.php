@@ -170,12 +170,12 @@
 
                         <div>
                             <label class="block text-gray-700 dark:text-white">Payment %</label>
-                            <input type="number" step="0.01" min="0" max="100" id="payment_pct"
+                            <input type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" id="payment_pct"
                                 name="payment_pct" class="rounded-lg border px-3 py-2 dark:bg-gray-700" required>
                         </div>
                         <div>
                             <label class="block text-gray-700 dark:text-white">Progress %</label>
-                            <input type="number" step="0.01" min="0" max="100" id="progress_pct"
+                            <input type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" id="progress_pct"
                                 name="progress_pct" class="rounded-lg border px-3 py-2 dark:bg-gray-700">
                         </div>
                         <div>
@@ -603,7 +603,9 @@
                         error: function(xhr) {
                             hideLoading();
                             console.error(xhr.responseText);
-                            alert('Gagal menyimpan TOP Detail');
+                            const response = xhr.responseJSON || {};
+                            const validation = response.errors ? Object.values(response.errors).flat().join('\n') : '';
+                            alert(validation || (xhr.status === 422 ? response.message : '') || 'Gagal menyimpan TOP Detail');
                         }
                     });
                 });

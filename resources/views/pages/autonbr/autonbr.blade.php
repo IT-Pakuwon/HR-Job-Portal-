@@ -21,6 +21,7 @@
                             <th class="w-10 px-4 py-3"></th>
                             <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
                             <th class="px-4 py-3 text-left font-medium">Doctype</th>
+                            <th class="px-4 py-3 text-left font-medium">Description</th>
                             <th class="w-24 px-4 py-3 text-left font-medium">Year</th>
                             <th class="w-24 px-4 py-3 text-left font-medium">Month</th>
                             <th class="w-32 px-4 py-3 text-left font-medium">Number</th>
@@ -189,6 +190,11 @@
                     },
                     {
                         data: 'doctype'
+                    },
+                    {
+                        data: 'doctype_descr',
+                        defaultContent: '',
+                        render: $.fn.dataTable.render.text()
                     },
                     {
                         data: 'year',
