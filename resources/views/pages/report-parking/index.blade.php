@@ -57,9 +57,9 @@
                             <th>Doc ID</th>
                             <th>Date</th>
                             <th>Name</th>
-                            <th>Company</th>
                             <th>Site</th>
                             <th>Department</th>
+                            <th>Type</th>
                             <th>Nopol</th>
                             <th>Jenis Kendaraan</th>
                             <th>Start Date</th>
@@ -96,9 +96,9 @@
                     { data: 'docid' },
                     { data: 'parking_regist_date' },
                     { data: 'nama', defaultContent: '-' },
-                    { data: 'company', orderable: false },
                     { data: 'site', orderable: false },
                     { data: 'department', orderable: false },
+                    { data: 'worker_type_label', orderable: false },
                     { data: 'nopol', defaultContent: '-' },
                     { data: 'jenis_kendaraan', defaultContent: '-' },
                     { data: 'startdate' },

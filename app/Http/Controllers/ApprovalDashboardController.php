@@ -969,6 +969,23 @@ class ApprovalDashboardController extends Controller
             Log::warning('approvalJson DSC fetch failed', ['err' => $e->getMessage()]);
         }
 
+        // TIR (Incident Report Log, Operation Non Teknik): same as DPKR, document table in db_opsys
+        try {
+            $tirDocids = $docids->filter(fn ($id) => str_starts_with($id, 'TIR'))->values();
+            foreach ($tirDocids->chunk(1200) as $chunk) {
+                $rows = DB::connection('pgsql7')->table('tr_incident_report')
+                    ->whereIn('incident_id', $chunk->all())
+                    ->whereNull('deleted_at')
+                    ->select('id', 'incident_date as docdate', 'cpny_id as cpnyid', 'department_opr_id as departementid', 'incident_id as docid', 'created_by as created_user',
+                        DB::raw("'Incident Report ' || department_opr_id || ' - ' || coalesce(incident_place, '') as infohd"))
+                    ->get()
+                    ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/showcreateincidentreport']));
+                $data = $data->concat($rows);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalJson TIR fetch failed', ['err' => $e->getMessage()]);
+        }
+
         // Planning headers live in pgsql5 and are not guaranteed to be in the shared views.
         try {
             $planningDocids = $docids->filter(fn ($id) => preg_match('/^PLN[0-9]+$/', $id))->values();

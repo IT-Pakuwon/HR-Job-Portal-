@@ -53,10 +53,16 @@ class OpNonTeknikHousekeepingController extends Controller
 
     public const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
 
-    /** The report is filled for H-1: yesterday is the default and the latest date a report may have (never D-Day). */
+    /** The report date comes from Master Setup > Daily Rule: default and latest date of a report. */
     private function maxDate(): string
     {
-        return now()->subDay()->toDateString();
+        return \App\Support\DailyReportRule::maxDate('HOUSEKEEPING');
+    }
+
+    /** A Draft with a report date before this is frozen: submit only, no edit. Null = no limit. */
+    private function editDeadline(): ?string
+    {
+        return \App\Support\DailyReportRule::editDeadline('HOUSEKEEPING');
     }
 
     private function db()
@@ -233,7 +239,7 @@ class OpNonTeknikHousekeepingController extends Controller
         return $this->formView(null, null, (string) $request->query('cpny', ''));
     }
 
-    /** Before the Add page opens: which companies already have a live report for H-1 (one report per company + day). */
+    /** Before the Add page opens: which companies already have a live report for today (one report per company + day). */
     public function check()
     {
         $this->authorizeAccess();
@@ -337,6 +343,7 @@ class OpNonTeknikHousekeepingController extends Controller
             'myDepartments' => $this->myDepartments(),
             'companies' => $list,
             'maxDate' => $this->maxDate(),
+            'editDeadline' => $this->editDeadline(),
             'reportId' => $reportId,
         ]);
     }
@@ -534,8 +541,12 @@ class OpNonTeknikHousekeepingController extends Controller
     {
         $this->authorizeAccess();
         [$cpny, $dept, $date] = $this->scope($request);
-        abort_unless($date <= $this->maxDate(), 422, 'The daily report is filled for H-1 (yesterday) or earlier, never for today.');
+        abort_unless($date <= $this->maxDate(), 422, 'A daily report cannot be made for a future date.');
         $submit = $request->input('action') === 'submit';
+        // a Draft older than yesterday is frozen: submit only, no edit. A new report can only be for today.
+        $frozen = $this->editDeadline() !== null && $date < $this->editDeadline();
+        abort_if($frozen && ! $submit, 422, 'This Draft can no longer be edited. You can only submit it as it is.');
+        abort_if($request->boolean('is_new') && $date !== $this->maxDate(), 422, 'A new report can only be made for today.');
 
         $request->validate([
             'manpower' => ['array'], 'manpower.*.position_id' => ['required', 'integer'], 'manpower.*.shift_id' => ['required', 'integer'], 'manpower.*.qty' => ['required', 'integer', 'min:0'],
@@ -577,7 +588,7 @@ class OpNonTeknikHousekeepingController extends Controller
                 abort_unless((str_starts_with($p['path'], self::PHOTO_FOLDER.'/') || str_starts_with($p['path'], 'hk-daily/')) && ! str_contains($p['path'], '..'), 422, 'Invalid photo.');
             }
         }
-        if ($submit) {
+        if ($submit && ! $frozen) {
             $missing = $this->missingForSubmit($request, $cpny, $dept);
             if ($missing !== null) {
                 throw ValidationException::withMessages(['_' => $missing]);
@@ -585,7 +596,7 @@ class OpNonTeknikHousekeepingController extends Controller
         }
 
         $user = Auth::user()->username;
-        [$rid, $docNo] = DB::connection(self::CONN)->transaction(function () use ($request, $cpny, $dept, $date, $user) {
+        [$rid, $docNo] = DB::connection(self::CONN)->transaction(function () use ($request, $cpny, $dept, $date, $user, $frozen) {
             $db = $this->db();
             $existing = $db->table('tr_hk_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date])->whereNotIn('status', ['X', 'R'])->lockForUpdate()->first();
             if ($existing && $request->boolean('is_new')) {
@@ -605,12 +616,19 @@ class OpNonTeknikHousekeepingController extends Controller
                 $docNo = $existing->doc_no;
                 $db->table('tr_hk_daily')->where('id', $rid)->update(['updated_by' => $user, 'updated_at' => now()]);
             } else {
+                if ($frozen) {
+                    throw ValidationException::withMessages(['_' => 'There is no Draft for this date, and a report can no longer be created for it.']);
+                }
                 $docNo = $this->nextDocNo($date);
                 try {
                     $rid = $db->table('tr_hk_daily')->insertGetId(['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()] + (\Illuminate\Support\Facades\Schema::connection(self::CONN)->hasColumn('tr_hk_daily', 'created_department') ? ['created_department' => $this->creatorDepartment($request)] : []));
                 } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
                     throw ValidationException::withMessages(['_' => 'A report for this date was just created by someone else. Open it from the list and edit it.']);
                 }
+            }
+
+            if ($frozen) {
+                return [$rid, $docNo]; // submit as it is: the saved rows stay untouched
             }
 
             foreach (['tr_hk_daily_manpower', 'tr_hk_daily_manpower_note', 'tr_hk_daily_item', 'tr_hk_daily_line'] as $t) {

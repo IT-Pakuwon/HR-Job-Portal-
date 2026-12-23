@@ -10,7 +10,7 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 class ParkingDetailExport implements FromCollection, WithHeadings, ShouldAutoSize
 {
     public const HEADINGS = [
-        'Doc ID', 'Date', 'Name', 'Company', 'Site', 'Department', 'Nopol',
+        'Doc ID', 'Date', 'Name', 'Site', 'Department', 'Type', 'Nopol',
         'Jenis Kendaraan', 'Start Date', 'End Date', 'Parking Type', 'Status',
     ];
 

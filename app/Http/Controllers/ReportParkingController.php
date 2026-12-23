@@ -52,7 +52,7 @@ class ReportParkingController extends Controller
             ->editColumn('parking_regist_date', fn ($r) => $this->date($r->parking_regist_date))
             ->editColumn('startdate', fn ($r) => $this->date($r->startdate))
             ->editColumn('enddate', fn ($r) => $this->date($r->enddate))
-            ->addColumn('company', fn ($r) => $maps['companies'][$r->cpny_id] ?? '-')
+            ->addColumn('worker_type_label', fn ($r) => $maps['workers'][$r->worker_type] ?? $r->worker_type ?? '-')
             ->addColumn('site', fn ($r) => $maps['sites'][$r->site_id] ?? ($r->site_id ?: '-'))
             ->addColumn('department',fn ($r) => $maps['departments'][$r->department_id] ?? '-')
             ->addColumn('parking_type_label', fn ($r) => $maps['types'][$r->parking_type] ?? $r->parking_type ?? '-')
@@ -92,9 +92,9 @@ class ReportParkingController extends Controller
                 $r->docid,
                 $this->date($r->parking_regist_date),
                 $r->nama ?: '-',
-                $maps['companies'][$r->cpny_id] ?? '-',
                 $maps['sites'][$r->site_id] ?? ($r->site_id ?: '-'),
                 $maps['departments'][$r->department_id] ?? '-',
+                $maps['workers'][$r->worker_type] ?? $r->worker_type ?? '-',
                 $r->nopol ?: '-',
                 $r->jenis_kendaraan ?: '-',
                 $this->date($r->startdate),
@@ -122,7 +122,7 @@ class ReportParkingController extends Controller
             })
             ->select([
                 'pr.docid', 'pr.parking_regist_date',
-                'pd.nama', 'pd.cpny_id', 'pd.department_id', 'pd.nopol', 'pd.jenis_kendaraan',
+                'pd.nama', 'pd.worker_type', 'pd.cpny_id', 'pd.department_id', 'pd.nopol', 'pd.jenis_kendaraan',
                 'pd.startdate', 'pd.enddate', 'pd.parking_type', 'pd.status',
                 DB::raw("$siteSql as site_id"),
             ]);
@@ -149,6 +149,7 @@ class ReportParkingController extends Controller
             'companies' => MsCompany::pluck('cpny_name', 'cpny_id'),
             'departments' => MsDepartment::pluck('department_name', 'department_id'),
             'sites' => MsSite::pluck('site_name', 'siteid'),
+            'workers' => MsCategory::where('doctype', 'PKR')->where('type', 'WORKER')->pluck('category_name', 'categoryid'),
             'types' => MsCategory::where('doctype', 'PKR')->where('type', 'TYPE')->pluck('category_name', 'categoryid'),
         ];
     }

@@ -41,10 +41,16 @@ class OpNonTeknikDailyController extends Controller
     /** tr_message.doctype of a Daily Parking report. */
     private const DOCTYPE = 'DPKR';
 
-    /** The report is filled for H-1: yesterday is the default and the latest date a report may have (never D-Day). */
+    /** The report date comes from Master Setup > Daily Rule: default and latest date of a report. */
     private function maxDate(): string
     {
-        return now()->subDay()->toDateString();
+        return \App\Support\DailyReportRule::maxDate('CARPARK');
+    }
+
+    /** A Draft with a report date before this is frozen: submit only, no edit. Null = no limit. */
+    private function editDeadline(): ?string
+    {
+        return \App\Support\DailyReportRule::editDeadline('CARPARK');
     }
 
     /** VPS valet system (BigQuery ifca-pkwjakarta.valet_parking): company => places_id. AW = Gandaria City, EP = Kota Kasablanka (KK), GPS = Pakuwon Mall Bekasi. */
@@ -388,6 +394,7 @@ class OpNonTeknikDailyController extends Controller
             'myDepartments' => $this->myDepartments(),
             'companies' => $list,
             'maxDate' => $this->maxDate(),
+            'editDeadline' => $this->editDeadline(),
             'reportId' => $reportId,
         ]);
     }
@@ -571,8 +578,11 @@ class OpNonTeknikDailyController extends Controller
         $this->authorizeAccess();
         [$cpny, $dept, $date] = $this->scope($request);
         // never D-Day or later; H-1 and earlier days are fine (a cancelled / rejected day can be filled again later)
-        abort_unless($date <= $this->maxDate(), 422, 'The daily report is filled for H-1 (yesterday) or earlier, never for today.');
+        abort_unless($date <= $this->maxDate(), 422, 'The report date cannot be later than '.$this->maxDate().'.');
         $submit = $request->input('action') === 'submit';
+        // a Draft past its edit period is frozen: submit only, no edit
+        $frozen = $this->editDeadline() !== null && $date < $this->editDeadline();
+        abort_if($frozen && ! $submit, 422, 'This Draft can no longer be edited. You can only submit it as it is.');
 
         $request->validate([
             'lot_weekday' => ['nullable', 'integer', 'min:0'],
@@ -614,7 +624,7 @@ class OpNonTeknikDailyController extends Controller
         $keep('values', ['type_id' => $okType]);
         $keep('stat', ['type_id' => $okType, 'bucket' => $okBucket]);
         $keep('equipment', ['equipment_id' => $okEq]);
-        if ($submit) {
+        if ($submit && ! $frozen) {
             $missing = $this->missingForSubmit($request, $cpny, $dept, $date);
             if ($missing !== null) {
                 throw ValidationException::withMessages(['_' => $missing]);
@@ -622,7 +632,7 @@ class OpNonTeknikDailyController extends Controller
         }
 
         $user = Auth::user()->username;
-        [$rid, $docNo] = DB::connection(self::CONN)->transaction(function () use ($request, $cpny, $dept, $date, $user) {
+        [$rid, $docNo] = DB::connection(self::CONN)->transaction(function () use ($request, $cpny, $dept, $date, $user, $frozen) {
             $db = $this->db();
             $lotParts = [];
             foreach (['lot_car', 'lot_motorcycle', 'lot_truck'] as $k) {
@@ -651,8 +661,11 @@ class OpNonTeknikDailyController extends Controller
                 }
                 $rid = $existing->id;
                 $docNo = $existing->doc_no;
-                $db->table('tr_pkr_daily')->where('id', $rid)->update($header + ['updated_by' => $user, 'updated_at' => now()]);
+                $db->table('tr_pkr_daily')->where('id', $rid)->update(($frozen ? [] : $header) + ['updated_by' => $user, 'updated_at' => now()]);
             } else {
+                if ($frozen) {
+                    throw ValidationException::withMessages(['_' => 'There is no Draft for this date, and a report can no longer be created for it.']);
+                }
                 $docNo = $this->nextDocNo($date);
                 try {
                     $rid = $db->table('tr_pkr_daily')->insertGetId($header + ['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()] + (\Illuminate\Support\Facades\Schema::connection(self::CONN)->hasColumn('tr_pkr_daily', 'created_department') ? ['created_department' => $this->creatorDepartment($request)] : []));
@@ -660,6 +673,10 @@ class OpNonTeknikDailyController extends Controller
                     // someone saved the same company + day at the same moment (one report per day)
                     throw ValidationException::withMessages(['_' => 'A report for this date was just created by someone else. Open it from the list and edit it.']);
                 }
+            }
+
+            if ($frozen) {
+                return [$rid, $docNo]; // submit as it is: the saved rows stay untouched
             }
 
             foreach (['tr_pkr_daily_manpower', 'tr_pkr_daily_manpower_note', 'tr_pkr_daily_value', 'tr_pkr_daily_stat', 'tr_pkr_daily_equipment'] as $t) {

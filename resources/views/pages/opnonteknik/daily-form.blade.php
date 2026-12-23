@@ -1,7 +1,7 @@
 <x-app-layout>
     @include('pages.opnonteknik.partials.daily-styles')
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntDailyForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'reportId' => $reportId, 'urlData' => route('opnonteknik.daily.data'), 'urlSave' => route('opnonteknik.daily.save'), 'urlBase' => url('operation-non-teknik/daily'), 'urlEdit' => url('editdaily-parking'), 'urlView' => url('viewdaily-parking')]) }})" x-init="init()">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntDailyForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'editDeadline' => $editDeadline, 'reportId' => $reportId, 'urlData' => route('opnonteknik.daily.data'), 'urlSave' => route('opnonteknik.daily.save'), 'urlBase' => url('operation-non-teknik/daily'), 'urlEdit' => url('editdaily-parking'), 'urlView' => url('viewdaily-parking')]) }})" x-init="init()">
         <div>
             <div class="mb-3 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 {{-- Title row: the document and where it stands --}}
@@ -9,7 +9,7 @@
                     <h1 class="font-mono text-lg font-bold tracking-wide text-gray-900 dark:text-gray-100" x-text="d && d.report ? d.report.doc_no : 'New report'"></h1>
                     <span x-show="d && d.report" class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="d && d.report ? statusClass(d.report.status) : ''" x-text="d && d.report ? d.report.status_name : ''"></span>
                     <span x-show="d && !d.report" class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Not saved yet</span>
-                    <span x-show="date === maxDate" class="rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white" title="This report is create for report H+1">This report is create for report H+1</span>
+                    <span x-show="date === maxDate" class="rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white" title="Default report date">Default date</span>
                     <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="dayType() === 'Weekend' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300'" x-text="dayType() + (holidayName() ? ' · ' + holidayName() : '')"></span>
                     <span class="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600" x-show="dirty"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Unsaved changes</span>
                 </div>
@@ -33,8 +33,8 @@
                     </div>
                     <div class="sm:border-l sm:border-gray-100 sm:px-5 dark:sm:border-white/[0.06]">
                         <div class="mb-1 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400"><i class="fa-regular fa-calendar text-[0.625rem]"></i> Report date</div>
-                        {{-- the report date is fixed (H-1 for a new report) and cannot be changed --}}
-                        <div class="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100" title="The report date is fixed to H-1">
+                        {{-- the report date is fixed (set in Master Setup > Daily Rule) and cannot be changed --}}
+                        <div class="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100" title="The report date is fixed">
                             <span x-text="dateLabel()"></span><i class="fa-solid fa-lock text-[0.625rem] text-gray-400"></i>
                         </div>
                     </div>
@@ -44,7 +44,7 @@
                     </div>
                 </div>
                 {{-- where the Valet Reguler figures come from --}}
-                <div x-show="d && d.vps && !d.vps.error && !readonly" class="flex items-center gap-2 border-t border-blue-100 bg-blue-50/60 px-5 py-2 text-xs text-blue-800 dark:border-white/[0.06] dark:bg-blue-500/10 dark:text-blue-200">
+                <div x-show="d && d.vps && !d.vps.error && !frozen" class="flex items-center gap-2 border-t border-blue-100 bg-blue-50/60 px-5 py-2 text-xs text-blue-800 dark:border-white/[0.06] dark:bg-blue-500/10 dark:text-blue-200">
                     <i class="fa-solid fa-circle-info text-[0.6875rem]"></i>
                     <span>Valet Reguler is pulled from VPS: vehicles checked in and the amount paid on this date. Correct them if they differ.</span>
                 </div>
@@ -52,13 +52,14 @@
 
             <p x-show="!companies.length" class="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">None of your companies has master data yet. Ask the admin to set it up in Master Setup.</p>
             <p x-show="d && d.vps && d.vps.error" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">The VPS valet figures could not be loaded right now. Type the Valet Reguler values, or reload the page to try again.</p>
-            <p x-show="!readonly && d && d.report && d.report.note && d.report.status === 'D'" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"><b>Sent back for revision</b> by <span x-text="d.report.note && d.report.note.by"></span>: <span x-text="d.report.note && d.report.note.text"></span></p>
+            <p x-show="!frozen && d && d.report && d.report.note && d.report.status === 'D'" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"><b>Sent back for revision</b> by <span x-text="d.report.note && d.report.note.by"></span>: <span x-text="d.report.note && d.report.note.text"></span></p>
             <div x-show="alreadyExists" class="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <span>A report for this company and date already exists (<b class="font-mono" x-text="d && d.report ? d.report.doc_no : ''"></b>, <span x-text="d && d.report ? d.report.status_name : ''"></span>). Only one report per day: <span x-text="existingIsDraft() ? 'continue editing the Draft.' : 'open it to view.'"></span></span>
                 <a :href="existingUrl()" class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700" x-text="existingIsDraft() ? 'Edit the Draft' : 'Open the report'"></a>
             </div>
             <p x-show="readonly && d && !alreadyExists" class="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm text-gray-600" x-text="lockedNote()"></p>
+            <p x-show="submitOnly" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">This Draft can no longer be edited. You can only submit it as it is.</p>
             <p x-show="errors" class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700" x-text="errors"></p>
             <p x-show="loading" class="p-6 text-center text-sm text-gray-400">Loading...</p>
 
@@ -79,13 +80,13 @@
                     </template>
                 </div>
             </div>
-            <div x-show="d && !loading && !readonly && step < steps.length - 1 && stepMissing(step) > 0" class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 dark:border-white/10 dark:bg-[#0f172a] dark:text-gray-300">
+            <div x-show="d && !loading && !frozen && step < steps.length - 1 && stepMissing(step) > 0" class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 dark:border-white/10 dark:bg-[#0f172a] dark:text-gray-300">
                 <span><b class="tabular-nums" x-text="stepMissing(step)"></b> empty box<span x-show="stepMissing(step) !== 1">es</span> in this step<span x-show="existingMissing(step) > 0"> (<span x-text="existingMissing(step)"></span> Contract to type)</span>.</span>
                 <button type="button" x-show="zeroFillable(step) > 0" @click="fillZeros(step)" class="ml-auto inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-200 dark:bg-white/10 dark:text-gray-200"><i class="fa-solid fa-fill-drip text-[0.625rem]"></i>Fill the empty boxes with min. 0</button>
             </div>
             <p x-show="stepError && stepMissing(step) > 0" class="mb-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"><i class="fa-solid fa-circle-exclamation mt-0.5"></i><span x-text="stepError"></span></p>
             <template x-if="d && !loading">
-                <fieldset :disabled="readonly" class="m-0 min-w-0 space-y-3 border-0 p-0">
+                <fieldset :disabled="frozen" class="m-0 min-w-0 space-y-3 border-0 p-0">
 
                     {{-- 1. Man Power --}}
                     <section x-show="step === 0" class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
@@ -206,7 +207,7 @@
                                                             <span x-show="it.is_auto" class="ml-1.5 rounded bg-gray-100 px-1.5 py-0.5 align-middle text-[0.625rem] font-semibold uppercase text-gray-500 dark:bg-white/10">auto</span>
                                                             <span x-show="it.vps && it.auto_value !== null" class="ml-2 text-xs text-gray-400">
                                                                 <span x-text="'VPS ' + fmt(it.auto_value, blk.key)"></span>
-                                                                <button type="button" x-show="differs(it) && !readonly" @click="useVps(it)" class="ml-1 font-medium text-blue-600 hover:underline">use VPS</button>
+                                                                <button type="button" x-show="differs(it) && !frozen" @click="useVps(it)" class="ml-1 font-medium text-blue-600 hover:underline">use VPS</button>
                                                             </span>
                                                         </td>
                                                         <td class="dd-num">
@@ -390,7 +391,7 @@
                             <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-users"></i></span>
                             <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Man Power</h3>
                             <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="d.manpower.map(g => g.emp_type + ' ' + sumGroup(g)).join(' · ') + ' · Total ' + people()"></span>
-                            <button type="button" @click.stop.prevent="goStep(0)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <button type="button" @click.stop.prevent="goStep(0)" x-show="!frozen" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
@@ -405,7 +406,7 @@
                             <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-car"></i></span>
                             <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Quantity & Income</h3>
                             <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="grandSum(d.qty) + ' qty · ' + fmt(grandSum(d.income), 'income')"></span>
-                            <button type="button" @click.stop.prevent="goStep(1)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <button type="button" @click.stop.prevent="goStep(1)" x-show="!frozen" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
@@ -421,7 +422,7 @@
                             <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-clock"></i></span>
                             <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Statistik Lama Parkir & Total Lot</h3>
                             <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="'Total lot ' + lotTotal()"></span>
-                            <button type="button" @click.stop.prevent="goStep(2)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <button type="button" @click.stop.prevent="goStep(2)" x-show="!frozen" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
@@ -436,7 +437,7 @@
                             <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid fa-screwdriver-wrench"></i></span>
                             <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Parking Equipment</h3>
                             <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="d.equipment.length + ' items · ' + eqSum('rusak') + ' rusak'"></span>
-                            <button type="button" @click.stop.prevent="goStep(3)" x-show="!readonly" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                            <button type="button" @click.stop.prevent="goStep(3)" x-show="!frozen" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
@@ -445,7 +446,7 @@
                         </div>
                     </details>
                 </div>
-                <div class="border-t border-gray-100 px-5 py-3 dark:border-white/[0.06]" x-show="!readonly && reviewWarnings() > 0">
+                <div class="border-t border-gray-100 px-5 py-3 dark:border-white/[0.06]" x-show="!frozen && reviewWarnings() > 0">
                     
                     <p class="text-xs text-amber-700">The points above are warnings only; you can still submit if the figures are correct.</p>
                 </div>
@@ -480,7 +481,7 @@
                                 class="inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:hover:bg-red-500/10">
                                 <i class="fa-solid fa-ban mr-2 text-xs"></i>Cancel report
                             </button>
-                            <button type="button" @click="save('draft')" x-show="!readonly" :disabled="saving || !d"
+                            <button type="button" @click="save('draft')" x-show="!frozen" :disabled="saving || !d"
                                 class="inline-flex h-10 items-center rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-white/10">
                                 <i class="fa-regular fa-floppy-disk mr-2 text-xs"></i><span x-text="saving ? 'Saving...' : 'Save Draft'"></span>
                             </button>
@@ -515,7 +516,7 @@
             return {
                 blank, num,
                 reportId: cfg.reportId,     // set on the edit page, empty on the create page
-                departments: cfg.departments, myDepartments: cfg.myDepartments, createdDept: Object.keys(cfg.myDepartments || {})[0] || '', companies: cfg.companies, maxDate: cfg.maxDate,
+                departments: cfg.departments, myDepartments: cfg.myDepartments, createdDept: Object.keys(cfg.myDepartments || {})[0] || '', companies: cfg.companies, maxDate: cfg.maxDate, editDeadline: cfg.editDeadline,
                 dept: Object.keys(cfg.departments)[0], cpny: '', date: cfg.maxDate,
                 statTab: '',    // Casual / Pass tab of Statistik Lama Parkir
                 last: null, d: null, loading: false, saving: false, dirty: false, errors: '',
@@ -551,6 +552,8 @@
                 get alreadyExists() { return !!(!this.reportId && this.d && this.d.report); },
                 existingIsDraft() { return !!(this.d && this.d.report && this.d.report.status === 'D'); },
                 existingUrl() { const r = this.d && this.d.report; return r ? (r.status === 'D' ? cfg.urlEdit : cfg.urlView) + '/' + r.eid : '#'; },
+                get submitOnly() { return !!(!this.alreadyExists && this.d && this.d.report && this.d.report.status === 'D' && this.editDeadline && this.date < this.editDeadline); },
+                get frozen() { return this.readonly || this.submitOnly; },
                 get readonly() { return this.alreadyExists || !(this.d && this.date <= this.maxDate && (!this.d.report || this.d.report.status === 'D')); },
                 get canCancel() { return !!(this.d && this.d.report && ['D', 'P'].includes(this.d.report.status)); },
                 statusClass(st) { return { C: 'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
@@ -723,7 +726,7 @@
                 miss(i, v) { return !!this.tried[i] && blank(v); },
                 /** First step (before `upTo`) that is not completely filled, or -1. A submitted / cancelled report is only viewed, so nothing blocks it. */
                 firstIncomplete(upTo) {
-                    if (this.readonly) return -1;
+                    if (this.frozen) return -1;
                     for (let i = 0; i < upTo; i++) if (this.stepMissing(i) > 0) return i;
                     return -1;
                 },

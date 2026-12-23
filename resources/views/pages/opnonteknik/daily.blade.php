@@ -71,7 +71,7 @@
                     });
                     this.loadList();
                 },
-                /** Add: one report per company and day, so a company that already has H-1's report is stopped here with a pop up, before the form opens. */
+                /** Add: one report per company and day, so a company that already has a report for the day is stopped here with a pop up, before the form opens. */
                 async addNew() {
                     let j = null;
                     try { const res = await fetch(cfg.urlCheck, { headers }); if (res.ok) j = await res.json(); } catch (e) { /* the form still checks on save */ }

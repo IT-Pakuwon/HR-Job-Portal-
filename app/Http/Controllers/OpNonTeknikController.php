@@ -74,6 +74,13 @@ class OpNonTeknikController extends Controller
                     ['name' => 'department_id', 'label' => 'Department', 'type' => 'select', 'required' => true, 'source' => 'department'],
                     ['name' => 'category_name', 'label' => 'Category', 'type' => 'text', 'required' => true, 'max' => 100, 'unique_with' => ['cpny_id', 'department_id']],
                 ]],
+            'rule' => ['label' => 'Daily Rule', 'icon' => 'fa-calendar-check', 'table' => 'ms_department_daily_rule', 'no_company' => true,
+                'hint' => 'Daily Parking / Housekeeping / Security: which date a report is made for and how long a Draft can still be edited. Report date = today minus "Days back" (0 = the same day, 1 = H-1). "Edit until" = days after the report date a Draft can still be edited; after that it can only be submitted as it is. Leave it empty for no limit. Applies to every company.',
+                'fields' => [
+                    ['name' => 'department_id', 'label' => 'Department', 'type' => 'select', 'required' => true, 'source' => 'department', 'unique_plain' => true],
+                    ['name' => 'days_back', 'label' => 'Days back (0 = same day, 1 = H-1)', 'type' => 'int', 'required' => true],
+                    ['name' => 'edit_days', 'label' => 'Edit until (days after report date, empty = no limit)', 'type' => 'int'],
+                ]],
             'equipment' => ['label' => 'Equipment', 'icon' => 'fa-toolbox', 'table' => 'ms_pk_equipment',
                 'hint' => 'Items of Parking Equipment.',
                 'fields' => [
@@ -116,9 +123,9 @@ class OpNonTeknikController extends Controller
     {
         $this->authorizeAccess();
         $def = $this->def($key);
-        $cpny = $this->companyOrNull($request);
+        $cpny = ! empty($def['no_company']) ? null : $this->companyOrNull($request);
 
-        $rows = $this->scoped($def, $cpny)->orderBy('cpny_id')->orderBy('sort_no')->orderBy('id')->get();
+        $rows = $this->scoped($def, $cpny)->when(empty($def['no_company']), fn ($q) => $q->orderBy('cpny_id'))->orderBy('sort_no')->orderBy('id')->get();
         if ($def['table'] === 'ms_parking_type') {
             $rows = $this->inTreeOrder($rows);
             $byId = $rows->keyBy('id');
@@ -148,7 +155,7 @@ class OpNonTeknikController extends Controller
     {
         $this->authorizeAccess();
         $def = $this->def($key);
-        $cpny = $this->company($request);
+        $cpny = ! empty($def['no_company']) ? null : $this->company($request);
         $data = $request->validate($this->rules($def, null, $cpny));
         $this->checkParent($def, $data);
 
@@ -167,7 +174,7 @@ class OpNonTeknikController extends Controller
     {
         $this->authorizeAccess();
         $def = $this->def($key);
-        $cpny = $this->company($request);
+        $cpny = ! empty($def['no_company']) ? null : $this->company($request);
         abort_unless(DB::connection(self::CONN)->table($def['table'])->where('id', $id)->exists(), 404);
         $data = $request->validate($this->rules($def, $id, $cpny));
         $this->checkParent($def, $data, $id);
@@ -235,6 +242,9 @@ class OpNonTeknikController extends Controller
                         $q->where($k, request()->input($k));
                     }
                 });
+            }
+            if (! empty($f['unique_plain'])) {
+                $r[] = Rule::unique(self::CONN.'.'.$def['table'], $f['name'])->ignore($id);
             }
             if (! empty($f['unique'])) {
                 $r[] = Rule::unique(self::CONN.'.'.$def['table'], $f['name'])->ignore($id)->where(fn ($q) => $q->where('cpny_id', $cpny));
