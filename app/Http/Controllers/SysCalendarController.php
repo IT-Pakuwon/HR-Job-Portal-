@@ -59,7 +59,7 @@ class SysCalendarController extends Controller
         $request->validate([
             'date_calendar'       => 'required|date',
             'date_calendar_descr' => 'required|string|max:255',
-            'date_calendar_type'  => 'required|in:CUTI_BERSAMA,LIBUR_NASIONAL',
+            'date_calendar_type'  => 'required|in:CUTI_BERSAMA,LIBUR_NASIONAL,LIBUR_VENDOR',
         ]);
 
         DB::beginTransaction();
@@ -116,7 +116,7 @@ class SysCalendarController extends Controller
         $request->validate([
             'date_calendar'       => 'required|date',
             'date_calendar_descr' => 'required|string|max:255',
-            'date_calendar_type'  => 'required|in:CUTI_BERSAMA,LIBUR_NASIONAL',
+            'date_calendar_type'  => 'required|in:CUTI_BERSAMA,LIBUR_NASIONAL,LIBUR_VENDOR',
         ]);
 
         DB::beginTransaction();

@@ -95,7 +95,12 @@
             </tr>
         </thead>
         <tbody>
+            @php $lastGrp = null; @endphp
             @foreach ($g['positions'] as $p)
+                @if (($p['group'] ?? '') !== '' && $p['group'] !== $lastGrp)
+                    <tr><td class="l" colspan="{{ count($g['shifts']) + ($out ? 5 : 3) }}"><b>{{ $p['group'] }}</b></td></tr>
+                @endif
+                @php $lastGrp = $p['group'] ?? ''; @endphp
                 @php
                     $act = collect($p['values'])->sum(fn ($v) => $num($v));
                     $has = $p['existing'] !== '' && $p['existing'] !== null;

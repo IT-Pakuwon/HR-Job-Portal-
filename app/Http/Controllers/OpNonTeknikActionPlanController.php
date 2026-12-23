@@ -55,12 +55,12 @@ class OpNonTeknikActionPlanController extends Controller
             ->orderBy('department_name')->pluck('department_name', 'department_opr_id')->all();
     }
 
-    /** OMACCESS and admin look at every operation department; everyone else only at their own. */
+    /** OMACCESS, GMACCESS, DIRECTORACCESS and admin look at every operation department (inside their companies); everyone else only at their own. */
     private function seesAllDepartments(): bool
     {
         $u = Auth::user();
 
-        return (bool) ($u && ($u->isAdmin() || $u->hasFullDataScope() || $u->hasRole('OMACCESS')));
+        return (bool) ($u && ($u->isAdmin() || $u->hasFullDataScope() || $u->hasRole('OMACCESS') || $u->hasRole('GMACCESS') || $u->hasRole('DIRECTORACCESS')));
     }
 
     /** The operation departments the user belongs to: his IAM department(s) (users.department_id, comma separated) mapped through ms_department.department_opr_id, upper case. */
@@ -82,7 +82,7 @@ class OpNonTeknikActionPlanController extends Controller
         return $this->seesAllDepartments() ? $mine + $ops : $mine;
     }
 
-    /** Departments the user may change: admin all of them; the operation roles only their own department; OMACCESS only looks. */
+    /** Departments the user may change: admin all of them; only OPRNONTEKACCESS, and only its own department; the viewer roles only look. */
     private function editableDepartments(): array
     {
         $u = Auth::user();
@@ -92,7 +92,7 @@ class OpNonTeknikActionPlanController extends Controller
         if ($u->isAdmin()) {
             return array_keys($this->departments());
         }
-        if (! ($u->hasRole('USERACCESS') || $u->hasRole('OPRNONTEKACCESS'))) {
+        if (! $u->hasRole('OPRNONTEKACCESS')) {
             return [];
         }
         $own = $this->ownDepartmentIds();
@@ -149,11 +149,41 @@ class OpNonTeknikActionPlanController extends Controller
         ]);
     }
 
+    /** The Description of an update / done is rich text: keep simple formatting only, drop every other tag and attribute, and insist on some real text. */
+    private function richRemark(string $html): string
+    {
+        $html = trim($html);
+        if ($html !== '' && ! preg_match('/<\/?[a-z][^>]*>/i', $html)) {
+            $html = '<p>'.str_replace("\n", '</p><p>', e($html)).'</p>';
+        }
+        $html = strip_tags($html, '<p><br><strong><b><em><i><u><s><ol><ul><li><a>');
+        $html = preg_replace_callback('/<(\/?)([a-z0-9]+)([^>]*)>/i', function ($m) {
+            if ($m[1] === '/') {
+                return '</'.strtolower($m[2]).'>';
+            }
+            $tag = strtolower($m[2]);
+            $attrs = '';
+            if ($tag === 'a' && preg_match('/href\s*=\s*"((?:https?:|mailto:)[^"]*)"/i', $m[3], $h)) {
+                $attrs = ' href="'.e(html_entity_decode($h[1])).'" target="_blank" rel="noopener noreferrer"';
+            }
+            if ($tag === 'li' && preg_match('/data-list\s*=\s*"(bullet|ordered)"/i', $m[3], $d)) {
+                $attrs = ' data-list="'.strtolower($d[1]).'"';
+            }
+
+            return '<'.$tag.$attrs.'>';
+        }, $html);
+        $text = trim(html_entity_decode(strip_tags(str_replace(['<br>', '</p>', '</li>'], ' ', $html)), ENT_QUOTES | ENT_HTML5));
+        abort_if($text === '', 422, 'Please write a description.');
+        abort_if(mb_strlen($text) > 2000, 422, 'The description is too long (at most 2000 characters).');
+
+        return $html;
+    }
+
     /** Validation rules for an update / done: a description and at least one file, 5 MB each. */
     private function evidenceRules(): array
     {
         return [
-            'remark' => 'required|string|max:1000',
+            'remark' => 'required|string|max:8000',
             'files' => 'required|array|min:1|max:'.self::FILES_PER_UPDATE,
             'files.*' => 'file|max:'.self::FILE_MAX_KB,
         ];
@@ -469,14 +499,29 @@ class OpNonTeknikActionPlanController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $item = $this->itemForEdit($id);
-        $v = $request->validate(['name' => 'required|string|max:250', 'pic' => 'nullable|string|max:100']);
+        $v = $request->validate([
+            'name' => 'required|string|max:250', 'pic' => 'nullable|string|max:100',
+            'plan_dates' => 'nullable|array|max:60', 'plan_dates.*' => 'date_format:Y-m-d',
+        ]);
         // keeping the PIC the item already has is always fine (the person may have moved since); a new one must come from the list
         if (strcasecmp((string) ($v['pic'] ?? ''), (string) $item->pic) !== 0) {
             $this->assertPic($v['pic'] ?? null, $item->cpny_id, $item->department_id);
         }
-        $this->db()->table('tr_action_plan')->where('id', $id)->update([
-            'name' => trim($v['name']), 'pic' => $v['pic'] ?? null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
-        ]);
+        // more planned dates can be added here (an activity imported without a date, or one that needs extra dates); dates it already has are skipped
+        $newDates = collect($v['plan_dates'] ?? [])->filter()->unique()->sort()->values();
+        if ($newDates->isNotEmpty()) {
+            abort_if($this->hasChildren($id), 422, 'Only an item without sub items has dates.');
+            $newDates->each(fn ($d) => $this->inYear($d, (int) $item->plan_year));
+        }
+        $this->db()->transaction(function () use ($id, $v, $newDates) {
+            $this->db()->table('tr_action_plan')->where('id', $id)->update([
+                'name' => trim($v['name']), 'pic' => $v['pic'] ?? null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+            ]);
+            $have = $this->db()->table('tr_action_plan_date')->where('plan_id', $id)->where('status', '!=', 'X')->pluck('plan_date')->map(fn ($d) => substr((string) $d, 0, 10))->all();
+            foreach ($newDates->diff($have) as $d) {
+                $this->insertDate($id, $d);
+            }
+        });
 
         return response()->json(['success' => true]);
     }
@@ -534,6 +579,7 @@ class OpNonTeknikActionPlanController extends Controller
         $v = $request->validate(['done_date' => 'required|date_format:Y-m-d'] + $this->evidenceRules(), $this->evidenceMessages());
         abort_if($occ->status === 'D', 422, 'This date is already done.');
         abort_if($v['done_date'] > now()->toDateString(), 422, 'The done date cannot be in the future.');
+        $v['remark'] = $this->richRemark($v['remark']);
 
         $files = $this->uploadFiles($request);
         try {
@@ -557,12 +603,13 @@ class OpNonTeknikActionPlanController extends Controller
         [$occ, $item] = $this->dateForEdit($did);
         $request->validate($this->evidenceRules(), $this->evidenceMessages());
         abort_if($occ->status === 'D', 422, 'This date is already done.');
+        $remark = $this->richRemark((string) $request->input('remark'));
 
         $files = $this->uploadFiles($request);
         try {
-            $this->db()->transaction(function () use ($did, $occ, $item, $request, $files) {
+            $this->db()->transaction(function () use ($did, $occ, $item, $remark, $files) {
                 $this->db()->table('tr_action_plan_date')->where('id', $did)->update(['updated_by' => Auth::user()->username, 'updated_at' => now()]);
-                $this->log((int) $item->id, 'UPDATE', $occ->plan_date, null, trim((string) $request->input('remark')), $files, $did);
+                $this->log((int) $item->id, 'UPDATE', $occ->plan_date, null, $remark, $files, $did);
             });
         } catch (\Throwable $e) {
             $this->deleteUploaded($files);
@@ -636,6 +683,78 @@ class OpNonTeknikActionPlanController extends Controller
         return response()->json(['success' => true, 'cancelled' => count($ids)]);
     }
 
+    /** Move an item one place up or down among the items under the same parent. */
+    public function reorder(Request $request, int $id): JsonResponse
+    {
+        $v = $request->validate(['direction' => 'required|in:up,down']);
+        $item = $this->itemForEdit($id);
+
+        $this->db()->transaction(function () use ($item, $v) {
+            $ids = $this->db()->table('tr_action_plan')
+                ->where(['cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year])->where('status', '!=', 'X')
+                ->when($item->parent_id, fn ($q) => $q->where('parent_id', $item->parent_id), fn ($q) => $q->whereNull('parent_id'))
+                ->orderBy('seq_no')->orderBy('id')->lockForUpdate()->pluck('id')->map(fn ($x) => (int) $x)->all();
+            $i = array_search((int) $item->id, $ids, true);
+            $j = $v['direction'] === 'up' ? $i - 1 : $i + 1;
+            abort_if($i === false || $j < 0 || $j >= count($ids), 422, 'It is already the '.($v['direction'] === 'up' ? 'first' : 'last').' one.');
+            [$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];
+            foreach ($ids as $n => $pid) {
+                $this->db()->table('tr_action_plan')->where('id', $pid)->update(['seq_no' => $n + 1]);
+            }
+            $this->log((int) $item->id, 'REORDER', null, null, 'Moved '.$v['direction'].'.');
+        });
+
+        return response()->json(['success' => true]);
+    }
+
+    /** Move an item (with everything under it) under another parent, or to the top level (parent_id empty). It goes last there. */
+    public function move(Request $request, int $id): JsonResponse
+    {
+        $v = $request->validate(['parent_id' => 'nullable|integer']);
+        $item = $this->itemForEdit($id);
+        $newId = $v['parent_id'] ?? null;
+        abort_if((int) ($newId ?? 0) === (int) ($item->parent_id ?? 0), 422, 'It is already there.');
+
+        $this->db()->transaction(function () use ($item, $newId) {
+            $all = $this->db()->table('tr_action_plan')->where(['cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year])
+                ->where('status', '!=', 'X')->get()->keyBy('id');
+            $kids = $all->groupBy('parent_id');
+            $sub = [(int) $item->id];
+            for ($i = 0; $i < count($sub); $i++) {
+                foreach ($kids->get($sub[$i], collect()) as $k) {
+                    $sub[] = (int) $k->id;
+                }
+            }
+            $height = function (int $n) use (&$height, $kids) {
+                return 1 + $kids->get($n, collect())->map(fn ($k) => $height((int) $k->id))->max();
+            };
+
+            $target = 'Top level';
+            if ($newId) {
+                $parent = $this->db()->table('tr_action_plan')->where('id', $newId)->lockForUpdate()->first();
+                abort_unless($parent && $all->has($newId), 422, 'The new parent was not found.');
+                abort_if(in_array((int) $newId, $sub, true), 422, 'An item cannot be moved under itself.');
+                abort_if($this->depthOf((int) $newId) + $height((int) $item->id) > self::MAX_DEPTH, 422, 'The plan can be at most '.self::MAX_DEPTH.' levels deep.');
+                if (! $this->hasChildren((int) $newId)) {
+                    $own = $this->db()->table('tr_action_plan_date')->where('plan_id', $newId)->where('status', '!=', 'X');
+                    abort_if((clone $own)->where('status', 'D')->exists(), 422, 'That activity already has completed dates, so it cannot get sub items.');
+                    if ((clone $own)->exists()) {
+                        // the first child turns a scheduled leaf into a parent: its open dates are dropped (same as adding a sub item)
+                        $this->db()->table('tr_action_plan_date')->where('plan_id', $newId)->where('status', 'O')->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+                        $this->log((int) $newId, 'PARENT', null, null, 'Became a parent item; its dates were removed, the schedule moves to its children.');
+                    }
+                }
+                $target = $parent->name;
+            }
+            $from = $item->parent_id && $all->has($item->parent_id) ? $all[$item->parent_id]->name : 'Top level';
+            $seq = 1 + (int) $this->db()->table('tr_action_plan')->where(['cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year])
+                ->where('status', '!=', 'X')->when($newId, fn ($q) => $q->where('parent_id', $newId), fn ($q) => $q->whereNull('parent_id'))->max('seq_no');
+            $this->db()->table('tr_action_plan')->where('id', $item->id)->update(['parent_id' => $newId, 'seq_no' => $seq, 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+            $this->log((int) $item->id, 'MOVE', null, null, 'From: '.mb_substr($from, 0, 120).' / To: '.mb_substr($target, 0, 120));
+        });
+
+        return response()->json(['success' => true]);
+    }
     public function history(int $id): JsonResponse
     {
         abort_unless(Auth::check(), 403);

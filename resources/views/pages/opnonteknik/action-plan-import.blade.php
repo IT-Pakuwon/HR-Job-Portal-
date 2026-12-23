@@ -84,13 +84,13 @@
                 <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-3.5 dark:border-white/[0.06] lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <p class="text-sm font-semibold text-gray-800 dark:text-gray-100"><span class="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[0.6875rem] text-white">3</span>Review before importing</p>
-                        <div class="mt-1.5 flex flex-wrap gap-1.5 text-xs">
-                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700" x-text="summary.rows + ' rows'"></span>
-                            <span class="rounded-full bg-cyan-100 px-2.5 py-0.5 font-medium text-cyan-800" x-text="summary.new + ' new'"></span>
-                            <span x-show="summary.update" class="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800" x-text="summary.update + ' updated'"></span>
-                            <span x-show="summary.exists" class="rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600" x-text="summary.exists + ' already in the plan'"></span>
-                            <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-medium text-green-800" x-text="summary.dates + ' dates to add'"></span>
-                            <span x-show="summary.errors" class="rounded-full bg-red-100 px-2.5 py-0.5 font-semibold text-red-700" x-text="summary.errors + ' with errors'"></span>
+                        <div class="mt-2 flex flex-wrap gap-2 text-[0.8125rem]">
+                            <span class="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700" x-text="summary.rows + ' rows'"></span>
+                            <span class="rounded-full bg-cyan-100 px-3 py-1 font-medium text-cyan-800" x-text="summary.new + ' new'"></span>
+                            <span x-show="summary.update" class="rounded-full bg-amber-100 px-3 py-1 font-medium text-amber-800" x-text="summary.update + ' updated'"></span>
+                            <span x-show="summary.exists" class="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-600" x-text="summary.exists + ' already in the plan'"></span>
+                            <span class="rounded-full bg-green-100 px-3 py-1 font-medium text-green-800" x-text="summary.dates + ' dates to add'"></span>
+                            <span x-show="summary.errors" class="rounded-full bg-red-100 px-3 py-1 font-semibold text-red-700" x-text="summary.errors + ' with errors'"></span>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -105,41 +105,41 @@
                 <p x-show="summary.errors" class="border-b border-red-100 bg-red-50 px-5 py-2 text-xs text-red-700">Fix the rows marked in red: correct a date with "Edit dates", or change the Excel file and upload it again. Nothing can be imported while there are errors.</p>
                 <p x-show="!summary.errors && !(summary.new || summary.update)" class="border-b border-gray-100 bg-gray-50 px-5 py-2 text-xs text-gray-600">Everything in this file is already in the plan, so there is nothing to import.</p>
 
-                <div class="grid items-start gap-4 p-4 lg:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]">
+                <div class="grid items-start gap-4 p-4 lg:grid-cols-[minmax(360px,480px)_minmax(0,1fr)]">
                     {{-- Plan --}}
                     <aside class="rounded-lg border border-gray-200 dark:border-white/10">
-                        <div class="flex items-center justify-between border-b border-gray-100 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.04]">
+                        <div class="flex items-center justify-between border-b border-gray-100 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.04]">
                             <span>Action plan in the file</span>
                             <button type="button" x-show="focus" @click="focus = null" class="font-medium text-blue-600 hover:underline">Show all</button>
                         </div>
-                        <ul class="max-h-[70vh] divide-y divide-gray-100 overflow-y-auto dark:divide-white/5">
+                        <ul class="max-h-[78vh] divide-y divide-gray-100 overflow-y-auto dark:divide-white/5">
                             <template x-for="r in rows" :key="r.line + '|' + r.no">
-                                <li class="py-2 pr-2 text-sm" :class="[focus === r.no ? 'bg-blue-50 dark:bg-blue-500/10' : '', r.status === 'error' ? 'bg-red-50/60' : '']" :style="'padding-left:' + (8 + (r.depth - 1) * 16) + 'px'">
+                                <li class="py-3 pr-3 text-[0.9375rem] leading-snug" :class="[focus === r.no ? 'bg-blue-50 dark:bg-blue-500/10' : '', r.status === 'error' ? 'bg-red-50/60' : '']" :style="'padding-left:' + (12 + (r.depth - 1) * 18) + 'px'">
                                     <button type="button" @click="setFocus(r)" class="block w-full whitespace-normal text-left">
                                         <span class="flex items-start gap-2">
                                             <span class="min-w-0 grow break-words">
                                                 <span :class="r.leaf ? 'text-gray-700 dark:text-gray-300' : 'font-semibold text-gray-800 dark:text-gray-100'"><span class="mr-1 text-gray-400" x-text="r.no"></span><span x-text="r.name || '(no name)'"></span></span>
-                                                <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
+                                                <span class="mt-1 flex flex-wrap items-center gap-x-2.5 text-[0.8125rem] text-gray-500">
                                                     <span x-show="r.pic_name" x-text="r.pic_name"></span>
                                                     <span x-show="r.leaf" x-text="r.dates.length ? r.dates.length + (r.dates.length > 1 ? ' dates' : ' date') : 'no date'"></span>
                                                     <span x-show="edits[r.no]" class="font-medium text-amber-600">edited</span>
                                                 </span>
                                             </span>
-                                            <span class="shrink-0 rounded px-1.5 py-px text-[0.6875rem] font-medium" :class="statusCls(r.status)" x-text="statusText(r.status)"></span>
+                                            <span class="shrink-0 rounded-md px-2 py-0.5 text-xs font-medium" :class="statusCls(r.status)" x-text="statusText(r.status)"></span>
                                         </span>
                                     </button>
                                     <template x-if="r.leaf && r.no">
                                         <div>
-                                            <button type="button" @click="openDates = openDates === r.no ? null : r.no" class="mt-1 text-xs font-medium text-blue-600 hover:underline" x-text="openDates === r.no ? 'Done' : 'Edit dates'"></button>
-                                            <div x-show="openDates === r.no" class="mt-1.5 flex flex-wrap gap-1.5">
+                                            <button type="button" @click="openDates = openDates === r.no ? null : r.no" class="mt-2 inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition" :class="openDates === r.no ? 'border-transparent bg-blue-600 text-white hover:bg-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200'"><i class="fa-solid text-xs" :class="openDates === r.no ? 'fa-check' : 'fa-calendar-plus'"></i><span x-text="openDates === r.no ? 'Done' : (r.dates.length ? 'Edit dates' : 'Add dates')"></span></button>
+                                            <div x-show="openDates === r.no" class="mt-2 flex flex-wrap gap-2">
                                                 <template x-for="(d, di) in r.dates" :key="di">
                                                     <span class="inline-flex items-center gap-1">
                                                         <input type="date" :value="d.date" :disabled="!d.new" :min="year + '-01-01'" :max="year + '-12-31'" @change="setDate(r, di, $event.target.value)"
-                                                            class="h-8 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700 disabled:bg-gray-100 disabled:text-gray-400 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" :title="d.new ? '' : 'Already in the plan'">
-                                                        <button type="button" x-show="d.new" @click="removeDate(r, di)" class="text-gray-400 hover:text-red-600" title="Remove this date"><i class="fa-solid fa-xmark text-xs"></i></button>
+                                                            class="h-10 rounded-lg border border-gray-200 bg-white px-2.5 text-sm text-gray-700 disabled:bg-gray-100 disabled:text-gray-400 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200" :title="d.new ? '' : 'Already in the plan'">
+                                                        <button type="button" x-show="d.new" @click="removeDate(r, di)" class="text-gray-400 hover:text-red-600" title="Remove this date"><i class="fa-solid fa-xmark text-sm"></i></button>
                                                     </span>
                                                 </template>
-                                                <button type="button" @click="r.dates.push({ date: '', new: true })" class="h-8 rounded-lg border border-dashed border-gray-300 px-2.5 text-xs font-medium text-gray-600 hover:border-blue-400"><i class="fa-solid fa-plus mr-1 text-[0.625rem]"></i>Add date</button>
+                                                <button type="button" @click="r.dates.push({ date: '', new: true })" class="inline-flex h-10 items-center rounded-lg border border-dashed border-gray-300 px-3 text-sm font-medium text-gray-600 transition hover:border-blue-400 hover:text-blue-600"><i class="fa-solid fa-plus mr-1 text-[0.625rem]"></i>Add date</button>
                                             </div>
                                         </div>
                                     </template>
@@ -154,7 +154,7 @@
                     <div class="min-w-0">
                         <div class="mb-3 flex flex-wrap items-center gap-1.5">
                             <template x-for="m in 12" :key="m">
-                                <button type="button" @click="month = m - 1" class="h-8 rounded-lg border px-2.5 text-xs font-medium transition" :class="month === m - 1 ? 'border-transparent bg-blue-600 text-white' : 'border-gray-200 text-gray-600 hover:border-blue-300'">
+                                <button type="button" @click="month = m - 1" class="h-9 rounded-lg border px-3 text-sm font-medium transition" :class="month === m - 1 ? 'border-transparent bg-blue-600 text-white' : 'border-gray-200 text-gray-600 hover:border-blue-300'">
                                     <span x-text="monthNames[m - 1].slice(0, 3)"></span><span x-show="monthCount(m - 1)" class="ml-1 opacity-70" x-text="monthCount(m - 1)"></span>
                                 </button>
                             </template>
@@ -164,25 +164,25 @@
                             </span>
                         </div>
                         <div class="overflow-hidden rounded-lg border border-gray-200 dark:border-white/10">
-                            <div class="flex items-center justify-between border-b border-gray-100 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-white/[0.04]">
-                                <span class="text-sm font-semibold text-gray-800 dark:text-gray-100" x-text="monthNames[month] + ' ' + year"></span>
+                            <div class="flex items-center justify-between border-b border-gray-100 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/[0.04]">
+                                <span class="text-lg font-semibold text-gray-800 dark:text-gray-100" x-text="monthNames[month] + ' ' + year"></span>
                                 <span class="text-xs text-gray-500" x-show="focus" x-text="'Only ' + focus"></span>
                             </div>
                             <div class="grid grid-cols-7 border-b border-gray-100 text-center text-xs font-medium text-gray-500 dark:border-white/10">
-                                <template x-for="w in weekdays" :key="w"><div class="py-1.5" x-text="w"></div></template>
+                                <template x-for="w in weekdays" :key="w"><div class="py-2.5 text-sm" x-text="w"></div></template>
                             </div>
                             <div class="grid grid-cols-7">
                                 <template x-for="(c, idx) in monthCells(month)" :key="idx">
-                                    <div class="min-h-[88px] border-b border-r border-gray-100 p-1 dark:border-white/5" :class="c.date ? (holidays[c.date] ? 'bg-red-50/60' : (c.weekend ? 'bg-slate-50/70' : '')) : 'bg-gray-50/40'">
+                                    <div class="min-h-[124px] border-b border-r border-gray-100 p-1.5 dark:border-white/5" :class="c.date ? (holidays[c.date] ? 'bg-red-50/60' : (c.weekend ? 'bg-slate-50/70' : '')) : 'bg-gray-50/40'">
                                         <template x-if="c.date">
                                             <div>
                                                 <div class="flex items-center justify-between px-0.5">
-                                                    <span class="text-xs" :class="holidays[c.date] ? 'font-semibold text-red-600' : 'text-gray-500'" x-text="c.day" :title="holidays[c.date] || ''"></span>
+                                                    <span class="text-sm" :class="holidays[c.date] ? 'font-semibold text-red-600' : 'text-gray-500'" x-text="c.day" :title="holidays[c.date] || ''"></span>
                                                 </div>
                                                 <template x-for="e in (events[c.date] || []).slice(0, 3)" :key="e.no">
-                                                    <div class="mt-0.5 truncate rounded px-1 py-0.5 text-[0.6875rem] font-medium" :class="e.new ? 'bg-cyan-600 text-white' : 'bg-slate-200 text-slate-600'" :title="e.no + ' ' + e.name"><span x-text="e.name"></span></div>
+                                                    <div class="mt-1 truncate rounded-md px-1.5 py-1 text-xs font-medium" :class="e.new ? 'bg-cyan-600 text-white' : 'bg-slate-200 text-slate-600'" :title="e.no + ' ' + e.name"><span x-text="e.name"></span></div>
                                                 </template>
-                                                <p x-show="(events[c.date] || []).length > 3" class="mt-0.5 px-1 text-[0.6875rem] text-gray-500" x-text="'+' + ((events[c.date] || []).length - 3) + ' more'"></p>
+                                                <p x-show="(events[c.date] || []).length > 3" class="mt-1 px-1 text-xs text-gray-500" x-text="'+' + ((events[c.date] || []).length - 3) + ' more'"></p>
                                             </div>
                                         </template>
                                     </div>
