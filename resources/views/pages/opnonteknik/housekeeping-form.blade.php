@@ -119,7 +119,7 @@
                                                     <th><div x-text="s.name"></div><div x-show="s.time" class="mt-0.5 text-[0.625rem] font-normal normal-case tracking-normal text-gray-400" x-text="s.time"></div></th>
                                                 </template>
                                                 <th>Total Ploting</th>
-                                                <th class="dd-l">Comment</th>
+                                                <th class="dd-l">Note</th>
                                             </tr>
                                         </thead>
                                         <template x-for="grp in g.groups" :key="grp.name">
@@ -132,7 +132,7 @@
                                                             <td><input type="number" min="0" step="1" placeholder="-" class="dd-in" :class="miss(0, p.values[s.id]) ? 'dd-bad' : ''" x-model.number="p.values[s.id]" @input="dirty = true"></td>
                                                         </template>
                                                         <td><span class="dd-total" :class="sumPos(p) ? '' : 'dd-zero'" x-text="sumPos(p)"></span></td>
-                                                        <td class="dd-l"><input type="text" maxlength="500" placeholder="Comment" class="dd-in dd-wide" x-model="p.remark" @input="dirty = true"></td>
+                                                        <td class="dd-l"><input type="text" maxlength="500" placeholder="Note" class="dd-in dd-wide" x-model="p.remark" @input="dirty = true"></td>
                                                     </tr>
                                                 </template>
                                                 <tr class="font-semibold" x-show="g.groups.length > 1">
@@ -169,7 +169,7 @@
                         <div class="overflow-x-auto" x-show="d.items.CONSUMABLE.length">
                             <table class="dd-table dd-grid min-w-[46rem]">
                                 <colgroup><col><col style="width: 11rem"><col style="width: 10rem"><col style="width: 10rem"><col style="width: 9rem"><col style="width: 18rem"></colgroup>
-                                <thead><tr><th>Item</th><th class="whitespace-normal! leading-tight">Balance Stock<br>Warehouse</th><th>Pengiriman</th><th>Daily</th><th class="whitespace-nowrap">Ending Stock</th><th class="dd-l">Comment</th></tr></thead>
+                                <thead><tr><th>Item</th><th class="whitespace-normal! leading-tight">Balance Stock<br>Warehouse</th><th>Pengiriman</th><th>Daily</th><th class="whitespace-nowrap">Ending Stock</th><th class="dd-l">Note</th></tr></thead>
                                 <template x-for="grp in consumableGroups()" :key="grp.name">
                                     <tbody>
                                         <tr class="dd-head" x-show="grp.name && consumableGroups().length > 1"><td colspan="6" x-text="grp.name"></td></tr>
@@ -180,7 +180,7 @@
                                                 <td><input type="number" min="0" step="any" placeholder="-" class="dd-in" :class="miss(1, i.delivery) ? 'dd-bad' : ''" x-model.number="i.delivery" @input="dirty = true"></td>
                                                 <td><input type="number" min="0" step="any" placeholder="-" class="dd-in" :class="miss(1, i.daily) ? 'dd-bad' : ''" x-model.number="i.daily" @input="dirty = true"></td>
                                                 <td><span class="dd-total" :class="ending(i) < 0 ? 'text-red-600' : ''" x-text="ending(i)"></span></td>
-                                                <td class="dd-l"><input type="text" maxlength="500" placeholder="Comment" class="dd-in dd-wide" x-model="i.remark" @input="dirty = true"></td>
+                                                <td class="dd-l"><input type="text" maxlength="500" placeholder="Note" class="dd-in dd-wide" x-model="i.remark" @input="dirty = true"></td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -202,7 +202,7 @@
                                 <div class="overflow-x-auto" x-show="d.items[blk.key].length">
                                     <table class="dd-table dd-grid w-full min-w-[26rem]">
                                         <colgroup><col><col style="width: 9rem"><col style="width: 14rem"></colgroup>
-                                        <thead><tr><th>Item</th><th x-text="blk.col"></th><th class="dd-l">Comment</th></tr></thead>
+                                        <thead><tr><th>Item</th><th x-text="blk.col"></th><th class="dd-l">Note</th></tr></thead>
                                         <tbody>
                                             <template x-for="i in d.items[blk.key]" :key="i.id">
                                                 <tr>
@@ -213,7 +213,7 @@
                                                             <span x-show="i.unit" class="w-7 shrink-0 text-xs text-gray-400" x-text="i.unit"></span>
                                                         </div>
                                                     </td>
-                                                    <td class="dd-l"><input type="text" maxlength="500" placeholder="Comment" class="dd-in dd-wide" x-model="i.remark" @input="dirty = true"></td>
+                                                    <td class="dd-l"><input type="text" maxlength="500" placeholder="Note" class="dd-in dd-wide" x-model="i.remark" @input="dirty = true"></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -248,7 +248,7 @@
                                                 <th>No</th>
                                                 <th class="dd-l" x-text="def.fixed ? 'Item' : 'Deskripsi'"></th>
                                                 <th class="dd-l" x-text="def.fixed ? 'Activity' : 'Foto'"></th>
-                                                <th class="dd-l" x-text="def.fixed ? 'Attachment' : 'Keterangan'"></th>
+                                                <th class="dd-l" x-text="def.fixed ? 'Attachment' : 'Note'"></th>
                                                 <th x-show="!def.fixed"></th>
                                             </tr>
                                         </thead>
@@ -265,10 +265,10 @@
                                                         <template x-if="def.fixed"><textarea rows="2" maxlength="5000" placeholder="What was done / discussed" class="dd-in dd-wide dd-area" x-model="r.description" @input="dirty = true"></textarea></template>
                                                         <template x-if="!def.fixed">
                                                             <div class="flex flex-wrap items-center gap-1.5">
-                                                                <template x-for="(p, pi) in r.photos" :key="p.path"><div class="relative"><a :href="p.url" target="_blank" rel="noopener"><img :src="p.url" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"></a><button type="button" @click="r.photos.splice(pi, 1); dirty = true" class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[0.5625rem] text-white" title="Remove photo">×</button></div></template>
-                                                                <label x-show="r.photos.length < 10 && !readonly" class="flex h-14 w-14 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-400 hover:border-blue-400 hover:text-blue-500" :class="r._up ? 'opacity-50' : ''" title="Add photos (several at once, max 10, 5 MB each)">
+                                                                <template x-for="(p, pi) in r.photos" :key="p.path"><div class="relative"><template x-if="isImg(p)"><a :href="p.url" target="_blank" rel="noopener"><img :src="p.url" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"></a></template><template x-if="!isImg(p)"><a :href="p.url" target="_blank" rel="noopener" :title="p.name" class="flex h-14 w-24 flex-col items-center justify-center gap-0.5 rounded-md border border-gray-200 bg-gray-50 px-1 text-gray-500 hover:text-blue-600 dark:border-white/10 dark:bg-white/5"><i class="fa-regular fa-file-lines"></i><span class="w-full truncate text-center text-[0.625rem]" x-text="p.name"></span></a></template><button type="button" @click="r.photos.splice(pi, 1); dirty = true" class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[0.5625rem] text-white" title="Remove photo">×</button></div></template>
+                                                                <label x-show="r.photos.length < 50 && !readonly" class="flex h-14 w-14 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-400 hover:border-blue-400 hover:text-blue-500" :class="r._up ? 'opacity-50' : ''" :title="def.fixed ? 'Add photos or files (several at once, 5 MB each)' : 'Add photos (several at once, 5 MB each)'">
                                                                     <i class="fa-solid" :class="r._up ? 'fa-spinner fa-spin' : 'fa-camera'"></i>
-                                                                    <input type="file" accept="image/*" multiple class="hidden" @change="addPhoto(r, $event)">
+                                                                    <input type="file" :accept="def.fixed ? '' : 'image/*'" multiple class="hidden" @change="addPhoto(r, $event)">
                                                                 </label>
                                                             </div>
                                                         </template>
@@ -276,14 +276,14 @@
                                                     <td class="dd-l">
                                                         <template x-if="def.fixed">
                                                             <div class="flex flex-wrap items-center gap-1.5">
-                                                                <template x-for="(p, pi) in r.photos" :key="p.path"><div class="relative"><a :href="p.url" target="_blank" rel="noopener"><img :src="p.url" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"></a><button type="button" @click="r.photos.splice(pi, 1); dirty = true" class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[0.5625rem] text-white" title="Remove photo">×</button></div></template>
-                                                                <label x-show="r.photos.length < 10 && !readonly" class="flex h-14 w-14 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-400 hover:border-blue-400 hover:text-blue-500" :class="r._up ? 'opacity-50' : ''" title="Add photos (several at once, max 10, 5 MB each)">
+                                                                <template x-for="(p, pi) in r.photos" :key="p.path"><div class="relative"><template x-if="isImg(p)"><a :href="p.url" target="_blank" rel="noopener"><img :src="p.url" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"></a></template><template x-if="!isImg(p)"><a :href="p.url" target="_blank" rel="noopener" :title="p.name" class="flex h-14 w-24 flex-col items-center justify-center gap-0.5 rounded-md border border-gray-200 bg-gray-50 px-1 text-gray-500 hover:text-blue-600 dark:border-white/10 dark:bg-white/5"><i class="fa-regular fa-file-lines"></i><span class="w-full truncate text-center text-[0.625rem]" x-text="p.name"></span></a></template><button type="button" @click="r.photos.splice(pi, 1); dirty = true" class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[0.5625rem] text-white" title="Remove photo">×</button></div></template>
+                                                                <label x-show="r.photos.length < 50 && !readonly" class="flex h-14 w-14 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-400 hover:border-blue-400 hover:text-blue-500" :class="r._up ? 'opacity-50' : ''" :title="def.fixed ? 'Add photos or files (several at once, 5 MB each)' : 'Add photos (several at once, 5 MB each)'">
                                                                     <i class="fa-solid" :class="r._up ? 'fa-spinner fa-spin' : 'fa-camera'"></i>
-                                                                    <input type="file" accept="image/*" multiple class="hidden" @change="addPhoto(r, $event)">
+                                                                    <input type="file" :accept="def.fixed ? '' : 'image/*'" multiple class="hidden" @change="addPhoto(r, $event)">
                                                                 </label>
                                                             </div>
                                                         </template>
-                                                        <template x-if="!def.fixed"><textarea rows="2" maxlength="5000" :placeholder="def.key === 'GLITCH' ? 'e.g. Berperilaku tidak sopan, atribut tidak lengkap' : 'Keterangan'" class="dd-in dd-wide dd-area" x-model="r.remark" @input="dirty = true"></textarea></template>
+                                                        <template x-if="!def.fixed"><textarea rows="2" maxlength="5000" :placeholder="def.key === 'GLITCH' ? 'e.g. Berperilaku tidak sopan, atribut tidak lengkap' : 'Note'" class="dd-in dd-wide dd-area" x-model="r.remark" @input="dirty = true"></textarea></template>
                                                     </td>
                                                     <td x-show="!def.fixed" class="pt-2"><button type="button" @click="removeLine(def.key, ri)" class="text-gray-400 hover:text-red-600" title="Remove row"><i class="fa-solid fa-trash-can"></i></button></td>
                                                 </tr>
@@ -333,7 +333,7 @@
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
                         <template x-for="g in d.manpower" :key="g.emp_type"><div class="overflow-x-auto">
-                            <table class="dd-table dd-grid dd-compact w-full min-w-[34rem]"><thead><tr><th>Description (<span x-text="g.emp_type"></span>)</th><template x-for="s in g.shifts" :key="s.id"><th x-text="s.name"></th></template><th>Total Ploting</th><th class="dd-l">Comment</th></tr></thead>
+                            <table class="dd-table dd-grid dd-compact w-full min-w-[34rem]"><thead><tr><th>Description (<span x-text="g.emp_type"></span>)</th><template x-for="s in g.shifts" :key="s.id"><th x-text="s.name"></th></template><th>Total Ploting</th><th class="dd-l">Note</th></tr></thead>
                             <template x-for="grp in g.groups" :key="grp.name"><tbody><tr class="dd-head"><td :colspan="g.shifts.length + 3" x-text="grp.name"></td></tr><template x-for="p in grp.positions" :key="p.id"><tr><td class="pl-6" x-text="p.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="show(p.values[s.id])"></td></template><td class="dd-num font-semibold" x-text="sumPos(p)"></td><td class="dd-l text-gray-600" x-text="p.remark || '-'"></td></tr></template>
                             <tr class="font-semibold" x-show="g.groups.length > 1"><td class="pl-6 text-gray-600" x-text="'Total ' + grp.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShiftIn(grp.positions, s)"></td></template><td class="dd-num" x-text="sumList(grp.positions)"></td><td></td></tr></tbody></template>
                             <tfoot><tr><td x-text="'Total ' + g.emp_type"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShiftIn(allPos(g), s)"></td></template><td class="dd-num" x-text="sumList(allPos(g))"></td><td></td></tr></tfoot></table></div></template>
@@ -348,7 +348,7 @@
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
-                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Balance Stock</th><th class="dd-num">Pengiriman</th><th class="dd-num">Daily</th><th class="dd-num">Ending Stock</th><th class="dd-l">Comment</th></tr></thead>
+                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Balance Stock</th><th class="dd-num">Pengiriman</th><th class="dd-num">Daily</th><th class="dd-num">Ending Stock</th><th class="dd-l">Note</th></tr></thead>
                         <tbody><template x-for="i in d.items.CONSUMABLE" :key="i.id"><tr><td x-text="i.name"></td><td class="dd-num tabular-nums" x-text="show(i.balance)"></td><td class="dd-num tabular-nums" x-text="show(i.delivery)"></td><td class="dd-num tabular-nums" x-text="show(i.daily)"></td><td class="dd-num font-semibold" x-text="ending(i)"></td><td class="dd-l text-gray-600" x-text="i.remark || '-'"></td></tr></template></tbody></table>
                         </div>
                     </details>
@@ -361,7 +361,7 @@
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
-                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Qty</th><th class="dd-l">Comment</th></tr></thead>
+                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Qty</th><th class="dd-l">Note</th></tr></thead>
                         <tbody><template x-for="i in d.items.GARBAGE" :key="i.id"><tr><td x-text="i.name"></td><td class="dd-num tabular-nums"><span x-text="show(i.qty)"></span> <span class="text-xs text-gray-400" x-text="i.unit || ''"></span></td><td class="dd-l text-gray-600" x-text="i.remark || '-'"></td></tr></template></tbody></table>
                         </div>
                     </details>
@@ -374,7 +374,7 @@
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
-                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Total</th><th class="dd-l">Comment</th></tr></thead>
+                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th>Item</th><th class="dd-num">Total</th><th class="dd-l">Note</th></tr></thead>
                         <tbody><template x-for="i in d.items.PEST" :key="i.id"><tr><td x-text="i.name"></td><td class="dd-num tabular-nums"><span x-text="show(i.qty)"></span> <span class="text-xs text-gray-400" x-text="i.unit || ''"></span></td><td class="dd-l text-gray-600" x-text="i.remark || '-'"></td></tr></template></tbody></table>
                         </div>
                     </details>
@@ -390,8 +390,8 @@
                         <p x-show="!d.line_defs.some(x => filledLines(x.key))" class="text-sm text-gray-400">No row was filled.</p>
                         <template x-for="(def, di) in d.line_defs" :key="def.key"><div x-show="filledLines(def.key)">
                             <div class="mb-1 text-xs font-semibold text-gray-500" x-text="['A', 'B', 'C', 'D'][di] + '. ' + def.label"></div>
-                            <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th class="w-12">No</th><th class="dd-l" x-text="def.fixed ? 'Item' : 'Deskripsi'"></th><th class="dd-l" x-text="def.fixed ? 'Activity' : 'Keterangan'"></th><th class="dd-l">Photos</th></tr></thead>
-                            <tbody><template x-for="(r, ri) in d.lines[def.key].filter(x => (x.description || '').trim() || (x.remark || '').trim() || x.photos.length)" :key="r._k"><tr class="align-top"><td class="dd-num" x-text="ri + 1"></td><td class="dd-l whitespace-pre-line" x-text="def.fixed ? r.label : (r.description || '-')"></td><td class="dd-l whitespace-pre-line text-gray-600" x-text="(def.fixed ? r.description : r.remark) || '-'"></td><td class="dd-l"><div class="flex flex-wrap gap-1"><template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener"><img :src="p.url" class="h-10 w-10 rounded border border-gray-200 object-cover"></a></template><span x-show="!r.photos.length" class="text-gray-400">-</span></div></td></tr></template></tbody></table></div></template>
+                            <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th class="w-12">No</th><th class="dd-l" x-text="def.fixed ? 'Item' : 'Deskripsi'"></th><th class="dd-l" x-text="def.fixed ? 'Activity' : 'Note'"></th><th class="dd-l">Photos</th></tr></thead>
+                            <tbody><template x-for="(r, ri) in d.lines[def.key].filter(x => (x.description || '').trim() || (x.remark || '').trim() || x.photos.length)" :key="r._k"><tr class="align-top"><td class="dd-num" x-text="ri + 1"></td><td class="dd-l whitespace-pre-line" x-text="def.fixed ? r.label : (r.description || '-')"></td><td class="dd-l whitespace-pre-line text-gray-600" x-text="(def.fixed ? r.description : r.remark) || '-'"></td><td class="dd-l"><div class="flex flex-wrap gap-1"><template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" class="h-10 w-10 rounded border border-gray-200 object-cover"><span x-show="!isImg(p)" class="inline-flex h-10 max-w-[8rem] items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template><span x-show="!r.photos.length" class="text-gray-400">-</span></div></td></tr></template></tbody></table></div></template>
                         </div>
                     </details>
                 </div>
@@ -530,6 +530,7 @@
                     this.last = { cpny: this.cpny, date: this.date, dept: this.dept };
                 },
 
+                isImg(p) { return /\.(jpe?g|png|webp|gif)$/i.test(String((p && (p.name || p.path)) || "")); },
                 show(v) { return blank(v) ? '-' : v; },
                 /* ---------- man power ---------- */
                 allPos(g) { return g.groups.flatMap(x => x.positions); },
@@ -554,7 +555,7 @@
                     const files = [...ev.target.files];
                     ev.target.value = '';
                     if (!files.length) return;
-                    const MAX = 10, problems = [];
+                    const MAX = 50, problems = [];
                     row._up = true;
                     for (const f of files) {
                         if (row.photos.length >= MAX) { problems.push('Only ' + MAX + ' photos per row. "' + f.name + '" was not added.'); continue; }
@@ -701,7 +702,7 @@
                     this.dirty = false;
                     if (window.Swal) {
                         const skipped = out.skipped > 0;
-                        Swal.fire({ icon: skipped ? 'warning' : 'success', title: action === 'submit' ? 'Submitted for approval' : 'Saved as draft', text: out.doc_no + (skipped ? ' - ' + out.skipped + ' row(s) were skipped because they were removed in Master Setup.' : ''), timer: skipped ? undefined : 1200, showConfirmButton: skipped });
+                        window.ddSaved(out, action);
                     }
                     if (action === 'submit') { setTimeout(() => window.location.replace(cfg.urlView + '/' + out.eid), 900); return; }
                     if (!this.reportId) { setTimeout(() => window.location.replace(cfg.urlEdit + '/' + out.eid), 900); return; }

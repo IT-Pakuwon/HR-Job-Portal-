@@ -77,3 +77,30 @@
             .dd-chip { height: 1.5rem; font-size: .6875rem; }
         }
     </style>
+<style>
+    /* "Saved" popup of the daily reports: flat, small, doc number as a pill */
+    .dd-swal.swal2-popup { width: 22rem; padding: 1.75rem 1.5rem 1.5rem; border-radius: 1rem; box-shadow: 0 20px 40px rgba(15, 23, 42, .18); }
+    .dd-swal .swal2-html-container { margin: 0; padding: 0; }
+    .dd-saved { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }
+    .dd-saved-ic { display: flex; height: 3.25rem; width: 3.25rem; align-items: center; justify-content: center; border-radius: 9999px; font-size: 1.25rem; background: #ecfdf5; color: #059669; }
+    .dd-saved-ic.warn { background: #fffbeb; color: #d97706; }
+    .dd-saved-title { margin-top: .25rem; font-size: 1.125rem; font-weight: 700; color: #111827; }
+    .dd-saved-doc { border-radius: .5rem; background: #f3f4f6; padding: .25rem .75rem; font-family: ui-monospace, monospace; font-size: .8125rem; font-weight: 600; letter-spacing: .03em; color: #374151; }
+    .dd-saved-sub { font-size: .8125rem; color: #6b7280; }
+    .dd-swal .swal2-timer-progress-bar { background: #10b981; height: 3px; }
+    .dd-swal .swal2-confirm { border-radius: .5rem; background: #2563eb; box-shadow: none; }
+</style>
+<script>
+    window.ddSaved = function (out, action) {
+        if (!window.Swal) return;
+        const skipped = out.skipped > 0;   // rows removed in Master Setup while the form was open: the user must see it, so no auto-close
+        const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        Swal.fire({
+            customClass: { popup: 'dd-swal' }, showConfirmButton: skipped, buttonsStyling: false, timer: skipped ? undefined : 1400, timerProgressBar: !skipped,
+            html: '<div class="dd-saved"><div class="dd-saved-ic' + (skipped ? ' warn' : '') + '"><i class="fa-solid ' + (skipped ? 'fa-triangle-exclamation' : 'fa-check') + '"></i></div>'
+                + '<div class="dd-saved-title">' + (action === 'submit' ? 'Submitted for approval' : 'Saved as draft') + '</div>'
+                + '<div class="dd-saved-doc">' + esc(out.doc_no) + '</div>'
+                + '<div class="dd-saved-sub">' + (skipped ? esc(out.skipped) + ' row(s) were skipped because they were removed in Master Setup.' : (action === 'submit' ? 'Sent to the first approver.' : 'You can keep editing it.')) + '</div></div>',
+        });
+    };
+</script>

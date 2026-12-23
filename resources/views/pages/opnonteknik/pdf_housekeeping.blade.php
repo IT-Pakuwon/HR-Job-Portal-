@@ -96,7 +96,7 @@
                     <th>{{ $s['name'] }}@if ($s['time'])<br><span class="small muted">{{ $s['time'] }}</span>@endif</th>
                 @endforeach
                 <th>Total Ploting</th>
-                <th class="l">Comment</th>
+                <th class="l">Note</th>
             </tr>
         </thead>
         <tbody>
@@ -135,7 +135,7 @@
     <p class="muted">Nothing set up.</p>
 @else
     <table>
-        <thead><tr><th class="l">Item</th><th>Balance Stock Warehouse</th><th>Pengiriman</th><th>Daily</th><th>Ending Stock</th><th class="l">Comment</th></tr></thead>
+        <thead><tr><th class="l">Item</th><th>Balance Stock Warehouse</th><th>Pengiriman</th><th>Daily</th><th>Ending Stock</th><th class="l">Note</th></tr></thead>
         <tbody>
             @foreach ($d['items']['CONSUMABLE'] as $i)
                 <tr>
@@ -157,7 +157,7 @@
     <p class="muted">Nothing set up.</p>
 @else
     <table>
-        <thead><tr><th class="l">Item</th><th style="width:18%">Qty</th><th class="l">Comment</th></tr></thead>
+        <thead><tr><th class="l">Item</th><th style="width:18%">Qty</th><th class="l">Note</th></tr></thead>
         <tbody>
             @foreach ($d['items']['GARBAGE'] as $i)
                 <tr><td class="l">{{ $i['name'] }}</td><td class="n">{{ $show($i['qty']) }} {{ $i['unit'] }}</td><td class="l">{{ $i['remark'] ?: '-' }}</td></tr>
@@ -170,7 +170,7 @@
     <p class="muted">Nothing set up.</p>
 @else
     <table>
-        <thead><tr><th class="l">Item</th><th style="width:18%">Total</th><th class="l">Comment</th></tr></thead>
+        <thead><tr><th class="l">Item</th><th style="width:18%">Total</th><th class="l">Note</th></tr></thead>
         <tbody>
             @foreach ($d['items']['PEST'] as $i)
                 <tr><td class="l">{{ $i['name'] }}</td><td class="n">{{ $show($i['qty']) }}</td><td class="l">{{ $i['remark'] ?: '-' }}</td></tr>
@@ -192,7 +192,7 @@
                 <tr>
                     <th style="width:5%">No</th>
                     <th class="l">{{ $def['fixed'] ? 'Item' : 'Deskripsi' }}</th>
-                    <th class="l">{{ $def['fixed'] ? 'Activity' : 'Keterangan' }}</th>
+                    <th class="l">{{ $def['fixed'] ? 'Activity' : 'Note' }}</th>
                     <th class="l" style="width:30%">{{ $def['fixed'] ? 'Attachment' : 'Foto' }}</th>
                 </tr>
             </thead>
@@ -204,7 +204,7 @@
                         <td class="l" style="white-space: pre-line;">{{ ($def['fixed'] ? $r['description'] : $r['remark']) ?: '-' }}</td>
                         <td class="l">
                             @forelse ($r['photos'] as $p)
-                                @php $src = $photo($p); @endphp @if ($src)<img src="{{ $src }}" style="width:52px;height:52px;object-fit:cover;margin:0 2px 2px 0;border:1px solid #ccc">@endif
+                                @if (preg_match("/\.(jpe?g|png|webp|gif)\$/i", $p["name"] ?? $p["path"] ?? ""))@php $src = $photo($p); @endphp @if ($src)<img src="{{ $src }}" style="width:52px;height:52px;object-fit:cover;margin:0 2px 2px 0;border:1px solid #ccc">@endif@else<div>&bull; {{ $p["name"] ?? basename($p["path"] ?? "") }}</div>@endif
                             @empty - @endforelse
                         </td>
                     </tr>

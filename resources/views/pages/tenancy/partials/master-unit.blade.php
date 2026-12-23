@@ -133,6 +133,28 @@
                             <input type="text" :value="f2.floorcode" disabled :placeholder="m.manual ? 'Not in IFCA: made from the floor name' : 'Select a unit first'" class="{{ $uField }}">
                         </div>
 
+                        {{-- a unit made without IFCA: link it to an IFCA lot now or later --}}
+                        <div x-show="m.mode === 'edit' && m.manualUnit" x-cloak class="shrink-0 rounded-lg border border-amber-200 bg-amber-50/60 p-3 dark:border-amber-500/30 dark:bg-amber-500/10">
+                            <div class="flex items-start justify-between gap-3">
+                                <p class="text-sm text-gray-700 dark:text-gray-200"><span class="font-semibold">Not linked to IFCA.</span> <span class="text-gray-500" x-show="m.store">Store in your list: <span class="font-medium" x-text="m.store"></span>.</span> Pick the IFCA lot of this unit; your own data stays.</p>
+                                <button type="button" @click="openMatch()" x-show="!m.match.open" class="shrink-0 text-xs font-semibold text-blue-600 hover:underline">Match to IFCA</button>
+                            </div>
+                            <div x-show="m.match.open" x-cloak class="mt-3">
+                                <input type="search" x-model="m.match.q" @input.debounce.300ms="loadMatch()" placeholder="Search lot or store…" class="{{ $uField }}">
+                                <div class="mt-2 h-[min(16rem,32vh)] divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/10 dark:bg-transparent">
+                                    <template x-for="l in m.match.list" :key="l.lot">
+                                        <button type="button" :disabled="m.match.busy" @click="doMatch(l)" class="flex w-full items-start justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-gray-50 disabled:opacity-50 dark:hover:bg-white/5">
+                                            <span class="min-w-0">
+                                                <span class="block font-semibold text-gray-900 dark:text-white" x-text="l.lot"></span>
+                                                <span class="block truncate text-xs text-gray-500" x-text="[l.trade_name, l.company].filter(Boolean).join(' · ') || 'No tenant in IFCA'"></span>
+                                            </span>
+                                            <span class="shrink-0 text-right text-xs text-gray-500"><span class="block" x-text="'Floor ' + l.level + ' · ' + (l.area ?? '-') + ' m²'"></span><span class="block font-semibold" :class="l.score >= 60 ? 'text-green-600' : 'text-gray-500'" x-text="l.score + '% fit'"></span></span>
+                                        </button>
+                                    </template>
+                                    <p x-show="!m.match.list.length" class="px-3 py-4 text-center text-xs text-gray-500" x-text="m.match.loading ? 'Loading…' : 'No free IFCA lot found.'"></p>
+                                </div>
+                            </div>
+                        </div>
                         {{-- the IFCA tenant of the unit: saved with the unit, cannot be changed --}}
                         <div class="grid shrink-0 gap-4 md:grid-cols-2">
                             <div>
@@ -330,7 +352,7 @@
             dt: null, loaded: false,
             f: { site: '', floor: '', status: '', active: 'A', q: '' },
             f2: emptyForm(),
-            m: { open: false, mode: 'add', tab: 0, ok: '', autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, manual: false, lotsLoading: false, ifca: null, unitstatus: 'VACANT', tenant: null, files: [], staged: [], hist: [], histLoading: false, rep: null, repLoading: false, repErr: '' },
+            m: { open: false, mode: 'add', tab: 0, ok: '', autoFloor: '', autoUnit: '', eid: null, err: '', saving: false, mall: '', lots: [], lotQ: '', lotOpen: true, manual: false, lotsLoading: false, ifca: null, unitstatus: 'VACANT', tenant: null, files: [], staged: [], hist: [], histLoading: false, rep: null, repLoading: false, repErr: '', manualUnit: false, store: '', match: { open: false, q: '', list: [], loading: false, busy: false } },
             dlg: null,
             tabs: [{ k: 'ifca', l: 'Mall & Unit' }, { k: 'unit', l: 'Data Unit' }, { k: 'tech', l: 'Technical Facilities' }, { k: 'docs', l: 'Documents & Images' }, { k: 'history', l: 'History' }, { k: 'report', l: 'Daily Report' }],
             detailFields: [
@@ -439,7 +461,19 @@
             // ---- modal
             fill(d) {
                 this.f2 = { ms_site_id: d.ms_site_id, floorcode: d.floorcode, floorname: d.floorname || '', unitcode: d.unitcode, unitname: d.unitname || '', unittype: d.unittype || '', unitsize: d.unitsize ?? '', pos_x: d.pos_x ?? '', pos_y: d.pos_y ?? '', detail: { ...emptyDetail(), ...Object.fromEntries(Object.entries(d.detail).map(([k, v]) => [k, v ?? ''])) } };
-                this.m = { ...this.m, open: true, tab: 0, ok: '', hist: [], eid: d.eid, err: '', saving: false, mall: d.mall, ifca: d.ifca ? { ...d.ifca } : null, unitstatus: d.unitstatus, active: d.active, tenant: d.tenant, files: d.files, staged: [], lots: [], lotQ: '' };
+                this.m = { ...this.m, open: true, tab: 0, ok: '', hist: [], eid: d.eid, err: '', saving: false, mall: d.mall, ifca: d.ifca ? { ...d.ifca } : null, unitstatus: d.unitstatus, active: d.active, tenant: d.tenant, files: d.files, staged: [], lots: [], lotQ: '', manualUnit: !!d.manual, store: d.store_name || '', match: { open: false, q: '', list: [], loading: false, busy: false } };
+            },
+            async openMatch() { this.m.match.open = true; await this.loadMatch(); },
+            async loadMatch() {
+                this.m.match.loading = true;
+                try { this.m.match.list = await json(BASE + '/' + this.m.eid + '/match?' + new URLSearchParams({ q: this.m.match.q || '' }).toString()); }
+                catch (e) { this.m.err = e.message; } finally { this.m.match.loading = false; }
+            },
+            async doMatch(l) {
+                if (!confirm('Link this unit to IFCA lot ' + l.lot + (l.trade_name ? ' (' + l.trade_name + ')' : '') + '? The unit key changes to the lot.')) return;
+                this.m.match.busy = true; this.m.err = '';
+                try { const d = await json(BASE + '/' + this.m.eid + '/match', { method: 'PUT', json: { lot: l.lot } }); this.fill(d); this.m.mode = 'edit'; this.m.ok = 'Linked to IFCA lot ' + l.lot + '.'; }
+                catch (e) { this.m.err = e.message; } finally { this.m.match.busy = false; }
             },
             openAdd() {
                 this.f2 = emptyForm();

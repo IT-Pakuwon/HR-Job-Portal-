@@ -91,7 +91,7 @@
                 @endforeach
                 <th>Actual</th>
                 @if ($out)<th>Contract</th><th>Diff</th>@endif
-                <th class="l">Comment</th>
+                <th class="l">Note</th>
             </tr>
         </thead>
         <tbody>

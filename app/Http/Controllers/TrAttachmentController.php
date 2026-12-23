@@ -191,6 +191,11 @@ public function uploadAttachments(Request $request, string $doctype, string $ref
         return $blocked;
     }
 
+    // Daily Security report: same rule
+    if (strtoupper($doctype) === 'DSC' && ($blocked = OpNonTeknikSecurityController::checkAttachmentUpload($request, $refnbr))) {
+        return $blocked;
+    }
+
     $user = Auth::user();
     $username = $user->username ?? 'system';
 
@@ -288,6 +293,7 @@ public function uploadAttachments(Request $request, string $doctype, string $ref
         'base_folder'   => match (strtoupper($doctype)) {
             'DPKR'  => 'att-daily-department-rpt/parking',   // Daily Parking
             'DHK'   => 'att-daily-department-rpt/hsk',       // Daily Housekeeping
+            'DSC'   => 'att-daily-department-rpt/sec',       // Daily Security
             default => 'att-purchasing-app/' . strtolower($doctype),
         },
         'created_by'    => $username,

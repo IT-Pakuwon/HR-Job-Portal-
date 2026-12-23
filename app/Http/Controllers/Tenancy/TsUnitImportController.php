@@ -705,9 +705,9 @@ class TsUnitImportController extends TsUnitController
             $status = $values['status'] ?? 'VACANT'; // only a blank status reaches the default
             $now = now();
 
-            $id = $this->db()->transaction(function () use ($data, $user, $now, $status) {
+            $id = $this->db()->transaction(function () use ($data, $user, $now, $status, $r) {
                 $id = trim($data['_lot'] ? $data['_lot']->lot_no : $data['unitcode']);
-                $row = $this->ifcaColumns($data + ['unitcode' => $id]) + $this->editColumns($data);
+                $row = $this->ifcaColumns($data + ['unitcode' => $id]) + $this->editColumns($data) + ($data['_lot'] ? [] : ['store_name' => $r->store_name]); // the store name helps matching the unit to IFCA later
                 if ($this->db()->table('msunit')->where('unitid', $id)->exists()) { // an earlier deleted unit comes back under the same id
                     $this->db()->table('msunit')->where('unitid', $id)->update($row + ['tenantid' => null, 'unitstatus' => $status, 'status' => 'A', 'lastupdate_user' => $user, 'lastupdate_datetime' => $now]);
                 } else {
