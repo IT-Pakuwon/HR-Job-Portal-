@@ -1,4 +1,12 @@
 ﻿<x-app-layout>
+    <style>
+        .parking-attachment-link{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px 4px 5px;border:1px solid var(--color-sky-200,#99e6da);border-radius:9px;background:var(--color-sky-50,#effcf9);color:var(--color-sky-700,#0f766e);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+        .parking-attachment-link:hover{background:var(--color-sky-100,#d5f5ee);border-color:var(--color-sky-400,#2dd4bf);transform:translateY(-1px)}
+        .parking-attachment-link:focus-visible{outline:2px solid var(--color-sky-600,#0d9488);outline-offset:2px}
+        .parking-attachment-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--color-sky-100,#ccfbf1)}
+        .parking-attachment-external{font-size:9px;opacity:.7}
+        .dark .parking-attachment-link{background:#1f2937;border-color:#475569;color:#e2e8f0}.dark .parking-attachment-icon{background:#334155}
+    </style>
 
     <div class="max-w-9xl mx-auto w-full p-2">
         <x-breadcrumb :items="[
@@ -343,10 +351,7 @@
 
                                     <td class="p-3">
                                         @if ($d->attach_stnk_url)
-                                            <a href="{{ $d->attach_stnk_url }}" target="_blank"
-                                                class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
-                                                📎 View
-                                            </a>
+                                            <a href="{{ $d->attach_stnk_url }}" target="_blank" rel="noopener noreferrer" class="parking-attachment-link" aria-label="Lihat STNK {{ $d->nama ?: '' }}"><span class="parking-attachment-icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span><span>Lihat STNK</span><i class="fa-solid fa-arrow-up-right-from-square parking-attachment-external" aria-hidden="true"></i></a>
                                         @else
                                             -
                                         @endif
@@ -354,10 +359,7 @@
 
                                     <td class="p-3">
                                         @if ($d->attach_idcard_url)
-                                            <a href="{{ $d->attach_idcard_url }}" target="_blank"
-                                                class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
-                                                📎 View
-                                            </a>
+                                            <a href="{{ $d->attach_idcard_url }}" target="_blank" rel="noopener noreferrer" class="parking-attachment-link" aria-label="Lihat ID Card {{ $d->nama ?: '' }}"><span class="parking-attachment-icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><span>Lihat ID Card</span><i class="fa-solid fa-arrow-up-right-from-square parking-attachment-external" aria-hidden="true"></i></a>
                                         @else
                                             -
                                         @endif
@@ -365,10 +367,7 @@
 
                                     <td class="p-3">
                                         @if ($d->attach_bukti_bayar_url)
-                                            <a href="{{ $d->attach_bukti_bayar_url }}" target="_blank"
-                                                class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
-                                                📎 View
-                                            </a>
+                                            <a href="{{ $d->attach_bukti_bayar_url }}" target="_blank" rel="noopener noreferrer" class="parking-attachment-link" aria-label="Lihat Bukti Bayar {{ $d->nama ?: '' }}"><span class="parking-attachment-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><span>Lihat Bukti Bayar</span><i class="fa-solid fa-arrow-up-right-from-square parking-attachment-external" aria-hidden="true"></i></a>
                                         @else
                                             -
                                         @endif

@@ -4204,6 +4204,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/send-email/pending', [SendApprovalEmailController::class, 'pending'])->name('send-email.pending');
         Route::post('/send-email', [SendApprovalEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.send');
         Route::get('/attachments-master/json', [AttachmentMasterController::class, 'json'])->name('attachments-master.json');
+        Route::get('/attachments-master/{id}/view', [AttachmentMasterController::class, 'viewMasterAttachment'])->where('id', '[0-9]+')->name('attachments-master.view');
+        Route::post('/attachments-master/{id}/replace', [AttachmentMasterController::class, 'replaceMasterAttachment'])->where('id', '[0-9]+')->name('attachments-master.replace');
         Route::get('/attachments-master/parking/json', [AttachmentMasterController::class, 'parkingJson'])->name('attachments-master.parking.json');
         Route::get('/attachments-master/parking/{id}/{type}/view', [AttachmentMasterController::class, 'viewParkingAttachment'])->where('id', '[0-9]+')->name('attachments-master.parking.view');
         Route::post('/attachments-master/parking/{id}', [AttachmentMasterController::class, 'updateParkingAttachments'])->where('id', '[0-9]+')->name('attachments-master.parking.update');
