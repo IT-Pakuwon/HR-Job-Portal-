@@ -145,8 +145,10 @@
                                                 <th class="dd-l">Note</th>
                                             </tr>
                                         </thead>
+                                        <template x-for="grp in groupsOf(g)" :key="grp.name">
                                         <tbody>
-                                            <template x-for="p in g.positions" :key="p.id">
+                                            <tr x-show="grp.name"><td class="bg-gray-50 text-xs font-bold uppercase tracking-wide text-gray-500 dark:bg-white/5 dark:text-gray-400" :colspan="g.shifts.length + (g.emp_type === 'Outsource' ? 5 : 3)" x-text="grp.name"></td></tr>
+                                            <template x-for="p in grp.positions" :key="p.id">
                                                 <tr>
                                                     <td class="font-medium text-gray-700 dark:text-gray-200" x-text="p.name"></td>
                                                     <template x-for="s in g.shifts" :key="s.id">
@@ -159,6 +161,7 @@
                                                 </tr>
                                             </template>
                                         </tbody>
+                                    </template>
                                         <tfoot>
                                             <tr>
                                                 <td x-text="'Total ' + g.emp_type"></td>
@@ -779,6 +782,7 @@
                     e.target.value = this.moneyText(it);
                     this.dirty = true;
                 },
+                groupsOf(g) { const out = []; g.positions.forEach(p => { const n = p.group || ''; let x = out[out.length - 1]; if (!x || x.name !== n) { x = { name: n, positions: [] }; out.push(x); } x.positions.push(p); }); return out; },
                 sumPos(p) { return Object.values(p.values).reduce((a, v) => a + num(v), 0); },
                 sumShift(g, s) { return g.positions.reduce((a, p) => a + num(p.values[s.id]), 0); },
                 sumGroup(g) { return g.positions.reduce((a, p) => a + this.sumPos(p), 0); },

@@ -466,7 +466,7 @@ class OpNonTeknikDailyController extends Controller
             $shifts = $this->db()->table('ms_department_shift')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
                 ->orderBy('sort_no')->orderBy('id')->get(['id', 'shift_name', 'is_off', 'time_from', 'time_to']);
             $positions = $this->db()->table('ms_department_position')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
-                ->orderBy('sort_no')->orderBy('id')->get(['id', 'position_name']);
+                ->orderBy('sort_no')->orderBy('id')->get(['id', 'position_name', 'group_name']);
             $groups[] = [
                 'emp_type' => $emp,
                 'shifts' => $shifts->map(fn ($s) => [
@@ -483,7 +483,7 @@ class OpNonTeknikDailyController extends Controller
                     $note = $mpNotes[$p->id] ?? null;
 
                     // 'existing' is typed by the user each day
-                    return ['id' => $p->id, 'name' => $p->position_name, 'values' => (object) $vals, 'remark' => $note->remark ?? '', 'existing' => ($note && $note->existing_total !== null) ? (int) $note->existing_total : ''];
+                    return ['id' => $p->id, 'name' => $p->position_name, 'group' => (string) ($p->group_name ?? ''), 'values' => (object) $vals, 'remark' => $note->remark ?? '', 'existing' => ($note && $note->existing_total !== null) ? (int) $note->existing_total : ''];
                 })->values(),
             ];
         }
