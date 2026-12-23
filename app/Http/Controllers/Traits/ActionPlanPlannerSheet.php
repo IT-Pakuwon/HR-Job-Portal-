@@ -110,16 +110,38 @@ trait ActionPlanPlannerSheet
     {
         $tree = [];
         $stack = []; // column => name of the current outline
+        $innerFrom = null; // column of a detail table's "NO" header while its rows are skipped
         $last = min($sheet->getHighestDataRow(), 3000);
         for ($r = $l['from']; $r <= $last; $r++) {
+            // A small detail table (NO | Type Activity | Item Activity | Target Area) only describes the activity on its left,
+            // so it is not imported: its header row and the rows below it are skipped until the outline goes on left of it.
             $texts = [];
+            $header = false;
             for ($c = $l['goal']; $c <= $l['end']; $c++) {
+                if ($innerFrom && $c >= $innerFrom) {
+                    break;
+                }
                 $t = $this->plannerText($sheet, $c, $r);
                 if (strcasecmp($t, 'NO') === 0) {
-                    break; // a small table header inside the sheet: NO | Type Activity | Item Activity | ...
+                    [$innerFrom, $header] = [$c, true];
+
+                    break;
                 }
                 if ($t !== '' && ! is_numeric($t)) {
                     $texts[$c] = mb_substr($t, 0, 250);
+                }
+            }
+            if ($innerFrom && ! $header) {
+                if (! $texts) {
+                    continue; // a row of the detail table
+                }
+                $innerFrom = null; // the outline went on: read this row in full
+                $texts = [];
+                for ($c = $l['goal']; $c <= $l['end']; $c++) {
+                    $t = $this->plannerText($sheet, $c, $r);
+                    if ($t !== '' && ! is_numeric($t)) {
+                        $texts[$c] = mb_substr($t, 0, 250);
+                    }
                 }
             }
 
