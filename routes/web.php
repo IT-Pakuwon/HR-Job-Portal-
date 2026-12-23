@@ -2650,6 +2650,61 @@ Route::middleware(['auth'])->group(function () {
             });
         });
 
+        Route::prefix('incident-report')->controller(\App\Http\Controllers\IncidentReportController::class)->group(function () {
+            Route::middleware('tir.access:OPNTINCIDENT,VIEW')->group(function () {
+                Route::get('/', 'index')->name('incident-report');
+
+                Route::middleware('ajax')->group(function () {
+                    Route::get('/json', 'json')->name('incident-report.json');
+                    Route::get('/counts', 'counts')->name('incident-report.counts');
+                    Route::get('/form-options', 'formOptions')->name('incident-report.form-options');
+                    Route::get('/detail/{hash}', 'detail')->name('incident-report.detail');
+                });
+                Route::get('/pdf/{hash}', 'pdf')->name('incident-report.pdf');
+            });
+
+            Route::middleware('access:OPNTINCIDENT,CREATE')->group(function () {
+                Route::post('/store', 'store')->name('incident-report.store');
+            });
+
+            // Setup page (Jenis Kejadian categories); the controller also checks the SETUP access right.
+            Route::middleware('access:OPNTINCIDENT,VIEW')->group(function () {
+                Route::get('/setup', 'setup')->name('incident-report.setup');
+                Route::get('/setup/category-json', 'categoryJson')->name('incident-report.category-json');
+                Route::post('/setup/category-store', 'categoryStore')->name('incident-report.category-store');
+                Route::post('/setup/category-update/{categoryid}', 'categoryUpdate')->name('incident-report.category-update');
+                Route::delete('/setup/category-destroy/{categoryid}', 'categoryDestroy')->name('incident-report.category-destroy');
+            });
+
+            Route::middleware('access:OPNTINCIDENT,EDIT')->group(function () {
+                Route::post('/update/{hash}', 'update')->name('incident-report.update');
+                Route::post('/submit/{hash}', 'submit')->name('incident-report.submit');
+                Route::post('/progress/{hash}', 'progress')->name('incident-report.progress');
+                Route::post('/attach/{hash}', 'attach')->name('incident-report.attach');
+                Route::post('/cancel/{hash}', 'cancel')->name('incident-report.cancel');
+            });
+
+            // Approver decisions: the approval engine checks that the user is the active approver.
+            Route::middleware('tir.access:OPNTINCIDENT,EDIT')->group(function () {
+                Route::post('/approve/{hash}', 'approve')->name('incident-report.approve');
+                Route::post('/revise/{hash}', 'revise')->name('incident-report.revise');
+                Route::post('/reject/{hash}', 'reject')->name('incident-report.reject');
+                Route::get('/approver-options/{hash}', 'approverOptions')->name('incident-report.approver-options');
+                Route::post('/add-approver/{hash}', 'addApprover')->name('incident-report.add-approver');
+            });
+        });
+
+        // Deep links: the list page with the create / edit / show modal opened.
+        Route::get('/createincidentreport', [\App\Http\Controllers\IncidentReportController::class, 'index'])
+            ->defaults('mode', 'create')->middleware('access:OPNTINCIDENT,CREATE');
+        Route::get('/createincidentreport/{eid}', [\App\Http\Controllers\IncidentReportController::class, 'index'])
+            ->defaults('mode', 'edit')->middleware('access:OPNTINCIDENT,EDIT');
+        Route::get('/showcreateincidentreport/{eid}', [\App\Http\Controllers\IncidentReportController::class, 'index'])
+            ->defaults('mode', 'show')->middleware('tir.access:OPNTINCIDENT,VIEW');
+        // older links already sent by email / notification
+        Route::get('/showincidentreport/{eid}', [\App\Http\Controllers\IncidentReportController::class, 'index'])
+            ->defaults('mode', 'show')->middleware('tir.access:OPNTINCIDENT,VIEW');
+
         Route::prefix('oprteknik-ticket')->controller(EngTicketController::class)->group(function () {
             Route::middleware('access:OPRTIKET,VIEW')->group(function () {
                 Route::get('/', 'index')->name('oprteknik-ticket');
