@@ -59,13 +59,21 @@
                     <p x-show="!canEdit" class="mt-4 text-xs text-gray-400">You can only view this department's plan.</p>
                 </div>
 
-                <div x-show="items.length" class="grid items-start gap-4 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">
+                <div x-show="items.length" class="grid items-start gap-4" :class="treeOpen ? 'lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]' : 'lg:grid-cols-1'">
                     {{-- Targets and activities beside the calendar: progress per item, click one to see only its dates --}}
-                    <aside class="rounded-lg border border-gray-200 dark:border-white/10">
+                    <aside x-show="treeOpen" class="rounded-lg border border-gray-200 dark:border-white/10">
                         <div class="flex items-center justify-between border-b border-gray-100 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.04]">
                             <span>Target / Activity</span>
-                            <button type="button" x-show="focus" @click="setFocus(null)" class="font-medium text-blue-600 hover:underline">Show all</button>
+                            <span class="flex items-center gap-2">
+                                <button type="button" x-show="focus" @click="setFocus(null)" class="font-medium text-blue-600 hover:underline">Show all</button>
+                                <button type="button" @click="setTree(false)" class="flex h-6 w-6 items-center justify-center rounded text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-white/10" title="Hide this list"><i class="fa-solid fa-angles-left text-[0.6875rem]"></i></button>
+                            </span>
                         </div>
+                        <div class="relative border-b border-gray-100 px-2 py-2 dark:border-white/10">
+                            <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                            <input type="search" x-model="treeQ" @input.debounce.200ms="build()" placeholder="Search target, activity or PIC" class="h-9 w-full rounded-lg border border-gray-200 bg-white pl-8 pr-2 text-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none dark:border-white/10 dark:bg-white/[0.04]">
+                        </div>
+                        <p x-show="!rows.length && treeQ" class="px-3 py-6 text-center text-sm text-gray-400">No match for "<span x-text="treeQ"></span>".</p>
                         <ul class="max-h-[75vh] divide-y divide-gray-100 overflow-y-auto overflow-x-hidden dark:divide-white/5">
                             <template x-for="r in rows" :key="r.id">
                                 <li class="flex items-start gap-1 py-2 pr-2 text-sm" :class="focus === r.id ? 'bg-blue-50 dark:bg-blue-500/10' : (r.hasKids ? 'bg-slate-50/60' : '')" :style="'padding-left:' + (6 + (r.depth - 1) * 16) + 'px'">
@@ -80,47 +88,66 @@
                                             <span x-show="r.hasKids && r.sum.late" class="font-medium text-red-600" x-text="r.sum.late + ' late'"></span>
                                         </span>
                                     </button>
-                                    <button type="button" @click="openItem(r.item)" class="mt-0.5 shrink-0 rounded px-1.5 text-gray-400 hover:text-blue-600" title="Details"><i class="fa-solid fa-ellipsis"></i></button>
+                                    <button type="button" @click.stop="toggleRowMenu($event, r.item)" class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-white/10" :class="rowMenu && rowMenu.item.id === r.id ? 'bg-slate-100 text-blue-600' : ''" title="Actions"><i class="fa-solid fa-ellipsis"></i></button>
                                 </li>
                             </template>
                         </ul>
                     </aside>
+                    <template x-if="rowMenu">
+                        <div>
+                            <div class="fixed inset-0 z-[55]" @click="rowMenu = null" @keydown.escape.window="rowMenu = null"></div>
+                            <div class="fixed z-[60] w-60 rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl ring-1 ring-black/5 dark:border-white/10 dark:bg-[#111a2e]" :style="'top:' + rowMenu.top + 'px;left:' + rowMenu.left + 'px'">
+                                <p class="truncate px-2.5 pb-1.5 pt-1 text-xs font-medium text-gray-400" x-text="(nums[rowMenu.item.id] || '') + ' ' + rowMenu.item.name"></p>
+                                <template x-for="(a, idx) in rowMenuItems(rowMenu.item)" :key="a.key">
+                                    <div :class="idx > 0 && a.g !== rowMenuItems(rowMenu.item)[idx - 1].g ? 'mt-1 border-t border-gray-100 pt-1 dark:border-white/10' : ''">
+                                        <button type="button" @click="runRowMenu(a.key, rowMenu.item)" class="group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm font-medium transition" :class="a.danger ? 'text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10' : 'text-gray-700 hover:bg-slate-50 dark:text-gray-200 dark:hover:bg-white/[0.06]'">
+                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs transition" :class="a.danger ? 'bg-red-50 text-red-500 group-hover:bg-red-100 dark:bg-red-500/10' : 'bg-slate-100 text-gray-500 group-hover:bg-white group-hover:text-blue-600 dark:bg-white/10'"><i class="fa-solid" :class="a.icon"></i></span>
+                                            <span x-text="a.label"></span>
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
 
                     <div class="min-w-0">
 
 
-                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 class="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100"><span x-text="periodTitle"></span> <span class="font-normal text-gray-400" x-text="year"></span></h3>
-                                <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-                                    <span class="rounded-full bg-red-50 px-2.5 py-1 text-red-700 dark:bg-red-500/10 dark:text-red-300"><b class="font-semibold" x-text="periodState('outstanding')"></b> outstanding</span>
-                                    <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300"><b class="font-semibold" x-text="periodState('upcoming')"></b> upcoming</span>
-                                    <span class="rounded-full bg-green-50 px-2.5 py-1 text-green-700 dark:bg-green-500/10 dark:text-green-300"><b class="font-semibold" x-text="periodState('done')"></b> done</span>
-                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"><i class="fa-solid fa-rotate mr-1 text-[0.625rem]"></i><b class="font-semibold" x-text="periodMoved"></b> rescheduled</span>
+                        <div class="mb-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <button type="button" x-show="!treeOpen" @click="setTree(true)" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition hover:border-blue-300 hover:text-blue-600 dark:border-white/10 dark:text-gray-300" title="Show the target list"><i class="fa-solid fa-angles-right text-xs"></i></button>
+                                    <h3 class="truncate text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100"><span x-text="periodTitle"></span> <span class="font-normal text-gray-400" x-text="year"></span></h3>
+                                    <div class="flex items-center gap-0.5" x-show="calMode !== 'year'">
+                                        <button type="button" @click="step(-1)" :disabled="!canStep(-1)" class="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-slate-100 hover:text-gray-900 disabled:opacity-30 dark:hover:bg-white/10" title="Previous"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                                        <button type="button" @click="step(1)" :disabled="!canStep(1)" class="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-slate-100 hover:text-gray-900 disabled:opacity-30 dark:hover:bg-white/10" title="Next"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                                        <button type="button" x-show="+today.slice(0, 4) === year" @click="goToday()" class="ml-1 h-8 rounded-full bg-slate-100 px-3.5 text-xs font-semibold text-gray-700 transition hover:bg-slate-200 dark:bg-white/10 dark:text-gray-200">Today</button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select x-model="fPic" @change="rebuildEvents()" x-show="pics.length" class="h-9 rounded-full border border-gray-200 bg-white px-3 text-xs font-medium text-gray-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300" title="Filter by PIC">
+                                        <option value="">All PIC</option>
+                                        <template x-for="p in pics" :key="p.u"><option :value="p.u" x-text="p.n"></option></template>
+                                    </select>
+                                    <button type="button" @click="onlyLate = !onlyLate; rebuildEvents()" class="inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition" :class="onlyLate ? 'border-red-200 bg-red-50 text-red-700' : 'border-gray-200 text-gray-600 hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:text-gray-300'" :aria-pressed="onlyLate">
+                                        <i class="h-2 w-2 rounded-full" :class="onlyLate ? 'bg-red-500' : 'bg-gray-300'"></i>Outstanding only
+                                    </button>
+                                    <div class="flex gap-0.5 rounded-full bg-slate-100 p-1 dark:bg-white/[0.05]">
+                                        <template x-for="v in [['year', 'Year'], ['month', 'Month'], ['week', 'Week']]" :key="v[0]">
+                                            <button type="button" @click="setCal(v[0])" class="h-7 rounded-full px-3.5 text-xs font-semibold transition" :class="calMode === v[0] ? 'bg-white text-blue-600 shadow-sm dark:bg-white/10' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'" x-text="v[1]"></button>
+                                        </template>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <select x-model="fPic" @change="rebuildEvents()" x-show="pics.length" class="h-9 rounded-lg border border-gray-200 bg-white px-2 text-xs font-medium text-gray-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300" title="Filter by PIC">
-                                    <option value="">All PIC</option>
-                                    <template x-for="p in pics" :key="p.u"><option :value="p.u" x-text="p.n"></option></template>
-                                </select>
-                                <button type="button" @click="onlyLate = !onlyLate; rebuildEvents()" class="inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition" :class="onlyLate ? 'border-red-300 bg-red-50 text-red-700' : 'border-gray-200 text-gray-600 hover:border-red-300 dark:border-white/10 dark:text-gray-300'" :aria-pressed="onlyLate">
-                                    <i class="h-2 w-2 rounded-full" :class="onlyLate ? 'bg-red-500' : 'bg-gray-300'"></i>Outstanding only
-                                </button>
-                                <div class="flex gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-white/[0.05]">
-                                    <template x-for="v in [['year', 'Year'], ['month', 'Month'], ['week', 'Week']]" :key="v[0]">
-                                        <button type="button" @click="setCal(v[0])" class="h-7 rounded-md px-3 text-xs font-medium transition" :class="calMode === v[0] ? 'bg-white text-blue-600 shadow-sm dark:bg-white/10' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'" x-text="v[1]"></button>
-                                    </template>
-                                </div>
-                                <div class="flex items-center gap-1" x-show="calMode !== 'year'">
-                                    <button type="button" @click="step(-1)" :disabled="!canStep(-1)" class="h-9 w-9 rounded-lg border border-gray-200 text-gray-500 transition hover:border-blue-300 hover:text-blue-600 disabled:opacity-30 dark:border-white/10" title="Previous"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                                    <button type="button" x-show="+today.slice(0, 4) === year" @click="goToday()" class="h-9 rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 transition hover:border-blue-300 hover:text-blue-600 dark:border-white/10 dark:text-gray-300">Today</button>
-                                    <button type="button" @click="step(1)" :disabled="!canStep(1)" class="h-9 w-9 rounded-lg border border-gray-200 text-gray-500 transition hover:border-blue-300 hover:text-blue-600 disabled:opacity-30 dark:border-white/10" title="Next"><i class="fa-solid fa-chevron-right text-xs"></i></button>
-                                </div>
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-500">
+                                <span class="inline-flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-red-500"></i><b class="font-semibold tabular-nums text-gray-900 dark:text-gray-100" x-text="periodState('outstanding')"></b>outstanding</span>
+                                <span class="inline-flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-cyan-500"></i><b class="font-semibold tabular-nums text-gray-900 dark:text-gray-100" x-text="periodState('upcoming')"></b>upcoming</span>
+                                <span class="inline-flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-green-500"></i><b class="font-semibold tabular-nums text-gray-900 dark:text-gray-100" x-text="periodState('done')"></b>done</span>
+                                <span class="inline-flex items-center gap-2"><i class="fa-solid fa-rotate text-[0.625rem] text-amber-500"></i><b class="font-semibold tabular-nums text-gray-900 dark:text-gray-100" x-text="periodMoved"></b>rescheduled</span>
                             </div>
                         </div>
 
-                        {{-- year: 12 small months --}}
+{{-- year: 12 small months --}}
                         <template x-if="calMonth === null">
                             <div class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                                 <template x-for="m in 12" :key="m">
@@ -201,7 +228,39 @@
         {{-- Outstanding / Upcoming / Done / Unscheduled lists --}}
         <div x-show="tab !== 'plan'" class="overflow-x-auto rounded-b-xl">
             <p x-show="!list.length && !loading" class="p-8 text-center text-sm text-gray-500" x-text="emptyText"></p>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
     <style>
+        /* rich text (Quill) in the dialog forms, and how saved rich text is shown */
+        .ap-rich .ql-toolbar.ql-snow { border: 1px solid #e2e8f0; border-radius: .75rem .75rem 0 0; background: #f8fafc; padding: .375rem .5rem; }
+        .ap-rich .ql-container.ql-snow { border: 1px solid #e2e8f0; border-top: 0; border-radius: 0 0 .75rem .75rem; font-family: inherit; font-size: .875rem; background: #f8fafc; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+        .ap-rich .ql-editor { min-height: 7rem; max-height: 16rem; overflow-y: auto; padding: .625rem .875rem; line-height: 1.5; }
+        .ap-rich .ql-editor.ql-blank::before { color: #94a3b8; font-style: normal; left: .875rem; }
+        .ap-rich:focus-within .ql-container.ql-snow { background: #fff; border-color: #3b82f6; }
+        .ap-rich:focus-within .ql-toolbar.ql-snow { border-color: #3b82f6; }
+        .dark .ap-rich .ql-toolbar.ql-snow, .dark .ap-rich .ql-container.ql-snow { background: rgb(255 255 255 / .04); border-color: rgb(255 255 255 / .1); color: #e2e8f0; }
+        .dark .ap-rich .ql-snow .ql-stroke { stroke: #94a3b8; } .dark .ap-rich .ql-snow .ql-fill { fill: #94a3b8; }
+        .ap-out p { margin: 0; } .ap-out p + p { margin-top: .25rem; }
+        .ap-out ol, .ap-out ul { margin: .25rem 0; padding-left: 1.25rem; }
+        .ap-out li { display: list-item; list-style-type: decimal; } .ap-out ul li, .ap-out li[data-list="bullet"] { list-style-type: disc; } .ap-out li[data-list="ordered"] { list-style-type: decimal; }
+        .ap-out a { color: #2563eb; text-decoration: underline; }
+        /* dialog forms: flat, roomy fields with a soft focus ring, buttons in one footer row */
+        .ap-modal form > div > label:first-child { display: block; margin-bottom: .375rem; font-size: .75rem; font-weight: 600; color: #475569; }
+        .ap-modal form input[type=text], .ap-modal form input[type=date], .ap-modal form select, .ap-modal form textarea { width: 100%; border: 1px solid #e2e8f0; background-color: #f8fafc; border-radius: .75rem; font-size: .875rem; color: #0f172a; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+        .ap-modal form input[type=text], .ap-modal form input[type=date], .ap-modal form select { height: 2.75rem; padding: 0 .875rem; }
+        .ap-modal form textarea { padding: .625rem .875rem; line-height: 1.5; resize: vertical; }
+        .ap-modal form input::placeholder, .ap-modal form textarea::placeholder { color: #94a3b8; }
+        .ap-modal form input:focus, .ap-modal form select:focus, .ap-modal form textarea:focus { outline: none; background-color: #fff; border-color: #3b82f6; box-shadow: 0 0 0 3px rgb(59 130 246 / .15); }
+        .ap-modal form > div:last-child { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #f1f5f9; }
+        .ap-modal form > div:last-child > button { height: 2.5rem; border-radius: .75rem; padding: 0 1.25rem; font-size: .875rem; font-weight: 600; transition: background-color .15s, opacity .15s; }
+        .ap-modal form > div:last-child > button[type=button] { border-color: transparent; background: #f1f5f9; color: #475569; }
+        .ap-modal form > div:last-child > button[type=button]:hover { background: #e2e8f0; }
+        .ap-modal form > .ap-note { border-radius: .75rem; background: #f8fafc; padding: .75rem .875rem; font-size: .8125rem; line-height: 1.5; color: #64748b; }
+        .dark .ap-modal form input[type=text], .dark .ap-modal form input[type=date], .dark .ap-modal form select, .dark .ap-modal form textarea { border-color: rgb(255 255 255 / .1); background-color: rgb(255 255 255 / .04); color: #e2e8f0; }
+        .dark .ap-modal form > div > label:first-child { color: #94a3b8; }
+        .dark .ap-modal form > div:last-child { border-color: rgb(255 255 255 / .08); }
+        .dark .ap-modal form > div:last-child > button[type=button] { background: rgb(255 255 255 / .08); color: #cbd5e1; }
+        .dark .ap-modal form > .ap-note { background: rgb(255 255 255 / .04); color: #94a3b8; }
         .ap-dt { font-size: .875rem; }
         .ap-dt .ap-top, .ap-dt .ap-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; font-size: .8125rem; color: #6b7280; }
         .ap-dt .ap-top { margin-bottom: 1rem; } .ap-dt .ap-bottom { margin-top: 1rem; }
@@ -263,11 +322,15 @@
 
         {{-- Item dialog: details and every action (add, edit, reschedule, done, reopen, cancel, history) --}}
         <div x-show="modal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" @keydown.escape.window="if (!(window.Swal && Swal.isVisible())) { menu ? menu = null : closeModal() }">
-            <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-[#0f172a]" @click="menu = null" @click.outside="if (!$event.target.closest('.swal2-container')) { menu ? menu = null : closeModal() }" @scroll="menu = null">
-                <div class="mb-4 flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <h3 class="text-lg font-semibold leading-snug tracking-tight text-gray-900 dark:text-gray-100" x-text="modalTitle"></h3>
-                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-400" x-text="modalSub" :title="modalSub"></p>
+            <div class="ap-modal max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-7 shadow-xl dark:bg-[#0f172a]" @click="menu = null" @click.outside="if (!$event.target.closest('.swal2-container')) { menu ? menu = null : closeModal() }" @scroll="menu = null">
+                <div class="mb-5 flex items-start justify-between gap-3.5">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg" :class="modeStyle.cls"><i class="fa-solid" :class="modeStyle.icon"></i></span>
+                    <div class="min-w-0 grow">
+                        {{-- the path (Target > Sub target ...) sits above the name so you see where the item is --}}
+                        <p x-show="modal.mode === 'view'" class="mb-0.5 line-clamp-1 text-xs font-medium text-gray-400" x-text="modalSub" :title="modalSub"></p>
+                        <h3 class="text-xl font-semibold leading-snug tracking-tight text-gray-900 dark:text-gray-100" x-text="modalTitle"></h3>
+                        <span x-show="modal.mode === 'view' && modal.item && modal.item.leaf" class="mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="modal.item ? stateCls(pickedDate ? pickedDate.state : modal.item.state) : ''"><i class="h-1.5 w-1.5 rounded-full bg-current"></i><span x-text="modal.item ? (pickedDate ? dateText(pickedDate) : stateText(modal.item)) : ''"></span></span>
+                        <p x-show="modal.mode !== 'view'" class="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-400" x-text="modalSub" :title="modalSub"></p>
                     </div>
                     <button type="button" @click="closeModal()" class="-mr-1 h-8 w-8 shrink-0 rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10" title="Close"><i class="fa-solid fa-xmark"></i></button>
                 </div>
@@ -277,26 +340,52 @@
                 {{-- details --}}
                 <div x-show="modal.mode === 'view' && modal.item" class="space-y-2 text-sm">
                     <template x-if="modal.item">
-                        <div class="space-y-2">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div class="min-w-0 rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-white/[0.04]">
-                                    <p class="text-[0.625rem] font-semibold uppercase tracking-wider text-gray-400">Person in charge</p>
-                                    <p class="mt-1 truncate font-medium text-gray-800 dark:text-gray-100" x-text="modal.item.pic_name || modal.item.pic || 'Not assigned'"></p>
+                        <div class="space-y-3">
+                            <div class="mb-1 flex divide-x divide-gray-100 overflow-hidden rounded-xl border border-gray-200 dark:divide-white/10 dark:border-white/10">
+                                <div class="min-w-0 flex-1 px-4 py-3">
+                                    <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Person in charge</p>
+                                    <div class="mt-1 flex items-center gap-2">
+                                        <span class="min-w-0 truncate text-sm font-semibold" :class="(modal.item.pic_name || modal.item.pic) ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400'" x-text="modal.item.pic_name || modal.item.pic || 'Not assigned'"></span>
+                                        <button type="button" x-show="canEdit && !(modal.item.pic_name || modal.item.pic)" @click="setMode('edit')" class="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-[0.6875rem] font-semibold text-gray-600 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300"><i class="fa-solid fa-user-plus text-[0.5625rem]"></i>Assign</button>
+                                    </div>
                                 </div>
-                                <div class="rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-white/[0.04]">
-                                    <p class="text-[0.625rem] font-semibold uppercase tracking-wider text-gray-400">Status</p>
-                                    <p class="mt-1">
-                                        <span x-show="modal.item.leaf" class="rounded-full px-2 py-0.5 text-xs font-medium" :class="stateCls(modal.item.state)" x-text="stateText(modal.item)"></span>
-                                        <span x-show="!modal.item.leaf" class="font-medium" :class="modal.sum && modal.sum.late ? 'text-red-600' : 'text-gray-800 dark:text-gray-100'" x-text="modal.sum && modal.sum.late ? modal.sum.late + ' outstanding' : 'On track'"></span>
-                                    </p>
+                                <div class="min-w-0 flex-1 px-4 py-3">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Progress</p>
+                                        <b class="text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100" x-text="progress_(modal).pct + '%'"></b>
+                                    </div>
+                                    <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"><div class="h-full rounded-full bg-green-500 transition-all" :style="'width:' + progress_(modal).pct + '%'"></div></div>
+                                    <p class="mt-1.5 truncate text-xs text-gray-500" x-text="progress_(modal).text"></p>
+                                </div>
+                                <div x-show="!modal.item.leaf" class="min-w-0 flex-1 px-4 py-3">
+                                    <p class="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400">Status</p>
+                                    <p class="mt-1 text-sm font-semibold" :class="modal.sum && modal.sum.late ? 'text-red-600' : 'text-green-600'" x-text="modal.sum && modal.sum.late ? modal.sum.late + ' outstanding' : 'On track'"></p>
                                 </div>
                             </div>
-                            <div class="pb-1 pt-1">
-                                <div class="mb-1 flex items-center justify-between text-xs text-gray-500">
-                                    <span x-text="progress_(modal).text"></span>
-                                    <b class="font-semibold text-gray-700 dark:text-gray-200" x-text="progress_(modal).pct + '%'"></b>
+                            {{-- a target / sub target: everything under it, click one to open it --}}
+                            <div x-show="!modal.item.leaf">
+                                <div class="flex items-center justify-between pb-2 pt-1">
+                                    <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">Sub items <span class="font-normal text-gray-400" x-text="subTree.length"></span></span>
                                 </div>
-                                <div class="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"><div class="h-full rounded-full bg-green-500 transition-all" :style="'width:' + progress_(modal).pct + '%'"></div></div>
+                                <ul class="max-h-72 divide-y divide-gray-100 overflow-y-auto rounded-xl border border-gray-200 dark:divide-white/5 dark:border-white/10">
+                                    <template x-for="r in subTree" :key="r.item.id">
+                                        <li>
+                                            <button type="button" @click="openItem(r.item)" class="flex w-full items-start gap-2 py-2.5 pr-3 text-left transition hover:bg-slate-50 dark:hover:bg-white/[0.04]" :style="'padding-left:' + (12 + r.rel * 18) + 'px'">
+                                                <span class="min-w-0 grow">
+                                                    <span class="block text-sm" :class="r.item.leaf ? 'text-gray-700 dark:text-gray-300' : 'font-semibold text-gray-900 dark:text-gray-100'"><span class="mr-1 text-gray-400" x-text="r.num"></span><span x-text="r.item.name"></span></span>
+                                                    <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
+                                                        <b class="font-semibold text-gray-700 dark:text-gray-200" x-text="r.pct + '%'"></b>
+                                                        <span x-text="'(' + r.sum.done + '/' + r.sum.total + ')'"></span>
+                                                        <span x-show="r.item.leaf" class="rounded px-1.5 py-px text-[0.6875rem] font-medium" :class="stateCls(r.item.state)" x-text="leafInfo(r.item)"></span>
+                                                        <span x-show="!r.item.leaf && r.sum.late" class="font-medium text-red-600" x-text="r.sum.late + ' late'"></span>
+                                                    </span>
+                                                </span>
+                                                <i class="fa-solid fa-chevron-right mt-1.5 text-[0.625rem] text-gray-300"></i>
+                                            </button>
+                                        </li>
+                                    </template>
+                                    <li x-show="!subTree.length" class="px-4 py-5 text-center text-sm text-gray-400">No sub items yet.</li>
+                                </ul>
                             </div>
                             {{-- every planned date of the activity: each one is updated, rescheduled and marked done on its own --}}
                             <div x-show="modal.item.leaf">
@@ -307,7 +396,7 @@
                                         <button type="button" role="tab" @click="modal.dtab = 'this'; menu = null" :aria-selected="modal.dtab === 'this'" class="h-7 rounded-md px-3 text-xs font-medium transition" :class="modal.dtab === 'this' ? 'bg-white text-blue-600 shadow-sm dark:bg-white/10' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'" x-text="pickedDate ? fmt(pickedDate.plan_date) : ''"></button>
                                         <button type="button" role="tab" @click="modal.dtab = 'others'; menu = null" :aria-selected="modal.dtab === 'others'" class="h-7 rounded-md px-3 text-xs font-medium transition" :class="modal.dtab === 'others' ? 'bg-white text-blue-600 shadow-sm dark:bg-white/10' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'">Other dates <span class="text-gray-400" x-text="pickedDate ? modal.item.dates.length - 1 : ''"></span></button>
                                     </div>
-                                    <button type="button" x-show="canEdit" @click="setMode('adddate')" class="rounded-lg px-2 py-1 text-xs font-medium text-blue-600 transition hover:bg-blue-50 dark:hover:bg-white/10"><i class="fa-solid fa-plus mr-1 text-[0.625rem]"></i>Add date</button>
+                                    <button type="button" x-show="canEdit" @click="setMode('adddate')" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"><i class="fa-solid fa-plus text-[0.625rem]"></i>Add date</button>
                                 </div>
                                 <p x-show="!modal.item.dates.length" class="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-sm text-gray-400 dark:border-white/10">No date yet.</p>
                                 <p x-show="pickedDate && modal.dtab === 'others' && modal.item.dates.length === 1" class="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-sm text-gray-400 dark:border-white/10">This activity has no other date.</p>
@@ -320,9 +409,14 @@
                                             </span>
                                             <span class="min-w-0 grow">
                                                 <span class="block text-sm font-medium text-gray-800 dark:text-gray-100" x-text="fmt(d.plan_date)"></span>
-                                                <span class="block break-words text-xs text-gray-500" x-text="(d.state === 'done' ? 'Done ' + fmt(d.done_date) + (d.done_remark ? ' · ' + d.done_remark : '') : dateText(d)) + (d.reschedule_count ? ' · moved ' + d.reschedule_count + '×' : '')"></span>
+                                                <span class="block break-words text-xs text-gray-500" x-text="(d.state === 'done' ? 'Done ' + fmt(d.done_date) + (d.done_remark ? ' · ' + plain(d.done_remark) : '') : dateText(d)) + (d.reschedule_count ? ' · moved ' + d.reschedule_count + '×' : '')"></span>
                                             </span>
-                                            <button type="button" x-show="canEdit" @click.stop="toggleMenu($event, d)" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 transition hover:border-blue-300 hover:text-blue-600 dark:border-white/10 dark:text-gray-300">Actions<i class="fa-solid fa-chevron-down text-[0.5625rem]"></i></button>
+                                            <span x-show="canEdit" class="flex shrink-0 items-center gap-1">
+                                                <button type="button" x-show="d.state !== 'done'" @click.stop="runMenu('done', d)" class="h-8 rounded-lg border border-green-600 bg-green-600 px-3.5 text-xs font-semibold text-white transition hover:bg-green-700">Done</button>
+                                                <button type="button" x-show="d.state !== 'done'" @click.stop="runMenu('reschedule', d)" class="h-8 rounded-lg border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-transparent dark:text-gray-200">Reschedule</button>
+                                                <button type="button" x-show="d.state === 'done'" @click.stop="runMenu('reopen', d)" class="h-8 rounded-lg border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-transparent dark:text-gray-200">Reopen</button>
+                                                <button type="button" x-show="d.state !== 'done'" @click.stop="toggleMenu($event, d)" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-500 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:text-gray-300" title="More"><i class="fa-solid fa-ellipsis"></i></button>
+                                            </span>
                                         </li>
                                     </template>
                                 </ul>
@@ -332,7 +426,7 @@
                                         <li class="rounded bg-slate-50 px-2 py-1.5">
                                             <span class="font-semibold" x-text="h.action"></span>
                                             <span x-show="histText(h)" x-text="' · ' + histText(h)"></span>
-                                            <span x-show="h.remark" class="whitespace-pre-line" x-text="' · ' + h.remark"></span>
+                                            <span x-show="h.remark" class="ap-out mt-1 block text-gray-700" x-html="rich(h.remark)"></span>
                                             <span x-show="h.files && h.files.length" class="mt-1 flex flex-wrap gap-1.5">
                                                 <template x-for="fl in h.files" :key="fl.i">
                                                     <a :href="urlItem + '/' + modal.item.id + '/file/' + h.id + '/' + fl.i" target="_blank" rel="noopener" class="inline-flex max-w-full items-center gap-1 rounded border border-gray-200 bg-white px-1.5 py-0.5 text-blue-600 hover:border-blue-300">
@@ -346,11 +440,16 @@
                                     <li x-show="modal.history && !modal.history.length" class="text-gray-400">No history.</li>
                                 </ul>
                             {{-- footer: stays at the bottom of the dialog while the dates scroll --}}
-                            <div x-show="canEdit || modal.item.leaf" class="sticky -bottom-6 z-10 -mx-6 -mb-6 flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-gray-100 bg-white px-6 py-3 dark:border-white/10 dark:bg-[#0f172a]">
-                                <button type="button" x-show="canEdit && !(modal.item.dates || []).some(d => d.state === 'done') && (modal.item.depth || 1) < maxDepth" @click="openAdd(modal.item)" class="h-9 rounded-lg bg-slate-100 px-3.5 text-xs font-medium text-gray-700 transition hover:bg-slate-200 dark:bg-white/10 dark:text-gray-200"><i class="fa-solid fa-plus mr-1.5 text-[0.625rem]"></i>Sub item</button>
-                                <button type="button" x-show="canEdit" @click="setMode('edit')" class="h-9 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white transition hover:bg-blue-500"><i class="fa-solid fa-pen mr-1.5 text-[0.625rem]"></i>Edit</button>
-                                <button type="button" x-show="canEdit" @click="setMode('cancel')" class="h-9 rounded-lg bg-red-50 px-4 text-xs font-medium text-red-600 transition hover:bg-red-100 dark:bg-red-500/10 dark:text-red-300"><i class="fa-solid fa-trash-can mr-1.5 text-[0.625rem]"></i>Cancel item</button>
-                                <button type="button" x-show="modal.item.leaf" @click="loadHistory()" class="ml-auto inline-flex h-9 items-center rounded-lg px-3 text-xs font-medium text-gray-500 transition hover:bg-slate-100 hover:text-gray-800 dark:hover:bg-white/10 dark:hover:text-gray-200"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-[0.625rem]"></i><span x-text="modal.history ? 'Hide history' : 'Show history'"></span></button>
+                            <div x-show="canEdit || modal.item.leaf" class="sticky -bottom-7 z-10 -mx-7 -mb-7 flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-gray-100 bg-white px-7 py-3.5 dark:border-white/10 dark:bg-[#0f172a]">
+                                <button type="button" x-show="canEdit && !(modal.item.dates || []).some(d => d.state === 'done') && (modal.item.depth || 1) < maxDepth" @click="openAdd(modal.item)" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"><i class="fa-solid fa-plus text-[0.625rem]"></i>Sub item</button>
+                                <button type="button" x-show="canEdit" @click="setMode('edit')" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"><i class="fa-solid fa-pen text-[0.625rem]"></i>Edit</button>
+                                <span x-show="canEdit" class="relative" @click.outside="modal.more = false">
+                                    <button type="button" @click.stop="modal.more = !modal.more" class="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300" title="More"><i class="fa-solid fa-ellipsis"></i></button>
+                                    <div x-show="modal.more" x-cloak class="absolute bottom-full left-0 mb-1 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-white/10 dark:bg-[#111a2e]">
+                                        <button type="button" @click="modal.more = false; setMode('cancel')" class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-red-600 transition hover:bg-red-50 dark:hover:bg-white/[0.06]"><i class="fa-solid fa-trash-can w-4 text-center text-xs"></i>Cancel item</button>
+                                    </div>
+                                </span>
+                                <button type="button" x-show="modal.item.leaf" @click="loadHistory()" class="ml-auto inline-flex h-9 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-[0.625rem]"></i><span x-text="modal.history ? 'Hide history' : 'Show history'"></span></button>
                             </div>
                         </div>
                     </template>
@@ -365,7 +464,7 @@
                 </template>
 
                 {{-- add / edit --}}
-                <form x-show="modal.mode === 'add' || modal.mode === 'edit'" @submit.prevent="submit()" class="space-y-3">
+                <form x-show="modal.mode === 'add' || modal.mode === 'edit'" @submit.prevent="submit()" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-gray-600">Name</label>
                         <input type="text" x-model="f.name" maxlength="250" class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-blue-500 focus:outline-none dark:bg-white/[0.04]" placeholder="Target or activity name">
@@ -399,8 +498,8 @@
                 </form>
 
                 {{-- reschedule --}}
-                <form x-show="modal.mode === 'reschedule'" @submit.prevent="submit()" class="space-y-3">
-                    <p class="text-sm text-gray-600" x-show="modalOcc">Now planned on <b x-text="modalOcc ? fmt(modalOcc.plan_date) : ''"></b>.</p>
+                <form x-show="modal.mode === 'reschedule'" @submit.prevent="submit()" class="space-y-4">
+                    <p class="ap-note" x-show="modalOcc">Now planned on <b class="text-gray-800 dark:text-gray-100" x-text="modalOcc ? fmt(modalOcc.plan_date) : ''"></b>.</p>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-gray-600">New date</label>
                         <input type="date" x-model="f.plan_date" :min="today > year + '-01-01' ? today : year + '-01-01'" :max="year + '-12-31'" class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-blue-500 focus:outline-none dark:bg-white/[0.04]">
@@ -416,7 +515,7 @@
                 </form>
 
                 {{-- add one more planned date --}}
-                <form x-show="modal.mode === 'adddate'" @submit.prevent="submit()" class="space-y-3">
+                <form x-show="modal.mode === 'adddate'" @submit.prevent="submit()" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-gray-600">New planned date</label>
                         <input type="date" x-model="f.plan_date" :min="year + '-01-01'" :max="year + '-12-31'" class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-blue-500 focus:outline-none dark:bg-white/[0.04]">
@@ -429,10 +528,10 @@
                 </form>
 
                 {{-- update (progress) --}}
-                <form x-show="modal.mode === 'update'" @submit.prevent="submit()" class="space-y-3">
+                <form x-show="modal.mode === 'update'" @submit.prevent="submit()" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-gray-600">Description (required)</label>
-                        <textarea x-model="f.remark" rows="3" maxlength="1000" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:bg-white/[0.04]" placeholder="What has been done so far?"></textarea>
+                        @include('pages.opnonteknik.partials.action-plan-rich', ['placeholder' => 'What has been done so far?'])
                     </div>
                     @include('pages.opnonteknik.partials.action-plan-files')
                     <div class="flex justify-end gap-2 pt-1">
@@ -442,14 +541,14 @@
                 </form>
 
                 {{-- done --}}
-                <form x-show="modal.mode === 'done'" @submit.prevent="submit()" class="space-y-3">
+                <form x-show="modal.mode === 'done'" @submit.prevent="submit()" class="space-y-4">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-gray-600">Done on</label>
                         <input type="date" x-model="f.done_date" :max="today" class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-blue-500 focus:outline-none dark:bg-white/[0.04]">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-gray-600">Description (required)</label>
-                        <textarea x-model="f.remark" rows="3" maxlength="1000" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:bg-white/[0.04]"></textarea>
+                        @include('pages.opnonteknik.partials.action-plan-rich', ['placeholder' => 'What was done?'])
                     </div>
                     @include('pages.opnonteknik.partials.action-plan-files')
                     <div class="flex justify-end gap-2 pt-1">
@@ -459,8 +558,8 @@
                 </form>
 
                 {{-- reopen --}}
-                <form x-show="modal.mode === 'reopen'" @submit.prevent="submit()" class="space-y-3">
-                    <p class="text-sm text-gray-600">This puts the activity back to open. If its date has passed it will show as outstanding.</p>
+                <form x-show="modal.mode === 'reopen'" @submit.prevent="submit()" class="space-y-4">
+                    <p class="ap-note">This puts the activity back to open. If its date has passed it will show as outstanding.</p>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-gray-600">Remark</label>
                         <textarea x-model="f.remark" rows="2" maxlength="1000" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:bg-white/[0.04]"></textarea>
@@ -471,9 +570,25 @@
                     </div>
                 </form>
 
+                {{-- move under another parent --}}
+                <form x-show="modal.mode === 'move'" @submit.prevent="submit()" class="space-y-4">
+                    <p class="ap-note">Now under <b class="text-gray-800 dark:text-gray-100" x-text="modal.item && modal.item.parent_id && byId[modal.item.parent_id] ? byId[modal.item.parent_id].name : 'Top level'"></b>. It goes last in the new place, together with everything under it.</p>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-gray-600">Move under</label>
+                        <select x-model="f.moveTo">
+                            <option value="__" disabled>Choose the new place…</option>
+                            <template x-for="o in moveTargets" :key="o.id"><option :value="o.id" :disabled="o.current" x-text="o.label"></option></template>
+                        </select>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" @click="setMode('view')" class="h-9 rounded-lg border border-gray-200 px-4 text-sm">Back</button>
+                        <button type="submit" :disabled="modal.busy" class="h-9 rounded-lg bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60">Move</button>
+                    </div>
+                </form>
+
                 {{-- cancel --}}
-                <form x-show="modal.mode === 'cancel'" @submit.prevent="submit()" class="space-y-3">
-                    <p class="text-sm text-gray-600">Cancel this item<span x-show="modal.item && !modal.item.leaf"> and everything under it</span>? It disappears from the plan. This is not possible when something under it is already done.</p>
+                <form x-show="modal.mode === 'cancel'" @submit.prevent="submit()" class="space-y-4">
+                    <p class="ap-note !bg-red-50 !text-red-700">Cancel this item<span x-show="modal.item && !modal.item.leaf"> and everything under it</span>? It disappears from the plan. This is not possible when something under it is already done.</p>
                     <div class="flex justify-end gap-2 pt-1">
                         <button type="button" @click="setMode('view')" class="h-9 rounded-lg border border-gray-200 px-4 text-sm">Back</button>
                         <button type="submit" :disabled="modal.busy" class="h-9 rounded-lg bg-red-600 px-5 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-60">Cancel item</button>
@@ -485,7 +600,7 @@
 
     <script>
         function opntAp(cfg) {
-            let apDt = null, apSig = ""; // DataTable lives outside Alpine reactivity
+            let apDt = null, apSig = "", quills = []; // quills: the Description editors of the update / done forms // DataTable lives outside Alpine reactivity
             const csrf = document.querySelector('meta[name="csrf-token"]').content;
             const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
             const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -500,10 +615,10 @@
                 monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
                 weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
                 tab: 'plan', loading: false, items: [], counts: { plan: 0, outstanding: 0, upcoming: 0, done: 0, unscheduled: 0, total: 0 },
-                rows: [], collapsed: {}, sums: {}, fmt,
+                rows: [], collapsed: {}, sums: {}, fmt, nums: {}, rowMenu: null, treeQ: '', treeOpen: localStorage.getItem('apTree') !== '0',
                 occs: [], occByDid: {},
-                menu: null, modal: { open: false, mode: 'view', item: null, did: null, sum: null, parent: null, error: '', busy: false, history: null },
-                f: { name: '', pic: '', dates: [''], plan_date: '', done_date: '', remark: '', files: [] },
+                menu: null, modal: { open: false, mode: 'view', item: null, did: null, sum: null, parent: null, error: '', busy: false, history: null, more: false },
+                f: { name: '', pic: '', dates: [''], plan_date: '', done_date: '', remark: '', files: [], moveTo: '__' },
                 tabs: [{ key: 'plan', label: 'Plan' }, { key: 'outstanding', label: 'Outstanding' }, { key: 'upcoming', label: 'Upcoming' }, { key: 'done', label: 'Done' }, { key: 'unscheduled', label: 'Not scheduled' }],
 
                 setTab(key) { this.tab = key; },
@@ -535,6 +650,33 @@
                     return rows.sort((a, b) => (a.plan_date || '').localeCompare(b.plan_date || ''));
                 },
                 /** The lists are a DataTable (search, show entries, paging); rebuilt only when the tab or edit rights change, otherwise refilled in place so the page stays. */
+                /** Saved description -> safe html. Server already cleaned new ones; this also copes with old plain text and keeps only simple tags. */
+                rich(s) {
+                    s = String(s ?? '');
+                    if (!/<\/?[a-z][^>]*>/i.test(s)) return this.esc(s).replace(/\n/g, '<br>');
+                    const ok = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'OL', 'UL', 'LI', 'A']);
+                    const out = n => [...n.childNodes].map(c => {
+                        if (c.nodeType === 3) return this.esc(c.textContent);
+                        if (c.nodeType !== 1) return '';
+                        const t = c.tagName;
+                        if (!ok.has(t)) return out(c);
+                        if (t === 'BR') return '<br>';
+                        const tag = t.toLowerCase();
+                        let at = '';
+                        if (t === 'A' && /^(https?:|mailto:)/i.test(c.getAttribute('href') || '')) at = ' href="' + this.esc(c.getAttribute('href')) + '" target="_blank" rel="noopener noreferrer"';
+                        if (t === 'LI' && /^(bullet|ordered)$/.test(c.getAttribute('data-list') || '')) at = ' data-list="' + c.getAttribute('data-list') + '"';
+                        return '<' + tag + at + '>' + out(c) + '</' + tag + '>';
+                    }).join('');
+                    return out(new DOMParser().parseFromString('<body>' + s, 'text/html').body);
+                },
+                plain(s) { return new DOMParser().parseFromString(this.rich(s).replace(/<\/(p|li)>/g, ' </$1>').replace(/<br>/g, ' '), 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); },
+                /** Turns an empty box into a Quill editor that keeps f.remark in step (html, or empty when there is no text). */
+                mountQuill(el, placeholder) {
+                    if (!window.Quill || el._q) return;
+                    const q = new Quill(el, { theme: 'snow', placeholder, modules: { toolbar: [['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }], ['link', 'clean']] } });
+                    q.on('text-change', () => { this.f.remark = q.getText().trim() === '' ? '' : q.root.innerHTML; });
+                    el._q = q; quills.push(q);
+                },
                 esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
                 renderDt() {
                     if (this.tab === 'plan' || !window.jQuery || !jQuery.fn.dataTable) return;
@@ -592,14 +734,24 @@
                 get emptyText() { return { outstanding: 'Nothing outstanding. Everything past its date is done.', upcoming: 'No upcoming schedule.', done: 'Nothing done yet.', unscheduled: 'Every activity has a date.' }[this.tab] || ''; },
                 get modalTitle() {
                     if (this.modal.mode === 'add') return this.modal.parent ? 'Add sub item' : 'Add target';
+                    const t = { update: 'Add update', reschedule: 'Reschedule', done: 'Mark as done', reopen: 'Reopen', adddate: 'Add a date', cancel: 'Cancel item', edit: 'Edit', move: 'Move item' }[this.modal.mode];
+                    if (t) return t;
                     return this.modal.item ? this.modal.item.name : '';
+                },
+                /** The round icon in the dialog header: one colour per kind of action. */
+                get modeStyle() {
+                    const m = { add: ['fa-plus', 'bg-blue-50 text-blue-600'], edit: ['fa-pen', 'bg-blue-50 text-blue-600'], adddate: ['fa-calendar-plus', 'bg-blue-50 text-blue-600'], reschedule: ['fa-calendar-day', 'bg-amber-50 text-amber-600'], update: ['fa-pen-to-square', 'bg-cyan-50 text-cyan-600'], done: ['fa-check', 'bg-green-50 text-green-600'], reopen: ['fa-rotate-left', 'bg-slate-100 text-slate-600'], cancel: ['fa-trash-can', 'bg-red-50 text-red-600'], move: ['fa-up-down-left-right', 'bg-violet-50 text-violet-600'] }[this.modal.mode] || null;
+                    if (m) return { icon: m[0], cls: m[1] };
+                    const it = this.modal.item;
+                    if (!it || !it.leaf) return { icon: 'fa-sitemap', cls: 'bg-slate-100 text-slate-600' };
+                    const st = (this.pickedDate ? this.pickedDate.state : it.state);
+                    return { icon: { outstanding: 'fa-triangle-exclamation', done: 'fa-circle-check', upcoming: 'fa-hourglass-half' }[st] || 'fa-calendar', cls: { outstanding: 'bg-red-50 text-red-500', done: 'bg-green-50 text-green-600', upcoming: 'bg-cyan-50 text-cyan-600' }[st] || 'bg-slate-100 text-slate-600' };
                 },
                 get modalSub() {
                     if (this.modal.mode === 'add') return this.modal.parent ? 'Under: ' + this.modal.parent.name : this.deptName + ' · ' + this.year + ' · top level';
                     if (!this.modal.item) return '';
-                    const label = { update: 'Add update', reschedule: 'Reschedule', done: 'Mark done', reopen: 'Reopen', adddate: 'Add a date', cancel: 'Cancel', edit: 'Edit' }[this.modal.mode];
-                    if (!label) return this.modal.item.path || 'Top level';
-                    return label + (this.modalOcc && ['update', 'reschedule', 'done', 'reopen'].includes(this.modal.mode) ? ' · ' + fmt(this.modalOcc.plan_date) : '');
+                    if (this.modal.mode === 'view') return this.modal.item.path || 'Top level';
+                    return this.modal.item.name + (this.modalOcc && ['update', 'reschedule', 'done', 'reopen'].includes(this.modal.mode) ? ' · ' + fmt(this.modalOcc.plan_date) : '');
                 },
                 /** One line for an activity in the left panel: its next date, or how many dates it has. */
                 leafInfo(i) {
@@ -674,11 +826,29 @@
                     };
                     (kids[0] || []).forEach(n => roll(n, 1));
                     this.sums = sums;
+                    // the number of every item (1, 1.2, 1.2.3 ...), also of the ones the left list has folded or filtered away
+                    const nums = {};
+                    const numWalk = (p, prefix) => (kids[p] || []).forEach((n, i) => { const num = prefix ? prefix + '.' + (i + 1) : String(i + 1); nums[n.id] = num; numWalk(n.id, num); });
+                    numWalk(0, '');
+                    this.nums = nums;
+                    // search: keep what matches, the parents above it and the children under it (everything open)
+                    const q = (this.treeQ || '').trim().toLowerCase();
+                    let show = null;
+                    if (q) {
+                        show = new Set();
+                        const down = n => { show.add(n.id); (kids[n.id] || []).forEach(down); };
+                        this.items.forEach(i => {
+                            if (!(i.name + ' ' + (i.pic_name || i.pic || '')).toLowerCase().includes(q)) return;
+                            down(i);
+                            for (let p = byId[i.parent_id]; p; p = byId[p.parent_id]) show.add(p.id);
+                        });
+                    }
                     const rows = [];
                     const walk = (parent, prefix) => (kids[parent] || []).forEach((n, idx) => {
                         const num = prefix ? prefix + '.' + (idx + 1) : String(idx + 1), hasKids = !!(kids[n.id] || []).length;
+                        if (show && !show.has(n.id)) return;
                         rows.push({ id: n.id, item: n, depth: n.depth, num, hasKids, sum: sums[n.id] });
-                        if (hasKids && !this.collapsed[n.id]) walk(n.id, num);
+                        if (hasKids && (show || !this.collapsed[n.id])) walk(n.id, num);
                     });
                     walk(0, '');
                     this.rows = rows;
@@ -835,17 +1005,18 @@
                 },
                 removeFile(idx) { this.f.files.splice(idx, 1); },
                 toggle(id) { this.collapsed[id] = !this.collapsed[id]; this.build(); },
+                setTree(on) { this.treeOpen = on; localStorage.setItem('apTree', on ? '1' : '0'); },
 
                 // ---- dialog
                 /** Opens an activity. x is the activity or one of its dates (a calendar chip / list row): then that date is the one acted on. */
                 openItem(x, mode) {
                     const item = this.byId[x.id] || x;
-                    this.modal = { open: true, mode: 'view', item, did: x.did || null, picked: x.did || null, dtab: 'this', sum: this.sums[item.id] || null, parent: null, error: '', busy: false, history: null };
+                    this.modal = { open: true, mode: 'view', item, did: x.did || null, picked: x.did || null, dtab: 'this', sum: this.sums[item.id] || null, parent: null, error: '', busy: false, history: null, more: false };
                     if (mode && this.canEdit) this.setMode(mode, x.did || null);
                 },
                 openAdd(parent) {
                     this.f = { name: '', pic: '', dates: [''], plan_date: '', done_date: '', remark: '', files: [] };
-                    this.modal = { open: true, mode: 'add', item: null, did: null, sum: null, parent, error: '', busy: false, history: null };
+                    this.modal = { open: true, mode: 'add', item: null, did: null, sum: null, parent, error: '', busy: false, history: null, more: false };
                 },
                 /** Switch the dialog to a form. update / reschedule / done / reopen act on one planned date (did). */
                 setMode(mode, did) {
@@ -857,7 +1028,8 @@
                         if (open.length === 1) this.modal.did = open[0].id;
                     }
                     this.menu = null; this.modal.mode = mode; this.modal.error = '';
-                    this.f = { name: i ? i.name : '', pic: i ? (i.pic || '') : '', dates: [''], plan_date: '', done_date: this.today, remark: '', files: [] };
+                    quills.forEach(q => q.setText(''));
+                    this.f = { name: i ? i.name : '', pic: i ? (i.pic || '') : '', dates: [''], plan_date: '', done_date: this.today, remark: '', files: [], moveTo: '__' };
                 },
                 /** The date the dialog was opened from (null when opened from the activity itself, or after it was removed). */
                 get pickedDate() { const m = this.modal; return (m.item && m.picked && (m.item.dates || []).find(d => d.id === m.picked)) || null; },
@@ -872,6 +1044,67 @@
                     const total = i.leaf ? i.dates.length : (m.sum ? m.sum.total : 0);
                     return { text: total ? done + ' of ' + total + (i.leaf ? ' dates done' : ' activities done') : 'No date yet', pct: total ? Math.round(done * 100 / total) : 0 };
                 },
+                /** The "..." of a tree row: what can be done with that target / sub target / activity. */
+                toggleRowMenu(e, item) {
+                    if (this.rowMenu && this.rowMenu.item.id === item.id) { this.rowMenu = null; return; }
+                    const r = e.currentTarget.getBoundingClientRect(), h = this.rowMenuItems(item).length * 44 + 64;
+                    this.rowMenu = { item, left: Math.min(r.right - 240, window.innerWidth - 248), top: r.bottom + h + 8 > window.innerHeight ? r.top - h - 4 : r.bottom + 4 };
+                },
+                rowMenuItems(item) {
+                    const out = [{ key: 'view', label: 'Details', icon: 'fa-eye', g: 0 }];
+                    if (!this.canEdit) return out;
+                    // a sub item turns an activity into a parent, so it is not offered once one of its dates is done, nor below the deepest level
+                    if (!(item.dates || []).some(d => d.state === 'done') && (item.depth || 1) < this.maxDepth) out.push({ key: 'add', label: 'Add sub item', icon: 'fa-plus', g: 1 });
+                    out.push({ key: 'edit', label: 'Edit', icon: 'fa-pen', g: 1 });
+                    const sib = this.items.filter(x => (x.parent_id || 0) === (item.parent_id || 0)), at = sib.findIndex(x => x.id === item.id);
+                    if (at > 0) out.push({ key: 'up', label: 'Move up', icon: 'fa-arrow-up', g: 2 });
+                    if (at >= 0 && at < sib.length - 1) out.push({ key: 'down', label: 'Move down', icon: 'fa-arrow-down', g: 2 });
+                    if (this.moveOptions(item).length > 1) out.push({ key: 'move', label: 'Move to…', icon: 'fa-up-down-left-right', g: 2 });
+                    out.push({ key: 'cancel', label: 'Delete', icon: 'fa-trash-can', danger: true, g: 3 });
+                    return out;
+                },
+                async reorder(item, dir) {
+                    const res = await fetch(cfg.urlItem + '/' + item.id + '/reorder', { method: 'POST', headers, body: JSON.stringify({ direction: dir }) });
+                    const j = await res.json().catch(() => ({}));
+                    if (!res.ok) { if (window.Swal) Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: j.message || 'Could not move it.', timer: 3000, showConfirmButton: false }); return; }
+                    await this.load();
+                },
+                /** Where an item can go: the top level and every item that is not itself or under it, within the depth limit, without completed dates of its own. */
+                moveOptions(item) {
+                    const kids = {};
+                    this.items.forEach(i => (kids[i.parent_id || 0] = kids[i.parent_id || 0] || []).push(i));
+                    const height = n => 1 + Math.max(0, ...(kids[n.id] || []).map(height));
+                    const h = height(item), out = [{ id: '', label: 'Top level (no parent)', current: !item.parent_id }];
+                    const walk = (pid, prefix, skip) => (kids[pid] || []).forEach((n, idx) => {
+                        const num = prefix ? prefix + '.' + (idx + 1) : String(idx + 1), bad = skip || n.id === item.id;
+                        const hasDone = !(kids[n.id] || []).length && (n.dates || []).some(d => d.state === 'done');
+                        if (!bad && (n.depth || 1) + h <= this.maxDepth && !hasDone) out.push({ id: String(n.id), current: n.id === item.parent_id, label: '\u00a0\u00a0'.repeat((n.depth || 1) - 1) + num + ' ' + n.name + (n.id === item.parent_id ? '  (current)' : '') });
+                        walk(n.id, num, bad);
+                    });
+                    walk(0, '', false);
+                    return out;
+                },
+                /** Everything under the item in the dialog, in tree order, for the Sub items list. */
+                get subTree() {
+                    const it = this.modal.item;
+                    if (!it) return [];
+                    const kids = {};
+                    this.items.forEach(i => (kids[i.parent_id || 0] = kids[i.parent_id || 0] || []).push(i));
+                    const out = [], walk = (p, rel) => (kids[p] || []).forEach(n => {
+                        const sum = this.sums[n.id] || { total: 0, done: 0, late: 0 };
+                        out.push({ item: n, rel, num: this.nums[n.id] || '', sum, pct: sum.total ? Math.round(sum.done * 100 / sum.total) : 0 });
+                        walk(n.id, rel + 1);
+                    });
+                    walk(it.id, 0);
+                    return out;
+                },
+                get moveTargets() { return this.modal.item ? this.moveOptions(this.modal.item) : []; },
+                runRowMenu(key, item) {
+                    this.rowMenu = null;
+                    if (key === 'add') return this.openAdd(item);
+                    if (key === 'up' || key === 'down') return this.reorder(item, key);
+                    this.openItem(item, key === 'view' ? undefined : key);
+                },
                 toggleMenu(e, d) {
                     if (this.menu && this.menu.date.id === d.id) { this.menu = null; return; }
                     const r = e.currentTarget.getBoundingClientRect(), h = d.state === 'done' ? 48 : 160;
@@ -879,10 +1112,9 @@
                 },
                 menuItems(d) {
                     if (d.state === 'done') return [{ key: 'reopen', label: 'Reopen', icon: 'fa-rotate-left', cls: 'text-gray-700 dark:text-gray-200' }];
+                    // Done and Reschedule are buttons on the row itself, so the menu only holds the rest
                     return [
-                        { key: 'done', label: 'Mark done', icon: 'fa-check', cls: 'text-green-700' },
                         { key: 'update', label: 'Add update', icon: 'fa-pen', cls: 'text-gray-700 dark:text-gray-200' },
-                        { key: 'reschedule', label: 'Reschedule', icon: 'fa-calendar-day', cls: 'text-gray-700 dark:text-gray-200' },
                         { key: 'remove', label: 'Remove date', icon: 'fa-trash', cls: 'text-red-600' },
                     ];
                 },
@@ -944,8 +1176,10 @@
                         update: ['POST', m.did && cfg.urlDate + '/' + m.did + '/progress', this.evidence({})],
                         reopen: ['POST', m.did && cfg.urlDate + '/' + m.did + '/reopen', { remark: this.f.remark }],
                         cancel: ['POST', i && cfg.urlItem + '/' + i.id + '/cancel', {}],
+                        move: ['POST', i && cfg.urlItem + '/' + i.id + '/move', { parent_id: this.f.moveTo ? +this.f.moveTo : null }],
                     }[m.mode];
                     if (!call) return;
+                    if (m.mode === 'move' && this.f.moveTo === '__') { m.error = 'Choose where to move it.'; return; }
                     if (!call[1]) { m.error = 'Pick the date first (go Back and use the buttons on a date).'; return; }
                     if ((m.mode === 'done' || m.mode === 'update') && !this.f.files.length) { m.error = 'Please attach at least one file.'; return; }
                     if (m.busy) return;
@@ -954,7 +1188,7 @@
                         add: ['Save this item?', 'Yes, save', 'Saved'], edit: ['Save the changes?', 'Yes, save', 'Saved'],
                         adddate: ['Add this date?', 'Yes, add', 'Date added'], reschedule: ['Move to the new date?', 'Yes, move', 'Rescheduled'],
                         done: ['Mark as done?', 'Yes, done', 'Marked done'], update: ['Save this update?', 'Yes, save', 'Update saved'],
-                        reopen: ['Reopen this date?', 'Yes, reopen', 'Reopened'], cancel: ['Cancel this item?', 'Yes, cancel it', 'Item cancelled'],
+                        reopen: ['Reopen this date?', 'Yes, reopen', 'Reopened'], cancel: ['Cancel this item?', 'Yes, cancel it', 'Item cancelled'], move: ['Move this item?', 'Yes, move', 'Moved'],
                     }[m.mode];
                     const what = (i && m.mode !== 'add' ? i.name : this.f.name) + (['reschedule', 'adddate'].includes(m.mode) && this.f.plan_date ? ' · ' + fmt(this.f.plan_date) : '');
                     if (!await this.ask(title, what, button, m.mode === 'cancel')) { m.busy = false; return; }

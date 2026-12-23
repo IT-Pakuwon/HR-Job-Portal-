@@ -147,6 +147,18 @@ class OpNonTeknikDailyController extends Controller
         return $own || $mine || ($user && $user->isPrimaryAdmin()) || $this->isApprover($report->doc_no);
     }
 
+    /** Who may edit / cancel / upload to a report: anyone of the same company and department (USERACCESS), plus the creator. */
+    private function canEditReport(object $report): bool
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+        $same = $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id) && $this->inMyDepartment([$report->department_id]);
+
+        return $same || strcasecmp((string) $report->created_by, (string) $user->username) === 0;
+    }
+
     private function db()
     {
         return DB::connection(self::CONN);
@@ -161,9 +173,9 @@ class OpNonTeknikDailyController extends Controller
      */
     public static function checkAttachmentUpload(Request $request, string $docNo): ?\Illuminate\Http\JsonResponse
     {
-        $creator = DB::connection(self::CONN)->table('tr_pkr_daily')->where('doc_no', $docNo)->value('created_by');
-        if ($creator === null || $creator !== Auth::user()->username) {
-            return response()->json(['success' => false, 'message' => 'Only the creator of this report can upload attachments.'], 403);
+        $report = DB::connection(self::CONN)->table('tr_pkr_daily')->where('doc_no', $docNo)->first();
+        if (! $report || ! app(static::class)->canEditReport($report)) {
+            return response()->json(['success' => false, 'message' => 'Only people of the same company and department can upload attachments to this report.'], 403);
         }
         foreach ((array) $request->file('attachments') as $f) {
             if ($f && $f->getSize() > self::ATTACHMENT_MAX_BYTES) {
@@ -315,7 +327,7 @@ class OpNonTeknikDailyController extends Controller
         $report = $this->db()->table('tr_pkr_daily')->where('id', $id)->first();
         abort_unless($report && $this->companies()->contains('cpny_id', $report->cpny_id), 404);
 
-        abort_unless(strcasecmp((string) $report->created_by, (string) Auth::user()->username) === 0, 403, "Only the creator (".$report->created_by.") can edit this report.");
+        abort_unless($this->canEditReport($report), 403, "Only people of the same company and department (or the creator, ".$report->created_by.") can edit this report.");
         return $this->formView((int) $id, $report->cpny_id);
     }
 
@@ -338,7 +350,7 @@ class OpNonTeknikDailyController extends Controller
             // for <x-approval-actions> in the breadcrumb: Approve / Revise / Reject only when it is this user's turn, Edit for the creator of a Draft
             'status' => $report->status,
             'canAct' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
-            'isCreator' => strcasecmp((string) $report->created_by, (string) Auth::user()->username) === 0,
+            'isCreator' => $this->canEditReport($report),
         ]);
     }
 
@@ -534,7 +546,7 @@ class OpNonTeknikDailyController extends Controller
                 'can_act' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
                 'lot_weekday' => $report->lot_weekday, 'lot_weekend' => $report->lot_weekend, 'lot_car' => $report->lot_car ?? null, 'lot_motorcycle' => $report->lot_motorcycle ?? null, 'lot_truck' => $report->lot_truck ?? null,                'created_by' => $report->created_by, 'created_at' => $report->created_at,
                 'created_department' => $this->departmentLabel($report->created_department ?? null),
-                'is_creator' => $report->created_by === Auth::user()->username,   // only the creator uploads attachments
+                'is_creator' => $this->canEditReport($report),   // only the creator uploads attachments
                 'updated_by' => $report->updated_by ?? $report->created_by, 'updated_at' => $report->updated_at ?? $report->created_at, 'version' => (string) ($report->updated_at ?? $report->created_at),
             ] : null,
             'manpower' => $groups,
@@ -652,8 +664,8 @@ class OpNonTeknikDailyController extends Controller
             }
             if ($existing) {
                 // only the creator changes a Draft (a revised one goes back to its creator)
-                if (strcasecmp((string) $existing->created_by, $user) !== 0) {
-                    throw ValidationException::withMessages(['_' => 'This Draft belongs to '.$existing->created_by.'. Only the creator can change it.']);
+                if (! $this->canEditReport($existing)) {
+                    throw ValidationException::withMessages(['_' => 'This Draft belongs to '.$existing->created_by.'. Only people of the same company and department can change it.']);
                 }
                 // saved by another tab / session after this form was loaded
                 if ($request->has('base_version') && (string) $request->input('base_version') !== (string) ($existing->updated_at ?? $existing->created_at)) {
@@ -792,7 +804,7 @@ class OpNonTeknikDailyController extends Controller
         abort_unless(in_array($report->status, ['D', 'P'], true), 422, 'Only a Draft or an On Progress report can be cancelled.');
 
         $user = Auth::user();
-        abort_unless(strcasecmp((string) $report->created_by, $user->username) === 0, 403, 'Only the creator ('.$report->created_by.') can cancel this report.');
+        abort_unless($this->canEditReport($report), 403, 'Only people of the same company and department (or the creator, '.$report->created_by.') can cancel this report.');
         // guarded by the status, so it cannot overwrite an approval that completed at the same moment
         $done = $this->db()->table('tr_pkr_daily')->where('id', $id)->whereIn('status', ['D', 'P'])->update(['status' => 'X', 'updated_by' => $user->username, 'updated_at' => now()]);
         abort_unless($done > 0, 422, 'The report just changed status and can no longer be cancelled.');

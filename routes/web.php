@@ -1896,6 +1896,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/date/{did}/progress', 'update_progress')->whereNumber('did')->name('opnonteknik.ap.progress');
             Route::get('/item/{id}/file/{log}/{n}', 'file')->whereNumber(['id', 'log', 'n'])->name('opnonteknik.ap.file');
             Route::post('/item/{id}/cancel', 'cancel')->whereNumber('id')->name('opnonteknik.ap.cancel');
+            Route::post('/item/{id}/reorder', 'reorder')->whereNumber('id')->name('opnonteknik.ap.reorder');
+            Route::post('/item/{id}/move', 'move')->whereNumber('id')->name('opnonteknik.ap.move');
             Route::get('/item/{id}/history', 'history')->whereNumber('id')->name('opnonteknik.ap.history');
         });
         // Daily Housekeeping (doctype DHK): same flow as Daily Parking
