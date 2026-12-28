@@ -4208,6 +4208,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/send-email/users', [SendApprovalEmailController::class, 'users'])->name('send-email.users');
         Route::get('/send-email/pending', [SendApprovalEmailController::class, 'pending'])->name('send-email.pending');
         Route::post('/send-email', [SendApprovalEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.send');
+        Route::get('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'index'])->name('send-email.customer.index');
+        Route::post('/send-email/customer/import', [\App\Http\Controllers\CustomerEmailController::class, 'import'])->name('send-email.customer.import');
+        Route::post('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.customer.send');
         Route::get('/attachments-master/json', [AttachmentMasterController::class, 'json'])->name('attachments-master.json');
         Route::get('/attachments-master/{id}/view', [AttachmentMasterController::class, 'viewMasterAttachment'])->where('id', '[0-9]+')->name('attachments-master.view');
         Route::post('/attachments-master/{id}/replace', [AttachmentMasterController::class, 'replaceMasterAttachment'])->where('id', '[0-9]+')->name('attachments-master.replace');
