@@ -211,7 +211,7 @@
     $statusColor = match (true) {
         in_array($r['status_name'], ['Completed', 'Approved']) => 'blue',
         in_array($r['status_name'], ['Rejected', 'Cancelled']) => 'red',
-        in_array($r['status_name'], ['On Progress', 'Draft']) => 'orange',
+        in_array($r['status_name'], ['On Progress', 'Draft', 'Revise']) => 'orange',
         default => 'black',
     };
     $colsPerRow = $approval->count() > 5 ? 4 : 3;

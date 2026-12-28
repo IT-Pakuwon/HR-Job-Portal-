@@ -2,10 +2,11 @@
     <x-ts-list-assets />
     @include('pages.opnonteknik.partials.daily-styles')
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntScList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.sc.list'), 'urlCreate' => route('opnonteknik.sc.create'), 'urlCheck' => route('opnonteknik.sc.check'), 'urlEdit' => url('editdaily-security'), 'urlView' => url('viewdaily-security')]) }})" x-init="init()">
-        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-6">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntScList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.sc.list'), 'urlCreate' => route('opnonteknik.sc.create'), 'urlCheck' => route('opnonteknik.sc.check'), 'urlJobs' => route('opnonteknik.sc.jobs'), 'urlEdit' => url('editdaily-security'), 'urlView' => url('viewdaily-security')]) }})" x-init="init()">
+        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-7">
             <x-status-card key="all" label="All" icon="📦" tone="all" />
-            <x-status-card key="D" label="Draft" icon="📝" tone="yellow" />
+            <x-status-card key="H" label="Draft" icon="📝" tone="yellow" />
+            <x-status-card key="D" label="Revise" icon="✏️" tone="violet" />
             <x-status-card key="P" label="On Progress" icon="⏳" tone="blue" />
             <x-status-card key="C" label="Completed" icon="✅" tone="green" />
             <x-status-card key="R" label="Rejected" icon="⛔" tone="red" />
@@ -39,6 +40,19 @@
                     </button>
                 </div>
             </div>
+            <div x-show="jobs.length" x-cloak class="border-b border-red-100 bg-red-50/60 px-5 py-3 dark:border-red-500/20 dark:bg-red-500/5">
+                <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-red-700 dark:text-red-300"><i class="fa-solid fa-list-check"></i> Job List <span class="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white" x-text="jobs.length"></span> <span class="text-xs font-normal text-red-600/80 dark:text-red-300/80">Rejected reports to create again</span></div>
+                <div class="flex flex-wrap gap-2">
+                    <template x-for="j in jobs" :key="j.cpny_id + j.date">
+                        <a :href="cfg.urlCreate + '?cpny=' + encodeURIComponent(j.cpny_id) + '&date=' + j.date" class="block min-w-56 max-w-sm rounded-lg border border-red-200 bg-white px-3 py-2 text-left text-xs transition hover:border-red-400 dark:border-red-500/30 dark:bg-white/[0.04]">
+                            <div class="font-semibold text-gray-800 dark:text-gray-100"><span x-text="j.date"></span> · <span x-text="j.cpny_id + ' - ' + j.cpny_name"></span></div>
+                            <div class="text-gray-500" x-text="j.doc_no + (j.by ? ' · rejected by ' + j.by : '')"></div>
+                            <div x-show="j.reason" class="mt-0.5 line-clamp-2 text-red-700 dark:text-red-300" x-text="j.reason"></div>
+                            <div class="mt-1 font-semibold text-blue-600">Create again <i class="fa-solid fa-arrow-right text-[0.65rem]"></i></div>
+                        </a>
+                    </template>
+                </div>
+            </div>
             <p x-show="!companies.length" class="p-6 text-center text-sm text-gray-500">No company is assigned to your account.</p>
             <div class="relative overflow-x-auto" x-ignore>
                 <table id="opntscTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm"></table>
@@ -59,14 +73,16 @@
             return {
                 f: { status: 'P' }, counts: { all: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
                 companies: cfg.companies, today: cfg.today,
+                jobs: [], cfg,
                 lf: { cpny: '', from: cfg.monthStart, to: cfg.today },
 
                 init() {
+                    this.loadJobs();
                     $('#opntscTable').on('click', 'tbody tr', function (e) {
                         const row = dt && dt.row(this).data();
                         if (!row) return;
                         // a Draft opens the editor (the eye opens the view); every other status opens the view
-                        const view = row.status !== 'D' || $(e.target).closest('.js-view').length;
+                        const view = !['H', 'D'].includes(row.status) || $(e.target).closest('.js-view').length;
                         window.location.href = (view ? cfg.urlView : cfg.urlEdit) + '/' + row.eid;
                     });
                     this.loadList();
@@ -79,13 +95,16 @@
                     const used = j ? j.companies.filter(c => c.report) : [];
                     if (!j || free.length) { window.location.href = cfg.urlCreate + (free.length && used.length ? '?cpny=' + encodeURIComponent(free[0].cpny_id) : ''); return; }
                     if (!used.length) return;
-                    const link = c => (c.report.status === 'D' ? cfg.urlEdit : cfg.urlView) + '/' + c.report.eid;
+                    const link = c => (['H', 'D'].includes(c.report.status) ? cfg.urlEdit : cfg.urlView) + '/' + c.report.eid;
                     const day = new Date(j.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-                    const rows = used.map(c => '<div style="margin-top:10px;text-align:left"><b>' + esc(c.cpny_id + ' - ' + c.cpny_name) + '</b><br>' + esc(c.report.doc_no) + ' · ' + esc(c.report.status_name) + ' · <a href="' + link(c) + '" style="color:#2563eb;font-weight:600">' + (c.report.status === 'D' ? 'Edit the Draft' : 'Open the report') + '</a></div>').join('');
+                    const rows = used.map(c => '<div style="margin-top:10px;text-align:left"><b>' + esc(c.cpny_id + ' - ' + c.cpny_name) + '</b><br>' + esc(c.report.doc_no) + ' · ' + esc(c.report.status_name) + ' · <a href="' + link(c) + '" style="color:#2563eb;font-weight:600">' + (['H', 'D'].includes(c.report.status) ? 'Edit the Draft' : 'Open the report') + '</a></div>').join('');
                     if (window.Swal) Swal.fire({ icon: 'info', title: 'Report already created', html: 'The report for <b>' + esc(day) + '</b> already exists. Only one report per day.' + rows, confirmButtonText: 'OK' });
                     else if (confirm('The report for ' + day + ' already exists (' + used[0].report.doc_no + '). Open it?')) window.location.href = link(used[0]);
                 },
                 /* ---------- listing ---------- */
+                async loadJobs() {
+                    try { const res = await fetch(cfg.urlJobs, { headers }); if (res.ok) this.jobs = (await res.json()).jobs || []; } catch (e) { /* the list still works without it */ }
+                },
                 async loadList() {
                     const q = new URLSearchParams({ cpny_id: this.lf.cpny, from: this.lf.from, to: this.lf.to });
                     const res = await fetch(cfg.urlList + '?' + q, { headers });
@@ -99,17 +118,17 @@
                     if (dt) { dt.destroy(); dt = null; }
                     const $t = $('#opntscTable').empty();
                     const rows = this.f.status === 'all' ? listRows : listRows.filter(r => r.status === this.f.status);
-                    const tone = { D: 'yellow', P: 'blue', C: 'green', R: 'red', X: 'slate' };
+                    const tone = { H: 'yellow', D: 'orange', P: 'blue', C: 'green', R: 'red', X: 'slate' };
                     const columns = [
                         { title: 'Doc No', data: 'doc_no', render: (v, type, r) => {
                             if (type !== 'display') return v;
                             // Draft: the number opens the edit page and an eye button opens the read-only view; others: the number opens the view
-                            const draft = r.status === 'D';
+                            const draft = ['H', 'D'].includes(r.status);
                             return '<div class="flex items-center gap-2.5"><span class="' + (draft ? window.listCls.docEdit : window.listCls.doc) + '">' + window.listDocText(esc(v), draft) + '</span>'
                                 + (draft ? '<button type="button" class="js-view ' + window.listCls.view + '" title="View"><i class="fas fa-eye"></i></button>' : '') + '</div>';
                         } },
                         { title: 'Date', data: 'report_date', render: (v, type, r) => type === 'display' ? '<span class="font-medium">' + esc(v) + '</span> <span class="text-xs text-gray-400">' + esc(r.day) + '</span>' : v },
-                        { title: 'Day', data: 'day_type', render: (v, type, r) => type === 'display' ? window.listBadge(v === 'Weekend' ? 'orange' : 'slate', v) + (r.holiday ? ' <span class="text-xs text-gray-400">' + esc(r.holiday) + '</span>' : '') : v },
+                        { title: 'Day', data: 'day_type', render: (v, type, r) => type === 'display' ? '<div class="flex flex-col items-start gap-1">' + window.listBadge(v === 'Weekend' ? 'orange' : 'slate', v) + (r.holiday ? '<span class="max-w-[11rem] text-[0.6875rem] font-medium leading-tight text-red-500"><i class="fa-solid fa-calendar-day mr-1 text-[0.5625rem]"></i>' + esc(r.holiday) + '</span>' : '') + '</div>' : v },
                         { title: 'Company', data: 'company', render: (v, type) => type === 'display' ? esc(v) : v },
                         { title: 'Department', data: 'created_department', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
                         { title: 'Man Power', data: 'manpower', className: 'text-center tabular-nums' },

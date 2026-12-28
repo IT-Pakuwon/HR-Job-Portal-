@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Traits;
 
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Shared\Date as XlDate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
@@ -110,20 +111,16 @@ trait ActionPlanPlannerSheet
     {
         $tree = [];
         $stack = []; // column => name of the current outline
-        $innerFrom = null; // column of a detail table's "NO" header while its rows are skipped
         $last = min($sheet->getHighestDataRow(), 3000);
         for ($r = $l['from']; $r <= $last; $r++) {
-            // A small detail table (NO | Type Activity | Item Activity | Target Area) only describes the activity on its left,
-            // so it is not imported: its header row and the rows below it are skipped until the outline goes on left of it.
+            // A small detail table (NO | Item | Target Equipment) continues the outline: its header row is skipped (only the
+            // text left of "NO" is read), and the numbers in its "NO" column are ignored like any number.
             $texts = [];
             $header = false;
             for ($c = $l['goal']; $c <= $l['end']; $c++) {
-                if ($innerFrom && $c >= $innerFrom) {
-                    break;
-                }
                 $t = $this->plannerText($sheet, $c, $r);
                 if (strcasecmp($t, 'NO') === 0) {
-                    [$innerFrom, $header] = [$c, true];
+                    $header = true;
 
                     break;
                 }
@@ -131,29 +128,24 @@ trait ActionPlanPlannerSheet
                     $texts[$c] = mb_substr($t, 0, 250);
                 }
             }
-            if ($innerFrom && ! $header) {
-                if (! $texts) {
-                    continue; // a row of the detail table
-                }
-                $innerFrom = null; // the outline went on: read this row in full
-                $texts = [];
-                for ($c = $l['goal']; $c <= $l['end']; $c++) {
-                    $t = $this->plannerText($sheet, $c, $r);
-                    if ($t !== '' && ! is_numeric($t)) {
-                        $texts[$c] = mb_substr($t, 0, 250);
-                    }
-                }
-            }
 
             $dates = [];
-            foreach ($l['weeks'] as $c => $month) {
-                $a = Coordinate::stringFromColumnIndex($c).$r;
-                if (! $sheet->cellExists($a)) {
-                    continue;
-                }
-                $v = trim((string) $sheet->getCell($a)->getCalculatedValue());
-                if ($v !== '') {
-                    $dates[] = sprintf('%s/%02d/%d', ctype_digit($v) ? sprintf('%02d', $v) : $v, $month, $l['year']);
+            if (! $header) {
+                foreach ($l['weeks'] as $c => $month) {
+                    $a = Coordinate::stringFromColumnIndex($c).$r;
+                    if (! $sheet->cellExists($a)) {
+                        continue;
+                    }
+                    $cell = $sheet->getCell($a);
+                    $v = trim((string) $cell->getCalculatedValue());
+                    if ($v === '') {
+                        continue;
+                    }
+                    if (is_numeric($v) && (float) $v > 31 && XlDate::isDateTime($cell)) {
+                        $dates[] = XlDate::excelToDateTimeObject((float) $v)->format('Y-m-d'); // a real date cell
+                    } else {
+                        $dates[] = sprintf('%s/%02d/%d', ctype_digit($v) ? sprintf('%02d', $v) : $v, $month, $l['year']);
+                    }
                 }
             }
             if (! $texts) {
@@ -163,6 +155,10 @@ trait ActionPlanPlannerSheet
             foreach ($texts as $c => $t) {
                 $stack = array_filter($stack, fn ($k) => $k < $c, ARRAY_FILTER_USE_KEY);
                 $stack[$c] = $t;
+            }
+
+            if ($header) {
+                continue; // only the heading of a detail table: it is part of the path of the rows below, not an item itself
             }
 
             // the plan has MAX_DEPTH levels: join the middle headings of a deeper branch into one

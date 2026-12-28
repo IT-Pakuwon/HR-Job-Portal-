@@ -1864,6 +1864,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/viewdaily-parking/{eid}', [App\Http\Controllers\OpNonTeknikDailyController::class, 'show'])->name('opnonteknik.daily.view');
         Route::controller(App\Http\Controllers\OpNonTeknikDailyController::class)->prefix('operation-non-teknik/daily')->group(function () {
             Route::get('/check', 'check')->name('opnonteknik.daily.check');
+            Route::get('/jobs', 'jobs')->name('opnonteknik.daily.jobs');
             Route::get('/data', 'data')->name('opnonteknik.daily.data');
             Route::get('/list', 'list')->name('opnonteknik.daily.list');
             Route::get('/pdf/{eid}', 'pdf')->name('opnonteknik.daily.pdf');
@@ -1907,6 +1908,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/viewdaily-housekeeping/{eid}', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'show'])->name('opnonteknik.hk.view');
         Route::controller(App\Http\Controllers\OpNonTeknikHousekeepingController::class)->prefix('operation-non-teknik/housekeeping')->group(function () {
             Route::get('/check', 'check')->name('opnonteknik.hk.check');
+            Route::get('/jobs', 'jobs')->name('opnonteknik.hk.jobs');
             Route::get('/data', 'data')->name('opnonteknik.hk.data');
             Route::get('/list', 'list')->name('opnonteknik.hk.list');
             Route::get('/pdf/{eid}', 'pdf')->name('opnonteknik.hk.pdf');
@@ -1925,6 +1927,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/viewdaily-security/{eid}', [App\Http\Controllers\OpNonTeknikSecurityController::class, 'show'])->name('opnonteknik.sc.view');
         Route::controller(App\Http\Controllers\OpNonTeknikSecurityController::class)->prefix('operation-non-teknik/security')->group(function () {
             Route::get('/check', 'check')->name('opnonteknik.sc.check');
+            Route::get('/jobs', 'jobs')->name('opnonteknik.sc.jobs');
             Route::get('/data', 'data')->name('opnonteknik.sc.data');
             Route::get('/list', 'list')->name('opnonteknik.sc.list');
             Route::get('/pdf/{eid}', 'pdf')->name('opnonteknik.sc.pdf');
@@ -4205,6 +4208,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/send-email/users', [SendApprovalEmailController::class, 'users'])->name('send-email.users');
         Route::get('/send-email/pending', [SendApprovalEmailController::class, 'pending'])->name('send-email.pending');
         Route::post('/send-email', [SendApprovalEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.send');
+        Route::get('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'index'])->name('send-email.customer.index');
+        Route::post('/send-email/customer/import', [\App\Http\Controllers\CustomerEmailController::class, 'import'])->name('send-email.customer.import');
+        Route::post('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.customer.send');
         Route::get('/attachments-master/json', [AttachmentMasterController::class, 'json'])->name('attachments-master.json');
         Route::get('/attachments-master/{id}/view', [AttachmentMasterController::class, 'viewMasterAttachment'])->where('id', '[0-9]+')->name('attachments-master.view');
         Route::post('/attachments-master/{id}/replace', [AttachmentMasterController::class, 'replaceMasterAttachment'])->where('id', '[0-9]+')->name('attachments-master.replace');
