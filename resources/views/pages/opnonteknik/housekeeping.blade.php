@@ -5,7 +5,8 @@
     <div class="max-w-9xl mx-auto w-full p-2" x-data="opntHkList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.hk.list'), 'urlCreate' => route('opnonteknik.hk.create'), 'urlCheck' => route('opnonteknik.hk.check'), 'urlEdit' => url('editdaily-housekeeping'), 'urlView' => url('viewdaily-housekeeping')]) }})" x-init="init()">
         <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-6">
             <x-status-card key="all" label="All" icon="📦" tone="all" />
-            <x-status-card key="D" label="Draft" icon="📝" tone="yellow" />
+            <x-status-card key="H" label="Draft" icon="📝" tone="yellow" />
+            <x-status-card key="D" label="Revise" icon="✏️" tone="violet" />
             <x-status-card key="P" label="On Progress" icon="⏳" tone="blue" />
             <x-status-card key="C" label="Completed" icon="✅" tone="green" />
             <x-status-card key="R" label="Rejected" icon="⛔" tone="red" />
@@ -66,7 +67,7 @@
                         const row = dt && dt.row(this).data();
                         if (!row) return;
                         // a Draft opens the editor (the eye opens the view); every other status opens the view
-                        const view = row.status !== 'D' || $(e.target).closest('.js-view').length;
+                        const view = !['H', 'D'].includes(row.status) || $(e.target).closest('.js-view').length;
                         window.location.href = (view ? cfg.urlView : cfg.urlEdit) + '/' + row.eid;
                     });
                     this.loadList();
@@ -79,9 +80,9 @@
                     const used = j ? j.companies.filter(c => c.report) : [];
                     if (!j || free.length) { window.location.href = cfg.urlCreate + (free.length && used.length ? '?cpny=' + encodeURIComponent(free[0].cpny_id) : ''); return; }
                     if (!used.length) return;
-                    const link = c => (c.report.status === 'D' ? cfg.urlEdit : cfg.urlView) + '/' + c.report.eid;
+                    const link = c => (['H', 'D'].includes(c.report.status) ? cfg.urlEdit : cfg.urlView) + '/' + c.report.eid;
                     const day = new Date(j.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-                    const rows = used.map(c => '<div style="margin-top:10px;text-align:left"><b>' + esc(c.cpny_id + ' - ' + c.cpny_name) + '</b><br>' + esc(c.report.doc_no) + ' · ' + esc(c.report.status_name) + ' · <a href="' + link(c) + '" style="color:#2563eb;font-weight:600">' + (c.report.status === 'D' ? 'Edit the Draft' : 'Open the report') + '</a></div>').join('');
+                    const rows = used.map(c => '<div style="margin-top:10px;text-align:left"><b>' + esc(c.cpny_id + ' - ' + c.cpny_name) + '</b><br>' + esc(c.report.doc_no) + ' · ' + esc(c.report.status_name) + ' · <a href="' + link(c) + '" style="color:#2563eb;font-weight:600">' + (['H', 'D'].includes(c.report.status) ? 'Edit the Draft' : 'Open the report') + '</a></div>').join('');
                     if (window.Swal) Swal.fire({ icon: 'info', title: 'Report already created', html: 'The report for <b>' + esc(day) + '</b> already exists. Only one report per day.' + rows, confirmButtonText: 'OK' });
                     else if (confirm('The report for ' + day + ' already exists (' + used[0].report.doc_no + '). Open it?')) window.location.href = link(used[0]);
                 },
@@ -99,12 +100,12 @@
                     if (dt) { dt.destroy(); dt = null; }
                     const $t = $('#opnthTable').empty();
                     const rows = this.f.status === 'all' ? listRows : listRows.filter(r => r.status === this.f.status);
-                    const tone = { D: 'yellow', P: 'blue', C: 'green', R: 'red', X: 'slate' };
+                    const tone = { H: 'yellow', D: 'orange', P: 'blue', C: 'green', R: 'red', X: 'slate' };
                     const columns = [
                         { title: 'Doc No', data: 'doc_no', render: (v, type, r) => {
                             if (type !== 'display') return v;
                             // Draft: the number opens the edit page and an eye button opens the read-only view; others: the number opens the view
-                            const draft = r.status === 'D';
+                            const draft = ['H', 'D'].includes(r.status);
                             return '<div class="flex items-center gap-2.5"><span class="' + (draft ? window.listCls.docEdit : window.listCls.doc) + '">' + window.listDocText(esc(v), draft) + '</span>'
                                 + (draft ? '<button type="button" class="js-view ' + window.listCls.view + '" title="View"><i class="fas fa-eye"></i></button>' : '') + '</div>';
                         } },

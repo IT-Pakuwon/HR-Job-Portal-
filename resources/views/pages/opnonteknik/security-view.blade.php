@@ -429,7 +429,7 @@
                     if (!res.ok) { this.error = 'Could not load the report (' + res.status + ').'; return; }
                     this.d = await res.json();
                     this.approval = [];
-                    if (this.d.report.status !== 'D') {
+                    if (!['H', 'D'].includes(this.d.report.status)) {
                         const a = await fetch(cfg.urlApproval + '/' + encodeURIComponent(this.d.report.doc_no) + '/DSC', { headers });
                         if (a.ok) this.approval = this.lastRound(((await a.json()).data || []).filter(x => x.status !== 'X'));
                     }
@@ -441,7 +441,7 @@
                 show(v) { return blank(v) ? '-' : v; },
                 companyName() { const id = this.d.scope.cpny_id, c = cfg.companies.find(x => x.cpny_id === id); return c ? c.cpny_id + ' - ' + c.cpny_name : (this.d.company_name ? id + ' - ' + this.d.company_name : id); },
                 dateLabel() { return new Date(this.d.scope.report_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }); },
-                statusClass(st) { return { C: 'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
+                statusClass(st) { return { D: 'bg-orange-100 text-orange-700', C:  'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
                 /* ---------- approval ---------- */
                 /** After a Revise the report is submitted again: show only the latest round (a round starts when the level does not go up). */
                 lastRound(rows) {
