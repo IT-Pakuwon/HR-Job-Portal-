@@ -87,6 +87,7 @@
 <h2>Man Power <span class="muted">({{ $people }} people)</span></h2>
 @foreach ($d['manpower'] as $g)
     @continue(! count($g['groups']) || ! count($g['shifts']))
+    @php $out = $g['emp_type'] === 'Outsource'; $ex = fn ($list) => collect($list)->filter(fn ($p) => $p['existing'] !== '' && $p['existing'] !== null); $dt = fn ($a, $e) => $e->isNotEmpty() ? (($d = $a - $e->sum(fn ($p) => (int) $p['existing'])) > 0 ? '+'.$d : $d) : '-'; @endphp
     <h3>{{ $g["emp_type"] }}</h3>
     <table>
         <thead>
@@ -95,18 +96,23 @@
                 @foreach ($g['shifts'] as $s)
                     <th>{{ $s['name'] }}@if ($s['time'])<br><span class="small muted">{{ $s['time'] }}</span>@endif</th>
                 @endforeach
-                <th>Total Ploting</th>
+                <th>Actual</th>
+                @if ($out)<th>Contract</th><th>Diff</th>@endif
                 <th class="l">Note</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($g['groups'] as $grp)
-                <tr><td class="l" colspan="{{ count($g['shifts']) + 3 }}"><b>{{ $grp['name'] }}</b></td></tr>
+                <tr><td class="l" colspan="{{ count($g['shifts']) + ($out ? 5 : 3) }}"><b>{{ $grp['name'] }}</b></td></tr>
                 @foreach ($grp['positions'] as $p)
                     <tr>
                         <td class="l">&nbsp;&nbsp;{{ $p['name'] }}</td>
                         @foreach ($g['shifts'] as $s)<td class="n">{{ $show($p['values'][$s['id']] ?? '') }}</td>@endforeach
                         <td class="n"><b>{{ $sumP($p) }}</b></td>
+                        @if ($out)
+                            <td class="n">{{ $show($p['existing']) }}</td>
+                            <td class="n">{{ $dt($sumP($p), $ex([$p])) }}</td>
+                        @endif
                         <td class="l">{{ $p['remark'] ?: '-' }}</td>
                     </tr>
                 @endforeach
@@ -115,6 +121,10 @@
                         <td class="l">Total {{ $grp['name'] }}</td>
                         @foreach ($g['shifts'] as $s)<td class="n">{{ collect($grp['positions'])->sum(fn ($p) => $num($p['values'][$s['id']] ?? 0)) }}</td>@endforeach
                         <td class="n">{{ collect($grp['positions'])->sum($sumP) }}</td>
+                        @if ($out)
+                            <td class="n">{{ $ex($grp['positions'])->isNotEmpty() ? $ex($grp['positions'])->sum(fn ($p) => (int) $p['existing']) : '-' }}</td>
+                            <td class="n">{{ $dt(collect($grp['positions'])->sum($sumP), $ex($grp['positions'])) }}</td>
+                        @endif
                         <td></td>
                     </tr>
                 @endif
@@ -123,6 +133,10 @@
                 <td class="l">Total {{ $g['emp_type'] }}</td>
                 @foreach ($g['shifts'] as $s)<td class="n">{{ $all($g)->sum(fn ($p) => $num($p['values'][$s['id']] ?? 0)) }}</td>@endforeach
                 <td class="n">{{ $all($g)->sum($sumP) }}</td>
+                @if ($out)
+                    <td class="n">{{ $ex($all($g))->isNotEmpty() ? $ex($all($g))->sum(fn ($p) => (int) $p['existing']) : '-' }}</td>
+                    <td class="n">{{ $dt($all($g)->sum($sumP), $ex($all($g))) }}</td>
+                @endif
                 <td></td>
             </tr>
         </tbody>

@@ -1878,6 +1878,8 @@ Route::middleware(['auth'])->group(function () {
         });
         // Action Plan: tree of targets/activities, leaf = scheduled date (reschedule, outstanding, upcoming)
         Route::get('/action-plan', [App\Http\Controllers\OpNonTeknikActionPlanController::class, 'index'])->name('opnonteknik.ap');
+        // the approval document of a Done (doctype AP): opened from Waiting Approval
+        Route::get('/viewaction-plan/{eid}', [App\Http\Controllers\OpNonTeknikActionPlanController::class, 'showDoc'])->name('opnonteknik.ap.doc');
         Route::controller(App\Http\Controllers\OpNonTeknikActionPlanController::class)->prefix('operation-non-teknik/action-plan')->group(function () {
             Route::get('/data', 'data')->name('opnonteknik.ap.data');
             Route::get('/pdf', 'pdf')->name('opnonteknik.ap.pdf');
@@ -1900,6 +1902,10 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/item/{id}/reorder', 'reorder')->whereNumber('id')->name('opnonteknik.ap.reorder');
             Route::post('/item/{id}/move', 'move')->whereNumber('id')->name('opnonteknik.ap.move');
             Route::get('/item/{id}/history', 'history')->whereNumber('id')->name('opnonteknik.ap.history');
+            Route::get('/doc/{id}/file/{n}', 'docFile')->whereNumber(['id', 'n'])->name('opnonteknik.ap.doc.file');
+            Route::post('/doc/{id}/approve', 'approveDoc')->whereNumber('id')->name('opnonteknik.ap.doc.approve');
+            Route::post('/doc/{id}/reject', 'rejectDoc')->whereNumber('id')->name('opnonteknik.ap.doc.reject');
+            Route::post('/doc/{id}/revise', 'reviseDoc')->whereNumber('id')->name('opnonteknik.ap.doc.revise');
         });
         // Daily Housekeeping (doctype DHK): same flow as Daily Parking
         Route::get('/daily-housekeeping', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'index'])->name('opnonteknik.hk');

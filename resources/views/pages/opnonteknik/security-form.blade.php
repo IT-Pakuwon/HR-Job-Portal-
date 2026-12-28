@@ -102,15 +102,21 @@
                                         <div class="text-sm font-bold leading-tight text-gray-900 dark:text-gray-100" x-text="g.emp_type"></div>
                                         <div class="text-xs text-gray-400"><span x-text="departments[dept]"></span> · <span x-text="allPos(g).length + ' positions'"></span></div>
                                     </div>
-                                    <span class="ml-auto inline-flex h-7 items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 text-xs font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Total <b class="tabular-nums text-gray-900 dark:text-gray-100" x-text="sumList(allPos(g))"></b></span>
+                                    <div class="ml-auto flex flex-wrap items-center gap-2 text-xs">
+                                        <span class="inline-flex h-7 items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Actual <b class="tabular-nums text-gray-900 dark:text-gray-100" x-text="sumList(allPos(g))"></b></span>
+                                        <template x-if="g.emp_type === 'Outsource'"><span class="inline-flex h-7 items-center gap-1.5 rounded-lg bg-gray-100 px-2.5 font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300">Contract <b class="tabular-nums text-gray-900 dark:text-gray-100" x-text="listHasEx(allPos(g)) ? sumEx(allPos(g)) : '-'"></b></span></template>
+                                        <template x-if="g.emp_type === 'Outsource'"><span class="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 font-semibold" :class="listDiffChip(allPos(g))">Diff <b class="tabular-nums" x-text="listDiffText(allPos(g))"></b></span></template>
+                                    </div>
                                 </div>
                                 <p x-show="!g.groups.length || !g.shifts.length" class="px-5 py-3 text-sm text-gray-400">No positions or shifts set up for this company in Master Setup.</p>
                                 <div class="overflow-x-auto" x-show="g.groups.length && g.shifts.length">
-                                    <table class="dd-table dd-grid min-w-[44rem]">
+                                    <table class="dd-table dd-grid" :class="g.emp_type === 'Outsource' ? 'min-w-[56rem]' : 'min-w-[44rem]'">
                                         <colgroup>
                                             <col style="width: 13rem">
                                             <template x-for="s in g.shifts" :key="s.id"><col></template>
                                             <col style="width: 7rem">
+                                            <template x-if="g.emp_type === 'Outsource'"><col style="width: 6rem"></template>
+                                            <template x-if="g.emp_type === 'Outsource'"><col style="width: 6rem"></template>
                                             <col style="width: 15rem">
                                         </colgroup>
                                         <thead>
@@ -119,13 +125,15 @@
                                                 <template x-for="s in g.shifts" :key="s.id">
                                                     <th><div x-text="s.name"></div><div x-show="s.time" class="mt-0.5 text-[0.625rem] font-normal normal-case tracking-normal text-gray-400" x-text="s.time"></div></th>
                                                 </template>
-                                                <th>Total Ploting</th>
+                                                <th>Actual<span class="dd-sub">Total Ploting</span></th>
+                                                <template x-if="g.emp_type === 'Outsource'"><th>Contract<span class="dd-sub">Input</span></th></template>
+                                                <template x-if="g.emp_type === 'Outsource'"><th>Diff<span class="dd-sub">Actual - Contract</span></th></template>
                                                 <th class="dd-l">Note</th>
                                             </tr>
                                         </thead>
                                         <template x-for="grp in g.groups" :key="grp.name">
                                             <tbody>
-                                                <tr class="dd-head"><td :colspan="g.shifts.length + 3" x-text="grp.name"></td></tr>
+                                                <tr class="dd-head"><td :colspan="g.shifts.length + (g.emp_type === 'Outsource' ? 5 : 3)" x-text="grp.name"></td></tr>
                                                 <template x-for="p in grp.positions" :key="p.id">
                                                     <tr>
                                                         <td class="pl-6 font-medium text-gray-700 dark:text-gray-200" x-text="p.name"></td>
@@ -133,6 +141,8 @@
                                                             <td><input type="number" min="0" step="1" placeholder="-" class="dd-in" :class="miss(0, p.values[s.id]) ? 'dd-bad' : ''" x-model.number="p.values[s.id]" @input="dirty = true"></td>
                                                         </template>
                                                         <td><span class="dd-total" :class="sumPos(p) ? '' : 'dd-zero'" x-text="sumPos(p)"></span></td>
+                                                        <template x-if="g.emp_type === 'Outsource'"><td><input type="number" min="0" step="1" placeholder="-" class="dd-in" :class="miss(0, p.existing) ? 'dd-bad' : ''" x-model.number="p.existing" @input="dirty = true"></td></template>
+                                                        <template x-if="g.emp_type === 'Outsource'"><td><span class="dd-diff" :class="diffClass(p)" x-text="diffText(p)"></span></td></template>
                                                         <td class="dd-l"><input type="text" maxlength="500" placeholder="Note" class="dd-in dd-wide" x-model="p.remark" @input="dirty = true"></td>
                                                     </tr>
                                                 </template>
@@ -140,6 +150,8 @@
                                                     <td class="pl-6 text-sm text-gray-600 dark:text-gray-300" x-text="'Total ' + grp.name"></td>
                                                     <template x-for="s in g.shifts" :key="s.id"><td x-text="sumShiftIn(grp.positions, s)"></td></template>
                                                     <td><span class="dd-total" x-text="sumList(grp.positions)"></span></td>
+                                                    <template x-if="g.emp_type === 'Outsource'"><td x-text="listHasEx(grp.positions) ? sumEx(grp.positions) : '-'"></td></template>
+                                                    <template x-if="g.emp_type === 'Outsource'"><td><span class="dd-diff" :class="listDiffClass(grp.positions)" x-text="listDiffText(grp.positions)"></span></td></template>
                                                     <td></td>
                                                 </tr>
                                             </tbody>
@@ -149,6 +161,8 @@
                                                 <td x-text="'Total ' + g.emp_type"></td>
                                                 <template x-for="s in g.shifts" :key="s.id"><td x-text="sumShiftIn(allPos(g), s)"></td></template>
                                                 <td><span class="dd-total" x-text="sumList(allPos(g))"></span></td>
+                                                <template x-if="g.emp_type === 'Outsource'"><td x-text="listHasEx(allPos(g)) ? sumEx(allPos(g)) : '-'"></td></template>
+                                                <template x-if="g.emp_type === 'Outsource'"><td><span class="dd-diff" :class="listDiffClass(allPos(g))" x-text="listDiffText(allPos(g))"></span></td></template>
                                                 <td></td>
                                             </tr>
                                         </tfoot>
@@ -280,10 +294,10 @@
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
                         <template x-for="g in d.manpower" :key="g.emp_type"><div class="overflow-x-auto">
-                            <table class="dd-table dd-grid dd-compact w-full min-w-[34rem]"><thead><tr><th>Description (<span x-text="g.emp_type"></span>)</th><template x-for="s in g.shifts" :key="s.id"><th x-text="s.name"></th></template><th>Total Ploting</th><th class="dd-l">Note</th></tr></thead>
-                            <template x-for="grp in g.groups" :key="grp.name"><tbody><tr class="dd-head"><td :colspan="g.shifts.length + 3" x-text="grp.name"></td></tr><template x-for="p in grp.positions" :key="p.id"><tr><td class="pl-6" x-text="p.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="show(p.values[s.id])"></td></template><td class="dd-num font-semibold" x-text="sumPos(p)"></td><td class="dd-l text-gray-600" x-text="p.remark || '-'"></td></tr></template>
-                            <tr class="font-semibold" x-show="g.groups.length > 1"><td class="pl-6 text-gray-600" x-text="'Total ' + grp.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShiftIn(grp.positions, s)"></td></template><td class="dd-num" x-text="sumList(grp.positions)"></td><td></td></tr></tbody></template>
-                            <tfoot><tr><td x-text="'Total ' + g.emp_type"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShiftIn(allPos(g), s)"></td></template><td class="dd-num" x-text="sumList(allPos(g))"></td><td></td></tr></tfoot></table></div></template>
+                            <table class="dd-table dd-grid dd-compact w-full min-w-[34rem]"><thead><tr><th>Description (<span x-text="g.emp_type"></span>)</th><template x-for="s in g.shifts" :key="s.id"><th x-text="s.name"></th></template><th>Actual</th><template x-if="g.emp_type === 'Outsource'"><th>Contract</th></template><template x-if="g.emp_type === 'Outsource'"><th>Diff</th></template><th class="dd-l">Note</th></tr></thead>
+                            <template x-for="grp in g.groups" :key="grp.name"><tbody><tr class="dd-head"><td :colspan="g.shifts.length + (g.emp_type === 'Outsource' ? 5 : 3)" x-text="grp.name"></td></tr><template x-for="p in grp.positions" :key="p.id"><tr><td class="pl-6" x-text="p.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="show(p.values[s.id])"></td></template><td class="dd-num font-semibold" x-text="sumPos(p)"></td><template x-if="g.emp_type === 'Outsource'"><td class="dd-num tabular-nums" x-text="show(p.existing)"></td></template><template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="diffClass(p)" x-text="diffText(p)"></span></td></template><td class="dd-l text-gray-600" x-text="p.remark || '-'"></td></tr></template>
+                            <tr class="font-semibold" x-show="g.groups.length > 1"><td class="pl-6 text-gray-600" x-text="'Total ' + grp.name"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShiftIn(grp.positions, s)"></td></template><td class="dd-num" x-text="sumList(grp.positions)"></td><template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="listHasEx(grp.positions) ? sumEx(grp.positions) : '-'"></td></template><template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="listDiffClass(grp.positions)" x-text="listDiffText(grp.positions)"></span></td></template><td></td></tr></tbody></template>
+                            <tfoot><tr><td x-text="'Total ' + g.emp_type"></td><template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShiftIn(allPos(g), s)"></td></template><td class="dd-num" x-text="sumList(allPos(g))"></td><template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="listHasEx(allPos(g)) ? sumEx(allPos(g)) : '-'"></td></template><template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="listDiffClass(allPos(g))" x-text="listDiffText(allPos(g))"></span></td></template><td></td></tr></tfoot></table></div></template>
                         </div>
                     </details>
                     <template x-for="blk in blocksFor(1).concat(blocksFor(2))" :key="blk.key">
@@ -465,6 +479,20 @@
                 /* ---------- man power ---------- */
                 allPos(g) { return g.groups.flatMap(x => x.positions); },
                 sumPos(p) { return Object.values(p.values).reduce((a, v) => a + num(v), 0); },
+                hasExisting(p) { return p.existing !== null && p.existing !== undefined && p.existing !== ''; },
+                signed(x) { return x > 0 ? '+' + x : String(x); },
+                dcls(x) { return x === 0 ? 'dd-diff-ok' : (x < 0 ? 'dd-diff-short' : 'dd-diff-over'); },
+                diffClass(p) { return this.hasExisting(p) ? this.dcls(this.sumPos(p) - Number(p.existing)) : 'dd-diff-na'; },
+                diffText(p) { return this.hasExisting(p) ? this.signed(this.sumPos(p) - Number(p.existing)) : '-'; },
+                listHasEx(list) { return list.some(p => this.hasExisting(p)); },
+                sumEx(list) { return list.reduce((a, p) => a + (this.hasExisting(p) ? Number(p.existing) : 0), 0); },
+                listDiffClass(list) { return this.listHasEx(list) ? this.dcls(this.sumList(list) - this.sumEx(list)) : 'dd-diff-na'; },
+                listDiffText(list) { return this.listHasEx(list) ? this.signed(this.sumList(list) - this.sumEx(list)) : '-'; },
+                listDiffChip(list) {
+                    if (!this.listHasEx(list)) return 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300';
+                    const x = this.sumList(list) - this.sumEx(list);
+                    return x === 0 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' : (x < 0 ? 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300');
+                },
                 sumList(list) { return list.reduce((a, p) => a + this.sumPos(p), 0); },
                 sumShiftIn(list, s) { return list.reduce((a, p) => a + num(p.values[s.id]), 0); },
                 people() { return this.d ? this.d.manpower.reduce((a, g) => a + this.sumList(this.allPos(g)), 0) : 0; },
@@ -545,7 +573,10 @@
                     const d = this.d;
                     if (!d) return 0;
                     let n = 0;
-                    if (i === 0) d.manpower.forEach(g => g.groups.forEach(grp => grp.positions.forEach(p => g.shifts.forEach(s => { if (blank(p.values[s.id])) n++; }))));
+                    if (i === 0) d.manpower.forEach(g => g.groups.forEach(grp => grp.positions.forEach(p => {
+                        g.shifts.forEach(s => { if (blank(p.values[s.id])) n++; });
+                        if (g.emp_type === 'Outsource' && blank(p.existing)) n++;       // Contract is needed for the Diff
+                    })));
                     else this.stepKeys(i).forEach(k => d.items[k].forEach(it => { if (blank(it.ok)) n++; if (blank(it.notok)) n++; }));
                     return n;
                 },
@@ -609,7 +640,7 @@
                         manpower: [], notes: [], items: [], lines: [] };
                     d.manpower.forEach(g => g.groups.forEach(grp => grp.positions.forEach(p => {
                         g.shifts.forEach(s => { if (!blank(p.values[s.id])) body.manpower.push({ position_id: p.id, shift_id: s.id, qty: p.values[s.id] }); });
-                        if ((p.remark || '').trim() !== '') body.notes.push({ position_id: p.id, remark: p.remark });
+                        if ((p.remark || '').trim() !== '' || !blank(p.existing)) body.notes.push({ position_id: p.id, remark: p.remark || '', existing: blank(p.existing) ? '' : p.existing });
                     })));
                     SECS.forEach(sec => d.items[sec].forEach(i => {
                         if (!blank(i.ok) || !blank(i.notok) || (i.remark || '').trim() !== '')

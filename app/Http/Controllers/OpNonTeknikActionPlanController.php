@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Traits\UploadsToGcs;
+use App\Models\TrApproval;
+use App\Models\TrMessage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Vinkla\Hashids\Facades\Hashids;
 
 /**
  * Operation Non Teknik > Action Plan.
@@ -20,6 +23,11 @@ class OpNonTeknikActionPlanController extends Controller
     use UploadsToGcs, \App\Http\Controllers\Traits\ActionPlanImport;
 
     private const CONN = 'pgsql7';
+
+    /** Every Done is a document (AP + YY + MM + 5 digits) with its own approval line. */
+    private const DOCTYPE = 'AP';
+
+    private const DOC_STATUS = ['P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'D' => 'Revise', 'X' => 'Cancelled'];
 
     /** Folder inside the GCS attachment bucket. */
     private const FILE_FOLDER = 'att-action-plan';
@@ -324,11 +332,14 @@ class OpNonTeknikActionPlanController extends Controller
         $parents = $rows->pluck('parent_id')->filter()->unique()->flip();
         $dates = $rows->isEmpty() ? collect() : $this->db()->table('tr_action_plan_date')->whereIn('plan_id', $rows->pluck('id'))->where('status', '!=', 'X')
             ->orderBy('plan_date')->orderBy('id')->get()->groupBy('plan_id');
+        // the approval document of a done date (AP number + status), when it has one
+        $docNos = $dates->flatMap(fn ($g) => $g->pluck('doc_no'))->filter()->unique()->values()->all();
+        $docs = $docNos ? $this->db()->table('tr_action_plan_doc')->whereIn('doc_no', $docNos)->get(['id', 'doc_no', 'status'])->keyBy('doc_no') : collect();
         // PIC is a username: show the person's name
         $picNames = DB::connection('pgsql2')->table('ms_user')->whereIn(DB::raw('lower(username)'), $rows->pluck('pic')->filter()->map(fn ($p) => strtolower($p))->unique()->values()->all())
             ->pluck('name', 'username')->mapWithKeys(fn ($n, $u) => [strtolower($u) => $n])->all();
 
-        return $rows->map(function ($r) use ($byId, $parents, $today, $picNames, $dates) {
+        return $rows->map(function ($r) use ($byId, $parents, $today, $picNames, $dates, $docs) {
             $path = [];
             for ($p = $r->parent_id, $i = 0; $p && isset($byId[$p]) && $i < 20; $p = $byId[$p]->parent_id, $i++) {
                 array_unshift($path, $byId[$p]->name);
@@ -342,6 +353,7 @@ class OpNonTeknikActionPlanController extends Controller
                 $occ = $dates->get($r->id, collect())->map(fn ($d) => [
                     'id' => (int) $d->id, 'plan_date' => $d->plan_date, 'orig_date' => $d->orig_date, 'reschedule_count' => (int) $d->reschedule_count,
                     'done_date' => $d->done_date, 'done_remark' => $d->done_remark,
+                    'doc_no' => $d->doc_no ?? null, 'doc_status' => isset($docs[$d->doc_no ?? '']) ? $docs[$d->doc_no]->status : null, 'doc_eid' => isset($docs[$d->doc_no ?? '']) ? Hashids::encode($docs[$d->doc_no]->id) : null,
                     'state' => $d->status === 'D' ? 'done' : ($d->plan_date < $today ? 'outstanding' : 'upcoming'),
                 ])->values();
                 $open = $occ->where('state', '!=', 'done');
@@ -573,7 +585,7 @@ class OpNonTeknikActionPlanController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function done(Request $request, int $did): JsonResponse
+    public function done(Request $request, int $did)
     {
         [$occ, $item] = $this->dateForEdit($did);
         $v = $request->validate(['done_date' => 'required|date_format:Y-m-d'] + $this->evidenceRules(), $this->evidenceMessages());
@@ -582,19 +594,45 @@ class OpNonTeknikActionPlanController extends Controller
         $v['remark'] = $this->richRemark($v['remark']);
 
         $files = $this->uploadFiles($request);
+        $docNo = null;
+        $user = Auth::user()->username;
         try {
-            $this->db()->transaction(function () use ($did, $occ, $item, $v, $files) {
+            // the date is done, its document is made and its approval line starts: all or nothing (no approval line = nothing is saved)
+            $docId = $this->db()->transaction(function () use ($did, $occ, $item, $v, $files, $user, &$docNo) {
                 $this->db()->table('tr_action_plan_date')->where('id', $did)->update([
-                    'status' => 'D', 'done_date' => $v['done_date'], 'done_remark' => $v['remark'], 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+                    'status' => 'D', 'done_date' => $v['done_date'], 'done_remark' => $v['remark'], 'updated_by' => $user, 'updated_at' => now(),
                 ]);
+                $docNo = $this->nextDocNo();
+                $docId = $this->db()->table('tr_action_plan_doc')->insertGetId([
+                    'doc_no' => $docNo, 'status' => 'P', 'cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year,
+                    'plan_id' => $item->id, 'date_id' => $did, 'plan_date' => $occ->plan_date, 'done_date' => $v['done_date'], 'remark' => $v['remark'],
+                    'attachments' => $files ? json_encode($files) : null, 'created_by' => $user, 'created_at' => now(),
+                ]);
+                $this->db()->table('tr_action_plan_date')->where('id', $did)->update(['doc_no' => $docNo]);
                 $this->log((int) $item->id, 'DONE', $occ->plan_date, $v['done_date'], $v['remark'], $files, $did);
+                try {
+                    app(ApprovalController::class)->generateForDocument($docNo, self::DOCTYPE, $item->cpny_id, $item->department_id, $user, []);
+                } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+                    abort(422, 'The approval line of this department is not set up yet (Manage Approval, doctype AP). Nothing was saved.');
+                }
+
+                return $docId;
             });
         } catch (\Throwable $e) {
             $this->deleteUploaded($files);
+            if ($docNo) {
+                TrApproval::where(['refnbr' => $docNo, 'aprv_doctype' => self::DOCTYPE, 'status' => 'P'])->delete();
+            }
             throw $e;
         }
 
-        return response()->json(['success' => true]);
+        try {
+            app(ApprovalController::class)->notifyFirstApprover($docNo, self::DOCTYPE, 'P', 'Action Plan', $this->docUrl($docId), $this->mailData($item, $user));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json(['success' => true, 'doc_no' => $docNo, 'eid' => Hashids::encode($docId)]);
     }
 
     /** Progress update on an open date: a description and the evidence files, kept in the history. */
@@ -623,10 +661,17 @@ class OpNonTeknikActionPlanController extends Controller
     {
         [$occ, $item] = $this->dateForEdit($did);
         abort_unless($occ->status === 'D', 422, 'Only a done date can be reopened.');
-        $this->db()->transaction(function () use ($did, $occ, $item, $request) {
+        $doc = ($occ->doc_no ?? null) ? $this->db()->table('tr_action_plan_doc')->where('doc_no', $occ->doc_no)->first() : null;
+        abort_if($doc && $doc->status === 'C', 422, 'This was approved ('.$doc->doc_no.'), so it cannot be reopened.');
+        $this->db()->transaction(function () use ($did, $occ, $item, $request, $doc) {
             $this->db()->table('tr_action_plan_date')->where('id', $did)->update([
-                'status' => 'O', 'done_date' => null, 'done_remark' => null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
+                'status' => 'O', 'done_date' => null, 'done_remark' => null, 'doc_no' => null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
             ]);
+            if ($doc && $doc->status === 'P') {
+                // still waiting for approval: the document is cancelled with its open approval steps
+                $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+                TrApproval::where(['refnbr' => $doc->doc_no, 'aprv_doctype' => self::DOCTYPE, 'status' => 'P'])->update(['status' => 'X']);
+            }
             $this->log((int) $item->id, 'REOPEN', $occ->done_date, null, trim((string) $request->input('remark')) ?: null, [], $did);
         });
 
@@ -775,5 +820,219 @@ class OpNonTeknikActionPlanController extends Controller
 
                 return $r;
             }));
+    }
+
+    /* ---------------------------------------------------------------------------------------------------------
+     * Approval document of a Done (doctype AP)
+     * --------------------------------------------------------------------------------------------------------- */
+
+    /** AP + YY + MM + 5 digit running number per month, e.g. AP261200001. Call inside the transaction that saves the document. */
+    private function nextDocNo(): string
+    {
+        $prefix = self::DOCTYPE.date('ym');
+        $this->db()->select('select pg_advisory_xact_lock(?)', [770114]);
+        $last = (int) $this->db()->table('tr_action_plan_doc')->where('doc_no', 'like', $prefix.'%')->max(DB::raw('substring(doc_no from '.(strlen($prefix) + 1).')::int'));
+
+        return $prefix.str_pad((string) ($last + 1), 5, '0', STR_PAD_LEFT);
+    }
+
+    private function docUrl(int $docId): string
+    {
+        return url('/viewaction-plan/'.Hashids::encode($docId));
+    }
+
+    private function mailData(object $item, string $by): array
+    {
+        $dept = $this->opsDepartments()[$item->department_id] ?? $item->department_id;
+
+        return [
+            'info' => 'Action Plan '.$item->name, 'createdby' => $by, 'date' => now()->toDateTimeString(),
+            'cpnyid' => $item->cpny_id, 'cpny_id' => $item->cpny_id, 'deptname' => $dept, 'department_id' => $item->department_id,
+        ];
+    }
+
+    private function isDocApprover(?string $docNo): bool
+    {
+        $user = Auth::user();
+        if (! $user || ! $docNo) {
+            return false;
+        }
+        $ctl = app(ApprovalController::class);
+        foreach (TrApproval::where(['refnbr' => $docNo, 'aprv_doctype' => self::DOCTYPE])->pluck('aprv_username') as $names) {
+            if (in_array(strtolower($user->username), $ctl->normalizeApproverList($names), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The creator, anyone on its approval line, and people who may open that company + department. */
+    private function canOpenDoc(object $doc): bool
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+        if (strcasecmp((string) $doc->created_by, (string) $user->username) === 0 || $this->isDocApprover($doc->doc_no)) {
+            return true;
+        }
+
+        return $this->companies()->contains('cpny_id', $doc->cpny_id) && array_key_exists($doc->department_id, $this->departments());
+    }
+
+    private function docForView(string $eid): object
+    {
+        abort_unless(Auth::check(), 403);
+        $id = Hashids::decode($eid)[0] ?? null;
+        abort_if(! $id, 404);
+        $doc = $this->db()->table('tr_action_plan_doc')->where('id', $id)->first();
+        abort_unless($doc && $this->canOpenDoc($doc), 404);
+
+        return $doc;
+    }
+
+    /** Approval line of a document: only the latest round. */
+    private function docApprovalRows(object $doc)
+    {
+        $rows = TrApproval::where(['refnbr' => $doc->doc_no, 'aprv_doctype' => self::DOCTYPE])->where('status', '!=', 'X')->orderBy('id')->get();
+        $start = 0;
+        foreach ($rows as $i => $a) {
+            if ($i > 0 && (int) $a->aprv_leveling <= (int) $rows[$i - 1]->aprv_leveling) {
+                $start = $i;
+            }
+        }
+
+        return $rows->slice($start)->values();
+    }
+
+    /** The page an approver opens from Waiting Approval. */
+    public function showDoc(string $eid)
+    {
+        $doc = $this->docForView($eid);
+        $item = $this->db()->table('tr_action_plan')->where('id', $doc->plan_id)->first();
+        abort_unless($item, 404);
+        $all = $this->db()->table('tr_action_plan')->where(['cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year])->get()->keyBy('id');
+        $path = [];
+        for ($p = $item->parent_id, $i = 0; $p && isset($all[$p]) && $i < 20; $p = $all[$p]->parent_id, $i++) {
+            array_unshift($path, $all[$p]->name);
+        }
+        $files = collect($doc->attachments ? json_decode($doc->attachments, true) : [])->map(fn ($f, $n) => ['n' => $n, 'name' => $f['name'] ?? basename($f['path']), 'size' => $f['size'] ?? null,
+            'url' => route('opnonteknik.ap.doc.file', ['id' => $doc->id, 'n' => $n]), 'image' => (bool) preg_match('/\.(jpe?g|png|webp|gif)$/i', (string) ($f['name'] ?? ''))])->values();
+        $company = $this->companies()->firstWhere('cpny_id', $doc->cpny_id);
+        $note = TrMessage::whereIn('message_type', ['REJECT', 'REVISE', 'CANCEL'])->where(['refnbr' => $doc->doc_no, 'doctype' => self::DOCTYPE])->whereNull('deleted_at')->orderByDesc('id')->first(['message', 'name', 'message_type']);
+
+        return view('pages.opnonteknik.action-plan-view', [
+            'doc' => $doc, 'eid' => $eid, 'item' => $item, 'path' => implode(' › ', $path),
+            'statusName' => self::DOC_STATUS[$doc->status] ?? $doc->status,
+            'company' => $company ? $company->cpny_id.' - '.$company->cpny_name : $doc->cpny_id,
+            'department' => $this->opsDepartments()[$doc->department_id] ?? $doc->department_id,
+            'pic' => $item->pic ? (DB::connection('pgsql2')->table('ms_user')->whereRaw('lower(username) = ?', [strtolower($item->pic)])->value('name') ?: $item->pic) : null,
+            'files' => $files,
+            'approval' => $this->docApprovalRows($doc)->map(fn ($a) => $a->only(['aprv_leveling', 'aprv_name', 'aprv_dateafter', 'aprv_datebefore', 'status']))->values(),
+            'canAct' => $doc->status === 'P' && app(ApprovalController::class)->assertUserCanAct($doc->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
+            'note' => $note ? ['type' => $note->message_type, 'text' => $note->message, 'by' => $note->name] : null,
+        ]);
+    }
+
+    /** One evidence file of a document, through a short-lived signed link. */
+    public function docFile(int $id, int $n)
+    {
+        abort_unless(Auth::check(), 403);
+        $doc = $this->db()->table('tr_action_plan_doc')->where('id', $id)->first();
+        abort_unless($doc && $this->canOpenDoc($doc), 404);
+        $files = $doc->attachments ? json_decode($doc->attachments, true) : [];
+        abort_unless(isset($files[$n]) && str_starts_with($files[$n]['path'], self::FILE_FOLDER.'/') && ! str_contains($files[$n]['path'], '..'), 404);
+        $url = $this->gcsSignedUrl($files[$n]['path'], 10);
+        abort_unless($url, 404, 'The file is not available.');
+
+        return redirect()->away($url);
+    }
+
+    private function docActor(int $id): array
+    {
+        $user = Auth::user();
+        abort_unless($user, 401);
+        $doc = $this->db()->table('tr_action_plan_doc')->where('id', $id)->first();
+        abort_unless($doc && $this->isDocApprover($doc->doc_no), 404);
+        abort_unless($doc->status === 'P', 422, 'This document is not waiting for approval.');
+
+        return [$doc, $user];
+    }
+
+    private function docResponse(array $result)
+    {
+        return ($result['ok'] ?? false)
+            ? response()->json(['ok' => true, 'completed' => (bool) ($result['completed'] ?? false)])
+            : response()->json(['message' => $result['message'] ?? 'Failed'], 422);
+    }
+
+    public function approveDoc(Request $request, int $id)
+    {
+        [$doc, $user] = $this->docActor($id);
+        $item = $this->db()->table('tr_action_plan')->where('id', $doc->plan_id)->first();
+        $ctl = app(ApprovalController::class);
+        $url = $this->docUrl($doc->id);
+        $mail = $this->mailData($item, $doc->created_by);
+
+        $result = $ctl->approveStep(
+            $doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username,
+            function (string $refnbr, $now) use ($doc, $user) {
+                $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+            },
+            function ($next, $now) use ($ctl, $doc, $url, $mail) {
+                $ctl->notifyFirstApprover($doc->doc_no, self::DOCTYPE, 'P', 'Action Plan', $url, $mail);
+            },
+            function (string $refnbr, $now) use ($ctl, $doc, $url, $mail) {
+                $ctl->notifyRequesterOnStatus($doc->doc_no, 'Action Plan', 'C', $doc->created_by, $url, $mail);
+            }
+        );
+
+        return $this->docResponse($result);
+    }
+
+    public function rejectDoc(Request $request, int $id)
+    {
+        $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        return $this->endDoc($id, 'R', 'REJECT', trim((string) $request->input('reason')), 'reject');
+    }
+
+    public function reviseDoc(Request $request, int $id)
+    {
+        $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        return $this->endDoc($id, 'D', 'REVISE', trim((string) $request->input('reason')), 'revise');
+    }
+
+    /** Reject / send back: the document ends, and the date goes back to Open so it can be done again (a new document). */
+    private function endDoc(int $id, string $newStatus, string $type, string $reason, string $step)
+    {
+        [$doc, $user] = $this->docActor($id);
+        $item = $this->db()->table('tr_action_plan')->where('id', $doc->plan_id)->first();
+        $ctl = app(ApprovalController::class);
+        $after = function (string $refnbr, $now) use ($doc, $user, $item, $newStatus, $type, $reason, $ctl) {
+            $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
+            $this->db()->table('tr_action_plan_date')->where('id', $doc->date_id)->where('status', 'D')->update([
+                'status' => 'O', 'done_date' => null, 'done_remark' => null, 'doc_no' => null, 'updated_by' => $user->username, 'updated_at' => $now,
+            ]);
+            $this->log((int) $doc->plan_id, $type, $doc->done_date, null, $doc->doc_no.': '.$reason, [], (int) $doc->date_id);
+            try {
+                TrMessage::create([
+                    'refnbr' => $doc->doc_no, 'doctype' => self::DOCTYPE, 'message_date' => now(), 'message_type' => $type,
+                    'cpny_id' => $doc->cpny_id, 'department_id' => $doc->department_id,
+                    'username' => $user->username, 'name' => $user->name, 'message' => $reason, 'status' => 'A',
+                    'created_by' => $user->username, 'updated_by' => $user->username,
+                ]);
+                $ctl->notifyRequesterOnStatus($doc->doc_no, 'Action Plan', $newStatus, $doc->created_by, $this->docUrl($doc->id), $this->mailData($item, $doc->created_by));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        };
+        $result = $step === 'reject'
+            ? $ctl->rejectStep($doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after)
+            : $ctl->reviseStep($doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after);
+
+        return $this->docResponse($result);
     }
 }

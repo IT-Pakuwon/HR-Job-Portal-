@@ -81,6 +81,7 @@ trait ActionPlanPlannerSheet
 
         $goalCol = null;
         $targetCol = null;
+        $yearFound = false;
         for ($r = 1; $r <= $monthRow; $r++) {
             for ($c = 1; $c < array_key_first($months); $c++) {
                 $t = mb_strtolower($this->plannerText($sheet, $c, $r));
@@ -91,9 +92,15 @@ trait ActionPlanPlannerSheet
                     $targetCol ??= $c;
                 }
             }
-            for ($c = 1; $c <= $lastCol; $c++) {
-                if (preg_match('/^20\d\d$/', $this->plannerText($sheet, $c, $r))) {
-                    $year = (int) $this->plannerText($sheet, $c, $r);
+            // the sheet's year sits above the months; the first one found wins, so a stray number elsewhere in the header does not change it
+            if ($r < $monthRow && ! $yearFound) {
+                for ($c = array_key_first($months); $c <= $lastCol; $c++) {
+                    if (preg_match('/^20\d\d$/', $this->plannerText($sheet, $c, $r))) {
+                        $year = (int) $this->plannerText($sheet, $c, $r);
+                        $yearFound = true;
+
+                        break;
+                    }
                 }
             }
         }
@@ -111,6 +118,7 @@ trait ActionPlanPlannerSheet
     {
         $tree = [];
         $stack = []; // column => name of the current outline
+        $lastPath = [];
         $last = min($sheet->getHighestDataRow(), 3000);
         for ($r = $l['from']; $r <= $last; $r++) {
             // A small detail table (NO | Item | Target Equipment) continues the outline: its header row is skipped (only the
@@ -149,6 +157,19 @@ trait ActionPlanPlannerSheet
                 }
             }
             if (! $texts) {
+                // dates on a row without text (merged outline cells) belong to the item above; the user is told
+                if ($dates && $lastPath) {
+                    $node = &$tree;
+                    foreach ($lastPath as $i => $name) {
+                        if ($i === count($lastPath) - 1) {
+                            $node[$name]['dates'] = array_merge($node[$name]['dates'], $dates);
+                            $node[$name]['warn'][] = 'Line '.$r.' has dates but no text; they were added to this item. Please check.';
+                        }
+                        $node = &$node[$name]['kids'];
+                    }
+                    unset($node);
+                }
+
                 continue;
             }
 
@@ -172,9 +193,10 @@ trait ActionPlanPlannerSheet
                 );
             }
 
+            $lastPath = $path;
             $node = &$tree;
             foreach ($path as $i => $name) {
-                $node[$name] ??= ['line' => $r, 'dates' => [], 'kids' => []];
+                $node[$name] ??= ['line' => $r, 'dates' => [], 'warn' => [], 'kids' => []];
                 if ($i === count($path) - 1) {
                     $node[$name]['dates'] = array_merge($node[$name]['dates'], $dates);
                 }
@@ -188,7 +210,7 @@ trait ActionPlanPlannerSheet
             $n = 0;
             foreach ($nodes as $name => $x) {
                 $no = $prefix === '' ? (string) ++$n : $prefix.'.'.++$n;
-                $out[] = ['line' => $x['line'], 'no' => $no, 'name' => (string) $name, 'pic' => '', 'dates' => $x['dates']];
+                $out[] = ['line' => $x['line'], 'no' => $no, 'name' => (string) $name, 'pic' => '', 'dates' => $x['dates'], 'warn' => $x['warn']];
                 $walk($x['kids'], $no);
             }
         };

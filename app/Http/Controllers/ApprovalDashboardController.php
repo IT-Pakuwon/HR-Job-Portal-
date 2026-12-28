@@ -73,6 +73,7 @@ class ApprovalDashboardController extends Controller
         '/showoprtekticket' => ['pgsql5', 'tr_ticket'],
         '/showparkingregistration' => ['pgsql5', 'tr_parking_registration'],
         '/viewdaily-parking' => ['pgsql7', 'tr_pkr_daily'],
+        '/viewaction-plan' => ['pgsql7', 'tr_action_plan_doc'],
         '/showbookingcar' => ['pgsql5', 'tr_booking_car'],
         '/showvouchertaxi' => ['pgsql5', 'tr_voucher_taxi'],
         '/showtransfervp' => ['pgsql5', 'tr_vpl_transfer'],
@@ -951,6 +952,22 @@ class ApprovalDashboardController extends Controller
             }
         } catch (\Throwable $e) {
             Log::warning('approvalJson DHK fetch failed', ['err' => $e->getMessage()]);
+        }
+
+        // AP (Action Plan Done document, Operation Non Teknik): same as DPKR; the info line is the activity
+        try {
+            $apDocids = $docids->filter(fn ($id) => str_starts_with($id, 'AP'))->values();
+            foreach ($apDocids->chunk(1200) as $chunk) {
+                $rows = DB::connection('pgsql7')->table('tr_action_plan_doc as d')->leftJoin('tr_action_plan as p', 'p.id', '=', 'd.plan_id')
+                    ->whereIn('d.doc_no', $chunk->all())
+                    ->select('d.id', 'd.done_date as docdate', 'd.cpny_id as cpnyid', 'd.department_id as departementid', 'd.doc_no as docid', 'd.created_by as created_user',
+                        DB::raw("'Action Plan ' || d.department_id || ' - ' || coalesce(p.name, '') as infohd"))
+                    ->get()
+                    ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/viewaction-plan']));
+                $data = $data->concat($rows);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalJson AP fetch failed', ['err' => $e->getMessage()]);
         }
 
         // DSC (Daily Security, Operation Non Teknik): same as DPKR

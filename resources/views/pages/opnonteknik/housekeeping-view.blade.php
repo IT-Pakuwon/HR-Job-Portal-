@@ -248,25 +248,29 @@
                             </div>
                             <p x-show="!g.groups.length || !g.shifts.length" class="px-5 pb-3 text-sm text-gray-400">Nothing set up.</p>
                             <div class="overflow-x-auto" x-show="g.groups.length && g.shifts.length">
-                                <table class="dd-table dd-grid min-w-[40rem]">
+                                <table class="dd-table dd-grid" :class="g.emp_type === 'Outsource' ? 'min-w-[52rem]' : 'min-w-[40rem]'">
                                     <thead>
                                         <tr>
                                             <th class="dd-l">Description</th>
                                             <template x-for="s in g.shifts" :key="s.id">
                                                 <th><div x-text="s.name"></div><div x-show="s.time" class="mt-0.5 text-[0.625rem] font-normal normal-case tracking-normal text-gray-400" x-text="s.time"></div></th>
                                             </template>
-                                            <th>Total Ploting</th>
+                                            <th>Actual</th>
+                                            <template x-if="g.emp_type === 'Outsource'"><th>Contract</th></template>
+                                            <template x-if="g.emp_type === 'Outsource'"><th>Diff</th></template>
                                             <th class="dd-l">Note</th>
                                         </tr>
                                     </thead>
                                     <template x-for="grp in g.groups" :key="grp.name">
                                         <tbody>
-                                            <tr class="dd-head"><td :colspan="g.shifts.length + 3" x-text="grp.name"></td></tr>
+                                            <tr class="dd-head"><td :colspan="g.shifts.length + (g.emp_type === 'Outsource' ? 5 : 3)" x-text="grp.name"></td></tr>
                                             <template x-for="p in grp.positions" :key="p.id">
                                                 <tr>
                                                     <td class="pl-6 font-medium text-gray-700 dark:text-gray-200" x-text="p.name"></td>
                                                     <template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="show(p.values[s.id])"></td></template>
                                                     <td class="dd-num"><span class="dd-total" :class="sumPos(p) ? '' : 'dd-zero'" x-text="sumPos(p)"></span></td>
+                                                    <template x-if="g.emp_type === 'Outsource'"><td class="dd-num tabular-nums" x-text="show(p.existing)"></td></template>
+                                                    <template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="diffClass(p)" x-text="diffText(p)"></span></td></template>
                                                     <td class="text-gray-600 dark:text-gray-300" x-text="p.remark || '-'"></td>
                                                 </tr>
                                             </template>
@@ -274,6 +278,8 @@
                                                 <td class="pl-6 text-sm text-gray-600 dark:text-gray-300" x-text="'Total ' + grp.name"></td>
                                                 <template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="sumShiftIn(grp.positions, s)"></td></template>
                                                 <td class="dd-num"><span class="dd-total" x-text="sumList(grp.positions)"></span></td>
+                                                <template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="listHasEx(grp.positions) ? sumEx(grp.positions) : '-'"></td></template>
+                                                <template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="listDiffClass(grp.positions)" x-text="listDiffText(grp.positions)"></span></td></template>
                                                 <td></td>
                                             </tr>
                                         </tbody>
@@ -283,6 +289,8 @@
                                             <td x-text="'Total ' + g.emp_type"></td>
                                             <template x-for="s in g.shifts" :key="s.id"><td class="dd-num" x-text="sumShiftIn(allPos(g), s)"></td></template>
                                             <td class="dd-num"><span class="dd-total" x-text="sumList(allPos(g))"></span></td>
+                                            <template x-if="g.emp_type === 'Outsource'"><td class="dd-num" x-text="listHasEx(allPos(g)) ? sumEx(allPos(g)) : '-'"></td></template>
+                                            <template x-if="g.emp_type === 'Outsource'"><td class="dd-num"><span class="dd-diff" :class="listDiffClass(allPos(g))" x-text="listDiffText(allPos(g))"></span></td></template>
                                             <td></td>
                                         </tr>
                                     </tfoot>
@@ -626,6 +634,20 @@
                 allPos(g) { return g.groups.flatMap(x => x.positions); },
                 posCount(g) { return this.allPos(g).length; },
                 sumPos(p) { return Object.values(p.values || {}).reduce((a, v) => a + num(v), 0); },
+                hasExisting(p) { return p.existing !== null && p.existing !== undefined && p.existing !== ''; },
+                signed(x) { return x > 0 ? '+' + x : String(x); },
+                dcls(x) { return x === 0 ? 'dd-diff-ok' : (x < 0 ? 'dd-diff-short' : 'dd-diff-over'); },
+                diffClass(p) { return this.hasExisting(p) ? this.dcls(this.sumPos(p) - Number(p.existing)) : 'dd-diff-na'; },
+                diffText(p) { return this.hasExisting(p) ? this.signed(this.sumPos(p) - Number(p.existing)) : '-'; },
+                listHasEx(list) { return list.some(p => this.hasExisting(p)); },
+                sumEx(list) { return list.reduce((a, p) => a + (this.hasExisting(p) ? Number(p.existing) : 0), 0); },
+                listDiffClass(list) { return this.listHasEx(list) ? this.dcls(this.sumList(list) - this.sumEx(list)) : 'dd-diff-na'; },
+                listDiffText(list) { return this.listHasEx(list) ? this.signed(this.sumList(list) - this.sumEx(list)) : '-'; },
+                listDiffChip(list) {
+                    if (!this.listHasEx(list)) return 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300';
+                    const x = this.sumList(list) - this.sumEx(list);
+                    return x === 0 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' : (x < 0 ? 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300');
+                },
                 sumList(list) { return list.reduce((a, p) => a + this.sumPos(p), 0); },
                 sumShiftIn(list, s) { return list.reduce((a, p) => a + num(p.values[s.id]), 0); },
                 people() { return this.d.manpower.reduce((a, g) => a + this.sumList(this.allPos(g)), 0); },
