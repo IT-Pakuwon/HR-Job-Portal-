@@ -59,6 +59,20 @@ class OpNonTeknikDailyController extends Controller
     /** Report status: D Draft (also after Revise), P On Progress (waiting approval), C Completed (fully approved), R Rejected, X Cancelled. */
     private const STATUS = ['D' => 'Draft', 'P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancelled'];
 
+    /** View-only access to every report: the primary admin (any company), OM and GM (the reports of their own companies; the list is already limited to them). */
+    private function seesAllReports(?string $cpny = null): bool
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+        if ($user->isPrimaryAdmin()) {
+            return true;
+        }
+
+        return ($user->hasRole('OMACCESS') || $user->hasRole('GMACCESS')) && ($cpny === null || $this->companies()->contains('cpny_id', $cpny));
+    }
+
     /** May fill reports: USERACCESS in this screen's department. Everyone else can open the screen but only sees reports they approve. */
     private function canFill(): bool
     {
@@ -144,7 +158,7 @@ class OpNonTeknikDailyController extends Controller
         $own = $user && $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id) && $this->inMyDepartment([$report->department_id]);
         $mine = $user && strcasecmp((string) $report->created_by, (string) $user->username) === 0;
 
-        return $own || $mine || ($user && $user->isPrimaryAdmin()) || $this->isApprover($report->doc_no);
+        return $own || $mine || $this->seesAllReports($report->cpny_id) || $this->isApprover($report->doc_no);
     }
 
     /** Who may edit / cancel / upload to a report: anyone of the same company and department (USERACCESS), plus the creator. */
@@ -432,7 +446,7 @@ class OpNonTeknikDailyController extends Controller
             ->get(['r.id', 'r.doc_no', 'r.status', 'r.cpny_id', 'r.department_id', 'r.report_date', 'r.created_by', 'r.created_at', 'r.updated_by', 'r.updated_at', 'r.created_department',
                 DB::raw('(select coalesce(sum(m.qty), 0) from tr_pkr_daily_manpower m where m.report_id = r.id) as manpower')]);
 
-        if (! $this->canFill() && ! Auth::user()->isPrimaryAdmin()) {
+        if (! $this->canFill() && ! $this->seesAllReports()) {
             $rows = $this->onlyMyApprovals($rows);
         }
 

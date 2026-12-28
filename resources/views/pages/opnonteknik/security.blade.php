@@ -109,7 +109,7 @@
                                 + (draft ? '<button type="button" class="js-view ' + window.listCls.view + '" title="View"><i class="fas fa-eye"></i></button>' : '') + '</div>';
                         } },
                         { title: 'Date', data: 'report_date', render: (v, type, r) => type === 'display' ? '<span class="font-medium">' + esc(v) + '</span> <span class="text-xs text-gray-400">' + esc(r.day) + '</span>' : v },
-                        { title: 'Day', data: 'day_type', render: (v, type, r) => type === 'display' ? window.listBadge(v === 'Weekend' ? 'orange' : 'slate', v) + (r.holiday ? ' <span class="text-xs text-gray-400">' + esc(r.holiday) + '</span>' : '') : v },
+                        { title: 'Day', data: 'day_type', render: (v, type, r) => type === 'display' ? '<div class="flex flex-col items-start gap-1">' + window.listBadge(v === 'Weekend' ? 'orange' : 'slate', v) + (r.holiday ? '<span class="max-w-[11rem] text-[0.6875rem] font-medium leading-tight text-red-500"><i class="fa-solid fa-calendar-day mr-1 text-[0.5625rem]"></i>' + esc(r.holiday) + '</span>' : '') + '</div>' : v },
                         { title: 'Company', data: 'company', render: (v, type) => type === 'display' ? esc(v) : v },
                         { title: 'Department', data: 'created_department', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
                         { title: 'Man Power', data: 'manpower', className: 'text-center tabular-nums' },
