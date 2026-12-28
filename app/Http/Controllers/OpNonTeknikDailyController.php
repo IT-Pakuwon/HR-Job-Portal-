@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\Traits\RejectedJobList;
 use Vinkla\Hashids\Facades\Hashids;
 
 /**
@@ -20,6 +21,10 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikDailyController extends Controller
 {
+    use RejectedJobList;
+
+    private const JOB_TABLE = 'tr_pkr_daily';
+
     private const CONN = 'pgsql7';
 
     /** Tabs of the page: department_id => label. More departments can be added here later. */
@@ -303,7 +308,7 @@ class OpNonTeknikDailyController extends Controller
     {
         $this->authorizeAccess();
 
-        return $this->formView(null, null, (string) $request->query('cpny', ''));
+        return $this->formView(null, null, (string) $request->query('cpny', ''), $this->startDate($request->query('date')));
     }
 
     /**
@@ -407,7 +412,7 @@ class OpNonTeknikDailyController extends Controller
         ])->setPaper('a4', 'portrait')->stream("daily_parking_{$report->doc_no}.pdf");
     }
 
-    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '')
+    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '', ?string $startDate = null)
     {
         $ok = $this->withMasters();
         $list = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true) || $c->cpny_id === $keepCompany)->values();
@@ -420,6 +425,7 @@ class OpNonTeknikDailyController extends Controller
             'myDepartments' => $this->myDepartments(),
             'companies' => $list,
             'maxDate' => $this->maxDate(),
+            'startDate' => $startDate,
             'editDeadline' => $this->editDeadline(),
             'reportId' => $reportId,
         ]);

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\Traits\RejectedJobList;
 use Vinkla\Hashids\Facades\Hashids;
 
 /**
@@ -20,7 +21,10 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikHousekeepingController extends Controller
 {
+    use RejectedJobList;
     use UploadsToGcs;
+
+    private const JOB_TABLE = 'tr_hk_daily';
 
     private const CONN = 'pgsql7';
 
@@ -262,7 +266,7 @@ class OpNonTeknikHousekeepingController extends Controller
     {
         $this->authorizeAccess();
 
-        return $this->formView(null, null, (string) $request->query('cpny', ''));
+        return $this->formView(null, null, (string) $request->query('cpny', ''), $this->startDate($request->query('date')));
     }
 
     /** Before the Add page opens: which companies already have a live report for today (one report per company + day). */
@@ -356,7 +360,7 @@ class OpNonTeknikHousekeepingController extends Controller
         ])->setPaper('a4', 'portrait')->stream("daily_housekeeping_{$report->doc_no}.pdf");
     }
 
-    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '')
+    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '', ?string $startDate = null)
     {
         $ok = $this->withMasters();
         $list = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true) || $c->cpny_id === $keepCompany)->values();
@@ -369,6 +373,7 @@ class OpNonTeknikHousekeepingController extends Controller
             'myDepartments' => $this->myDepartments(),
             'companies' => $list,
             'maxDate' => $this->maxDate(),
+            'startDate' => $startDate,
             'editDeadline' => $this->editDeadline(),
             'reportId' => $reportId,
         ]);

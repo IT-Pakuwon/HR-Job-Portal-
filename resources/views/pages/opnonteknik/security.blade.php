@@ -2,8 +2,8 @@
     <x-ts-list-assets />
     @include('pages.opnonteknik.partials.daily-styles')
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntScList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.sc.list'), 'urlCreate' => route('opnonteknik.sc.create'), 'urlCheck' => route('opnonteknik.sc.check'), 'urlEdit' => url('editdaily-security'), 'urlView' => url('viewdaily-security')]) }})" x-init="init()">
-        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-6">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntScList({{ Illuminate\Support\Js::from(['companies' => $companies, 'today' => $today, 'monthStart' => $monthStart, 'urlList' => route('opnonteknik.sc.list'), 'urlCreate' => route('opnonteknik.sc.create'), 'urlCheck' => route('opnonteknik.sc.check'), 'urlJobs' => route('opnonteknik.sc.jobs'), 'urlEdit' => url('editdaily-security'), 'urlView' => url('viewdaily-security')]) }})" x-init="init()">
+        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-7">
             <x-status-card key="all" label="All" icon="📦" tone="all" />
             <x-status-card key="H" label="Draft" icon="📝" tone="yellow" />
             <x-status-card key="D" label="Revise" icon="✏️" tone="violet" />
@@ -40,6 +40,19 @@
                     </button>
                 </div>
             </div>
+            <div x-show="jobs.length" x-cloak class="border-b border-red-100 bg-red-50/60 px-5 py-3 dark:border-red-500/20 dark:bg-red-500/5">
+                <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-red-700 dark:text-red-300"><i class="fa-solid fa-list-check"></i> Job List <span class="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white" x-text="jobs.length"></span> <span class="text-xs font-normal text-red-600/80 dark:text-red-300/80">Rejected reports to create again</span></div>
+                <div class="flex flex-wrap gap-2">
+                    <template x-for="j in jobs" :key="j.cpny_id + j.date">
+                        <a :href="cfg.urlCreate + '?cpny=' + encodeURIComponent(j.cpny_id) + '&date=' + j.date" class="block min-w-56 max-w-sm rounded-lg border border-red-200 bg-white px-3 py-2 text-left text-xs transition hover:border-red-400 dark:border-red-500/30 dark:bg-white/[0.04]">
+                            <div class="font-semibold text-gray-800 dark:text-gray-100"><span x-text="j.date"></span> · <span x-text="j.cpny_id + ' - ' + j.cpny_name"></span></div>
+                            <div class="text-gray-500" x-text="j.doc_no + (j.by ? ' · rejected by ' + j.by : '')"></div>
+                            <div x-show="j.reason" class="mt-0.5 line-clamp-2 text-red-700 dark:text-red-300" x-text="j.reason"></div>
+                            <div class="mt-1 font-semibold text-blue-600">Create again <i class="fa-solid fa-arrow-right text-[0.65rem]"></i></div>
+                        </a>
+                    </template>
+                </div>
+            </div>
             <p x-show="!companies.length" class="p-6 text-center text-sm text-gray-500">No company is assigned to your account.</p>
             <div class="relative overflow-x-auto" x-ignore>
                 <table id="opntscTable" class="ts-rows w-full min-w-full border-separate border-spacing-0 text-sm"></table>
@@ -60,9 +73,11 @@
             return {
                 f: { status: 'P' }, counts: { all: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
                 companies: cfg.companies, today: cfg.today,
+                jobs: [], cfg,
                 lf: { cpny: '', from: cfg.monthStart, to: cfg.today },
 
                 init() {
+                    this.loadJobs();
                     $('#opntscTable').on('click', 'tbody tr', function (e) {
                         const row = dt && dt.row(this).data();
                         if (!row) return;
@@ -87,6 +102,9 @@
                     else if (confirm('The report for ' + day + ' already exists (' + used[0].report.doc_no + '). Open it?')) window.location.href = link(used[0]);
                 },
                 /* ---------- listing ---------- */
+                async loadJobs() {
+                    try { const res = await fetch(cfg.urlJobs, { headers }); if (res.ok) this.jobs = (await res.json()).jobs || []; } catch (e) { /* the list still works without it */ }
+                },
                 async loadList() {
                     const q = new URLSearchParams({ cpny_id: this.lf.cpny, from: this.lf.from, to: this.lf.to });
                     const res = await fetch(cfg.urlList + '?' + q, { headers });

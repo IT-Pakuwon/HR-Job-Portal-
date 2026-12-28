@@ -1,7 +1,7 @@
 <x-app-layout>
     @include('pages.opnonteknik.partials.daily-styles')
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntScForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'editDeadline' => $editDeadline, 'reportId' => $reportId, 'urlData' => route('opnonteknik.sc.data'), 'urlSave' => route('opnonteknik.sc.save'), 'urlPhoto' => route('opnonteknik.sc.photo'), 'urlBase' => url('operation-non-teknik/security'), 'urlEdit' => url('editdaily-security'), 'urlView' => url('viewdaily-security')]) }})" x-init="init()">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntScForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'startDate' => $startDate ?? null, 'editDeadline' => $editDeadline, 'reportId' => $reportId, 'urlData' => route('opnonteknik.sc.data'), 'urlSave' => route('opnonteknik.sc.save'), 'urlPhoto' => route('opnonteknik.sc.photo'), 'urlBase' => url('operation-non-teknik/security'), 'urlEdit' => url('editdaily-security'), 'urlView' => url('viewdaily-security')]) }})" x-init="init()">
         <div>
             <div class="mb-3 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 {{-- Title row: the document and where it stands --}}
@@ -390,7 +390,7 @@
             return {
                 reportId: cfg.reportId,     // set on the edit page, empty on the create page
                 departments: cfg.departments, myDepartments: cfg.myDepartments, createdDept: Object.keys(cfg.myDepartments || {})[0] || '', companies: cfg.companies, maxDate: cfg.maxDate, editDeadline: cfg.editDeadline,
-                dept: Object.keys(cfg.departments)[0], cpny: '', date: cfg.maxDate,
+                dept: Object.keys(cfg.departments)[0], cpny: '', date: cfg.startDate || cfg.maxDate,
                 last: null, d: null, loading: false, saving: false, dirty: false, errors: '',
                 tried: {}, stepError: '',
                 step: 0, steps: ['Man Power', 'Building Access', 'Equipment', 'Reports A - C', 'Review'],

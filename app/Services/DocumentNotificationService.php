@@ -1318,6 +1318,15 @@ class DocumentNotificationService
             Log::warning('DocumentNotificationService: action plan reminder failed', ['err' => $e->getMessage()]);
         }
 
+        // ── Operation Non Teknik > Daily Parking / Housekeeping / Security: rejected report whose day still has to be created again (Job List) ──
+        try {
+            if ($notificationUser) {
+                $data = $data->concat(\App\Services\DailyJobReminders::remindersFor($notificationUser));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('DocumentNotificationService: daily job reminder failed', ['err' => $e->getMessage()]);
+        }
+
         return $data->sortByDesc(fn($r) => $r['updated_at'])->values()->all();
     }
 
