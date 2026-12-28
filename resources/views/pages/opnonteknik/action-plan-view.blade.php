@@ -185,7 +185,7 @@
                     });
                     this.loadComments();
                     if (window.attachMentionAutocomplete && window.jQuery) {
-                        attachMentionAutocomplete({ inputSelector: '#apMsgInput', fetchUrlFn: () => '/mentionable-users/AP/' + encodeURIComponent(docNo) });
+                        attachMentionAutocomplete({ inputSelector: '#apMsgInput', fetchUrlFn: () => '/mentionable-users/ACT/' + encodeURIComponent(docNo) });
                         jQuery(document).on('keydown', '#apMsgInput', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.post(); } });
                     }
                 },
@@ -196,7 +196,7 @@
                     return t.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
                 },
                 async loadComments() {
-                    const res = await fetch('/comments/AP/' + encodeURIComponent(docNo), { headers });
+                    const res = await fetch('/comments/ACT/' + encodeURIComponent(docNo), { headers });
                     if (res.ok) this.comments = ((await res.json()).comments || []).filter(m => m.message_type !== 'NOTE');
                     else this.msgErr = 'Could not load the messages (' + res.status + ').';
                 },
@@ -205,7 +205,7 @@
                     if (!text) return;
                     this.msgErr = ''; this.posting = true;
                     try {
-                        const res = await fetch('/comments/AP/' + encodeURIComponent(docNo), { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ comment: text }) });
+                        const res = await fetch('/comments/ACT/' + encodeURIComponent(docNo), { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ comment: text }) });
                         const out = await res.json().catch(() => ({}));
                         if (!res.ok) this.msgErr = out.message || 'Could not send (' + res.status + ').';
                         else { if (box) box.value = ''; await this.loadComments(); }

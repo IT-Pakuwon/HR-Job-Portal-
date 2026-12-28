@@ -1646,7 +1646,7 @@ class DocumentNotificationService
             // Daily Housekeeping: same wiring as Daily Parking
             'DHK' => ['model' => \App\Models\TrHkDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-housekeeping', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DHK'],
             // Action Plan Done document: same wiring
-            'AP' => ['model' => \App\Models\TrActionPlanDoc::class, 'idCol' => 'doc_no', 'url' => '/viewaction-plan', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'AP'],
+            'ACT' => ['model' => \App\Models\TrActionPlanDoc::class, 'idCol' => 'doc_no', 'url' => '/viewaction-plan', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'ACT'],
             'DSC' => ['model' => \App\Models\TrScDaily::class, 'idCol' => 'doc_no', 'url' => '/viewdaily-security', 'creatorFields' => ['created_by'], 'approvalDoctype' => 'DSC'],
             'PKR' => ['model' => TrParkingRegistration::class, 'idCol' => 'docid',            'url' => '/showparkingregistration', 'creatorFields' => ['user_peminta', 'created_by'], 'approvalDoctype' => 'PKR'],
             'PRF' => ['model' => Personnel::class,              'idCol' => 'docid',            'url' => '/showpersonnels',          'creatorFields' => ['created_user'],               'approvalDoctype' => 'PRF'],

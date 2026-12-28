@@ -739,7 +739,7 @@
                             return '<span class="ap-date-v">' + this.esc(fmt(raw)) + '</span><span class="ap-chip ' + this.stateCls(i.state) + '">' + this.esc(this.stateText(i)) + '</span>';
                         } },
                     ];
-                    // Done list: where the approval of each Done stands, with its AP number (opens the document)
+                    // Done list: where the approval of each Done stands, with its ACT number (opens the document)
                     if (done) cols.push({ title: 'Approval', data: null, className: 'ap-appr', render: (d, t, i) => {
                         const a = { C: ['Approved', 'ap-appr-ok'], P: ['Waiting approval', 'ap-appr-wait'] }[i.doc_status];
                         if (t !== 'display') return a ? a[0] + ' ' + i.doc_no : '';

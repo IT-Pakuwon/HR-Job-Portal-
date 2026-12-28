@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** Action Plan completion document (doctype AP, one per "Done"; Operation Non Teknik). Used by the doctype registry of the notifications; the screens query the table directly. */
+/** Action Plan completion document (doctype ACT, one per "Done"; Operation Non Teknik). Used by the doctype registry of the notifications; the screens query the table directly. */
 class TrActionPlanDoc extends Model
 {
     protected $connection = 'pgsql7';

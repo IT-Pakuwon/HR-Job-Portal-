@@ -24,8 +24,8 @@ class OpNonTeknikActionPlanController extends Controller
 
     private const CONN = 'pgsql7';
 
-    /** Every Done is a document (AP + YY + MM + 5 digits) with its own approval line. */
-    private const DOCTYPE = 'AP';
+    /** Every Done is a document (ACT + YY + MM + 5 digits) with its own approval line. */
+    private const DOCTYPE = 'ACT';
 
     private const DOC_STATUS = ['P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'D' => 'Revise', 'X' => 'Cancelled'];
 
@@ -332,7 +332,7 @@ class OpNonTeknikActionPlanController extends Controller
         $parents = $rows->pluck('parent_id')->filter()->unique()->flip();
         $dates = $rows->isEmpty() ? collect() : $this->db()->table('tr_action_plan_date')->whereIn('plan_id', $rows->pluck('id'))->where('status', '!=', 'X')
             ->orderBy('plan_date')->orderBy('id')->get()->groupBy('plan_id');
-        // the approval document of a done date (AP number + status), when it has one
+        // the approval document of a done date (ACT number + status), when it has one
         $docNos = $dates->flatMap(fn ($g) => $g->pluck('doc_no'))->filter()->unique()->values()->all();
         $docs = $docNos ? $this->db()->table('tr_action_plan_doc')->whereIn('doc_no', $docNos)->get(['id', 'doc_no', 'status'])->keyBy('doc_no') : collect();
         // PIC is a username: show the person's name
@@ -613,7 +613,7 @@ class OpNonTeknikActionPlanController extends Controller
                 try {
                     app(ApprovalController::class)->generateForDocument($docNo, self::DOCTYPE, $item->cpny_id, $item->department_id, $user, []);
                 } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
-                    abort(422, 'The approval line of this department is not set up yet (Manage Approval, doctype AP). Nothing was saved.');
+                    abort(422, 'The approval line of this department is not set up yet (Manage Approval, doctype ACT). Nothing was saved.');
                 }
 
                 return $docId;
@@ -823,10 +823,10 @@ class OpNonTeknikActionPlanController extends Controller
     }
 
     /* ---------------------------------------------------------------------------------------------------------
-     * Approval document of a Done (doctype AP)
+     * Approval document of a Done (doctype ACT)
      * --------------------------------------------------------------------------------------------------------- */
 
-    /** AP + YY + MM + 5 digit running number per month, e.g. AP261200001. Call inside the transaction that saves the document. */
+    /** ACT + YY + MM + 5 digit running number per month, e.g. ACT261200001. Call inside the transaction that saves the document. */
     private function nextDocNo(): string
     {
         $prefix = self::DOCTYPE.date('ym');

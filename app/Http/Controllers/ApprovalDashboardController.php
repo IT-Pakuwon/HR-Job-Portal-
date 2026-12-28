@@ -954,9 +954,9 @@ class ApprovalDashboardController extends Controller
             Log::warning('approvalJson DHK fetch failed', ['err' => $e->getMessage()]);
         }
 
-        // AP (Action Plan Done document, Operation Non Teknik): same as DPKR; the info line is the activity
+        // ACT (Action Plan Done document, Operation Non Teknik): same as DPKR; the info line is the activity
         try {
-            $apDocids = $docids->filter(fn ($id) => str_starts_with($id, 'AP'))->values();
+            $apDocids = $docids->filter(fn ($id) => str_starts_with($id, 'ACT'))->values();
             foreach ($apDocids->chunk(1200) as $chunk) {
                 $rows = DB::connection('pgsql7')->table('tr_action_plan_doc as d')->leftJoin('tr_action_plan as p', 'p.id', '=', 'd.plan_id')
                     ->whereIn('d.doc_no', $chunk->all())
@@ -967,7 +967,7 @@ class ApprovalDashboardController extends Controller
                 $data = $data->concat($rows);
             }
         } catch (\Throwable $e) {
-            Log::warning('approvalJson AP fetch failed', ['err' => $e->getMessage()]);
+            Log::warning('approvalJson ACT fetch failed', ['err' => $e->getMessage()]);
         }
 
         // DSC (Daily Security, Operation Non Teknik): same as DPKR
