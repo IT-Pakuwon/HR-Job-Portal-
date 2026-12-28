@@ -961,7 +961,7 @@ class ApprovalDashboardController extends Controller
                 $rows = DB::connection('pgsql7')->table('tr_action_plan_doc as d')->leftJoin('tr_action_plan as p', 'p.id', '=', 'd.plan_id')
                     ->whereIn('d.doc_no', $chunk->all())
                     ->select('d.id', 'd.done_date as docdate', 'd.cpny_id as cpnyid', 'd.department_id as departementid', 'd.doc_no as docid', 'd.created_by as created_user',
-                        DB::raw("'Action Plan ' || d.department_id || ' - ' || coalesce(p.name, '') as infohd"))
+                        DB::raw("d.doc_no || ' - Action Plan ' || d.department_id || ' - ' || coalesce(p.name, '') as infohd"))
                     ->get()
                     ->map(fn ($r) => (object) array_merge((array) $r, ['url' => '/viewaction-plan']));
                 $data = $data->concat($rows);
