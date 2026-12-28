@@ -1,7 +1,7 @@
 <x-app-layout>
     @include('pages.opnonteknik.partials.daily-styles')
 
-    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntHkForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'editDeadline' => $editDeadline, 'reportId' => $reportId, 'urlData' => route('opnonteknik.hk.data'), 'urlSave' => route('opnonteknik.hk.save'), 'urlPhoto' => route('opnonteknik.hk.photo'), 'urlBase' => url('operation-non-teknik/housekeeping'), 'urlEdit' => url('editdaily-housekeeping'), 'urlView' => url('viewdaily-housekeeping')]) }})" x-init="init()">
+    <div class="max-w-9xl mx-auto w-full p-2" x-data="opntHkForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'startDate' => $startDate ?? null, 'editDeadline' => $editDeadline, 'reportId' => $reportId, 'urlData' => route('opnonteknik.hk.data'), 'urlSave' => route('opnonteknik.hk.save'), 'urlPhoto' => route('opnonteknik.hk.photo'), 'urlBase' => url('operation-non-teknik/housekeeping'), 'urlEdit' => url('editdaily-housekeeping'), 'urlView' => url('viewdaily-housekeeping')]) }})" x-init="init()">
         <div>
             <div class="mb-3 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                 {{-- Title row: the document and where it stands --}}
@@ -46,7 +46,7 @@
             </div>
 
             <p x-show="!companies.length" class="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">None of your companies has master data yet. Ask the admin to set it up in Master Setup.</p>
-            <p x-show="!frozen && d && d.report && d.report.note && d.report.status === 'D'" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"><b>Sent back for revision</b> by <span x-text="d.report.note && d.report.note.by"></span>: <span x-text="d.report.note && d.report.note.text"></span></p>
+            <p x-show="!frozen && d && d.report && d.report.note && ['H', 'D'].includes(d.report.status)" class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"><b>Sent back for revision</b> by <span x-text="d.report.note && d.report.note.by"></span>: <span x-text="d.report.note && d.report.note.text"></span></p>
             <div x-show="alreadyExists" class="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <span>A report for this company and date already exists (<b class="font-mono" x-text="d && d.report ? d.report.doc_no : ''"></b>, <span x-text="d && d.report ? d.report.status_name : ''"></span>). Only one report per day: <span x-text="existingIsDraft() ? 'continue editing the Draft.' : 'open it to view.'"></span></span>
@@ -467,7 +467,7 @@
             return {
                 reportId: cfg.reportId,     // set on the edit page, empty on the create page
                 departments: cfg.departments, myDepartments: cfg.myDepartments, createdDept: Object.keys(cfg.myDepartments || {})[0] || '', companies: cfg.companies, maxDate: cfg.maxDate, editDeadline: cfg.editDeadline,
-                dept: Object.keys(cfg.departments)[0], cpny: '', date: cfg.maxDate,
+                dept: Object.keys(cfg.departments)[0], cpny: '', date: cfg.startDate || cfg.maxDate,
                 last: null, d: null, loading: false, saving: false, dirty: false, errors: '',
                 tried: {}, stepError: '',
                 step: 0, steps: ['Man Power', 'Consumable', 'Garbage & Pest', 'Reports A - D', 'Review'],
@@ -489,13 +489,13 @@
                     this.load();
                 },
                 get alreadyExists() { return !!(!this.reportId && this.d && this.d.report); },
-                existingIsDraft() { return !!(this.d && this.d.report && this.d.report.status === 'D'); },
-                existingUrl() { const r = this.d && this.d.report; return r ? (r.status === 'D' ? cfg.urlEdit : cfg.urlView) + '/' + r.eid : '#'; },
-                get submitOnly() { return !!(!this.alreadyExists && this.d && this.d.report && this.d.report.status === 'D' && this.editDeadline && this.date < this.editDeadline); },
+                existingIsDraft() { return !!(this.d && this.d.report && ['H', 'D'].includes(this.d.report.status)); },
+                existingUrl() { const r = this.d && this.d.report; return r ? (['H', 'D'].includes(r.status) ? cfg.urlEdit : cfg.urlView) + '/' + r.eid : '#'; },
+                get submitOnly() { return !!(!this.alreadyExists && this.d && this.d.report && this.d.report.status === 'H' && this.editDeadline && this.date < this.editDeadline); },
                 get frozen() { return this.readonly || this.submitOnly; },
-                get readonly() { return this.alreadyExists || !(this.d && this.date <= this.maxDate && (!this.d.report || this.d.report.status === 'D')); },
-                get canCancel() { return !!(this.d && this.d.report && ['D', 'P'].includes(this.d.report.status)); },
-                statusClass(st) { return { C: 'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
+                get readonly() { return this.alreadyExists || !(this.d && this.date <= this.maxDate && (!this.d.report || ['H', 'D'].includes(this.d.report.status))); },
+                get canCancel() { return !!(this.d && this.d.report && ['H', 'D', 'P'].includes(this.d.report.status)); },
+                statusClass(st) { return { D: 'bg-orange-100 text-orange-700', C:  'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
                 lockedNote() {
                     const r = this.d && this.d.report;
                     if (r && r.status === 'P') return 'This report is waiting for approval and cannot be edited. Use Cancel if it has to be redone.';
@@ -589,7 +589,7 @@
                     const r = this.d && this.d.report;
                     if (this.dirty) return 'Unsaved changes';
                     if (!r) return 'Not saved yet';
-                    return r.status === 'D' ? 'Draft saved' : r.status_name;
+                    return r.status === 'H' ? 'Draft saved' : r.status_name;
                 },
                 saveStateDetail() {
                     const r = this.d && this.d.report;

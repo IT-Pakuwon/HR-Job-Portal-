@@ -262,8 +262,10 @@
                                             <th>Note</th>
                                         </tr>
                                     </thead>
+                                    <template x-for="grp in groupsOf(g)" :key="grp.name">
                                     <tbody>
-                                        <template x-for="p in g.positions" :key="p.id">
+                                        <tr x-show="grp.name"><td class="bg-gray-50 text-xs font-bold uppercase tracking-wide text-gray-500 dark:bg-white/5 dark:text-gray-400" :colspan="g.shifts.length + (g.emp_type === 'Outsource' ? 5 : 3)" x-text="grp.name"></td></tr>
+                                        <template x-for="p in grp.positions" :key="p.id">
                                             <tr>
                                                 <td class="font-medium text-gray-700 dark:text-gray-200" x-text="p.name"></td>
                                                 <template x-for="s in g.shifts" :key="s.id"><td class="dd-num tabular-nums" x-text="show(p.values[s.id])"></td></template>
@@ -274,6 +276,7 @@
                                             </tr>
                                         </template>
                                     </tbody>
+                                </template>
                                     <tfoot>
                                         <tr>
                                             <td x-text="'Total ' + g.emp_type"></td>
@@ -509,7 +512,7 @@
                     if (!res.ok) { this.error = 'Could not load the report (' + res.status + ').'; return; }
                     this.d = await res.json();
                     this.approval = [];
-                    if (this.d.report.status !== 'D') {
+                    if (!['H', 'D'].includes(this.d.report.status)) {
                         const a = await fetch(cfg.urlApproval + '/' + encodeURIComponent(this.d.report.doc_no) + '/DPKR', { headers });
                         if (a.ok) this.approval = this.lastRound(((await a.json()).data || []).filter(x => x.status !== 'X'));
                     }
@@ -520,7 +523,7 @@
                 show(v) { return blank(v) ? '-' : v; },
                 companyName() { const id = this.d.scope.cpny_id, c = cfg.companies.find(x => x.cpny_id === id); return c ? c.cpny_id + ' - ' + c.cpny_name : (this.d.company_name ? id + ' - ' + this.d.company_name : id); },
                 dateLabel() { return new Date(this.d.scope.report_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }); },
-                statusClass(st) { return { C: 'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
+                statusClass(st) { return { D: 'bg-orange-100 text-orange-700', C:  'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', X: 'bg-gray-200 text-gray-600' }[st] || 'bg-yellow-100 text-yellow-700'; },
                 /* ---------- approval ---------- */
                 /** After a Revise the report is submitted again: show only the latest round (a round starts when the level does not go up). */
                 lastRound(rows) {
@@ -681,6 +684,7 @@
                 },
                 eqSum(k) { return this.d.equipment.reduce((a, e) => a + num(e[k]), 0); },
                 /* ---------- man power ---------- */
+                groupsOf(g) { const out = []; g.positions.forEach(p => { const n = p.group || ''; let x = out[out.length - 1]; if (!x || x.name !== n) { x = { name: n, positions: [] }; out.push(x); } x.positions.push(p); }); return out; },
                 sumPos(p) { return Object.values(p.values || {}).reduce((a, v) => a + num(v), 0); },
                 sumShift(g, s) { return g.positions.reduce((a, p) => a + num(p.values[s.id]), 0); },
                 sumGroup(g) { return g.positions.reduce((a, p) => a + this.sumPos(p), 0); },

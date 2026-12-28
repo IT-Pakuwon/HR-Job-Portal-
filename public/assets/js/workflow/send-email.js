@@ -19,6 +19,91 @@
                 { data: 'info', render: text }
             ]
         });
+        const tabs = $('#approvalEmailTab, #customerEmailTab');
+        function selectEmailTab(tab) {
+            tabs.each(function () {
+                const selected = this === tab;
+                $(this).attr({ 'aria-selected': String(selected), tabindex: selected ? '0' : '-1' })
+                    .toggleClass('border-indigo-600 text-indigo-600', selected)
+                    .toggleClass('border-transparent text-gray-500', !selected);
+                $('#' + $(this).attr('aria-controls')).toggleClass('hidden', !selected);
+            });
+            if (tab.id === 'approvalEmailTab') table.columns.adjust();
+        }
+        tabs.on('click', function () { selectEmailTab(this); });
+        tabs.on('keydown', function (event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const next = this.id === 'approvalEmailTab' ? tabs[1] : tabs[0];
+            $(next).trigger('click');
+            next.focus();
+        });
+        let customerTable = null;
+        $('#customerEmailTab').on('click', function () {
+            if (customerTable) { customerTable.columns.adjust(); return; }
+            customerTable = $('#customerEmailTable').DataTable({
+                processing: true, serverSide: true, ordering: false, pageLength: 10,
+                dom: '<"dt-toolbar"lBf>rtip',
+                buttons: [{ extend: 'excelHtml5', text: 'Excel', exportOptions: { modifier: { page: 'current' } } },
+                    { extend: 'csvHtml5', text: 'CSV', exportOptions: { modifier: { page: 'current' } } }],
+                ajax: { url: root.dataset.customerList },
+                columns: [
+                    { data: null, render: function (_, type, row, meta) { return meta.settings._iDisplayStart + meta.row + 1; } },
+                    { data: 'emailto', render: text }, { data: 'emailcc', defaultContent: '', render: text },
+                    { data: 'subject', render: text }, { data: 'status_email', render: text },
+                    { data: 'created_at', render: text }
+                ]
+            });
+        });
+        const customerDialog = document.getElementById('customerEmailDialog');
+        const customerForm = document.getElementById('customerEmailForm');
+        let customerBusy = false;
+        $('#customerCompose').on('click', function () { customerForm.reset(); $('#customerImportStatus').text(''); customerDialog.showModal(); });
+        $('#customerEmailClose, #customerEmailCancel').on('click', function () { if (!customerBusy) customerDialog.close(); });
+        customerDialog.addEventListener('cancel', function (event) { if (customerBusy) event.preventDefault(); });
+        $('#customerEmailImport').on('change', async function () {
+            if (!this.files.length || customerBusy) return;
+            const input = this;
+            const data = new FormData();
+            data.append('file', input.files[0]);
+            customerBusy = true;
+            $('#customerImportStatus').text('Memuat Excel...');
+            try {
+                const response = await fetch(root.dataset.customerImport, { method: 'POST', headers: {
+                    Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }, body: data });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal membaca Excel.');
+                const previous = $('#customerEmailTo').val().split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+                const unique = new Map(previous.concat(result.emails).map(email => [email.toLowerCase(), email]));
+                $('#customerEmailTo').val(Array.from(unique.values()).join('\n'));
+                $('#customerImportStatus').text(result.emails.length + ' email diimpor' + (result.invalid_rows.length ? '; baris tidak valid: ' + result.invalid_rows.join(', ') : ''));
+            } catch (error) { $('#customerImportStatus').text(error.message); }
+            finally { input.value = ''; customerBusy = false; }
+        });
+        $(customerForm).on('submit', async function (event) {
+            event.preventDefault();
+            if (customerBusy || !customerForm.reportValidity()) return;
+            const recipients = $('#customerEmailTo').val().split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+            if (!recipients.length || recipients.length > 100) {
+                await Swal.fire({ icon: 'warning', text: 'Masukkan 1 sampai 100 penerima per pengiriman.' }); return;
+            }
+            const confirm = await Swal.fire({ icon: 'warning', title: 'Kirim email?', text: 'Email akan dikirim ke ' + recipients.length + ' penerima.', showCancelButton: true, confirmButtonText: 'Ya, kirim', cancelButtonText: 'Batal' });
+            if (!confirm.isConfirmed) return;
+            customerBusy = true;
+            $('#customerEmailSubmit, #customerEmailImport').prop('disabled', true);
+            try {
+                const response = await fetch(root.dataset.customerSend, { method: 'POST', headers: {
+                    Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }, body: new FormData(customerForm) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal mengirim email.');
+                customerDialog.close();
+                if (customerTable) customerTable.ajax.reload(null, false);
+                await Swal.fire({ icon: result.failed ? 'warning' : 'success', title: 'Pengiriman selesai', text: result.message });
+            } catch (error) { await Swal.fire({ icon: 'error', title: 'Pengiriman gagal', text: error.message }); if (customerTable) customerTable.ajax.reload(null, false); }
+            finally { customerBusy = false; $('#customerEmailSubmit, #customerEmailImport').prop('disabled', false); }
+        });
         user.select2({
             width: '100%', placeholder: 'Cari nama...', allowClear: true, minimumInputLength: 2,
             ajax: { url: root.dataset.users, dataType: 'json', delay: 300, data: params => ({ q: params.term }) }

@@ -174,14 +174,15 @@ class TopController extends Controller
 
     public function storeTopDetail(Request $request)
     {
+        $this->normalizeDetailPercentages($request);
         $request->validate([
             'terms_id'     => 'required|string|max:50|unique:pgsql.ms_top_detail,terms_id',
             'topid'        => 'required|string|max:50',
             'top_type'     => 'required|string|max:50',
             'terms_name'   => 'required|string|max:200',
             'order_term'   => 'required|integer|min:1|max:999',
-            'payment_pct'  => 'required|numeric|min:0|max:100',
-            'progress_pct' => 'nullable|numeric|min:0|max:100',
+            'payment_pct'  => ['required', 'numeric', 'regex:/^\d+(?:\.\d+)?$/', 'min:0', 'max:100'],
+            'progress_pct' => ['nullable', 'numeric', 'regex:/^\d+(?:\.\d+)?$/', 'min:0', 'max:100'],
             'terms_type'   => 'nullable|string|max:50',
             'flag_bast'    => 'nullable|boolean',
         ]);
@@ -239,14 +240,15 @@ class TopController extends Controller
     {
         $d = MsTopdetail::findOrFail($id);
 
+        $this->normalizeDetailPercentages($request);
         $request->validate([
             'terms_id'     => 'required|string|max:50|unique:pgsql.ms_top_detail,terms_id,' . $d->id,
             'topid'        => 'required|string|max:50',
             'top_type'     => 'required|string|max:50',
             'terms_name'   => 'required|string|max:200',
             'order_term'   => 'required|integer|min:1|max:999',
-            'payment_pct'  => 'required|numeric|min:0|max:100',
-            'progress_pct' => 'nullable|numeric|min:0|max:100',
+            'payment_pct'  => ['required', 'numeric', 'regex:/^\d+(?:\.\d+)?$/', 'min:0', 'max:100'],
+            'progress_pct' => ['nullable', 'numeric', 'regex:/^\d+(?:\.\d+)?$/', 'min:0', 'max:100'],
             'terms_type'   => 'nullable|string|max:50',
             'flag_bast'    => 'nullable|boolean',
         ]);
@@ -277,6 +279,16 @@ class TopController extends Controller
                 'error' => 'Gagal update TOP Detail',
                 'message' => $e->getMessage()
             ], 500);
+        }
+    }
+
+    private function normalizeDetailPercentages(Request $request): void
+    {
+        foreach (['payment_pct', 'progress_pct'] as $field) {
+            $value = $request->input($field);
+            if (is_string($value)) {
+                $request->merge([$field => str_replace(',', '.', trim($value))]);
+            }
         }
     }
 

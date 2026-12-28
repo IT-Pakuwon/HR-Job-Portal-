@@ -102,6 +102,7 @@
                                 <option value="">-- Select Type --</option>
                                 <option value="CUTI_BERSAMA">CUTI_BERSAMA</option>
                                 <option value="LIBUR_NASIONAL">LIBUR_NASIONAL</option>
+                                <option value="LIBUR_VENDOR">LIBUR_VENDOR</option>
                             </select>
                         </div>
 

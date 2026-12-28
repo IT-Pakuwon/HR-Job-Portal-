@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\Traits\RejectedJobList;
 use Vinkla\Hashids\Facades\Hashids;
 
 /**
@@ -20,7 +21,10 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikSecurityController extends Controller
 {
+    use RejectedJobList;
     use UploadsToGcs;
+
+    private const JOB_TABLE = 'tr_sc_daily';
 
     private const CONN = 'pgsql7';
 
@@ -30,8 +34,8 @@ class OpNonTeknikSecurityController extends Controller
 
     private const DOCTYPE = 'DSC';
 
-    /** Report status: D Draft (also after Revise), P On Progress, C Completed, R Rejected, X Cancelled. */
-    private const STATUS = ['D' => 'Draft', 'P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancelled'];
+    /** Report status: D Draft, V Revise (sent back by an approver, the creator edits it), P On Progress, C Completed, R Rejected, X Cancelled. */
+    private const STATUS = ['H' => 'Draft', 'D' => 'Revise', 'P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancelled'];
 
     /** Item master sections: every item is counted as Ok / Tidak Ok. section => title shown on the form. */
     private const SECTIONS = [
@@ -72,9 +76,35 @@ class OpNonTeknikSecurityController extends Controller
         return \App\Support\DailyReportRule::editDeadline('SECURITY');
     }
 
+    /** Who may edit / cancel / upload to a report: anyone of the same company and department (USERACCESS), plus the creator. */
+    private function canEditReport(object $report): bool
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+        $same = $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id) && $this->inMyDepartment([$report->department_id]);
+
+        return $same || strcasecmp((string) $report->created_by, (string) $user->username) === 0;
+    }
+
     private function db()
     {
         return DB::connection(self::CONN);
+    }
+
+    /** View-only access to every report: the primary admin (any company), OM and GM (the reports of their own companies; the list is already limited to them). */
+    private function seesAllReports(?string $cpny = null): bool
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+        if ($user->isPrimaryAdmin()) {
+            return true;
+        }
+
+        return ($user->hasRole('OMACCESS') || $user->hasRole('GMACCESS')) && ($cpny === null || $this->companies()->contains('cpny_id', $cpny));
     }
 
     /** May fill reports: USERACCESS in this screen's department. Everyone else can open the screen but only sees reports they approve. */
@@ -160,15 +190,15 @@ class OpNonTeknikSecurityController extends Controller
         $own = $user && $user->hasRole('USERACCESS') && $this->companies()->contains('cpny_id', $report->cpny_id) && $this->inMyDepartment([$report->department_id]);
         $mine = $user && strcasecmp((string) $report->created_by, (string) $user->username) === 0;
 
-        return $own || $mine || $this->isApprover($report->doc_no);
+        return $own || $mine || $this->seesAllReports($report->cpny_id) || $this->isApprover($report->doc_no);
     }
 
     /** Called by the shared attachment upload for doctype DSC: only the creator uploads, 5 MB per file. */
     public static function checkAttachmentUpload(Request $request, string $docNo): ?\Illuminate\Http\JsonResponse
     {
-        $creator = DB::connection(self::CONN)->table('tr_sc_daily')->where('doc_no', $docNo)->value('created_by');
-        if ($creator === null || $creator !== Auth::user()->username) {
-            return response()->json(['success' => false, 'message' => 'Only the creator of this report can upload attachments.'], 403);
+        $report = DB::connection(self::CONN)->table('tr_sc_daily')->where('doc_no', $docNo)->first();
+        if (! $report || ! app(static::class)->canEditReport($report)) {
+            return response()->json(['success' => false, 'message' => 'Only people of the same company and department can upload attachments to this report.'], 403);
         }
         foreach ((array) $request->file('attachments') as $f) {
             if ($f && $f->getSize() > self::ATTACHMENT_MAX_BYTES) {
@@ -243,7 +273,7 @@ class OpNonTeknikSecurityController extends Controller
     {
         $this->authorizeAccess();
 
-        return $this->formView(null, null, (string) $request->query('cpny', ''));
+        return $this->formView(null, null, (string) $request->query('cpny', ''), $this->startDate($request->query('date')));
     }
 
     /** Before the Add page opens: which companies already have a live report for H-1 (one report per company + day). */
@@ -277,7 +307,7 @@ class OpNonTeknikSecurityController extends Controller
         $report = $this->db()->table('tr_sc_daily')->where('id', $id)->first();
         abort_unless($report && $this->companies()->contains('cpny_id', $report->cpny_id), 404);
 
-        abort_unless(strcasecmp((string) $report->created_by, (string) Auth::user()->username) === 0, 403, "Only the creator (".$report->created_by.") can edit this report.");
+        abort_unless($this->canEditReport($report), 403, "Only people of the same company and department (or the creator, ".$report->created_by.") can edit this report.");
         return $this->formView((int) $id, $report->cpny_id);
     }
 
@@ -297,14 +327,14 @@ class OpNonTeknikSecurityController extends Controller
             'approvalRows' => $this->approvalRows($report)->map(fn ($a) => $a->only(['aprv_leveling', 'aprv_name', 'aprv_dateafter', 'aprv_datebefore', 'status']))->values(),
             'status' => $report->status,
             'canAct' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
-            'isCreator' => strcasecmp((string) $report->created_by, (string) Auth::user()->username) === 0,
+            'isCreator' => $this->canEditReport($report),
         ]);
     }
 
     /** Approval line of a report: only the latest round; empty for a Draft. */
     private function approvalRows(object $report)
     {
-        if ($report->status === 'D') {
+        if (in_array($report->status, ['H', 'D'], true)) {
             return collect();
         }
         $rows = TrApproval::where(['refnbr' => $report->doc_no, 'aprv_doctype' => self::DOCTYPE])->where('status', '!=', 'X')->orderBy('id')->get();
@@ -337,7 +367,7 @@ class OpNonTeknikSecurityController extends Controller
         ])->setPaper('a4', 'portrait')->stream("daily_security_{$report->doc_no}.pdf");
     }
 
-    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '')
+    private function formView(?int $reportId, ?string $keepCompany = null, string $firstCompany = '', ?string $startDate = null)
     {
         $ok = $this->withMasters();
         $list = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true) || $c->cpny_id === $keepCompany)->values();
@@ -350,6 +380,7 @@ class OpNonTeknikSecurityController extends Controller
             'myDepartments' => $this->myDepartments(),
             'companies' => $list,
             'maxDate' => $this->maxDate(),
+            'startDate' => $startDate,
             'editDeadline' => $this->editDeadline(),
             'reportId' => $reportId,
         ]);
@@ -375,7 +406,7 @@ class OpNonTeknikSecurityController extends Controller
             ->get(['r.id', 'r.doc_no', 'r.status', 'r.cpny_id', 'r.department_id', 'r.report_date', 'r.created_by', 'r.created_at', 'r.updated_by', 'r.updated_at', 'r.created_department',
                 DB::raw('(select coalesce(sum(m.qty), 0) from tr_sc_daily_manpower m where m.report_id = r.id) as manpower')]);
 
-        if (! $this->canFill()) {
+        if (! $this->canFill() && ! $this->seesAllReports()) {
             $rows = $this->onlyMyApprovals($rows);
         }
 
@@ -483,11 +514,11 @@ class OpNonTeknikSecurityController extends Controller
             'report' => $report ? [
                 'id' => $report->id, 'doc_no' => $report->doc_no, 'status' => $report->status, 'status_name' => self::STATUS[$report->status] ?? $report->status,
                 'eid' => Hashids::encode($report->id), 'note' => $this->lastNote($report->doc_no, $report->status),
-                'can_note' => $report->status !== 'D' && $this->isApprover($report->doc_no),
+                'can_note' => ! in_array($report->status, ['H', 'D'], true) && $this->isApprover($report->doc_no),
                 'can_act' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
                 'created_by' => $report->created_by, 'created_at' => $report->created_at,
                 'created_department' => $this->departmentLabel($report->created_department ?? null),
-                'is_creator' => $report->created_by === Auth::user()->username,
+                'is_creator' => $this->canEditReport($report),
                 'updated_by' => $report->updated_by ?? $report->created_by, 'updated_at' => $report->updated_at ?? $report->created_at, 'version' => (string) ($report->updated_at ?? $report->created_at),
             ] : null,
             'manpower' => $manpower,
@@ -538,7 +569,8 @@ class OpNonTeknikSecurityController extends Controller
         abort_unless($date <= $this->maxDate(), 422, 'The report date cannot be later than '.$this->maxDate().'.');
         $submit = $request->input('action') === 'submit';
         // a Draft past its edit period is frozen: submit only, no edit
-        $frozen = $this->editDeadline() !== null && $date < $this->editDeadline();
+        $frozen = $this->editDeadline() !== null && $date < $this->editDeadline()
+            && ! $this->db()->table('tr_sc_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'status' => 'D'])->exists();   // a revised report stays open for its creator
         abort_if($frozen && ! $submit, 422, 'This Draft can no longer be edited. You can only submit it as it is.');
 
         $request->validate([
@@ -594,12 +626,12 @@ class OpNonTeknikSecurityController extends Controller
             if ($existing && $request->boolean('is_new')) {
                 throw ValidationException::withMessages(['_' => 'A report for this date already exists ('.$existing->doc_no.'). Open it from the list and edit it.']);
             }
-            if ($existing && $existing->status !== 'D') {
+            if ($existing && ! in_array($existing->status, ['H', 'D'], true)) {
                 throw ValidationException::withMessages(['_' => 'This report is already '.strtolower(self::STATUS[$existing->status]).' and can no longer be changed.']);
             }
             if ($existing) {
-                if (strcasecmp((string) $existing->created_by, $user) !== 0) {
-                    throw ValidationException::withMessages(['_' => 'This Draft belongs to '.$existing->created_by.'. Only the creator can change it.']);
+                if (! $this->canEditReport($existing)) {
+                    throw ValidationException::withMessages(['_' => 'This Draft belongs to '.$existing->created_by.'. Only people of the same company and department can change it.']);
                 }
                 if ($request->has('base_version') && (string) $request->input('base_version') !== (string) ($existing->updated_at ?? $existing->created_at)) {
                     throw ValidationException::withMessages(['_' => 'This report was changed after you opened it. Reload the page and try again.']);
@@ -613,7 +645,7 @@ class OpNonTeknikSecurityController extends Controller
                 }
                 $docNo = $this->nextDocNo($date);
                 try {
-                    $rid = $db->table('tr_sc_daily')->insertGetId(['doc_no' => $docNo, 'status' => 'D', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()] + (\Illuminate\Support\Facades\Schema::connection(self::CONN)->hasColumn('tr_sc_daily', 'created_department') ? ['created_department' => $this->creatorDepartment($request)] : []));
+                    $rid = $db->table('tr_sc_daily')->insertGetId(['doc_no' => $docNo, 'status' => 'H', 'cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'created_by' => $user, 'created_at' => now()] + (\Illuminate\Support\Facades\Schema::connection(self::CONN)->hasColumn('tr_sc_daily', 'created_department') ? ['created_department' => $this->creatorDepartment($request)] : []));
                 } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
                     throw ValidationException::withMessages(['_' => 'A report for this date was just created by someone else. Open it from the list and edit it.']);
                 }
@@ -658,7 +690,7 @@ class OpNonTeknikSecurityController extends Controller
             return [$rid, $docNo];
         });
 
-        $status = 'D';
+        $status = 'H';
         if ($submit) {
             try {
                 app(ApprovalController::class)->generateForDocument($docNo, self::DOCTYPE, $cpny, $dept, $user, []);
@@ -666,7 +698,7 @@ class OpNonTeknikSecurityController extends Controller
                 return response()->json(['message' => ($e->getMessage() ?: 'The approval line is not set up.').' The report is saved as Draft.'], 422);
             }
             try {
-                $this->db()->table('tr_sc_daily')->where('id', $rid)->where('status', 'D')->update(['status' => 'P', 'updated_by' => $user, 'updated_at' => now()]);
+                $this->db()->table('tr_sc_daily')->where('id', $rid)->whereIn('status', ['H', 'D'])->update(['status' => 'P', 'updated_by' => $user, 'updated_at' => now()]);
                 $status = 'P';
             } catch (\Throwable $e) {
                 TrApproval::where(['refnbr' => $docNo, 'aprv_doctype' => self::DOCTYPE, 'status' => 'P'])->delete();
@@ -718,11 +750,11 @@ class OpNonTeknikSecurityController extends Controller
 
         $report = $this->db()->table('tr_sc_daily')->where('id', $id)->first();
         abort_unless($report && $this->companies()->contains('cpny_id', $report->cpny_id), 404);
-        abort_unless(in_array($report->status, ['D', 'P'], true), 422, 'Only a Draft or an On Progress report can be cancelled.');
+        abort_unless(in_array($report->status, ['H', 'D', 'P'], true), 422, 'Only a Draft or an On Progress report can be cancelled.');
 
         $user = Auth::user();
-        abort_unless(strcasecmp((string) $report->created_by, $user->username) === 0, 403, 'Only the creator ('.$report->created_by.') can cancel this report.');
-        $done = $this->db()->table('tr_sc_daily')->where('id', $id)->whereIn('status', ['D', 'P'])->update(['status' => 'X', 'updated_by' => $user->username, 'updated_at' => now()]);
+        abort_unless($this->canEditReport($report), 403, 'Only people of the same company and department (or the creator, '.$report->created_by.') can cancel this report.');
+        $done = $this->db()->table('tr_sc_daily')->where('id', $id)->whereIn('status', ['H', 'D', 'P'])->update(['status' => 'X', 'updated_by' => $user->username, 'updated_at' => now()]);
         abort_unless($done > 0, 422, 'The report just changed status and can no longer be cancelled.');
         TrApproval::where(['refnbr' => $report->doc_no, 'aprv_doctype' => self::DOCTYPE, 'status' => 'P'])->update(['status' => 'X']);
         $this->note($report, 'CANCEL', trim((string) $request->input('reason')));
@@ -806,7 +838,7 @@ class OpNonTeknikSecurityController extends Controller
         $request->validate(['note' => ['required', 'string', 'max:5000']]);
         $report = $this->db()->table('tr_sc_daily')->where('id', $id)->first();
         abort_unless($report && $this->isApprover($report->doc_no), 403, 'Only an approver of this report can add a note.');
-        abort_if($report->status === 'D', 422, 'Notes can be added once the report is submitted.');
+        abort_if(in_array($report->status, ['H', 'D'], true), 422, 'Notes can be added once the report is submitted.');
         $html = self::cleanNoteHtml((string) $request->input('note'));
         abort_if(trim(html_entity_decode(strip_tags(str_replace(['<br>', '</p>', '</div>', '</li>'], ' ', $html)))) === '', 422, 'Write a note first.');
         $this->note($report, 'NOTE', $html);
@@ -871,7 +903,7 @@ class OpNonTeknikSecurityController extends Controller
 
     private function lastNote(?string $docNo, string $status): ?array
     {
-        $type = ['X' => 'CANCEL', 'R' => 'REJECT', 'D' => 'REVISE'][$status] ?? null;
+        $type = ['X' => 'CANCEL', 'R' => 'REJECT', 'H' => 'REVISE'][$status] ?? null;
         if (! $docNo || ! $type) {
             return null;
         }

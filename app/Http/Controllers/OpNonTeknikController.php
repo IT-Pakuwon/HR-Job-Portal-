@@ -95,7 +95,7 @@ class OpNonTeknikController extends Controller
     private function authorizeAccess(): void
     {
         $user = Auth::user();
-        abort_unless($user && $user->hasRole('OPRNONTEKACCESS'), 403);
+        abort_unless($user && $user->hasRole('ADMINACCESS'), 403);
     }
 
     private function def(string $key): array

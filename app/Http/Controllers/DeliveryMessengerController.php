@@ -200,7 +200,8 @@ class DeliveryMessengerController extends Controller
     public function assignUsers()
     {
         abort_unless($this->canAssignMessenger(), 403);
-        return response()->json(\App\Models\User::where('status', 'A')->orderBy('name')->get(['username', 'name']));
+        $usernames = \App\Models\SysUserRole::where('role_id', 'ACCCHECKMSGR')->where('status', 'A')->select('username');
+        return response()->json(\App\Models\User::where('status', 'A')->whereIn('username', $usernames)->orderBy('name')->get(['username', 'name']));
     }
 
     public function assignMessenger(Request $request)
@@ -211,6 +212,9 @@ class DeliveryMessengerController extends Controller
             'ids.*' => 'required|integer|distinct',
             'username' => ['required', 'string', 'max:50', \Illuminate\Validation\Rule::exists('pgsql2.ms_user', 'username')->where('status', 'A')],
         ]);
+        if (!\App\Models\SysUserRole::where('username', $data['username'])->where('role_id', 'ACCCHECKMSGR')->where('status', 'A')->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['username' => 'PIC harus memiliki role messenger yang aktif.']);
+        }
         \Illuminate\Support\Facades\DB::connection('pgsql5')->transaction(function () use ($data, $request) {
             $details = TrDeliveryRequestDetail::whereIn('id', $data['ids'])->whereNull('deleted_at')->orderBy('id')->lockForUpdate()->get();
             abort_unless($details->count() === count($data['ids']), 422, 'Sebagian detail tidak tersedia. Muat ulang daftar.');

@@ -19,7 +19,7 @@ WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 'OPNTACTIONPLAN' AND ap
 
 INSERT INTO sys_role_menu (role_id, menu_id, parent_menu_id, status, created_by, created_at)
 SELECT r.role_id, 'OPNTACTIONPLAN', 'OPNONTEK', 'A', 'system', now()
-FROM (VALUES ('USERACCESS'), ('OPRNONTEKACCESS')) AS r(role_id)
+FROM (VALUES ('OPRNONTEKACCESS')) AS r(role_id)
 WHERE EXISTS (SELECT 1 FROM sys_menu m WHERE m.menu_id = 'OPNTACTIONPLAN' AND m.application_id = 'OPNONTEKAPP')
   AND NOT EXISTS (SELECT 1 FROM sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = 'OPNTACTIONPLAN');
 
@@ -31,10 +31,23 @@ WHERE EXISTS (SELECT 1 FROM sys_menu m WHERE m.menu_id = 'OPNTACTIONPLAN' AND m.
 
 INSERT INTO sys_access_right (role_id, screen_id, application_id, access_name, access_right, status, created_by, created_at)
 SELECT r.role_id, 'OPNTACTIONPLAN', 'OPNONTEKAPP', a.access_name, true, 'A', 'system', now()
-FROM (VALUES ('USERACCESS'), ('OPRNONTEKACCESS')) AS r(role_id)
+FROM (VALUES ('OPRNONTEKACCESS')) AS r(role_id)
 CROSS JOIN (VALUES ('VIEW'),('CREATE'),('EDIT'),('DELETE')) AS a(access_name)
 WHERE NOT EXISTS (SELECT 1 FROM sys_access_right x WHERE x.role_id = r.role_id AND x.screen_id = 'OPNTACTIONPLAN' AND x.access_name = a.access_name);
 
 INSERT INTO sys_access_right (role_id, screen_id, application_id, access_name, access_right, status, created_by, created_at)
 SELECT 'OMACCESS', 'OPNTACTIONPLAN', 'OPNONTEKAPP', 'VIEW', true, 'A', 'system', now()
 WHERE NOT EXISTS (SELECT 1 FROM sys_access_right x WHERE x.role_id = 'OMACCESS' AND x.screen_id = 'OPNTACTIONPLAN' AND x.access_name = 'VIEW');
+
+-- GMACCESS and DIRECTORACCESS get the menu too, view only: like OMACCESS they see every operation department inside their companies.
+INSERT INTO sys_role_menu (role_id, menu_id, parent_menu_id, status, created_by, created_at)
+SELECT r.role_id, 'OPNTACTIONPLAN', 'OPNONTEK', 'A', 'system', now()
+FROM (VALUES ('GMACCESS'), ('DIRECTORACCESS')) AS r(role_id)
+WHERE EXISTS (SELECT 1 FROM sys_role x WHERE x.role_id = r.role_id)
+  AND NOT EXISTS (SELECT 1 FROM sys_role_menu x WHERE x.role_id = r.role_id AND x.menu_id = 'OPNTACTIONPLAN');
+
+INSERT INTO sys_access_right (role_id, screen_id, application_id, access_name, access_right, status, created_by, created_at)
+SELECT r.role_id, 'OPNTACTIONPLAN', 'OPNONTEKAPP', 'VIEW', true, 'A', 'system', now()
+FROM (VALUES ('GMACCESS'), ('DIRECTORACCESS')) AS r(role_id)
+WHERE EXISTS (SELECT 1 FROM sys_role x WHERE x.role_id = r.role_id)
+  AND NOT EXISTS (SELECT 1 FROM sys_access_right x WHERE x.role_id = r.role_id AND x.screen_id = 'OPNTACTIONPLAN' AND x.access_name = 'VIEW');

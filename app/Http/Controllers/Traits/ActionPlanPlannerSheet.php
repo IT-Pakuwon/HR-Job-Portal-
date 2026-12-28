@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Traits;
 
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Shared\Date as XlDate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
@@ -45,9 +46,9 @@ trait ActionPlanPlannerSheet
         $lastCol = min(Coordinate::columnIndexFromString($sheet->getHighestDataColumn()), 200);
         $monthRow = null;
         $months = [];
-        for ($r = 1; $r <= 25 && ! $monthRow; $r++) {
+        for ($r = 1; $r <= 25 && !$monthRow; ++$r) {
             $found = [];
-            for ($c = 1; $c <= $lastCol; $c++) {
+            for ($c = 1; $c <= $lastCol; ++$c) {
                 $m = self::PLANNER_MONTHS[mb_strtolower($this->plannerText($sheet, $c, $r))] ?? null;
                 if ($m) {
                     $found[$c] = $m;
@@ -57,31 +58,31 @@ trait ActionPlanPlannerSheet
                 [$monthRow, $months] = [$r, $found];
             }
         }
-        if (! $monthRow) {
+        if (!$monthRow) {
             return null;
         }
 
         // week columns: I, II ... below each month name
         $weekRow = null;
-        for ($r = $monthRow + 1; $r <= $monthRow + 4 && ! $weekRow; $r++) {
+        for ($r = $monthRow + 1; $r <= $monthRow + 4 && !$weekRow; ++$r) {
             if ($this->plannerText($sheet, array_key_first($months), $r) === 'I') {
                 $weekRow = $r;
             }
         }
-        if (! $weekRow) {
+        if (!$weekRow) {
             return null;
         }
         $weeks = [];
         foreach ($months as $start => $m) {
-            for ($c = $start; $c < $start + 6 && preg_match('/^(I|II|III|IV|V|VI)$/', $this->plannerText($sheet, $c, $weekRow)); $c++) {
+            for ($c = $start; $c < $start + 6 && preg_match('/^(I|II|III|IV|V|VI)$/', $this->plannerText($sheet, $c, $weekRow)); ++$c) {
                 $weeks[$c] = $m;
             }
         }
 
         $goalCol = null;
         $targetCol = null;
-        for ($r = 1; $r <= $monthRow; $r++) {
-            for ($c = 1; $c < array_key_first($months); $c++) {
+        for ($r = 1; $r <= $monthRow; ++$r) {
+            for ($c = 1; $c < array_key_first($months); ++$c) {
                 $t = mb_strtolower($this->plannerText($sheet, $c, $r));
                 if (str_starts_with($t, 'goals')) {
                     $goalCol ??= $c;
@@ -90,13 +91,13 @@ trait ActionPlanPlannerSheet
                     $targetCol ??= $c;
                 }
             }
-            for ($c = 1; $c <= $lastCol; $c++) {
+            for ($c = 1; $c <= $lastCol; ++$c) {
                 if (preg_match('/^20\d\d$/', $this->plannerText($sheet, $c, $r))) {
                     $year = (int) $this->plannerText($sheet, $c, $r);
                 }
             }
         }
-        if (! $goalCol) {
+        if (!$goalCol) {
             return null;
         }
 
@@ -112,57 +113,69 @@ trait ActionPlanPlannerSheet
         $stack = []; // column => name of the current outline
         $innerFrom = null; // column of a detail table's "NO" header while its rows are skipped
         $last = min($sheet->getHighestDataRow(), 3000);
-        for ($r = $l['from']; $r <= $last; $r++) {
-            // A small detail table (NO | Type Activity | Item Activity | Target Area) only describes the activity on its left,
-            // so it is not imported: its header row and the rows below it are skipped until the outline goes on left of it.
+        for ($r = $l['from']; $r <= $last; ++$r) {
+            // A small detail table (NO | Item | Target Equipment) continues the outline: its header row is skipped (only the
+            // text left of "NO" is read), and the numbers in its "NO" column are ignored like any number.
             $texts = [];
             $header = false;
-            for ($c = $l['goal']; $c <= $l['end']; $c++) {
+            for ($c = $l['goal']; $c <= $l['end']; ++$c) {
                 if ($innerFrom && $c >= $innerFrom) {
                     break;
                 }
                 $t = $this->plannerText($sheet, $c, $r);
                 if (strcasecmp($t, 'NO') === 0) {
-                    [$innerFrom, $header] = [$c, true];
+                    $header = true;
 
                     break;
                 }
-                if ($t !== '' && ! is_numeric($t)) {
+                if ($t !== '' && !is_numeric($t)) {
                     $texts[$c] = mb_substr($t, 0, 250);
                 }
             }
-            if ($innerFrom && ! $header) {
-                if (! $texts) {
+            if ($innerFrom && !$header) {
+                if (!$texts) {
                     continue; // a row of the detail table
                 }
                 $innerFrom = null; // the outline went on: read this row in full
                 $texts = [];
-                for ($c = $l['goal']; $c <= $l['end']; $c++) {
+                for ($c = $l['goal']; $c <= $l['end']; ++$c) {
                     $t = $this->plannerText($sheet, $c, $r);
-                    if ($t !== '' && ! is_numeric($t)) {
+                    if ($t !== '' && !is_numeric($t)) {
                         $texts[$c] = mb_substr($t, 0, 250);
                     }
                 }
             }
 
             $dates = [];
-            foreach ($l['weeks'] as $c => $month) {
-                $a = Coordinate::stringFromColumnIndex($c).$r;
-                if (! $sheet->cellExists($a)) {
-                    continue;
-                }
-                $v = trim((string) $sheet->getCell($a)->getCalculatedValue());
-                if ($v !== '') {
-                    $dates[] = sprintf('%s/%02d/%d', ctype_digit($v) ? sprintf('%02d', $v) : $v, $month, $l['year']);
+            if (!$header) {
+                foreach ($l['weeks'] as $c => $month) {
+                    $a = Coordinate::stringFromColumnIndex($c).$r;
+                    if (!$sheet->cellExists($a)) {
+                        continue;
+                    }
+                    $cell = $sheet->getCell($a);
+                    $v = trim((string) $cell->getCalculatedValue());
+                    if ($v === '') {
+                        continue;
+                    }
+                    if (is_numeric($v) && (float) $v > 31 && XlDate::isDateTime($cell)) {
+                        $dates[] = XlDate::excelToDateTimeObject((float) $v)->format('Y-m-d'); // a real date cell
+                    } else {
+                        $dates[] = sprintf('%s/%02d/%d', ctype_digit($v) ? sprintf('%02d', $v) : $v, $month, $l['year']);
+                    }
                 }
             }
-            if (! $texts) {
+            if (!$texts) {
                 continue;
             }
 
             foreach ($texts as $c => $t) {
                 $stack = array_filter($stack, fn ($k) => $k < $c, ARRAY_FILTER_USE_KEY);
                 $stack[$c] = $t;
+            }
+
+            if ($header) {
+                continue; // only the heading of a detail table: it is part of the path of the rows below, not an item itself
             }
 
             // the plan has MAX_DEPTH levels: join the middle headings of a deeper branch into one
