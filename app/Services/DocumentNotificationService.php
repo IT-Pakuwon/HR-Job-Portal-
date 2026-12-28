@@ -1309,6 +1309,15 @@ class DocumentNotificationService
             Log::warning('DocumentNotificationService: fit out report reminder failed', ['err' => $e->getMessage()]);
         }
 
+        // ── Operation Non Teknik > Action Plan: planned dates due in 3 days, due today, 3 / 7 days overdue; gone once Done ──
+        try {
+            if ($notificationUser) {
+                $data = $data->concat(\App\Services\ActionPlanReminders::remindersFor($notificationUser));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('DocumentNotificationService: action plan reminder failed', ['err' => $e->getMessage()]);
+        }
+
         return $data->sortByDesc(fn($r) => $r['updated_at'])->values()->all();
     }
 

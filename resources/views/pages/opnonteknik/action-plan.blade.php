@@ -197,32 +197,53 @@
                             </div>
                         </template>
 
-                        {{-- the day picked in the year view (or "+n more") --}}
-                        <div x-show="selDay" class="mt-4 rounded-lg border border-gray-200 p-3 dark:border-white/10">
-                            <div class="mb-2 flex items-center justify-between gap-2">
-                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-100"><span x-text="fmt(selDay)"></span><span x-show="holidays[selDay]" class="ml-2 text-xs font-medium text-red-600" x-text="holidays[selDay]"></span></p>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" x-show="canEdit" @click="addOnDay(selDay)" class="rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:border-blue-300 hover:text-blue-600"><i class="fa-solid fa-plus mr-1 text-[0.625rem]"></i>Add activity</button>
-                                    <button type="button" @click="selDay = null" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
-                                </div>
-                            </div>
-                            <p x-show="!(events[selDay] || []).length" class="text-sm text-gray-400">Nothing scheduled on this day.</p>
-                            <ul class="space-y-1">
-                                <template x-for="e in (events[selDay] || [])" :key="e.key">
-                                    <li>
-                                        <button type="button" @click="openItem(e)" class="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-white/[0.04]">
-                                            <span class="min-w-0"><span class="block truncate font-medium text-gray-800 dark:text-gray-100" x-text="e.name"></span><span class="block truncate text-xs text-gray-400" x-text="e.path"></span></span>
-                                            <span class="shrink-0 rounded px-1.5 py-0.5 text-xs font-medium" :class="stateCls(e.state)" x-text="stateText(e)"></span>
-                                        </button>
-                                    </li>
-                                </template>
-                            </ul>
-                        </div>
-
                     </div>
                 </div>
             </div>
 
+        </div>
+
+        {{-- the day picked in the calendar (or "+n more"): a pop up --}}
+        <div x-show="selDay" x-cloak x-transition.opacity class="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" @click.self="selDay = null" @keydown.escape.window="if (selDay && !modal.open) selDay = null">
+            <div class="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-slate-900" role="dialog" aria-modal="true">
+                <div class="flex items-start justify-between gap-3 border-b border-gray-100 px-5 py-4 dark:border-white/10">
+                    <div class="flex items-center gap-3.5">
+                        <span class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl" :class="holidays[selDay] ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-gray-700 dark:bg-white/10 dark:text-gray-200'">
+                            <b class="text-lg font-semibold leading-none" x-text="selDay ? +selDay.slice(8, 10) : ''"></b>
+                            <span class="mt-0.5 text-[0.625rem] font-semibold uppercase leading-none" x-text="selDay ? monthNames[+selDay.slice(5, 7) - 1].slice(0, 3) : ''"></span>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-base font-semibold text-gray-900 dark:text-gray-100" x-text="selDay ? new Date(selDay + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : ''"></p>
+                            <p class="mt-0.5 text-xs text-gray-500">
+                                <span x-text="(events[selDay] || []).length ? (events[selDay] || []).length + ((events[selDay] || []).length > 1 ? ' activities' : ' activity') : 'Nothing scheduled'"></span>
+                                <span x-show="holidays[selDay]" class="ml-1.5 font-medium text-red-600" x-text="'· ' + holidays[selDay]"></span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1.5">
+                        <button type="button" x-show="canEdit" @click="addOnDay(selDay)" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"><i class="fa-solid fa-plus text-[0.625rem]"></i>Add activity</button>
+                        <button type="button" @click="selDay = null" class="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 transition hover:bg-slate-100 hover:text-gray-700 dark:hover:bg-white/10" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="overflow-y-auto px-3 py-3">
+                    <p x-show="!(events[selDay] || []).length" class="rounded-xl border border-dashed border-gray-200 px-3 py-8 text-center text-sm text-gray-400 dark:border-white/10">Nothing scheduled on this day.</p>
+                    <ul class="space-y-1">
+                        <template x-for="e in (events[selDay] || [])" :key="e.key">
+                            <li>
+                                <button type="button" @click="openItem(e)" class="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50 dark:hover:bg-white/[0.05]">
+                                    <i class="h-2 w-2 shrink-0 rounded-full" :class="dotCls(e.state)"></i>
+                                    <span class="min-w-0 grow">
+                                        <span class="block text-sm font-medium leading-snug text-gray-800 dark:text-gray-100" x-text="e.name"></span>
+                                        <span class="mt-0.5 block truncate text-xs text-gray-400" :title="e.path" x-text="shortPath(e.path)"></span>
+                                    </span>
+                                    <span class="shrink-0 rounded-md px-2 py-1 text-xs font-medium" :class="stateCls(e.state)" x-text="stateText(e)"></span>
+                                    <i class="fa-solid fa-chevron-right shrink-0 text-[0.625rem] text-gray-300 transition group-hover:text-gray-500"></i>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </div>
         </div>
 
         {{-- Outstanding / Upcoming / Done / Unscheduled lists --}}
@@ -478,8 +499,17 @@
                         </select>
                         <p x-show="!picOptions.length" class="mt-1 text-xs text-gray-400">No active user found for this company and department.</p>
                     </div>
+                    <div x-show="modal.mode === 'edit' && modal.item && modal.item.leaf && (modal.item.dates || []).length">
+                        <label class="mb-1 block text-xs font-medium text-gray-600">Planned dates <span class="font-normal text-gray-400">(<span x-text="(modal.item.dates || []).length"></span>)</span></label>
+                        <div class="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
+                            <template x-for="d in (modal.item.dates || [])" :key="d.id">
+                                <span class="inline-flex h-7 items-center rounded-md px-2 text-xs font-medium" :class="stateCls(d.state)" x-text="fmt(d.plan_date)"></span>
+                            </template>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-400">To move or finish a date, close this and use Reschedule / Done on that date.</p>
+                    </div>
                     <div x-show="modal.mode === 'add' || (modal.mode === 'edit' && modal.item && modal.item.leaf)">
-                        <label class="mb-1 block text-xs font-medium text-gray-600"><span x-text="modal.mode === 'edit' ? 'Add planned dates' : 'Planned dates'"></span> <span class="font-normal text-gray-400">(one or more)</span></label>
+                        <label class="mb-1 block text-xs font-medium text-gray-600"><span x-text="modal.mode === 'edit' ? 'Add more dates' : 'Planned dates'"></span> <span class="font-normal text-gray-400">(one or more)</span></label>
                         <div class="space-y-1.5">
                             <template x-for="(d, idx) in f.dates" :key="idx">
                                 <div class="flex items-center gap-2">
@@ -779,6 +809,8 @@
                 },
                 /** Last two levels of the activity path; the full path stays in the tooltip. */
                 pathShort(p) { const x = String(p || '').split(' › '); return x.length > 2 ? '… › ' + x.slice(-2).join(' › ') : p; },
+                /** The last two levels of an outline path, the rest is folded into an ellipsis. */
+                shortPath(p) { const a = String(p || '').split(' › ').filter(Boolean); return a.length > 2 ? '… › ' + a.slice(-2).join(' › ') : a.join(' › '); },
                 stateCls(s) { return { done: 'bg-green-100 text-green-700', outstanding: 'bg-red-100 text-red-700', upcoming: 'bg-cyan-100 text-cyan-800', unscheduled: 'bg-gray-100 text-gray-500' }[s] || ''; },
 
                 // week columns of the plan year: week of month = ceil((day + weekday of the 1st) / 7)
