@@ -57,8 +57,26 @@
         });
         const customerDialog = document.getElementById('customerEmailDialog');
         const customerForm = document.getElementById('customerEmailForm');
+        const customerMessage = document.getElementById('customerMessageFallback');
+        let customerEditor = null;
         let customerBusy = false;
-        $('#customerCompose').on('click', function () { customerForm.reset(); $('#customerImportStatus').text(''); customerDialog.showModal(); });
+        $('#customerCompose').on('click', function () {
+            customerForm.reset();
+            $('#customerImportStatus').text('');
+            customerDialog.showModal();
+            if (!customerEditor && typeof Quill !== 'undefined') {
+                customerEditor = new Quill('#customerMessageEditor', {
+                    theme: 'snow',
+                    placeholder: 'Tulis pesan...',
+                    modules: { toolbar: [['bold', 'italic', 'underline', 'strike'], [{ list: 'ordered' }, { list: 'bullet' }], ['link', 'blockquote'], ['clean']] }
+                });
+            }
+            if (customerEditor) customerEditor.setText('');
+            else {
+                $('#customerMessageEditor').addClass('hidden');
+                $(customerMessage).removeClass('hidden');
+            }
+        });
         $('#customerEmailClose, #customerEmailCancel').on('click', function () { if (!customerBusy) customerDialog.close(); });
         customerDialog.addEventListener('cancel', function (event) { if (customerBusy) event.preventDefault(); });
         $('#customerEmailImport').on('change', async function () {
@@ -84,11 +102,23 @@
         $(customerForm).on('submit', async function (event) {
             event.preventDefault();
             if (customerBusy || !customerForm.reportValidity()) return;
+            if (customerEditor) {
+                if (!customerEditor.getText().trim()) {
+                    await Swal.fire({ target: customerDialog, icon: 'warning', text: 'Message wajib diisi.' });
+                    customerEditor.focus();
+                    return;
+                }
+                customerMessage.value = customerEditor.root.innerHTML;
+            } else if (!customerMessage.value.trim()) {
+                await Swal.fire({ target: customerDialog, icon: 'warning', text: 'Message wajib diisi.' });
+                customerMessage.focus();
+                return;
+            }
             const recipients = $('#customerEmailTo').val().split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
             if (!recipients.length || recipients.length > 100) {
-                await Swal.fire({ icon: 'warning', text: 'Masukkan 1 sampai 100 penerima per pengiriman.' }); return;
+                await Swal.fire({ target: customerDialog, icon: 'warning', text: 'Masukkan 1 sampai 100 penerima per pengiriman.' }); return;
             }
-            const confirm = await Swal.fire({ icon: 'warning', title: 'Kirim email?', text: 'Email akan dikirim ke ' + recipients.length + ' penerima.', showCancelButton: true, confirmButtonText: 'Ya, kirim', cancelButtonText: 'Batal' });
+            const confirm = await Swal.fire({ target: customerDialog, icon: 'warning', title: 'Kirim email?', text: 'Email akan dikirim ke ' + recipients.length + ' penerima.', showCancelButton: true, confirmButtonText: 'Ya, kirim', cancelButtonText: 'Batal' });
             if (!confirm.isConfirmed) return;
             customerBusy = true;
             $('#customerEmailSubmit, #customerEmailImport').prop('disabled', true);
@@ -101,7 +131,7 @@
                 customerDialog.close();
                 if (customerTable) customerTable.ajax.reload(null, false);
                 await Swal.fire({ icon: result.failed ? 'warning' : 'success', title: 'Pengiriman selesai', text: result.message });
-            } catch (error) { await Swal.fire({ icon: 'error', title: 'Pengiriman gagal', text: error.message }); if (customerTable) customerTable.ajax.reload(null, false); }
+            } catch (error) { await Swal.fire({ target: customerDialog, icon: 'error', title: 'Pengiriman gagal', text: error.message }); if (customerTable) customerTable.ajax.reload(null, false); }
             finally { customerBusy = false; $('#customerEmailSubmit, #customerEmailImport').prop('disabled', false); }
         });
         user.select2({

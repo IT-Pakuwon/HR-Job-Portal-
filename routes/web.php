@@ -1878,6 +1878,8 @@ Route::middleware(['auth'])->group(function () {
         });
         // Action Plan: tree of targets/activities, leaf = scheduled date (reschedule, outstanding, upcoming)
         Route::get('/action-plan', [App\Http\Controllers\OpNonTeknikActionPlanController::class, 'index'])->name('opnonteknik.ap');
+        // the approval document of a Done (doctype AP): opened from Waiting Approval
+        Route::get('/viewaction-plan/{eid}', [App\Http\Controllers\OpNonTeknikActionPlanController::class, 'showDoc'])->name('opnonteknik.ap.doc');
         Route::controller(App\Http\Controllers\OpNonTeknikActionPlanController::class)->prefix('operation-non-teknik/action-plan')->group(function () {
             Route::get('/data', 'data')->name('opnonteknik.ap.data');
             Route::get('/pdf', 'pdf')->name('opnonteknik.ap.pdf');
@@ -1900,6 +1902,10 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/item/{id}/reorder', 'reorder')->whereNumber('id')->name('opnonteknik.ap.reorder');
             Route::post('/item/{id}/move', 'move')->whereNumber('id')->name('opnonteknik.ap.move');
             Route::get('/item/{id}/history', 'history')->whereNumber('id')->name('opnonteknik.ap.history');
+            Route::get('/doc/{id}/file/{n}', 'docFile')->whereNumber(['id', 'n'])->name('opnonteknik.ap.doc.file');
+            Route::post('/doc/{id}/approve', 'approveDoc')->whereNumber('id')->name('opnonteknik.ap.doc.approve');
+            Route::post('/doc/{id}/reject', 'rejectDoc')->whereNumber('id')->name('opnonteknik.ap.doc.reject');
+            Route::post('/doc/{id}/revise', 'reviseDoc')->whereNumber('id')->name('opnonteknik.ap.doc.revise');
         });
         // Daily Housekeeping (doctype DHK): same flow as Daily Parking
         Route::get('/daily-housekeeping', [App\Http\Controllers\OpNonTeknikHousekeepingController::class, 'index'])->name('opnonteknik.hk');
@@ -4209,6 +4215,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/send-email/pending', [SendApprovalEmailController::class, 'pending'])->name('send-email.pending');
         Route::post('/send-email', [SendApprovalEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.send');
         Route::get('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'index'])->name('send-email.customer.index');
+        Route::get('/send-email/customer/template', [\App\Http\Controllers\CustomerEmailController::class, 'template'])->name('send-email.customer.template');
         Route::post('/send-email/customer/import', [\App\Http\Controllers\CustomerEmailController::class, 'import'])->name('send-email.customer.import');
         Route::post('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.customer.send');
         Route::get('/attachments-master/json', [AttachmentMasterController::class, 'json'])->name('attachments-master.json');

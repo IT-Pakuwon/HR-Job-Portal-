@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class CustomerEmailController extends Controller
 {
@@ -34,6 +36,26 @@ class CustomerEmailController extends Controller
         $rows = $query->orderByDesc('id')->offset($start)->limit($length)
             ->get(['id', 'emailto', 'emailcc', 'subject', 'status_email', 'created_at']);
         return response()->json(['draw' => (int) $request->input('draw', 1), 'recordsTotal' => $total, 'recordsFiltered' => $filtered, 'data' => $rows]);
+    }
+
+    public function template(Request $request)
+    {
+        $this->authorizeAdmin($request);
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setCellValue('A1', 'Email');
+        $sheet->getStyle('A1')->getFont()->setBold(true);
+        $sheet->getColumnDimension('A')->setWidth(40);
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            try {
+                (new Xlsx($spreadsheet))->save('php://output');
+            } finally {
+                $spreadsheet->disconnectWorksheets();
+            }
+        }, 'template_email_customer.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     public function import(Request $request)
@@ -65,10 +87,19 @@ class CustomerEmailController extends Controller
     {
         $this->authorizeAdmin($request);
         $data = $request->validate([
+            'from' => ['required', 'email', 'max:255'],
             'to' => ['required', 'string', 'max:200000'], 'cc' => ['nullable', 'string', 'max:10000'],
             'subject' => ['required', 'string', 'max:255'], 'body' => ['required', 'string', 'max:50000'],
             'attachment' => ['nullable', 'file', 'max:10240'],
         ]);
+        $purifierConfig = \HTMLPurifier_Config::createDefault();
+        $purifierConfig->set('Cache.DefinitionImpl', null);
+        $purifierConfig->set('HTML.Allowed', 'p,br,strong,b,em,i,u,s,h1,h2,h3,ul,ol,li,a[href],blockquote');
+        $purifierConfig->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
+        $data['body'] = (new \HTMLPurifier($purifierConfig))->purify($data['body']);
+        if (trim(html_entity_decode(strip_tags($data['body']), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
+            return response()->json(['message' => 'Message wajib diisi.'], 422);
+        }
         $parse = static function ($value) {
             return array_values(array_unique(array_filter(array_map('trim', preg_split('/[,;\r\n]+/', (string) $value)))));
         };
@@ -78,8 +109,7 @@ class CustomerEmailController extends Controller
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return response()->json(['message' => 'Alamat email tidak valid: '.$email], 422);
         }
         if (!$to || count($to) > 100) return response()->json(['message' => 'Masukkan 1 sampai 100 penerima per pengiriman.'], 422);
-        $from = config('mail.from.address');
-        if (!filter_var($from, FILTER_VALIDATE_EMAIL)) return response()->json(['message' => 'Email pengirim aplikasi belum dikonfigurasi.'], 422);
+        $from = $data['from'];
         $file = $request->file('attachment');
         $path = $file ? $file->store('customer-email-attachments', 'local') : null;
         $sent = 0;
@@ -91,8 +121,8 @@ class CustomerEmailController extends Controller
                 'emailfrom' => $from, 'created_user' => $request->user()->username, 'status' => 'A',
             ]);
             try {
-                Mail::raw($data['body'], function ($message) use ($email, $cc, $data, $file) {
-                    $message->to($email)->subject($data['subject']);
+                Mail::html($data['body'], function ($message) use ($email, $cc, $data, $file, $from) {
+                    $message->from($from)->to($email)->subject($data['subject']);
                     if ($cc) $message->cc($cc);
                     if ($file) $message->attach($file->getRealPath(), ['as' => $file->getClientOriginalName(), 'mime' => $file->getMimeType()]);
                 });

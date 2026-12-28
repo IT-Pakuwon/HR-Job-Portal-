@@ -305,8 +305,14 @@
         .ap-dt td.ap-pic { white-space: nowrap; color: #6b7280; }
         .ap-dt td.ap-date { white-space: nowrap; }
         .ap-dt .ap-date-v { display: block; color: #374151; font-variant-numeric: tabular-nums; }
-        .ap-dt .ap-chip { display: inline-flex; align-items: center; gap: .3rem; margin-top: .25rem; padding: .0625rem .5rem; border-radius: 999px; font-size: .6875rem; font-weight: 500; white-space: nowrap; }
+        .ap-dt .ap-chip { display: inline-flex; align-items: center; gap: .3rem; margin-top: .25rem; padding: .25rem .875rem; border-radius: 999px; font-size: .9375rem; font-weight: 500; white-space: nowrap; }
         .ap-dt .ap-chip::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: currentColor; }
+        .ap-dt td.ap-appr { white-space: nowrap; }
+        .ap-dt .ap-appr-ok { background: #dcfce7; color: #15803d; }
+        .ap-dt .ap-appr-wait { background: #fef3c7; color: #92400e; }
+        .ap-dt .ap-appr-no { display: block; margin-top: .375rem; font-family: ui-monospace, monospace; font-size: .9375rem; color: #6b7280; }
+        .ap-dt .ap-appr-no:hover { color: #2563eb; text-decoration: underline; }
+        .ap-dt .ap-appr-none { color: #9ca3af; }
         .ap-dt td.ap-btns { white-space: nowrap; }
         .ap-dt .ap-btns-in { display: flex; align-items: center; justify-content: flex-end; gap: .25rem; }
         .ap-dt .ap-btn { padding: .3125rem .625rem; border: 1px solid transparent; border-radius: .5rem; background: transparent; font-size: .75rem; font-weight: 500; color: #6b7280; line-height: 1; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
@@ -322,7 +328,7 @@
         .ap-dt table.dataTable tbody td.ap-act { display: table-cell !important; width: 100% !important; max-width: 0 !important; justify-items: start !important; line-height: 1.4 !important; font-size: .875rem !important; }
         .ap-dt table.dataTable tbody td.ap-act .ap-name { width: auto !important; margin: 0 !important; justify-content: flex-start !important; }
         .ap-dt table.dataTable tbody td.ap-act .ap-meta { justify-content: flex-start !important; }
-        .ap-dt table.dataTable tbody td.ap-pic, .ap-dt table.dataTable tbody td.ap-date, .ap-dt table.dataTable tbody td.ap-btns { max-width: none !important; line-height: 1.4 !important; font-size: .875rem !important; white-space: nowrap !important; }
+        .ap-dt table.dataTable tbody td.ap-pic, .ap-dt table.dataTable tbody td.ap-date, .ap-dt table.dataTable tbody td.ap-appr, .ap-dt table.dataTable tbody td.ap-btns { max-width: none !important; line-height: 1.4 !important; font-size: .875rem !important; white-space: nowrap !important; }
         .ap-dt table.dataTable tbody td.ap-btns .ap-btns-in { justify-content: flex-end !important; }
 
         .ap-menu-btn { display: inline-flex; align-items: center; gap: .375rem; } .ap-menu-btn svg { transition: transform .15s; } .ap-menu-btn.open svg { transform: rotate(180deg); }
@@ -431,6 +437,7 @@
                                             <span class="min-w-0 grow">
                                                 <span class="block text-sm font-medium text-gray-800 dark:text-gray-100" x-text="fmt(d.plan_date)"></span>
                                                 <span class="block break-words text-xs text-gray-500" x-text="(d.state === 'done' ? 'Done ' + fmt(d.done_date) + (d.done_remark ? ' · ' + plain(d.done_remark) : '') : dateText(d)) + (d.reschedule_count ? ' · moved ' + d.reschedule_count + '×' : '')"></span>
+                                                <a x-show="d.doc_no && d.doc_eid" :href="'/viewaction-plan/' + d.doc_eid" target="_blank" class="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:underline" @click.stop><i class="fa-regular fa-file-lines"></i><span x-text="d.doc_no"></span><span class="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold" :class="{ C: 'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', D: 'bg-orange-100 text-orange-700', X: 'bg-gray-200 text-gray-600' }[d.doc_status] || 'bg-gray-100 text-gray-600'" x-text="({ C: 'Approved', P: 'Waiting approval', R: 'Rejected', D: 'Revise', X: 'Cancelled' })[d.doc_status] || ''"></span></a>
                                             </span>
                                             <span x-show="canEdit" class="flex shrink-0 items-center gap-1">
                                                 <button type="button" x-show="d.state !== 'done'" @click.stop="runMenu('done', d)" class="h-8 rounded-lg border border-green-600 bg-green-600 px-3.5 text-xs font-semibold text-white transition hover:bg-green-700">Done</button>
@@ -732,6 +739,13 @@
                             return '<span class="ap-date-v">' + this.esc(fmt(raw)) + '</span><span class="ap-chip ' + this.stateCls(i.state) + '">' + this.esc(this.stateText(i)) + '</span>';
                         } },
                     ];
+                    // Done list: where the approval of each Done stands, with its ACT number (opens the document)
+                    if (done) cols.push({ title: 'Approval', data: null, className: 'ap-appr', render: (d, t, i) => {
+                        const a = { C: ['Approved', 'ap-appr-ok'], P: ['Waiting approval', 'ap-appr-wait'] }[i.doc_status];
+                        if (t !== 'display') return a ? a[0] + ' ' + i.doc_no : '';
+                        if (!a || !i.doc_eid) return '<span class="ap-appr-none">—</span>';
+                        return '<span class="ap-chip ' + a[1] + '">' + a[0] + '</span><a class="ap-appr-no" href="/viewaction-plan/' + this.esc(i.doc_eid) + '" target="_blank">' + this.esc(i.doc_no) + ' <i class="fa-solid fa-arrow-up-right-from-square"></i></a>';
+                    } });
                     if (this.canEdit) cols.push({ title: 'Action', data: null, orderable: false, searchable: false, className: 'ap-btns', render: (d, t, i) => {
                         if (t !== 'display') return '';
                         return '<div class="ap-btns-in"><button type="button" data-act="menu" class="ap-btn ap-btn-line ap-menu-btn" aria-haspopup="true">Actions <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 3.5 3 3 3-3"/></svg></button></div>';
@@ -795,7 +809,7 @@
                     const f = x => (x ? fmt(x) : '');
                     return {
                         SCHEDULE: f(h.new_date), RESCHEDULE: f(h.old_date) + ' → ' + f(h.new_date), DONE: 'date ' + f(h.old_date) + ', done ' + f(h.new_date),
-                        UPDATE: 'date ' + f(h.old_date), REOPEN: 'date ' + f(h.for_date || h.old_date), REMOVE: 'date ' + f(h.old_date),
+                        UPDATE: 'date ' + f(h.old_date), REOPEN: 'date ' + f(h.for_date || h.old_date), REMOVE: 'date ' + f(h.old_date), REJECT: 'done ' + f(h.old_date), REVISE: 'done ' + f(h.old_date),
                     }[h.action] || '';
                 },
 
@@ -886,7 +900,7 @@
                     this.rows = rows;
                     this.byId = byId;
                     // every planned date as one row: the activity's fields + that date's own state (this is what the calendar and the lists show)
-                    this.occs = this.items.filter(i => i.leaf).flatMap(i => i.dates.map(d => ({ ...i, did: d.id, key: 'd' + d.id, plan_date: d.plan_date, orig_date: d.orig_date, reschedule_count: d.reschedule_count, done_date: d.done_date, done_remark: d.done_remark, state: d.state })));
+                    this.occs = this.items.filter(i => i.leaf).flatMap(i => i.dates.map(d => ({ ...i, did: d.id, key: 'd' + d.id, plan_date: d.plan_date, orig_date: d.orig_date, reschedule_count: d.reschedule_count, done_date: d.done_date, done_remark: d.done_remark, doc_no: d.doc_no, doc_status: d.doc_status, doc_eid: d.doc_eid, state: d.state })));
                     this.occByDid = Object.fromEntries(this.occs.map(o => [o.did, o]));
                     if (this.focus && !byId[this.focus]) this.focus = null;
                     this.rebuildEvents();
@@ -1219,7 +1233,7 @@
                     const [title, button, done] = {
                         add: ['Save this item?', 'Yes, save', 'Saved'], edit: ['Save the changes?', 'Yes, save', 'Saved'],
                         adddate: ['Add this date?', 'Yes, add', 'Date added'], reschedule: ['Move to the new date?', 'Yes, move', 'Rescheduled'],
-                        done: ['Mark as done?', 'Yes, done', 'Marked done'], update: ['Save this update?', 'Yes, save', 'Update saved'],
+                        done: ['Mark as done? It goes to approval.', 'Yes, done', 'Marked done, sent for approval'], update: ['Save this update?', 'Yes, save', 'Update saved'],
                         reopen: ['Reopen this date?', 'Yes, reopen', 'Reopened'], cancel: ['Cancel this item?', 'Yes, cancel it', 'Item cancelled'], move: ['Move this item?', 'Yes, move', 'Moved'],
                     }[m.mode];
                     const what = (i && m.mode !== 'add' ? i.name : this.f.name) + (['reschedule', 'adddate'].includes(m.mode) && this.f.plan_date ? ' · ' + fmt(this.f.plan_date) : '');

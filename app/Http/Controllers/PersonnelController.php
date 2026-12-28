@@ -311,8 +311,8 @@ class PersonnelController extends Controller
         $hcbpAll = null;
 
         if ($this->hasHcbpAccess($user)) {
-            // HCBP: company + division saja (sama dengan personnelScopeForUser)
-            $hcbpAll = $this->personnelScopeForUser($user)->count();
+            // HCBP All: all PRF of the user's own companies (no division filter)
+            $hcbpAll = $this->hcbpAllScope($user)->count();
         }
 
         // =========================================================
@@ -334,6 +334,16 @@ class PersonnelController extends Controller
         ]);
     }
 
+    /** HCBP All tab: every PRF of the user's own companies (same group), whatever the division or department. */
+    private function hcbpAllScope($user)
+    {
+        $cpnyIds = $this->userCpnyIds($user);
+
+        return Personnel::query()
+            ->where('group_cpny_id', strtoupper(trim((string) $user->group_cpny_id)))
+            ->whereIn('cpnyid', $cpnyIds ?: ['__none__']);
+    }
+
     private function hasHcbpAccess($user): bool
     {
         return SysUserRole::query()
@@ -352,8 +362,10 @@ class PersonnelController extends Controller
 
         $status = $request->query('status');
 
-        // HCBP All card uses the same scope: company + division only
-        $query = $this->personnelScopeForUser($user);
+        // HCBP All tab (?hcbp=1): all PRF of the user's own companies; every other tab keeps the normal scope
+        $query = ($request->boolean('hcbp') && $this->hasHcbpAccess($user))
+            ? $this->hcbpAllScope($user)
+            : $this->personnelScopeForUser($user);
 
         // ✅ STATUS FILTER (ONLY ONE)
         if (!empty($status) && strtolower($status) !== 'all') {

@@ -452,7 +452,7 @@ class OpNonTeknikHousekeepingController extends Controller
                         $vals[$v->shift_id] = (int) $v->qty;
                     }
 
-                    return ['id' => $p->id, 'name' => $p->position_name, 'values' => (object) $vals, 'remark' => $mpNotes[$p->id]->remark ?? ''];
+                    return ['id' => $p->id, 'name' => $p->position_name, 'values' => (object) $vals, 'remark' => $mpNotes[$p->id]->remark ?? '', 'existing' => (isset($mpNotes[$p->id]) && $mpNotes[$p->id]->existing_total !== null) ? (int) $mpNotes[$p->id]->existing_total : ''];
                 })->values()];
             }
             $manpower[] = [
@@ -582,7 +582,7 @@ class OpNonTeknikHousekeepingController extends Controller
 
         $request->validate([
             'manpower' => ['array'], 'manpower.*.position_id' => ['required', 'integer'], 'manpower.*.shift_id' => ['required', 'integer'], 'manpower.*.qty' => ['required', 'integer', 'min:0'],
-            'notes' => ['array'], 'notes.*.position_id' => ['required', 'integer'], 'notes.*.remark' => ['nullable', 'string', 'max:500'],
+            'notes' => ['array'], 'notes.*.position_id' => ['required', 'integer'], 'notes.*.remark' => ['nullable', 'string', 'max:500'], 'notes.*.existing' => ['nullable', 'integer', 'min:0'],
             'items' => ['array'], 'items.*.item_id' => ['required', 'integer'],
             'items.*.balance' => ['nullable', 'numeric', 'min:0'], 'items.*.delivery' => ['nullable', 'numeric', 'min:0'], 'items.*.daily' => ['nullable', 'numeric', 'min:0'],
             'items.*.qty' => ['nullable', 'numeric', 'min:0'], 'items.*.remark' => ['nullable', 'string', 'max:500'],
@@ -669,8 +669,8 @@ class OpNonTeknikHousekeepingController extends Controller
             $ins = fn ($table, $rows) => $rows ? $db->table($table)->insert($rows) : null;
             $ins('tr_hk_daily_manpower', collect($request->input('manpower', []))->map(fn ($r) => ['report_id' => $rid, 'position_id' => $r['position_id'], 'shift_id' => $r['shift_id'], 'qty' => $r['qty']])->all());
             $ins('tr_hk_daily_manpower_note', collect($request->input('notes', []))
-                ->map(fn ($r) => ['report_id' => $rid, 'position_id' => $r['position_id'], 'remark' => trim((string) ($r['remark'] ?? '')) ?: null])
-                ->filter(fn ($r) => $r['remark'] !== null)->values()->all());
+                ->map(fn ($r) => ['report_id' => $rid, 'position_id' => $r['position_id'], 'remark' => trim((string) ($r['remark'] ?? '')) ?: null, 'existing_total' => (isset($r['existing']) && $r['existing'] !== '') ? (int) $r['existing'] : null])
+                ->filter(fn ($r) => $r['remark'] !== null || $r['existing_total'] !== null)->values()->all());
             $num = fn ($v) => ($v === null || $v === '') ? null : (float) $v;
             $ins('tr_hk_daily_item', collect($request->input('items', []))->map(function ($r) use ($rid, $num) {
                 $b = $num($r['balance'] ?? null);
@@ -733,6 +733,7 @@ class OpNonTeknikHousekeepingController extends Controller
     {
         $db = $this->db();
         $mp = collect($request->input('manpower', []))->map(fn ($r) => $r['position_id'].'|'.$r['shift_id'])->flip();
+        $notes = collect($request->input('notes', []))->keyBy('position_id');
         $items = collect($request->input('items', []))->keyBy('item_id');
         $miss = ['Man Power' => 0, 'Consumable' => 0, 'Garbage Handling' => 0, 'Pest Findings' => 0];
         $blank = fn ($v) => $v === null || $v === '';
@@ -744,6 +745,9 @@ class OpNonTeknikHousekeepingController extends Controller
                     if (! $mp->has($pid.'|'.$sid)) {
                         $miss['Man Power']++;
                     }
+                }
+                if ($emp === 'Outsource' && (string) ($notes[$pid]['existing'] ?? '') === '') {
+                    $miss['Man Power']++;
                 }
             }
         }

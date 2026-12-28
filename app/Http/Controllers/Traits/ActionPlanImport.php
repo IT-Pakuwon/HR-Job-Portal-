@@ -269,7 +269,7 @@ trait ActionPlanImport
         }
         foreach ($raw as $x) {
             $err = [];
-            $warn = [];
+            $warn = $x['warn'] ?? [];
             $no = $x['no'];
             $depth = 0;
             $parentNo = null;
@@ -508,6 +508,7 @@ trait ActionPlanImport
         } catch (\Throwable $e) {
             return response()->json(['message' => 'The file could not be read.'], 422);
         }
+        abort_if(count($raw) > 2000, 422, 'At most 2000 rows can be imported at once.');
         $rows = $this->analyse($this->applyDateEdits($raw, $request), $cpny, $dept, $year);
         abort_if(! $rows, 422, 'The sheet has no rows.');
         abort_if(count(array_filter($rows, fn ($r) => $r['status'] === 'error')) > 0, 422, 'The file still has errors. Fix them and upload it again.');
