@@ -122,6 +122,7 @@
                                                 <span class="mt-1 flex flex-wrap items-center gap-x-2.5 text-[0.8125rem] text-gray-500">
                                                     <span x-show="r.pic_name" x-text="r.pic_name"></span>
                                                     <span x-show="r.leaf" x-text="r.dates.length ? r.dates.length + (r.dates.length > 1 ? ' dates' : ' date') : 'no date'"></span>
+                                                    <span x-show="r.leaf && r.dates.some(d => d.date)" class="font-medium text-gray-700 dark:text-gray-300" x-text="r.dates.filter(d => d.date).slice(0, 3).map(d => new Date(d.date + 'T00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })).join(' · ') + (r.dates.length > 3 ? ' · +' + (r.dates.length - 3) + ' more' : '')"></span>
                                                     <span x-show="edits[r.no]" class="font-medium text-amber-600">edited</span>
                                                 </span>
                                             </span>
