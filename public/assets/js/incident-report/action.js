@@ -184,7 +184,9 @@ $q('#tirActionForm').addEventListener('submit', async (e) => {
         Swal.fire({ title: 'Please wait...', allowOutsideClick: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
         const j = await post(cfg.endpoint, fd);
         closeAction();
-        await Swal.fire({ icon: 'success', title: 'Success', text: j.message, timer: 1600, showConfirmButton: false });
+        await Swal.fire(j.warning
+            ? { icon: 'warning', title: 'Saved, but not all files', text: j.message }
+            : { icon: 'success', title: 'Success', text: j.message, timer: 1600, showConfirmButton: false });
         reloadAll(); showDetail(current.report.eid);
     } catch (err) {
         Swal.fire({ icon: 'error', title: 'Error', text: err.message });

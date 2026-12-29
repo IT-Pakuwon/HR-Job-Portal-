@@ -1571,7 +1571,7 @@
 
             store: "{{ route('oprteknik-ticket.store') }}",
 
-            attachmentDelete: "{{ url('/attachments') }}/:id",
+            attachmentDelete: "{{ url('/remove-attachment') }}/:id",
 
             cancel: "{{ url('/oprteknik-ticket/cancel') }}/:eid",
 

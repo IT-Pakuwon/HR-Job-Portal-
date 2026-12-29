@@ -11,6 +11,7 @@
             ['CREATED', 'Created', '🆕', 'blue', 'created'],
             ['PROGRESS', 'On Progress', '⚙️', 'sky', 'progress'],
             ['IN_APPROVAL', 'In Approval', '👍', 'purple', 'in_approval'],
+            ['REVISION', 'Need Revision', '✏️', 'orange', 'revision'],
             ['APPROVED', 'Approved', '✅', 'green', 'approved'],
             ['REJECTED', 'Rejected', '⛔', 'red', 'rejected'],
             ['CANCEL', 'Cancelled', '❌', 'all', 'cancel'],
@@ -101,7 +102,7 @@
                 options: "{{ route('incident-report.form-options') }}",
                 store: "{{ route('incident-report.store') }}",
                 base: "{{ url('/incident-report') }}",
-                attachments: "{{ url('/attachments') }}",
+                removeAttachment: "{{ url('/remove-attachment') }}",
             },
         };
     </script>

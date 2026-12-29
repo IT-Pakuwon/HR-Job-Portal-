@@ -38,11 +38,9 @@ class DailyJobReminders
         $out = collect();
 
         foreach (self::SCREENS as $table => [$rule, $label, $route]) {
-            $deadline = DailyReportRule::editDeadline($rule);
             $hasDept = Schema::connection(self::CONN)->hasColumn($table, 'created_department');
             $rows = $db->table($table.' as r')->where('r.status', 'R')->whereIn('r.cpny_id', $cpnies)
                 ->where('r.report_date', '<=', DailyReportRule::maxDate($rule))
-                ->when($deadline, fn ($q, $d) => $q->where('r.report_date', '>=', $d))
                 ->whereNotExists(fn ($s) => $s->from($table.' as l')->whereColumn('l.cpny_id', 'r.cpny_id')->whereColumn('l.department_id', 'r.department_id')
                     ->whereColumn('l.report_date', 'r.report_date')->whereNotIn('l.status', ['X', 'R']))
                 ->orderByDesc('r.id')->limit(self::MAX * 3)

@@ -87,7 +87,7 @@
 <h2>Man Power <span class="muted">({{ $people }} people)</span></h2>
 @foreach ($d['manpower'] as $g)
     @continue(! count($g['groups']) || ! count($g['shifts']))
-    @php $out = $g['emp_type'] === 'Outsource'; $ex = fn ($list) => collect($list)->filter(fn ($p) => $p['existing'] !== '' && $p['existing'] !== null); $dt = fn ($a, $e) => $e->isNotEmpty() ? (($d = $a - $e->sum(fn ($p) => (int) $p['existing'])) > 0 ? '+'.$d : $d) : '-'; @endphp
+    @php $out = $g['emp_type'] === 'Outsource'; $ex = fn ($list) => collect($list)->filter(fn ($p) => $p['existing'] !== '' && $p['existing'] !== null); $diff = fn ($a, $e) => $e->isNotEmpty() ? (($d = $a - $e->sum(fn ($p) => (int) $p['existing'])) > 0 ? '+'.$d : $d) : '-'; @endphp
     <h3>{{ $g["emp_type"] }}</h3>
     <table>
         <thead>
@@ -111,7 +111,7 @@
                         <td class="n"><b>{{ $sumP($p) }}</b></td>
                         @if ($out)
                             <td class="n">{{ $show($p['existing']) }}</td>
-                            <td class="n">{{ $dt($sumP($p), $ex([$p])) }}</td>
+                            <td class="n">{{ $diff($sumP($p), $ex([$p])) }}</td>
                         @endif
                         <td class="l">{{ $p['remark'] ?: '-' }}</td>
                     </tr>
@@ -123,7 +123,7 @@
                         <td class="n">{{ collect($grp['positions'])->sum($sumP) }}</td>
                         @if ($out)
                             <td class="n">{{ $ex($grp['positions'])->isNotEmpty() ? $ex($grp['positions'])->sum(fn ($p) => (int) $p['existing']) : '-' }}</td>
-                            <td class="n">{{ $dt(collect($grp['positions'])->sum($sumP), $ex($grp['positions'])) }}</td>
+                            <td class="n">{{ $diff(collect($grp['positions'])->sum($sumP), $ex($grp['positions'])) }}</td>
                         @endif
                         <td></td>
                     </tr>
@@ -135,7 +135,7 @@
                 <td class="n">{{ $all($g)->sum($sumP) }}</td>
                 @if ($out)
                     <td class="n">{{ $ex($all($g))->isNotEmpty() ? $ex($all($g))->sum(fn ($p) => (int) $p['existing']) : '-' }}</td>
-                    <td class="n">{{ $dt($all($g)->sum($sumP), $ex($all($g))) }}</td>
+                    <td class="n">{{ $diff($all($g)->sum($sumP), $ex($all($g))) }}</td>
                 @endif
                 <td></td>
             </tr>
@@ -211,13 +211,13 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($rows->values() as $ri => $r)
+                @foreach ($rows->values() as $ri => $row)
                     <tr>
                         <td class="n">{{ $ri + 1 }}</td>
-                        <td class="l" style="white-space: pre-line;">{{ $def['fixed'] ? $r['label'] : ($r['description'] ?: '-') }}</td>
-                        <td class="l" style="white-space: pre-line;">{{ ($def['fixed'] ? $r['description'] : $r['remark']) ?: '-' }}</td>
+                        <td class="l" style="white-space: pre-line;">{{ $def['fixed'] ? $row['label'] : ($row['description'] ?: '-') }}</td>
+                        <td class="l" style="white-space: pre-line;">{{ ($def['fixed'] ? $row['description'] : $row['remark']) ?: '-' }}</td>
                         <td class="l">
-                            @forelse ($r['photos'] as $p)
+                            @forelse ($row['photos'] as $p)
                                 @if (preg_match("/\.(jpe?g|png|webp|gif)\$/i", $p["name"] ?? $p["path"] ?? ""))@php $src = $photo($p); @endphp @if ($src)<img src="{{ $src }}" style="width:52px;height:52px;object-fit:cover;margin:0 2px 2px 0;border:1px solid #ccc">@endif@else<div>&bull; {{ $p["name"] ?? basename($p["path"] ?? "") }}</div>@endif
                             @empty - @endforelse
                         </td>

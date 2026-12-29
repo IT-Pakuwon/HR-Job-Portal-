@@ -77,10 +77,10 @@ $(document).ready(function () {
         language: { search: '', searchPlaceholder: 'Search category...' },
         columns: [
             { data: 'DT_RowIndex', orderable: false, searchable: false, width: '5%' },
-            { data: 'department_name', orderable: false, searchable: false },
-            { data: 'type', name: 'type' },
-            { data: 'categoryid', name: 'categoryid' },
-            { data: 'category_name', name: 'category_name' },
+            { data: 'department_name', orderable: false, searchable: false, render: $.fn.dataTable.render.text() },
+            { data: 'type', name: 'type', render: $.fn.dataTable.render.text() },
+            { data: 'categoryid', name: 'categoryid', render: $.fn.dataTable.render.text() },
+            { data: 'category_name', name: 'category_name', render: $.fn.dataTable.render.text() },
             { data: 'status_badge', orderable: false, searchable: false },
             {
                 data: null, orderable: false, searchable: false, className: 'text-right',

@@ -24,7 +24,7 @@ class ActionPlanReminders
         $name = strtolower(trim($user->username));
         $isOps = $user->hasRole('OPRNONTEKACCESS');
         $depts = $isOps ? self::departmentsOf($user) : [];
-        $cpnies = collect(explode(',', (string) $user->cpny_id))->map(fn ($x) => trim($x))->filter()->all();
+        $cpnies = array_values($user->scopedCompanyIds());
         if (! $name) {
             return collect();
         }

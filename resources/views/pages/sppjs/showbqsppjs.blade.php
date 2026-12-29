@@ -410,10 +410,10 @@
                 if (!confirm('Hapus attachment ini?')) return;
 
                 $.ajax({
-                    url: @json(route('attachments.delete', ':id')).replace(':id', id),
+                    url: @json(url('/remove-attachment/:id')).replace(':id', id),
                     method: 'POST',
                     data: {
-                        _method: 'DELETE',
+                        _method: 'PUT',
                         _token: @json(csrf_token())
                     },
                     success(res) {

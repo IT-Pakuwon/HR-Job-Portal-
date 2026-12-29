@@ -17,15 +17,13 @@ trait RejectedJobList
         $dept = array_key_first(self::DEPARTMENTS);
         $ok = $this->withMasters();
         $companies = $this->companies()->filter(fn ($c) => in_array($c->cpny_id, $ok, true))->keyBy('cpny_id');
-        if ($companies->isEmpty()) {
+        if ($companies->isEmpty() || ! $this->canFill()) {
             return response()->json(['jobs' => []]);
         }
 
         $t = self::JOB_TABLE;
         $q = $this->db()->table($t.' as r')->where('r.department_id', $dept)->where('r.status', 'R')
             ->whereIn('r.cpny_id', $companies->keys()->all())->where('r.report_date', '<=', $this->maxDate())
-            // a day past the edit period can no longer be created, so it is not a job
-            ->when($this->editDeadline(), fn ($q, $d) => $q->where('r.report_date', '>=', $d))
             ->whereNotExists(fn ($s) => $s->from($t.' as l')->whereColumn('l.cpny_id', 'r.cpny_id')->whereColumn('l.department_id', 'r.department_id')
                 ->whereColumn('l.report_date', 'r.report_date')->whereNotIn('l.status', ['X', 'R']))
             ->orderBy('r.report_date')->orderByDesc('r.id');
@@ -45,14 +43,24 @@ trait RejectedJobList
         return response()->json(['jobs' => $jobs]);
     }
 
+    /** A day with a Rejected report may always be created (and edited) again: the edit period does not apply to it. */
+    private function replacesRejected(string $cpny, string $dept, string $date): bool
+    {
+        return $this->db()->table(self::JOB_TABLE)->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'status' => 'R'])->exists();
+    }
+
     /** ?date= of the Add page (from the Job List): used only when it is a day the report may still be created for. */
     private function startDate(?string $date): ?string
     {
         if (! $date || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || strtotime($date) === false) {
             return null;
         }
+        if ($date > $this->maxDate()) {
+            return null;
+        }
         $deadline = $this->editDeadline();
+        $open = ! $deadline || $date >= $deadline || $this->companies()->contains(fn ($c) => $this->replacesRejected($c->cpny_id, array_key_first(self::DEPARTMENTS), $date));
 
-        return ($date <= $this->maxDate() && (! $deadline || $date >= $deadline)) ? $date : null;
+        return $open ? $date : null;
     }
 }

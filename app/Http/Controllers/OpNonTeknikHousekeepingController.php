@@ -34,7 +34,7 @@ class OpNonTeknikHousekeepingController extends Controller
 
     private const DOCTYPE = 'DHK';
 
-    /** Report status: D Draft, V Revise (sent back by an approver, the creator edits it), P On Progress, C Completed, R Rejected, X Cancelled. */
+    /** Report status: H Draft, D Revise (sent back by an approver, the creator edits it), P On Progress, C Completed, R Rejected, X Cancelled. */
     private const STATUS = ['H' => 'Draft', 'D' => 'Revise', 'P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancelled'];
 
     /** Item master sections. */
@@ -265,6 +265,7 @@ class OpNonTeknikHousekeepingController extends Controller
     public function create(Request $request)
     {
         $this->authorizeAccess();
+        abort_unless($this->canFill(), 403, 'Only users of this department can create a report.');
 
         return $this->formView(null, null, (string) $request->query('cpny', ''), $this->startDate($request->query('date')));
     }
@@ -415,7 +416,7 @@ class OpNonTeknikHousekeepingController extends Controller
                 'created_department' => $r->created_department ? ($deptNames[$r->created_department] ?? $r->created_department) : '', 'department_id' => $r->department_id, 'department' => self::DEPARTMENTS[$r->department_id] ?? $r->department_id,
                 'report_date' => $r->report_date, 'day' => date('D', strtotime($r->report_date)), 'day_type' => $day['type'], 'holiday' => $day['holiday'],
                 'manpower' => (int) $r->manpower,
-                'saved_by' => $r->updated_by ?? $r->created_by, 'saved_at' => $r->updated_at ?? $r->created_at,
+                'created_by' => $r->created_by, 'saved_at' => $r->updated_at ?? $r->created_at,
             ];
         })->values()]);
     }
@@ -514,6 +515,7 @@ class OpNonTeknikHousekeepingController extends Controller
                 'created_by' => $report->created_by, 'created_at' => $report->created_at,
                 'created_department' => $this->departmentLabel($report->created_department ?? null),
                 'is_creator' => $this->canEditReport($report),
+                'redo' => $this->replacesRejected($cpny, $dept, $date),
                 'updated_by' => $report->updated_by ?? $report->created_by, 'updated_at' => $report->updated_at ?? $report->created_at, 'version' => (string) ($report->updated_at ?? $report->created_at),
             ] : null,
             'manpower' => $manpower,
@@ -574,11 +576,10 @@ class OpNonTeknikHousekeepingController extends Controller
         [$cpny, $dept, $date] = $this->scope($request);
         abort_unless($date <= $this->maxDate(), 422, 'A daily report cannot be made for a future date.');
         $submit = $request->input('action') === 'submit';
-        // a Draft older than yesterday is frozen: submit only, no edit. A new report can only be for today.
+        // a Draft past its edit period is frozen: submit only, no edit (and no new report for such a day)
         $frozen = $this->editDeadline() !== null && $date < $this->editDeadline()
-            && ! $this->db()->table('tr_hk_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'status' => 'D'])->exists();   // a revised report stays open for its creator
+            && ! $this->db()->table('tr_hk_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date])->whereIn('status', ['D', 'R'])->exists();   // a revised report, and the redo of a rejected one, stay open
         abort_if($frozen && ! $submit, 422, 'This Draft can no longer be edited. You can only submit it as it is.');
-        abort_if($request->boolean('is_new') && $date !== $this->maxDate(), 422, 'A new report can only be made for today.');
 
         $request->validate([
             'manpower' => ['array'], 'manpower.*.position_id' => ['required', 'integer'], 'manpower.*.shift_id' => ['required', 'integer'], 'manpower.*.qty' => ['required', 'integer', 'min:0'],
@@ -648,6 +649,9 @@ class OpNonTeknikHousekeepingController extends Controller
                 $docNo = $existing->doc_no;
                 $db->table('tr_hk_daily')->where('id', $rid)->update(['updated_by' => $user, 'updated_at' => now()]);
             } else {
+                if (! $this->canFill()) {
+                    throw ValidationException::withMessages(['_' => 'Only users of this department can create a report.']);
+                }
                 if ($frozen) {
                     throw ValidationException::withMessages(['_' => 'There is no Draft for this date, and a report can no longer be created for it.']);
                 }
@@ -752,7 +756,7 @@ class OpNonTeknikHousekeepingController extends Controller
             }
         }
         $names = ['CONSUMABLE' => 'Consumable', 'GARBAGE' => 'Garbage Handling', 'PEST' => 'Pest Findings'];
-        foreach ($db->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A'])->get(['id', 'section']) as $i) {
+        foreach ($db->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A'])->whereIn('section', self::SECTIONS)->get(['id', 'section']) as $i) {
             $row = $items[$i->id] ?? [];
             $bad = $i->section === 'CONSUMABLE'
                 ? ($blank($row['balance'] ?? null) || $blank($row['delivery'] ?? null) || $blank($row['daily'] ?? null))
@@ -926,7 +930,7 @@ class OpNonTeknikHousekeepingController extends Controller
 
     private function lastNote(?string $docNo, string $status): ?array
     {
-        $type = ['X' => 'CANCEL', 'R' => 'REJECT', 'H' => 'REVISE'][$status] ?? null;
+        $type = ['X' => 'CANCEL', 'R' => 'REJECT', 'D' => 'REVISE'][$status] ?? null;
         if (! $docNo || ! $type) {
             return null;
         }

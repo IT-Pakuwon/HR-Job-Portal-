@@ -84,8 +84,7 @@ $(document).on('click', () => $('.tir-menu').addClass('hidden'));
 $(document).on('click', '.tir-row-act', async function () {
     const { act, eid } = this.dataset;
     $('.tir-menu').addClass('hidden');
-    await showDetail(eid);
-    if (!current) return;
+    if (!await showDetail(eid)) return;
     if (act === 'edit') { closeModal($q('#tirDetailModal')); openForm(current.report, current.attachments); }
     else if (act !== 'view') openAction(act);
 });
