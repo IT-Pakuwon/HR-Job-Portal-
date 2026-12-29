@@ -34,8 +34,6 @@ class OpNonTeknikActionPlanController extends Controller
 
     private const FILE_MAX_KB = 5120;
 
-    private const FILES_PER_UPDATE = 10;
-
     /** Top level counts as level 1. */
     private const MAX_DEPTH = 5;
 
@@ -192,7 +190,7 @@ class OpNonTeknikActionPlanController extends Controller
     {
         return [
             'remark' => 'required|string|max:8000',
-            'files' => 'required|array|min:1|max:'.self::FILES_PER_UPDATE,
+            'files' => 'required|array|min:1',
             'files.*' => 'file|max:'.self::FILE_MAX_KB,
         ];
     }
@@ -203,7 +201,6 @@ class OpNonTeknikActionPlanController extends Controller
             'remark.required' => 'Please write a description.',
             'files.required' => 'Please attach at least one file.',
             'files.min' => 'Please attach at least one file.',
-            'files.max' => 'You can attach at most '.self::FILES_PER_UPDATE.' files.',
             'files.*.max' => 'Each file must be 5 MB or smaller.',
             'files.*.uploaded' => 'A file could not be uploaded. Each file must be 5 MB or smaller.',
             'files.*.file' => 'A file could not be uploaded.',
@@ -258,6 +255,9 @@ class OpNonTeknikActionPlanController extends Controller
             'today' => now()->toDateString(),
             'year' => (int) now()->format('Y'),
             'maxDepth' => self::MAX_DEPTH,
+            // what one submit can carry on this server; PHP drops files above these without saying so
+            'maxUploadFiles' => (int) ini_get('max_file_uploads'),
+            'maxUploadBytes' => ini_parse_quantity((string) ini_get('post_max_size')),
         ]);
     }
 

@@ -55,6 +55,9 @@ class OpNonTeknikSecurityController extends Controller
         'BRIEFING' => ['label' => 'Daily Briefing', 'fixed' => ['Shift 1', 'Shift 2', 'Shift 3'], 'category' => false],
     ];
 
+    /** Item sections that carry a vendor => the column of tr_sc_daily holding its name. */
+    private const VENDOR_COLUMNS = ['EQ_IN' => 'vendor_in', 'EQ_OUT' => 'vendor_out'];
+
     private const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
     private const PHOTOS_PER_ROW = 50;
@@ -493,12 +496,12 @@ class OpNonTeknikSecurityController extends Controller
         foreach (self::LINES as $key => $def) {
             $rows = $savedLines->get($key, collect());
             $map = fn ($r) => [
-                'label' => $r->label ?? '', 'description' => (string) $r->description, 'remark' => (string) $r->remark,
+                'label' => $r->label ?? '', 'sub_label' => $r->sub_label ?? '', 'description' => (string) $r->description, 'remark' => (string) $r->remark,
                 'photos' => collect(json_decode($r->photos ?: '[]', true))->map(fn ($p) => $p + ['url' => $this->photoUrl($p['path'] ?? '')])->values(),
             ];
             if ($def['fixed']) {
                 $byLabel = $rows->keyBy('label');
-                $lines[$key] = collect($def['fixed'])->map(fn ($l) => isset($byLabel[$l]) ? $map($byLabel[$l]) : ['label' => $l, 'description' => '', 'remark' => '', 'photos' => []])->values();
+                $lines[$key] = collect($def['fixed'])->map(fn ($l) => isset($byLabel[$l]) ? $map($byLabel[$l]) : ['label' => $l, 'sub_label' => '', 'description' => '', 'remark' => '', 'photos' => []])->values();
             } else {
                 $lines[$key] = $rows->map($map)->values();
             }
@@ -506,7 +509,9 @@ class OpNonTeknikSecurityController extends Controller
 
         // Incident categories come from Master Setup > Category (the fixed starter names only if the master has none)
         $categories = $this->db()->table('ms_department_category')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A'])
-            ->orderBy('sort_no')->orderBy('id')->pluck('category_name')->all();
+            ->orderBy('sort_no')->orderBy('id')->get(['category_name', 'sub_categories']);
+        $subCategories = $categories->mapWithKeys(fn ($c) => [$c->category_name => collect(explode(',', (string) $c->sub_categories))->map(fn ($s) => trim($s))->filter()->values()->all()]);
+        $categories = $categories->pluck('category_name')->all();
 
         return response()->json([
             'scope' => ['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date],
@@ -525,11 +530,42 @@ class OpNonTeknikSecurityController extends Controller
             ] : null,
             'manpower' => $manpower,
             'items' => $items,
+            'vendors' => $vendors = $this->activeVendors($cpny, $dept),
+            // a new report gets the vendor filled in when the Ring has only one
+            'vendor' => collect(self::VENDOR_COLUMNS)->map(fn ($col, $sec) => $report ? (string) ($report->{$col} ?? '') : (count($vendors[$sec]) === 1 ? $vendors[$sec][0] : '')),
             'lines' => $lines,
             'line_defs' => collect(self::LINES)->map(fn ($d, $k) => ['key' => $k, 'label' => $d['label'], 'fixed' => (bool) $d['fixed'], 'category' => $d['category'], 'start' => ($d['category'] && $categories) ? $categories : ($d['start'] ?? [])])->values(),
             'categories' => $categories,
+            'sub_categories' => (object) $subCategories->all(),
+            'incidents' => $this->completedIncidents($cpny, $date),
             'section_titles' => self::SECTIONS,
         ]);
+    }
+
+    /**
+     * B. Incident also lists the Incident Report Log (TIR) documents of this company and day that are Completed (fully approved),
+     * type Security. They are read live, never copied into the daily report, so a report approved later still shows up.
+     */
+    private function completedIncidents(string $cpny, string $date): array
+    {
+        $rows = \App\Models\TrIncidentReport::where(['cpny_id' => $cpny, 'department_opr_id' => 'SECURITY', 'status' => 'C'])
+            ->whereDate('incident_date', $date)->orderBy('incident_time')->orderBy('incident_id')->get();
+        if ($rows->isEmpty()) {
+            return [];
+        }
+        $names = DB::connection('pgsql2')->table('ms_category')->whereIn('categoryid', $rows->pluck('category_id')->merge($rows->pluck('sub_category_id'))->filter()->unique()->values()->all())
+            ->whereIn('type', ['Incident_report', 'Incident_subreport'])->pluck('category_name', 'categoryid');
+
+        return $rows->map(function ($r) use ($names) {
+            $story = trim(html_entity_decode(strip_tags(str_replace(['</p>', '</li>', '<br>'], "\n", (string) $r->chronology)), ENT_QUOTES | ENT_HTML5));
+            $where = implode(' · ', array_filter([substr((string) $r->incident_time, 0, 5), $r->incident_place]));
+
+            return [
+                'doc_no' => $r->incident_id, 'url' => url('/showincidentreport/'.Hashids::encode($r->id)),
+                'label' => $names[$r->category_id] ?? $r->category_id, 'sub_label' => $names[$r->sub_category_id] ?? '',
+                'description' => trim($where."\n".\Illuminate\Support\Str::limit($story, 600)),
+            ];
+        })->all();
     }
 
     /** Upload one photo or file of a row (Glitch, Incident, Briefing). It is stored on the public disk; the path travels with the row when the report is saved. */
@@ -564,6 +600,15 @@ class OpNonTeknikSecurityController extends Controller
         return $bytes ? 'data:'.((new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes) ?: 'image/jpeg').';base64,'.base64_encode($bytes) : null;
     }
 
+    /** Vendor names of Master Setup > Vendor for this company and department, per Ring section. */
+    private function activeVendors(string $cpny, string $dept): array
+    {
+        $rows = $this->db()->table('ms_department_vendor')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A'])
+            ->orderBy('sort_no')->orderBy('id')->get(['section', 'vendor_name']);
+
+        return collect(self::VENDOR_COLUMNS)->map(fn ($col, $sec) => $rows->where('section', $sec)->pluck('vendor_name')->values()->all())->all();
+    }
+
     public function save(Request $request)
     {
         $this->authorizeAccess();
@@ -580,7 +625,8 @@ class OpNonTeknikSecurityController extends Controller
             'notes' => ['array'], 'notes.*.position_id' => ['required', 'integer'], 'notes.*.remark' => ['nullable', 'string', 'max:500'], 'notes.*.existing' => ['nullable', 'integer', 'min:0'],
             'items' => ['array'], 'items.*.item_id' => ['required', 'integer'],
             'items.*.ok' => ['nullable', 'numeric', 'min:0'], 'items.*.notok' => ['nullable', 'numeric', 'min:0'], 'items.*.remark' => ['nullable', 'string', 'max:500'],
-            'lines' => ['array'], 'lines.*.section' => ['required', 'string'], 'lines.*.label' => ['nullable', 'string', 'max:100'],
+            'vendor' => ['array'], 'vendor.*' => ['nullable', 'string', 'max:150'],
+            'lines' => ['array'], 'lines.*.section' => ['required', 'string'], 'lines.*.label' => ['nullable', 'string', 'max:100'], 'lines.*.sub_label' => ['nullable', 'string', 'max:150'],
             'lines.*.description' => ['nullable', 'string', 'max:5000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
             'lines.*.photos' => ['nullable', 'array', 'max:'.self::PHOTOS_PER_ROW], 'lines.*.photos.*.path' => ['required', 'string', 'max:300'], 'lines.*.photos.*.name' => ['nullable', 'string', 'max:200'],
         ]);
@@ -660,6 +706,14 @@ class OpNonTeknikSecurityController extends Controller
                 return [$rid, $docNo]; // submit as it is: the saved rows stay untouched
             }
 
+            // only a name of the Vendor master (also one switched off since it was picked)
+            $known = $db->table('ms_department_vendor')->where(['cpny_id' => $cpny, 'department_id' => $dept])->get(['section', 'vendor_name']);
+            $db->table('tr_sc_daily')->where('id', $rid)->update(collect(self::VENDOR_COLUMNS)->mapWithKeys(function ($col, $sec) use ($request, $known) {
+                $name = (string) $request->input('vendor.'.$sec);
+
+                return [$col => $known->where('section', $sec)->contains('vendor_name', $name) ? $name : null];
+            })->all());
+
             foreach (['tr_sc_daily_manpower', 'tr_sc_daily_manpower_note', 'tr_sc_daily_item', 'tr_sc_daily_line'] as $t) {
                 $db->table($t)->where('report_id', $rid)->delete();
             }
@@ -678,18 +732,19 @@ class OpNonTeknikSecurityController extends Controller
                 $sec = $r['section'];
                 $fixed = self::LINES[$sec]['fixed'];
                 $label = $fixed ? ($r['label'] ?? null) : (self::LINES[$sec]['category'] ? (mb_substr(trim((string) ($r['label'] ?? '')), 0, 100) ?: null) : null);
+                $subLabel = self::LINES[$sec]['category'] && $label !== null ? (trim((string) ($r['sub_label'] ?? '')) ?: null) : null;
                 $desc = trim((string) ($r['description'] ?? ''));
                 $remark = trim((string) ($r['remark'] ?? ''));
                 $photos = collect($r['photos'] ?? [])->map(fn ($p) => ['path' => $p['path'], 'name' => $p['name'] ?? basename($p['path'])])->values()->all();
                 if ($fixed && ! in_array($label, $fixed, true)) {
                     return null;
                 }
-                if ($desc === '' && $remark === '' && ! $photos) {
-                    return null;    // an empty row is not saved
+                if ($desc === '' && $remark === '' && ! $photos && $subLabel === null) {
+                    return null;    // an empty row is not saved; a picked Sub Category counts, a prefilled Category alone does not
                 }
                 $lineNo[$sec] = ($lineNo[$sec] ?? 0) + 1;
 
-                return ['report_id' => $rid, 'section' => $sec, 'line_no' => $lineNo[$sec], 'label' => $label, 'description' => $desc ?: null, 'remark' => $remark ?: null, 'photos' => json_encode($photos)];
+                return ['report_id' => $rid, 'section' => $sec, 'line_no' => $lineNo[$sec], 'label' => $label, 'sub_label' => $subLabel, 'description' => $desc ?: null, 'remark' => $remark ?: null, 'photos' => json_encode($photos)];
             })->filter()->values()->all());
 
             return [$rid, $docNo];
@@ -739,6 +794,13 @@ class OpNonTeknikSecurityController extends Controller
                 if ($emp === 'Outsource' && (string) ($notes[$pid]['existing'] ?? '') === '') {
                     $miss['Man Power']++;
                 }
+            }
+        }
+        // a vendor is needed for a Ring once the Vendor master has one for it
+        foreach ($this->activeVendors($cpny, $dept) as $sec => $names) {
+            $hasItems = $db->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A', 'section' => $sec])->exists();
+            if ($names && $hasItems && (string) $request->input('vendor.'.$sec) === '') {
+                $miss[self::SECTIONS[$sec]]++;
             }
         }
         foreach ($db->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A'])->whereIn('section', array_keys(self::SECTIONS))->get(['id', 'section']) as $i) {

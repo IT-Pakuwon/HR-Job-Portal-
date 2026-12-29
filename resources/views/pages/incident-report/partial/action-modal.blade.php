@@ -41,11 +41,18 @@
                 {{-- Progress only: choose which part(s) to update --}}
                 <div id="act_pick_row" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-white/[0.06] dark:bg-white/[0.03]">
                     <h3 class="text-sm font-semibold text-slate-800 dark:text-white">What do you want to update?</h3>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Both are optional. Pick one, both, or just attach files below.</p>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">All are optional. Pick any, or just attach files below.</p>
                     <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" id="act_pick_rec" class="tir-pick"><i class="fa-solid fa-circle-check"></i> Rekomendasi dari sisi keamanan</button>
                         <button type="button" id="act_pick_steps" class="tir-pick"><i class="fa-solid fa-circle-check"></i> Langkah-langkah Penyelesaian</button>
                         <button type="button" id="act_pick_fu" class="tir-pick"><i class="fa-solid fa-circle-check"></i> Tindakan Lanjutan Pasca Kejadian</button>
                     </div>
+                </div>
+
+                {{-- Security recommendation (progress only) --}}
+                <div id="act_rec_wrap" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+                    <h3 class="mb-2 text-sm font-semibold text-slate-800 dark:text-white">Rekomendasi dari sisi keamanan</h3>
+                    <textarea id="act_rec" rows="3" maxlength="2000" class="{{ $area }}" placeholder="Rekomendasi dari sisi keamanan..."></textarea>
                 </div>
 
                 {{-- Note / reason --}}
@@ -85,7 +92,7 @@
                     <label id="act_drop" class="tir-drop">
                         <i class="fa-solid fa-cloud-arrow-up"></i>
                         <b>Click to choose files</b> <span>or drag them here</span>
-                        <small>Photo, video, PDF, Word, Excel - max 50 MB each</small>
+                        <small>Photo, video, PDF, Word, Excel - max 5 MB each</small>
                         <input type="file" id="act_files" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" class="hidden">
                     </label>
                     <div id="act_picked" class="tir-pf-row mt-3"></div>

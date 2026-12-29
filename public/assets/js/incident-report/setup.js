@@ -73,14 +73,14 @@ $(document).ready(function () {
         autoWidth: false,
         pageLength: 10,
         ajax: tirCfg.json,
-        order: [[3, 'asc']],
+        order: [[2, 'asc']],
         language: { search: '', searchPlaceholder: 'Search category...' },
         columns: [
             { data: 'DT_RowIndex', orderable: false, searchable: false, width: '5%' },
             { data: 'department_name', orderable: false, searchable: false, render: $.fn.dataTable.render.text() },
-            { data: 'type', name: 'type', render: $.fn.dataTable.render.text() },
             { data: 'categoryid', name: 'categoryid', render: $.fn.dataTable.render.text() },
             { data: 'category_name', name: 'category_name', render: $.fn.dataTable.render.text() },
+            { data: 'sub_categories', orderable: false, searchable: false, render: (v) => $('<div>').text((v || []).join(', ') || '-').html() },
             { data: 'status_badge', orderable: false, searchable: false },
             {
                 data: null, orderable: false, searchable: false, className: 'text-right',
@@ -114,6 +114,7 @@ function editCategory(categoryid) {
     $('#edit_department').val(row.groups || '');
     $('#edit_category_name').val(row.category_name);
     $('#edit_status').val(row.status);
+    $('#edit_sub_categories').val((row.sub_categories || []).join('\n'));
 
     toggleModal('#editCategoryModal', true);
 }

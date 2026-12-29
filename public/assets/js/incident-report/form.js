@@ -12,7 +12,7 @@ $q('#fm_vh').addEventListener('change', syncVictims);
 $q('#fm_vo').addEventListener('change', syncVictims);
 
 const fmtSize = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-const MAX = 50 * 1048576;
+const MAX = 5 * 1048576;
 
 // Small tiles for the chosen files; one shared note covers the whole upload.
 function tirTiles(files) {
@@ -26,7 +26,7 @@ function renderPicked() {
     $q('#fm_att_note_wrap').classList.toggle('hidden', !picked.length);
 }function addFiles(list) {
     [...list].forEach(f => {
-        if (f.size > MAX) { Swal.fire({ icon: 'warning', title: 'File too large', text: `${f.name} is over 50 MB.` }); return; }
+        if (f.size > MAX) { Swal.fire({ icon: 'warning', title: 'File too large', text: `${f.name} is over 5 MB.` }); return; }
         if (!picked.some(p => p.name === f.name && p.size === f.size)) picked.push(f);
     });
     renderPicked();
@@ -70,6 +70,7 @@ async function openForm(report, attachments) {
     $q('#fm_submit_label').textContent = report ? 'Save Changes' : 'Save';
     $q('#fm_note').textContent = report ? 'Editing is locked after the first action (progress, approval or cancel).' : '';
     renderExisting(report ? attachments : []);
+    fillTypes(report ? report.department_opr_id : '');
     if (report) {
         Object.entries(report).forEach(([k, v]) => {
             const el = form.elements[k];
@@ -87,6 +88,7 @@ async function openForm(report, attachments) {
         if (options.sites.length === 1) $q('#fm_site').value = options.sites[0].siteid;
     }
     fillCategories(report ? report.category_id : '');
+    fillSubCategories(report ? report.sub_category_id || '' : '');
     tirRich.syncAll(form);
     tirPick.refreshSelects();
     syncVictims();
@@ -95,7 +97,7 @@ async function openForm(report, attachments) {
     $q('#tirForm .itm-body').scrollTop = 0;
     growAll();
 }
-['chronology', 'preliminary_analysis', 'disposition'].forEach(n => tirRich.attach(form.elements[n]));
+['chronology', 'preliminary_analysis'].forEach(n => tirRich.attach(form.elements[n]));
 $q('#btnCreate').addEventListener('click', () => openForm(null));
 
 form.addEventListener('submit', async (e) => {

@@ -19,7 +19,7 @@ const TIR_ACTIONS = {
     },
     progress: {
         endpoint: 'progress', field: 'action_taken', required: true, followUp: true,
-        title: 'Update Progress', sub: 'Fill in the resolution steps. The report can no longer be edited once an action is taken.',
+        title: 'Update Progress', sub: 'Fill in the recommendation, resolution steps or follow-up. The report can no longer be edited once an action is taken.',
         icon: 'fa-bars-progress', color: 'sky',
         noteTitle: 'Langkah-langkah Penyelesaian', noteHint: 'Langkah apa saja yang sudah dan sedang dilakukan untuk menyelesaikan kejadian ini?', placeholder: 'Tuliskan langkah-langkah penyelesaian...',
         files: true, chain: false, warn: null,
@@ -71,7 +71,7 @@ function renderActFiles() {
 }
 function addActFiles(list) {
     [...list].forEach(f => {
-        if (f.size > MAX) { Swal.fire({ icon: 'warning', title: 'File too large', text: `${f.name} is over 50 MB.` }); return; }
+        if (f.size > MAX) { Swal.fire({ icon: 'warning', title: 'File too large', text: `${f.name} is over 5 MB.` }); return; }
         if (!actFiles.some(p => p.name === f.name && p.size === f.size)) actFiles.push(f);
     });
     renderActFiles();
@@ -127,7 +127,8 @@ function openAction(type) {
     $q('#act_fu_add_row').classList.add('hidden');
     $q('#act_fu_remove').classList.add('hidden');
     $q('#act_fu_box').classList.remove('hidden');
-    if (cfg.followUp) setParts(false, false); else $q('#act_fu_wrap').classList.add('hidden');
+    if (cfg.followUp) setParts(false, false, false);
+    else { $q('#act_fu_wrap').classList.add('hidden'); $q('#act_rec_wrap').classList.add('hidden'); }
 
     $q('#act_submit_label').textContent = cfg.button;
     $q('#act_submit_icon').className = `fa-solid ${cfg.buttonIcon} text-xs`;
@@ -136,10 +137,13 @@ function openAction(type) {
     setTimeout(() => cfg.followUp || cfg.noNote ? null : note.focus(), 50);
 }
 
-// Update Progress: choose which part(s) to update; neither is mandatory.
-let partSteps = false, partFu = false;
-function setParts(steps, fu) {
-    partSteps = steps; partFu = fu;
+// Update Progress: choose which part(s) to update; none is mandatory.
+let partRec = false, partSteps = false, partFu = false;
+function setParts(rec, steps, fu) {
+    partRec = rec; partSteps = steps; partFu = fu;
+    $q('#act_pick_rec').classList.toggle('on', rec);
+    $q('#act_rec_wrap').classList.toggle('hidden', !rec);
+    if (!rec) tirRich.set($q('#act_rec'), '');
     $q('#act_pick_steps').classList.toggle('on', steps);
     $q('#act_pick_fu').classList.toggle('on', fu);
     $q('#act_note_wrap').classList.toggle('hidden', !steps);
@@ -167,13 +171,16 @@ $q('#tirActionForm').addEventListener('submit', async (e) => {
     const text = $q('#act_note').value.trim();
     if (cfg.followUp) {
         const fuText = $q('#act_fu').value.trim();
-        if (!partSteps && !partFu && !actFiles.length) return Swal.fire({ icon: 'warning', title: 'Nothing to update', text: 'Pick a part to update or attach a file.' });
+        const recText = $q('#act_rec').value.trim();
+        if (!partRec && !partSteps && !partFu && !actFiles.length) return Swal.fire({ icon: 'warning', title: 'Nothing to update', text: 'Pick a part to update or attach a file.' });
+        if (partRec && !recText) { tirRich.focus($q('#act_rec')); return Swal.fire({ icon: 'warning', title: 'Required', text: 'Rekomendasi dari sisi keamanan is empty.' }); }
         if (partSteps && !text) { tirRich.focus($q('#act_note')); return Swal.fire({ icon: 'warning', title: 'Required', text: 'Langkah-langkah Penyelesaian is empty.' }); }
         if (partFu && !fuText) { tirRich.focus($q('#act_fu')); return Swal.fire({ icon: 'warning', title: 'Required', text: 'Tindakan Lanjutan Pasca Kejadian is empty.' }); }
     } else if (cfg.required && !cfg.noNote && !text) { $q('#act_note').focus(); return Swal.fire({ icon: 'warning', title: 'Required', text: `${cfg.noteTitle} is required.` }); }
 
     const fd = new FormData();
     if (!cfg.followUp || partSteps) fd.set(cfg.field, text);
+    if (cfg.followUp && partRec) fd.set('disposition', $q('#act_rec').value.trim());
     if (cfg.followUp && partFu) fd.set('follow_up_action', $q('#act_fu').value.trim());
     if (cfg.filesRequired && !actFiles.length) return Swal.fire({ icon: 'warning', title: 'Required', text: 'Choose at least one file.' });
     actFiles.forEach(f => fd.append('attachments[]', f));
@@ -195,5 +202,7 @@ $q('#tirActionForm').addEventListener('submit', async (e) => {
 
 tirRich.attach($q('#act_note'));
 tirRich.attach($q('#act_fu'));
-$q('#act_pick_steps').addEventListener('click', () => { setParts(!partSteps, partFu); if (partSteps) tirRich.focus($q('#act_note')); });
-$q('#act_pick_fu').addEventListener('click', () => { setParts(partSteps, !partFu); if (partFu) tirRich.focus($q('#act_fu')); });
+tirRich.attach($q('#act_rec'));
+$q('#act_pick_rec').addEventListener('click', () => { setParts(!partRec, partSteps, partFu); if (partRec) tirRich.focus($q('#act_rec')); });
+$q('#act_pick_steps').addEventListener('click', () => { setParts(partRec, !partSteps, partFu); if (partSteps) tirRich.focus($q('#act_note')); });
+$q('#act_pick_fu').addEventListener('click', () => { setParts(partRec, partSteps, !partFu); if (partFu) tirRich.focus($q('#act_fu')); });

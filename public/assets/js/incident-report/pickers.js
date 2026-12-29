@@ -59,12 +59,13 @@ const tirPick = (function () {
                 if (p) v ? p.setDate(v, false) : p.clear();
             });
         },
-        refreshSelects() { $('#fm_site, #fm_type, #fm_cat').trigger('change.select2'); },
+        refreshSelects() { $('#fm_site, #fm_type, #fm_cat, #fm_sub').trigger('change.select2'); },
     };
 
     select($q('#fm_site'), 'Select Site', '#tirFormModal');
     select($q('#fm_type'), 'Select Type', '#tirFormModal');
     select($q('#fm_cat'), 'Select Jenis Kejadian', '#tirFormModal');
+    select($q('#fm_sub'), 'Select Sub Category', '#tirFormModal');
     select($q('#f_dept'), 'All Department');
 
     // "Now" shortcuts next to the time fields

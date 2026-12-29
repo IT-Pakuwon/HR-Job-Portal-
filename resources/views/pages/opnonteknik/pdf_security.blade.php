@@ -146,26 +146,27 @@
 {{-- Building Access / Perlengkapan Ring Dalam / Ring Luar / Equipment: Baik and Rusak --}}
 @foreach ($d['section_titles'] as $key => $title)
     <h2>{{ $title }}</h2>
+    @if (in_array($key, ['EQ_IN', 'EQ_OUT']))<p>Vendor: <strong>{{ ($d['vendor'][$key] ?? '') ?: '-' }}</strong></p>@endif
     @if (empty($d['items'][$key]))
         <p class="muted">Nothing set up.</p>
     @else
         <table>
-            <thead><tr><th class="l">Nama Perlengkapan</th><th style="width:10%">Baik</th><th style="width:10%">Rusak</th><th style="width:10%">Total QTY</th><th class="l" style="width:32%">Note</th></tr></thead>
+            <thead><tr><th class="l">Item</th><th style="width:10%">Total QTY</th><th style="width:10%">Baik</th><th style="width:10%">Rusak</th><th class="l" style="width:32%">Note</th></tr></thead>
             <tbody>
                 @foreach ($d['items'][$key] as $i)
                     <tr>
                         <td class="l">{{ $i['name'] }}</td>
+                        <td class="n">{{ $num($i['ok']) + $num($i['notok']) }}</td>
                         <td class="n">{{ $show($i['ok']) }}</td>
                         <td class="n">{{ $show($i['notok']) }}</td>
-                        <td class="n">{{ $num($i['ok']) + $num($i['notok']) }}</td>
                         <td class="l">{{ $i['remark'] ?: '-' }}</td>
                     </tr>
                 @endforeach
                 <tr class="tot">
                     <td class="l">Total</td>
+                    <td class="n">{{ collect($d['items'][$key])->sum(fn ($i) => $num($i['ok']) + $num($i['notok'])) }}</td>
                     <td class="n">{{ collect($d['items'][$key])->sum(fn ($i) => $num($i['ok'])) }}</td>
                     <td class="n">{{ collect($d['items'][$key])->sum(fn ($i) => $num($i['notok'])) }}</td>
-                    <td class="n">{{ collect($d['items'][$key])->sum(fn ($i) => $num($i['ok']) + $num($i['notok'])) }}</td>
                     <td></td>
                 </tr>
             </tbody>
@@ -175,9 +176,9 @@
 
 {{-- A-C: Glitch, Incident, Daily Briefing --}}
 @foreach ($d['line_defs'] as $di => $def)
-    @php $rows = collect($d['lines'][$def['key']])->filter(fn ($r) => $r['description'] || $r['remark'] || count($r['photos'])); @endphp
+    @php $rows = collect($d['lines'][$def['key']])->filter(fn ($r) => $r['sub_label'] || $r['description'] || $r['remark'] || count($r['photos'])); $linked = $def['key'] === 'INCIDENT' ? ($d['incidents'] ?? []) : []; @endphp
     <h2>{{ ['A', 'B', 'C'][$di] }}. {{ $def['label'] }}</h2>
-    @if ($rows->isEmpty())
+    @if ($rows->isEmpty() && ! $linked)
         <p class="muted">Nothing was entered.</p>
     @else
         <table>
@@ -185,16 +186,28 @@
                 <tr>
                     <th style="width:5%">No</th>
                     @if ($def['fixed'] || $def['category'])<th class="l" style="width:16%">{{ $def['fixed'] ? 'Item' : 'Category' }}</th>@endif
+                    @if ($def['category'])<th class="l" style="width:16%">Sub Category</th>@endif
                     <th class="l">{{ $def['fixed'] ? 'Activity' : 'Deskripsi' }}</th>
                     <th class="l" style="width:26%">{{ $def['fixed'] ? 'Attachment' : 'Foto' }}</th>
                     @if (! $def['fixed'])<th class="l" style="width:22%">Note</th>@endif
                 </tr>
             </thead>
             <tbody>
+                @foreach ($linked as $xi => $x)
+                    <tr>
+                        <td class="n">{{ $xi + 1 }}</td>
+                        <td class="l">{{ $x['label'] }}</td>
+                        <td class="l">{{ $x['sub_label'] ?: '-' }}</td>
+                        <td class="l" style="white-space: pre-line;">{{ $x['description'] ?: '-' }}</td>
+                        <td class="l">-</td>
+                        <td class="l">Incident Report {{ $x['doc_no'] }}</td>
+                    </tr>
+                @endforeach
                 @foreach ($rows->values() as $ri => $row)
                     <tr>
-                        <td class="n">{{ $ri + 1 }}</td>
+                        <td class="n">{{ count($linked) + $ri + 1 }}</td>
                         @if ($def['fixed'] || $def['category'])<td class="l">{{ $row['label'] ?: '-' }}</td>@endif
+                        @if ($def['category'])<td class="l">{{ $row['sub_label'] ?: '-' }}</td>@endif
                         <td class="l" style="white-space: pre-line;">{{ $row['description'] ?: '-' }}</td>
                         <td class="l">
                             @forelse ($row['photos'] as $p)

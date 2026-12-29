@@ -45,10 +45,10 @@
                         <thead>
                             <tr>
                                 <th>No</th>
-                                <th>Department</th>
-                                <th>Type</th>
+                                <th>Type Incident</th>
                                 <th>Category ID</th>
                                 <th>Category Name</th>
+                                <th>Sub Category</th>
                                 <th>Status</th>
                                 <th class="text-right">Action</th>
                             </tr>
@@ -74,17 +74,13 @@
                     @csrf
                     <div class="grid grid-cols-1 gap-5 p-6 md:grid-cols-2">
                         <div>
-                            <label class="{{ $lb }}">Department</label>
+                            <label class="{{ $lb }}">Type Incident</label>
                             <select name="department_opr_id" class="{{ $in }}">
-                                <option value="">Select Department</option>
+                                <option value="">Select Type Incident</option>
                                 @foreach ($departments as $d)
                                     <option value="{{ $d->department_opr_id }}">{{ $d->department_name }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                        <div>
-                            <label class="{{ $lb }}">Type</label>
-                            <input type="text" value="Incident_report" readonly class="{{ $in }} bg-gray-100 dark:bg-white/10">
                         </div>
                         <div>
                             <label class="{{ $lb }}">Category ID</label>
@@ -100,6 +96,10 @@
                                 <option value="A">Active</option>
                                 <option value="I">Inactive</option>
                             </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="{{ $lb }}">Sub Category <span class="font-normal text-gray-400">(one per line)</span></label>
+                            <textarea name="sub_categories" rows="6" class="{{ $in }}"></textarea>
                         </div>
                     </div>
 
@@ -129,17 +129,13 @@
                     <input type="hidden" id="edit_categoryid_old">
                     <div class="grid grid-cols-1 gap-5 p-6 md:grid-cols-2">
                         <div>
-                            <label class="{{ $lb }}">Department</label>
+                            <label class="{{ $lb }}">Type Incident</label>
                             <select name="department_opr_id" id="edit_department" class="{{ $in }}">
-                                <option value="">Select Department</option>
+                                <option value="">Select Type Incident</option>
                                 @foreach ($departments as $d)
                                     <option value="{{ $d->department_opr_id }}">{{ $d->department_name }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                        <div>
-                            <label class="{{ $lb }}">Type</label>
-                            <input type="text" value="Incident_report" readonly class="{{ $in }} bg-gray-100 dark:bg-white/10">
                         </div>
                         <div>
                             <label class="{{ $lb }}">Category ID</label>
@@ -155,6 +151,10 @@
                                 <option value="A">Active</option>
                                 <option value="I">Inactive</option>
                             </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="{{ $lb }}">Sub Category <span class="font-normal text-gray-400">(one per line)</span></label>
+                            <textarea name="sub_categories" id="edit_sub_categories" rows="6" class="{{ $in }}"></textarea>
                         </div>
                     </div>
 

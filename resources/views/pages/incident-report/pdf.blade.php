@@ -71,7 +71,7 @@
 <table class="info">
     <tr>
         <td><div class="lb">Hari / Tanggal Kejadian</div><div class="vl">{{ $day }}</div></td>
-        <td><div class="lb">Jenis Kejadian</div><div class="vl">{{ $categoryName ?: '-' }}</div></td>
+        <td><div class="lb">Jenis Kejadian</div><div class="vl">{{ $categoryName ?: '-' }}{{ $subCategoryName ? ' - '.$subCategoryName : '' }}</div></td>
     </tr>
     <tr>
         <td><div class="lb">Jam Pelaporan Kejadian</div><div class="vl">{{ $day }}{{ $reportTime ? ' · '.$reportTime : '' }}</div></td>

@@ -55,3 +55,6 @@ ALTER TABLE tr_incident_report ADD COLUMN IF NOT EXISTS site_id VARCHAR(50);
 
 -- 2026-12-23: Berita Acara number, issued when the report is fully approved: {site}IR - nn / MM / YY, nn runs per site per month.
 ALTER TABLE tr_incident_report ADD COLUMN IF NOT EXISTS report_no VARCHAR(40);
+
+-- 2026-12-29: Sub Category of Jenis Kejadian = ms_category.categoryid, type 'Incident_subreport' (pgsql2).
+ALTER TABLE tr_incident_report ADD COLUMN IF NOT EXISTS sub_category_id VARCHAR(30);

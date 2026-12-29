@@ -301,29 +301,29 @@
                 </section>
 
                 {{-- Building Access / Equipment: counted Baik and Rusak --}}
-                <div x-show="active === 'sec-access' || active === 'sec-equipment'" class="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
+                <div x-show="active === 'sec-access' || active === 'sec-equipment'" class="grid grid-cols-1 gap-3">
                 <template x-for="blk in blocksFor(active)" :key="blk.key">
-                    <section :class="blk.key === 'ACCESS' || blk.key === 'EQUIPMENT' ? 'xl:col-span-2' : ''" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+                    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                         <header class="flex items-center gap-3 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-300"><i class="fa-solid" :class="blk.key === 'ACCESS' ? 'fa-door-open' : 'fa-toolbox'"></i></span><h2 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="blk.title"></h2>
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-300"><i class="fa-solid" :class="blk.key === 'ACCESS' ? 'fa-door-open' : 'fa-toolbox'"></i></span><h2 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="blk.title"></h2><span x-show="(blk.key === 'EQ_IN' || blk.key === 'EQ_OUT') && d.items[blk.key].length" class="order-last truncate text-sm text-gray-500 dark:text-gray-400">Vendor <b class="ml-1 font-semibold text-gray-800 dark:text-gray-100" x-text="(d.vendor && d.vendor[blk.key]) || '-'"></b></span>
                             <span class="dd-chip dd-chip-ok ml-auto" x-text="'Baik ' + sumOf(d.items[blk.key], 'ok') + ' · Rusak ' + sumOf(d.items[blk.key], 'notok')"></span>
                         </header>
                         <p x-show="!d.items[blk.key].length" class="px-5 py-4 text-sm text-gray-400">Nothing set up.</p>
                         <div class="overflow-x-auto" x-show="d.items[blk.key].length">
                             <table class="dd-table dd-grid w-full min-w-[30rem]">
-                                <thead><tr><th class="dd-l">Nama Perlengkapan</th><th>Baik</th><th>Rusak</th><th>Total QTY</th><th class="dd-l">Note</th></tr></thead>
+                                <thead><tr><th class="dd-l">Item</th><th>Total QTY</th><th>Baik</th><th>Rusak</th><th class="dd-l">Note</th></tr></thead>
                                 <tbody>
                                     <template x-for="i in d.items[blk.key]" :key="i.id">
                                         <tr>
                                             <td class="font-medium text-gray-700 dark:text-gray-200" x-text="i.name"></td>
+                                            <td class="dd-num tabular-nums" x-text="num(i.ok) + num(i.notok)"></td>
                                             <td class="dd-num tabular-nums" x-text="show(i.ok)"></td>
                                             <td class="dd-num tabular-nums" :class="num(i.notok) > 0 ? 'font-semibold text-red-600' : ''" x-text="show(i.notok)"></td>
-                                            <td class="dd-num tabular-nums" x-text="num(i.ok) + num(i.notok)"></td>
                                             <td class="text-gray-600 dark:text-gray-300" x-text="i.remark || '-'"></td>
                                         </tr>
                                     </template>
                                 </tbody>
-                                <tfoot><tr><td>Total</td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'notok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok') + sumOf(d.items[blk.key], 'notok')"></td><td></td></tr></tfoot>
+                                <tfoot><tr><td>Total</td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok') + sumOf(d.items[blk.key], 'notok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'notok')"></td><td></td></tr></tfoot>
                             </table>
                         </div>
                     </section>
@@ -337,26 +337,29 @@
                             <header class="flex items-center gap-3 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
                                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-xs font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300" x-text="['A', 'B', 'C'][di]"></span>
                                 <h2 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="def.label"></h2>
-                                <span class="dd-chip dd-chip-ok ml-auto" x-text="filledLines(def.key) + ' filled'"></span>
+                                <span class="dd-chip dd-chip-ok ml-auto" x-text="(filledLines(def.key) + linked(def).length) + ' filled'"></span>
                             </header>
-                            <p x-show="!rowsOf(def).length" class="px-5 py-4 text-sm text-gray-400">Nothing was entered.</p>
-                            <div class="overflow-x-auto" x-show="rowsOf(def).length">
+                            <p x-show="!rowsOf(def).length && !linked(def).length" class="px-5 py-4 text-sm text-gray-400">Nothing was entered.</p>
+                            <div class="overflow-x-auto" x-show="rowsOf(def).length || linked(def).length">
                                 <table class="dd-table dd-grid w-full min-w-[40rem]">
-                                    <colgroup><col style="width: 3rem"><col x-show="def.fixed || def.category" style="width: 11rem"><col><col style="width: 15rem"><col x-show="!def.fixed" style="width: 20rem"><col x-show="!def.fixed" style="width: 3rem"></colgroup>
+                                    <colgroup><col style="width: 3rem"><col x-show="def.fixed || def.category" style="width: 11rem"><col x-show="def.category" style="width: 13rem"><col><col style="width: 15rem"><col x-show="!def.fixed" style="width: 20rem"><col x-show="!def.fixed" style="width: 3rem"></colgroup>
                                     <thead>
                                         <tr>
                                             <th class="w-12">No</th>
                                             <th class="dd-l" x-show="def.fixed || def.category" x-text="def.fixed ? 'Item' : 'Category'"></th>
+                                            <th class="dd-l" x-show="def.category">Sub Category</th>
                                             <th class="dd-l" x-text="def.fixed ? 'Activity' : 'Deskripsi'"></th>
                                             <th x-text="def.fixed ? 'Attachment' : 'Foto'"></th>
                                             <th class="dd-l" x-show="!def.fixed">Note</th>
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        <template x-for="(x, xi) in linked(def)" :key="x.doc_no"><tr class="align-middle"><td class="dd-num" x-text="xi + 1"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.label"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.sub_label || '-'"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.description || '-'"></td><td class="text-center text-gray-400">-</td><td class="dd-l"><a :href="x.url" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"><i class="fa-solid fa-link"></i><span x-text="x.doc_no"></span></a><div class="text-xs text-gray-400">From Incident Report</div></td></tr></template>
                                         <template x-for="(r, ri) in rowsOf(def)" :key="ri">
                                             <tr class="align-middle">
-                                                <td class="dd-num" x-text="ri + 1"></td>
+                                                <td class="dd-num" x-text="linked(def).length + ri + 1"></td>
                                                 <td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-show="def.fixed || def.category" x-text="r.label || '-'"></td>
+                                                <td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-show="def.category" x-text="r.sub_label || '-'"></td>
                                                 <td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="r.description || '-'"></td>
                                                 <td>
                                                     <div class="flex flex-wrap justify-center gap-1.5">
@@ -624,8 +627,9 @@
                 },
                 sumOf(list, k) { return list.reduce((a, i) => a + num(i[k]), 0); },
                 notOkOf(keys) { return keys.reduce((a, k) => a + this.sumOf(this.d.items[k], 'notok'), 0); },
-                rowsOf(def) { return this.d.lines[def.key].filter(r => def.fixed || r.description || r.remark || r.photos.length); },
-                filledLines(key) { return this.d.lines[key].filter(r => r.description || r.remark || r.photos.length).length; },
+                linked(def) { return def.key === 'INCIDENT' ? ((this.d && this.d.incidents) || []) : []; },
+                rowsOf(def) { return this.d.lines[def.key].filter(r => def.fixed || r.sub_label || r.description || r.remark || r.photos.length); },
+                filledLines(key) { return this.d.lines[key].filter(r => r.sub_label || r.description || r.remark || r.photos.length).length; },
             };
         }
     </script>

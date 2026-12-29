@@ -17,11 +17,11 @@ async function showDetail(eid) {
     const victims = [r.victim_human ? 'Manusia: ' + (r.victim_human_descr || '-') : null, r.victim_object ? 'Benda: ' + (r.victim_object_descr || '-') : null].filter(Boolean).join('\n');
 
     $q('#dt_title').innerHTML = `${esc(r.incident_id)} &nbsp;${badge(r.status_pekerjaan)}`;
-    $q('#dt_sub').textContent = [r.type_name, r.category_name, r.incident_place].filter(Boolean).join(' · ') + (r.status === 'P' && !current.actions.can_edit ? ' — editing is locked once an action has been taken.' : '');
+    $q('#dt_sub').textContent = [r.type_name, r.category_name, r.sub_category_name, r.incident_place].filter(Boolean).join(' · ') + (r.status === 'P' && !current.actions.can_edit ? ' — editing is locked once an action has been taken.' : '');
     $q('#dt_left').innerHTML =
         card('Incident Information', `<div class="tir-g3">
             ${dd('Incident Date', r.incident_date)}${dd('Report Time', r.report_time)}${dd('Incident Time', r.incident_time)}
-            ${dd('Site', r.site_name || '-')}${dd('Company', r.cpny_name || r.cpny_id)}${dd('Type Incident', r.type_name)}${dd('Jenis Kejadian', r.category_name)}
+            ${dd('Site', r.site_name || '-')}${dd('Company', r.cpny_name || r.cpny_id)}${dd('Type Incident', r.type_name)}${dd('Jenis Kejadian', r.category_name)}${dd('Sub Category', r.sub_category_name)}
             ${dd('Place', r.incident_place)}${dd('Created By', r.created_by)}${r.report_no ? dd('Berita Acara No', r.report_no) : ''}</div>`) +
         card('Pihak Terkait', `<div class="tir-g3">${dd('Pelaku yang Dicurigai', r.suspect)}${dd('Korban', victims)}${dd('Saksi', r.witness)}</div>`) +
         card('Uraian Kejadian', `<div class="tir-urs">${urb('fa-clock-rotate-left', 'Kronologis Kejadian', r.chronology, 'blue', true)}${urb('fa-search', 'Analisa Sementara', r.preliminary_analysis, 'violet', true)}${urb('fa-shield-alt', 'Rekomendasi dari sisi keamanan', r.disposition, 'amber', true)}${urb('fa-tasks', 'Langkah-langkah Penyelesaian', r.action_taken, 'green')}${urb('fa-forward', 'Tindakan Lanjutan Pasca Kejadian', r.follow_up_action, 'sky')}${r.cancel_reason ? urb('fa-ban', 'Cancel Reason', r.cancel_reason, 'red') : ''}</div>`);

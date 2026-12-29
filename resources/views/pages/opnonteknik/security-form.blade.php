@@ -173,32 +173,39 @@
                     </section>
 
                     {{-- 2-3. Building Access / Equipment: every row is counted Baik and Rusak --}}
-                    <div x-show="step === 1 || step === 2" class="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
+                    <div x-show="step === 1 || step === 2" class="grid grid-cols-1 gap-3">
                         <template x-for="blk in blocksFor(step)" :key="blk.key">
-                            <section :class="blk.key === 'ACCESS' || blk.key === 'EQUIPMENT' ? 'xl:col-span-2' : ''" class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
+                            <section class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a]">
                                 <header class="flex items-center gap-3 border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
                                     <span class="dd-mark" :class="prog(blk.key).ok ? 'dd-mark-ok' : 'dd-mark-todo'" x-text="prog(blk.key).ok ? '✓' : '…'"></span>
                                     <h2 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="blk.title"></h2>
                                     <span class="hidden truncate text-xs text-gray-400 md:inline" x-text="blk.hint"></span>
+                                    <div x-show="hasVendor(blk.key)" class="order-last flex shrink-0 items-center gap-2">
+                                        <label class="text-sm font-semibold text-gray-500 dark:text-gray-400">Vendor</label>
+                                        <select x-model="d.vendor[blk.key]" @change="dirty = true" class="dd-in dd-wide w-64!" :class="vendorMissing(blk.key) && tried[step] ? 'dd-bad' : ''" :title="vendorOptions(blk.key).length ? 'Vendor' : 'Add vendors in Master Setup > Vendor'">
+                                            <option value="" x-text="vendorOptions(blk.key).length ? '- Vendor -' : '- Add in Master Setup -'"></option>
+                                            <template x-for="v in vendorOptions(blk.key)" :key="v"><option :value="v" x-text="v" :selected="v === d.vendor[blk.key]"></option></template>
+                                        </select>
+                                    </div>
                                     <span class="dd-chip ml-auto" :class="prog(blk.key).ok ? 'dd-chip-ok' : 'dd-chip-todo'" x-text="prog(blk.key).text"></span>
                                 </header>
                                 <p x-show="!d.items[blk.key].length" class="px-5 py-4 text-sm text-gray-400">Nothing set up for this company in Master Setup (Item).</p>
                                 <div class="overflow-x-auto" x-show="d.items[blk.key].length">
                                     <table class="dd-table dd-grid w-full min-w-[30rem]">
-                                        <colgroup><col><col style="width: 8rem"><col style="width: 8rem"><col style="width: 6rem"><col style="width: 13rem"></colgroup>
-                                        <thead><tr><th class="dd-l">Nama Perlengkapan</th><th>Baik</th><th>Rusak</th><th>Total QTY</th><th class="dd-l">Note</th></tr></thead>
+                                        <colgroup><col><col style="width: 6rem"><col style="width: 8rem"><col style="width: 8rem"><col style="width: 13rem"></colgroup>
+                                        <thead><tr><th class="dd-l">Item</th><th>Total QTY</th><th>Baik</th><th>Rusak</th><th class="dd-l">Note</th></tr></thead>
                                         <tbody>
                                             <template x-for="i in d.items[blk.key]" :key="i.id">
                                                 <tr>
                                                     <td class="font-medium text-gray-700 dark:text-gray-200" x-text="i.name"></td>
+                                                    <td><span class="dd-total" :class="rowTotal(i) ? '' : 'dd-zero'" x-text="rowTotal(i)"></span></td>
                                                     <td><input type="number" min="0" step="any" placeholder="-" class="dd-in" :class="miss(step, i.ok) ? 'dd-bad' : ''" x-model.number="i.ok" @input="dirty = true"></td>
                                                     <td><input type="number" min="0" step="any" placeholder="-" class="dd-in" :class="miss(step, i.notok) ? 'dd-bad' : ''" x-model.number="i.notok" @input="dirty = true"></td>
-                                                    <td><span class="dd-total" :class="rowTotal(i) ? '' : 'dd-zero'" x-text="rowTotal(i)"></span></td>
                                                     <td class="dd-l"><input type="text" maxlength="500" placeholder="Note" class="dd-in dd-wide" x-model="i.remark" @input="dirty = true"></td>
                                                 </tr>
                                             </template>
                                         </tbody>
-                                        <tfoot><tr><td>Total</td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'notok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok') + sumOf(d.items[blk.key], 'notok')"></td><td></td></tr></tfoot>
+                                        <tfoot><tr><td>Total</td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok') + sumOf(d.items[blk.key], 'notok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'ok')"></td><td class="dd-num" x-text="sumOf(d.items[blk.key], 'notok')"></td><td></td></tr></tfoot>
                                     </table>
                                 </div>
                             </section>
@@ -213,16 +220,17 @@
                                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300" x-text="['A', 'B', 'C'][di]"></span>
                                     <h2 class="text-base font-bold text-gray-800 dark:text-gray-100" x-text="def.label"></h2>
                                     <span class="hidden truncate text-xs text-gray-400 md:inline" x-text="def.key === 'GLITCH' ? 'e.g. Pelanggaran petugas Outsource / Inhouse' : (def.category ? 'Pick the category (Master Setup > Category), then describe what happened' : 'One row per shift')"></span>
-                                    <span class="dd-chip dd-chip-ok ml-auto" x-text="filledLines(def.key) + ' filled'"></span>
+                                    <span class="dd-chip dd-chip-ok ml-auto" x-text="(filledLines(def.key) + linked(def).length) + ' filled'"></span>
                                 </header>
                                 <div class="overflow-x-auto">
-                                    <table class="dd-table dd-grid w-full min-w-[48rem]">
-                                        <colgroup><col style="width: 3rem"><col x-show="def.fixed || def.category" style="width: 11rem"><col><col style="width: 15rem"><col x-show="!def.fixed" style="width: 20rem"><col x-show="!def.fixed" style="width: 3rem"></colgroup>
+                                    <table class="dd-table dd-grid w-full min-w-[48rem]" :style="def.category ? { minWidth: '80rem' } : {}">
+                                        <colgroup><col style="width: 3rem"><col x-show="def.fixed || def.category" :style="{ width: def.category ? '18rem' : '11rem' }"><col x-show="def.category" style="width: 18rem"><col><col style="width: 15rem"><col x-show="!def.fixed" style="width: 20rem"><col x-show="!def.fixed" style="width: 3rem"></colgroup>
                                         <thead>
                                             <tr>
                                                 <th class="w-12">No</th>
                                                 <th class="dd-l" x-show="def.fixed">Item</th>
                                                 <th class="dd-l" x-show="def.category">Category</th>
+                                                <th class="dd-l" x-show="def.category">Sub Category</th>
                                                 <th class="dd-l" x-text="def.fixed ? 'Activity' : 'Deskripsi'"></th>
                                                 <th x-text="def.fixed ? 'Attachment' : 'Foto'"></th>
                                                 <th class="dd-l" x-show="!def.fixed">Note</th>
@@ -230,11 +238,13 @@
                                             </tr>
                                         </thead>
                                         <tbody>
+                                            <template x-for="(x, xi) in linked(def)" :key="x.doc_no"><tr class="align-middle"><td class="dd-num" x-text="xi + 1"></td><td class="dd-l font-medium" x-text="x.label"></td><td class="dd-l" x-text="x.sub_label || '-'"></td><td class="dd-l whitespace-pre-line" x-text="x.description || '-'"></td><td class="text-center text-gray-400">-</td><td class="dd-l"><a :href="x.url" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"><i class="fa-solid fa-link"></i><span x-text="x.doc_no"></span></a><div class="text-xs text-gray-400">From Incident Report</div></td><td></td></tr></template>
                                             <template x-for="(r, ri) in d.lines[def.key]" :key="r._k">
                                                 <tr class="align-middle">
-                                                    <td class="dd-num" x-text="ri + 1"></td>
+                                                    <td class="dd-num" x-text="linked(def).length + ri + 1"></td>
                                                     <td class="dd-l" x-show="def.fixed"><div class="font-medium text-gray-700 dark:text-gray-200" x-text="r.label"></div></td>
-                                                    <td class="dd-l" x-show="def.category"><select x-model="r.label" @change="dirty = true" class="dd-in dd-wide"><option value="">- Category -</option><template x-for="c in catOptions(r.label)" :key="c"><option :value="c" x-text="c"></option></template></select></td>
+                                                    <td class="dd-l" x-show="def.category"><select x-model="r.label" @change="r.sub_label = ''; dirty = true" class="dd-in dd-wide" style="min-width: 17rem"><option value="">- Category -</option><template x-for="c in catOptions(r.label)" :key="c"><option :value="c" :selected="c === r.label" x-text="c"></option></template></select></td>
+                                                    <td class="dd-l" x-show="def.category"><select x-model="r.sub_label" @change="dirty = true" :disabled="!subOptions(r).length" class="dd-in dd-wide" style="min-width: 17rem"><option value="">- Sub Category -</option><template x-for="c in subOptions(r)" :key="c"><option :value="c" :selected="c === r.sub_label" x-text="c"></option></template></select></td>
                                                     <td class="dd-l"><textarea rows="2" maxlength="5000" :placeholder="def.fixed ? 'What was done / discussed' : (def.key === 'GLITCH' ? 'e.g. Pelanggaran petugas Outsource / Inhouse' : 'Deskripsi')" class="dd-in dd-wide dd-area" x-model="r.description" @input="dirty = true"></textarea></td>
                                                     <td>
                                                         <div class="flex flex-wrap items-center justify-center gap-1.5">
@@ -305,13 +315,13 @@
                         <summary class="flex cursor-pointer select-none list-none items-center gap-3 bg-gray-50/70 px-4 py-2.5 hover:bg-gray-50 dark:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
                             <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs text-gray-500 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"><i class="fa-solid" :class="blk.key === 'ACCESS' ? 'fa-door-open' : 'fa-toolbox'"></i></span>
                             <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100" x-text="blk.title"></h3>
-                            <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="d.items[blk.key].length + ' items · Baik ' + sumOf(d.items[blk.key], 'ok') + ' · Rusak ' + sumOf(d.items[blk.key], 'notok')"></span>
+                            <span class="truncate text-xs tabular-nums text-gray-500 dark:text-gray-400" x-text="(d.vendor[blk.key] ? d.vendor[blk.key] + ' · ' : '') + d.items[blk.key].length + ' items · Baik ' + sumOf(d.items[blk.key], 'ok') + ' · Rusak ' + sumOf(d.items[blk.key], 'notok')"></span>
                             <button type="button" @click.stop.prevent="goStep(blk.key === 'ACCESS' ? 1 : 2)" x-show="!frozen" class="ml-auto text-xs font-semibold text-blue-600 hover:underline">Edit</button>
                             <i class="fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform group-open:rotate-180" :class="readonly ? 'ml-auto' : ''"></i>
                         </summary>
                         <div class="space-y-3 border-t border-gray-100 p-3 dark:border-white/[0.06]">
-                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th class="dd-l">Nama Perlengkapan</th><th class="dd-num">Baik</th><th class="dd-num">Rusak</th><th class="dd-l">Note</th></tr></thead>
-                        <tbody><template x-for="i in d.items[blk.key]" :key="i.id"><tr><td x-text="i.name"></td><td class="dd-num tabular-nums" x-text="show(i.ok)"></td><td class="dd-num tabular-nums" x-text="show(i.notok)"></td><td class="dd-l text-gray-600" x-text="i.remark || '-'"></td></tr></template></tbody></table>
+                        <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th class="dd-l">Item</th><th class="dd-num">Total QTY</th><th class="dd-num">Baik</th><th class="dd-num">Rusak</th><th class="dd-l">Note</th></tr></thead>
+                        <tbody><template x-for="i in d.items[blk.key]" :key="i.id"><tr><td x-text="i.name"></td><td class="dd-num tabular-nums" x-text="rowTotal(i)"></td><td class="dd-num tabular-nums" x-text="show(i.ok)"></td><td class="dd-num tabular-nums" x-text="show(i.notok)"></td><td class="dd-l text-gray-600" x-text="i.remark || '-'"></td></tr></template></tbody></table>
                         </div>
                     </details>
                     </template>
@@ -327,8 +337,8 @@
                         <p x-show="!d.line_defs.some(x => filledLines(x.key))" class="text-sm text-gray-400">No row was filled.</p>
                         <template x-for="(def, di) in d.line_defs" :key="def.key"><div x-show="filledLines(def.key)">
                             <div class="mb-1 text-xs font-semibold text-gray-500" x-text="['A', 'B', 'C'][di] + '. ' + def.label"></div>
-                            <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th class="w-12">No</th><th class="dd-l" x-show="def.fixed || def.category" x-text="def.fixed ? 'Item' : 'Category'"></th><th class="dd-l" x-text="def.fixed ? 'Activity' : 'Deskripsi'"></th><th class="dd-l" x-show="!def.fixed">Note</th><th class="dd-l">Photos</th></tr></thead>
-                            <tbody><template x-for="(r, ri) in d.lines[def.key].filter(x => (x.description || '').trim() || (x.remark || '').trim() || x.photos.length)" :key="r._k"><tr class="align-middle"><td class="dd-num" x-text="ri + 1"></td><td class="dd-l" x-show="def.fixed || def.category" x-text="r.label || '-'"></td><td class="dd-l whitespace-pre-line" x-text="r.description || '-'"></td><td class="dd-l whitespace-pre-line text-gray-600" x-show="!def.fixed" x-text="r.remark || '-'"></td><td class="dd-l"><div class="flex flex-wrap gap-1"><template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" class="h-10 w-10 rounded border border-gray-200 object-cover"><span x-show="!isImg(p)" class="inline-flex h-10 max-w-[8rem] items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template><span x-show="!r.photos.length" class="text-gray-400">-</span></div></td></tr></template></tbody></table></div></template>
+                            <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th class="w-12">No</th><th class="dd-l" x-show="def.fixed || def.category" x-text="def.fixed ? 'Item' : 'Category'"></th><th class="dd-l" x-show="def.category">Sub Category</th><th class="dd-l" x-text="def.fixed ? 'Activity' : 'Deskripsi'"></th><th class="dd-l" x-show="!def.fixed">Note</th><th class="dd-l">Photos</th></tr></thead>
+                            <tbody><template x-for="(x, xi) in linked(def)" :key="x.doc_no"><tr class="align-middle"><td class="dd-num" x-text="xi + 1"></td><td class="dd-l" x-text="x.label"></td><td class="dd-l" x-text="x.sub_label || '-'"></td><td class="dd-l whitespace-pre-line" x-text="x.description || '-'"></td><td class="dd-l"><a :href="x.url" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"><i class="fa-solid fa-link"></i><span x-text="x.doc_no"></span></a></td><td class="dd-l text-gray-400">-</td></tr></template><template x-for="(r, ri) in d.lines[def.key].filter(x => x.sub_label || (x.description || '').trim() || (x.remark || '').trim() || x.photos.length)" :key="r._k"><tr class="align-middle"><td class="dd-num" x-text="linked(def).length + ri + 1"></td><td class="dd-l" x-show="def.fixed || def.category" x-text="r.label || '-'"></td><td class="dd-l" x-show="def.category" x-text="r.sub_label || '-'"></td><td class="dd-l whitespace-pre-line" x-text="r.description || '-'"></td><td class="dd-l whitespace-pre-line text-gray-600" x-show="!def.fixed" x-text="r.remark || '-'"></td><td class="dd-l"><div class="flex flex-wrap gap-1"><template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" class="h-10 w-10 rounded border border-gray-200 object-cover"><span x-show="!isImg(p)" class="inline-flex h-10 max-w-[8rem] items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template><span x-show="!r.photos.length" class="text-gray-400">-</span></div></td></tr></template></tbody></table></div></template>
                         </div>
                     </details>
                 </div>
@@ -463,8 +473,8 @@
                     j.line_defs.forEach(def => {
                         const rows = j.lines[def.key];
                         if (!def.fixed && !rows.length) {
-                            if (def.start && def.start.length) def.start.forEach(c => rows.push({ label: c, description: '', remark: '', photos: [] }));
-                            else rows.push({ label: '', description: '', remark: '', photos: [] });
+                            if (def.start && def.start.length) def.start.forEach(c => rows.push({ label: c, sub_label: '', description: '', remark: '', photos: [] }));
+                            else rows.push({ label: '', sub_label: '', description: '', remark: '', photos: [] });
                         }
                         rows.forEach(r => { r._k = ++seq; r._up = false; });
                     });
@@ -474,6 +484,8 @@
                 },
 
                 catOptions(cur) { const l = (this.d && this.d.categories) || []; return cur && !l.includes(cur) ? [...l, cur] : l; },
+                linked(def) { return def.key === 'INCIDENT' ? ((this.d && this.d.incidents) || []) : []; },
+                subOptions(r) { const l = (this.d && this.d.sub_categories && this.d.sub_categories[r.label]) || []; return r.sub_label && !l.includes(r.sub_label) ? [...l, r.sub_label] : l; },
                 isImg(p) { return /\.(jpe?g|png|webp|gif)$/i.test(String((p && (p.name || p.path)) || "")); },
                 show(v) { return blank(v) ? '-' : v; },
                 /* ---------- man power ---------- */
@@ -503,12 +515,15 @@
                     return keys.map(k => ({ key: k, title: t[k] || k, hint: k === 'ACCESS' ? 'How many of each access are Baik / Rusak' : '' }));
                 },
                 rowTotal(i) { return num(i.ok) + num(i.notok); },
+                hasVendor(k) { return (k === 'EQ_IN' || k === 'EQ_OUT') && this.d.items[k].length > 0; },
+                vendorOptions(k) { const l = (this.d.vendors || {})[k] || [], cur = this.d.vendor[k]; return cur && !l.includes(cur) ? [...l, cur] : l; },
+                vendorMissing(k) { return this.hasVendor(k) && ((this.d.vendors || {})[k] || []).length > 0 && !this.d.vendor[k]; },
                 sumOf(list, k) { return list.reduce((a, i) => a + num(i[k]), 0); },
                 notOkTotal() { return this.d ? SECS.reduce((a, k) => a + this.sumOf(this.d.items[k], 'notok'), 0) : 0; },
                 /* ---------- A-C rows ---------- */
-                filledLines(key) { return this.d.lines[key].filter(r => (r.description || '').trim() || (r.remark || '').trim() || r.photos.length).length; },
+                filledLines(key) { return this.d.lines[key].filter(r => r.sub_label || (r.description || '').trim() || (r.remark || '').trim() || r.photos.length).length; },
                 photoCount() { return this.d ? this.d.line_defs.reduce((a, x) => a + this.d.lines[x.key].reduce((b, r) => b + r.photos.length, 0), 0) : 0; },
-                addLine(key) { this.d.lines[key].push({ label: '', description: '', remark: '', photos: [], _k: ++seq, _up: false }); this.dirty = true; },
+                addLine(key) { this.d.lines[key].push({ label: '', sub_label: '', description: '', remark: '', photos: [], _k: ++seq, _up: false }); this.dirty = true; },
                 removeLine(key, i) { this.d.lines[key].splice(i, 1); this.dirty = true; },
                 async addPhoto(row, ev) {
                     const files = [...ev.target.files];
@@ -537,7 +552,7 @@
                     if (k === 'manpower') { const m = this.stepMissing(0); return { ok: m === 0, text: m ? m + ' empty' : d.manpower.map(g => g.emp_type + ' ' + this.sumList(this.allPos(g))).join(' · ') }; }
                     const list = d.items[k] || [];
                     if (!list.length) return { ok: false, text: 'not set up' };
-                    const m = list.reduce((a, i) => a + (blank(i.ok) ? 1 : 0) + (blank(i.notok) ? 1 : 0), 0);
+                    const m = list.reduce((a, i) => a + (blank(i.ok) ? 1 : 0) + (blank(i.notok) ? 1 : 0), 0) + (this.vendorMissing(k) ? 1 : 0);
                     return { ok: m === 0, text: m ? m + ' empty' : list.length + ' items' };
                 },
                 saveStateTitle() {
@@ -577,10 +592,10 @@
                         g.shifts.forEach(s => { if (blank(p.values[s.id])) n++; });
                         if (g.emp_type === 'Outsource' && blank(p.existing)) n++;       // Contract is needed for the Diff
                     })));
-                    else this.stepKeys(i).forEach(k => d.items[k].forEach(it => { if (blank(it.ok)) n++; if (blank(it.notok)) n++; }));
+                    else this.stepKeys(i).forEach(k => { if (this.vendorMissing(k)) n++; d.items[k].forEach(it => { if (blank(it.ok)) n++; if (blank(it.notok)) n++; }); });
                     return n;
                 },
-                zeroFillable(i) { return this.stepMissing(i); },
+                zeroFillable(i) { return this.stepMissing(i) - this.stepKeys(i).filter(k => this.d && this.vendorMissing(k)).length; },
                 fillZeros(i) {
                     const d = this.d;
                     if (!d) return;
@@ -637,7 +652,7 @@
                     if (this.d.line_defs.some(x => this.d.lines[x.key].some(r => r._up))) { this.saveFailed('A photo is still uploading. Wait a moment and save again.'); return; }
                     this.saving = true; this.errors = '';
                     const d = this.d, body = { action, base_version: (d.report && d.report.version) || '', cpny_id: this.cpny, department_id: this.dept, created_department: this.createdDept, report_date: this.date, is_new: !this.reportId,
-                        manpower: [], notes: [], items: [], lines: [] };
+                        manpower: [], notes: [], items: [], vendor: d.vendor, lines: [] };
                     d.manpower.forEach(g => g.groups.forEach(grp => grp.positions.forEach(p => {
                         g.shifts.forEach(s => { if (!blank(p.values[s.id])) body.manpower.push({ position_id: p.id, shift_id: s.id, qty: p.values[s.id] }); });
                         if ((p.remark || '').trim() !== '' || !blank(p.existing)) body.notes.push({ position_id: p.id, remark: p.remark || '', existing: blank(p.existing) ? '' : p.existing });
@@ -646,7 +661,7 @@
                         if (!blank(i.ok) || !blank(i.notok) || (i.remark || '').trim() !== '')
                             body.items.push({ item_id: i.id, ok: i.ok, notok: i.notok, remark: i.remark || '' });
                     }));
-                    d.line_defs.forEach(def => d.lines[def.key].forEach(r => body.lines.push({ section: def.key, label: r.label || '', description: r.description || '', remark: r.remark || '', photos: r.photos.map(p => ({ path: p.path, name: p.name })) })));
+                    d.line_defs.forEach(def => d.lines[def.key].forEach(r => body.lines.push({ section: def.key, label: r.label || '', sub_label: r.sub_label || '', description: r.description || '', remark: r.remark || '', photos: r.photos.map(p => ({ path: p.path, name: p.name })) })));
 
                     let res;
                     try { res = await fetch(cfg.urlSave, { method: 'POST', headers, body: JSON.stringify(body) }); }

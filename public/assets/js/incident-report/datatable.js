@@ -16,7 +16,7 @@ const table = $('#tirTable').DataTable({
         { data: 'incident_id', className: 'px-4 py-3 whitespace-nowrap align-middle', render: (v, t, r) => `<a href="#" class="tir-open ${listCls.doc}" data-eid="${esc(r.eid)}" title="Open">${listDocText(esc(v), false)}</a>` },
         { data: 'incident_date', searchable: false, className: 'px-4 py-3 whitespace-nowrap align-middle', render: (v, t, r) => esc(r.incident_date_fmt) },
         { data: 'type_name', orderable: false, searchable: false, className: 'px-4 py-3 align-middle', render: esc },
-        { data: 'category_name', orderable: false, searchable: false, className: 'px-4 py-3 align-middle', render: esc },
+        { data: 'category_name', orderable: false, searchable: false, className: 'px-4 py-3 align-middle', render: (v, t, r) => esc(v) + (r.sub_category_name ? `<div class="text-xs text-slate-500">${esc(r.sub_category_name)}</div>` : '') },
         { data: 'incident_place', className: 'px-4 py-3 align-middle', render: esc },
         { data: 'victim', orderable: false, searchable: false, className: 'px-4 py-3 align-middle', render: esc },
         { data: 'site_name', name: 'site_id', className: 'px-4 py-3 align-middle', orderable: false, render: esc },
