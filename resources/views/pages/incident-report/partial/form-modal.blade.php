@@ -53,7 +53,11 @@
                                 <label class="{{ $fl }}">Jenis Kejadian</label>
                                 <select name="category_id" id="fm_cat" class="{{ $inp }}" required></select>
                             </div>
-                            <div class="md:col-span-3">
+                            <div>
+                                <label class="{{ $fl }}">Sub Category</label>
+                                <select name="sub_category_id" id="fm_sub" class="{{ $inp }}" disabled></select>
+                            </div>
+                            <div class="md:col-span-2">
                                 <label class="{{ $fl }}">Incident Place</label>
                                 <div class="relative">
                                     <i class="fa-solid fa-location-dot pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -76,10 +80,6 @@
                                 <div>
                                     <label class="{{ $fl }}">Analisa Sementara</label>
                                     <textarea name="preliminary_analysis" rows="3" class="{{ $area }} tir-grow"></textarea>
-                                </div>
-                                <div>
-                                    <label class="{{ $fl }}">Rekomendasi dari sisi keamanan</label>
-                                    <textarea name="disposition" rows="3" class="{{ $area }} tir-grow"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -126,7 +126,7 @@
                                     <label id="fm_drop" class="tir-drop tir-drop-fill">
                                         <i class="fa-solid fa-cloud-arrow-up"></i>
                                         <b>Click to choose files</b> <span>or drag them here</span>
-                                        <small>Photo, video, PDF, Word, Excel - max 50 MB each</small>
+                                        <small>Photo, video, PDF, Word, Excel - max 5 MB each</small>
                                         <input type="file" id="fm_files" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" class="hidden">
                                     </label>
                                     <div id="fm_existing" class="mt-3 space-y-3"></div>

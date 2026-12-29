@@ -37,12 +37,36 @@ let options = null;
 function fillCategories(keep) {
     const sel = $q('#fm_cat'); if (!sel || !options) return;
     const dept = $q('#fm_type').value;
-    const rows = options.categories.filter(c => !c.groups || !dept || c.groups === dept || c.categoryid === keep);
+    const rows = options.categories.filter(c => !c.groups || c.groups === dept || c.categoryid === keep);
     const cur = keep ?? sel.value;
     sel.innerHTML = '<option value="">Select Jenis Kejadian</option>' + rows.map(c => `<option value="${esc(c.categoryid)}">${esc(c.category_name)}</option>`).join('');
     sel.value = rows.some(c => c.categoryid === cur) ? cur : '';
     $(sel).trigger('change.select2');
+    fillSubCategories();
 }
+// Type Incident on the form: only the user's own departments (plus the one an edited report already has).
+function fillTypes(keep) {
+    const sel = $q('#fm_type'); if (!sel || !options) return;
+    const rows = options.types.filter(t => options.my_types.includes(t.department_opr_id) || t.department_opr_id === keep);
+    const ph = rows.length ? 'Select Type' : 'No Type Incident for your department';
+    sel.innerHTML = `<option value="">${ph}</option>` + rows.map(t => `<option value="${esc(t.department_opr_id)}">${esc(t.department_name)}</option>`).join('');
+    sel.value = keep || (rows.length === 1 ? rows[0].department_opr_id : '');
+    $(sel).trigger('change.select2');
+}
+// Sub Category follows Jenis Kejadian; required only when that category has any.
+function fillSubCategories(keep) {
+    const sel = $q('#fm_sub'); if (!sel || !options) return;
+    const cat = $q('#fm_cat').value;
+    const cur = keep ?? sel.value;
+    const rows = options.subcategories.filter(s => cat && s.groups === cat && (s.status === 'A' || s.categoryid === keep));
+    const ph = !cat || rows.length ? 'Select Sub Category' : 'No sub category';
+    sel.innerHTML = `<option value="">${ph}</option>` + rows.map(s => `<option value="${esc(s.categoryid)}">${esc(s.category_name)}</option>`).join('');
+    sel.value = rows.some(s => s.categoryid === cur) ? cur : '';
+    sel.disabled = !rows.length;
+    sel.required = !!rows.length;
+    $(sel).trigger('change.select2');
+}
+$(document).on('change', '#fm_cat', () => fillSubCategories());
 // Select2 fires jQuery events, so listen with jQuery.
 $(document).on('change', '#fm_type', () => fillCategories());
 
@@ -54,7 +78,7 @@ async function loadOptions() {
         $(sel).trigger('change.select2');
     };
     fill($q('#fm_site'), options.sites, 'siteid', 'site_name', 'Select Site');
-    fill($q('#fm_type'), options.types, 'department_opr_id', 'department_name', 'Select Type');
+    fillTypes();
     fillCategories();
     fill($q('#f_dept'), options.types, 'department_opr_id', 'department_name', 'All Department');
     return options;

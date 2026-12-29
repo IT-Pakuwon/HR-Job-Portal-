@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="max-w-9xl mx-auto w-full p-2" x-data="opntAp({{ Illuminate\Support\Js::from([
-        'companies' => $companies, 'departments' => $departments, 'editDepartments' => $editDepartments, 'today' => $today, 'year' => $year, 'maxDepth' => $maxDepth,
+        'companies' => $companies, 'departments' => $departments, 'editDepartments' => $editDepartments, 'today' => $today, 'year' => $year, 'maxDepth' => $maxDepth, 'maxUploadFiles' => $maxUploadFiles, 'maxUploadBytes' => $maxUploadBytes,
         'urlData' => route('opnonteknik.ap.data'), 'urlStore' => route('opnonteknik.ap.store'), 'urlPics' => route('opnonteknik.ap.pics'), 'urlDate' => url('operation-non-teknik/action-plan/date'), 'urlItem' => url('operation-non-teknik/action-plan/item'),
     ]) }})" x-init="init()">
 
@@ -1039,12 +1039,14 @@
                 },
                 moveTip(e) { return e.name + (e.reschedule_count ? '\nRescheduled ' + e.reschedule_count + '×' + (e.orig_date && e.orig_date !== e.plan_date ? ', first planned ' + fmt(e.orig_date) : '') : ''); },
                 size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; },
-                /** Add files to the form: each one 5 MB at most, 10 per update. */
+                /** Add files to the form: 5 MB each at most, any number as long as the server accepts them in one submit. */
                 pickFiles(e) {
                     this.modal.error = '';
                     for (const file of e.target.files) {
                         if (file.size > 5 * 1024 * 1024) { this.modal.error = '"' + file.name + '" is bigger than 5 MB.'; continue; }
-                        if (this.f.files.length >= 10) { this.modal.error = 'You can attach at most 10 files.'; break; }
+                        if (cfg.maxUploadFiles && this.f.files.length >= cfg.maxUploadFiles) { this.modal.error = 'The server accepts at most ' + cfg.maxUploadFiles + ' files in one submit.'; break; }
+                        // 1 MB is left for the description and the form itself
+                        if (cfg.maxUploadBytes && this.f.files.reduce((n, x) => n + x.size, file.size) > cfg.maxUploadBytes - 1048576) { this.modal.error = 'The server accepts at most ' + this.size(cfg.maxUploadBytes - 1048576) + ' in one submit. "' + file.name + '" was not added.'; break; }
                         this.f.files.push(file);
                     }
                     e.target.value = '';

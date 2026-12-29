@@ -40,6 +40,9 @@ class IncidentReportController extends Controller
     protected const SITE_PREFIX = ['AW' => 'GC'];
 
     /** Fields saved as sanitised rich text. */
+    /** Sub categories are ms_category rows of this type; `groups` holds the parent categoryid. */
+    protected const SUBCATEGORY_TYPE = 'Incident_subreport';
+
     protected const RICH_FIELDS = ['chronology', 'preliminary_analysis', 'disposition', 'action_taken', 'follow_up_action'];
 
     /* ------------------------------------------------------------------ */
@@ -59,6 +62,46 @@ class IncidentReportController extends Controller
     {
         return collect(explode(',', (string) auth()->user()->cpny_id))
             ->map(fn ($c) => trim($c))->filter()->values()->all();
+    }
+
+    /**
+     * Type Incident ids the user may file under: users.department_id (comma separated) mapped through
+     * ms_department.department_opr_id. Admins may use every active one.
+     */
+    protected function userTypeIds(): array
+    {
+        if (auth()->user()->isAdmin()) {
+            return MsDepartmentOpr::where('status', 'A')->pluck('department_opr_id')->all();
+        }
+
+        $iam = collect(explode(',', (string) auth()->user()->department_id))->map(fn ($d) => trim($d))->filter()->values();
+
+        return DB::connection('pgsql2')->table('ms_department')->whereIn('department_id', $iam)->whereNotNull('department_opr_id')
+            ->pluck('department_opr_id')->map(fn ($d) => trim($d))->unique()->values()->all();
+    }
+
+    /** A report may only be filed under the user's own Type Incident; an edited report may keep the one it has. */
+    protected function checkType(Request $request, ?TrIncidentReport $report = null): void
+    {
+        $type = (string) $request->department_opr_id;
+
+        if ($type !== (string) $report?->department_opr_id && ! in_array($type, $this->userTypeIds(), true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['department_opr_id' => 'This Type Incident is not one of your departments.']);
+        }
+    }
+
+    /** Jenis Kejadian must be an active one of the chosen Type Incident (or of none); an edited report may keep its own. */
+    protected function checkCategory(Request $request, ?TrIncidentReport $report = null): void
+    {
+        $kept = $report && $request->category_id === $report->category_id && $request->department_opr_id === $report->department_opr_id;
+
+        $valid = $kept || MsCategory::where('type', self::CATEGORY_TYPE)->where('categoryid', $request->category_id)->where('status', 'A')
+            ->where(fn ($q) => $q->whereNull('groups')->orWhere('groups', '')->orWhere('groups', $request->department_opr_id))
+            ->exists();
+
+        if (! $valid) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['category_id' => 'This Jenis Kejadian does not belong to the chosen Type Incident.']);
+        }
     }
 
     protected function findByHash(string $hash): TrIncidentReport
@@ -265,6 +308,77 @@ class IncidentReportController extends Controller
         $request->merge(['cpny_id' => trim((string) $site->cpny_id)]);
     }
 
+    /** Required when the chosen category has sub categories; a report may keep its own one after it is deactivated. */
+    protected function checkSubCategory(Request $request, ?TrIncidentReport $report = null): void
+    {
+        $subs = MsCategory::where('type', self::SUBCATEGORY_TYPE)->where('groups', $request->category_id)->get(['categoryid', 'status']);
+        $allowed = $subs->filter(fn ($s) => $s->status === 'A' || $s->categoryid === $report?->sub_category_id)->pluck('categoryid');
+        $picked = (string) $request->input('sub_category_id', '');
+
+        $error = match (true) {
+            $picked === '' => $allowed->isNotEmpty() ? 'Sub Category is required.' : null,
+            ! $allowed->contains($picked) => 'This Sub Category does not belong to the chosen Jenis Kejadian.',
+            default => null,
+        };
+
+        if ($error) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['sub_category_id' => $error]);
+        }
+    }
+
+    /** Sub category names by ID (inactive ones included, old reports still show theirs). */
+    protected function subCategoryNames(): \Illuminate\Support\Collection
+    {
+        return MsCategory::where('type', self::SUBCATEGORY_TYPE)->pluck('category_name', 'categoryid');
+    }
+
+    /** Makes the category's sub categories match the textarea of Setup (one name per line). */
+    protected function syncSubCategories(string $categoryid, ?string $text): void
+    {
+        $names = collect(preg_split('/\r\n|\r|\n/', (string) $text))
+            ->map(fn ($n) => mb_substr(trim($n), 0, 100))
+            ->filter()
+            ->unique(fn ($n) => mb_strtolower($n))
+            ->values();
+
+        $user = auth()->user()->username;
+        $existing = MsCategory::where('type', self::SUBCATEGORY_TYPE)->where('groups', $categoryid)->get()
+            ->keyBy(fn ($s) => mb_strtolower($s->category_name));
+
+        $next = (int) MsCategory::withTrashed()->where('type', self::SUBCATEGORY_TYPE)->pluck('categoryid')
+            ->map(fn ($id) => (int) substr($id, 6))->max();
+
+        foreach ($names as $name) {
+            if ($row = $existing->pull(mb_strtolower($name))) {
+                $row->update(['category_name' => $name, 'status' => 'A', 'updated_by' => $user]);
+
+                continue;
+            }
+
+            MsCategory::create([
+                'doctype' => self::DOCTYPE,
+                'categoryid' => 'TIRSUB'.str_pad((string) ++$next, 4, '0', STR_PAD_LEFT),
+                'category_name' => $name,
+                'groups' => $categoryid,
+                'type' => self::SUBCATEGORY_TYPE,
+                'status' => 'A',
+                'created_by' => $user,
+            ]);
+        }
+
+        // Removed lines: keep the row (inactive) when a report uses it, so its name stays readable.
+        foreach ($existing as $row) {
+            if (TrIncidentReport::where('sub_category_id', $row->categoryid)->exists()) {
+                $row->update(['status' => 'I', 'updated_by' => $user]);
+
+                continue;
+            }
+
+            $row->forceFill(['deleted_by' => $user])->save();
+            $row->delete();
+        }
+    }
+
     protected function rules(): array
     {
         return [
@@ -272,6 +386,7 @@ class IncidentReportController extends Controller
             'site_id' => 'required',
             'department_opr_id' => 'required',
             'category_id' => 'required',
+            'sub_category_id' => 'nullable|string|max:30',
             'report_time' => 'nullable|date_format:H:i',
             'incident_time' => 'nullable|date_format:H:i',
             'incident_place' => 'required|max:255',
@@ -283,8 +398,7 @@ class IncidentReportController extends Controller
             'witness' => 'nullable',
             'chronology' => 'required',
             'preliminary_analysis' => 'nullable',
-            'disposition' => 'nullable',
-            'attachments.*' => 'nullable|file|max:51200|mimes:jpg,jpeg,png,gif,webp,heic,pdf,doc,docx,xls,xlsx,mp4,mov,avi,mkv,webm,3gp',
+            'attachments.*' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,gif,webp,heic,pdf,doc,docx,xls,xlsx,mp4,mov,avi,mkv,webm,3gp',
             'attachment_note' => 'nullable|string|max:1000',
             'existing_notes.*' => 'nullable|string|max:1000',
         ];
@@ -301,6 +415,7 @@ class IncidentReportController extends Controller
             'cpny_id' => $request->cpny_id,
             'department_opr_id' => $request->department_opr_id,
             'category_id' => $request->category_id,
+            'sub_category_id' => $request->filled('sub_category_id') ? $request->sub_category_id : null,
             'report_time' => $request->filled('report_time') ? $request->report_time : null,
             'incident_time' => $request->filled('incident_time') ? $request->incident_time : null,
             'incident_place' => $request->incident_place,
@@ -312,7 +427,6 @@ class IncidentReportController extends Controller
             'witness' => $request->witness,
             'chronology' => $request->chronology,
             'preliminary_analysis' => $request->preliminary_analysis,
-            'disposition' => $request->disposition,
         ];
     }
 
@@ -321,8 +435,12 @@ class IncidentReportController extends Controller
     /* ------------------------------------------------------------------ */
 
     /** List page; the create / edit / show URLs open the matching modal on top of it ($mode: list|create|edit|show). */
-    public function index($eid = null, $mode = 'list')
+    public function index(Request $request)
     {
+        // Read by name: /createincidentreport has no {eid}, so positional arguments would put the mode into $eid.
+        $eid = $request->route('eid');
+        $mode = $request->route('mode') ?? 'list';
+
         return view('pages.incident-report.index', ['openEid' => $eid, 'openMode' => $mode, 'canSetup' => $this->canSetup()]);
     }
 
@@ -358,10 +476,14 @@ class IncidentReportController extends Controller
         $depts = MsDepartmentOpr::pluck('department_name', 'department_opr_id');
         $used = TrIncidentReport::query()->selectRaw('category_id, count(*) as n')->groupBy('category_id')->pluck('n', 'category_id');
 
+        $subs = MsCategory::where('type', self::SUBCATEGORY_TYPE)->where('status', 'A')->orderBy('categoryid')
+            ->get(['category_name', 'groups'])->groupBy('groups');
+
         return DataTables::eloquent(MsCategory::query()->where('type', self::CATEGORY_TYPE))
             ->addIndexColumn()
             ->addColumn('department_name', fn ($c) => $c->groups ? ($depts[$c->groups] ?? $c->groups) : 'All')
             ->addColumn('used', fn ($c) => (int) ($used[$c->categoryid] ?? 0))
+            ->addColumn('sub_categories', fn ($c) => isset($subs[$c->categoryid]) ? $subs[$c->categoryid]->pluck('category_name')->all() : [])
             ->addColumn('status_badge', fn ($c) => $c->status === 'A'
                 ? '<span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">Active</span>'
                 : '<span class="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600">Inactive</span>')
@@ -379,6 +501,7 @@ class IncidentReportController extends Controller
             'categoryid' => ['required', 'max:30', 'regex:/^[A-Za-z0-9_]+$/'],
             'category_name' => 'required|max:100',
             'status' => 'required|in:A,I',
+            'sub_categories' => 'nullable|string|max:5000',
         ]);
 
         abort_unless(MsDepartmentOpr::where('department_opr_id', $request->department_opr_id)->exists(), 422, 'Invalid department.');
@@ -399,6 +522,8 @@ class IncidentReportController extends Controller
             'created_by' => auth()->user()->username,
         ]);
 
+        $this->syncSubCategories($code, $request->sub_categories);
+
         return response()->json(['success' => true, 'message' => 'Category added.']);
     }
 
@@ -410,6 +535,7 @@ class IncidentReportController extends Controller
             'department_opr_id' => 'required',
             'category_name' => 'required|max:100',
             'status' => 'required|in:A,I',
+            'sub_categories' => 'nullable|string|max:5000',
         ]);
 
         // The Category ID is what reports store, so it is never changed here.
@@ -419,6 +545,8 @@ class IncidentReportController extends Controller
             'status' => $request->status,
             'updated_by' => auth()->user()->username,
         ]);
+
+        $this->syncSubCategories($categoryid, $request->sub_categories);
 
         return response()->json(['success' => true, 'message' => 'Category updated.']);
     }
@@ -433,6 +561,8 @@ class IncidentReportController extends Controller
         if ($n > 0) {
             return response()->json(['success' => false, 'message' => "This category is used by {$n} incident report(s). Set it to Inactive instead."], 422);
         }
+
+        $this->syncSubCategories($categoryid, null);
 
         $cat->forceFill(['deleted_by' => auth()->user()->username])->save();
         $cat->delete();
@@ -465,11 +595,18 @@ class IncidentReportController extends Controller
             ->orderBy('category_name')
             ->get(['categoryid', 'category_name', 'groups']);
 
+        $subcategories = MsCategory::query()
+            ->where('type', self::SUBCATEGORY_TYPE)
+            ->orderBy('categoryid')
+            ->get(['categoryid', 'category_name', 'groups', 'status']);
+
         return response()->json([
             'companies' => $companies,
             'sites' => $sites,
             'types' => $types,
+            'my_types' => $this->userTypeIds(),
             'categories' => $categories,
+            'subcategories' => $subcategories,
         ]);
     }
 
@@ -535,6 +672,8 @@ class IncidentReportController extends Controller
         $sites = MsSite::pluck('site_name', 'siteid');
         $cats = MsCategory::where('type', self::CATEGORY_TYPE)->pluck('category_name', 'categoryid');
 
+        $subCats = $this->subCategoryNames();
+
         return DataTables::eloquent($query)
             // Every column is escaped by its renderer in datatable.js; escaping here too shows "&amp;".
             ->escapeColumns([])
@@ -548,6 +687,7 @@ class IncidentReportController extends Controller
             ->addColumn('type_name', fn ($r) => $types[$r->department_opr_id] ?? $r->department_opr_id)
             ->addColumn('site_name', fn ($r) => $sites[$r->site_id] ?? ($r->site_id ?: '-'))
             ->addColumn('category_name', fn ($r) => $cats[$r->category_id] ?? $r->category_id)
+            ->addColumn('sub_category_name', fn ($r) => $subCats[$r->sub_category_id] ?? '')
             ->addColumn('victim', function ($r) {
                 return collect([$r->victim_human ? 'Manusia' : null, $r->victim_object ? 'Benda' : null])
                     ->filter()->implode(' + ') ?: '-';
@@ -565,6 +705,9 @@ class IncidentReportController extends Controller
         $this->cleanRichInput($request);
         $request->validate($this->rules());
 
+        $this->checkType($request);
+        $this->checkCategory($request);
+        $this->checkSubCategory($request);
         $this->resolveSite($request);
 
         $user = $request->user();
@@ -609,6 +752,9 @@ class IncidentReportController extends Controller
 
         $this->cleanRichInput($request);
         $request->validate($this->rules());
+        $this->checkType($request, $report);
+        $this->checkCategory($request, $report);
+        $this->checkSubCategory($request, $report);
         $this->resolveSite($request);
 
         DB::connection('pgsql7')->beginTransaction();
@@ -664,6 +810,7 @@ class IncidentReportController extends Controller
         $data['incident_time'] = $r->incident_time ? substr((string) $r->incident_time, 0, 5) : null;
         $data['type_name'] = MsDepartmentOpr::where('department_opr_id', $r->department_opr_id)->value('department_name');
         $data['category_name'] = MsCategory::where('type', self::CATEGORY_TYPE)->where('categoryid', $r->category_id)->value('category_name');
+        $data['sub_category_name'] = $this->subCategoryNames()[$r->sub_category_id] ?? null;
         $data['cpny_name'] = MsCompany::where('cpny_id', $r->cpny_id)->value('cpny_name');
         $data['site_name'] = $r->site_id ? MsSite::where('siteid', $r->site_id)->value('site_name') : null;
 
@@ -743,13 +890,14 @@ class IncidentReportController extends Controller
         $this->cleanRichInput($request);
 
         $request->validate([
+            'disposition' => 'nullable',
             'action_taken' => 'nullable',
             'follow_up_action' => 'nullable',
-            'attachments.*' => 'nullable|file|max:51200|mimes:jpg,jpeg,png,gif,webp,heic,pdf,doc,docx,xls,xlsx,mp4,mov,avi,mkv,webm,3gp',
+            'attachments.*' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,gif,webp,heic,pdf,doc,docx,xls,xlsx,mp4,mov,avi,mkv,webm,3gp',
         ]);
 
         // Neither part is mandatory, but an update must carry something: a part or a file.
-        abort_unless($request->filled('action_taken') || $request->filled('follow_up_action') || $request->hasFile('attachments'), 422, 'Nothing to update. Fill in a part or attach a file.');
+        abort_unless($request->filled('disposition') || $request->filled('action_taken') || $request->filled('follow_up_action') || $request->hasFile('attachments'), 422, 'Nothing to update. Fill in a part or attach a file.');
 
         // First action locks the report for editing; later ones keep the current stage.
         if ($r->status_pekerjaan === 'CREATED') {
@@ -758,6 +906,10 @@ class IncidentReportController extends Controller
 
         $changes = ['updated_by' => auth()->user()->username];
         $log = '';
+        if ($request->filled('disposition')) {
+            $changes['disposition'] = $request->disposition;
+            $log .= '<p><strong>Rekomendasi dari sisi keamanan</strong></p>'.$request->disposition;
+        }
         if ($request->filled('action_taken')) {
             $changes['action_taken'] = $request->action_taken;
             $log .= '<p><strong>Langkah-langkah penyelesaian</strong></p>'.$request->action_taken;
@@ -1134,6 +1286,7 @@ class IncidentReportController extends Controller
             'formNo' => $formNo,
             'typeName' => $typeName,
             'categoryName' => MsCategory::where('type', self::CATEGORY_TYPE)->where('categoryid', $r->category_id)->value('category_name'),
+            'subCategoryName' => $this->subCategoryNames()[$r->sub_category_id] ?? null,
             'day' => $day,
             'reportTime' => $hm($r->report_time),
             'incidentTime' => $hm($r->incident_time),
@@ -1241,7 +1394,7 @@ class IncidentReportController extends Controller
 
         $request->validate([
             'attachments' => 'required|array|min:1',
-            'attachments.*' => 'file|max:51200|mimes:jpg,jpeg,png,gif,webp,heic,pdf,doc,docx,xls,xlsx,mp4,mov,avi,mkv,webm,3gp',
+            'attachments.*' => 'file|max:5120|mimes:jpg,jpeg,png,gif,webp,heic,pdf,doc,docx,xls,xlsx,mp4,mov,avi,mkv,webm,3gp',
             'attachment_note' => 'nullable|string|max:1000',
         ]);
 
