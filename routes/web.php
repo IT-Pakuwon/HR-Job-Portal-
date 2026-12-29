@@ -4216,6 +4216,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/send-email', [SendApprovalEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.send');
         Route::get('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'index'])->name('send-email.customer.index');
         Route::get('/send-email/customer/template', [\App\Http\Controllers\CustomerEmailController::class, 'template'])->name('send-email.customer.template');
+        Route::post('/send-email/customer/history', [\App\Http\Controllers\CustomerEmailController::class, 'moveHistory'])->name('send-email.customer.history');
         Route::post('/send-email/customer/import', [\App\Http\Controllers\CustomerEmailController::class, 'import'])->name('send-email.customer.import');
         Route::post('/send-email/customer', [\App\Http\Controllers\CustomerEmailController::class, 'send'])->middleware('throttle:6,1')->name('send-email.customer.send');
         Route::get('/attachments-master/json', [AttachmentMasterController::class, 'json'])->name('attachments-master.json');

@@ -39,21 +39,69 @@
             next.focus();
         });
         let customerTable = null;
+        let customerView = 'active';
+        let archiveCutoff = null;
+        let historyBusy = false;
         $('#customerEmailTab').on('click', function () {
             if (customerTable) { customerTable.columns.adjust(); return; }
             customerTable = $('#customerEmailTable').DataTable({
                 processing: true, serverSide: true, ordering: false, pageLength: 10,
                 dom: '<"dt-toolbar"lBf>rtip',
-                buttons: [{ extend: 'excelHtml5', text: 'Excel', exportOptions: { modifier: { page: 'current' } } },
-                    { extend: 'csvHtml5', text: 'CSV', exportOptions: { modifier: { page: 'current' } } }],
-                ajax: { url: root.dataset.customerList },
+                buttons: [{ extend: 'excelHtml5', text: 'Excel', exportOptions: { columns: [0, 1, 2, 3, 4, 5], modifier: { page: 'current' } } },
+                    { extend: 'csvHtml5', text: 'CSV', exportOptions: { columns: [0, 1, 2, 3, 4, 5], modifier: { page: 'current' } } }],
+                ajax: { url: root.dataset.customerList, data: function (data) { data.view = customerView; },
+                    dataSrc: function (result) { archiveCutoff = result.archive_cutoff; return result.data; } },
                 columns: [
                     { data: null, render: function (_, type, row, meta) { return meta.settings._iDisplayStart + meta.row + 1; } },
                     { data: 'emailto', render: text }, { data: 'emailcc', defaultContent: '', render: text },
                     { data: 'subject', render: text }, { data: 'status_email', render: text },
-                    { data: 'created_at', render: text }
+                    { data: 'created_at', defaultContent: '', render: text },
+                    { data: null, orderable: false, searchable: false, render: function (_, type, row) {
+                        if (type !== 'display') return '';
+                        if (customerView === 'active' && String(row.status_email || '').trim().toLowerCase() === 'pending') return '';
+                        const label = customerView === 'history' ? 'Kembalikan ke aktif' : 'Move to history';
+                        const icon = customerView === 'history' ? 'fa-undo' : 'fa-archive';
+                        return '<button type="button" class="customer-history-action rounded border border-gray-300 px-3 py-2 text-teal-700" title="' + label + '" aria-label="' + label + '"><i class="fas ' + icon + '" aria-hidden="true"></i></button>';
+                    } }
                 ]
             });
+        });
+        $('#customerActiveView, #customerHistoryView').on('click', function () {
+            customerView = this.id === 'customerHistoryView' ? 'history' : 'active';
+            $('#customerActiveView, #customerHistoryView').each(function () {
+                const selected = (this.id === 'customerHistoryView') === (customerView === 'history');
+                $(this).attr('aria-pressed', String(selected));
+            });
+            $('#customerArchiveAll').toggleClass('hidden', customerView === 'history');
+            archiveCutoff = null;
+            if (customerTable) customerTable.ajax.reload();
+        });
+        async function moveCustomerHistory(action, values) {
+            if (historyBusy) return;
+            historyBusy = true;
+            try {
+                const confirmation = await Swal.fire({ icon: 'question', title: action === 'restore' ? 'Kembalikan email?' : 'Pindahkan ke history?',
+                    text: values.cutoff ? 'Semua email aktif yang sudah selesai akan dipindahkan. Email pending tetap di daftar aktif.' : 'Data email tidak akan dihapus.',
+                    showCancelButton: true, confirmButtonText: 'Ya, lanjutkan', cancelButtonText: 'Batal' });
+                if (!confirmation.isConfirmed) return;
+                const response = await fetch(root.dataset.customerHistory, { method: 'POST', headers: {
+                    Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }, body: JSON.stringify(Object.assign({ action: action }, values)) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal memperbarui history.');
+                customerTable.ajax.reload(null, false);
+                await Swal.fire({ icon: 'success', text: result.message });
+            } catch (error) {
+                await Swal.fire({ icon: 'error', text: error.message });
+            } finally { historyBusy = false; }
+        }
+        $('#customerArchiveAll').on('click', function () {
+            if (!archiveCutoff) { Swal.fire({ icon: 'info', text: 'Tidak ada email aktif untuk dipindahkan.' }); return; }
+            moveCustomerHistory('archive', { cutoff: archiveCutoff });
+        });
+        $('#customerEmailTable').on('click', '.customer-history-action', function () {
+            const row = customerTable.row($(this).closest('tr')).data();
+            if (row) moveCustomerHistory(customerView === 'history' ? 'restore' : 'archive', { id: row.id });
         });
         const customerDialog = document.getElementById('customerEmailDialog');
         const customerForm = document.getElementById('customerEmailForm');

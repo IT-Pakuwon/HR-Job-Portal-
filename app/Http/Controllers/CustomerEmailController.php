@@ -23,7 +23,16 @@ class CustomerEmailController extends Controller
         $length = min(max((int) $request->input('length', 10), 1), 100);
         $start = max((int) $request->input('start', 0), 0);
         $search = trim((string) $request->input('search.value', ''));
+        $history = $request->input('view') === 'history';
         $query = TrEmailCustomer::query();
+        if ($history) {
+            $query->where('status', 'H');
+        } else {
+            $query->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '!=', 'H');
+            });
+        }
+        $archiveCutoff = $history ? null : (clone $query)->max('id');
         $total = (clone $query)->count();
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -34,8 +43,44 @@ class CustomerEmailController extends Controller
         }
         $filtered = (clone $query)->count();
         $rows = $query->orderByDesc('id')->offset($start)->limit($length)
-            ->get(['id', 'emailto', 'emailcc', 'subject', 'status_email', 'created_at']);
-        return response()->json(['draw' => (int) $request->input('draw', 1), 'recordsTotal' => $total, 'recordsFiltered' => $filtered, 'data' => $rows]);
+            ->get(['id', 'emailto', 'emailcc', 'subject', 'status_email', 'created_at'])
+            ->map(function ($row) {
+                $data = $row->toArray();
+                $data['created_at'] = $row->created_at
+                    ? $row->created_at->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i:s')
+                    : null;
+                return $data;
+            });
+        return response()->json(['draw' => (int) $request->input('draw', 1), 'recordsTotal' => $total, 'recordsFiltered' => $filtered, 'data' => $rows, 'archive_cutoff' => $archiveCutoff]);
+    }
+
+    public function moveHistory(Request $request)
+    {
+        $this->authorizeAdmin($request);
+        $data = $request->validate([
+            'action' => ['required', 'in:archive,restore'],
+            'id' => ['nullable', 'integer', 'min:1', 'required_without:cutoff'],
+            'cutoff' => ['nullable', 'integer', 'min:1', 'required_without:id', 'prohibited_if:action,restore'],
+        ]);
+        $query = TrEmailCustomer::query();
+        if ($data['action'] === 'archive') {
+            $query->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '!=', 'H');
+            })->where(function ($q) {
+                $q->whereNull('status_email')->orWhereRaw('LOWER(TRIM(status_email)) <> ?', ['pending']);
+            });
+            $query->when(!empty($data['id']), fn ($q) => $q->where('id', $data['id']),
+                fn ($q) => $q->where('id', '<=', $data['cutoff']));
+        } else {
+            $query->where('status', 'H')->where('id', $data['id']);
+        }
+        $count = $query->update([
+            'status' => $data['action'] === 'archive' ? 'H' : 'A',
+            'updated_user' => $request->user()->username,
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['message' => $count.' email '.($data['action'] === 'archive' ? 'dipindahkan ke history.' : 'dikembalikan ke daftar aktif.'), 'count' => $count]);
     }
 
     public function template(Request $request)
