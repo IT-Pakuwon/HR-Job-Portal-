@@ -137,6 +137,9 @@ class CustomerEmailController extends Controller
             'subject' => ['required', 'string', 'max:255'], 'body' => ['required', 'string', 'max:50000'],
             'attachment' => ['nullable', 'file', 'max:10240'],
         ]);
+        if (!config('mail.mailers.blast.host')) {
+            return response()->json(['message' => 'SMTP email blast belum dikonfigurasi (BLAST_MAIL_HOST).'], 422);
+        }
         $purifierConfig = \HTMLPurifier_Config::createDefault();
         $purifierConfig->set('Cache.DefinitionImpl', null);
         $purifierConfig->set('HTML.Allowed', 'p,br,strong,b,em,i,u,s,h1,h2,h3,ul,ol,li,a[href],blockquote');
@@ -166,7 +169,7 @@ class CustomerEmailController extends Controller
                 'emailfrom' => $from, 'created_user' => $request->user()->username, 'status' => 'A',
             ]);
             try {
-                Mail::html($data['body'], function ($message) use ($email, $cc, $data, $file, $from) {
+                Mail::mailer('blast')->html($data['body'], function ($message) use ($email, $cc, $data, $file, $from) {
                     $message->from($from)->to($email)->subject($data['subject']);
                     if ($cc) $message->cc($cc);
                     if ($file) $message->attach($file->getRealPath(), ['as' => $file->getClientOriginalName(), 'mime' => $file->getMimeType()]);

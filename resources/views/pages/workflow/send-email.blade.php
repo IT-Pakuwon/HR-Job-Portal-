@@ -87,7 +87,7 @@
                 </header>
                 <div class="customer-compose-grid mt-4">
                     <div class="customer-compose-column">
-                        <label class="block text-sm">From<input type="email" name="from" value="{{ config('mail.from.address') }}" maxlength="255" required class="mt-1 w-full rounded-md border-gray-300 dark:bg-gray-700"></label>
+                        <label class="block text-sm">From<input type="email" name="from" value="{{ config('mail.blast_from.address') }}" maxlength="255" required class="mt-1 w-full rounded-md border-gray-300 dark:bg-gray-700"></label>
                         <div><label for="customerEmailTo" class="block text-sm">To</label><textarea id="customerEmailTo" name="to" required rows="2" class="mt-1 w-full rounded-md border-gray-300 dark:bg-gray-700"></textarea>
                             <label class="mt-2 inline-flex cursor-pointer items-center rounded-md border border-gray-300 px-3 py-2 text-sm"><i class="fas fa-file-excel mr-2"></i> Import Email<input type="file" id="customerEmailImport" accept=".xlsx,.xls" class="hidden"></label>
                             <a href="{{ route('send-email.customer.template') }}" class="mt-2 inline-flex items-center rounded-md border border-gray-300 px-3 py-2 text-sm text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-gray-700"><i class="fas fa-download mr-2"></i> Download Template</a>
