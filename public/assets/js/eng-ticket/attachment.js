@@ -427,7 +427,7 @@ function bindTicketAttachmentRemove() {
                         .replace(':id', file.id),
 
                 type:
-                    'DELETE',
+                    'PUT',
 
                 success: function () {
 

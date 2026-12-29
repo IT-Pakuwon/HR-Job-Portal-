@@ -8,6 +8,12 @@
         #customerEmailDialog .ql-editor { height: 100%; overflow-y: auto; overflow-wrap: anywhere; }
         .customer-compose-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; }
         .customer-compose-column { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+        .customer-email-views { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f1f5f9; }
+        .customer-email-views button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 5px; background: transparent; color: #475569; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .customer-email-views button[aria-pressed="true"] { background: #0f766e !important; color: #fff !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+        .customer-email-views button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        .dark .customer-email-views { background: #1f2937; border-color: #4b5563; }
+        .dark .customer-email-views button { color: #e5e7eb; }
         @media (max-width: 767px) { .customer-compose-grid { grid-template-columns: minmax(0, 1fr); } }
         .dark #customerEmailDialog .ql-toolbar.ql-snow { background: #e5e7eb; }
         .dark #customerEmailDialog .ql-editor { background: #374151; color: #f3f4f6; }
@@ -17,7 +23,7 @@
     </style>
     <div id="sendApprovalEmail" class="max-w-9xl mx-auto w-full p-2"
         data-users="{{ route('send-email.users') }}" data-pending="{{ route('send-email.pending') }}" data-send="{{ route('send-email.send') }}"
-        data-customer-list="{{ route('send-email.customer.index') }}" data-customer-import="{{ route('send-email.customer.import') }}" data-customer-send="{{ route('send-email.customer.send') }}">
+        data-customer-list="{{ route('send-email.customer.index') }}" data-customer-import="{{ route('send-email.customer.import') }}" data-customer-send="{{ route('send-email.customer.send') }}" data-customer-history="{{ route('send-email.customer.history') }}">
         <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a] set-card dt-pretty">
             <header class="set-head flex items-center border-b border-gray-100 px-5 py-3 dark:border-white/[0.06]">
                 <h1 class="set-title"><span class="set-ico"><i class="fa-solid fa-envelope"></i></span><span>Send Email</span></h1>
@@ -53,13 +59,22 @@
             </div>
             </section>
             <section id="customerEmailPanel" role="tabpanel" aria-labelledby="customerEmailTab" class="hidden">
-                <div class="flex items-center justify-between gap-3 px-5 py-4">
-                    <h2 class="text-base font-semibold text-gray-800 dark:text-gray-100">Email List</h2>
-                    <button id="customerCompose" type="button" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white"><i class="fas fa-pen mr-1" aria-hidden="true"></i> Compose</button>
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="text-base font-semibold text-gray-800 dark:text-gray-100">Email List</h2>
+                        <div class="customer-email-views" role="group" aria-label="Tampilan daftar email">
+                            <button type="button" id="customerActiveView" aria-pressed="true"><i class="fas fa-inbox" aria-hidden="true"></i> Email Aktif</button>
+                            <button type="button" id="customerHistoryView" aria-pressed="false"><i class="fas fa-archive" aria-hidden="true"></i> History</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="customerArchiveAll" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-gray-600"><i class="fas fa-archive mr-1" aria-hidden="true"></i> Move All to History</button>
+                        <button id="customerCompose" type="button" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white"><i class="fas fa-pen mr-1" aria-hidden="true"></i> Compose</button>
+                    </div>
                 </div>
                 <div class="overflow-x-auto px-5 pb-5">
                     <table id="customerEmailTable" class="w-full text-sm text-gray-700 dark:text-gray-200">
-                        <thead><tr><th>No</th><th>Email To</th><th>Email CC</th><th>Subject</th><th>Status Email</th><th>Created At</th></tr></thead>
+                        <thead><tr><th>No</th><th>Email To</th><th>Email CC</th><th>Subject</th><th>Status Email</th><th>Created At</th><th>Action</th></tr></thead>
                     </table>
                 </div>
             </section>

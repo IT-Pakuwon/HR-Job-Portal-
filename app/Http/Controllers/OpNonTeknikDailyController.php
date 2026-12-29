@@ -61,7 +61,7 @@ class OpNonTeknikDailyController extends Controller
     /** VPS valet system (BigQuery ifca-pkwjakarta.valet_parking): company => places_id. AW = Gandaria City, EP = Kota Kasablanka (KK), GPS = Pakuwon Mall Bekasi. */
     private const VPS_PLACE = ['AW' => 2, 'EP' => 1, 'GPS' => 6];
 
-    /** Report status: D Draft, V Revise (sent back by an approver, the creator edits it), P On Progress (waiting approval), C Completed (fully approved), R Rejected, X Cancelled. */
+    /** Report status: H Draft, D Revise (sent back by an approver, the creator edits it), P On Progress (waiting approval), C Completed (fully approved), R Rejected, X Cancelled. */
     private const STATUS = ['H' => 'Draft', 'D' => 'Revise', 'P' => 'On Progress', 'C' => 'Completed', 'R' => 'Rejected', 'X' => 'Cancelled'];
 
     /** View-only access to every report: the primary admin (any company), OM and GM (the reports of their own companies; the list is already limited to them). */
@@ -307,6 +307,7 @@ class OpNonTeknikDailyController extends Controller
     public function create(Request $request)
     {
         $this->authorizeAccess();
+        abort_unless($this->canFill(), 403, 'Only users of this department can create a report.');
 
         return $this->formView(null, null, (string) $request->query('cpny', ''), $this->startDate($request->query('date')));
     }
@@ -468,7 +469,7 @@ class OpNonTeknikDailyController extends Controller
                 'created_department' => $r->created_department ? ($deptNames[$r->created_department] ?? $r->created_department) : '', 'department_id' => $r->department_id, 'department' => self::DEPARTMENTS[$r->department_id] ?? $r->department_id,
                 'report_date' => $r->report_date, 'day' => date('D', strtotime($r->report_date)), 'day_type' => $day['type'], 'holiday' => $day['holiday'],
                 'manpower' => (int) $r->manpower,
-                'saved_by' => $r->updated_by ?? $r->created_by, 'saved_at' => $r->updated_at ?? $r->created_at,
+                'created_by' => $r->created_by, 'saved_at' => $r->updated_at ?? $r->created_at,
             ];
         })->values()]);
     }
@@ -566,7 +567,8 @@ class OpNonTeknikDailyController extends Controller
                 'can_act' => $report->status === 'P' && app(ApprovalController::class)->assertUserCanAct($report->doc_no, self::DOCTYPE, 'approve', Auth::user()->username)[0],
                 'lot_weekday' => $report->lot_weekday, 'lot_weekend' => $report->lot_weekend, 'lot_car' => $report->lot_car ?? null, 'lot_motorcycle' => $report->lot_motorcycle ?? null, 'lot_truck' => $report->lot_truck ?? null,                'created_by' => $report->created_by, 'created_at' => $report->created_at,
                 'created_department' => $this->departmentLabel($report->created_department ?? null),
-                'is_creator' => $this->canEditReport($report),   // only the creator uploads attachments
+                'is_creator' => $this->canEditReport($report),
+                'redo' => $this->replacesRejected($cpny, $dept, $date),   // only the creator uploads attachments
                 'updated_by' => $report->updated_by ?? $report->created_by, 'updated_at' => $report->updated_at ?? $report->created_at, 'version' => (string) ($report->updated_at ?? $report->created_at),
             ] : null,
             'manpower' => $groups,
@@ -614,7 +616,7 @@ class OpNonTeknikDailyController extends Controller
         $submit = $request->input('action') === 'submit';
         // a Draft past its edit period is frozen: submit only, no edit
         $frozen = $this->editDeadline() !== null && $date < $this->editDeadline()
-            && ! $this->db()->table('tr_pkr_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date, 'status' => 'D'])->exists();   // a revised report stays open for its creator
+            && ! $this->db()->table('tr_pkr_daily')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'report_date' => $date])->whereIn('status', ['D', 'R'])->exists();   // a revised report, and the redo of a rejected one, stay open
         abort_if($frozen && ! $submit, 422, 'This Draft can no longer be edited. You can only submit it as it is.');
 
         $request->validate([
@@ -696,6 +698,9 @@ class OpNonTeknikDailyController extends Controller
                 $docNo = $existing->doc_no;
                 $db->table('tr_pkr_daily')->where('id', $rid)->update(($frozen ? [] : $header) + ['updated_by' => $user, 'updated_at' => now()]);
             } else {
+                if (! $this->canFill()) {
+                    throw ValidationException::withMessages(['_' => 'Only users of this department can create a report.']);
+                }
                 if ($frozen) {
                     throw ValidationException::withMessages(['_' => 'There is no Draft for this date, and a report can no longer be created for it.']);
                 }
@@ -984,10 +989,10 @@ class OpNonTeknikDailyController extends Controller
         ]);
     }
 
-    /** The reason behind the current status: Cancelled -> CANCEL, Rejected -> REJECT, back in Draft -> REVISE. */
+    /** The reason behind the current status: Cancelled -> CANCEL, Rejected -> REJECT, sent back (Revise) -> REVISE. */
     private function lastNote(?string $docNo, string $status): ?array
     {
-        $type = ['X' => 'CANCEL', 'R' => 'REJECT', 'H' => 'REVISE'][$status] ?? null;
+        $type = ['X' => 'CANCEL', 'R' => 'REJECT', 'D' => 'REVISE'][$status] ?? null;
         if (! $docNo || ! $type) {
             return null;
         }

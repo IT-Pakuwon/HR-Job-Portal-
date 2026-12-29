@@ -22,7 +22,7 @@ use Yajra\DataTables\Facades\DataTables;
 /**
  * Incident Report Log (doctype TIR), under the Operation Teknik menu.
  *
- * Lifecycle: CREATED -> IN_APPROVAL -> APPROVED | CANCEL (approver reject) | REVISION (sent back, creator edits and resubmits).
+ * Lifecycle: CREATED -> IN_APPROVAL -> APPROVED | REJECTED (approver reject) | CANCEL (creator) | REVISION (sent back, creator edits and resubmits).
  * The creator may edit the report ONLY while it is still CREATED: the first
  * action of any kind (progress update, an approval decision, cancel) moves it
  * out of CREATED and so locks it. The approval chain is generated on submit
@@ -127,7 +127,7 @@ class IncidentReportController extends Controller
             // The Berita Acara PDF exists once every approval level has signed off.
             'can_pdf' => $r->status_pekerjaan === 'APPROVED',
             // The creator can keep adding files until the report is cancelled.
-            'can_attach' => $isCreator && $r->status !== 'X' && $r->status_pekerjaan !== 'CANCEL',
+            'can_attach' => $isCreator && $r->status !== 'X',
             // The creator may cancel only while no approval is running (not yet submitted, or sent back for revision).
             'can_cancel' => $isCreator && $open && $r->status_pekerjaan !== 'IN_APPROVAL',
         ];
@@ -145,11 +145,12 @@ class IncidentReportController extends Controller
         ]);
     }
 
-    protected function uploadFiles(Request $request, TrIncidentReport $r): void
+    protected function uploadFiles(Request $request, TrIncidentReport $r): array
     {
         $files = array_values((array) $request->file('attachments'));
+        $failed = [];
         if (! $files) {
-            return;
+            return $failed;
         }
 
         // One note covers the whole upload; the files of one upload share a batch id.
@@ -177,12 +178,25 @@ class IncidentReportController extends Controller
                     ]);
                 }
             } catch (\Throwable $e) {
+                $failed[] = $file->getClientOriginalName();
                 \Log::error('Incident report saved but attachment upload failed', [
                     'incident_id' => $r->incident_id,
                     'error' => $e->getMessage(),
                 ]);
             }
         }
+
+        return $failed;
+    }
+
+    /** A success answer that also names the files that could not be uploaded. */
+    protected function savedResponse(string $message, array $failed): \Illuminate\Http\JsonResponse
+    {
+        if (! $failed) {
+            return response()->json(['success' => true, 'message' => $message]);
+        }
+
+        return response()->json(['success' => true, 'warning' => true, 'message' => $message.' These files were NOT uploaded, please attach them again: '.implode(', ', $failed)]);
     }
 
     /** Notes edited on earlier uploads: existing_notes[batch_id] => text ("x<id>" = file without a note row yet). */
@@ -351,7 +365,8 @@ class IncidentReportController extends Controller
             ->addColumn('status_badge', fn ($c) => $c->status === 'A'
                 ? '<span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">Active</span>'
                 : '<span class="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600">Inactive</span>')
-            ->rawColumns(['status_badge'])
+            // Raw values: the table escapes on display, and Edit must get the real text back.
+            ->escapeColumns([])
             ->toJson();
     }
 
@@ -494,6 +509,7 @@ class IncidentReportController extends Controller
             'progress' => (int) ($rows['PROGRESS'] ?? 0),
             'in_approval' => (int) ($rows['IN_APPROVAL'] ?? 0),
             'approved' => (int) ($rows['APPROVED'] ?? 0),
+            'revision' => (int) ($rows['REVISION'] ?? 0),
             'rejected' => (int) ($rows['REJECTED'] ?? 0),
             'cancel' => (int) ($rows['CANCEL'] ?? 0),
         ]);
@@ -520,6 +536,12 @@ class IncidentReportController extends Controller
         $cats = MsCategory::where('type', self::CATEGORY_TYPE)->pluck('category_name', 'categoryid');
 
         return DataTables::eloquent($query)
+            // Every column is escaped by its renderer in datatable.js; escaping here too shows "&amp;".
+            ->escapeColumns([])
+            // Sites live on another connection, so match the name there and filter by id.
+            ->filterColumn('site_id', function ($q, $keyword) {
+                $q->whereIn('site_id', MsSite::where('site_name', 'ilike', '%'.$keyword.'%')->pluck('siteid')->all());
+            })
             ->addColumn('eid', fn ($r) => Hashids::encode($r->id))
             ->addColumn('actions', fn ($r) => $this->actionsFor($r))
             ->addColumn('incident_date_fmt', fn ($r) => optional($r->incident_date)->format('d M Y'))
@@ -574,12 +596,9 @@ class IncidentReportController extends Controller
             return response()->json(['success' => false, 'message' => $th->getMessage()], 500);
         }
 
-        $this->uploadFiles($request, $report);
+        $failed = $this->uploadFiles($request, $report);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Incident report '.$report->incident_id.' saved. Use Actions > Submit Report to start the approval.',
-        ]);
+        return $this->savedResponse('Incident report '.$report->incident_id.' saved. Use Actions > Submit Report to start the approval.', $failed);
     }
 
     public function update(Request $request, $hash)
@@ -607,9 +626,9 @@ class IncidentReportController extends Controller
         }
 
         $this->saveExistingNotes($request, $report);
-        $this->uploadFiles($request, $report);
+        $failed = $this->uploadFiles($request, $report);
 
-        return response()->json(['success' => true, 'message' => 'Incident report updated.']);
+        return $this->savedResponse('Incident report updated.', $failed);
     }
 
     /* ------------------------------------------------------------------ */
@@ -729,13 +748,13 @@ class IncidentReportController extends Controller
             'attachments.*' => 'nullable|file|max:51200|mimes:jpg,jpeg,png,gif,webp,heic,pdf,doc,docx,xls,xlsx,mp4,mov,avi,mkv,webm,3gp',
         ]);
 
+        // Neither part is mandatory, but an update must carry something: a part or a file.
+        abort_unless($request->filled('action_taken') || $request->filled('follow_up_action') || $request->hasFile('attachments'), 422, 'Nothing to update. Fill in a part or attach a file.');
+
         // First action locks the report for editing; later ones keep the current stage.
         if ($r->status_pekerjaan === 'CREATED') {
             $r->update(['status_pekerjaan' => 'PROGRESS', 'updated_by' => auth()->user()->username]);
         }
-
-        // Neither part is mandatory, but an update must carry something: a part or a file.
-        abort_unless($request->filled('action_taken') || $request->filled('follow_up_action') || $request->hasFile('attachments'), 422, 'Nothing to update. Fill in a part or attach a file.');
 
         $changes = ['updated_by' => auth()->user()->username];
         $log = '';
@@ -750,9 +769,9 @@ class IncidentReportController extends Controller
         $r->update($changes);
 
         $this->logActivity($r, 'Progress Update', $log ?: 'Attachment added.');
-        $this->uploadFiles($request, $r);
+        $failed = $this->uploadFiles($request, $r);
 
-        return response()->json(['success' => true, 'message' => 'Progress updated.']);
+        return $this->savedResponse('Progress updated.', $failed);
     }
 
     public function approve(Request $request, $hash)
@@ -768,7 +787,7 @@ class IncidentReportController extends Controller
             $user->username,
             $user->name,
             function (string $refnbr, Carbon $now) use ($r, $user, $docUrl, $ctl, $request) {
-                $r->update(['status' => 'C', 'status_pekerjaan' => 'APPROVED', 'report_no' => $this->nextReportNo($r, $now), 'updated_by' => $user->username]);
+                $this->saveWithReportNo($r, $now, ['status' => 'C', 'status_pekerjaan' => 'APPROVED', 'updated_by' => $user->username]);
                 $this->logActivity($r, 'Approved', trim('All approval levels have approved this incident report.'.($request->filled('note') ? "\n".$request->note : '')));
 
                 try {
@@ -922,6 +941,22 @@ class IncidentReportController extends Controller
         return $head.str_pad((string) ($max + 1), 2, '0', STR_PAD_LEFT).$tail;
     }
 
+    /**
+     * Saves $changes together with the next Berita Acara number. The lock is held until the
+     * transaction commits, so two reports of one site can never read the same last number.
+     */
+    protected function saveWithReportNo(TrIncidentReport $r, Carbon $at, array $changes = []): void
+    {
+        DB::connection('pgsql7')->transaction(function () use ($r, $at, $changes) {
+            DB::connection('pgsql7')->select('SELECT pg_advisory_xact_lock(hashtext(?))', ['tir-report-no:'.($r->site_id ?: $r->cpny_id)]);
+
+            // Another request may have numbered this report while we waited for the lock.
+            $reportNo = TrIncidentReport::whereKey($r->id)->value('report_no') ?: $this->nextReportNo($r, $at);
+
+            $r->update($changes + ['report_no' => $reportNo]);
+        });
+    }
+
     /** Quill output -> plain HTML dompdf renders well: real bullet/number lists, alignment as inline style. */
     protected function pdfRich(?string $html): string
     {
@@ -996,6 +1031,17 @@ class IncidentReportController extends Controller
         if (! $img) {
             return null;
         }
+        // Phones store the photo unrotated and put the orientation in EXIF, which GD ignores.
+        if (function_exists('exif_read_data') && str_starts_with($bytes, "\xFF\xD8")) {
+            $stream = fopen('php://temp', 'r+');
+            fwrite($stream, $bytes);
+            rewind($stream);
+            $angle = [3 => 180, 6 => 270, 8 => 90][(int) (@exif_read_data($stream)['Orientation'] ?? 1)] ?? 0;
+            fclose($stream);
+            if ($angle) {
+                $img = imagerotate($img, $angle, 0);
+            }
+        }
         $w = imagesx($img);
         $h = imagesy($img);
         $max = 900;
@@ -1030,7 +1076,7 @@ class IncidentReportController extends Controller
         // Reports approved before numbering existed get their number the first time the PDF is opened.
         if (! $r->report_no) {
             $signed = TrApproval::query()->where('refnbr', $r->incident_id)->where('aprv_doctype', self::DOCTYPE)->where('status', 'A')->max('aprv_dateafter');
-            $r->update(['report_no' => $this->nextReportNo($r, $signed ? Carbon::parse($signed) : now())]);
+            $this->saveWithReportNo($r, $signed ? Carbon::parse($signed) : now());
         }
 
         $id = Carbon::parse($r->incident_date)->locale('id');
@@ -1120,10 +1166,7 @@ class IncidentReportController extends Controller
             self::DOCTYPE,
             $user->username,
             $user->name,
-            function (string $refnbr, Carbon $now) use ($r, $user, $request, $docUrl, $ctl) {
-                $r->update(['status' => 'X', 'status_pekerjaan' => 'CANCEL', 'cancel_reason' => $request->reason, 'updated_by' => $user->username]);
-                $this->logActivity($r, 'Rejected - Report Cancelled', $request->reason);
-
+            function (string $refnbr, Carbon $now) use ($r, $docUrl, $ctl) {
                 try {
                     $ctl->notifyRequesterOnStatus($r->incident_id, 'Incident Report', 'R', $r->created_by, $docUrl, [
                         'cpnyid' => $r->cpny_id,
@@ -1133,6 +1176,13 @@ class IncidentReportController extends Controller
                 } catch (\Throwable $e) {
                     report($e);
                 }
+            },
+            // Runs before the approval commits: if the report cannot be saved, the approval is rolled back too.
+            function () use ($r, $user, $request) {
+                DB::connection('pgsql7')->transaction(function () use ($r, $user, $request) {
+                    $r->update(['status' => 'X', 'status_pekerjaan' => 'REJECTED', 'cancel_reason' => $request->reason, 'updated_by' => $user->username]);
+                    $this->logActivity($r, 'Rejected - Report Cancelled', $request->reason);
+                });
             }
         );
 
@@ -1159,8 +1209,10 @@ class IncidentReportController extends Controller
             $user->username,
             $user->name,
             function (string $refnbr, Carbon $now) use ($r, $user, $request, $docUrl, $ctl) {
-                $r->update(['status_pekerjaan' => 'REVISION', 'updated_by' => $user->username]);
-                $this->logActivity($r, 'Revision Requested', $request->reason);
+                DB::connection('pgsql7')->transaction(function () use ($r, $user, $request) {
+                    $r->update(['status_pekerjaan' => 'REVISION', 'updated_by' => $user->username]);
+                    $this->logActivity($r, 'Revision Requested', $request->reason);
+                });
 
                 try {
                     $ctl->notifyRequesterOnStatus($r->incident_id, 'Incident Report', 'D', $r->created_by, $docUrl, [
@@ -1171,7 +1223,8 @@ class IncidentReportController extends Controller
                 } catch (\Throwable $e) {
                     report($e);
                 }
-            }
+            },
+            true // commit the approval only after the report is saved
         );
 
         if (! $result['ok']) {
@@ -1192,10 +1245,14 @@ class IncidentReportController extends Controller
             'attachment_note' => 'nullable|string|max:1000',
         ]);
 
-        $this->uploadFiles($request, $r);
-        $this->logActivity($r, 'Attachment Added', count((array) $request->file('attachments')).' file(s) attached.');
+        $failed = $this->uploadFiles($request, $r);
+        $done = count((array) $request->file('attachments')) - count($failed);
+        if ($done < 1) {
+            return response()->json(['success' => false, 'message' => 'The upload failed. Please try again.'], 500);
+        }
+        $this->logActivity($r, 'Attachment Added', $done.' file(s) attached.');
 
-        return response()->json(['success' => true, 'message' => 'Attachment uploaded.']);
+        return $this->savedResponse('Attachment uploaded.', $failed);
     }
     public function cancel(Request $request, $hash)
     {

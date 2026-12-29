@@ -6,7 +6,7 @@ const fileIcon = (ext) => /^(jpg|jpeg|png|gif|webp|heic)$/i.test(ext) ? 'fa-imag
 async function showDetail(eid) {
     const res = await fetch(`${R.base}/detail/${eid}`, { headers: XHR });
     const j = await res.json().catch(() => ({}));
-    if (!res.ok || !j.success) return Swal.fire({ icon: 'error', title: 'Error', text: j.message || 'Cannot open this report' });
+    if (!res.ok || !j.success) { Swal.fire({ icon: 'error', title: 'Error', text: j.message || 'Cannot open this report' }); return false; }
     current = j.data;
     const r = current.report;
     const dd = (label, val) => `<div class="tir-f"><div class="tir-f-l">${label}</div><div class="tir-f-v">${esc(val || '-')}</div></div>`;
@@ -47,6 +47,7 @@ async function showDetail(eid) {
     $q('#act_cancel')?.addEventListener('click', () => openAction('cancel'));
     openModal($q('#tirDetailModal'));
     tirSetUrl(`/showcreateincidentreport/${r.eid}`);
+    return true;
 }
 
 async function post(action, body) {

@@ -34,10 +34,12 @@
                     <x-ts-filter icon="fa-calendar-check" class="w-44">
                         <input type="date" x-model="lf.to" @change="loadList()" title="To" class="h-10 w-full rounded-lg border border-gray-200 bg-slate-50 pl-9 pr-2 text-[0.8125rem] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-white focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-3 focus:ring-sky-600/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200">
                     </x-ts-filter>
+                    @if ($canFill)
                     <button type="button" @click="addNew()" :disabled="!companies.length"
                         class="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-60">
                         <i class="fa-solid fa-plus mr-2 text-xs"></i>Add
                     </button>
+                    @endif
                 </div>
             </div>
             <div x-show="jobs.length" x-cloak class="border-b border-red-100 bg-red-50/60 px-5 py-3 dark:border-red-500/20 dark:bg-red-500/5">
@@ -71,7 +73,7 @@
             let listRows = [];
 
             return {
-                f: { status: 'P' }, counts: { all: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
+                f: { status: 'P' }, counts: { all: 0, H: 0, D: 0, P: 0, C: 0, R: 0, X: 0 },
                 companies: cfg.companies, today: cfg.today,
                 jobs: [], cfg,
                 lf: { cpny: '', from: cfg.monthStart, to: cfg.today },
@@ -109,7 +111,7 @@
                     const q = new URLSearchParams({ cpny_id: this.lf.cpny, from: this.lf.from, to: this.lf.to });
                     const res = await fetch(cfg.urlList + '?' + q, { headers });
                     listRows = res.ok ? (await res.json()).rows : [];
-                    this.counts = { all: listRows.length, D: 0, P: 0, C: 0, R: 0, X: 0 };
+                    this.counts = { all: listRows.length, H: 0, D: 0, P: 0, C: 0, R: 0, X: 0 };
                     listRows.forEach(r => { if (this.counts[r.status] !== undefined) this.counts[r.status]++; });
                     this.renderList();
                 },
@@ -133,7 +135,7 @@
                         { title: 'Department', data: 'created_department', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
                         { title: 'Man Power', data: 'manpower', className: 'text-center tabular-nums' },
                         { title: 'Status', data: 'status_name', render: (v, type, r) => type === 'display' ? window.listBadge(tone[r.status] || 'slate', v) : v },
-                        { title: 'Saved by', data: 'saved_by', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
+                        { title: 'Created by', data: 'created_by', defaultContent: '-', render: (v) => v ? esc(v) : '-' },
                         { title: 'Saved at', data: 'saved_at', defaultContent: '-', render: (v) => v ? String(v).substring(0, 16) : '-' },
                     ];
                     const th = 'px-4 py-3 text-left font-medium';

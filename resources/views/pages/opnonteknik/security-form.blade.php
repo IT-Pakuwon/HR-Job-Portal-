@@ -428,7 +428,7 @@
                 get alreadyExists() { return !!(!this.reportId && this.d && this.d.report); },
                 existingIsDraft() { return !!(this.d && this.d.report && ['H', 'D'].includes(this.d.report.status)); },
                 existingUrl() { const r = this.d && this.d.report; return r ? (['H', 'D'].includes(r.status) ? cfg.urlEdit : cfg.urlView) + '/' + r.eid : '#'; },
-                get submitOnly() { return !!(!this.alreadyExists && this.d && this.d.report && this.d.report.status === 'H' && this.editDeadline && this.date < this.editDeadline); },
+                get submitOnly() { return !!(!this.alreadyExists && this.d && this.d.report && this.d.report.status === 'H' && !this.d.report.redo && this.editDeadline && this.date < this.editDeadline); },
                 get frozen() { return this.readonly || this.submitOnly; },
                 get readonly() { return this.alreadyExists || !(this.d && this.date <= this.maxDate && (!this.d.report || ['H', 'D'].includes(this.d.report.status))); },
                 get canCancel() { return !!(this.d && this.d.report && ['H', 'D', 'P'].includes(this.d.report.status)); },
@@ -550,7 +550,7 @@
                     const r = this.d && this.d.report;
                     if (this.dirty) return r ? 'Save Draft to keep them' : 'Nothing is saved until you press Save Draft';
                     if (!r) return 'Fill the steps, then Save Draft';
-                    return (r.updated_at ? String(r.updated_at).substring(11, 16) : '') + (r.updated_by ? ' · by ' + r.updated_by : '');
+                    return (r.updated_at ? String(r.updated_at).substring(11, 16) : '') + (r.created_by ? ' · created by ' + r.created_by : '');
                 },
                 reviewItems() {
                     if (!this.d) return [];

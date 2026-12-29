@@ -55,7 +55,7 @@ $q('#fm_existing').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-del]'); if (!b) return;
     const ok = await Swal.fire({ title: 'Delete this attachment?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete' });
     if (!ok.isConfirmed) return;
-    const res = await fetch(`${R.attachments}/${b.dataset.del}`, { method: 'DELETE', headers: XHR });
+    const res = await fetch(`${R.removeAttachment}/${b.dataset.del}`, { method: 'PUT', headers: XHR });
     if (res.ok) { const grp = b.closest('.tir-grp'); b.closest('.tir-pf').remove(); if (grp && !grp.querySelector('.tir-pf')) grp.remove(); }
     else Swal.fire({ icon: 'error', title: 'Error', text: 'Could not delete the attachment.' });
 });
@@ -118,7 +118,9 @@ form.addEventListener('submit', async (e) => {
             throw new Error(first || j.message || 'Failed to save');
         }
         closeModal($q('#tirFormModal'));
-        await Swal.fire({ icon: 'success', title: 'Success', text: j.message, timer: 1800, showConfirmButton: false });
+        await Swal.fire(j.warning
+            ? { icon: 'warning', title: 'Saved, but not all files', text: j.message }
+            : { icon: 'success', title: 'Success', text: j.message, timer: 1800, showConfirmButton: false });
         reloadAll();
         if (eid) showDetail(eid);
     } catch (err) {

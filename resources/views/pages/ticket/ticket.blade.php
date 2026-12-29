@@ -1405,7 +1405,7 @@
 
             store: "{{ route('ticket.store') }}",
 
-            attachmentDelete: "{{ url('/attachments') }}/:id",
+            attachmentDelete: "{{ url('/remove-attachment') }}/:id",
 
             cancel: "{{ url('/ticket/cancel') }}/:eid",
 
