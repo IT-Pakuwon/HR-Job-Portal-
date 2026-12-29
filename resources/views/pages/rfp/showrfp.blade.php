@@ -140,13 +140,17 @@
 
                             $fields = array_merge($fields, [
                                 ['label' => 'CS ID',
-                                'value' => !empty($csUrl)
+                                'value' => $isImportedKontrak && trim((string) $rfp->cs_id) !== ''
+                                    ? e($rfp->cs_id) . ' (Acumatica)'
+                                    : (!empty($csUrl)
                                     ? '<a href="' . e($csUrl) . '" target="_blank" class="text-indigo-600 hover:underline dark:text-indigo-400">' . e($rfp->cs_id) . '</a>'
-                                    : e($rfp->cs_id ?: '-')],
+                                    : e($rfp->cs_id ?: '-'))],
                                 ['label' => 'SPPBJKT ID',
-                                'value' => !empty($sppbjktUrl)
+                                'value' => $isImportedKontrak && trim((string) $rfp->sppbjkt_id) !== ''
+                                    ? e($rfp->sppbjkt_id) . ' (Acumatica)'
+                                    : (!empty($sppbjktUrl)
                                     ? '<a href="' . e($sppbjktUrl) . '" target="_blank" class="text-indigo-600 hover:underline dark:text-indigo-400">' . e($rfp->sppbjkt_id) . '</a>'
-                                    : e($rfp->sppbjkt_id ?: '-')],
+                                    : e($rfp->sppbjkt_id ?: '-'))],
                                 ['label' => 'BAST ID',
                                 'value' => !empty($bastUrl)
                                     ? '<a href="' . e($bastUrl) . '" target="_blank" class="text-indigo-600 hover:underline dark:text-indigo-400">' . e($rfp->bastid) . '</a>'

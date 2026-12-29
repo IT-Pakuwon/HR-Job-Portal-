@@ -15,6 +15,7 @@ use App\Models\TrIMBudget;
 use App\Models\TrRfp;
 use App\Models\TrRfpKontrakBudget;
 use App\Models\TrKontrakBudget;
+use App\Models\TrKontrak;
 use App\Models\TrPO;
 use App\Models\TrCS;
 use App\Models\TrSPPB;
@@ -389,6 +390,15 @@ class RfpController extends Controller
         $cpnyId    = trim((string) ($rfp->cpny_id ?? ''));
         $csid      = trim((string) ($rfp->cs_id ?? ''));
         $sppbjktid = trim((string) ($rfp->sppbjkt_id ?? ''));
+        $kontrakId = trim((string) ($rfp->kontrak_id ?? ''));
+        $isImportedKontrak = false;
+        if ($typePo === 'KONTRAK' && $kontrakId !== '' && $cpnyId !== '') {
+            $isImportedKontrak = TrKontrak::query()
+                ->whereRaw('TRIM(kontrakid) = ?', [$kontrakId])
+                ->whereRaw('TRIM(cpny_id) = ?', [$cpnyId])
+                ->whereRaw('UPPER(TRIM(created_by)) = ?', ['IMPORT'])
+                ->exists();
+        }
 
         // ===== Link ke PO
         $poUrl = null;
@@ -421,7 +431,7 @@ class RfpController extends Controller
 
         // ===== Link ke CS
         $csUrl = null;
-        if ($csid !== '') {
+        if (!$isImportedKontrak && $csid !== '') {
             $csQuery = TrCS::query()
                 ->whereRaw('TRIM(csid) = ?', [$csid]);
 
@@ -459,7 +469,7 @@ class RfpController extends Controller
             'PT' => 'showsppts',
         ];
 
-        if ($sppbjktid !== '' && isset($routeMap[$docPrefix])) {
+        if (!$isImportedKontrak && $sppbjktid !== '' && isset($routeMap[$docPrefix])) {
             $docId = null;
 
             if ($docPrefix === 'PB') {
@@ -752,6 +762,7 @@ class RfpController extends Controller
             'poUrl',
             'csUrl',
             'sppbjktUrl',
+            'isImportedKontrak',
             'bastUrl',
             'imbudgetUrl',
             'typepayment',
