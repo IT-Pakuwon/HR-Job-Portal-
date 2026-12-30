@@ -1116,6 +1116,7 @@ class RfpController extends Controller
                     ->orWhere('c.account_descr', 'ilike', "%{$search}%")
                     ->orWhere('kb.budget_activity_id', 'ilike', "%{$search}%")
                     ->orWhere('kb.budget_activity_descr', 'ilike', "%{$search}%")
+                    ->orWhere('b.activity_detail', 'ilike', "%{$search}%")
                     ->orWhere('kb.budget_business_unit_id', 'ilike', "%{$search}%")
                     ->orWhere('kb.budget_department_fin_id', 'ilike', "%{$search}%");
             });
@@ -1136,6 +1137,7 @@ class RfpController extends Controller
                 'c.account_descr',
                 'kb.budget_activity_id as activity_id',
                 'kb.budget_activity_descr as activity_descr',
+                'b.activity_detail',
                 'a.activity_descr as act_descr',
                 'kb.budget_perpost as perpost',
                 DB::raw('COALESCE(b.totalbudget, 0) as totalbudget'),

@@ -711,6 +711,7 @@ class MasterController extends Controller
                 ->orWhere('c.account_descr', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_id', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_descr', 'ilike', "%{$search}%")
+                ->orWhere('b.activity_detail', 'ilike', "%{$search}%")
                 ->orWhere('a.activity_descr', 'ilike', "%{$search}%")
                 ->orWhereRaw(
                     "(COALESCE(b.totalbudget,0) + COALESCE(b.totalbudget_add,0))::text ILIKE ?",
@@ -729,6 +730,7 @@ class MasterController extends Controller
                 'c.account_descr',
                 'b.activity_id',
                 'b.activity_descr as activity_descr',
+                'b.activity_detail',
                 'a.activity_descr as act_descr',
                 'b.business_unit_id',
                 'b.department_fin_id',
@@ -859,6 +861,7 @@ class MasterController extends Controller
                     ->orWhere('c.account_descr', 'ilike', "%{$search}%")
                     ->orWhere('b.activity_id', 'ilike', "%{$search}%")
                     ->orWhere('b.activity_descr', 'ilike', "%{$search}%")
+                    ->orWhere('b.activity_detail', 'ilike', "%{$search}%")
                     ->orWhere('a.activity_descr', 'ilike', "%{$search}%")
                     ->orWhereRaw(
                         "(COALESCE(b.totalbudget,0) + COALESCE(b.totalbudget_add,0))::text ILIKE ?",
@@ -877,6 +880,7 @@ class MasterController extends Controller
                 'c.account_descr',
                 'b.activity_id',
                 'b.activity_descr as activity_descr',
+                'b.activity_detail',
                 'a.activity_descr as act_descr',
                 'b.business_unit_id',
                 'b.department_fin_id',
@@ -1077,6 +1081,7 @@ class MasterController extends Controller
                 ->orWhere('c.account_descr', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_id', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_descr', 'ilike', "%{$search}%")
+                ->orWhere('b.activity_detail', 'ilike', "%{$search}%")
                 ->orWhere('a.activity_descr', 'ilike', "%{$search}%")
                 ->orWhereRaw(
                     "(COALESCE(b.totalbudget,0) + COALESCE(b.totalbudget_add,0))::text ILIKE ?",
@@ -1095,6 +1100,7 @@ class MasterController extends Controller
                 'c.account_descr',
                 'b.activity_id',
                 'b.activity_descr as activity_descr',
+                'b.activity_detail',
                 'a.activity_descr as act_descr',
                 'b.business_unit_id',
                 'b.department_fin_id',
@@ -1443,6 +1449,7 @@ class MasterController extends Controller
                         ->orWhere('c.account_descr', 'ilike', $like)
                         ->orWhere('b.activity_id', 'ilike', $like)
                         ->orWhere('b.activity_descr', 'ilike', $like)
+                        ->orWhere('b.activity_detail', 'ilike', $like)
                         ->orWhere('a.activity_descr', 'ilike', $like)
                         ->orWhere('b.business_unit_id', 'ilike', $like)
                         ->orWhere('b.department_fin_id', 'ilike', $like);
@@ -1459,6 +1466,7 @@ class MasterController extends Controller
                 'c.account_descr',
                 'b.activity_id',
                 'b.activity_descr as activity_descr',
+                'b.activity_detail',
                 'a.activity_descr as act_descr',
                 'b.business_unit_id',
                 'b.department_fin_id',
@@ -1686,6 +1694,7 @@ class MasterController extends Controller
                 ->orWhere('c.account_descr', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_id', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_descr', 'ilike', "%{$search}%")
+                ->orWhere('b.activity_detail', 'ilike', "%{$search}%")
                 ->orWhere('a.activity_descr', 'ilike', "%{$search}%")
                 ->orWhereRaw(
                     "(COALESCE(b.totalbudget,0) + COALESCE(b.totalbudget_add,0))::text ILIKE ?",
@@ -1704,6 +1713,7 @@ class MasterController extends Controller
                 'c.account_descr',
                 'b.activity_id',
                 'b.activity_descr as activity_descr',
+                'b.activity_detail',
                 'a.activity_descr as act_descr',
                 'b.business_unit_id',
                 'b.department_fin_id',

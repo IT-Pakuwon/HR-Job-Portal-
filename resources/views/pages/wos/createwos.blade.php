@@ -1034,7 +1034,7 @@
                             return `
                     <tr>
                     <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${id}</td>
-                    <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${actDetail}</td>
+                    <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${actDetail}${item.activity_detail ? ' - ' + $('<i>').text(item.activity_detail).html() : ''}</td>
                     <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">
                         <div class="font-semibold">${remaining}</div>
                         <div class=" text-sm  opacity-70">Available : ${available}</div>

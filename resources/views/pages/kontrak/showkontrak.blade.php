@@ -563,7 +563,7 @@
                                         <th class="p-2 text-left">Account</th>
                                         <th class="p-2 text-left">Account Descr</th>
                                         <th class="p-2 text-left">Activity</th>
-                                        <th class="p-2 text-left">Activity Descr</th>
+                                        <th class="p-2 text-left">Activity Descr - Detail</th>
                                         <th class="p-2 text-left">BU</th>
                                         <th class="p-2 text-left">DeptFin</th>
                                         <th class="p-2 text-right">Action</th>
@@ -699,7 +699,7 @@
                                 <td class="p-2">${escapeHtml(row.account_id)}</td>
                                 <td class="p-2">${escapeHtml(row.account_descr)}</td>
                                 <td class="p-2">${escapeHtml(row.activity_id)}</td>
-                                <td class="p-2">${escapeHtml(row.activity_descr)}</td>
+                                <td class="p-2">${escapeHtml(row.activity_descr)}${row.activity_detail ? ' - ' + escapeHtml(row.activity_detail) : ''}</td>
                                 <td class="p-2">${escapeHtml(row.business_unit_id)}</td>
                                 <td class="p-2">${escapeHtml(row.department_fin_id)}</td>
                                 <td class="p-2 text-right">
