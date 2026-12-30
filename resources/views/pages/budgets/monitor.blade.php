@@ -601,7 +601,15 @@
                         data: 'activity_id'
                     },
                     {
-                        data: 'activity_descr'
+                        // "Description - Activity Detail" in one column
+                        data: 'activity_descr',
+                        render: function(data, type, row) {
+                            const text = [data, row.activity_detail]
+                                .map(v => String(v ?? '').trim())
+                                .filter(Boolean)
+                                .join(' - ');
+                            return type === 'display' ? $('<div>').text(text).html() : text;
+                        }
                     },
                     {
                         data: 'totalbudget',

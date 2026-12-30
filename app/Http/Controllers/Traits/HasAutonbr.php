@@ -26,13 +26,19 @@ trait HasAutonbr
         string $username = 'system',
         ?string $doctypeDescr = null
     ): array {
-        return DB::connection('pgsql')->transaction(function () use (
+        // the transaction must be on the connection of ms_autonbr, otherwise the row lock does not hold
+        $conn = DB::connection((new Autonbr)->getConnectionName());
+
+        return $conn->transaction(function () use (
+            $conn,
             $doctype,
             $year,
             $month,
             $username,
             $doctypeDescr
         ) {
+            // also covers the first number of a month, when there is no row to lock yet
+            $conn->select('SELECT pg_advisory_xact_lock(hashtext(?))', ["autonbr:{$doctype}:{$year}:{$month}"]);
 
             $row = Autonbr::query()
                 ->lockForUpdate()

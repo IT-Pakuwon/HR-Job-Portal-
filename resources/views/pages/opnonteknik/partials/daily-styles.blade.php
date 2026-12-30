@@ -18,6 +18,14 @@
         .dd-table.dd-grid td { padding: .3rem .5rem; }
         .dd-table.dd-grid th { padding: .6rem .5rem; vertical-align: top; }
         .dd-table.dd-grid th:first-child, .dd-table.dd-grid td:first-child { padding-left: 1.25rem; }
+        /* formatted text of a report row */
+        .dd-html p { margin: 0; min-height: 1em; }
+        .dd-html ol, .dd-html ul { margin: 0; padding-left: 1.25rem; }
+        .dd-html li { list-style: decimal; }
+        .dd-html ul li, .dd-html li[data-list="bullet"] { list-style: disc; }
+        .dd-html a { color: #2563eb; text-decoration: underline; }
+        /* Reports A-D are text, not numbers: every column left aligned */
+        .dd-table.dd-grid.dd-report th, .dd-table.dd-grid.dd-report td { text-align: left; }
         .dd-table.dd-grid tbody tr:hover td { background: rgba(249, 250, 251, .8); }
         .dark .dd-table.dd-grid tbody tr:hover td { background: rgba(255, 255, 255, .03); }
         .dd-total { display: inline-flex; min-width: 2.5rem; justify-content: center; border-radius: .5rem; padding: .25rem .625rem; font-weight: 700; font-variant-numeric: tabular-nums; background: rgba(37, 99, 235, .08); color: #1d4ed8; }

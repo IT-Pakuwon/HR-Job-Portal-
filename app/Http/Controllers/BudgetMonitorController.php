@@ -341,6 +341,7 @@ class BudgetMonitorController extends Controller
                 'account_id',
                 'activity_id',
                 'activity_descr',
+                'activity_detail',
                 'totalbudget',
                 'totalbudget_add',
                 'total_reserve',

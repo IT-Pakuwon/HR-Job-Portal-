@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Models\MsDepartment;
+use App\Models\MsDepartmentOpr;
 use App\Models\DepartmentFin;
 use App\Models\DepartmentHR;
 use App\Models\Division;
@@ -28,8 +29,10 @@ class DepartmentsController extends Controller
             ->orderBy('department_name')
             ->get(['id', 'department_id', 'department_name']);
 
+        $departmentOprs = MsDepartmentOpr::orderBy('department_name')->get(['department_opr_id', 'department_name']);
+
         // view boleh kamu taruh di resources/views/pages/department/department.blade.php
-        return view('pages.department.department', compact('divisions', 'departmentFins', 'departments'));
+        return view('pages.department.department', compact('divisions', 'departmentFins', 'departments', 'departmentOprs'));
     }
 
     public function json()
@@ -38,7 +41,8 @@ class DepartmentsController extends Controller
                 'id',
                 'department_id',
                 'department_name',
-                'department_fin_id',               
+                'department_fin_id',
+                'department_opr_id',
                 'status',
             ])
             ->orderByDesc('id')
@@ -53,6 +57,7 @@ class DepartmentsController extends Controller
             'department_id'     => 'required|string|max:50|unique:pgsql2.ms_department,department_id',
             'department_name'   => 'required|string|max:200',
             'department_fin_id' => 'nullable|string|max:50',
+            'department_opr_id' => 'nullable|string|exists:pgsql2.ms_department_opr,department_opr_id',
         ]);
 
         DB::beginTransaction();
@@ -61,6 +66,7 @@ class DepartmentsController extends Controller
             $loginUser = Auth::user();
 
             $dept = MsDepartment::create([
+                'department_opr_id' => $request->department_opr_id ?: null,
                 'department_id'     => strtoupper($request->department_id),
                 'department_name'   => $request->department_name,
                 'department_fin_id' => strtoupper($request->department_fin_id ?? ''),
@@ -95,6 +101,7 @@ class DepartmentsController extends Controller
             'department_id'     => $dept->department_id,
             'department_name'   => $dept->department_name,
             'department_fin_id' => $dept->department_fin_id,
+            'department_opr_id' => $dept->department_opr_id,
             'status'            => $dept->status,
         ]);
     }
@@ -107,6 +114,7 @@ class DepartmentsController extends Controller
             'department_id'     => 'required|string|max:50|unique:pgsql2.ms_department,department_id,' . $dept->id,
             'department_name'   => 'required|string|max:200',
             'department_fin_id' => 'nullable|string|max:50',
+            'department_opr_id' => 'nullable|string|exists:pgsql2.ms_department_opr,department_opr_id',
         ]);
 
         DB::beginTransaction();
@@ -115,6 +123,7 @@ class DepartmentsController extends Controller
             $loginUser = Auth::user();
 
             $dept->update([
+                'department_opr_id' => $request->department_opr_id ?: null,
                 'department_id'     => strtoupper($request->department_id),
                 'department_name'   => $request->department_name,
                 'department_fin_id' => strtoupper($request->department_fin_id ?? ''),
@@ -496,6 +505,75 @@ class DepartmentsController extends Controller
             'success' => true,
             'status'  => $status,
         ]);
+    }
+
+    // =========================================================
+    // Maintain Department Operation (ms_department_opr)
+    // =========================================================
+
+    public function jsonOpr()
+    {
+        $rows = MsDepartmentOpr::orderBy('department_name')
+            ->get(['id', 'department_opr_id', 'department_name', 'incident_report', 'status']);
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function storeOpr(Request $request)
+    {
+        $request->merge(['department_opr_id' => strtoupper(trim((string) $request->department_opr_id))]);
+
+        $request->validate([
+            'department_opr_id' => ['required', 'max:20', 'regex:/^[A-Z0-9_&-]+$/', 'unique:pgsql2.ms_department_opr,department_opr_id'],
+            'department_name'   => 'required|string|max:255',
+        ]);
+
+        // ms_department_opr.id has no sequence, so the next number is taken here.
+        DB::connection('pgsql2')->transaction(function () use ($request) {
+            DB::connection('pgsql2')->statement('LOCK TABLE ms_department_opr IN EXCLUSIVE MODE');
+
+            MsDepartmentOpr::create([
+                'id'                => (int) MsDepartmentOpr::max('id') + 1,
+                'department_opr_id' => $request->department_opr_id,
+                'department_name'   => $request->department_name,
+                'incident_report'   => $request->boolean('incident_report'),
+                'status'            => 'A',
+                'created_by'        => Auth::user()->username ?? 'system',
+            ]);
+        });
+
+        return response()->json(['success' => true]);
+    }
+
+    public function editOpr($id)
+    {
+        return response()->json(MsDepartmentOpr::where('id', $id)->firstOrFail());
+    }
+
+    public function updateOpr(Request $request, $id)
+    {
+        $request->validate(['department_name' => 'required|string|max:255']);
+
+        // The ID is stored on reports, categories and departments, so it is never changed here.
+        MsDepartmentOpr::where('id', $id)->firstOrFail()->update([
+            'department_name' => $request->department_name,
+            'incident_report' => $request->boolean('incident_report'),
+            'updated_by'      => Auth::user()->username ?? 'system',
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function toggleStatusOpr(Request $request, $id)
+    {
+        $request->validate(['status' => 'required|in:A,X']);
+
+        MsDepartmentOpr::where('id', $id)->firstOrFail()->update([
+            'status'     => $request->status,
+            'updated_by' => Auth::user()->username ?? 'system',
+        ]);
+
+        return response()->json(['success' => true, 'status' => $request->status]);
     }
 
     // =========================================================

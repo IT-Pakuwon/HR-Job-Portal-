@@ -627,17 +627,16 @@
                 /** Approve / Revise / Reject; the last two ask for a reason. */
                 async act(kind) {
                     let reason = '';
-                    if (kind !== 'approve') {
-                        if (window.Swal) {
-                            const out = await Swal.fire({ icon: 'warning', title: (kind === 'reject' ? 'Reject ' : 'Revise ') + this.d.report.doc_no + '?', input: 'text', inputPlaceholder: 'Reason (required)',
-                                inputValidator: v => (v && v.trim()) ? null : 'Please type the reason', showCancelButton: true, confirmButtonText: kind === 'reject' ? 'Reject' : 'Send back', confirmButtonColor: kind === 'reject' ? '#dc2626' : '#d97706' });
-                            if (!out.isConfirmed) return;
-                            reason = out.value;
-                        } else { reason = prompt('Reason (required)') || ''; if (!reason.trim()) return; }
-                    } else if (window.Swal) {
-                        const out = await Swal.fire({ icon: 'question', title: 'Approve ' + this.d.report.doc_no + '?', showCancelButton: true, confirmButtonText: 'Approve', confirmButtonColor: '#059669' });
+                    if (window.Swal) {
+                        const out = await approvalDialog(kind, this.d.report.doc_no);
                         if (!out.isConfirmed) return;
-                    } else if (!confirm('Approve ' + this.d.report.doc_no + '?')) return;
+                        if (kind !== 'approve') reason = out.value.trim();
+                    } else if (kind === 'approve') {
+                        if (!confirm('Approve ' + this.d.report.doc_no + '?')) return;
+                    } else {
+                        reason = (prompt('Reason (required)') || '').trim();
+                        if (!reason) return;
+                    }
                     this.busy = true; this.actError = '';
                     const res = await fetch(cfg.urlAction + '/' + this.d.report.id + '/' + kind, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ reason }) });
                     this.busy = false;

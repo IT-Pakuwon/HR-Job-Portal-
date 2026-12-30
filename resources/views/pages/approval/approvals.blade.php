@@ -75,19 +75,6 @@
                         </select>
                     </div>
 
-                    <div class="min-w-50 flex-1">
-                        <label class="mb-1 block text-sm font-semibold text-gray-700 dark:text-gray-200">
-                            Filter Department
-                        </label>
-                        <select id="filterDept"
-                            class="w-full rounded-lg border border-gray-300 px-2 py-1 text-sm dark:bg-gray-700 dark:border-gray-700">
-                            <option value="">All Department</option>
-                            @foreach ($departments as $d)
-                                <option value="{{ $d->department_id }}">{{ $d->department_id }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
                     <div class="min-w-45 flex-1">
                         <label class="mb-1 block text-sm font-semibold text-gray-700 dark:text-gray-200">
                             Dept Type
@@ -99,6 +86,19 @@
                                 <option value="FIN">Finance Departments</option>
                             @endunless
                             <option value="HR" @if($restrictAdmin) selected @endif>HR Departments</option>
+                        </select>
+                    </div>
+
+                    <div class="min-w-50 flex-1">
+                        <label class="mb-1 block text-sm font-semibold text-gray-700 dark:text-gray-200">
+                            Filter Department
+                        </label>
+                        <select id="filterDept"
+                            class="w-full rounded-lg border border-gray-300 px-2 py-1 text-sm dark:bg-gray-700 dark:border-gray-700">
+                            <option value="">All Department</option>
+                            @foreach ($departments as $d)
+                                <option value="{{ $d->department_id }}">{{ $d->department_id }}</option>
+                            @endforeach
                         </select>
                     </div>
 

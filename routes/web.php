@@ -4085,6 +4085,12 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/department/finmaster/{id}', [DepartmentsController::class, 'updateFinMaster'])->name('department.finmaster.update');
         Route::put('/department/finmaster/{id}/toggle-status', [DepartmentsController::class, 'toggleStatusFinMaster'])->name('department.finmaster.toggle-status');
 
+        Route::get('/department/opr/json', [DepartmentsController::class, 'jsonOpr'])->name('department.opr.json');
+        Route::post('/department/opr', [DepartmentsController::class, 'storeOpr'])->name('department.opr.store');
+        Route::get('/department/opr/{id}/edit', [DepartmentsController::class, 'editOpr'])->name('department.opr.edit');
+        Route::put('/department/opr/{id}', [DepartmentsController::class, 'updateOpr'])->name('department.opr.update');
+        Route::put('/department/opr/{id}/toggle-status', [DepartmentsController::class, 'toggleStatusOpr'])->name('department.opr.toggle-status');
+
         Route::get('/department/hr/json', [DepartmentsController::class, 'jsonHr'])->name('department.hr.json');
         Route::post('/department/hr', [DepartmentsController::class, 'storeHr'])->name('department.hr.store');
         Route::get('/department/hr/{id}/edit', [DepartmentsController::class, 'editHr'])->name('department.hr.edit');

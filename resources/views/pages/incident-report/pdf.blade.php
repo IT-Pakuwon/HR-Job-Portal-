@@ -31,10 +31,10 @@
     .sh { border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-bottom: 5px; }
     .num { display: inline-block; min-width: 13px; padding: 1px 3px; border-radius: 3px; background: #0284c7; color: #fff; font-size: 7pt; font-weight: bold; text-align: center; }
     .ttl { margin-left: 5px; font-size: 9pt; font-weight: bold; color: #0f172a; }
-    .body { text-align: justify; }
-    .body p { margin: 0 0 2px 0; }
+    .body { text-align: left; }
+    .body p { margin: 0; }
     .body ul, .body ol { margin: 1px 0 3px 0; padding-left: 16px; }
-    .body li { margin-bottom: 1px; text-align: justify; }
+    .body li { margin-bottom: 1px; }
     .body strong { font-weight: bold; color: #0f172a; }
 
     /* photos */

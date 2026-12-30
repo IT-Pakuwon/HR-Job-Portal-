@@ -5,11 +5,13 @@
     ]) }})" x-init="init()">
 
         {{-- Status cards (same card as the other lists): they also pick what is shown below --}}
-        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3" :class="counts.unscheduled > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'">
+        <div class="mb-3 grid auto-rows-fr grid-cols-2 gap-3" :class="counts.unscheduled > 0 ? 'lg:grid-cols-4 xl:grid-cols-7' : 'lg:grid-cols-3 xl:grid-cols-6'">
             <x-status-card key="plan" label="Plan" icon="📅" tone="all" active="tab" click="setTab" />
             <x-status-card key="outstanding" label="Outstanding" icon="⚠️" tone="red" active="tab" click="setTab" />
             <x-status-card key="upcoming" label="Upcoming" icon="⏳" tone="cyan" active="tab" click="setTab" />
             <x-status-card key="done" label="Done" icon="✅" tone="green" active="tab" click="setTab" />
+            <x-status-card key="revise" label="Revise" icon="✏️" tone="yellow" active="tab" click="setTab" />
+            <x-status-card key="reject" label="Reject" icon="⛔" tone="cancel" active="tab" click="setTab" />
             <div x-show="counts.unscheduled > 0" class="contents"><x-status-card key="unscheduled" label="Not scheduled" icon="📝" tone="yellow" active="tab" click="setTab" /></div>
         </div>
         <p x-show="!companies.length || !departments.length" class="mb-3 rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">No company or department is assigned to your account.</p>
@@ -72,6 +74,12 @@
                         <div class="relative border-b border-gray-100 px-2 py-2 dark:border-white/10">
                             <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
                             <input type="search" x-model="treeQ" @input.debounce.200ms="build()" placeholder="Search target, activity or PIC" class="h-9 w-full rounded-lg border border-gray-200 bg-white pl-8 pr-2 text-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none dark:border-white/10 dark:bg-white/[0.04]">
+                        </div>
+                        {{-- activities still without a date: they need one --}}
+                        <div x-show="noDateCount" class="border-b border-gray-100 px-2 py-2 dark:border-white/10">
+                            <button type="button" @click="onlyNoDate = !onlyNoDate; build()" :aria-pressed="onlyNoDate" class="inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition" :class="onlyNoDate ? 'border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-500/10' : 'border-gray-200 text-gray-600 hover:border-amber-300 hover:text-amber-700 dark:border-white/10 dark:text-gray-300'">
+                                <i class="h-2 w-2 rounded-full bg-amber-500"></i>No date<b class="font-semibold tabular-nums" x-text="noDateCount"></b>
+                            </button>
                         </div>
                         <p x-show="!rows.length && treeQ" class="px-3 py-6 text-center text-sm text-gray-400">No match for "<span x-text="treeQ"></span>".</p>
                         <ul class="max-h-[75vh] divide-y divide-gray-100 overflow-y-auto overflow-x-hidden dark:divide-white/5">
@@ -429,22 +437,29 @@
                                 <p x-show="pickedDate && modal.dtab === 'others' && modal.item.dates.length === 1" class="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-sm text-gray-400 dark:border-white/10">This activity has no other date.</p>
                                 <ul class="space-y-1.5">
                                     <template x-for="d in shownDates" :key="d.id">
-                                        <li class="flex items-center gap-3 rounded-xl border border-gray-100 px-2.5 py-2 transition hover:border-gray-200 dark:border-white/10">
+                                        <li class="flex flex-wrap items-center gap-x-3 rounded-xl border border-gray-200 px-2.5 py-2.5 dark:border-white/10">
                                             <span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg" :class="stateCls(d.state)">
                                                 <b class="text-base font-semibold leading-none" x-text="+d.plan_date.slice(8, 10)"></b>
                                                 <span class="mt-0.5 text-[0.5625rem] font-semibold uppercase leading-none" x-text="monthNames[+d.plan_date.slice(5, 7) - 1].slice(0, 3)"></span>
                                             </span>
-                                            <span class="min-w-0 grow">
+                                            <span class="min-w-0 grow basis-0">
                                                 <span class="block text-sm font-medium text-gray-800 dark:text-gray-100" x-text="fmt(d.plan_date)"></span>
                                                 <span class="block break-words text-xs text-gray-500" x-text="(d.state === 'done' ? 'Done ' + fmt(d.done_date) + (d.done_remark ? ' · ' + plain(d.done_remark) : '') : dateText(d)) + (d.reschedule_count ? ' · moved ' + d.reschedule_count + '×' : '')"></span>
-                                                <a x-show="d.doc_no && d.doc_eid" :href="'/viewaction-plan/' + d.doc_eid" target="_blank" class="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:underline" @click.stop><i class="fa-regular fa-file-lines"></i><span x-text="d.doc_no"></span><span class="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold" :class="{ C: 'bg-green-100 text-green-700', P: 'bg-blue-100 text-blue-700', R: 'bg-red-100 text-red-700', D: 'bg-orange-100 text-orange-700', X: 'bg-gray-200 text-gray-600' }[d.doc_status] || 'bg-gray-100 text-gray-600'" x-text="({ C: 'Approved', P: 'Waiting approval', R: 'Rejected', D: 'Revise', X: 'Cancelled' })[d.doc_status] || ''"></span></a>
+                                                <span x-show="d.returned && d.returned.reason" class="block break-words text-xs" :class="d.returned?.status === 'R' ? 'text-red-600' : 'text-orange-600'" x-text="d.returned ? (d.returned.by ? d.returned.by + ': ' : '') + (d.returned.reason || '') : ''"></span>
                                             </span>
                                             <span x-show="canEdit" class="flex shrink-0 items-center gap-1">
-                                                <button type="button" x-show="d.state !== 'done'" @click.stop="runMenu('done', d)" class="h-8 rounded-lg border border-green-600 bg-green-600 px-3.5 text-xs font-semibold text-white transition hover:bg-green-700">Done</button>
+                                                <button type="button" x-show="d.state !== 'done' || d.returned?.status === 'D'" @click.stop="runMenu('done', d)" class="h-8 rounded-lg border border-green-600 bg-green-600 px-3.5 text-xs font-semibold text-white transition hover:bg-green-700" x-text="d.returned ? 'Edit & resubmit' : 'Done'"></button>
                                                 <button type="button" x-show="d.state !== 'done'" @click.stop="runMenu('reschedule', d)" class="h-8 rounded-lg border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-transparent dark:text-gray-200">Reschedule</button>
-                                                <button type="button" x-show="d.state === 'done'" @click.stop="runMenu('reopen', d)" class="h-8 rounded-lg border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-transparent dark:text-gray-200">Reopen</button>
+                                                <button type="button" x-show="d.state === 'done' && !d.locked" @click.stop="runMenu('reopen', d)" class="h-8 rounded-lg border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:bg-transparent dark:text-gray-200">Reopen</button>
                                                 <button type="button" x-show="d.state !== 'done'" @click.stop="toggleMenu($event, d)" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-500 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:border-white/10 dark:text-gray-300" title="More"><i class="fa-solid fa-ellipsis"></i></button>
                                             </span>
+                                            {{-- approval document: the whole row is the button --}}
+                                            <a x-show="apprOf(d)" :href="apprOf(d) ? '/viewaction-plan/' + apprOf(d).eid : '#'" target="_blank" @click.stop title="Open the approval document" class="group mt-2.5 flex basis-full items-center gap-2.5 rounded-lg bg-slate-50 py-1.5 pl-3 pr-1.5 text-xs transition hover:bg-slate-100 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]">
+                                                <i class="fa-regular fa-file-lines text-gray-400"></i>
+                                                <span class="font-semibold tabular-nums text-gray-800 dark:text-gray-100" x-text="apprOf(d)?.no"></span>
+                                                <span class="rounded-full px-2 py-0.5 text-[0.625rem] font-semibold" :class="apprOf(d)?.cls" x-text="apprOf(d)?.label"></span>
+                                                <span class="ml-auto inline-flex h-7 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 font-semibold text-gray-700 transition group-hover:border-blue-300 group-hover:text-blue-600 dark:border-white/10 dark:bg-transparent dark:text-gray-200">View<i class="fa-solid fa-arrow-up-right-from-square text-[0.5625rem]"></i></span>
+                                            </a>
                                         </li>
                                     </template>
                                 </ul>
@@ -651,12 +666,12 @@
                 calMonth: null, weekStart: null, selDay: null, events: {}, focus: null, byId: {}, holidays: {}, picOptions: [], picKey: '', fPic: '', onlyLate: false, dragId: null, dragDate: null, loadedYear: null,
                 monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
                 weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
-                tab: 'plan', loading: false, items: [], counts: { plan: 0, outstanding: 0, upcoming: 0, done: 0, unscheduled: 0, total: 0 },
-                rows: [], collapsed: {}, sums: {}, fmt, nums: {}, rowMenu: null, treeQ: '', treeOpen: localStorage.getItem('apTree') !== '0',
+                tab: 'plan', loading: false, items: [], counts: { plan: 0, outstanding: 0, upcoming: 0, done: 0, revise: 0, reject: 0, unscheduled: 0, total: 0 },
+                rows: [], collapsed: {}, sums: {}, fmt, nums: {}, rowMenu: null, treeQ: '', onlyNoDate: false, noDateCount: 0, treeOpen: localStorage.getItem('apTree') !== '0',
                 occs: [], occByDid: {},
                 menu: null, modal: { open: false, mode: 'view', item: null, did: null, sum: null, parent: null, error: '', busy: false, history: null, more: false },
                 f: { name: '', pic: '', dates: [''], plan_date: '', done_date: '', remark: '', files: [], moveTo: '__' },
-                tabs: [{ key: 'plan', label: 'Plan' }, { key: 'outstanding', label: 'Outstanding' }, { key: 'upcoming', label: 'Upcoming' }, { key: 'done', label: 'Done' }, { key: 'unscheduled', label: 'Not scheduled' }],
+                tabs: [{ key: 'plan', label: 'Plan' }, { key: 'outstanding', label: 'Outstanding' }, { key: 'upcoming', label: 'Upcoming' }, { key: 'done', label: 'Done' }, { key: 'revise', label: 'Revise' }, { key: 'reject', label: 'Reject' }, { key: 'unscheduled', label: 'Not scheduled' }],
 
                 setTab(key) { this.tab = key; },
                 init() { this.restorePick(); this.load(); for (const k of ['list', 'tab', 'canEdit']) this.$watch(k, () => this.$nextTick(() => this.renderDt())); },
@@ -682,7 +697,8 @@
                 /** The lists work per planned date (an activity with 3 dates appears up to 3 times); "Not scheduled" lists activities without any date. */
                 get list() {
                     if (this.tab === 'unscheduled') return this.items.filter(i => i.leaf && i.state === 'unscheduled').map(i => ({ ...i, key: 'a' + i.id }));
-                    const rows = this.occs.filter(o => o.state === this.tab);
+                    const back = { revise: 'D', reject: 'R' }[this.tab];
+                    const rows = this.occs.filter(o => back ? o.returned?.status === back : o.state === this.tab);
                     if (this.tab === 'done') return rows.sort((a, b) => (b.done_date || '').localeCompare(a.done_date || ''));
                     return rows.sort((a, b) => (a.plan_date || '').localeCompare(b.plan_date || ''));
                 },
@@ -729,7 +745,8 @@
                             if (t !== 'display') return t === 'sort' ? i.name : [i.name, i.path, i.pic_name, i.pic].join(' ');
                             return '<button type="button" data-act="view" class="ap-name" title="' + this.esc(i.name) + '">' + this.esc(i.name) + '</button>'
                                 + '<div class="ap-meta">' + (i.path ? '<span class="ap-path" title="' + this.esc(i.path) + '">' + this.esc(this.pathShort(i.path)) + '</span>' : '')
-                                + (i.reschedule_count ? '<span class="ap-moved">moved ' + i.reschedule_count + '×</span>' : '') + '</div>';
+                                + (i.reschedule_count ? '<span class="ap-moved">moved ' + i.reschedule_count + '×</span>' : '') + '</div>'
+                                + (i.returned && ['revise', 'reject'].includes(this.tab) ? '<div class="ap-meta"><a href="/viewaction-plan/' + this.esc(i.returned.doc_eid) + '" target="_blank">' + this.esc(i.returned.doc_no) + '</a><span class="ap-path" title="' + this.esc(i.returned.reason) + '">' + this.esc((i.returned.by ? i.returned.by + ': ' : '') + (i.returned.reason || '')) + '</span></div>' : '');
                         } },
                         { title: 'PIC', data: null, className: 'ap-pic', render: (d, t, i) => this.esc(i.pic_name || i.pic || '—') },
                         { title: done ? 'Done on' : 'Planned', data: null, className: 'ap-date', render: (d, t, i) => {
@@ -741,13 +758,15 @@
                     ];
                     // Done list: where the approval of each Done stands, with its ACT number (opens the document)
                     if (done) cols.push({ title: 'Approval', data: null, className: 'ap-appr', render: (d, t, i) => {
-                        const a = { C: ['Approved', 'ap-appr-ok'], P: ['Waiting approval', 'ap-appr-wait'] }[i.doc_status];
+                        const a = { C: ['Approved', 'ap-appr-ok'], P: ['Waiting approval', 'ap-appr-wait'], D: ['Revise', 'ap-appr-wait'], R: ['Rejected', 'bg-red-100 text-red-700'] }[i.doc_status];
                         if (t !== 'display') return a ? a[0] + ' ' + i.doc_no : '';
                         if (!a || !i.doc_eid) return '<span class="ap-appr-none">—</span>';
                         return '<span class="ap-chip ' + a[1] + '">' + a[0] + '</span><a class="ap-appr-no" href="/viewaction-plan/' + this.esc(i.doc_eid) + '" target="_blank">' + this.esc(i.doc_no) + ' <i class="fa-solid fa-arrow-up-right-from-square"></i></a>';
                     } });
                     if (this.canEdit) cols.push({ title: 'Action', data: null, orderable: false, searchable: false, className: 'ap-btns', render: (d, t, i) => {
                         if (t !== 'display') return '';
+                        // done and already approved by somebody: nothing left to do
+                        if (i.state === 'done' && i.locked && i.returned?.status !== 'D') return '<div class="ap-btns-in"><span class="ap-appr-none">—</span></div>';
                         return '<div class="ap-btns-in"><button type="button" data-act="menu" class="ap-btn ap-btn-line ap-menu-btn" aria-haspopup="true">Actions <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 3.5 3 3 3-3"/></svg></button></div>';
                     } });
                     apDt = $t.DataTable({
@@ -764,7 +783,7 @@
                         const was = jQuery(el).hasClass('open');
                         closeMenu(); jQuery('.ap-menu-btn').removeClass('open');
                         if (was) return;
-                        const items = !row.did ? [['adddate', 'Add date']] : row.state === 'done' ? [['reopen', 'Reopen']] : [['update', 'Update'], ['reschedule', 'Reschedule'], ['done', 'Mark as done']];
+                        const items = !row.did ? [['adddate', 'Add date']] : row.state === 'done' ? (row.returned?.status === 'D' ? [['done', 'Edit & resubmit']] : [['reopen', 'Reopen']]) : [['update', 'Update'], ['reschedule', 'Reschedule'], ['done', row.returned ? 'Edit & resubmit' : 'Mark as done']];
                         const $m = jQuery('<div class="ap-pop" role="menu"></div>').append(items.map(([a, l]) => jQuery('<button type="button" role="menuitem"></button>').addClass(a === 'done' ? 'ap-pop-done' : '').text(l).on('click', () => { closeMenu(); jQuery(el).removeClass('open'); this.openItem(row, a); }))).appendTo('body');
                         const r = el.getBoundingClientRect(), h = $m.outerHeight(), w = $m.outerWidth();
                         $m.css({ top: (r.bottom + h + 8 > innerHeight ? r.top - h - 4 : r.bottom + 4), left: Math.max(8, r.right - w) });
@@ -775,7 +794,7 @@
                     });
                 },
                 get modalOcc() { const m = this.modal; return m.item && m.did ? (m.item.dates || []).find(d => d.id === m.did) || null : null; },
-                get emptyText() { return { outstanding: 'Nothing outstanding. Everything past its date is done.', upcoming: 'No upcoming schedule.', done: 'Nothing done yet.', unscheduled: 'Every activity has a date.' }[this.tab] || ''; },
+                get emptyText() { return { outstanding: 'Nothing outstanding. Everything past its date is done.', upcoming: 'No upcoming schedule.', done: 'Nothing done yet.', revise: 'Nothing was sent back for revision.', reject: 'Nothing was rejected.', unscheduled: 'Every activity has a date.' }[this.tab] || ''; },
                 get modalTitle() {
                     if (this.modal.mode === 'add') return this.modal.parent ? 'Add sub item' : 'Add target';
                     const t = { update: 'Add update', reschedule: 'Reschedule', done: 'Mark as done', reopen: 'Reopen', adddate: 'Add a date', cancel: 'Cancel item', edit: 'Edit', move: 'Move item' }[this.modal.mode];
@@ -802,6 +821,13 @@
                     if (i.state === 'done') return i.dates.length > 1 ? 'Done · ' + i.dates.length + ' dates' : 'Done';
                     if (!i.plan_date) return 'No date';
                     return (i.dates.length > 1 ? i.dates.length + ' dates · next ' : '') + fmt(i.plan_date) + ' · ' + this.stateText(i);
+                },
+                /** The approval document of a planned date (also the returned one of an open date), for its chip and button. */
+                apprOf(d) {
+                    const no = d.doc_no || d.returned?.doc_no, eid = d.doc_no ? d.doc_eid : d.returned?.doc_eid;
+                    if (!no || !eid) return null;
+                    const [label, cls] = { C: ['Approved', 'bg-green-100 text-green-700'], P: ['Waiting approval', 'bg-amber-100 text-amber-800'], R: ['Rejected', 'bg-red-100 text-red-700'], D: ['Revise', 'bg-orange-100 text-orange-700'] }[d.doc_no ? d.doc_status : d.returned.status] || ['', 'bg-gray-100 text-gray-600'];
+                    return { no, eid, label, cls };
                 },
                 dateText(d) { return this.stateText({ leaf: true, state: d.state, plan_date: d.plan_date }); },
                 /** What a history entry says about its date(s). */
@@ -889,6 +915,15 @@
                             for (let p = byId[i.parent_id]; p; p = byId[p.parent_id]) show.add(p.id);
                         });
                     }
+                    // "No date": only the activities that still need a date (within the search), with the parents above them
+                    const noDate = this.items.filter(i => !(kids[i.id] || []).length && !(i.dates || []).length);
+                    this.noDateCount = noDate.length;
+                    if (!noDate.length) this.onlyNoDate = false;
+                    if (this.onlyNoDate) {
+                        const found = show;
+                        show = new Set();
+                        noDate.filter(i => !found || found.has(i.id)).forEach(i => { for (let n = i; n; n = byId[n.parent_id]) show.add(n.id); });
+                    }
                     const rows = [];
                     const walk = (parent, prefix) => (kids[parent] || []).forEach((n, idx) => {
                         const num = prefix ? prefix + '.' + (idx + 1) : String(idx + 1), hasKids = !!(kids[n.id] || []).length;
@@ -900,7 +935,7 @@
                     this.rows = rows;
                     this.byId = byId;
                     // every planned date as one row: the activity's fields + that date's own state (this is what the calendar and the lists show)
-                    this.occs = this.items.filter(i => i.leaf).flatMap(i => i.dates.map(d => ({ ...i, did: d.id, key: 'd' + d.id, plan_date: d.plan_date, orig_date: d.orig_date, reschedule_count: d.reschedule_count, done_date: d.done_date, done_remark: d.done_remark, doc_no: d.doc_no, doc_status: d.doc_status, doc_eid: d.doc_eid, state: d.state })));
+                    this.occs = this.items.filter(i => i.leaf).flatMap(i => i.dates.map(d => ({ ...i, did: d.id, key: 'd' + d.id, plan_date: d.plan_date, orig_date: d.orig_date, reschedule_count: d.reschedule_count, done_date: d.done_date, done_remark: d.done_remark, doc_no: d.doc_no, doc_status: d.doc_status, doc_eid: d.doc_eid, returned: d.returned, locked: d.locked, state: d.state })));
                     this.occByDid = Object.fromEntries(this.occs.map(o => [o.did, o]));
                     if (this.focus && !byId[this.focus]) this.focus = null;
                     this.rebuildEvents();
@@ -1077,7 +1112,12 @@
                     }
                     this.menu = null; this.modal.mode = mode; this.modal.error = '';
                     quills.forEach(q => q.setText(''));
-                    this.f = { name: i ? i.name : '', pic: i ? (i.pic || '') : '', dates: [''], plan_date: '', done_date: this.today, remark: '', files: [], moveTo: '__' };
+                    this.f = { name: i ? i.name : '', pic: i ? (i.pic || '') : '', dates: [''], plan_date: '', done_date: this.today, remark: '', files: [], moveTo: '__', kept: [] };
+                    const back = mode === 'done' && this.modalOcc ? this.modalOcc.returned : null;
+                    if (back) {
+                        Object.assign(this.f, { done_date: back.done_date, remark: back.remark || '', kept: [...back.files] });
+                        this.$nextTick(() => quills.forEach(q => q.clipboard.dangerouslyPasteHTML(this.rich(back.remark), 'api')));
+                    }
                 },
                 /** The date the dialog was opened from (null when opened from the activity itself, or after it was removed). */
                 get pickedDate() { const m = this.modal; return (m.item && m.picked && (m.item.dates || []).find(d => d.id === m.picked)) || null; },
@@ -1210,6 +1250,7 @@
                     const fd = new FormData();
                     Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
                     fd.append('remark', this.f.remark);
+                    if (this.modal.mode === 'done') (this.f.kept || []).forEach(k => fd.append('keep[]', k.i));
                     this.f.files.forEach(file => fd.append('files[]', file));
                     return fd;
                 },
@@ -1229,7 +1270,7 @@
                     if (!call) return;
                     if (m.mode === 'move' && this.f.moveTo === '__') { m.error = 'Choose where to move it.'; return; }
                     if (!call[1]) { m.error = 'Pick the date first (go Back and use the buttons on a date).'; return; }
-                    if ((m.mode === 'done' || m.mode === 'update') && !this.f.files.length) { m.error = 'Please attach at least one file.'; return; }
+                    if ((m.mode === 'done' || m.mode === 'update') && !this.f.files.length && !(m.mode === 'done' && (this.f.kept || []).length)) { m.error = 'Please attach at least one file.'; return; }
                     if (m.busy) return;
                     m.busy = true; m.error = '';
                     const [title, button, done] = {

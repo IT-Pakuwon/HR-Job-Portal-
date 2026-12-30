@@ -77,7 +77,7 @@
         .dark .tir-rich .ql-snow .ql-picker { color:#94a3b8; }
         .dark .tir-rich .ql-editor.ql-blank::before { color:#64748b; }
         .tir-rv-dd { white-space:normal !important; }
-        .tir-rv p { margin:0 0 .25rem; }
+        .tir-rv p { margin:0; } .tir-rv p, .tir-rv li { white-space:pre-wrap; }
         .tir-rv h2 { font-size:1.125rem; font-weight:600; } .tir-rv h3 { font-size:1rem; font-weight:600; }
         .tir-rv ol, .tir-rv ul { margin:0 0 .25rem; padding-left:1.5rem; list-style:decimal; }
         .tir-rv ul { list-style:disc; }
@@ -251,7 +251,7 @@
         .tir-ur:not([open]) .chev { transform:rotate(-90deg); }
         .tir-ur .bd { padding:0 1rem 1rem 3.0625rem; font-size:.875rem; line-height:1.65; color:#374151; overflow-wrap:anywhere; }
         .dark .tir-ur .bd { color:#e5e7eb; }
-        .tir-ur .bd p { margin:0 0 .5rem; } .tir-ur .bd p:last-child { margin-bottom:0; }
+        .tir-ur .bd p { margin:0; } .tir-ur .bd p, .tir-ur .bd li { white-space:pre-wrap; }
         .tir-ur .bd ul, .tir-ur .bd ol { margin:.25rem 0 .5rem; padding-left:1.25rem; }
         .tir-ur .bd ul { list-style:disc; } .tir-ur .bd ol { list-style:decimal; }
         .tir-ur .bd li { margin:.25rem 0; padding-left:.25rem; }

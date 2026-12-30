@@ -80,7 +80,7 @@ async function loadOptions() {
     fill($q('#fm_site'), options.sites, 'siteid', 'site_name', 'Select Site');
     fillTypes();
     fillCategories();
-    fill($q('#f_dept'), options.types, 'department_opr_id', 'department_name', 'All Department');
+    fill($q('#f_dept'), options.types.filter(t => t.incident_report),'department_opr_id', 'department_name', 'All Department');
     return options;
 }
 

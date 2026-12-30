@@ -1096,6 +1096,7 @@
                 });
 
                 const rowCpny = ($tr.data('cpny') || '').toString();
+                pickerState.perpost = ($tr.data('perpost') || '').toString(); // list only the line's budget year
                 const rowBu = ($tr.data('bu') || '').toString();
                 const rowDeptFin = ($tr.data('deptfin') || '').toString();
 
@@ -1111,7 +1112,7 @@
 
                 $('#coaPickerTbody').html(`
                     <tr>
-                        <td colspan="7" class="p-4 text-center text-gray-500 italic dark:text-gray-400">
+                        <td colspan="8" class="p-4 text-center text-gray-500 italic dark:text-gray-400">
                             Klik Apply untuk load
                         </td>
                     </tr>
@@ -1140,7 +1141,7 @@
                 const $tb = $('#coaPickerTbody').empty();
 
                 if (!rows || !rows.length) {
-                    $tb.append('<tr><td colspan="7" class="p-4 text-center text-gray-500 italic dark:text-gray-400">No data</td></tr>');
+                    $tb.append('<tr><td colspan="8" class="p-4 text-center text-gray-500 italic dark:text-gray-400">No data</td></tr>');
                     return;
                 }
 
@@ -1150,7 +1151,8 @@
                             <td class="p-2">${escapeHtml(r.account_id ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.account_descr ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.activity_id ?? '')}</td>
-                            <td class="p-2">${escapeHtml(r.activity_descr ?? '')}</td>
+                            <td class="p-2">${escapeHtml([r.activity_descr, r.activity_detail].filter(Boolean).join(' - '))}</td>
+                            <td class="p-2">${escapeHtml(r.perpost ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.business_unit_id ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.department_fin_id ?? '')}</td>
                             <td class="p-2 text-right">
@@ -1188,6 +1190,7 @@
                         cpnyid: cpnyid,
                         deptid: deptFin,
                         business_unit_id: buid,
+                        perpost: pickerState.perpost,
                         search: search || '',
                         page: pickerState.page,
                         per_page: pickerState.per_page
@@ -1233,7 +1236,7 @@
                 $('#fSearch').val('');
                 $('#coaPickerTbody').html(`
                     <tr>
-                        <td colspan="7" class="p-4 text-center text-gray-500 italic dark:text-gray-400">
+                        <td colspan="8" class="p-4 text-center text-gray-500 italic dark:text-gray-400">
                             Pilih filter lalu Apply
                         </td>
                     </tr>

@@ -25,6 +25,11 @@
                     onclick="switchDeptTab('fin')">
                     Assign Department Fin to Department
                 </button>
+                <button type="button" id="tab-opr"
+                    class="deptTabBtn px-5 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                    onclick="switchDeptTab('opr')">
+                    Maintain Department Operation
+                </button>
                 <button type="button" id="tab-hr"
                     class="deptTabBtn px-5 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                     onclick="switchDeptTab('hr')">
@@ -59,6 +64,7 @@
                                 <th class="px-4 py-3 text-left font-medium">Department ID</th>
                                 <th class="px-4 py-3 text-left font-medium">Department Name</th>
                                 <th class="px-4 py-3 text-left font-medium">Department Finance</th>
+                                <th class="px-4 py-3 text-left font-medium">Department Operation</th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
                             </tr>
                         </thead>
@@ -120,6 +126,36 @@
                                 <th class="px-4 py-3 text-left font-medium">Company ID</th>
                                 <th class="px-4 py-3 text-left font-medium">IFCA Dept Code</th>
                                 <th class="px-4 py-3 text-left font-medium">Solomon Subaccount Dept</th>
+                                <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- ── TAB: Maintain Department Operation ─────────────────────────── --}}
+            <div id="panel-opr"
+                class="hidden rounded-b-xl rounded-tr-xl border border-t-0 border-gray-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-[#0f172a] set-card dt-pretty">
+                <div
+                    class="flex items-center justify-between border-b border-gray-100 px-5 py-2 dark:border-white/[0.06] set-head">
+                    <h2 class="set-title"><span class="set-ico"><i class="fa-solid fa-helmet-safety"></i></span><span>Maintain Department Operation<span class="set-hint">Operation departments</span></span></h2>
+                    <button id="addOprBtn"
+                        class="inline-flex h-9 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500">
+                        + Add Department Operation
+                    </button>
+                </div>
+
+                <div class="relative overflow-hidden">
+                    <table id="oprTable" class="w-full min-w-full border-separate border-spacing-0 text-sm">
+                        <thead>
+                            <tr
+                                class="border-b border-gray-100 bg-gray-50/70 text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-gray-400">
+                                <th class="w-8 px-2 py-3 text-center"></th> {{-- responsive control --}}
+                                <th class="w-32 px-4 py-3 text-left font-medium">Actions</th>
+                                <th class="px-4 py-3 text-left font-medium">Department Operation ID</th>
+                                <th class="px-4 py-3 text-left font-medium">Department Name</th>
+                                <th class="px-4 py-3 text-left font-medium">Incident Report</th>
                                 <th class="w-32 px-4 py-3 text-left font-medium">Status</th>
                             </tr>
                         </thead>
@@ -216,6 +252,17 @@
                             class="w-full rounded-lg border px-3 py-2 dark:bg-gray-700">
                     </div>
 
+                    <div class="mb-3">
+                        <label class="block text-gray-700 dark:text-white">Department Operation</label>
+                        <select id="department_opr_id" name="department_opr_id"
+                            class="w-full rounded-lg border px-3 py-2 dark:bg-gray-700">
+                            <option value="">-- None --</option>
+                            @foreach ($departmentOprs as $opr)
+                                <option value="{{ $opr->department_opr_id }}">{{ $opr->department_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
                     <div class="mt-4 flex justify-end space-x-2">
                         <button type="button" id="closeModal"
                             class="rounded-lg bg-red-500 px-4 py-2 text-white">Cancel</button>
@@ -306,6 +353,40 @@
 
                     <div class="mt-4 flex justify-end space-x-2">
                         <button type="button" id="closeFinMasterModal"
+                            class="rounded-lg bg-red-500 px-4 py-2 text-white">Cancel</button>
+                        <button type="submit" class="rounded-lg bg-blue-500 px-4 py-2 text-white">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal: Maintain Department Operation -->
+        <div id="oprModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black/50 set-pop">
+            <div class="relative w-full max-w-md rounded-lg bg-white p-4 dark:bg-gray-700">
+                <h2 id="modalOprTitle" class="mb-4 text-base font-bold text-gray-800 dark:text-white">Add Department Operation</h2>
+                <form id="oprForm">
+                    @csrf
+                    <input type="hidden" id="opr_row_id">
+
+                    <div class="mb-3">
+                        <label class="block text-gray-700 dark:text-white">Department Operation ID</label>
+                        <input type="text" id="opr_id_field" name="department_opr_id" maxlength="20"
+                            class="w-full rounded-lg border px-3 py-2 uppercase read-only:opacity-60 dark:bg-gray-700" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-gray-700 dark:text-white">Department Name</label>
+                        <input type="text" id="opr_name_field" name="department_name" maxlength="255"
+                            class="w-full rounded-lg border px-3 py-2 dark:bg-gray-700" required>
+                    </div>
+
+                    <label class="mb-3 flex items-center gap-2 text-gray-700 dark:text-white">
+                        <input type="checkbox" id="opr_incident_field" name="incident_report" value="1" class="rounded">
+                        Uses Incident Report
+                    </label>
+
+                    <div class="mt-4 flex justify-end space-x-2">
+                        <button type="button" id="closeOprModal"
                             class="rounded-lg bg-red-500 px-4 py-2 text-white">Cancel</button>
                         <button type="submit" class="rounded-lg bg-blue-500 px-4 py-2 text-white">Save</button>
                     </div>
@@ -426,13 +507,13 @@
             $('#loadingOverlay').addClass('hidden');
         }
 
-        const initedTabs = { master: false, finmaster: false, fin: false, hr: false, division: false };
+        const initedTabs = { master: false, finmaster: false, fin: false, opr: false, hr: false, division: false };
         const deptActiveClasses = 'bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400';
         const deptInactiveClasses = 'bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400';
 
         function switchDeptTab(tab) {
-            const panels = { master: '#panel-master', finmaster: '#panel-finmaster', fin: '#panel-fin', hr: '#panel-hr', division: '#panel-division' };
-            const btns   = { master: '#tab-master',   finmaster: '#tab-finmaster',   fin: '#tab-fin',   hr: '#tab-hr',   division: '#tab-division'   };
+            const panels = { master: '#panel-master', finmaster: '#panel-finmaster', fin: '#panel-fin', opr: '#panel-opr', hr: '#panel-hr', division: '#panel-division' };
+            const btns   = { master: '#tab-master',   finmaster: '#tab-finmaster',   fin: '#tab-fin',   opr: '#tab-opr',   hr: '#tab-hr',   division: '#tab-division'   };
 
             Object.keys(panels).forEach(function(key) {
                 const isActive = key === tab;
@@ -447,6 +528,7 @@
                 if (tab === 'master') initMasterTable();
                 if (tab === 'finmaster') initFinMasterTable();
                 if (tab === 'fin') initFinTable();
+                if (tab === 'opr') initOprTable();
                 if (tab === 'hr') initHrTable();
                 if (tab === 'division') initDivisionTable();
             } else if (tab === 'master' && window.masterTable) {
@@ -455,6 +537,8 @@
                 window.finMasterTable.columns.adjust().responsive.recalc();
             } else if (tab === 'fin' && window.finTable) {
                 window.finTable.columns.adjust().responsive.recalc();
+            } else if (tab === 'opr' && window.oprTable) {
+                window.oprTable.columns.adjust().responsive.recalc();
             } else if (tab === 'hr' && window.hrTable) {
                 window.hrTable.columns.adjust().responsive.recalc();
             } else if (tab === 'division' && window.divisionTable) {
@@ -506,7 +590,7 @@
                             className: 'text-center'
                         },
                         {
-                            targets: 5,
+                            targets: 6,
                             className: 'text-center'
                         }
                     ],
@@ -518,7 +602,7 @@
                             title: 'Department',
                             className: 'bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700',
                             exportOptions: {
-                                columns: [2, 3, 4, 5]
+                                columns: [2, 3, 4, 5, 6]
                             }
                         },
                         {
@@ -527,7 +611,7 @@
                             title: 'Department',
                             className: 'bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700',
                             exportOptions: {
-                                columns: [2, 3, 4, 5]
+                                columns: [2, 3, 4, 5, 6]
                             }
                         }
                     ],
@@ -568,6 +652,11 @@
                             defaultContent: '-'
                         },
                         {
+                            data: 'department_opr_id',
+                            className: 'no-pointer',
+                            defaultContent: '-'
+                        },
+                        {
                             data: 'status',
                             className: 'no-pointer',
                             render: function(data) {
@@ -600,6 +689,7 @@
                     $('#department_id').val(c.department_id);
                     $('#department_name').val(c.department_name);
                     $('#department_fin_id').val(c.department_fin_id);
+                    $('#department_opr_id').val(c.department_opr_id || '');
                     hideLoading();
                 }).fail(function(xhr) {
                     hideLoading();
@@ -1207,6 +1297,108 @@
                 $('#finMasterForm')[0].reset();
                 $('#finmaster_id').val('');
                 $('#finMasterModal').addClass('hidden');
+            });
+
+            // =========================================================
+            // Maintain Department Operation
+            // =========================================================
+            const oprBadge = (on, yes, no) => on
+                ? `<span class="inline-block rounded bg-green-300/30 px-4 py-2 font-semibold text-green-600">${yes}</span>`
+                : `<span class="inline-block rounded bg-red-300/30 px-4 py-2 font-semibold text-red-600">${no}</span>`;
+            const oprText = $.fn.dataTable.render.text();
+
+            window.initOprTable = function() {
+                window.oprTable = $('#oprTable').DataTable({
+                    ajax: { url: "{{ route('department.opr.json') }}", dataSrc: 'data' },
+                    autoWidth: false,
+                    lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+                    responsive: { details: { type: 'column', target: 0 } },
+                    columnDefs: [
+                        { targets: 0, className: 'dtr-control', orderable: false, searchable: false, width: '28px', defaultContent: '' },
+                        { targets: 1, orderable: false, searchable: false, className: 'text-center' },
+                        { targets: [4, 5], className: 'text-center' }
+                    ],
+                    order: [[3, 'asc']],
+                    dom: '<"dt-toolbar flex items-center justify-start gap-4"lBf>rtip',
+                    buttons: [
+                        { extend: 'excelHtml5', text: '↓ Excel', title: 'Department Operation', className: 'bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700', exportOptions: { columns: [2, 3, 4, 5] } },
+                        { extend: 'csvHtml5', text: '↓ CSV', title: 'Department Operation', className: 'bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700', exportOptions: { columns: [2, 3, 4, 5] } }
+                    ],
+                    columns: [
+                        { data: null, defaultContent: '' },
+                        {
+                            data: 'id',
+                            render: (data, type, row) => `
+                                <div class="flex justify-center space-x-2">
+                                    <label class="switch">
+                                        <input type="checkbox" class="toggleOprStatus" data-id="${data}" ${row.status === 'A' ? 'checked' : ''}>
+                                        <span class="slider round"></span>
+                                    </label>
+                                    <button class="editOprBtn bg-blue-500 text-white px-2 py-1 rounded" data-id="${data}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>`
+                        },
+                        { data: 'department_opr_id', render: oprText },
+                        { data: 'department_name', render: oprText },
+                        { data: 'incident_report', render: v => oprBadge(v, 'Yes', 'No') },
+                        { data: 'status', render: v => oprBadge(v === 'A', 'Active', 'Inactive') }
+                    ]
+                });
+            };
+
+            const oprError = xhr => Swal.fire({ icon: 'error', title: 'Error', text: (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menyimpan department operation' });
+
+            function openOprModal(row) {
+                $('#oprForm')[0].reset();
+                $('#modalOprTitle').text(row ? 'Edit Department Operation' : 'Add Department Operation');
+                $('#opr_row_id').val(row ? row.id : '');
+                $('#opr_id_field').val(row ? row.department_opr_id : '').prop('readonly', !!row);
+                $('#opr_name_field').val(row ? row.department_name : '');
+                $('#opr_incident_field').prop('checked', !!(row && row.incident_report));
+                $('#oprModal').removeClass('hidden');
+            }
+
+            $('#addOprBtn').click(() => openOprModal(null));
+            $('#closeOprModal').click(() => $('#oprModal').addClass('hidden'));
+
+            $(document).on('click', '.editOprBtn', function() {
+                showLoading();
+                $.get(`/department/opr/${$(this).data('id')}/edit`, openOprModal).fail(oprError).always(hideLoading);
+            });
+
+            $(document).on('change', '.toggleOprStatus', function() {
+                $.ajax({
+                    url: `/department/opr/${$(this).data('id')}/toggle-status`,
+                    type: 'PUT',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    data: { status: $(this).is(':checked') ? 'A' : 'X' }
+                }).fail(oprError).always(() => window.oprTable.ajax.reload(null, false));
+            });
+
+            $('#oprForm').submit(function(e) {
+                e.preventDefault();
+
+                const $btn = $(this).find('button[type="submit"]');
+                if ($btn.prop('disabled')) return;
+                $btn.prop('disabled', true);
+                showLoading();
+
+                const id = $('#opr_row_id').val();
+
+                $.ajax({
+                    url: id ? `/department/opr/${id}` : "{{ route('department.opr.store') }}",
+                    type: 'POST',
+                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    data: $(this).serialize() + (id ? '&_method=PUT' : '')
+                }).done(function() {
+                    $('#oprModal').addClass('hidden');
+                    window.oprTable.ajax.reload(null, false);
+                    Swal.fire({ icon: 'success', title: 'Success', text: 'Department operation saved successfully', timer: 1500, showConfirmButton: false });
+                }).fail(oprError).always(function() {
+                    hideLoading();
+                    $btn.prop('disabled', false);
+                });
             });
 
             // =========================================================

@@ -21,7 +21,9 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikSecurityController extends Controller
 {
-    use RejectedJobList;
+    use \App\Http\Controllers\Concerns\DailyRichText;
+
+    use RejectedJobList, \App\Http\Controllers\Traits\DailySavedRows;
     use UploadsToGcs;
 
     private const JOB_TABLE = 'tr_sc_daily';
@@ -451,9 +453,9 @@ class OpNonTeknikSecurityController extends Controller
         $mpNotes = $rid ? $this->db()->table('tr_sc_daily_manpower_note')->where('report_id', $rid)->get()->keyBy('position_id') : collect();
         $manpower = [];
         foreach (self::EMP_TYPES as $emp) {
-            $shifts = $this->db()->table('ms_department_shift')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
+            $shifts = $this->masterRows('ms_department_shift', ['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp], $mpValues->flatten(1)->pluck('shift_id'), $report)
                 ->orderBy('sort_no')->orderBy('id')->get(['id', 'shift_name', 'is_off', 'time_from', 'time_to']);
-            $positions = $this->db()->table('ms_department_position')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
+            $positions = $this->masterRows('ms_department_position', ['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp], $mpValues->keys()->merge($mpNotes->keys()), $report)
                 ->orderBy('sort_no')->orderBy('id')->get(['id', 'position_name', 'group_name']);
             $groups = [];
             foreach ($positions->groupBy(fn ($p) => $p->group_name ?: $emp) as $name => $rows) {
@@ -480,7 +482,7 @@ class OpNonTeknikSecurityController extends Controller
         $saved = $rid ? $this->db()->table('tr_sc_daily_item')->where('report_id', $rid)->get()->keyBy('item_id') : collect();
         $items = [];
         foreach (array_keys(self::SECTIONS) as $sec) {
-            $rows = $this->db()->table('ms_department_item')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'section' => $sec, 'status' => 'A'])
+            $rows = $this->masterRows('ms_department_item', ['cpny_id' => $cpny, 'department_id' => $dept, 'section' => $sec], $saved->keys(), $report)
                 ->orderBy('sort_no')->orderBy('id')->get(['id', 'item_name']);
             $items[$sec] = $rows->map(function ($i) use ($saved) {
                 $s = $saved[$i->id] ?? null;
@@ -496,7 +498,7 @@ class OpNonTeknikSecurityController extends Controller
         foreach (self::LINES as $key => $def) {
             $rows = $savedLines->get($key, collect());
             $map = fn ($r) => [
-                'label' => $r->label ?? '', 'sub_label' => $r->sub_label ?? '', 'description' => (string) $r->description, 'remark' => (string) $r->remark,
+                'label' => $r->label ?? '', 'sub_label' => $r->sub_label ?? '', 'description' => self::richText($r->description), 'remark' => (string) $r->remark,
                 'photos' => collect(json_decode($r->photos ?: '[]', true))->map(fn ($p) => $p + ['url' => $this->photoUrl($p['path'] ?? '')])->values(),
             ];
             if ($def['fixed']) {
@@ -557,13 +559,13 @@ class OpNonTeknikSecurityController extends Controller
             ->whereIn('type', ['Incident_report', 'Incident_subreport'])->pluck('category_name', 'categoryid');
 
         return $rows->map(function ($r) use ($names) {
-            $story = trim(html_entity_decode(strip_tags(str_replace(['</p>', '</li>', '<br>'], "\n", (string) $r->chronology)), ENT_QUOTES | ENT_HTML5));
+            $story = self::richText($r->chronology);
             $where = implode(' · ', array_filter([substr((string) $r->incident_time, 0, 5), $r->incident_place]));
 
             return [
                 'doc_no' => $r->incident_id, 'url' => url('/showincidentreport/'.Hashids::encode($r->id)),
                 'label' => $names[$r->category_id] ?? $r->category_id, 'sub_label' => $names[$r->sub_category_id] ?? '',
-                'description' => trim($where."\n".\Illuminate\Support\Str::limit($story, 600)),
+                'description' => ($where !== '' ? '<p>'.e($where).'</p>' : '').$story,
             ];
         })->all();
     }
@@ -572,6 +574,8 @@ class OpNonTeknikSecurityController extends Controller
     public function photo(Request $request)
     {
         $this->authorizeAccess();
+        // only people who can fill or edit a report: this department's users, or the creator of one
+        abort_unless($this->canFill() || $this->db()->table('tr_sc_daily')->whereRaw('lower(created_by) = ?', [strtolower(Auth::user()->username)])->exists(), 403, 'You cannot upload to Daily Security.');
         $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,csv,txt,zip', 'max:'.(self::PHOTO_MAX_BYTES / 1024)]], ['photo.max' => 'A file can be 5 MB at most.', 'photo.mimes' => 'Only photos (jpg, png, webp, gif) or files (pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, zip).']);
         $file = $request->file('photo');
         $path = $this->gcsUpload($file, self::PHOTO_FOLDER);
@@ -627,7 +631,7 @@ class OpNonTeknikSecurityController extends Controller
             'items.*.ok' => ['nullable', 'numeric', 'min:0'], 'items.*.notok' => ['nullable', 'numeric', 'min:0'], 'items.*.remark' => ['nullable', 'string', 'max:500'],
             'vendor' => ['array'], 'vendor.*' => ['nullable', 'string', 'max:150'],
             'lines' => ['array'], 'lines.*.section' => ['required', 'string'], 'lines.*.label' => ['nullable', 'string', 'max:100'], 'lines.*.sub_label' => ['nullable', 'string', 'max:150'],
-            'lines.*.description' => ['nullable', 'string', 'max:5000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
+            'lines.*.description' => ['nullable', 'string', 'max:60000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
             'lines.*.photos' => ['nullable', 'array', 'max:'.self::PHOTOS_PER_ROW], 'lines.*.photos.*.path' => ['required', 'string', 'max:300'], 'lines.*.photos.*.name' => ['nullable', 'string', 'max:200'],
         ]);
 
@@ -733,7 +737,7 @@ class OpNonTeknikSecurityController extends Controller
                 $fixed = self::LINES[$sec]['fixed'];
                 $label = $fixed ? ($r['label'] ?? null) : (self::LINES[$sec]['category'] ? (mb_substr(trim((string) ($r['label'] ?? '')), 0, 100) ?: null) : null);
                 $subLabel = self::LINES[$sec]['category'] && $label !== null ? (trim((string) ($r['sub_label'] ?? '')) ?: null) : null;
-                $desc = trim((string) ($r['description'] ?? ''));
+                $desc = self::richText($r['description'] ?? '');
                 $remark = trim((string) ($r['remark'] ?? ''));
                 $photos = collect($r['photos'] ?? [])->map(fn ($p) => ['path' => $p['path'], 'name' => $p['name'] ?? basename($p['path'])])->values()->all();
                 if ($fixed && ! in_array($label, $fixed, true)) {
@@ -876,7 +880,8 @@ class OpNonTeknikSecurityController extends Controller
         $result = $ctl->approveStep(
             $report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username,
             function (string $refnbr, $now) use ($report, $user) {
-                $this->db()->table('tr_sc_daily')->where('id', $report->id)->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+                $done = $this->db()->table('tr_sc_daily')->where('id', $report->id)->where('status', 'P')->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+                abort_unless($done > 0, 422, 'The report just changed status.');
             },
             function ($next, $now) use ($ctl, $report, $url) {
                 try {
@@ -935,18 +940,22 @@ class OpNonTeknikSecurityController extends Controller
     {
         [$report, $user] = $this->actor($id);
         $ctl = app(ApprovalController::class);
-        $after = function (string $refnbr, $now) use ($report, $user, $newStatus, $noteType, $reason, $ctl) {
-            $this->db()->table('tr_sc_daily')->where('id', $report->id)->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
+        // the report is saved before the approval commits: if that fails, the approval is rolled back too
+        $apply = function (string $refnbr, $now) use ($report, $user, $newStatus) {
+            $done = $this->db()->table('tr_sc_daily')->where('id', $report->id)->where('status', 'P')->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
+            abort_unless($done > 0, 422, 'The report just changed status.');
+        };
+        $result = $step === 'reject'
+            ? $ctl->rejectStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, fn () => null, $apply)
+            : $ctl->reviseStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $apply, true);
+        if ($result['ok'] ?? false) {
             try {
                 $this->note($report, $noteType, $reason, $user);
                 $ctl->notifyRequesterOnStatus($report->doc_no, 'Daily Security', $newStatus, $report->created_by, $this->docUrl($report), $this->mailData($report));
             } catch (\Throwable $e) {
                 report($e);
             }
-        };
-        $result = $step === 'reject'
-            ? $ctl->rejectStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after)
-            : $ctl->reviseStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after);
+        }
 
         return $this->actionResponse($result);
     }

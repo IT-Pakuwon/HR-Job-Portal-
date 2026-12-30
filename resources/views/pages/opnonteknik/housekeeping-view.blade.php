@@ -380,7 +380,7 @@
                             </header>
                             <p x-show="!d.lines[def.key].length" class="px-5 py-4 text-sm text-gray-400">Nothing was entered.</p>
                             <div class="overflow-x-auto" x-show="d.lines[def.key].length">
-                                <table class="dd-table dd-grid w-full min-w-[40rem]">
+                                <table class="dd-table dd-grid dd-report w-full min-w-[40rem]">
                                     <thead>
                                         <tr>
                                             <th class="w-12">No</th>
@@ -393,8 +393,8 @@
                                         <template x-for="(r, ri) in d.lines[def.key]" :key="ri">
                                             <tr class="align-top">
                                                 <td class="dd-num" x-text="ri + 1"></td>
-                                                <td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="def.fixed ? r.label : (r.description || '-')"></td>
-                                                <td class="whitespace-pre-line text-gray-600 dark:text-gray-300" x-text="(def.fixed ? r.description : r.remark) || '-'"></td>
+                                                <td class="text-gray-700 dark:text-gray-200"><span x-show="def.fixed" x-text="r.label"></span><div x-show="!def.fixed" class="dd-html break-words" x-html="r.description || '-'"></div></td>
+                                                <td class="text-gray-600 dark:text-gray-300"><div x-show="def.fixed" class="dd-html break-words" x-html="r.description || '-'"></div><div x-show="!def.fixed" class="whitespace-pre-line" x-text="r.remark || '-'"></div></td>
                                                 <td>
                                                     <div class="flex flex-wrap gap-1.5">
                                                         <template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" loading="lazy" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"><span x-show="!isImg(p)" class="inline-flex h-14 max-w-[10rem] items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600 hover:text-blue-600 dark:border-white/10 dark:bg-white/5"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template>
@@ -589,17 +589,16 @@
                 /** Approve / Revise / Reject; the last two ask for a reason. */
                 async act(kind) {
                     let reason = '';
-                    if (kind !== 'approve') {
-                        if (window.Swal) {
-                            const out = await Swal.fire({ icon: 'warning', title: (kind === 'reject' ? 'Reject ' : 'Revise ') + this.d.report.doc_no + '?', input: 'text', inputPlaceholder: 'Reason (required)',
-                                inputValidator: v => (v && v.trim()) ? null : 'Please type the reason', showCancelButton: true, confirmButtonText: kind === 'reject' ? 'Reject' : 'Send back', confirmButtonColor: kind === 'reject' ? '#dc2626' : '#d97706' });
-                            if (!out.isConfirmed) return;
-                            reason = out.value;
-                        } else { reason = prompt('Reason (required)') || ''; if (!reason.trim()) return; }
-                    } else if (window.Swal) {
-                        const out = await Swal.fire({ icon: 'question', title: 'Approve ' + this.d.report.doc_no + '?', showCancelButton: true, confirmButtonText: 'Approve', confirmButtonColor: '#059669' });
+                    if (window.Swal) {
+                        const out = await approvalDialog(kind, this.d.report.doc_no);
                         if (!out.isConfirmed) return;
-                    } else if (!confirm('Approve ' + this.d.report.doc_no + '?')) return;
+                        if (kind !== 'approve') reason = out.value.trim();
+                    } else if (kind === 'approve') {
+                        if (!confirm('Approve ' + this.d.report.doc_no + '?')) return;
+                    } else {
+                        reason = (prompt('Reason (required)') || '').trim();
+                        if (!reason) return;
+                    }
                     this.busy = true; this.actError = '';
                     const res = await fetch(cfg.urlAction + '/' + this.d.report.id + '/' + kind, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ reason }) });
                     this.busy = false;

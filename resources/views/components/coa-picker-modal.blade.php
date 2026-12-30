@@ -85,20 +85,21 @@
 
             {{-- Table --}}
             <div class="max-h-[52vh] min-h-40 flex-1 overflow-auto rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f172a]">
-                <table class="min-w-[820px] border-separate border-spacing-0 text-sm">
+                <table class="min-w-[900px] border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr>
                             <th class="text-left">Account</th>
                             <th class="text-left">Account Descr</th>
                             <th class="text-left">Activity</th>
-                            <th class="text-left">Activity Descr</th>
+                            <th class="text-left">Activity Descr - Detail</th>
+                            <th class="text-left">Perpost</th>
                             <th class="text-left">BU</th>
                             <th class="text-left">DeptFin</th>
                             <th class="text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody id="coaPickerTbody">
-                        <tr><td colspan="7" class="text-center italic">Pilih filter lalu Apply</td></tr>
+                        <tr><td colspan="8" class="text-center italic">Pilih filter lalu Apply</td></tr>
                     </tbody>
                 </table>
             </div>

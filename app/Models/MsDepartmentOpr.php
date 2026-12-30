@@ -11,7 +11,9 @@ class MsDepartmentOpr extends Model
     protected $fillable = [
         'department_opr_id',
         'cpny_id',
+        'id',
         'department_name',
+        'incident_report',
         'status',
         'created_by',
         'created_at',
@@ -20,4 +22,6 @@ class MsDepartmentOpr extends Model
         'deleted_by',
         'deleted_at',
     ];
+
+    protected $casts = ['incident_report' => 'boolean'];
 }

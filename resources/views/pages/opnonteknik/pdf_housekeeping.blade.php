@@ -13,6 +13,9 @@
         th, td { border: 1px solid #bbb; padding: 3px 4px; }
         th { background: #f0f0f0; text-align: center; font-weight: bold; }
         td.l, th.l { text-align: left; }
+        td.l p { margin: 0; }
+        td.l ol, td.l ul { margin: 0; padding-left: 14px; }
+        li[data-list="bullet"] { list-style-type: disc; }
         td.n { text-align: right; }
         tr.tot td { font-weight: bold; background: #f7f7f7; }
         table.head { border-bottom: 2px solid #111; margin-bottom: 6px; }
@@ -214,8 +217,8 @@
                 @foreach ($rows->values() as $ri => $row)
                     <tr>
                         <td class="n">{{ $ri + 1 }}</td>
-                        <td class="l" style="white-space: pre-line;">{{ $def['fixed'] ? $row['label'] : ($row['description'] ?: '-') }}</td>
-                        <td class="l" style="white-space: pre-line;">{{ ($def['fixed'] ? $row['description'] : $row['remark']) ?: '-' }}</td>
+                        <td class="l">@if ($def['fixed']){{ $row['label'] }}@else{!! $row['description'] ?: '-' !!}@endif</td>
+                        @if ($def['fixed'])<td class="l">{!! $row['description'] ?: '-' !!}</td>@else<td class="l" style="white-space: pre-line;">{{ $row['remark'] ?: '-' }}</td>@endif
                         <td class="l">
                             @forelse ($row['photos'] as $p)
                                 @if (preg_match("/\.(jpe?g|png|webp|gif)\$/i", $p["name"] ?? $p["path"] ?? ""))@php $src = $photo($p); @endphp @if ($src)<img src="{{ $src }}" style="width:52px;height:52px;object-fit:cover;margin:0 2px 2px 0;border:1px solid #ccc">@endif@else<div>&bull; {{ $p["name"] ?? basename($p["path"] ?? "") }}</div>@endif

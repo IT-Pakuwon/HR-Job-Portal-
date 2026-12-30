@@ -274,10 +274,7 @@
                 if (!button) return;
                 button.addEventListener('click', async function () {
                     if (processing) return;
-                    const confirmation = await Swal.fire({title: label + ' penilaian ini?',
-                        input: action === 'approve' ? undefined : 'textarea', inputLabel: 'Alasan / komentar',
-                        inputValidator: value => action !== 'approve' && !value.trim() ? 'Alasan wajib diisi.' : undefined,
-                        showCancelButton: true, confirmButtonText: label, cancelButtonText: 'Batal'});
+                    const confirmation = await approvalDialog(action);
                     if (!confirmation.isConfirmed) return;
                     processing = true;
                     Object.keys(actions).forEach(key => {const el = document.getElementById(key); if (el) el.disabled = true;});
