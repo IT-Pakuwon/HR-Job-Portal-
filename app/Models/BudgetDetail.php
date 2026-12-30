@@ -26,6 +26,42 @@ class BudgetDetail extends Model
         'period12_used', 'status', 'created_by', 'created_at', 'updated_by', 'updated_at', 'deleted_by', 'deleted_at'
     ];
 
+    /**
+     * Activity Detail for the budget tooltip of a document line. Documents don't keep the id of the
+     * budget line that was picked, so when several lines match, all their details are listed.
+     */
+    public static function detailText($line): string
+    {
+        static $cache = [];
+
+        $where = [
+            'cpny_id'           => $line->budget_cpny_id,
+            'business_unit_id'  => $line->budget_business_unit_id,
+            'department_fin_id' => $line->budget_department_fin_id,
+            'account_id'        => $line->budget_account_id,
+            'activity_descr'    => $line->budget_activity_descr,
+            'perpost'           => $line->budget_perpost,
+        ];
+
+        if (in_array(null, $where, true)) {
+            return '';
+        }
+
+        return $cache[implode('|', $where)] ??= (function () use ($where) {
+            $details = static::query()->where('status', 'C')->where($where)->pluck('activity_detail')
+                ->map(fn ($v) => trim((string) $v));
+            $distinct = $details->filter()->unique()->values();
+
+            if ($distinct->isEmpty()) {
+                return '';
+            }
+
+            return $distinct->count() === 1 && $details->filter()->count() === $details->count()
+                ? $distinct[0]
+                : $details->count() . ' budget lines match: ' . $distinct->implode('; ');
+        })();
+    }
+
     public function coa()
     {
         return $this->belongsTo(

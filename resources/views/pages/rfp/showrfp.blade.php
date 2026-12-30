@@ -260,6 +260,7 @@
                                                         data-used="{{ $used }}"
                                                         data-available="{{ $available }}"
                                                         data-desc="{{ $budget->budget_activity_descr ?: $budget->budget_activity_id ?: '-' }}"
+                                                        data-detail="{{ \App\Models\BudgetDetail::detailText($budget) }}"
                                                         data-account="{{ $budget->budget_account_id ?: '-' }}"
                                                         data-coa="{{ optional($budgetData)->account_descr ?: '-' }}"
                                                         data-bu="{{ $budget->budget_business_unit_id ?: '-' }}"
@@ -335,6 +336,11 @@
                                     <div class="my-3 border-t border-gray-200 dark:border-gray-700"></div>
 
                                     <div class="space-y-1.5">
+                                        <div class="flex justify-between text-gray-600 dark:text-gray-400 gap-3">
+                                            <span class="shrink-0">Activity Detail</span>
+                                            <span id="ttDetail" class="text-right"></span>
+                                        </div>
+
                                         <div class="flex justify-between text-gray-600 dark:text-gray-400">
                                             <span>Budget Post</span>
                                             <span id="ttPerpost"></span>
@@ -1383,6 +1389,7 @@
             $('#ttCoa').text($el.data('coa') || '-');
             $('#ttBU').text($el.data('bu') || '-');
             $('#ttPerpost').text($el.data('perpost') || '-');
+            $('#ttDetail').text($el.data('detail') || '-');
 
             $('#ttBudget').text(formatBudgetNumber($el.data('budget')));
             $('#ttAdditional').text(formatBudgetNumber($el.data('additional')));

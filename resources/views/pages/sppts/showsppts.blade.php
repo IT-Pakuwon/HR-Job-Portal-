@@ -508,6 +508,7 @@
                                                 data-reserved="{{ $reserved }}" data-used="{{ $used }}"
                                                 data-available="{{ $available }}"
                                                 data-desc="{{ $item->budget_activity_descr }}"
+                                                data-detail="{{ \App\Models\BudgetDetail::detailText($item) }}"
                                                 data-account="{{ $item->budget_account_id }}"
                                                 data-coa="{{ optional($item->budget_data)->account_descr }}"
                                                 data-bu="{{ $item->budget_business_unit_id }}"
@@ -570,6 +571,11 @@
                                                 <div class="my-3 border-t border-gray-200 dark:border-gray-700"></div>
 
                                                 <div class="space-y-1.5">
+
+                                                    <div class="flex justify-between text-gray-600 dark:text-gray-400 gap-3">
+                                                        <span class="shrink-0">Activity Detail</span>
+                                                        <span id="ttDetail" class="text-right"></span>
+                                                    </div>
 
                                                     <div class="flex justify-between text-gray-600 dark:text-gray-400">
                                                         <span>Budget Post</span>
@@ -1913,6 +1919,7 @@
                     document.getElementById("ttCoa").innerText = coa;
                     document.getElementById("ttBU").innerText = bu;
                     document.getElementById("ttPerpost").innerText = this.dataset.perpost || "-";
+                    document.getElementById("ttDetail").innerText = this.dataset.detail || "-";
 
                     document.getElementById("ttBudget").innerText =
                         budget.toLocaleString("id-ID");
