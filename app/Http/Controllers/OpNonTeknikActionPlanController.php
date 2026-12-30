@@ -61,12 +61,12 @@ class OpNonTeknikActionPlanController extends Controller
             ->orderBy('department_name')->pluck('department_name', 'department_opr_id')->all();
     }
 
-    /** OMACCESS, GMACCESS, DIRECTORACCESS and admin look at every operation department (inside their companies); everyone else only at their own. */
+    /** OMACCESS, GMACCESS, DIRECTORACCESS, ACTIONPLANACCESS and admin look at every operation department (inside their companies); everyone else only at their own. */
     private function seesAllDepartments(): bool
     {
         $u = Auth::user();
 
-        return (bool) ($u && ($u->isAdmin() || $u->hasFullDataScope() || $u->hasRole('OMACCESS') || $u->hasRole('GMACCESS') || $u->hasRole('DIRECTORACCESS')));
+        return (bool) ($u && ($u->isAdmin() || $u->hasFullDataScope() || $u->hasRole('OMACCESS') || $u->hasRole('GMACCESS') || $u->hasRole('DIRECTORACCESS') || $u->hasRole('ACTIONPLANACCESS')));
     }
 
     /** The operation departments the user belongs to: his IAM department(s) (users.department_id, comma separated) mapped through ms_department.department_opr_id, upper case. */
