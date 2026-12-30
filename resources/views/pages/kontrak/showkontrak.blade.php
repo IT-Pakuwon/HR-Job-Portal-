@@ -28,8 +28,11 @@
                     default => 'bg-gray-100 text-gray-700 dark:bg-gray-800/30 dark:text-gray-300',
                 };
 
+                $isImportedKontrak = strtoupper(trim((string) ($kontrak->created_by ?? ''))) === 'IMPORT';
                 $sppbDisplay = e($kontrak->sppbjktid);
-                if (!empty($sppbUrl)) {
+                if ($isImportedKontrak && trim((string) $kontrak->sppbjktid) !== '') {
+                    $sppbDisplay .= ' (Acumatica)';
+                } elseif (!$isImportedKontrak && !empty($sppbUrl)) {
                     $sppbDisplay =
                         '<a href="' .
                         e($sppbUrl) .
@@ -44,7 +47,9 @@
                 }
 
                 $csDisplay = e($kontrak->csid);
-                if (!empty($csUrl)) {
+                if ($isImportedKontrak && trim((string) $kontrak->csid) !== '') {
+                    $csDisplay .= ' (Acumatica)';
+                } elseif (!$isImportedKontrak && !empty($csUrl)) {
                     $csDisplay =
                         '<a href="' .
                         e($csUrl) .
@@ -563,7 +568,7 @@
                                         <th class="p-2 text-left">Account</th>
                                         <th class="p-2 text-left">Account Descr</th>
                                         <th class="p-2 text-left">Activity</th>
-                                        <th class="p-2 text-left">Activity Descr</th>
+                                        <th class="p-2 text-left">Activity Descr - Detail</th>
                                         <th class="p-2 text-left">BU</th>
                                         <th class="p-2 text-left">DeptFin</th>
                                         <th class="p-2 text-right">Action</th>
@@ -699,7 +704,7 @@
                                 <td class="p-2">${escapeHtml(row.account_id)}</td>
                                 <td class="p-2">${escapeHtml(row.account_descr)}</td>
                                 <td class="p-2">${escapeHtml(row.activity_id)}</td>
-                                <td class="p-2">${escapeHtml(row.activity_descr)}</td>
+                                <td class="p-2">${escapeHtml(row.activity_descr)}${row.activity_detail ? ' - ' + escapeHtml(row.activity_detail) : ''}</td>
                                 <td class="p-2">${escapeHtml(row.business_unit_id)}</td>
                                 <td class="p-2">${escapeHtml(row.department_fin_id)}</td>
                                 <td class="p-2 text-right">

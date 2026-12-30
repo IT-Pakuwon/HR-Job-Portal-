@@ -572,6 +572,7 @@
                                                                     data-used="{{ $used }}"
                                                                     data-available="{{ $available }}"
                                                                     data-desc="{{ $row->budget_activity_descr }}"
+                                                                    data-detail="{{ \App\Models\BudgetDetail::detailText($row) }}"
                                                                     data-account="{{ $row->budget_account_id }}"
                                                                     data-coa="{{ optional($row->budget_data)->account_descr }}"
                                                                     data-bu="{{ $row->budget_business_unit_id }}"
@@ -630,6 +631,11 @@
 
                                                                     <!-- BODY -->
                                                                     <div class="space-y-1 text-sm">
+
+                                                                        <div class="flex justify-between gap-3">
+                                                                            <span class="shrink-0">Activity Detail</span>
+                                                                            <span id="ttDetail" class="text-right"></span>
+                                                                        </div>
 
                                                                         <div class="flex justify-between">
                                                                             <span>Budget Post</span>
@@ -1742,6 +1748,7 @@
                 document.getElementById("ttCoa").innerText = data.coa || "-";
                 document.getElementById("ttBU").innerText = data.bu || "-";
                 document.getElementById("ttPerpost").innerText = data.perpost || "-";
+                document.getElementById("ttDetail").innerText = data.detail || "-";
 
                 // Numbers
                 const budget = Number(data.budget || 0);

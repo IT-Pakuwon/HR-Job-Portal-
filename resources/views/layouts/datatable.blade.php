@@ -1385,71 +1385,22 @@ Approval / Attachment / Comments tables
    Base select
    ===================================== */
 
+    /* colours only: appearance, arrow and option list come from app.css */
     .dark select {
         background-color: #1f2937;
-        /* gray-800 */
         color: #e5e7eb;
-        /* text */
-        border: 1px solid #374151;
-        /* gray-700 */
-        border-radius: 0.5rem;
-        padding: 0.5rem 2.5rem 0.5rem 0.75rem;
-        /* height: 42px; */
-        font-size: 0.6875rem;
-
-        /* remove default OS styles */
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-
-        /* custom arrow */
-        background-image:
-            linear-gradient(45deg, transparent 50%, #9ca3af 50%),
-            linear-gradient(135deg, #9ca3af 50%, transparent 50%);
-        background-position:
-            calc(100% - 18px) 55%,
-            calc(100% - 12px) 55%;
-        background-size: 6px 6px, 6px 6px;
-        background-repeat: no-repeat;
+        border-color: #374151;
     }
-
-    /* =====================================
-   Focus
-   ===================================== */
 
     .dark select:focus {
         outline: none;
         border-color: var(--color-sky-600);
-        /* indigo */
-        font-size: 0.6875rem box-shadow: 0 0 0 0.0625rem var(--color-sky-600);
     }
-
-    /* =====================================
-   Disabled
-   ===================================== */
 
     .dark select:disabled {
         background-color: #111827;
         color: #6b7280;
         cursor: not-allowed;
-        font-size: 0.6875rem
-    }
-
-    /* =====================================
-   Option list (limited support)
-   ===================================== */
-
-    .dark select option {
-        background-color: #1f2937;
-        color: #e5e7eb;
-        font-size: 0.6875rem
-    }
-
-    /* Hover / selected (browser dependent) */
-    .dark select option:checked {
-        background-color: var(--color-sky-700);
-        color: #ffffff;
-        font-size: 0.6875rem
     }
 
     /* ===============================

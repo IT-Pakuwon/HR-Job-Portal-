@@ -564,7 +564,7 @@
                                             <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account ID</th>
                                             <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Account Descr</th>
                                             <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Activity</th>
-                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Descr</th>
+                                            <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Budget Descr - Detail</th>
                                             <th class="border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400">Remaining Budget</th>
                                             <th class="w-24 border-b border-gray-200 px-3 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-700 dark:text-gray-400 text-center">Action</th>
                                         </tr>
@@ -2247,7 +2247,7 @@
                                         <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${esc(id)}</td>
                                         <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${esc(accDescr)}</td>
                                         <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${esc(act_Descr)}</td>
-                                        <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${esc(actDetail)}</td>
+                                        <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">${esc(actDetail)}${item.activity_detail ? ' - ' + esc(item.activity_detail) : ''}</td>
                                         <td class="border-b border-gray-100 px-3 py-2.5 dark:border-gray-700">
                                             <div class="font-semibold">${remaining}</div>
                                             <div class="text-sm opacity-70">Available: ${available}</div>

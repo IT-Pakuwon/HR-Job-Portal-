@@ -324,7 +324,7 @@
                                             <th class="border p-2">Account ID</th>
                                             <th class="border p-2">Account Descr</th>
                                             <th class="border p-2">Activity</th>
-                                            <th class="border p-2">Budget Descr</th>
+                                            <th class="border p-2">Budget Descr - Detail</th>
                                             <th class="border p-2">Remaining Budget</th>
                                             <th class="w-24 border p-2 text-center">Action</th>
                                         </tr>
@@ -1181,7 +1181,7 @@
                                     <td class="border p-2">${id}</td>
                                     <td class="border p-2">${accDescr}</td>
                                     <td class="border p-2">${act_Descr}</td>
-                                    <td class="border p-2">${actDescr}</td>
+                                    <td class="border p-2">${actDescr}${item.activity_detail ? ' - ' + $('<i>').text(item.activity_detail).html() : ''}</td>
                                     <td class="border p-2">
                                         <div class="font-semibold">${remaining}</div>
                                         <div class="text-sm opacity-70">Available : ${available}</div>
