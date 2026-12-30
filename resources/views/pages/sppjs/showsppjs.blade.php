@@ -1673,6 +1673,7 @@
                 });
 
                 const rowCpny = ($tr.data('cpny') || '').toString();
+                pickerState.perpost = ($tr.data('perpost') || '').toString(); // list only the line's budget year
                 const rowBu = ($tr.data('bu') || '').toString();
                 const rowDeptFi = ($tr.data('deptfin') || $tr.data('dept') || '').toString();
 
@@ -1699,7 +1700,7 @@
 
                 // reset table/info
                 $('#coaPickerTbody').html(
-                    '<tr><td colspan="7" class="p-4 text-center text-gray-500 italic dark:text-gray-400">Klik Apply untuk load</td></tr>'
+                    '<tr><td colspan="8" class="p-4 text-center text-gray-500 italic dark:text-gray-400">Klik Apply untuk load</td></tr>'
                 );
                 $('#coaPickerInfo').text('0 rows');
                 $('#coaPickerPage').text('1');
@@ -1756,7 +1757,7 @@
                 const $tb = $('#coaPickerTbody').empty();
                 if (!rows || !rows.length) {
                     $tb.append(
-                        '<tr><td colspan="7" class="p-4 text-center text-gray-500 italic dark:text-gray-400">No data</td></tr>');
+                        '<tr><td colspan="8" class="p-4 text-center text-gray-500 italic dark:text-gray-400">No data</td></tr>');
                     return;
                 }
 
@@ -1766,7 +1767,8 @@
                             <td class="p-2">${escapeHtml(r.account_id ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.account_descr ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.activity_id ?? '')}</td>
-                            <td class="p-2">${escapeHtml(r.activity_descr ?? '')}</td>
+                            <td class="p-2">${escapeHtml([r.activity_descr, r.activity_detail].filter(Boolean).join(' - '))}</td>
+                            <td class="p-2">${escapeHtml(r.perpost ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.business_unit_id ?? '')}</td>
                             <td class="p-2">${escapeHtml(r.department_fin_id ?? '')}</td>
                             <td class="p-2 text-right">
@@ -1804,6 +1806,7 @@
                         cpnyid: cpnyid,
                         deptid: deptFin, // dept_fin_id (sesuai fungsi kamu)
                         business_unit_id: buid, // ✅ tambahkan ini di backend (lihat catatan bawah)
+                        perpost: pickerState.perpost,
                         search: search || '',
                         page: pickerState.page,
                         per_page: pickerState.per_page
@@ -1859,7 +1862,7 @@
                 $('#fDeptFin').val('');
                 $('#fSearch').val('');
                 $('#coaPickerTbody').html(
-                    '<tr><td colspan="7" class="p-4 text-center text-gray-500 italic dark:text-gray-400">Pilih filter lalu Apply</td></tr>'
+                    '<tr><td colspan="8" class="p-4 text-center text-gray-500 italic dark:text-gray-400">Pilih filter lalu Apply</td></tr>'
                 );
                 $('#coaPickerInfo').text('0 rows');
                 pickerState.page = 1;

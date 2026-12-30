@@ -1204,6 +1204,7 @@ class MasterController extends Controller
                 ->orWhere('c.account_descr', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_id', 'ilike', "%{$search}%")
                 ->orWhere('b.activity_descr', 'ilike', "%{$search}%")
+                ->orWhere('b.activity_detail', 'ilike', "%{$search}%")
                 ->orWhere('a.activity_descr', 'ilike', "%{$search}%");
             });
         }
@@ -1212,6 +1213,7 @@ class MasterController extends Controller
 
         $rows = $q->orderBy('b.account_id')
             ->orderBy('b.activity_descr')
+            ->orderBy('b.activity_detail')
             ->offset(($page - 1) * $perPage)
             ->limit($perPage)
             ->get([
@@ -1219,6 +1221,8 @@ class MasterController extends Controller
                 'c.account_descr',
                 'b.activity_id',
                 'b.activity_descr as activity_descr',
+                'b.activity_detail',
+                'b.perpost',
                 'a.activity_descr as act_descr',
                 'b.business_unit_id',
                 'b.department_fin_id',
