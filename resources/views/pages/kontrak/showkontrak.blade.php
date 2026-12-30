@@ -28,8 +28,11 @@
                     default => 'bg-gray-100 text-gray-700 dark:bg-gray-800/30 dark:text-gray-300',
                 };
 
+                $isImportedKontrak = strtoupper(trim((string) ($kontrak->created_by ?? ''))) === 'IMPORT';
                 $sppbDisplay = e($kontrak->sppbjktid);
-                if (!empty($sppbUrl)) {
+                if ($isImportedKontrak && trim((string) $kontrak->sppbjktid) !== '') {
+                    $sppbDisplay .= ' (Acumatica)';
+                } elseif (!$isImportedKontrak && !empty($sppbUrl)) {
                     $sppbDisplay =
                         '<a href="' .
                         e($sppbUrl) .
@@ -44,7 +47,9 @@
                 }
 
                 $csDisplay = e($kontrak->csid);
-                if (!empty($csUrl)) {
+                if ($isImportedKontrak && trim((string) $kontrak->csid) !== '') {
+                    $csDisplay .= ' (Acumatica)';
+                } elseif (!$isImportedKontrak && !empty($csUrl)) {
                     $csDisplay =
                         '<a href="' .
                         e($csUrl) .
