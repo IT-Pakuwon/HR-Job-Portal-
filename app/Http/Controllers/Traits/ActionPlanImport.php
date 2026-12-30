@@ -258,6 +258,7 @@ trait ActionPlanImport
         $rows = [];
         $byNo = [];
         $childOf = [];
+        $seen = []; // parent no|name => first line
         foreach ($raw as $x) {
             if (preg_match('/^\d+(\.\d+)*$/', $x['no'])) {
                 $parts = explode('.', $x['no']);
@@ -339,6 +340,14 @@ trait ActionPlanImport
                 if ($pid !== null) {
                     $ex = $byKey[$pid.'|'.mb_strtolower($x['name'])] ?? null;
                 }
+            }
+            if ($x['name'] !== '' && $depth) {
+                $key = $parentNo.'|'.mb_strtolower($x['name']);
+                // (two items that already exist with one name may stay, so an export can be imported again)
+                if (isset($seen[$key]) && ! $ex) {
+                    $err[] = 'The same name is already on line '.$seen[$key].' under the same parent.';
+                }
+                $seen[$key] ??= $x['line'];
             }
             $oldDates = [];
             $newDates = $dates;

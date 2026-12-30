@@ -64,20 +64,28 @@ class IncidentReportController extends Controller
             ->map(fn ($c) => trim($c))->filter()->values()->all();
     }
 
+    /** Departments that use Incident Report (ms_department_opr.incident_report). */
+    protected function incidentDepartments(): \Illuminate\Database\Eloquent\Builder
+    {
+        return MsDepartmentOpr::where('status', 'A')->where('incident_report', true)->orderBy('department_name');
+    }
+
     /**
      * Type Incident ids the user may file under: users.department_id (comma separated) mapped through
-     * ms_department.department_opr_id. Admins may use every active one.
+     * ms_department.department_opr_id, limited to departments that use Incident Report. Admins may use all of those.
      */
     protected function userTypeIds(): array
     {
+        $enabled = $this->incidentDepartments()->pluck('department_opr_id');
+
         if (auth()->user()->isAdmin()) {
-            return MsDepartmentOpr::where('status', 'A')->pluck('department_opr_id')->all();
+            return $enabled->all();
         }
 
         $iam = collect(explode(',', (string) auth()->user()->department_id))->map(fn ($d) => trim($d))->filter()->values();
 
         return DB::connection('pgsql2')->table('ms_department')->whereIn('department_id', $iam)->whereNotNull('department_opr_id')
-            ->pluck('department_opr_id')->map(fn ($d) => trim($d))->unique()->values()->all();
+            ->pluck('department_opr_id')->map(fn ($d) => trim($d))->intersect($enabled)->unique()->values()->all();
     }
 
     /** A report may only be filed under the user's own Type Incident; an edited report may keep the one it has. */
@@ -465,7 +473,7 @@ class IncidentReportController extends Controller
         abort_unless($this->canSetup(), 403, 'You do not have access to Incident Report Setup.');
 
         return view('pages.incident-report.setup', [
-            'departments' => MsDepartmentOpr::where('status', 'A')->orderBy('department_name')->get(['department_opr_id', 'department_name']),
+            'departments' => $this->incidentDepartments()->get(['department_opr_id', 'department_name']),
         ]);
     }
 
@@ -504,7 +512,7 @@ class IncidentReportController extends Controller
             'sub_categories' => 'nullable|string|max:5000',
         ]);
 
-        abort_unless(MsDepartmentOpr::where('department_opr_id', $request->department_opr_id)->exists(), 422, 'Invalid department.');
+        abort_unless($this->incidentDepartments()->where('department_opr_id', $request->department_opr_id)->exists(), 422, 'Invalid department.');
 
         $code = strtoupper(trim($request->categoryid));
 
@@ -584,10 +592,11 @@ class IncidentReportController extends Controller
             ->orderBy('site_name')
             ->get(['siteid', 'site_name', 'cpny_id']);
 
+        // All active ones, so an existing report can still show its own; the dropdowns offer only incident_report ones.
         $types = MsDepartmentOpr::query()
             ->where('status', 'A')
             ->orderBy('department_name')
-            ->get(['department_opr_id', 'department_name']);
+            ->get(['department_opr_id', 'department_name', 'incident_report']);
 
         $categories = MsCategory::query()
             ->where('type', self::CATEGORY_TYPE)
@@ -971,7 +980,7 @@ class IncidentReportController extends Controller
         return response()->json(['success' => true, 'message' => 'Incident report approved.']);
     }
 
-    /** Users the active approver may add: active OPRNONTEKACCESS holders not already on this document's line. */
+    /** Users the active approver may add: active OPRNONTEKACCESS holders of the report's company, not already on this document's line. */
     protected function extendCandidates(TrIncidentReport $r): \Illuminate\Support\Collection
     {
         $onLine = TrApproval::query()
@@ -985,8 +994,11 @@ class IncidentReportController extends Controller
             ->where('ur.role_id', 'OPRNONTEKACCESS')->where('ur.status', 'A')
             ->where('u.status', 'A')
             ->whereNull('ur.deleted_at')
-            ->select('u.username', 'u.name')->distinct()->orderBy('u.name')->get()
+            ->select('u.username', 'u.name', 'u.cpny_id')->distinct()->orderBy('u.name')->get()
             ->reject(fn ($u) => in_array(strtolower($u->username), $onLine, true))
+            // only people of the report's company (users.cpny_id is comma separated)
+            ->filter(fn ($u) => in_array(strtoupper(trim((string) $r->cpny_id)), array_map(fn ($c) => strtoupper(trim($c)), explode(',', (string) $u->cpny_id)), true))
+            ->map(fn ($u) => (object) ['username' => $u->username, 'name' => $u->name])
             ->values();
     }
 

@@ -372,6 +372,22 @@ class ApprovalController extends Controller
         ?Carbon $now = null,
         ?string $onlyType = null
     ): array {
+        // one transaction on tr_approval's connection, so the per document lock below is held until the lines are written
+        return DB::connection((new TrApproval)->getConnectionName())->transaction(
+            fn () => $this->buildApprovalLines($refnbr, $doctype, $cpnyId, $deptId, $createdBy, $ctx, $now, $onlyType)
+        );
+    }
+
+    private function buildApprovalLines(
+        string $refnbr,
+        string $doctype,
+        $cpnyId,
+        $deptId,
+        string $createdBy,
+        array $ctx,
+        ?Carbon $now,
+        ?string $onlyType
+    ): array {
         $now = $now ?? Carbon::now();
 
         /*
@@ -381,7 +397,7 @@ class ApprovalController extends Controller
         | Mencegah 2 request bersamaan membuat approval double.
         | Lock ini aktif selama transaksi berjalan.
         */
-        DB::connection('pgsql')->select(
+        DB::connection((new TrApproval)->getConnectionName())->select(
             'SELECT pg_advisory_xact_lock(hashtext(?))',
             ["approval:{$doctype}:{$refnbr}"]
         );

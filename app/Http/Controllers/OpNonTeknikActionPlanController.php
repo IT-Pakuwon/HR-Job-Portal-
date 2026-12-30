@@ -335,11 +335,13 @@ class OpNonTeknikActionPlanController extends Controller
         // the approval document of a done date (ACT number + status), when it has one
         $docNos = $dates->flatMap(fn ($g) => $g->pluck('doc_no'))->filter()->unique()->values()->all();
         $docs = $docNos ? $this->db()->table('tr_action_plan_doc')->whereIn('doc_no', $docNos)->get(['id', 'doc_no', 'status'])->keyBy('doc_no') : collect();
+        $returned = $this->returnedDocs($dates->flatten(1)->pluck('id')->all());
+        $locked = array_flip($this->approvalStarted($docs->where('status', 'P')->pluck('doc_no')->all()));
         // PIC is a username: show the person's name
         $picNames = DB::connection('pgsql2')->table('ms_user')->whereIn(DB::raw('lower(username)'), $rows->pluck('pic')->filter()->map(fn ($p) => strtolower($p))->unique()->values()->all())
             ->pluck('name', 'username')->mapWithKeys(fn ($n, $u) => [strtolower($u) => $n])->all();
 
-        return $rows->map(function ($r) use ($byId, $parents, $today, $picNames, $dates, $docs) {
+        return $rows->map(function ($r) use ($byId, $parents, $today, $picNames, $dates, $docs, $returned, $locked) {
             $path = [];
             for ($p = $r->parent_id, $i = 0; $p && isset($byId[$p]) && $i < 20; $p = $byId[$p]->parent_id, $i++) {
                 array_unshift($path, $byId[$p]->name);
@@ -355,6 +357,9 @@ class OpNonTeknikActionPlanController extends Controller
                     'done_date' => $d->done_date, 'done_remark' => $d->done_remark,
                     'doc_no' => $d->doc_no ?? null, 'doc_status' => isset($docs[$d->doc_no ?? '']) ? $docs[$d->doc_no]->status : null, 'doc_eid' => isset($docs[$d->doc_no ?? '']) ? Hashids::encode($docs[$d->doc_no]->id) : null,
                     'state' => $d->status === 'D' ? 'done' : ($d->plan_date < $today ? 'outstanding' : 'upcoming'),
+                    'returned' => $returned[$d->id] ?? null,
+                    // Reopen only while the document is still waiting and nobody has approved it
+                    'locked' => isset($docs[$d->doc_no ?? '']) && ($docs[$d->doc_no]->status !== 'P' || isset($locked[$d->doc_no])),
                 ])->values();
                 $open = $occ->where('state', '!=', 'done');
                 if ($occ->isEmpty()) {
@@ -377,6 +382,31 @@ class OpNonTeknikActionPlanController extends Controller
                 'reschedule_count' => collect($occ)->sum('reschedule_count'), 'path' => implode(' › ', $path),
             ];
         })->values();
+    }
+
+    /** The newest approval document of each date (date id => row). */
+    private function latestDocs(array $dateIds)
+    {
+        return $dateIds ? $this->db()->table('tr_action_plan_doc')->whereIn('date_id', $dateIds)->orderBy('id')->get()->keyBy('date_id') : collect();
+    }
+
+    /** Dates whose Done came back from approval (Revise / Reject): what was sent, and why it was returned. */
+    private function returnedDocs(array $dateIds): array
+    {
+        $docs = $this->latestDocs($dateIds)->whereIn('status', ['D', 'R']);
+        if ($docs->isEmpty()) {
+            return [];
+        }
+        $notes = TrMessage::where('doctype', self::DOCTYPE)->whereIn('message_type', ['REVISE', 'REJECT'])->whereIn('refnbr', $docs->pluck('doc_no')->all())
+            ->whereNull('deleted_at')->orderBy('id')->get(['refnbr', 'name', 'message'])->keyBy('refnbr');
+
+        return $docs->map(fn ($d) => [
+            'status' => $d->status, 'doc_no' => $d->doc_no, 'doc_eid' => Hashids::encode($d->id),
+            'done_date' => substr((string) $d->done_date, 0, 10), 'remark' => $d->remark,
+            'files' => collect($d->attachments ? json_decode($d->attachments, true) : [])->map(fn ($f, $i) => ['i' => $i, 'name' => $f['name'], 'size' => $f['size'] ?? 0])->values(),
+            'reason' => isset($notes[$d->doc_no]) ? $notes[$d->doc_no]->message : null,
+            'by' => isset($notes[$d->doc_no]) ? $notes[$d->doc_no]->name : null,
+        ])->all();
     }
 
     /** Every planned date of every leaf as one flat list (an item row + the date), for counts and the schedule. */
@@ -405,6 +435,8 @@ class OpNonTeknikActionPlanController extends Controller
                 'outstanding' => $occ->where('state', 'outstanding')->count(),
                 'upcoming' => $occ->where('state', 'upcoming')->count(),
                 'done' => $occ->where('state', 'done')->count(),
+                'revise' => $occ->where('returned.status', 'D')->count(),
+                'reject' => $occ->where('returned.status', 'R')->count(),
                 'unscheduled' => $items->where('leaf', true)->where('state', 'unscheduled')->count(),
                 'total' => $occ->count(),
             ],
@@ -588,8 +620,18 @@ class OpNonTeknikActionPlanController extends Controller
     public function done(Request $request, int $did)
     {
         [$occ, $item] = $this->dateForEdit($did);
-        $v = $request->validate(['done_date' => 'required|date_format:Y-m-d'] + $this->evidenceRules(), $this->evidenceMessages());
-        abort_if($occ->status === 'D', 422, 'This date is already done.');
+        // coming back from approval: the files sent before can be kept (keep[] = their positions). Revise keeps its document number, Reject gets a new one.
+        $prev = $this->latestDocs([$did])->get($did);
+        // a done date can only be sent again after Revise
+        abort_if($occ->status === 'D' && ($prev->status ?? null) !== 'D', 422, 'This date is already done.');
+        $prev = $prev && in_array($prev->status, ['D', 'R'], true) ? $prev : null;
+        $prevFiles = $prev && $prev->attachments ? json_decode($prev->attachments, true) : [];
+        $kept = array_values(array_intersect_key($prevFiles, array_flip(array_map('intval', (array) $request->input('keep', [])))));
+        $rules = $this->evidenceRules();
+        if ($kept) {
+            $rules['files'] = 'nullable|array';
+        }
+        $v = $request->validate(['done_date' => 'required|date_format:Y-m-d'] + $rules, $this->evidenceMessages());
         abort_if($v['done_date'] > now()->toDateString(), 422, 'The done date cannot be in the future.');
         $v['remark'] = $this->richRemark($v['remark']);
 
@@ -598,18 +640,28 @@ class OpNonTeknikActionPlanController extends Controller
         $user = Auth::user()->username;
         try {
             // the date is done, its document is made and its approval line starts: all or nothing (no approval line = nothing is saved)
-            $docId = $this->db()->transaction(function () use ($did, $occ, $item, $v, $files, $user, &$docNo) {
+            $docId = $this->db()->transaction(function () use ($did, $occ, $item, $v, $files, $kept, $prev, $user, &$docNo) {
+                // two people marking the same date: the second one waits here and is turned away
+                $lock = $this->db()->table('tr_action_plan_date')->where('id', $did)->lockForUpdate()->first();
+                abort_unless($lock && $lock->status === 'O', 422, 'This date was just changed by someone else. Reload and try again.');
+                $all = array_merge($kept, $files);
                 $this->db()->table('tr_action_plan_date')->where('id', $did)->update([
                     'status' => 'D', 'done_date' => $v['done_date'], 'done_remark' => $v['remark'], 'updated_by' => $user, 'updated_at' => now(),
                 ]);
-                $docNo = $this->nextDocNo();
-                $docId = $this->db()->table('tr_action_plan_doc')->insertGetId([
-                    'doc_no' => $docNo, 'status' => 'P', 'cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year,
-                    'plan_id' => $item->id, 'date_id' => $did, 'plan_date' => $occ->plan_date, 'done_date' => $v['done_date'], 'remark' => $v['remark'],
-                    'attachments' => $files ? json_encode($files) : null, 'created_by' => $user, 'created_at' => now(),
-                ]);
+                $sent = ['status' => 'P', 'plan_date' => $occ->plan_date, 'done_date' => $v['done_date'], 'remark' => $v['remark'], 'attachments' => $all ? json_encode($all) : null];
+                if ($prev && $prev->status === 'D') {
+                    $docNo = $prev->doc_no;
+                    $docId = (int) $prev->id;
+                    $this->db()->table('tr_action_plan_doc')->where('id', $docId)->update($sent + ['updated_by' => $user, 'updated_at' => now()]);
+                } else {
+                    $docNo = $this->nextDocNo();
+                    $docId = $this->db()->table('tr_action_plan_doc')->insertGetId($sent + [
+                        'doc_no' => $docNo, 'cpny_id' => $item->cpny_id, 'department_id' => $item->department_id, 'plan_year' => $item->plan_year,
+                        'plan_id' => $item->id, 'date_id' => $did, 'created_by' => $user, 'created_at' => now(),
+                    ]);
+                }
                 $this->db()->table('tr_action_plan_date')->where('id', $did)->update(['doc_no' => $docNo]);
-                $this->log((int) $item->id, 'DONE', $occ->plan_date, $v['done_date'], $v['remark'], $files, $did);
+                $this->log((int) $item->id, 'DONE', $occ->plan_date, $v['done_date'], $v['remark'], $all, $did);
                 try {
                     app(ApprovalController::class)->generateForDocument($docNo, self::DOCTYPE, $item->cpny_id, $item->department_id, $user, []);
                 } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
@@ -662,14 +714,16 @@ class OpNonTeknikActionPlanController extends Controller
         [$occ, $item] = $this->dateForEdit($did);
         abort_unless($occ->status === 'D', 422, 'Only a done date can be reopened.');
         $doc = ($occ->doc_no ?? null) ? $this->db()->table('tr_action_plan_doc')->where('doc_no', $occ->doc_no)->first() : null;
-        abort_if($doc && $doc->status === 'C', 422, 'This was approved ('.$doc->doc_no.'), so it cannot be reopened.');
+        abort_if($doc && $doc->status !== 'P', 422, $doc ? $doc->doc_no.' is '.(self::DOC_STATUS[$doc->status] ?? $doc->status).', so it cannot be reopened.' : '');
+        abort_if($doc && $doc->status === 'P' && $this->approvalStarted([$doc->doc_no]), 422, 'An approver has already approved '.($doc->doc_no ?? '').', so it cannot be reopened.');
         $this->db()->transaction(function () use ($did, $occ, $item, $request, $doc) {
             $this->db()->table('tr_action_plan_date')->where('id', $did)->update([
                 'status' => 'O', 'done_date' => null, 'done_remark' => null, 'doc_no' => null, 'updated_by' => Auth::user()->username, 'updated_at' => now(),
             ]);
-            if ($doc && $doc->status === 'P') {
+            if ($doc) {
                 // still waiting for approval: the document is cancelled with its open approval steps
-                $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+                $cancelled = $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->where('status', 'P')->update(['status' => 'X', 'updated_by' => Auth::user()->username, 'updated_at' => now()]);
+                abort_unless($cancelled > 0, 422, 'The approval of this date just changed. Reload and try again.');
                 TrApproval::where(['refnbr' => $doc->doc_no, 'aprv_doctype' => self::DOCTYPE, 'status' => 'P'])->update(['status' => 'X']);
             }
             $this->log((int) $item->id, 'REOPEN', $occ->done_date, null, trim((string) $request->input('remark')) ?: null, [], $did);
@@ -892,10 +946,26 @@ class OpNonTeknikActionPlanController extends Controller
         return $doc;
     }
 
+    /** Which of these documents already have an approved step in their current round. */
+    private function approvalStarted(array $docNos): array
+    {
+        if (! $docNos) {
+            return [];
+        }
+
+        return TrApproval::where('aprv_doctype', self::DOCTYPE)->whereIn('refnbr', $docNos)->where('status', '!=', 'X')->orderBy('id')->get()
+            ->groupBy('refnbr')->filter(fn ($rows) => $this->latestRound($rows->values())->contains('status', 'A'))->keys()->all();
+    }
+
     /** Approval line of a document: only the latest round. */
     private function docApprovalRows(object $doc)
     {
-        $rows = TrApproval::where(['refnbr' => $doc->doc_no, 'aprv_doctype' => self::DOCTYPE])->where('status', '!=', 'X')->orderBy('id')->get();
+        return $this->latestRound(TrApproval::where(['refnbr' => $doc->doc_no, 'aprv_doctype' => self::DOCTYPE])->where('status', '!=', 'X')->orderBy('id')->get());
+    }
+
+    /** A new round (after Revise) starts where the level stops going up. */
+    private function latestRound($rows)
+    {
         $start = 0;
         foreach ($rows as $i => $a) {
             if ($i > 0 && (int) $a->aprv_leveling <= (int) $rows[$i - 1]->aprv_leveling) {
@@ -921,6 +991,9 @@ class OpNonTeknikActionPlanController extends Controller
             'url' => route('opnonteknik.ap.doc.file', ['id' => $doc->id, 'n' => $n]), 'image' => (bool) preg_match('/\.(jpe?g|png|webp|gif)$/i', (string) ($f['name'] ?? ''))])->values();
         $company = $this->companies()->firstWhere('cpny_id', $doc->cpny_id);
         $note = TrMessage::whereIn('message_type', ['REJECT', 'REVISE', 'CANCEL'])->where(['refnbr' => $doc->doc_no, 'doctype' => self::DOCTYPE])->whereNull('deleted_at')->orderByDesc('id')->first(['message', 'name', 'message_type']);
+
+        // a resubmitted document is waiting again: the old Revise note no longer applies
+        $note = in_array($doc->status, ['P', 'C'], true) ? null : $note;
 
         return view('pages.opnonteknik.action-plan-view', [
             'doc' => $doc, 'eid' => $eid, 'item' => $item, 'path' => implode(' › ', $path),
@@ -978,7 +1051,8 @@ class OpNonTeknikActionPlanController extends Controller
         $result = $ctl->approveStep(
             $doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username,
             function (string $refnbr, $now) use ($doc, $user) {
-                $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+                $done = $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->where('status', 'P')->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+                abort_unless($done > 0, 422, 'The document just changed status.');
             },
             function ($next, $now) use ($ctl, $doc, $url, $mail) {
                 $ctl->notifyFirstApprover($doc->doc_no, self::DOCTYPE, 'P', 'Action Plan', $url, $mail);
@@ -1005,18 +1079,24 @@ class OpNonTeknikActionPlanController extends Controller
         return $this->endDoc($id, 'D', 'REVISE', trim((string) $request->input('reason')), 'revise');
     }
 
-    /** Reject / send back: the document ends, and the date goes back to Open so it can be done again (a new document). */
+    /** Reject / send back: only the approval status changes, the date stays Done. A revised one can be edited and sent again. */
     private function endDoc(int $id, string $newStatus, string $type, string $reason, string $step)
     {
         [$doc, $user] = $this->docActor($id);
         $item = $this->db()->table('tr_action_plan')->where('id', $doc->plan_id)->first();
         $ctl = app(ApprovalController::class);
-        $after = function (string $refnbr, $now) use ($doc, $user, $item, $newStatus, $type, $reason, $ctl) {
-            $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
-            $this->db()->table('tr_action_plan_date')->where('id', $doc->date_id)->where('status', 'D')->update([
-                'status' => 'O', 'done_date' => null, 'done_remark' => null, 'doc_no' => null, 'updated_by' => $user->username, 'updated_at' => $now,
-            ]);
-            $this->log((int) $doc->plan_id, $type, $doc->done_date, null, $doc->doc_no.': '.$reason, [], (int) $doc->date_id);
+        // the document and its date are saved before the approval commits: if that fails, the approval is rolled back too
+        $apply = function (string $refnbr, $now) use ($doc, $user, $newStatus, $type, $reason) {
+            $this->db()->transaction(function () use ($now, $doc, $user, $newStatus, $type, $reason) {
+                $done = $this->db()->table('tr_action_plan_doc')->where('id', $doc->id)->where('status', 'P')->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
+                abort_unless($done > 0, 422, 'The document just changed status.');
+                $this->log((int) $doc->plan_id, $type, $doc->done_date, null, $doc->doc_no.': '.$reason, [], (int) $doc->date_id);
+            });
+        };
+        $result = $step === 'reject'
+            ? $ctl->rejectStep($doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, fn () => null, $apply)
+            : $ctl->reviseStep($doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $apply, true);
+        if ($result['ok'] ?? false) {
             try {
                 TrMessage::create([
                     'refnbr' => $doc->doc_no, 'doctype' => self::DOCTYPE, 'message_date' => now(), 'message_type' => $type,
@@ -1028,10 +1108,7 @@ class OpNonTeknikActionPlanController extends Controller
             } catch (\Throwable $e) {
                 report($e);
             }
-        };
-        $result = $step === 'reject'
-            ? $ctl->rejectStep($doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after)
-            : $ctl->reviseStep($doc->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after);
+        }
 
         return $this->docResponse($result);
     }

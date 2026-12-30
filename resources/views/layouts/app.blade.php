@@ -475,6 +475,7 @@
         })();
     </script>
 
+    @include('partials.approval-dialog')
 </body>
 
 </html>

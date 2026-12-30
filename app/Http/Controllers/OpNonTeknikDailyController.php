@@ -21,7 +21,7 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikDailyController extends Controller
 {
-    use RejectedJobList;
+    use RejectedJobList, \App\Http\Controllers\Traits\DailySavedRows;
 
     private const JOB_TABLE = 'tr_pkr_daily';
 
@@ -496,9 +496,9 @@ class OpNonTeknikDailyController extends Controller
         $mpNotes = $rid ? $this->db()->table('tr_pkr_daily_manpower_note')->where('report_id', $rid)->get()->keyBy('position_id') : collect();
         $groups = [];
         foreach (self::EMP_TYPES as $emp) {
-            $shifts = $this->db()->table('ms_department_shift')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
+            $shifts = $this->masterRows('ms_department_shift', ['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp], $mpValues->flatten(1)->pluck('shift_id'), $report)
                 ->orderBy('sort_no')->orderBy('id')->get(['id', 'shift_name', 'is_off', 'time_from', 'time_to']);
-            $positions = $this->db()->table('ms_department_position')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp, 'status' => 'A'])
+            $positions = $this->masterRows('ms_department_position', ['cpny_id' => $cpny, 'department_id' => $dept, 'emp_type' => $emp], $mpValues->keys()->merge($mpNotes->keys()), $report)
                 ->orderBy('sort_no')->orderBy('id')->get(['id', 'position_name', 'group_name']);
             $groups[] = [
                 'emp_type' => $emp,
@@ -527,7 +527,7 @@ class OpNonTeknikDailyController extends Controller
         // (the read-only page and the PDF pass view=1: they show the saved figures, so the slow BigQuery call is skipped)
         $vps = $request->boolean('view') ? null : $this->valetFromVps($cpny, $date);
         $prefill = ! $report && $date <= $this->maxDate();
-        $tree = fn (string $section) => $this->typeTree($cpny, $section, $saved, $section === 'QTY' ? 'qty' : 'amount', $vps, $prefill);
+        $tree = fn (string $section) => $this->typeTree($cpny, $section, $saved, $section === 'QTY' ? 'qty' : 'amount', $vps, $prefill, $report);
         $qty = $tree('QTY');
 
         // ---- Statistik Lama Parkir: Casual / Pass of every Quantity Type that has them (CAR, Motorcycle, Box / Truck)
@@ -548,7 +548,7 @@ class OpNonTeknikDailyController extends Controller
 
         // ---- Parking Equipment
         $eqSaved = $rid ? $this->db()->table('tr_pkr_daily_equipment')->where('report_id', $rid)->get()->keyBy('equipment_id') : collect();
-        $equipment = $this->db()->table('ms_pk_equipment')->where(['cpny_id' => $cpny, 'department_id' => $dept, 'status' => 'A'])
+        $equipment = $this->masterRows('ms_pk_equipment', ['cpny_id' => $cpny, 'department_id' => $dept], $eqSaved->keys(), $report)
             ->orderBy('sort_no')->orderBy('id')->get(['id', 'equipment_name'])
             ->map(fn ($e) => [
                 'id' => $e->id, 'name' => $e->equipment_name,
@@ -580,9 +580,12 @@ class OpNonTeknikDailyController extends Controller
     }
 
     /** Active Types of a section with their active Sub Types and the saved value of each. */
-    private function typeTree(string $cpny, string $section, $saved, string $vpsKey = 'qty', ?array $vps = null, bool $prefill = false): array
+    private function typeTree(string $cpny, string $section, $saved, string $vpsKey = 'qty', ?array $vps = null, bool $prefill = false, ?object $report = null): array
     {
-        $rows = $this->db()->table('ms_parking_type')->where(['cpny_id' => $cpny, 'section' => $section, 'status' => 'A'])
+        // the Sub Types the report has a value for, and their Types
+        $used = collect($saved)->keys();
+        $used = $used->merge($this->db()->table('ms_parking_type')->whereIn('id', $used->all())->pluck('parent_id'));
+        $rows = $this->masterRows('ms_parking_type', ['cpny_id' => $cpny, 'section' => $section], $used, $report)
             ->orderBy('sort_no')->orderBy('id')->get();
         $out = [];
         foreach ($rows->whereNull('parent_id') as $h) {
@@ -886,7 +889,8 @@ class OpNonTeknikDailyController extends Controller
             $report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username,
             // last level approved: the report is Completed
             function (string $refnbr, $now) use ($report, $user) {
-                $this->db()->table('tr_pkr_daily')->where('id', $report->id)->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+                $done = $this->db()->table('tr_pkr_daily')->where('id', $report->id)->where('status', 'P')->update(['status' => 'C', 'completed_by' => $user->username, 'completed_at' => $now, 'updated_by' => $user->username, 'updated_at' => $now]);
+                abort_unless($done > 0, 422, 'The report just changed status.');
             },
             // next level: mail its approver
             function ($next, $now) use ($ctl, $report, $url) {
@@ -950,19 +954,22 @@ class OpNonTeknikDailyController extends Controller
     {
         [$report, $user] = $this->actor($id);
         $ctl = app(ApprovalController::class);
-        $after = function (string $refnbr, $now) use ($report, $user, $newStatus, $noteType, $reason, $ctl) {
-            // status first: the approval rows are already committed, so the report must follow them even if the note or mail fails
-            $this->db()->table('tr_pkr_daily')->where('id', $report->id)->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
+        // the report is saved before the approval commits: if that fails, the approval is rolled back too
+        $apply = function (string $refnbr, $now) use ($report, $user, $newStatus) {
+            $done = $this->db()->table('tr_pkr_daily')->where('id', $report->id)->where('status', 'P')->update(['status' => $newStatus, 'updated_by' => $user->username, 'updated_at' => $now]);
+            abort_unless($done > 0, 422, 'The report just changed status.');
+        };
+        $result = $step === 'reject'
+            ? $ctl->rejectStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, fn () => null, $apply)
+            : $ctl->reviseStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $apply, true);
+        if ($result['ok'] ?? false) {
             try {
                 $this->note($report, $noteType, $reason, $user);
                 $ctl->notifyRequesterOnStatus($report->doc_no, 'Daily Parking', $newStatus, $report->created_by, $this->docUrl($report), $this->mailData($report));
             } catch (\Throwable $e) {
                 report($e);
             }
-        };
-        $result = $step === 'reject'
-            ? $ctl->rejectStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after)
-            : $ctl->reviseStep($report->doc_no, self::DOCTYPE, $user->username, $user->name ?? $user->username, $after);
+        }
 
         return $this->actionResponse($result);
     }
