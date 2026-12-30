@@ -13,6 +13,9 @@
         th, td { border: 1px solid #bbb; padding: 3px 4px; }
         th { background: #f0f0f0; text-align: center; font-weight: bold; }
         td.l, th.l { text-align: left; }
+        td.l p { margin: 0; }
+        td.l ol, td.l ul { margin: 0; padding-left: 14px; }
+        li[data-list="bullet"] { list-style-type: disc; }
         td.n { text-align: right; }
         tr.tot td { font-weight: bold; background: #f7f7f7; }
         table.head { border-bottom: 2px solid #111; margin-bottom: 6px; }
@@ -198,7 +201,7 @@
                         <td class="n">{{ $xi + 1 }}</td>
                         <td class="l">{{ $x['label'] }}</td>
                         <td class="l">{{ $x['sub_label'] ?: '-' }}</td>
-                        <td class="l" style="white-space: pre-line;">{{ $x['description'] ?: '-' }}</td>
+                        <td class="l">{!! $x['description'] ?: '-' !!}</td>
                         <td class="l">-</td>
                         <td class="l">Incident Report {{ $x['doc_no'] }}</td>
                     </tr>
@@ -208,7 +211,7 @@
                         <td class="n">{{ count($linked) + $ri + 1 }}</td>
                         @if ($def['fixed'] || $def['category'])<td class="l">{{ $row['label'] ?: '-' }}</td>@endif
                         @if ($def['category'])<td class="l">{{ $row['sub_label'] ?: '-' }}</td>@endif
-                        <td class="l" style="white-space: pre-line;">{{ $row['description'] ?: '-' }}</td>
+                        <td class="l">{!! $row['description'] ?: '-' !!}</td>
                         <td class="l">
                             @forelse ($row['photos'] as $p)
                                 @if (preg_match("/\.(jpe?g|png|webp|gif)\$/i", $p["name"] ?? $p["path"] ?? ""))@php $src = $photo($p); @endphp @if ($src)<img src="{{ $src }}" style="width:52px;height:52px;object-fit:cover;margin:0 2px 2px 0;border:1px solid #ccc">@endif@else<div>&bull; {{ $p["name"] ?? basename($p["path"] ?? "") }}</div>@endif

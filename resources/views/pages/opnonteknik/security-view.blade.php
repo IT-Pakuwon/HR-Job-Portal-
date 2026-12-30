@@ -341,7 +341,7 @@
                             </header>
                             <p x-show="!rowsOf(def).length && !linked(def).length" class="px-5 py-4 text-sm text-gray-400">Nothing was entered.</p>
                             <div class="overflow-x-auto" x-show="rowsOf(def).length || linked(def).length">
-                                <table class="dd-table dd-grid w-full min-w-[40rem]">
+                                <table class="dd-table dd-grid dd-report w-full min-w-[40rem]">
                                     <colgroup><col style="width: 3rem"><col x-show="def.fixed || def.category" style="width: 11rem"><col x-show="def.category" style="width: 13rem"><col><col style="width: 15rem"><col x-show="!def.fixed" style="width: 20rem"><col x-show="!def.fixed" style="width: 3rem"></colgroup>
                                     <thead>
                                         <tr>
@@ -354,13 +354,13 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template x-for="(x, xi) in linked(def)" :key="x.doc_no"><tr class="align-middle"><td class="dd-num" x-text="xi + 1"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.label"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.sub_label || '-'"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.description || '-'"></td><td class="text-center text-gray-400">-</td><td class="dd-l"><a :href="x.url" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"><i class="fa-solid fa-link"></i><span x-text="x.doc_no"></span></a><div class="text-xs text-gray-400">From Incident Report</div></td></tr></template>
+                                        <template x-for="(x, xi) in linked(def)" :key="x.doc_no"><tr class="align-middle"><td class="dd-num" x-text="xi + 1"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.label"></td><td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="x.sub_label || '-'"></td><td class="text-gray-700 dark:text-gray-200"><div class="dd-html break-words" x-html="x.description || '-'"></div></td><td class="text-center text-gray-400">-</td><td class="dd-l"><a :href="x.url" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"><i class="fa-solid fa-link"></i><span x-text="x.doc_no"></span></a><div class="text-xs text-gray-400">From Incident Report</div></td></tr></template>
                                         <template x-for="(r, ri) in rowsOf(def)" :key="ri">
                                             <tr class="align-middle">
                                                 <td class="dd-num" x-text="linked(def).length + ri + 1"></td>
                                                 <td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-show="def.fixed || def.category" x-text="r.label || '-'"></td>
                                                 <td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-show="def.category" x-text="r.sub_label || '-'"></td>
-                                                <td class="whitespace-pre-line text-gray-700 dark:text-gray-200" x-text="r.description || '-'"></td>
+                                                <td class="text-gray-700 dark:text-gray-200"><div class="dd-html break-words" x-html="r.description || '-'"></div></td>
                                                 <td>
                                                     <div class="flex flex-wrap justify-center gap-1.5">
                                                         <template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" loading="lazy" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"><span x-show="!isImg(p)" class="inline-flex h-14 max-w-[10rem] items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600 hover:text-blue-600 dark:border-white/10 dark:bg-white/5"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template>

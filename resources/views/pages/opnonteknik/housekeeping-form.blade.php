@@ -1,5 +1,6 @@
 <x-app-layout>
     @include('pages.opnonteknik.partials.daily-styles')
+    @include('pages.opnonteknik.partials.daily-rich')
 
     <div class="max-w-9xl mx-auto w-full p-2" x-data="opntHkForm({{ Illuminate\Support\Js::from(['departments' => $departments, 'myDepartments' => $myDepartments, 'companies' => $companies, 'maxDate' => $maxDate, 'startDate' => $startDate ?? null, 'editDeadline' => $editDeadline, 'reportId' => $reportId, 'urlData' => route('opnonteknik.hk.data'), 'urlSave' => route('opnonteknik.hk.save'), 'urlPhoto' => route('opnonteknik.hk.photo'), 'urlBase' => url('operation-non-teknik/housekeeping'), 'urlEdit' => url('editdaily-housekeeping'), 'urlView' => url('viewdaily-housekeeping')]) }})" x-init="init()">
         <div>
@@ -250,7 +251,7 @@
                                     <span class="dd-chip dd-chip-ok ml-auto" x-text="filledLines(def.key) + ' filled'"></span>
                                 </header>
                                 <div class="overflow-x-auto">
-                                    <table class="dd-table dd-grid w-full min-w-[44rem]">
+                                    <table class="dd-table dd-grid dd-report w-full min-w-[44rem]">
                                         <colgroup>
                                             <col style="width: 3rem">
                                             <col :style="def.fixed ? 'width: 8rem' : ''">
@@ -274,10 +275,10 @@
                                                     {{-- fixed rows: label + activity + photos; free rows: description + photos + remark --}}
                                                     <td class="dd-l">
                                                         <template x-if="def.fixed"><div class="pt-2 font-medium text-gray-700 dark:text-gray-200" x-text="r.label"></div></template>
-                                                        <template x-if="!def.fixed"><textarea rows="2" maxlength="5000" :placeholder="def.key === 'GLITCH' ? 'e.g. Pelanggaran petugas Outsource / Inhouse' : 'Deskripsi pekerjaan'" class="dd-in dd-wide dd-area" x-model="r.description" @input="dirty = true"></textarea></template>
+                                                        <template x-if="!def.fixed"><div class="dd-rich" x-init="const q = ddRich($el, r, def.key === 'GLITCH' ? 'e.g. Pelanggaran petugas Outsource / Inhouse' : 'Deskripsi pekerjaan', () => dirty = true); if (q) { q.enable(!frozen); $watch('frozen', v => q.enable(!v)) }"><div x-ignore></div></div></template>
                                                     </td>
                                                     <td class="dd-l">
-                                                        <template x-if="def.fixed"><textarea rows="2" maxlength="5000" placeholder="What was done / discussed" class="dd-in dd-wide dd-area" x-model="r.description" @input="dirty = true"></textarea></template>
+                                                        <template x-if="def.fixed"><div class="dd-rich" x-init="const q = ddRich($el, r, 'What was done / discussed', () => dirty = true); if (q) { q.enable(!frozen); $watch('frozen', v => q.enable(!v)) }"><div x-ignore></div></div></template>
                                                         <template x-if="!def.fixed">
                                                             <div class="flex flex-wrap items-center gap-1.5">
                                                                 <template x-for="(p, pi) in r.photos" :key="p.path"><div class="relative"><template x-if="isImg(p)"><a :href="p.url" target="_blank" rel="noopener"><img :src="p.url" class="h-14 w-14 rounded-md border border-gray-200 object-cover dark:border-white/10"></a></template><template x-if="!isImg(p)"><a :href="p.url" target="_blank" rel="noopener" :title="p.name" class="flex h-14 w-24 flex-col items-center justify-center gap-0.5 rounded-md border border-gray-200 bg-gray-50 px-1 text-gray-500 hover:text-blue-600 dark:border-white/10 dark:bg-white/5"><i class="fa-regular fa-file-lines"></i><span class="w-full truncate text-center text-[0.625rem]" x-text="p.name"></span></a></template><button type="button" @click="r.photos.splice(pi, 1); dirty = true" class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[0.5625rem] text-white" title="Remove photo">×</button></div></template>
@@ -405,8 +406,8 @@
                         <p x-show="!d.line_defs.some(x => filledLines(x.key))" class="text-sm text-gray-400">No row was filled.</p>
                         <template x-for="(def, di) in d.line_defs" :key="def.key"><div x-show="filledLines(def.key)">
                             <div class="mb-1 text-xs font-semibold text-gray-500" x-text="['A', 'B', 'C', 'D'][di] + '. ' + def.label"></div>
-                            <table class="dd-table dd-grid dd-compact w-full"><thead><tr><th class="w-12">No</th><th class="dd-l" x-text="def.fixed ? 'Item' : 'Deskripsi'"></th><th class="dd-l" x-text="def.fixed ? 'Activity' : 'Note'"></th><th class="dd-l">Photos</th></tr></thead>
-                            <tbody><template x-for="(r, ri) in d.lines[def.key].filter(x => (x.description || '').trim() || (x.remark || '').trim() || x.photos.length)" :key="r._k"><tr class="align-top"><td class="dd-num" x-text="ri + 1"></td><td class="dd-l whitespace-pre-line" x-text="def.fixed ? r.label : (r.description || '-')"></td><td class="dd-l whitespace-pre-line text-gray-600" x-text="(def.fixed ? r.description : r.remark) || '-'"></td><td class="dd-l"><div class="flex flex-wrap gap-1"><template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" class="h-10 w-10 rounded border border-gray-200 object-cover"><span x-show="!isImg(p)" class="inline-flex h-10 max-w-[8rem] items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template><span x-show="!r.photos.length" class="text-gray-400">-</span></div></td></tr></template></tbody></table></div></template>
+                            <table class="dd-table dd-grid dd-report dd-compact w-full"><thead><tr><th class="w-12">No</th><th class="dd-l" x-text="def.fixed ? 'Item' : 'Deskripsi'"></th><th class="dd-l" x-text="def.fixed ? 'Activity' : 'Note'"></th><th class="dd-l">Photos</th></tr></thead>
+                            <tbody><template x-for="(r, ri) in d.lines[def.key].filter(x => (x.description || '').trim() || (x.remark || '').trim() || x.photos.length)" :key="r._k"><tr class="align-top"><td class="dd-num" x-text="ri + 1"></td><td class="dd-l"><span x-show="def.fixed" x-text="r.label"></span><div x-show="!def.fixed" class="dd-html break-words" x-html="r.description || '-'"></div></td><td class="dd-l text-gray-600"><div x-show="def.fixed" class="dd-html break-words" x-html="r.description || '-'"></div><div x-show="!def.fixed" class="whitespace-pre-line" x-text="r.remark || '-'"></div></td><td class="dd-l"><div class="flex flex-wrap gap-1"><template x-for="p in r.photos" :key="p.path"><a :href="p.url" target="_blank" rel="noopener" :title="p.name"><img x-show="isImg(p)" :src="p.url" class="h-10 w-10 rounded border border-gray-200 object-cover"><span x-show="!isImg(p)" class="inline-flex h-10 max-w-[8rem] items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600"><i class="fa-regular fa-file-lines"></i><span class="truncate" x-text="p.name"></span></span></a></template><span x-show="!r.photos.length" class="text-gray-400">-</span></div></td></tr></template></tbody></table></div></template>
                         </div>
                     </details>
                 </div>

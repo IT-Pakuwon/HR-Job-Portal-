@@ -21,6 +21,8 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikHousekeepingController extends Controller
 {
+    use \App\Http\Controllers\Concerns\DailyRichText;
+
     use RejectedJobList, \App\Http\Controllers\Traits\DailySavedRows;
     use UploadsToGcs;
 
@@ -492,7 +494,7 @@ class OpNonTeknikHousekeepingController extends Controller
         foreach (self::LINES as $key => $def) {
             $rows = $savedLines->get($key, collect());
             $map = fn ($r) => [
-                'label' => $r->label ?? '', 'description' => (string) $r->description, 'remark' => (string) $r->remark,
+                'label' => $r->label ?? '', 'description' => self::richText($r->description), 'remark' => (string) $r->remark,
                 'photos' => collect(json_decode($r->photos ?: '[]', true))->map(fn ($p) => $p + ['url' => $this->photoUrl($p['path'] ?? '')])->values(),
             ];
             if ($def['fixed']) {
@@ -590,7 +592,7 @@ class OpNonTeknikHousekeepingController extends Controller
             'items.*.balance' => ['nullable', 'numeric', 'min:0'], 'items.*.delivery' => ['nullable', 'numeric', 'min:0'], 'items.*.daily' => ['nullable', 'numeric', 'min:0'],
             'items.*.qty' => ['nullable', 'numeric', 'min:0'], 'items.*.remark' => ['nullable', 'string', 'max:500'],
             'lines' => ['array'], 'lines.*.section' => ['required', 'string'], 'lines.*.label' => ['nullable', 'string', 'max:100'],
-            'lines.*.description' => ['nullable', 'string', 'max:5000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
+            'lines.*.description' => ['nullable', 'string', 'max:60000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
             'lines.*.photos' => ['nullable', 'array', 'max:'.self::PHOTOS_PER_ROW], 'lines.*.photos.*.path' => ['required', 'string', 'max:300'], 'lines.*.photos.*.name' => ['nullable', 'string', 'max:200'],
         ]);
 
@@ -694,7 +696,7 @@ class OpNonTeknikHousekeepingController extends Controller
                 $sec = $r['section'];
                 $fixed = self::LINES[$sec]['fixed'];
                 $label = $fixed ? ($r['label'] ?? null) : null;
-                $desc = trim((string) ($r['description'] ?? ''));
+                $desc = self::richText($r['description'] ?? '');
                 $remark = trim((string) ($r['remark'] ?? ''));
                 $photos = collect($r['photos'] ?? [])->map(fn ($p) => ['path' => $p['path'], 'name' => $p['name'] ?? basename($p['path'])])->values()->all();
                 if ($fixed && ! in_array($label, $fixed, true)) {

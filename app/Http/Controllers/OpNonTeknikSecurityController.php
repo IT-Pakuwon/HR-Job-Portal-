@@ -21,6 +21,8 @@ use Vinkla\Hashids\Facades\Hashids;
  */
 class OpNonTeknikSecurityController extends Controller
 {
+    use \App\Http\Controllers\Concerns\DailyRichText;
+
     use RejectedJobList, \App\Http\Controllers\Traits\DailySavedRows;
     use UploadsToGcs;
 
@@ -496,7 +498,7 @@ class OpNonTeknikSecurityController extends Controller
         foreach (self::LINES as $key => $def) {
             $rows = $savedLines->get($key, collect());
             $map = fn ($r) => [
-                'label' => $r->label ?? '', 'sub_label' => $r->sub_label ?? '', 'description' => (string) $r->description, 'remark' => (string) $r->remark,
+                'label' => $r->label ?? '', 'sub_label' => $r->sub_label ?? '', 'description' => self::richText($r->description), 'remark' => (string) $r->remark,
                 'photos' => collect(json_decode($r->photos ?: '[]', true))->map(fn ($p) => $p + ['url' => $this->photoUrl($p['path'] ?? '')])->values(),
             ];
             if ($def['fixed']) {
@@ -557,13 +559,13 @@ class OpNonTeknikSecurityController extends Controller
             ->whereIn('type', ['Incident_report', 'Incident_subreport'])->pluck('category_name', 'categoryid');
 
         return $rows->map(function ($r) use ($names) {
-            $story = trim(html_entity_decode(strip_tags(str_replace(['</p>', '</li>', '<br>'], "\n", (string) $r->chronology)), ENT_QUOTES | ENT_HTML5));
+            $story = self::richText($r->chronology);
             $where = implode(' · ', array_filter([substr((string) $r->incident_time, 0, 5), $r->incident_place]));
 
             return [
                 'doc_no' => $r->incident_id, 'url' => url('/showincidentreport/'.Hashids::encode($r->id)),
                 'label' => $names[$r->category_id] ?? $r->category_id, 'sub_label' => $names[$r->sub_category_id] ?? '',
-                'description' => trim($where."\n".\Illuminate\Support\Str::limit($story, 600)),
+                'description' => ($where !== '' ? '<p>'.e($where).'</p>' : '').$story,
             ];
         })->all();
     }
@@ -629,7 +631,7 @@ class OpNonTeknikSecurityController extends Controller
             'items.*.ok' => ['nullable', 'numeric', 'min:0'], 'items.*.notok' => ['nullable', 'numeric', 'min:0'], 'items.*.remark' => ['nullable', 'string', 'max:500'],
             'vendor' => ['array'], 'vendor.*' => ['nullable', 'string', 'max:150'],
             'lines' => ['array'], 'lines.*.section' => ['required', 'string'], 'lines.*.label' => ['nullable', 'string', 'max:100'], 'lines.*.sub_label' => ['nullable', 'string', 'max:150'],
-            'lines.*.description' => ['nullable', 'string', 'max:5000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
+            'lines.*.description' => ['nullable', 'string', 'max:60000'], 'lines.*.remark' => ['nullable', 'string', 'max:5000'],
             'lines.*.photos' => ['nullable', 'array', 'max:'.self::PHOTOS_PER_ROW], 'lines.*.photos.*.path' => ['required', 'string', 'max:300'], 'lines.*.photos.*.name' => ['nullable', 'string', 'max:200'],
         ]);
 
@@ -735,7 +737,7 @@ class OpNonTeknikSecurityController extends Controller
                 $fixed = self::LINES[$sec]['fixed'];
                 $label = $fixed ? ($r['label'] ?? null) : (self::LINES[$sec]['category'] ? (mb_substr(trim((string) ($r['label'] ?? '')), 0, 100) ?: null) : null);
                 $subLabel = self::LINES[$sec]['category'] && $label !== null ? (trim((string) ($r['sub_label'] ?? '')) ?: null) : null;
-                $desc = trim((string) ($r['description'] ?? ''));
+                $desc = self::richText($r['description'] ?? '');
                 $remark = trim((string) ($r['remark'] ?? ''));
                 $photos = collect($r['photos'] ?? [])->map(fn ($p) => ['path' => $p['path'], 'name' => $p['name'] ?? basename($p['path'])])->values()->all();
                 if ($fixed && ! in_array($label, $fixed, true)) {

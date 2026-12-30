@@ -30,6 +30,8 @@ use Yajra\DataTables\Facades\DataTables;
  */
 class IncidentReportController extends Controller
 {
+    use \App\Http\Controllers\Concerns\DailyRichText;
+
     use HasAutonbr;
 
     protected const DOCTYPE = 'TIR';
@@ -303,7 +305,7 @@ class IncidentReportController extends Controller
                 return '<'.$tag.$attrs.'>';
             }, $v);
             $text = trim(html_entity_decode(strip_tags((string) $v), ENT_QUOTES | ENT_HTML5));
-            $clean[$f] = $text === '' ? null : $v;
+            $clean[$f] = $text === '' ? null : self::keepSpaces($v);
         }
         $request->merge($clean);
     }
@@ -1129,6 +1131,8 @@ class IncidentReportController extends Controller
             return '';
         }
 
+        $html = self::keepSpaces($html);
+
         $dom = new \DOMDocument();
         libxml_use_internal_errors(true);
         $dom->loadHTML('<?xml encoding="utf-8"?><div id="tirroot">'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
@@ -1182,8 +1186,6 @@ class IncidentReportController extends Controller
             $out .= $dom->saveHTML($n);
         }
 
-        // Blank paragraphs typed as spacing only waste room on paper.
-        $out = preg_replace('#<p>(\s|<br\s*/?>|&nbsp;|\xC2\xA0)*</p>#iu', '', $out);
 
         return trim($out);
     }
