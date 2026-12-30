@@ -277,8 +277,9 @@ class ReportCanvassSheetController extends Controller
 
         $isCostCtrl = $user->hasRole('COSTCTRLACCESS');
         $isPurch = $user->hasRole('PURCHACCESS');
+        $isApFinance = $user->hasRole('APFINACCESS'); // all departments, own companies only
 
-        $isGlobalAccess = $isCostCtrl || $isPurch || $user->hasFullDataScope();
+        $isGlobalAccess = $isCostCtrl || $isPurch || $isApFinance || $user->hasFullDataScope();
 
         /*
         |------------------------------------------------

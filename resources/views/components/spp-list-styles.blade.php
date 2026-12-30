@@ -92,7 +92,6 @@
         .dark .dt-pretty .dt-toolbar { border-bottom-color: rgba(255, 255, 255, .06); }
         .dark .dt-pretty .dataTables_length label { color: #9ca3af; background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .12); }
         .dark .dt-pretty .dataTables_length select { color: var(--color-sky-300); }
-        .dark .dt-pretty .dataTables_length select option { color: #111827; }
         .dark .dt-pretty .dt-button.buttons-excel { background: rgba(22, 163, 74, .12) !important; color: #86efac !important; border-color: rgba(134, 239, 172, .25) !important; }
         .dark .dt-pretty .dt-button.buttons-csv { background: color-mix(in srgb, var(--color-sky-700) 12%, transparent) !important; color: var(--color-sky-300) !important; border-color: color-mix(in srgb, var(--color-sky-300) 25%, transparent) !important; }
         .dark .dt-pretty .dataTables_wrapper > .dataTables_info,

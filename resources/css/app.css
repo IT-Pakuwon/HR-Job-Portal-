@@ -701,6 +701,28 @@ html.dark body .select2-search--dropdown .select2-search__field { background: #1
     }
 }
 
+/* Page skins (.dt-pretty, .itm, .wh-site, ...) set appearance:none or their own
+   arrow on selects, which switches the themed list above back to the browser's
+   native one. Unlayered + !important so every single select keeps our style. */
+@supports (appearance: base-select) {
+    select:not([multiple]):not([size]):not(.flatpickr-monthDropdown-months),
+    select:not([multiple]):not([size]):not(.flatpickr-monthDropdown-months)::picker(select) {
+        appearance: base-select !important;
+    }
+    select:not([multiple]):not([size]):not(.flatpickr-monthDropdown-months) {
+        background-image: none !important;
+    }
+    /* these draw their own chevron, or are read-only and show none */
+    select:is(.appearance-none, .wh-ro, .agr-locked)::picker-icon {
+        display: none;
+    }
+}
+
+/* browsers without the themed list: at least keep the native one dark */
+.dark select {
+    color-scheme: dark;
+}
+
 /* Select2 fallback for dark mode: any Select2 not wrapped in .sf-field /
    .prf-select2 kept the default #444 text, invisible on the dark box. */
 .dark .select2-container--default .select2-selection--single .select2-selection__rendered,
