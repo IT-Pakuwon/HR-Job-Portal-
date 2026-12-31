@@ -436,7 +436,7 @@ function initSubLocationSelect() {
             delay:
                 250,
 
-            data: function () {
+            data: function (params) {
 
                 return {
 
@@ -445,6 +445,9 @@ function initSubLocationSelect() {
 
                     cpny_id:
                         $('#cpny_id').val(),
+
+                    search:
+                        params.term || '',
 
                 };
 

@@ -1484,6 +1484,7 @@
                     cpnyid: coaState.cpnyid,
                     deptid: coaState.deptid,
                     business_unit_id: coaState.business_unit_id,
+                    perpost: coaState.perpost,
                     search: coaState.search,
                     page: coaState.page,
                     per_page: coaState.per_page
@@ -1554,7 +1555,7 @@
                             `;
                         }).join('');
 
-                        $coaTbody.html(rows || '<tr><td colspan="6" class="px-3 py-8 text-center text-sm text-gray-500 dark:text-gray-400">No data</td></tr>');
+                        $coaTbody.html(rows || '<tr><td colspan="6" class="px-3 py-8 text-center text-sm text-gray-500 dark:text-gray-400">' + esc(res.message || 'No data') + '</td></tr>');
                         $coaCount.text(`Showing ${data.length} of ${coaState.total} items`);
 
                         const maxPage = Math.max(1, Math.ceil(coaState.total / coaState.per_page));

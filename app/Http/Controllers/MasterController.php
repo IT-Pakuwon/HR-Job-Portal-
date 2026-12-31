@@ -1492,6 +1492,7 @@ class MasterController extends Controller
 
     public function CoaBudgetWoSPB(Request $request)
     {
+        $requestedPerpost = trim((string) $request->get('perpost', ''));
         $woid    = trim((string) $request->get('woid', ''));
         $cpnyid  = strtoupper(trim((string) $request->get('cpnyid', '')));   // dari view
         $deptid  = trim((string) $request->get('deptid', ''));              // dari view
@@ -1526,6 +1527,8 @@ class MasterController extends Controller
                 'w.budget_perpost',
                 'w.budget_use',
 
+                'w.budget_cpny_id',
+
                 'w.budget_account_id',
                 'w.budget_activity_id',
                 'w.budget_activity_descr',
@@ -1559,52 +1562,60 @@ class MasterController extends Controller
         // 2) PEMBERI KERJA -> ambil dari TrWO (single row)
         // =========================================================
         if ($budgetUse === 'PEMBERI KERJA') {
-            $row = (object) [
-                'account_id'        => $wo->budget_account_id,
-                'account_descr'     => $wo->account_descr,
-                'activity_id'       => $wo->budget_activity_id,
-                'activity_descr'    => $wo->budget_activity_descr,
-                'act_descr'         => $wo->act_descr,
-                'business_unit_id'  => $wo->budget_business_unit_id,
-                'department_fin_id' => $wo->budget_department_fin_id,
+            $budgetCpny = trim((string) ($wo->budget_cpny_id ?: $wo->cpny_id));
+            $budgetBu = trim((string) $wo->budget_business_unit_id);
+            $budgetDept = trim((string) $wo->budget_department_fin_id);
+            $budgetAccount = trim((string) $wo->budget_account_id);
+            $budgetYear = trim((string) $wo->budget_perpost);
+            $meta['cpnyid'] = $budgetCpny;
+            $meta['deptid'] = $budgetDept;
+            $meta['business_unit_id'] = $budgetBu;
 
-                'totalbudget'      => 0,
-                'totalbudget_add'  => 0,
-                'total_reserve'    => 0,
-                'total_used'       => 0,
-                'availablebudget'  => 0,
-                'usedbudget'       => 0,
-                'remaining'        => 0,
-            ];
-
-            if ($search !== '') {
-                $haystack = implode(' ', array_map('strval', [
-                    $row->account_id,
-                    $row->account_descr,
-                    $row->activity_id,
-                    $row->activity_descr,
-                    $row->act_descr,
-                    $row->business_unit_id,
-                    $row->department_fin_id,
-                ]));
-
-                if (stripos($haystack, $search) === false) {
-                    return response()->json([
-                        'meta'     => $meta,
-                        'data'     => [],
-                        'total'    => 0,
-                        'page'     => $page,
-                        'per_page' => $perPage,
-                    ]);
-                }
+            $message = null;
+            if ($budgetCpny === '' || $budgetBu === '' || $budgetDept === '' || $budgetAccount === '' || $budgetYear === '') {
+                $message = 'Data budget pada WO belum lengkap.';
+            } elseif (($cpnyid !== '' && strcasecmp($cpnyid, $budgetCpny) !== 0) || ($requestedPerpost !== '' && $requestedPerpost !== $budgetYear)) {
+                $message = 'Company atau Perpost SPB tidak sesuai dengan budget pada WO.';
+            }
+            if ($message) {
+                return response()->json(['meta' => $meta, 'data' => [], 'total' => 0, 'page' => $page, 'per_page' => $perPage, 'message' => $message]);
             }
 
+            $q = BudgetDetail::query()->from('ms_budget as b')
+                ->leftJoin('ms_coa as c', function ($j) {
+                    $j->on('c.account_id', '=', 'b.account_id')->on('c.cpny_id', '=', 'b.cpny_id');
+                })->leftJoin('ms_activity as a', function ($j) {
+                    $j->on('a.activity_id', '=', 'b.activity_id')->on('a.cpny_id', '=', 'b.cpny_id');
+                })
+                ->where('b.status', 'C')->where('b.cpny_id', $budgetCpny)
+                ->where('b.perpost', $budgetYear)->where('b.business_unit_id', $budgetBu)
+                ->where('b.department_fin_id', $budgetDept)->where('b.account_id', $budgetAccount)
+                ->where('b.activity_id', $wo->budget_activity_id)
+                ->where('b.activity_descr', $wo->budget_activity_descr);
+            if ($search !== '') {
+                $q->where(function ($query) use ($search) {
+                    $query->where('b.account_id', 'ilike', "%{$search}%")
+                        ->orWhere('c.account_descr', 'ilike', "%{$search}%")
+                        ->orWhere('b.activity_id', 'ilike', "%{$search}%")
+                        ->orWhere('b.activity_descr', 'ilike', "%{$search}%")
+                        ->orWhere('b.activity_detail', 'ilike', "%{$search}%");
+                });
+            }
+            $total = (clone $q)->count();
+            $rows = $q->orderBy('b.id')->offset(($page - 1) * $perPage)->limit($perPage)->get([
+                'b.account_id', 'c.account_descr', 'b.activity_id', 'b.activity_descr', 'b.activity_detail',
+                'a.activity_descr as act_descr', 'b.business_unit_id', 'b.department_fin_id',
+                DB::raw('COALESCE(b.totalbudget,0) as totalbudget'),
+                DB::raw('COALESCE(b.totalbudget_add,0) as totalbudget_add'),
+                DB::raw('COALESCE(b.total_reserve,0) as total_reserve'),
+                DB::raw('COALESCE(b.total_used,0) as total_used'),
+                DB::raw('(COALESCE(b.totalbudget,0) + COALESCE(b.totalbudget_add,0)) as availablebudget'),
+                DB::raw('(COALESCE(b.total_reserve,0) + COALESCE(b.total_used,0)) as usedbudget'),
+                DB::raw('((COALESCE(b.totalbudget,0) + COALESCE(b.totalbudget_add,0)) - (COALESCE(b.total_reserve,0) + COALESCE(b.total_used,0))) as remaining'),
+            ]);
             return response()->json([
-                'meta'     => $meta,
-                'data'     => [$row],
-                'total'    => 1,
-                'page'     => 1,
-                'per_page' => $perPage,
+                'meta' => $meta, 'data' => $rows, 'total' => $total, 'page' => $page, 'per_page' => $perPage,
+                'message' => $total === 0 && $search === '' ? 'Budget completed yang sesuai dengan WO tidak ditemukan.' : null,
             ]);
         }
 

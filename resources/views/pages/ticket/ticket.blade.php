@@ -1442,7 +1442,7 @@
     <script src="{{ asset('assets/js/ticket/datatable.js') }}?v={{ filemtime(public_path('assets/js/ticket/datatable.js')) }}"></script>
     <script src="{{ asset('assets/js/ticket/detail-modal.js') }}"></script>
 
-    <script src="{{ asset('assets/js/ticket/select.js') }}"></script>
+    <script src="{{ asset('assets/js/ticket/select.js') }}?v={{ filemtime(public_path('assets/js/ticket/select.js')) }}"></script>
     <script src="{{ asset('assets/js/ticket/request-form.js') }}"></script>
     <script src="{{ asset('assets/js/ticket/edit-form.js') }}"></script>
 

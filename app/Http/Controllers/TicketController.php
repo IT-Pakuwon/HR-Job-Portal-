@@ -2571,6 +2571,14 @@ class TicketController extends Controller
             );
         }
 
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('sub_location_name', 'ilike', '%'.$search.'%')
+                    ->orWhere('sub_location_id', 'ilike', '%'.$search.'%');
+            });
+        }
+
         return response()->json([
             'results' => $query
                 ->orderBy('sub_location_name')
