@@ -681,6 +681,18 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/my-stars', [TrainingRegistrationController::class, 'myTrainingStars'])->name('training-list.my-stars');
     });
 
+    Route::middleware('access:TRAININGLIST,VIEW')->prefix('training-external')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ExternalTrainingController::class, 'index'])->name('training-external.index');
+        Route::get('/users', [\App\Http\Controllers\ExternalTrainingController::class, 'users'])->name('training-external.users');
+    });
+    Route::get('/training-external/approval/{hash}', [\App\Http\Controllers\ExternalTrainingController::class, 'approvalLink'])->where('hash', '[A-Za-z0-9]+')->name('training-external.approval-link');
+    Route::get('/training-external/{id}', [\App\Http\Controllers\ExternalTrainingController::class, 'show'])->whereNumber('id')->name('training-external.show');
+    Route::post('/training-external/{id}/approval', [\App\Http\Controllers\ExternalTrainingController::class, 'approval'])->whereNumber('id')->name('training-external.approval');
+    Route::post('/training-external', [\App\Http\Controllers\ExternalTrainingController::class, 'store'])
+        ->middleware('access:TRAININGLIST,CREATE')->name('training-external.store');
+    Route::post('/training-external/{id}/submit', [\App\Http\Controllers\ExternalTrainingController::class, 'submitDraft'])
+        ->whereNumber('id')->middleware('access:TRAININGLIST,CREATE')->name('training-external.submit');
+
     Route::prefix('training-attendance')->group(function () {
         Route::middleware('access:TRAININGATTENDANCE,VIEW')->group(function () {
             Route::get('/', [TrainingAttendanceController::class, 'index'])->name('training-attendance');

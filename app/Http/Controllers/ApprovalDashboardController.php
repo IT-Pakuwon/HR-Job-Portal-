@@ -1049,6 +1049,20 @@ class ApprovalDashboardController extends Controller
             }
         } catch (\Throwable $e) { Log::warning('approvalJson year-end fetch failed', ['err' => $e->getMessage()]); }
 
+        try {
+            $externalDocids = $docids->filter(fn ($id) => str_starts_with($id, 'TRF'))->values();
+            foreach ($externalDocids->chunk(1200) as $chunk) {
+                $rows = DB::connection('pgsql5')->table('tr_lnd_ext_training_registration')
+                    ->whereIn('training_ext_id', $chunk->all())->whereNull('deleted_at')
+                    ->select('id', 'training_ext_request_date as docdate', 'cpny_id as cpnyid',
+                        'department_id as departementid', 'training_ext_topic as infohd',
+                        'training_ext_id as docid', 'created_by as created_user')->get();
+                $data = $data->concat($rows->map(fn ($row) => (object) array_merge((array) $row, ['url' => '/training-external/approval'])));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('approvalJson TRF fetch failed', ['err' => $e->getMessage()]);
+        }
+
         $data = $data
             ->map(function ($r) use ($approvalMap, $status, $resolveGroup) {
                 $docidKey = strtoupper(
